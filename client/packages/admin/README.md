@@ -22,7 +22,7 @@ const data = await adminDB.query(
 
 # Get Started
 
-Head on over to the [SidekickDB on the Backend](https://github.com/SidekickDB/sidekick/blob/main/client/www/app/docs/backend/page.md) page in the docs to get started!
+Head on over to the [SidekickDB on the Backend](https://sidekickdb.co/docs/backend) page in the docs to get started!
 
 # Questions?
 

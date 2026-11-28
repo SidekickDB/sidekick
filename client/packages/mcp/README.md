@@ -28,8 +28,7 @@ pnpm build-packages
 
 Then run `node client/packages/mcp/dist/index.js --token <token> --api-url <your-sidekick-server-url>` (or set `INSTANT_API_URL`). The server URL is required: there is no default server.
 
-For editor-specific instructions, see `client/www/app/docs/using-llms/page.md`
-in this repository.
+For editor-specific instructions, see the [Using SidekickDB with LLMs](https://sidekickdb.co/docs/using-llms) page in the docs.
 
 # Contributing
 

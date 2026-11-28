@@ -38,7 +38,7 @@ function Chat() {
 
 # Get Started
 
-Follow the [getting started](https://github.com/SidekickDB/sidekick/blob/main/client/www/app/docs/page.md) tutorial to set up a live React app in under 5 minutes!
+Follow the [getting started](https://sidekickdb.co/docs) tutorial to set up a live React app in under 5 minutes!
 
 # Questions?
 

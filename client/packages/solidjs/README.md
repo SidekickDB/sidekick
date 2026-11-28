@@ -36,7 +36,7 @@ function Chat() {
 
 # Get Started
 
-Follow the [getting started](https://github.com/SidekickDB/sidekick/blob/main/client/www/app/docs/start-solidjs/page.md) tutorial to set up a live SolidJS app in under 5 minutes!
+Follow the [getting started](https://sidekickdb.co/docs/start-solidjs) tutorial to set up a live SolidJS app in under 5 minutes!
 
 # Questions?
 

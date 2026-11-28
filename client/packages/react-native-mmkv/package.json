@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "description": "React Native MMKV interface for SidekickDB",
   "license": "Apache-2.0",
-  "homepage": "https://github.com/SidekickDB/sidekick/tree/main/client/packages/react-native-mmkv",
+  "homepage": "https://sidekickdb.co/docs/start-rn",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SidekickDB/sidekick.git",

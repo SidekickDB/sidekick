@@ -40,7 +40,7 @@ const addMessage = (message) => {
 
 # Get Started
 
-Follow the [getting started](https://github.com/SidekickDB/sidekick/blob/main/client/www/app/docs/start-vue/page.md) tutorial to set up a live Vue app in under 5 minutes!
+Follow the [getting started](https://sidekickdb.co/docs/start-vue) tutorial to set up a live Vue app in under 5 minutes!
 
 # Questions?
 

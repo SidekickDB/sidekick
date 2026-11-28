@@ -36,7 +36,7 @@ Welcome to SidekickDB's Svelte SDK.
 
 # Get Started
 
-Follow the [getting started](https://github.com/SidekickDB/sidekick/blob/main/client/www/app/docs/start-svelte/page.md) tutorial to set up a live Svelte app in under 5 minutes!
+Follow the [getting started](https://sidekickdb.co/docs/start-svelte) tutorial to set up a live Svelte app in under 5 minutes!
 
 # Questions?
 

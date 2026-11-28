@@ -8,7 +8,7 @@ This is a package all SidekickDB client packages can depend on to get the versio
 
 # Get Started
 
-Follow the [getting started in vanilla Javascript](https://github.com/SidekickDB/sidekick/blob/main/client/www/app/docs/start-vanilla/page.md) tutorial to set up a live app in under 5 minutes!
+Follow the [getting started in vanilla Javascript](https://sidekickdb.co/docs/start-vanilla) tutorial to set up a live app in under 5 minutes!
 
 # Questions?
 
