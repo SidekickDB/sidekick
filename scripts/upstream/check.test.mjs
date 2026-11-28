@@ -489,12 +489,18 @@ test("the image release keeps its version tag checks before building and publish
     withWorkflows((d) => edit(d, IMAGES, MANIFEST_CHECK, "")),
     'release job "manifest" must have a step matching',
   );
-  // Switched off, or allowed to fail: does not count.
+  // Switched off, run only sometimes, or allowed to fail: does not count.
   for (const [check, job] of [
     [BUILD_CHECK, "build"],
     [MANIFEST_CHECK, "manifest"],
   ])
-    for (const line of ["        if: false\n", "        continue-on-error: true\n"]) {
+    for (const line of [
+      "        if: false\n",
+      "        if: 'false'\n",
+      '        if: "false"\n',
+      "        if: github.event_name == 'push'\n",
+      "        continue-on-error: true\n",
+    ]) {
       const head = check.slice(0, check.indexOf("\n") + 1);
       const off =
         line.includes("if:") && check.includes("        if: ")

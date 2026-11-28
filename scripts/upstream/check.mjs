@@ -108,8 +108,9 @@ const VERSION_TAG_CHECK =
 // the only trigger, `permissions: {}` at workflow level, the repository + main
 // guard and job-level permissions on every job, and the named environment on
 // every job that has an allowed line, and each `steps` entry: in job `job`, a
-// step with a line matching `run` that comes before the first step with a
-// line matching `before`. Everything else in RISKY still fails in these files.
+// step with a line matching `run`, no `if:` or one listed in `ifs`, and no
+// continue-on-error, that comes before the first step with a line matching
+// `before`. Everything else in RISKY still fails in these files.
 export const RELEASE_WORKFLOWS = {
   "sidekick-release-npm.yml": {
     environment: "npm-release",
@@ -133,9 +134,15 @@ export const RELEASE_WORKFLOWS = {
       {
         job: "build",
         run: VERSION_TAG_CHECK,
+        ifs: [],
         before: /^\s+uses:\s*docker\/(build-push|login)-action@/,
       },
-      { job: "manifest", run: VERSION_TAG_CHECK, before: /\bimagetools create\b/ },
+      {
+        job: "manifest",
+        run: VERSION_TAG_CHECK,
+        ifs: ["matrix.versioned"],
+        before: /\bimagetools create\b/,
+      },
     ],
   },
 };
@@ -327,20 +334,20 @@ function checkReleaseShape(rel, spec, { jobs, triggers, top }) {
     if (!j.lines.some(({ text }) => /^    permissions:/.test(text)))
       out.push(`${rel}:${j.start}: release job "${j.name}" must set its own permissions`);
   }
-  for (const { job, run, before } of spec.steps ?? []) {
+  for (const { job, run, ifs, before } of spec.steps ?? []) {
     const steps = jobs.find((j) => j.name === job)?.steps ?? [];
     const has = (re) => steps.findIndex((s) => s.lines.some(({ text }) => re.test(text)));
-    // A step that never runs, or whose failure is ignored, does not count.
+    // A step that may be skipped, or whose failure is ignored, does not count.
     const at = steps.findIndex(
       (s) =>
-        !isFalse(s.if) &&
+        (s.if === null || ifs.includes(s.if.trim())) &&
         s.lines.some(({ text }) => run.test(text)) &&
         !s.lines.some(({ text }) => /^\s*-?\s*continue-on-error:(?!\s*false\s*(#.*)?$)/.test(text)),
     );
     const end = has(before);
     if (at < 0 || end < 0 || at > end)
       out.push(
-        `${rel}: release job "${job}" must have a step matching ${run}, not disabled and without continue-on-error, before its first step matching ${before}`,
+        `${rel}: release job "${job}" must have a step matching ${run}, with ${ifs.length ? `no if: or if: ${ifs.join(" or ")}` : "no if:"} and no continue-on-error, before its first step matching ${before}`,
       );
   }
   return out;
