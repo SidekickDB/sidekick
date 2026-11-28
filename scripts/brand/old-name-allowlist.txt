@@ -33,13 +33,6 @@ text | client/www/_emails/** | - | history content | deleted with the archived e
 path | client/www/public/** | - | history content | essay and email images
 text | client/www/public/** | - | history content | essay and email assets, video captions
 
-## Python SDK: card "Remove Instant: delete the Python SDK and its workflows"
-path | client/packages/python/** | - | Python SDK | deleted
-text | client/packages/python/** | - | Python SDK | deleted
-path | examples/python-script/** | - | Python SDK | deleted
-text | examples/python-script/** | - | Python SDK | deleted
-text | .github/workflows/python*.yml | - | Python SDK | deleted
-
 ## environment variables: card "Remove Instant: INSTANT_* environment variables to SIDEKICK_*"
 text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
 

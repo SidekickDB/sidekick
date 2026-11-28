@@ -54,7 +54,6 @@ export const DISABLED_JOBS = {
     "vercel-prod-deploy",
     "vercel-staging-deploy",
   ],
-  "python-publish.yml": ["build", "publish"],
   "publish-self-hosted-images.yml": ["build", "publish"],
   "sync-instant-skills.yml": ["sync"],
 };
@@ -92,7 +91,6 @@ export const GUARDED_SCRIPTS = [
 
 // Workflows whose only trigger may be workflow_dispatch.
 export const DISPATCH_ONLY = [
-  "python-publish.yml",
   "publish-self-hosted-images.yml",
   "sync-instant-skills.yml",
 ];
@@ -197,7 +195,6 @@ export const JOB_RIGHTS = {
 export const KNOWN_WORKFLOWS = [
   "clojure.yml",
   "js.yml",
-  "python.yml",
   // SidekickDB's own checks (tooling tests, this script, the network guard).
   "sidekick-checks.yml",
   ...DISPATCH_ONLY,
@@ -817,7 +814,7 @@ function classify(file) {
 
 // SDK, CLI and MCP sources (not tests). Since PR #11 they have no default
 // server; an Instant host added here fails the checks.
-const SDK_SOURCE = /^client\/packages\/(?!python\/)[^/]+\/(src|bin)\//;
+const SDK_SOURCE = /^client\/packages\/[^/]+\/(src|bin)\//;
 
 /**
  * Classify the added lines of a unified diff (git diff -U0).
@@ -876,7 +873,7 @@ export function checkInstantHosts(base, root) {
 const VERSIONS_KEY_RE =
   /(['"])@(instantdb|sidekickdb)\/([a-z0-9-]+)\1\s*:\s*[^,}\n]*version/gi;
 const VERSIONS_SCOPE =
-  /^client\/packages\/(?!python\/)[^/]+\/src\/.*\.(?:[cm]?[jt]sx?|svelte|vue)$/;
+  /^client\/packages\/[^/]+\/src\/.*\.(?:[cm]?[jt]sx?|svelte|vue)$/;
 
 export function versionsKeys(texts) {
   const keys = new Set();

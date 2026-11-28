@@ -155,7 +155,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
       }
     });
 
-    // SidekickDB: the Python starter is not offered (see projectBase.ts).
+    // SidekickDB: there is no Python starter (the Python SDK is removed).
     it('rejects the --python flag', async () => {
       const t = await createTestDir();
       try {
