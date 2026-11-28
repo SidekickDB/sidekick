@@ -252,7 +252,9 @@ It prints nothing when it succeeds.
 ### 6. Move the database past the positions it already holds
 
 Do this after step 5 and before step 7, while only Postgres runs and before
-the server has ever started on the new database.
+the server has ever started on the new database. When the step is needed and
+skipped, the server refuses to start: it exits with a message that names this
+step and prints the highest stored position and the current one.
 
 The server numbers every write with its position in Postgres' write-ahead log
 (WAL), and stores those numbers in four tables: `history` and
