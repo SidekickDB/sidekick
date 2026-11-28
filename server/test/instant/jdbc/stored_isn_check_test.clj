@@ -30,6 +30,8 @@
     (is (string/includes? msg "step 6 of self-hosting/BACKUP.md"))
     (is (string/includes? msg "step 4 of self-hosting/UPGRADE_DB.md"))
     (is (string/includes? msg "Stop the server"))
+    (is (string/includes? msg "If step 7 of BACKUP.md (step 5 of UPGRADE_DB.md) already ran"))
+    (is (string/includes? msg "\"STOP: the database has replication slots\""))
     (is (string/includes? msg "\"If the server started without this step\""))
     (is (string/includes? msg "highest stored 0/3000000"))
     (is (string/includes? msg "current 0/1A2B3C4"))))
