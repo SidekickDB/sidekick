@@ -69,7 +69,7 @@
                "\"Move the database past the positions it already holds\" "
                "(step 6 of self-hosting/BACKUP.md, step 4 of self-hosting/UPGRADE_DB.md). "
                "Starting would lose history records and webhooks of new writes. "
-               "Do that step, then start the server again. If a server already ran on the "
+               "Stop the server, do that step, then start it again. If a server already ran on the "
                "restored database, follow \"If the server started without this step\" "
                "in self-hosting/BACKUP.md.")
           (.asString stored-lsn)
