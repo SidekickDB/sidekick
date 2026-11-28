@@ -624,6 +624,11 @@ The self-hosted stack works without Instant infrastructure.
   reuse stored ISNs after the dump and restore. `BACKUP.md` restore step 6 is
   the same step with the full explanation. Upstream has no such step; keep it
   and its numbering when taking upstream's changes to that file.
+- PR #139: `self-hosting/UPGRADE_DB.md` step 4 says the positions are stored
+  only for apps that have, or once had, a webhook and for app backups, so a
+  deployment with neither gets `No step needed`. `BACKUP.md` step 6 says the
+  same, and its step 8 says the restored server delivers the webhook events
+  the backup holds as not yet delivered. SidekickDB's own text; keep it.
 - PR #125: `self-hosting/docker-compose*.yml` and `swarm.yml`: `createbuckets`
   imports a lifecycle rule on `S3_APP_BACKUPS_BUCKET` that expires objects
   tagged `expire=true` after 32 days (the rule upstream keeps in its own
