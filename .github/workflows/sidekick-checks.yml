@@ -11,6 +11,10 @@
 #     scripts/upstream/divergence-prs/<PR number>;
 #   - a self-check that the JS network guard (client/scripts/
 #     with-network-guard.mjs) still blocks outbound requests.
+#   - scripts/brand/check-old-name.mjs, which fails when the old project name
+#     appears in a tracked path or line outside
+#     scripts/brand/old-name-allowlist.txt, or when an entry of that list
+#     covers nothing any more.
 #
 # Read-only: no secrets, no write permissions, nothing is pushed or published.
 # Only Node built-ins run; no dependencies are installed.
@@ -59,6 +63,12 @@ jobs:
 
       - name: Agent upstream write guard tests
         run: node --test .claude/hooks/*.test.mjs
+
+      - name: Old name check tests
+        run: node --test scripts/brand/*.test.mjs
+
+      - name: Old name outside the allowlist
+        run: node scripts/brand/check-old-name.mjs
 
       - name: Post-sync checks
         run: node scripts/upstream/check.mjs --base HEAD^1

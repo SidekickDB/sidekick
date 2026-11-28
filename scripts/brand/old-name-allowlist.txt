@@ -1,0 +1,97 @@
+# Where the old project name may still appear. Read by check-old-name.mjs,
+# which explains the format: kind | glob | regex or - | layer | reason.
+# Each "## <layer>: ..." heading names the card that removes the layer's entries.
+#
+# The first entry that covers a match decides, so the order is: what stays for
+# good, what is deleted whole, names that cut across directories (one regex
+# each), then what is left per directory. An entry that covers nothing fails
+# the check: each "Remove Instant: ..." card deletes its own entries, and
+# nobody adds one (new exceptions go to the planner).
+
+## permanent: stays for good (licence, upstream syncing, history, the JDK)
+text | NOTICE | - | permanent | Apache-2.0 attribution
+text | README.md | It is not affiliated with or endorsed by Instant\.|Apache-2\.0 InstantDB code | permanent | the one attribution line
+text | UPSTREAM.md | - | permanent | names upstream while syncing continues
+text | scripts/upstream/** | - | permanent | the sync tooling names upstream
+text | .claude/** | - | permanent | the upstream write guard and the agent rules name upstream
+text | .git-blame-ignore-revs | - | permanent | link to the upstream pull request that reformatted the tree
+path | server/resources/migrations/** | - | permanent | applied migrations are history
+text | server/resources/migrations/** | - | permanent | applied migrations are history
+text | scripts/bench/self-hosted/results/*.json | - | permanent | recorded benchmark results
+text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b|\bInstant\)|\bInstant\] | permanent | the JDK class java.time.Instant
+
+## history content: card "Remove Instant: delete Instant's essays, archived emails, timeline and captions"
+path | client/www/_posts/** | - | history content | deleted with the essays
+text | client/www/_posts/** | - | history content | deleted with the essays
+text | client/www/_emails/** | - | history content | deleted with the archived emails
+path | client/www/public/** | - | history content | essay and email images
+text | client/www/public/** | - | history content | essay and email assets, video captions
+
+## Python SDK: card "Remove Instant: delete the Python SDK and its workflows"
+path | client/packages/python/** | - | Python SDK | deleted
+text | client/packages/python/** | - | Python SDK | deleted
+path | examples/python-script/** | - | Python SDK | deleted
+text | examples/python-script/** | - | Python SDK | deleted
+text | .github/workflows/python*.yml | - | Python SDK | deleted
+
+## environment variables: card "Remove Instant: INSTANT_* environment variables to SIDEKICK_*"
+text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
+
+## wire: card "Remove Instant: wire identifiers (headers, session keys, channel, User-Agent)"
+text | ** | [Xx]-[Ii]nstant-[A-Za-z-]+ | wire | request and response headers
+text | ** | [Ii]nstant-(Signature|[A-Za-z]+-[Vv]ersion) | wire | signature and version headers
+text | client/packages/** | @instantdb/[a-z-]+|'@instantdb' | wire | session version keys, BroadcastChannel name
+text | server/** | @instantdb/[a-z-]+ | wire | session version keys
+
+## browser storage: card "Remove Instant: browser and device storage names, with migration"
+text | client/packages/** | instant[_-](\$\{|user_)|'instant_user_'|__instant[A-Za-z_:]* | browser storage | store, cookie and flag names
+
+## SQL: card "Remove Instant: SQL objects, Postgres settings and stack defaults, with migration"
+text | server/** | \binstant_[a-z_]+ | SQL | tables, indexes, type and constraint
+text | self-hosting/** | :-instant\b|instant-bucket|instant-backups|instant-backup- | SQL | database and bucket defaults
+
+## SDK types and config files: card "Remove Instant: SDK types Instant* and config files instant.* to Sidekick names"
+path | ** | instant\.(schema|perms|config|email)\. | SDK types and config files | config file names
+text | ** | instant\.(schema|perms|config|email) | SDK types and config files | config file names
+text | client/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
+text | examples/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
+path | examples/** | - | SDK types and config files | starter routes and helper file names
+path | client/packages/** | [Ii]nstant(?!-app/) | SDK types and config files | source file names
+text | client/packages/** | - | SDK types and config files | identifiers, globals, comments and messages
+
+## visible text: card "Remove Instant: visible text and links (dashboard, docs, examples, sandbox)"
+text | ** | [a-z0-9.-]*instantdb\.com | visible text | hosts
+text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to upstream repositories
+text | README.md | - | visible text | prose
+text | CONTRIBUTING.md | - | visible text | prose
+text | SECURITY.md | - | visible text | prose
+text | RELEASING.md | - | visible text | prose
+text | client/README.md | - | visible text | prose
+text | client/www/** | - | visible text | dashboard, site and docs
+text | client/sandbox/** | - | visible text | sandbox apps
+text | examples/** | - | visible text | examples
+
+## paths: card "Remove Instant: paths, Instant-only infrastructure and leftovers"
+path | client/packages/create-instant-app/** | - | paths | directory moves to create-sidekick-app
+path | client/www/** | - | paths | rules files, snippets and routes
+path | client/sandbox/** | - | paths | sandbox routes
+path | .github/** | - | paths | Instant-only workflow
+text | .github/** | - | paths | Instant-only workflows, action and image names
+text | **/pnpm-lock.yaml | - | paths | stale lockfiles, regenerated
+text | server/.ebextensions/** | - | paths | Instant's hosting, deleted
+text | server/.elasticbeanstalk/** | - | paths | Instant's hosting, deleted
+text | server/infra/** | - | paths | Instant's hosting, deleted
+path | server/athena/** | - | paths | Instant's hosting, deleted
+text | server/athena/** | - | paths | Instant's hosting, deleted
+text | self-hosting/** | - | paths | other self-hosting text
+text | scripts/** | - | paths | bench, smoke and self-hosting scripts
+text | client/* | - | paths | client build and deploy files
+text | client/scripts/** | - | paths | client scripts
+text | .gitignore | - | paths | ignored path under create-instant-app
+text | Makefile | - | paths | comment
+text | dev-llm-rules.md | - | paths | inherited agent rules file
+text | dev-llm-docs/** | - | paths | agent prompt
+
+## server namespaces: card "Remove Instant: server namespaces instant.* and Java package to sidekick.*"
+path | server/** | - | server namespaces | source directories and the Java package
+text | server/** | - | server namespaces | namespaces, entry points, config and prose
