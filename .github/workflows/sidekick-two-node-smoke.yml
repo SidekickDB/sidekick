@@ -8,7 +8,8 @@
 # Read-only: no secrets, no write permissions, nothing is pushed or published.
 # The image is built and loaded locally; the GitHub Actions cache keeps its
 # layers between runs. Runs on demand and on pull requests that change
-# self-hosting files (other than Markdown) or clustering files.
+# self-hosting files (other than Markdown), clustering files, server startup
+# or the database and WAL code.
 name: Two-node smoke test
 
 on:
@@ -31,6 +32,8 @@ on:
       - 'server/src/instant/grpc*.clj'
       - 'server/src/instant/model/app_stream.clj'
       - 'server/src/instant/system_catalog_migration.clj'
+      - 'server/src/instant/core.clj'
+      - 'server/src/instant/jdbc/**'
       - 'scripts/smoke/two-node/**'
       - 'scripts/bench/self-hosted/client.mjs'
       - '.github/workflows/sidekick-two-node-smoke.yml'

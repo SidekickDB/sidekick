@@ -53,6 +53,8 @@ Markdown files), the server's clustering code (`server/src/instant/reactive/ephe
 `model/app_stream.clj`),
 the system catalog migration that both nodes run at startup
 (`server/src/instant/system_catalog_migration.clj`),
+the server's startup (`server/src/instant/core.clj`), the database and WAL
+code (`server/src/instant/jdbc/`),
 `server/deps.edn` (Hazelcast and gRPC versions), the self-hosted Dockerfile,
 the shared client helper
 (`scripts/bench/self-hosted/client.mjs`), this directory or the workflow. The job summary
