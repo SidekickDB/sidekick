@@ -976,7 +976,8 @@ and take its other changes in the file.
   their history record and webhook. Tests
   `server/test/instant/jdbc/stored_isn_check_test.clj`. If upstream raises
   the slot number or adds a table that stores ISNs, keep the check in step
-  with the guide's query.
+  with the guide's query. PR #138 widens the start-up message to a restore
+  where the slot step (`BACKUP.md` step 7) already ran.
 - PR #24: `combine` for `:refresh-presence` in
   `server/src/instant/reactive/session.clj` keeps a full snapshot when one of
   the two queued refreshes is a snapshot; it used to send only the patch, so
