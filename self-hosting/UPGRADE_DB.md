@@ -103,14 +103,17 @@ docker compose exec -T postgres sh -c \
 ### 4. Move the database past the positions it already holds
 
 The server numbers every write with its position in the write-ahead log. It
-stores those numbers in `history` and `webhook_events` for the writes of apps
-that have, or once had, a webhook, and in `app_backups` and `backup_jobs` for
-app backups. A deployment that never had a webhook or an app backup stores no
-positions, and the query below prints `No step needed`. The PostgreSQL 17 database is a new cluster whose log starts
-near the beginning again, so without this step some writes get a number that
-is already stored: they get no history record and no webhook, and a webhook
-created after the upgrade can be sent an older write's data. App data is not
-affected. [BACKUP.md](BACKUP.md#6-move-the-database-past-the-positions-it-already-holds)
+stores those numbers in `history` and `webhook_events` for an app's writes
+made after its first webhook was created, and in `app_backups` and
+`backup_jobs` only for the scheduled whole-database backup, which the shipped
+stack does not run; on-demand app backups store none. A deployment that never
+had a webhook stores no positions, and the query below prints
+`No step needed`. The PostgreSQL 17 database is a new cluster whose log
+starts near the beginning again, so without this step some writes get a
+number that is already stored: they get no history record and no webhook,
+and a webhook created after the upgrade can be sent an older write's data.
+App data is not affected.
+[BACKUP.md](BACKUP.md#6-move-the-database-past-the-positions-it-already-holds)
 explains this, what the command does and how to recover if the server already
 started without this step. When this step is needed and skipped, the server
 refuses to start: it exits with a message that names this step and prints the

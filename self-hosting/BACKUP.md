@@ -258,15 +258,17 @@ step and prints the highest stored position and the current one.
 
 The server numbers every write with its position in Postgres' write-ahead log
 (WAL). It stores those numbers in four tables, and only for some writes:
-`history` and `webhook_events` hold them for the writes of apps that have, or
-once had, a webhook, and `app_backups` and `backup_jobs` for app backups. A
-deployment that never had a webhook or an app backup stores no positions, and
-the query below prints `No step needed`. The restored
-database is a new Postgres cluster whose log starts near the beginning again,
-so without this step the server hands out numbers that are already stored.
-In the test, the restored database started 12.7 MB of log below the highest
-stored position, and of 3,000 writes made after the restore, 1 in one run and
-2 in another got a number that was already stored. For such a write:
+`history` and `webhook_events` hold them for an app's writes made after its
+first webhook was created. `app_backups` and `backup_jobs` hold them only for
+the scheduled whole-database backup, which the shipped stack does not run;
+on-demand app backups store none. A deployment that never had a webhook
+stores no positions, and the query below prints `No step needed`. The
+restored database is a new Postgres cluster whose log starts near the
+beginning again, so without this step the server hands out numbers that are
+already stored. In the test, the restored database started 12.7 MB of log
+below the highest stored position, and of 3,000 writes made after the
+restore, 1 in one run and 2 in another got a number that was already stored.
+For such a write:
 
 - no history record is saved and the webhook is not sent; nothing reports an
   error;
@@ -394,14 +396,17 @@ start. This is the same step as in [UPGRADE_DB.md](UPGRADE_DB.md).
 
 When the server starts, it delivers the webhook events that the backup holds
 as not yet delivered: those still waiting or in progress when the backup was
-taken, and failed ones waiting for a retry, once the retry is due. They go to the webhook URLs
-in the backup, possibly days after the writes they describe. An event
-delivered after the backup was taken is in the backup as not yet delivered,
-so it is sent again. The server only looks at events created in the current
-and the previous 30-day period, so up to 30 to 60 days old depending on the
-date, and not at events that had used up their attempts. A repeated delivery
-carries the same `idempotencyKey` as the first one, so receivers can use it to
-skip what they already handled (see the
+taken, and, once their retry is due, ones whose last attempt failed and that
+wait for a retry. They go to the URLs of the webhooks that are active in the
+backup, possibly days after the writes they describe. An event that was
+waiting at backup time and delivered later is in the backup as not yet
+delivered, so it is sent again. The server takes events from the last 30 days
+always, older ones up to 60 days old depending on the date, but not events
+that had used up their attempts. They are signed with the key the server has
+now, so without the original `override.edn` they fall under
+[The server keys](#the-server-keys). A repeated delivery carries the same
+`idempotencyKey` as the first one, so receivers can use it to skip what they
+already handled (see the
 [webhooks docs](../client/www/app/docs/webhooks/page.md)).
 
 ```sh
