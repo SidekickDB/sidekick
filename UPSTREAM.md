@@ -964,6 +964,18 @@ and take its other changes in the file.
 - PR #16: `server/src/instant/db/attr_sketch.clj` loads attr sketches on its
   own virtual-thread executor instead of `ForkJoinPool.commonPool()`, with
   `server/test/instant/db/attr_sketch_lookup_test.clj`.
+- PR #134: `server/src/instant/jdbc/stored_isn_check.clj`, run as the
+  start-up step `:stored-isn-check` right after `:aurora` in
+  `server/src/instant/core.clj`, refuses to start when the highest stored
+  ISN with `invalidator-slot-num` (in `history`, `webhook_events`,
+  `app_backups`, `backup_jobs`) is above `pg_current_wal_lsn()`. That
+  happens after a restore that skipped the guide step "Move the database
+  past the positions it already holds" (`self-hosting/BACKUP.md` step 6,
+  `self-hosting/UPGRADE_DB.md` step 4), and new writes would silently lose
+  their history record and webhook. Tests
+  `server/test/instant/jdbc/stored_isn_check_test.clj`. If upstream raises
+  the slot number or adds a table that stores ISNs, keep the check in step
+  with the guide's query.
 - PR #24: `combine` for `:refresh-presence` in
   `server/src/instant/reactive/session.clj` keeps a full snapshot when one of
   the two queued refreshes is a snapshot; it used to send only the patch, so
