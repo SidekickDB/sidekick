@@ -3,18 +3,21 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import type { InstantApp, OAuthServiceProvider } from '@/lib/types';
 import type { Role } from '@/pages/dash';
+import type { Workspace } from '@/lib/hooks/useWorkspace';
 
 // The billing response that tells a self-hosted dashboard whether the
-// included plan can be activated.
+// included plan can be activated. An empty path is no request, as in SWR.
 const billing = vi.hoisted(() => ({
   current: { isLoading: false, data: { 'self-hosted-plan-enabled': true } } as {
     isLoading: boolean;
     data?: { 'self-hosted-plan-enabled': boolean };
+    error?: Error;
   },
 }));
 vi.mock('@/lib/auth', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useAuthedFetch: () => billing.current,
+  useAuthedFetch: (path: string) =>
+    path ? billing.current : { isLoading: false },
 }));
 vi.mock('@/components/dash/MainDashLayout', () => ({
   useFetchedDash: () => ({
@@ -78,7 +81,7 @@ async function load(selfHosted: boolean) {
       />,
     );
 
-  const admin = (role: Role) =>
+  const admin = (role: Role, workspace?: Workspace) =>
     renderToStaticMarkup(
       <Admin
         app={
@@ -94,7 +97,7 @@ async function load(selfHosted: boolean) {
         onDelete={() => {}}
         role={role}
         nav={() => {}}
-        workspace={{ type: 'personal', apps: [] }}
+        workspace={workspace ?? { type: 'personal', apps: [] }}
       />,
     );
 
@@ -144,9 +147,23 @@ test(
 
 const included = 'The Pro plan is included with this self-hosted instance';
 const upgrade = 'Upgrade to a paid plan to invite teammates to this app.';
+const askOperator = 'Ask the operator of this instance.';
+const orgWorkspace = {
+  type: 'org',
+  org: { id: 'org-1', paid: false },
+  members: [],
+  apps: [],
+} as unknown as Workspace;
+
+// No button or link to a Billing tab, which self-hosted builds do not have.
+function expectNoBillingLink(html: string) {
+  expect(html).not.toContain('Upgrade to Pro');
+  expect(html).not.toContain('startup plan');
+  expect(html).not.toContain('tab=billing');
+}
 
 test(
-  'self-hosted: a server without the included plan offers the paid plan',
+  'self-hosted: a server without the included plan points to its operator',
   slow,
   async () => {
     billing.current = {
@@ -155,11 +172,34 @@ test(
     };
     const { admin, orgMembers } = await load(true);
     for (const role of ['owner', 'admin'] as Role[]) {
-      const html = admin(role);
-      expect(html).not.toContain(included);
-      expect(html).not.toContain('Activate Pro for free');
-      expect(html).toContain(upgrade);
+      for (const workspace of [undefined, orgWorkspace]) {
+        const html = admin(role, workspace);
+        expect(html).not.toContain(included);
+        expect(html).not.toContain('Activate Pro for free');
+        expect(html).not.toContain(upgrade);
+        expect(html).toContain(askOperator);
+        expectNoBillingLink(html);
+      }
     }
+
+    const org = orgMembers();
+    expect(org).not.toContain('Activate Startup for free');
+    expect(org).toContain('>Invite<');
+    expectNoBillingLink(org);
+  },
+);
+
+test(
+  'self-hosted: a failed billing request offers no plan and no link',
+  slow,
+  async () => {
+    billing.current = { isLoading: false, error: new Error('failed') };
+    const { admin, orgMembers } = await load(true);
+    const html = admin('owner', orgWorkspace);
+    expect(html).not.toContain(included);
+    expect(html).not.toContain('Activate Pro for free');
+    expect(html).toContain(askOperator);
+    expectNoBillingLink(html);
 
     const org = orgMembers();
     expect(org).not.toContain('Activate Startup for free');
@@ -175,6 +215,7 @@ test(
     const html = admin('owner');
     expect(html).toContain(included);
     expect(html).not.toContain(upgrade);
+    expect(html).not.toContain(askOperator);
 
     const org = orgMembers();
     expect(org).toContain('Activate Startup for free');
@@ -191,9 +232,25 @@ test(
     const html = admin('owner');
     expect(html).not.toContain(included);
     expect(html).not.toContain(upgrade);
+    expect(html).not.toContain(askOperator);
 
     const org = orgMembers();
     expect(org).not.toContain('Activate Startup for free');
     expect(org).not.toContain('>Invite<');
+  },
+);
+
+test(
+  'hosted: the app asks for no billing and keeps the upgrade callout',
+  slow,
+  async () => {
+    const { admin } = await load(false);
+    const html = admin('owner', orgWorkspace);
+    expect(html).toContain(upgrade);
+    expect(html).toContain('Upgrade to Pro');
+    expect(html).toContain('Or upgrade the org to the startup plan');
+    expect(html).toContain('/dash/org?org=org-1&amp;tab=billing');
+    expect(html).not.toContain(included);
+    expect(html).not.toContain(askOperator);
   },
 );

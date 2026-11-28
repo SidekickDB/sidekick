@@ -479,7 +479,9 @@ export function Admin({
 
             {/* SidekickDB: the server lets only the app's owner activate the
                 included plan, so other admins are told who can. Nothing is
-                shown until the server has said whether the plan is enabled. */}
+                shown until the server has said whether the plan is enabled.
+                Without it (or without an answer), a self-hosted build has no
+                Billing page to link to, so it points to the operator. */}
             {!canAddMembers &&
             selfHostedPlanEnabled &&
             isMinRole('owner', role) ? (
@@ -501,7 +503,17 @@ export function Admin({
                   owner of this app can activate it to invite teammates.
                 </FieldHint>
               </Callout>
-            ) : !canAddMembers && !selfHostedBilling.isLoading ? (
+            ) : !canAddMembers && isSelfHosted ? (
+              selfHostedBilling.isLoading ? null : (
+                <Callout>
+                  <FieldHint>
+                    Inviting teammates to this app needs a paid plan, which this
+                    self-hosted instance does not offer from the dashboard. Ask
+                    the operator of this instance.
+                  </FieldHint>
+                </Callout>
+              )
+            ) : !canAddMembers ? (
               <Callout>
                 <FieldHint>
                   Upgrade to a paid plan to invite teammates to this app.
