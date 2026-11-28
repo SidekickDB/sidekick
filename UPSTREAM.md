@@ -423,6 +423,17 @@ unless they start with `client/`):
   when self-hosted, as shared dev credentials exist only if the operator
   configured them, and says so when saving with them fails. Tested in
   `__tests__/self-hosted-dash-actions.test.tsx`.
+- **Included plan offered only where the server enables it** (PR #132):
+  `client/www/components/admin/AdminPage.tsx` and
+  `components/dash/org-management/Members.tsx` read
+  `self-hosted-plan-enabled` from the billing response before offering
+  "Activate … for free". It is false when the server has a Stripe key. Then,
+  and when the request fails, the Team section says a paid plan is needed and
+  to ask the operator, with no button or link (a self-hosted build has no
+  Billing page), and the org page shows the disabled Invite button. Nothing
+  is shown while the response loads; an error counts as an answer. Hosted
+  builds send no billing request from these pages and keep the "Upgrade to a
+  paid plan" callout. Tested in `__tests__/self-hosted-dash-actions.test.tsx`.
 - **No outside loads** (PR #107): `client/www/lib/monaco.ts` reads the editor
   types from the dashboard instead of unpkg, and `lib/monacoLoader.ts` points
   `@monaco-editor/react` at the dashboard's own Monaco instead of jsdelivr
@@ -467,7 +478,8 @@ and the `self-hosting/` compose files (variable passed to `www`).
 (`sync.mjs` does this). If upstream re-introduces the font, the star count, the
 feedback app or the chat, drop that part. Keep the `/pure` Stripe import and
 the self-hosted billing and Google-login conditions, the owner-only Activate
-callout and the self-hosted default in the Google client form. Keep the
+callout (gated on `self-hosted-plan-enabled`) and the self-hosted default in
+the Google client form. Keep the
 narrow `public/`
 copy in `client/Dockerfile.www` and the self-hosted allowlist in
 `next.config.js`; a `public/` file upstream adds stays out of the image unless
