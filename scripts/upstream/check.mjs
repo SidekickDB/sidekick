@@ -327,11 +327,17 @@ function checkReleaseShape(rel, spec, { jobs, triggers, top }) {
   for (const { job, run, before } of spec.steps ?? []) {
     const steps = jobs.find((j) => j.name === job)?.steps ?? [];
     const has = (re) => steps.findIndex((s) => s.lines.some(({ text }) => re.test(text)));
-    const at = has(run);
+    // A step that never runs, or whose failure is ignored, does not count.
+    const at = steps.findIndex(
+      (s) =>
+        !isFalse(s.if) &&
+        s.lines.some(({ text }) => run.test(text)) &&
+        !s.lines.some(({ text }) => /^\s*-?\s*continue-on-error:(?!\s*false\s*(#.*)?$)/.test(text)),
+    );
     const end = has(before);
     if (at < 0 || end < 0 || at > end)
       out.push(
-        `${rel}: release job "${job}" must have a step matching ${run} before its first step matching ${before}`,
+        `${rel}: release job "${job}" must have a step matching ${run}, not disabled and without continue-on-error, before its first step matching ${before}`,
       );
   }
   return out;

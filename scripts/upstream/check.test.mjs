@@ -489,6 +489,22 @@ test("the image release keeps its version tag checks before building and publish
     withWorkflows((d) => edit(d, IMAGES, MANIFEST_CHECK, "")),
     'release job "manifest" must have a step matching',
   );
+  // Switched off, or allowed to fail: does not count.
+  for (const [check, job] of [
+    [BUILD_CHECK, "build"],
+    [MANIFEST_CHECK, "manifest"],
+  ])
+    for (const line of ["        if: false\n", "        continue-on-error: true\n"]) {
+      const head = check.slice(0, check.indexOf("\n") + 1);
+      const off =
+        line.includes("if:") && check.includes("        if: ")
+          ? check.replace(/        if: .*\n/, line)
+          : check.replace(head, head + line);
+      failsWith(
+        withWorkflows((d) => edit(d, IMAGES, check, off)),
+        `release job "${job}" must have a step matching`,
+      );
+    }
   // Moved after the publish step (the last step of the file).
   failsWith(
     withWorkflows((d) => {
@@ -979,7 +995,13 @@ test("LLM_RULES lists the source and every tracked target of gen-llm-rules.ts", 
   const template = paths(src.match(/^const TEMPLATE_PATH = .*$/m)[0]);
   const block = src.match(/^const TARGETS = \[[\s\S]*?^\];/m)[0];
   const targets = paths(block);
-  assert.equal(targets.length, block.match(/\bpath\.\w+\(/g).length, "a TARGETS entry this test cannot read");
+  // Anything left besides those entries, commas and comments is an entry
+  // this test cannot read (a string literal, a variable, a spread, ...).
+  const rest = block
+    .replace(/^const TARGETS = \[|\];$/g, "")
+    .replace(/path\.join\(\s*__dirname,\s*'[^']+',?\s*\)/g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+  assert.match(rest, /^[\s,]*$/, `TARGETS entries this test cannot read: ${rest.trim()}`);
   const tracked = spawnSync("git", ["ls-files", "--", ...targets], {
     cwd: repo,
     encoding: "utf8",
