@@ -5,7 +5,7 @@
 This houses SidekickDB's javascript monorepo! Here's the lay of the land:
 
 1. [`www/`](./www/)
-   1. This is a nextjs app. It’s the frontend for [instantdb.com](https://instantdb.com), including the dashboard and docs.
+   1. This is a nextjs app. It’s SidekickDB's frontend: the dashboard, the site and the docs.
 2. [`packages/`](./packages/)
    1. These are where our client libraries live:
       1. [`@sidekickdb/core`](./packages/core)
@@ -56,7 +56,7 @@ cd packages/create-instant-app && pnpm run dev
 
 ## Dashboard & Docs
 
-Visit [localhost:3000](http://localhost:3000), and you'll see Instant's homepage. You can make changes to the marketing pages, dashboard, or docs here.
+Visit [localhost:3000](http://localhost:3000), and you'll see the homepage. You can make changes to the marketing pages, dashboard, or docs here.
 
 If you press `cmd + shift + 9`, you'll also see a devtool window pop up. This can be useful if you want to enable feature flags.
 
@@ -72,7 +72,7 @@ Now all requests will go to your local backend at [localhost:8888](http://localh
 
 ### Show client logs
 
-The instant client can show development logs. You can turn this on by writing:
+The SidekickDB client can show development logs. You can turn this on by writing:
 
 ```javascript
 localStorage.setItem('__instantLogging', true);
@@ -122,8 +122,8 @@ We publish our packages through GitHub actions with [https://docs.npmjs.com/trus
 To publish a new package:
 
 1. Create the package on npm
-2. Add `instantdb/instant` as a trusted publisher with js.yml as the workflow file from the package's settings [https://docs.npmjs.com/trusted-publishers#step-1-add-a-trusted-publisher-on-npmjscom](https://docs.npmjs.com/trusted-publishers#step-1-add-a-trusted-publisher-on-npmjscom)
-3. Make sure you have all of the fields needed for provenance in your package.json (your best bet is to copy https://github.com/instantdb/instant/blob/main/client/packages/core/package.json)
+2. Add `SidekickDB/sidekick` as a trusted publisher with sidekick-release-npm.yml as the workflow file from the package's settings [https://docs.npmjs.com/trusted-publishers#step-1-add-a-trusted-publisher-on-npmjscom](https://docs.npmjs.com/trusted-publishers#step-1-add-a-trusted-publisher-on-npmjscom) (see [RELEASING.md](../RELEASING.md))
+3. Make sure you have all of the fields needed for provenance in your package.json (your best bet is to copy [packages/core/package.json](./packages/core/package.json))
 4. Update `PACKAGE_PATHS` in `script/publish_pacakges.clj`
 
 ## Internal Apps
@@ -136,7 +136,7 @@ complex pages or apps we separate logic across
 - `www/components` for React components
 - `www/pages` for Next.js pages
 
-To illustrate a concrete example, providing feedback for the docs is powered by its own Instant
+To illustrate a concrete example, providing feedback for the docs is powered by its own SidekickDB
 app! We also have an internal dashboard to view feedback. Some notes on how this
 is structured:
 

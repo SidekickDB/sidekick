@@ -80,7 +80,7 @@ export const httpExamples = [
   {
     label: 'Query',
     code: `# Read data with InstaQL
-curl -X POST "https://api.instantdb.com/admin/query" \\
+curl -X POST "$API_URI/admin/query" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer $ADMIN_TOKEN" \\
   -H "App-Id: $APP_ID" \\
@@ -89,7 +89,7 @@ curl -X POST "https://api.instantdb.com/admin/query" \\
   {
     label: 'Transact',
     code: `# Write data with InstaML
-curl -X POST "https://api.instantdb.com/admin/transact" \\
+curl -X POST "$API_URI/admin/transact" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer $ADMIN_TOKEN" \\
   -H "App-Id: $APP_ID" \\
@@ -98,7 +98,7 @@ curl -X POST "https://api.instantdb.com/admin/transact" \\
   {
     label: 'Subscribe',
     code: `# Stream real-time updates over SSE
-curl -N -X POST "https://api.instantdb.com/admin/subscribe-query" \\
+curl -N -X POST "$API_URI/admin/subscribe-query" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer $ADMIN_TOKEN" \\
   -H "App-Id: $APP_ID" \\
@@ -107,14 +107,14 @@ curl -N -X POST "https://api.instantdb.com/admin/subscribe-query" \\
   {
     label: 'Get user',
     code: `# Fetch a user by email, id, or refresh token
-curl -X GET "https://api.instantdb.com/admin/users?email=alyssa@instantdb.com" \\
+curl -X GET "$API_URI/admin/users?email=alyssa@example.com" \\
   -H "Authorization: Bearer $ADMIN_TOKEN" \\
   -H "App-Id: $APP_ID"`,
   },
   {
     label: 'Upload',
-    code: `# Upload files to Instant Storage
-curl -X PUT "https://api.instantdb.com/admin/storage/upload" \\
+    code: `# Upload files to SidekickDB Storage
+curl -X PUT "$API_URI/admin/storage/upload" \\
   -H "Authorization: Bearer $ADMIN_TOKEN" \\
   -H "App-Id: $APP_ID" \\
   -F "file=@photo.png"`,

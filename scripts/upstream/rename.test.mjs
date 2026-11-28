@@ -415,6 +415,21 @@ test("docs links get SidekickDB's host only in the listed paths", () => {
       "    https://instantdb.com/docs/instaql`,\n",
       "    https://sidekickdb.co/docs/instaql`,\n",
     ],
+    [
+      "client/www/components/dash/Onboarding.tsx",
+      '<a href="https://www.instantdb.com/docs/auth">\n',
+      '<a href="https://sidekickdb.co/docs/auth">\n',
+    ],
+    [
+      "client/sandbox/react-nextjs/instant.perms.ts",
+      "// Docs: https://www.instantdb.com/docs/permissions\n",
+      "// Docs: https://sidekickdb.co/docs/permissions\n",
+    ],
+    [
+      "examples/stripe-credits/src/instant.schema.ts",
+      "// Docs: https://www.instantdb.com/docs/modeling-data\n",
+      "// Docs: https://sidekickdb.co/docs/modeling-data\n",
+    ],
   ];
   for (const [f, t, want] of cases) {
     assert.equal(norm(f, t), want, f);
@@ -422,9 +437,9 @@ test("docs links get SidekickDB's host only in the listed paths", () => {
   }
   // Outside the listed paths, and paths that only start with "/docs", stay.
   for (const [f, t] of [
-    ["client/www/app/essays/a.md", "https://www.instantdb.com/docs/x\n"],
+    ["client/www/_posts/a.md", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/mcp/README.md", "https://www.instantdb.com/docs/x\n"],
-    ["examples/todos/src/a.ts", "https://www.instantdb.com/docs/x\n"],
+    ["client/packages/react/src/a.ts", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/platform/src/other.ts", "https://instantdb.com/docs\n"],
     ["client/packages/cli/src/a.ts", "https://www.instantdb.com/docsearch\n"],
   ]) {
@@ -456,7 +471,7 @@ test("other instantdb.com links in the docs-host paths are leftovers", () => {
   }
   // Outside the listed paths nothing is reported.
   assert.deepEqual(
-    scanLeftovers("examples/todos/README.md", "https://instantdb.com\n"),
+    scanLeftovers("client/packages/react/README.md", "https://instantdb.com\n"),
     [],
   );
 });

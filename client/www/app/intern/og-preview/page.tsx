@@ -271,7 +271,7 @@ function OgPanel({
               marginBottom: 4,
             }}
           >
-            instantdb.com
+            sidekickdb.co
           </div>
           <div
             style={{

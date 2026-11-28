@@ -4,7 +4,7 @@ import { LogoType } from '../marketingUi';
 
 const twitterUrl = 'https://twitter.com/instant_db';
 const discordUrl = 'https://discord.com/invite/VU53p7uQcE';
-const githubUrl = 'https://github.com/instantdb/instant';
+const githubUrl = 'https://github.com/SidekickDB/sidekick';
 
 const footerLinks = {
   Product: [
@@ -23,7 +23,6 @@ const footerLinks = {
   Company: [
     { href: '/about', label: 'About' },
     { href: '/hiring', label: 'Careers' },
-    { href: 'mailto:hello@instantdb.com', label: 'Contact' },
     { href: '/privacy', label: 'Privacy Policy' },
     { href: '/terms', label: 'Terms' },
   ],

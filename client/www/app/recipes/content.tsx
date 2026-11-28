@@ -359,7 +359,7 @@ function RoomStatus({ db, appId }: { db: InstantDB; appId: string }) {
 type InstantDB = InstantReactWebDatabase<InstantUnknownSchema>;
 
 function recipesUrl(appId: string) {
-  return 'https://instantdb.com/recipes?app=' + appId;
+  return `${window.location.origin}/recipes?app=${appId}`;
 }
 
 function recipePageUrl(host: string, pathName: string, appId: string) {

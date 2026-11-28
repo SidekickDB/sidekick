@@ -1224,10 +1224,28 @@ project as SidekickDB:
   `learn` bullet in `using-llms/page.md` says what it returns. Resolving: keep
   `learn.ts`, the copy and the host swap; write upstream's README changes into
   SidekickDB's text by hand.
+- `client/sandbox/*/README.md` and links in the sandbox, the site and the
+  examples: the sandbox READMEs show no Instant logo, and the sveltekit
+  sandbox's docs card has no Instant logo and reads "SidekickDB Docs". The
+  sandbox's links to its own READMEs and to `server/deps.edn`, the site's
+  GitHub links (`components/marketingUi.tsx`, `components/new-landing/Footer.tsx`,
+  `app/product/{auth,database}/content.tsx`) point at `SidekickDB/sidekick`;
+  the footer has no contact address; the recipes share link
+  (`app/recipes/content.tsx`) uses the dashboard's own origin; the Open Graph
+  preview (`app/intern/og-preview/page.tsx`) shows sidekickdb.co; the HTTP
+  samples on the admin SDK page (`lib/product/admin-sdk/examples.ts`) call
+  `$API_URI`; `examples/stripe-one-off/.env.example` names the SidekickDB
+  dashboard. Sample addresses in the sandbox are at example.com. Left as
+  upstream's: default API hosts in code (`client/sandbox/*/config.ts`,
+  `client/www/lib/config.ts`, `components/dash/Backups.tsx`,
+  `examples/vercel-ai-sdk/src/lib/mockModel.ts`), the dev hosts in
+  `client/sandbox/react-nextjs/README.md`, and rules files whose path a later
+  change renames. Resolving: keep SidekickDB's links and text; remove a new
+  Instant logo or instantdb.com link, never invent a URL.
 - `README.md`: the body is SidekickDB's own text. It links to the docs pages
-  in `client/www/app/docs` as served at sidekickdb.co/docs, names
-  self-hosting as the way to get started and credits InstantDB's authors for
-  the design.
+  in `client/www/app/docs` as served at sidekickdb.co/docs and names
+  self-hosting as the way to get started. InstantDB is named only in the
+  attribution line.
 - `client/www/app/layout.tsx` and `client/www/pages/_app.tsx` (`FavIconMeta`)
   link no favicons, touch icons or tiles and set the application name
   "SidekickDB"; Instant's files stay in `public/img/icon` until a SidekickDB
@@ -1257,7 +1275,8 @@ project as SidekickDB:
   `Backups.tsx`. Resolving: keep SidekickDB's text and give a string upstream
   adds to these pages the same treatment; if upstream adds icons back to
   `metadata` or `FavIconMeta`, drop them.
-- `CONTRIBUTING.md`: SidekickDB's own; upstream has none.
+- `CONTRIBUTING.md`: SidekickDB's own; upstream has none. It names upstream
+  only as "upstream", like `SECURITY.md`.
 - PR #61: what `sidekick-cli` and `create-sidekick-app` print.
   `create-instant-app/src/utils/title.ts` shows a plain-text title, not
   upstream's logo banner. Printed strings in `client/packages/cli/src` and
@@ -1277,7 +1296,8 @@ project as SidekickDB:
   mention the Python SDK.
 - Docs links in what the CLI and `create-sidekick-app` print and write, the
   headers `platform/src/perms.ts` and `schema.ts` generate (and their tests),
-  the agent rules and the 12 starters under `examples/` point at
+  the MCP server, everything under `client/www/` (essays and archived emails
+  aside), `client/sandbox/` and `examples/` point at
   `https://sidekickdb.co/docs/...` with upstream's path, anchor and `.md`
   suffix. Other instantdb.com links there are removed: "get started for free
   at https://instantdb.com" in `examples/vercel-ai-sdk/src/prompts/system.txt`.
@@ -1287,8 +1307,8 @@ project as SidekickDB:
   instantdb.com link in those paths is an `instant-site-link` leftover.
   `api.instantdb.com` is a different host and is not touched here. To
   resolve such a leftover, remove the link or name the user's SidekickDB
-  dashboard in words; never invent a URL. If upstream adds a starter that
-  `create-sidekick-app` offers, add it to `DOCS_HOST_PATHS`.
+  dashboard in words; never invent a URL. A new starter under `examples/` is
+  covered already.
 - `self-hosting/README.md`, `client/README.md`, `server/README.md`: title and
   first lines.
 

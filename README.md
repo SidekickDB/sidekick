@@ -21,7 +21,7 @@ Here is a barebones chat app in about 12 lines:
 ```javascript
 // ༼ つ ◕_◕ ༽つ Real-time Chat
 // ----------------------------------
-// * Updates instantly
+// * Updates in real time
 // * Multiplayer
 // * Works offline
 
@@ -51,9 +51,9 @@ function Chat() {
 
 Most apps start with the server: databases, caches, ORMs and endpoints. Then comes client-side code: stores, selectors and mutators. Then optimistic updates, offline support and realtime, each with its own machinery. Every new feature goes through the same steps again.
 
-InstantDB's authors saw that most of this work is a database problem in disguise, and SidekickDB keeps their design.
+Most of this work is a database problem in disguise, and SidekickDB is built on that idea.
 
-<!-- SidekickDB: diagrams load from the copies in this repository, not from instantdb.com. -->
+<!-- SidekickDB: diagrams load from the copies in this repository. -->
 <p align="center">
   <img alt="How a client-side database replaces stores, selectors, endpoints and caches" src="./client/www/public/readmes/compression.svg">
 </p>

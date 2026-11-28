@@ -68,9 +68,6 @@ text | client/packages/** | - | SDK types and config files | identifiers, global
 ## visible text: card "Remove Instant: visible text and links (dashboard, docs, examples, sandbox)"
 text | ** | [a-z0-9.-]*instantdb\.com | visible text | hosts
 text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to upstream repositories
-text | README.md | - | visible text | prose
-text | CONTRIBUTING.md | - | visible text | prose
-text | SECURITY.md | - | visible text | prose
 text | RELEASING.md | - | visible text | prose
 text | client/README.md | - | visible text | prose
 text | client/www/** | - | visible text | dashboard, site and docs

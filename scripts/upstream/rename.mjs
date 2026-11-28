@@ -375,7 +375,7 @@ const COMMON_RULES = [
   {
     id: "docs-host",
     // Docs links in what the CLI and create-sidekick-app print and write, the
-    // agent rules, the MCP server, the offered starters and the docs pages
+    // MCP server, the dashboard, site and docs, the sandbox and the examples
     // point at SidekickDB's docs site; the path stays.
     re: /https?:\/\/(?:www\.)?instantdb\.com(?=\/docs(?![\w-]))/g,
     to: "https://sidekickdb.co",
@@ -394,27 +394,12 @@ export const DOCS_HOST_PATHS = [
   "client/packages/platform/src/schema.ts",
   "client/packages/platform/__tests__/src/perms.test.ts",
   "client/packages/platform/__tests__/src/schema.test.ts",
-  "client/www/lib/intern/instant-rules.md",
-  // The docs pages and their chrome.
-  "client/www/app/docs/",
-  "client/www/components/docs/",
-  "client/www/components/DocsPage.jsx",
-  "client/www/data/docsNavigation.js",
-  // The starters create-sidekick-app offers.
-  ...[
-    "next-js-app-dir",
-    "vite-react",
-    "vite-vanilla",
-    "expo",
-    "tanstack-start",
-    "tanstack-start-with-tanstack-query",
-    "bun-react",
-    "solidjs-vite",
-    "sveltekit",
-    "vue-vite",
-    "vercel-ai-sdk",
-    "ai-chat",
-  ].map((s) => `examples/${s}/`),
+  // The dashboard, the site, the docs pages and the agent rules (essays and
+  // archived emails are in EXCLUDED_DIRS).
+  "client/www/",
+  "client/sandbox/",
+  // The examples, including the starters create-sidekick-app offers.
+  "examples/",
 ];
 
 export function isDocsHostPath(file) {

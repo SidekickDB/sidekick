@@ -34,7 +34,7 @@ const perms = {
 function App({ app }: { app: { id: string; 'admin-token': string } }) {
   const [results, setResults] = useState<TestResult[]>([]);
   const [running, setRunning] = useState(false);
-  const userEmail = 'alice@instantdb.com';
+  const userEmail = 'alice@example.com';
   const appId = app.id;
   const adminToken = app['admin-token'];
 
@@ -47,7 +47,7 @@ function App({ app }: { app: { id: string; 'admin-token': string } }) {
 
     const dbWithToken = init({ ...config, appId, adminToken });
 
-    const bobToken = await dbWithToken.auth.createToken('bob@instantdb.com');
+    const bobToken = await dbWithToken.auth.createToken('bob@example.com');
     const bobUser = await dbWithToken.auth.verifyToken(bobToken);
     const aliceToken = await dbWithToken.auth.createToken(userEmail);
     const aliceUser = await dbWithToken.auth.verifyToken(aliceToken);

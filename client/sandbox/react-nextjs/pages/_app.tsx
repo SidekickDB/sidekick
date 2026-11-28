@@ -13,7 +13,7 @@ function MyApp({ Component, pageProps }: AppProps) {
         <p>
           Take a look at the{' '}
           <a
-            href="https://github.com/instantdb/instant/tree/main/client/sandbox/react-nextjs"
+            href="https://github.com/SidekickDB/sidekick/tree/main/client/sandbox/react-nextjs"
             className="text-blue-500 underline"
           >
             <code>sandbox/react-nextjs</code> README

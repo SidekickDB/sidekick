@@ -1,7 +1,4 @@
 <p align="center">
-  <a href="#">
-    <img alt="Shows the Instant logo" src="https://instantdb.com/img/icon/android-chrome-512x512.png" width="10%">
-  </a>
   <h1 align="center">sandbox/strong-init-vite</h1>
 </p>
 
