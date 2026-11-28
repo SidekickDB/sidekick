@@ -290,10 +290,29 @@ function reportNewCommits({ root, ours, theirs, base, attribution }) {
       );
     }
   }
-  const atOldPaths = files.filter((f) => movedFrom(f));
-  if (atOldPaths.length)
+  // Upstream's changes at paths SidekickDB moved (PATH_RENAMES). A deletion
+  // there merges cleanly when git does not pair the paths, and the file
+  // stays at the new path: a person decides.
+  const deletedUpstream = new Set(
+    lines(
+      git(
+        [
+          "diff",
+          "--name-only",
+          "--no-renames",
+          "--diff-filter=D",
+          base,
+          theirs,
+        ],
+        { cwd: root },
+      ),
+    ),
+  );
+  for (const f of files.filter((f) => movedFrom(f)))
     flags.push(
-      `Upstream changed ${atOldPaths.length} file(s) at paths SidekickDB moved (PATH_RENAMES in scripts/upstream/rename.mjs); they are merged into the new paths, e.g. ${atOldPaths[0]} -> ${renamePath(atOldPaths[0])}.`,
+      deletedUpstream.has(f)
+        ? `Deleted upstream at an old path: ${f}. Decide whether to delete ${renamePath(f)} (PATH_RENAMES in scripts/upstream/rename.mjs).`
+        : `Changed upstream at an old path: ${f} is merged into ${renamePath(f)} (PATH_RENAMES in scripts/upstream/rename.mjs).`,
     );
   for (const p of newPkgs)
     flags.push(
@@ -413,7 +432,7 @@ function upstreamAlreadyInOurHistory(root, file, ours, base, normalize) {
   return false;
 }
 
-function resolveConflicts({ root, attribution, upstreamFiles, ours, base }) {
+export function resolveConflicts({ root, attribution, upstreamFiles, ours, base }) {
   const results = {
     resolved: [],
     keptDeleted: [],
@@ -1068,9 +1087,12 @@ function main() {
   process.exitCode = code;
 }
 
-try {
-  main();
-} catch (e) {
-  console.error(`sync: ${e.message}`);
-  process.exit(3);
+// Run as a script; the tests import resolveConflicts.
+if (process.argv[1]?.endsWith("sync.mjs")) {
+  try {
+    main();
+  } catch (e) {
+    console.error(`sync: ${e.message}`);
+    process.exit(3);
+  }
 }

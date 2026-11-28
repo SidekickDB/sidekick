@@ -259,6 +259,62 @@ test("path rules: references are rewritten, also in excluded paths", () => {
   }
 });
 
+test("path rules: links to Instant's site and repository keep the old path", () => {
+  const links = [
+    "[x](https://www.instantdb.com/docs/create-instant-app)",
+    "see https://instantdb.com/docs/create-instant-app#flags",
+    "https://github.com/instantdb/instant/tree/main/client/packages/create-instant-app/src",
+    "https://github.com/instantdb/instant/blob/v1.0.0/client/packages/create-instant-app/README.md",
+  ];
+  for (const f of [
+    "client/packages/react/README.md",
+    ".github/workflows/x.yml",
+  ]) {
+    for (const l of links)
+      assert.equal(norm(f, `${l}\n`), `${l}\n`, `${f}: ${l}`);
+  }
+  // Reported, since the link names Instant's copy.
+  const left = scanLeftovers(
+    "client/packages/react/README.md",
+    `${links[0]}\n`,
+  );
+  assert.deepEqual(
+    left.map((l) => l.id),
+    ["create-app-name"],
+  );
+  assert.match(left[0].hint, /link to Instant's site or repository/);
+  // SidekickDB's own repository, npm and relative links get the new path;
+  // a link and a plain path on one line are told apart.
+  const t =
+    [
+      "https://github.com/SidekickDB/sidekick/tree/main/client/packages/create-instant-app",
+      "https://www.npmjs.com/package/create-instant-app",
+      "https://www.instantdb.com/docs (then cd packages/create-instant-app)",
+    ].join("\n") + "\n";
+  assert.equal(
+    norm("client/packages/react/README.md", t),
+    [
+      "https://github.com/SidekickDB/sidekick/tree/main/client/packages/create-sidekick-app",
+      "https://www.npmjs.com/package/create-sidekick-app",
+      "https://www.instantdb.com/docs (then cd packages/create-sidekick-app)",
+    ].join("\n") + "\n",
+  );
+});
+
+test("path rules: a docs link moved by docs-host gets the new route in one pass", () => {
+  const f = "client/www/app/docs/a/page.md";
+  const once = normalizeText(
+    f,
+    "[x](https://www.instantdb.com/docs/create-instant-app#flags)\n",
+  );
+  assert.equal(
+    once.text,
+    "[x](https://sidekickdb.co/docs/create-sidekick-app#flags)\n",
+  );
+  assert.equal(normalizeText(f, once.text).changes.length, 0);
+  assert.deepEqual(scanLeftovers(f, once.text), []);
+});
+
 test("package.json: names, deps, scripts, metadata; bin alias kept", () => {
   const pkg = `{
   "name": "instant-cli",

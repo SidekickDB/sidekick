@@ -35,6 +35,7 @@ import path from "node:path";
 import { git, lines, repoRoot, run, showBlob } from "./git.mjs";
 import {
   isBinary,
+  isExcluded,
   isUntouched,
   isWorkspacePackageJson,
   movedFrom,
@@ -275,8 +276,12 @@ export function normalizeFiles(
     try {
       text = new TextDecoder("utf-8", { fatal: true }).decode(buf);
     } catch {
-      // Not UTF-8: rewriting would re-encode the whole file. Report instead.
-      if (/instantdb|instant-cli|instant-app/.test(buf.toString("latin1"))) {
+      // Not UTF-8: rewriting would re-encode the whole file. Report instead
+      // (not in excluded paths, which get no leftover report either).
+      if (
+        !isExcluded(file) &&
+        /instantdb|instant-cli|instant-app/.test(buf.toString("latin1"))
+      ) {
         result.leftovers.push({
           file,
           items: [

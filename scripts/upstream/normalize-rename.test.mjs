@@ -155,3 +155,81 @@ test("a file at an old path whose new path is taken is not moved", () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("sync: conflicts with default rename detection go to the right branch", async () => {
+  const { resolveConflicts } = await import("./sync.mjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sk-paths-sync-"));
+  const g = (...args) => git(args, { cwd: root });
+  const write = (f, t) => {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.writeFileSync(path.join(root, f), t);
+  };
+  try {
+    g("init", "-q", "-b", "main");
+    g("config", "user.email", "t@example.com");
+    g("config", "user.name", "t");
+    for (const f of ["keep", "heavy", "gone", "conflict"])
+      write(`${OLD}/${f}.md`, numbered(20).replace(/line/g, `${f} line`));
+    g("add", "-A");
+    g("commit", "-qm", "base");
+    const base = g("rev-parse", "HEAD");
+    g("switch", "-qc", "up");
+    const edit = (f, n, text) => {
+      const p = path.join(root, f);
+      const l = fs.readFileSync(p, "utf8").split("\n");
+      l[n - 1] = text;
+      fs.writeFileSync(p, l.join("\n"));
+    };
+    write(`${OLD}/added.md`, "added upstream\n");
+    edit(`${OLD}/heavy.md`, 2, "upstream's line 2");
+    fs.rmSync(path.join(root, OLD, "gone.md"));
+    edit(`${OLD}/conflict.md`, 5, "upstream's line 5");
+    g("add", "-A");
+    g("commit", "-qm", "upstream");
+    g("switch", "-q", "main");
+    g("mv", OLD, NEW);
+    // Too different for git to pair with its old path (7 of 20 lines kept).
+    for (let n = 8; n <= 20; n++)
+      edit(`${NEW}/heavy.md`, n, `SidekickDB's line ${n}`);
+    edit(`${NEW}/gone.md`, 3, "SidekickDB's line 3");
+    edit(`${NEW}/conflict.md`, 5, "SidekickDB's line 5");
+    g("add", "-A");
+    g("commit", "-qm", "move");
+    gitTry(["merge", "--no-ff", "--no-commit", "up"], { cwd: root });
+
+    const stages = unmerged(root);
+    assert.deepEqual([...stages.get(`${NEW}/added.md`)], [3]);
+    assert.deepEqual([...stages.get(`${OLD}/heavy.md`)].sort(), [1, 3]);
+    assert.deepEqual([...stages.get(`${NEW}/gone.md`)].sort(), [1, 2]);
+    assert.deepEqual([...stages.get(`${NEW}/conflict.md`)].sort(), [1, 2, 3]);
+
+    const r = resolveConflicts({
+      root,
+      attribution: new Map(),
+      upstreamFiles: { commitsFor: () => [] },
+      ours: "HEAD",
+      base,
+    });
+    assert.deepEqual(r.resolved.map((x) => x.file).sort(), [
+      `${NEW}/added.md`,
+      `${NEW}/heavy.md`,
+    ]);
+    assert.deepEqual(
+      Object.fromEntries(r.remaining.map((x) => [x.file, x.kind])),
+      {
+        [`${NEW}/gone.md`]: "modified by SidekickDB, deleted upstream",
+        [`${NEW}/conflict.md`]: "content; rename already applied to all sides",
+      },
+    );
+    assert.deepEqual([...unmerged(root).keys()].sort(), [
+      `${NEW}/conflict.md`,
+      `${NEW}/gone.md`,
+    ]);
+    const heavy = fs.readFileSync(path.join(root, NEW, "heavy.md"), "utf8");
+    assert.match(heavy, /^upstream's line 2$/m);
+    assert.match(heavy, /^SidekickDB's line 20$/m);
+    assert.ok(!fs.existsSync(path.join(root, OLD)));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

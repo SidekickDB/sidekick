@@ -793,12 +793,20 @@ The normalizer rewrites references to a moved path (`packages/create-instant-app
 `/docs/create-instant-app`) in every file, also in the excluded directories
 (`.github/`, `server/`, `self-hosting/`), where it changes nothing else. The
 files in `EXCLUDED_FILES` (`LICENSE`, `UPSTREAM.md`, ...), `scripts/upstream/`
-and the lockfiles keep them. `normalize-rename.mjs --all` also moves a tracked file
+and the lockfiles keep them. A reference inside a link to Instant's site or
+repository (`instantdb.com`, `github.com/instantdb/...`) names Instant's copy
+and is not rewritten; outside the excluded paths the checks report it as a
+leftover. A docs link that the
+`docs-host` rule moves to `sidekickdb.co` gets the new route in the same pass.
+`normalize-rename.mjs --all` also moves a tracked file
 that sits at an old path (`git mv`). In a sync, git follows most moves itself;
 where it does not, `sync.mjs` merges upstream's change to the old path into the
 file at the new path (both sides with the rename applied) and removes the old
 path, or leaves the old path unmerged with the conflict markers in the new file.
-A file upstream adds in a moved directory goes to the new path. `check.mjs`
+A file upstream adds in a moved directory goes to the new path. The sync
+report lists every upstream change at an old path; a file upstream deleted
+there is listed on its own, since the merge can keep it at the new path
+without a conflict: decide whether to delete it. `check.mjs`
 fails on any tracked file left at an old path.
 
 **Resolving:** `sync.mjs` re-merges conflicted files with the rename applied to

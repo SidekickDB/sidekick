@@ -176,6 +176,29 @@ export function isMoveTarget(file) {
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+// A path in a link to Instant's site or repository names Instant's copy,
+// which did not move: `https://www.instantdb.com/docs/create-instant-app`,
+// `github.com/instantdb/instant/tree/main/client/packages/...`. True if the
+// text before a match ends inside such a link (no space, quote or bracket in
+// between). A docs link that "docs-host" moved to sidekickdb.co first is not
+// one of these, so it gets the new path.
+const LINK_TAIL = /[^\s'"`()<>[\]{}]*$/;
+const INSTANT_LINK =
+  /(?:^|\/\/|[^\w.-])(?:[\w-]+\.)*instantdb\.com(?![\w-])|github\.com\/instantdb\//i;
+
+export function inInstantLink(before) {
+  return INSTANT_LINK.test(` ${before.match(LINK_TAIL)[0]}`);
+}
+
+/** A replacement that leaves matches inside an Instant link alone. */
+function outsideInstantLinks(to) {
+  return (m, ...args) => {
+    const at = args.at(-2);
+    const str = args.at(-1);
+    return inInstantLink(str.slice(0, at)) ? m : to;
+  };
+}
+
 export const PATH_REF_RULES = PATH_RENAMES.flatMap((r) =>
   (r.refs || [[r.from.replace(/\/$/, ""), r.to.replace(/\/$/, "")]]).map(
     ([from, to]) => ({
@@ -184,7 +207,7 @@ export const PATH_REF_RULES = PATH_RENAMES.flatMap((r) =>
         `${/^[\w-]/.test(from) ? "(?<![\\w-])" : ""}${escapeRe(from)}(?![\\w-])`,
         "g",
       ),
-      to,
+      to: outsideInstantLinks(to),
       from,
     }),
   ),
@@ -325,7 +348,6 @@ function scopedReplacer(_m, escaped, name) {
 }
 
 const COMMON_RULES = [
-  ...PATH_REF_RULES,
   {
     id: "scoped-package",
     // @instantdb/<name>, also the regex-escaped form @instantdb\/<name>.
@@ -442,7 +464,7 @@ const COMMON_RULES = [
     // create-instant-app everywhere, also as a path segment: the directory
     // and the docs route moved too (PATH_RENAMES).
     re: /(?<![\w@-])create-instant-app(?![\w-])/g,
-    to: "create-sidekick-app",
+    to: outsideInstantLinks("create-sidekick-app"),
   },
   {
     id: "docs-host",
@@ -453,6 +475,9 @@ const COMMON_RULES = [
     to: "https://sidekickdb.co",
     only: isDocsHostPath,
   },
+  // After "docs-host", so a docs link it moved gets the new route in the same
+  // pass, and one it leaves on Instant's host keeps the old one.
+  ...PATH_REF_RULES,
 ];
 
 // Files whose instantdb.com docs links are rewritten by "docs-host"; any
@@ -781,8 +806,10 @@ const LEFTOVER_CHECKS = [
     id: "create-app-name",
     re: /(?<![\w@-])create-instant-app(?![\w-])/g,
     test: () => true,
-    hint: () =>
-      "create-instant-app: use create-sidekick-app (the package, its directory and its docs route)",
+    hint: (m) =>
+      inInstantLink(m.input.slice(0, m.index))
+        ? "create-instant-app in a link to Instant's site or repository: point it at SidekickDB's page (create-sidekick-app) or remove it"
+        : "create-instant-app: use create-sidekick-app (the package, its directory and its docs route)",
   },
   {
     id: "repo-url",
