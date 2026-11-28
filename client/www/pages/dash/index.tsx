@@ -34,7 +34,7 @@ import { usePostHog } from 'posthog-js/react';
 
 import config, { cliOauthParamName, isSelfHosted } from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
-import { jsonFetch, jsonMutate } from '@/lib/fetch';
+import { jsonFetch } from '@/lib/fetch';
 import { successToast } from '@/lib/toast';
 import {
   AppsSubscriptionResponse,
@@ -302,12 +302,6 @@ function Dashboard() {
     db: InstantReactClient;
   } | null>(null);
 
-  const [agentEssayDemo, setAgentEssayDemo] = useLocalStorage<{
-    appId?: string;
-    adminToken?: string;
-    claimed?: boolean;
-  }>('agents-essay-demo', {});
-
   // backwards compatible routing
   useEffect(() => {
     if (screen === 'new') {
@@ -326,23 +320,6 @@ function Dashboard() {
       router.replace('/dash/user-settings');
     }
   }, []);
-
-  useEffect(() => {
-    if (!token) return;
-    if (agentEssayDemo.claimed) return;
-    if (!agentEssayDemo.appId || !agentEssayDemo.adminToken) return;
-
-    jsonMutate(
-      `${config.apiURI}/dash/apps/ephemeral/${agentEssayDemo.appId}/claim`,
-      {
-        token,
-        method: 'POST',
-        body: { token: agentEssayDemo.adminToken },
-      },
-    ).then(() => {
-      setAgentEssayDemo({ ...agentEssayDemo, claimed: true });
-    });
-  }, [token, agentEssayDemo]);
 
   const app = apps?.find((a) => a.id === appId);
 
