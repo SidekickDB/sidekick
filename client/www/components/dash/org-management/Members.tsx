@@ -13,7 +13,7 @@ import {
 import { InviteToOrgDialog } from './InviteToOrgDialog';
 import { isMinRole, Role } from '@/pages/dash';
 import config, { isSelfHosted } from '@/lib/config';
-import { useAuthToken } from '@/lib/auth';
+import { useAuthedFetch, useAuthToken } from '@/lib/auth';
 import { MemberMenu } from './MemberMenu';
 import { useOrgPaid } from '@/lib/hooks/useOrgPaid';
 import { ActivateSelfHostedPlanButton } from '../ActivateSelfHostedPlan';
@@ -43,6 +43,16 @@ export const Members = () => {
   const paid = useOrgPaid();
 
   const canAddMembers = paid;
+  // SidekickDB: the included plan can be activated only when the server says
+  // so (not when it has a Stripe key); until it has answered, neither action
+  // is shown. The org page fetches the same billing response.
+  const billing = useAuthedFetch<{ 'self-hosted-plan-enabled': boolean }>(
+    `${config.apiURI}/dash/orgs/${dashResponse.data.currentWorkspaceId}/billing`,
+  );
+  const canActivatePlan =
+    isSelfHosted && billing.data?.['self-hosted-plan-enabled'] === true;
+  const paidOnlyInvite =
+    !isSelfHosted || (!billing.isLoading && !canActivatePlan);
 
   const dialog = useDialog();
   const token = useAuthToken();
@@ -99,12 +109,12 @@ export const Members = () => {
       <div className="flex items-end justify-between py-2">
         <SubsectionHeading>Current Members</SubsectionHeading>
         {/* Self-hosted dashboards have no billing tab to activate the plan from. */}
-        {isMinRole('admin', myRole) && isSelfHosted && !canAddMembers && (
+        {isMinRole('admin', myRole) && canActivatePlan && !canAddMembers && (
           <ActivateSelfHostedPlanButton
             target={{ type: 'org', orgId: org.id }}
           />
         )}
-        {isMinRole('admin', myRole) && (canAddMembers || !isSelfHosted) && (
+        {isMinRole('admin', myRole) && (canAddMembers || paidOnlyInvite) && (
           <Tooltip>
             <TooltipTrigger>
               <Button

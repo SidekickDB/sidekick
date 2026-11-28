@@ -8,8 +8,10 @@ import { v4 } from 'uuid';
 import config, { isSelfHosted } from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
 import { jsonFetch, jsonMutate } from '@/lib/fetch';
+import { useAuthedFetch } from '@/lib/auth';
 import { errorToast, successToast } from '@/lib/toast';
 import {
+  AppsSubscriptionResponse,
   InstantApp,
   InstantIssue,
   InstantMember,
@@ -215,6 +217,15 @@ export function Admin({
   );
 
   const canAddMembers = app.pro || isPaidOrg;
+  // SidekickDB: the included plan can be activated only when the server says
+  // so (not when it has a Stripe key), so ask it before offering the plan.
+  const selfHostedBilling = useAuthedFetch<AppsSubscriptionResponse>(
+    isSelfHosted && !canAddMembers
+      ? `${config.apiURI}/dash/apps/${app.id}/billing`
+      : '',
+  );
+  const selfHostedPlanEnabled =
+    selfHostedBilling.data?.['self-hosted-plan-enabled'] === true;
   const hasAppPeople =
     Boolean(app.members?.length) || Boolean(displayedInvites?.length);
 
@@ -467,8 +478,11 @@ export function Admin({
             ) : null}
 
             {/* SidekickDB: the server lets only the app's owner activate the
-                included plan, so other admins are told who can. */}
-            {!canAddMembers && isSelfHosted && isMinRole('owner', role) ? (
+                included plan, so other admins are told who can. Nothing is
+                shown until the server has said whether the plan is enabled. */}
+            {!canAddMembers &&
+            selfHostedPlanEnabled &&
+            isMinRole('owner', role) ? (
               <Callout>
                 <FieldHint>
                   The Pro plan is included with this self-hosted instance.
@@ -480,14 +494,14 @@ export function Admin({
                   />
                 </div>
               </Callout>
-            ) : !canAddMembers && isSelfHosted ? (
+            ) : !canAddMembers && selfHostedPlanEnabled ? (
               <Callout>
                 <FieldHint>
                   The Pro plan is included with this self-hosted instance. An
                   owner of this app can activate it to invite teammates.
                 </FieldHint>
               </Callout>
-            ) : !canAddMembers ? (
+            ) : !canAddMembers && !selfHostedBilling.isLoading ? (
               <Callout>
                 <FieldHint>
                   Upgrade to a paid plan to invite teammates to this app.

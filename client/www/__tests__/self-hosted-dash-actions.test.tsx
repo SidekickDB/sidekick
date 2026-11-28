@@ -4,9 +4,39 @@ import { afterEach, expect, test, vi } from 'vitest';
 import type { InstantApp, OAuthServiceProvider } from '@/lib/types';
 import type { Role } from '@/pages/dash';
 
-vi.mock('@/components/dash/MainDashLayout', () => ({
-  useFetchedDash: () => ({ data: { apps: [] } }),
+// The billing response that tells a self-hosted dashboard whether the
+// included plan can be activated.
+const billing = vi.hoisted(() => ({
+  current: { isLoading: false, data: { 'self-hosted-plan-enabled': true } } as {
+    isLoading: boolean;
+    data?: { 'self-hosted-plan-enabled': boolean };
+  },
 }));
+vi.mock('@/lib/auth', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useAuthedFetch: () => billing.current,
+}));
+vi.mock('@/components/dash/MainDashLayout', () => ({
+  useFetchedDash: () => ({
+    data: {
+      apps: [],
+      currentWorkspaceId: 'org-1',
+      user: { email: 'me@example.com' },
+      workspace: {
+        type: 'org',
+        id: 'org-1',
+        org: { id: 'org-1', role: 'owner' },
+        members: [],
+        invites: [],
+      },
+    },
+  }),
+}));
+vi.mock('@/components/clientOnlyPage', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useReadyRouter: () => ({ replace: () => {} }),
+}));
+vi.mock('@/lib/hooks/useOrgPaid', () => ({ useOrgPaid: () => false }));
 // HomeButton reads window.location, which a server render does not have.
 vi.mock('@/pages/dash', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -20,6 +50,10 @@ vi.mock('@/lib/toast', () => ({
 }));
 
 afterEach(() => {
+  billing.current = {
+    isLoading: false,
+    data: { 'self-hosted-plan-enabled': true },
+  };
   vi.unstubAllEnvs();
   vi.resetModules();
 });
@@ -31,6 +65,7 @@ async function load(selfHosted: boolean) {
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { AddGoogleClientForm } = await import('@/components/dash/auth/Google');
   const { Admin } = await import('@/components/admin/AdminPage');
+  const { Members } = await import('@/components/dash/org-management/Members');
 
   const googleForm = () =>
     renderToStaticMarkup(
@@ -63,7 +98,9 @@ async function load(selfHosted: boolean) {
       />,
     );
 
-  return { googleForm, admin };
+  const orgMembers = () => renderToStaticMarkup(<Members />);
+
+  return { googleForm, admin, orgMembers };
 }
 
 // Each test imports the dashboard components and lib/config afresh, which is
@@ -102,5 +139,61 @@ test(
     const html = admin('admin');
     expect(html).not.toContain('Activate Pro for free');
     expect(html).toContain('An owner of this app can activate it');
+  },
+);
+
+const included = 'The Pro plan is included with this self-hosted instance';
+const upgrade = 'Upgrade to a paid plan to invite teammates to this app.';
+
+test(
+  'self-hosted: a server without the included plan offers the paid plan',
+  slow,
+  async () => {
+    billing.current = {
+      isLoading: false,
+      data: { 'self-hosted-plan-enabled': false },
+    };
+    const { admin, orgMembers } = await load(true);
+    for (const role of ['owner', 'admin'] as Role[]) {
+      const html = admin(role);
+      expect(html).not.toContain(included);
+      expect(html).not.toContain('Activate Pro for free');
+      expect(html).toContain(upgrade);
+    }
+
+    const org = orgMembers();
+    expect(org).not.toContain('Activate Startup for free');
+    expect(org).toContain('>Invite<');
+  },
+);
+
+test(
+  'self-hosted: the included plan is offered on a server that has it',
+  slow,
+  async () => {
+    const { admin, orgMembers } = await load(true);
+    const html = admin('owner');
+    expect(html).toContain(included);
+    expect(html).not.toContain(upgrade);
+
+    const org = orgMembers();
+    expect(org).toContain('Activate Startup for free');
+    expect(org).not.toContain('>Invite<');
+  },
+);
+
+test(
+  'self-hosted: no plan callout while the server has not answered',
+  slow,
+  async () => {
+    billing.current = { isLoading: true };
+    const { admin, orgMembers } = await load(true);
+    const html = admin('owner');
+    expect(html).not.toContain(included);
+    expect(html).not.toContain(upgrade);
+
+    const org = orgMembers();
+    expect(org).not.toContain('Activate Startup for free');
+    expect(org).not.toContain('>Invite<');
   },
 );
