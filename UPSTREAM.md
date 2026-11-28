@@ -431,7 +431,8 @@ unless they start with `client/`):
   and when the request fails, the Team section says a paid plan is needed and
   to ask the operator, with no button or link (a self-hosted build has no
   Billing page), and the org page shows the disabled Invite button. Nothing
-  is shown while the response loads. Hosted builds keep the "Upgrade to a
+  is shown while the response loads; an error counts as an answer. Hosted
+  builds send no billing request from these pages and keep the "Upgrade to a
   paid plan" callout. Tested in `__tests__/self-hosted-dash-actions.test.tsx`.
 - **No outside loads** (PR #107): `client/www/lib/monaco.ts` reads the editor
   types from the dashboard instead of unpkg, and `lib/monacoLoader.ts` points

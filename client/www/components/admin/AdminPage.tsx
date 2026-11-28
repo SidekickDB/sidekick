@@ -504,12 +504,12 @@ export function Admin({
                 </FieldHint>
               </Callout>
             ) : !canAddMembers && isSelfHosted ? (
-              selfHostedBilling.isLoading ? null : (
+              selfHostedBilling.isLoading && !selfHostedBilling.error ? null : (
                 <Callout>
                   <FieldHint>
                     Inviting teammates to this app needs a paid plan, which this
                     self-hosted instance does not offer from the dashboard. Ask
-                    the operator of this instance.
+                    its operator.
                   </FieldHint>
                 </Callout>
               )

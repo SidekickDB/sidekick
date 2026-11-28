@@ -8,6 +8,7 @@ import type { Workspace } from '@/lib/hooks/useWorkspace';
 // The billing response that tells a self-hosted dashboard whether the
 // included plan can be activated. An empty path is no request, as in SWR.
 const billing = vi.hoisted(() => ({
+  paths: [] as string[],
   current: { isLoading: false, data: { 'self-hosted-plan-enabled': true } } as {
     isLoading: boolean;
     data?: { 'self-hosted-plan-enabled': boolean };
@@ -16,8 +17,10 @@ const billing = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/auth', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useAuthedFetch: (path: string) =>
-    path ? billing.current : { isLoading: false },
+  useAuthedFetch: (path: string) => {
+    billing.paths.push(path);
+    return path ? billing.current : { isLoading: false };
+  },
 }));
 vi.mock('@/components/dash/MainDashLayout', () => ({
   useFetchedDash: () => ({
@@ -53,6 +56,7 @@ vi.mock('@/lib/toast', () => ({
 }));
 
 afterEach(() => {
+  billing.paths = [];
   billing.current = {
     isLoading: false,
     data: { 'self-hosted-plan-enabled': true },
@@ -147,7 +151,7 @@ test(
 
 const included = 'The Pro plan is included with this self-hosted instance';
 const upgrade = 'Upgrade to a paid plan to invite teammates to this app.';
-const askOperator = 'Ask the operator of this instance.';
+const askOperator = 'Ask its operator.';
 const orgWorkspace = {
   type: 'org',
   org: { id: 'org-1', paid: false },
@@ -193,7 +197,8 @@ test(
   'self-hosted: a failed billing request offers no plan and no link',
   slow,
   async () => {
-    billing.current = { isLoading: false, error: new Error('failed') };
+    // SWR sets isLoading again on each retry while no data is cached.
+    billing.current = { isLoading: true, error: new Error('failed') };
     const { admin, orgMembers } = await load(true);
     const html = admin('owner', orgWorkspace);
     expect(html).not.toContain(included);
@@ -246,11 +251,24 @@ test(
   async () => {
     const { admin } = await load(false);
     const html = admin('owner', orgWorkspace);
+    expect(billing.paths).toEqual(['']);
     expect(html).toContain(upgrade);
     expect(html).toContain('Upgrade to Pro');
     expect(html).toContain('Or upgrade the org to the startup plan');
     expect(html).toContain('/dash/org?org=org-1&amp;tab=billing');
     expect(html).not.toContain(included);
     expect(html).not.toContain(askOperator);
+  },
+);
+
+test(
+  'hosted: the org page asks for no billing and keeps the Invite button',
+  slow,
+  async () => {
+    const { orgMembers } = await load(false);
+    const org = orgMembers();
+    expect(billing.paths).toEqual(['']);
+    expect(org).toContain('>Invite<');
+    expect(org).not.toContain('Activate Startup for free');
   },
 );

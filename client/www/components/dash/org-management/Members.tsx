@@ -45,14 +45,16 @@ export const Members = () => {
   const canAddMembers = paid;
   // SidekickDB: the included plan can be activated only when the server says
   // so (not when it has a Stripe key); until it has answered, neither action
-  // is shown. The org page fetches the same billing response.
+  // is shown. Asked only when self-hosted, under the org page's own key.
   const billing = useAuthedFetch<{ 'self-hosted-plan-enabled': boolean }>(
-    `${config.apiURI}/dash/orgs/${dashResponse.data.currentWorkspaceId}/billing`,
+    isSelfHosted
+      ? `${config.apiURI}/dash/orgs/${dashResponse.data.currentWorkspaceId}/billing`
+      : '',
   );
   const canActivatePlan =
     isSelfHosted && billing.data?.['self-hosted-plan-enabled'] === true;
-  const paidOnlyInvite =
-    !isSelfHosted || (!billing.isLoading && !canActivatePlan);
+  const planLoading = isSelfHosted && billing.isLoading && !billing.error;
+  const paidOnlyInvite = !isSelfHosted || (!planLoading && !canActivatePlan);
 
   const dialog = useDialog();
   const token = useAuthToken();
