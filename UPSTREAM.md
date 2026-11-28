@@ -599,7 +599,7 @@ The self-hosted stack works without Instant infrastructure.
   `AWS_REQUEST_CHECKSUM_CALCULATION=when_required`, neutral image tags, and
   server and dashboard healthchecks. Files: `docker-compose*.yml`, `swarm.yml`,
   `deploy-swarm.sh`, `Caddyfile`, `.env.example`, `README.md`.
-- `self-hosting/.env.example` says the compose files default
+- PR #131: `self-hosting/.env.example` says the compose files default
   `S3_APP_BACKUPS_BUCKET`, and `self-hosting/UPGRADE_DB.md` step 4 says a
   `STOP` on a higher slot number means restoring with that version's guide.
   Both texts are SidekickDB's own (upstream has neither); keep the wording.
