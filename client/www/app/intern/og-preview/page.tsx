@@ -98,7 +98,6 @@ const staticPaths = [
   '/examples',
   '/hiring',
   '/hiring/backend-engineer',
-  '/pricing',
   '/product/admin-sdk',
   '/product/auth',
   '/product/database',
