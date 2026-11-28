@@ -83,9 +83,14 @@
             (insert-webhook-event! conn app-id (isn/->ISN slot-num (ahead conn)))
             (is (refused? conn))))))))
 
+;; The test tables are small, so the planner is told to avoid sequential scans
+;; and sorts: the plan must then read the top of the isn range from each
+;; partition's index, backwards, under a Limit (a Merge Append over the
+;; partitions keeps the order), which costs the same on a large table.
 (deftest history-and-webhook-events-are-read-through-their-indexes
   (jdbc/with-transaction [conn (aurora/conn-pool :write) {:rollback-only true}]
     (sql/do-execute! conn ["set local enable_seqscan = off"])
+    (sql/do-execute! conn ["set local enable_sort = off"])
     (let [plan (->> (sql/select-arrays ::explain
                                        conn
                                        (into [(str "explain " check/max-stored-lsn-q)]
@@ -94,5 +99,9 @@
                     (map first)
                     (string/join "\n"))]
       (is (not (re-find #"Seq Scan on (history|webhook_events)" plan)) plan)
+      (is (not (re-find #"(?m)^\s*(->\s+)?(Incremental )?Sort\s+\(" plan)) plan)
+      (is (re-find #"Limit" plan) plan)
+      (is (re-find #"Index (Only )?Scan Backward using \S+ on history_\d+" plan) plan)
+      (is (re-find #"Index (Only )?Scan Backward using \S+ on webhook_events_\d+" plan) plan)
       (is (re-find #"Index Cond: \(\(isn >= " plan) plan)
       (is (re-find #"Index Cond: \(\(webhook_id = w\.id\) AND \(isn >= " plan) plan))))

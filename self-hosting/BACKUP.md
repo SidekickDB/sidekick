@@ -406,8 +406,13 @@ docker compose exec -T postgres sh -c \
 
 ### If the server started without this step
 
-This applies to a database restored before step 6 was in this guide, or when
-step 6 was skipped. Writes made since the restore may be missing history
+This applies when an older server image, which does not yet refuse to start
+as step 6 describes, already ran on the restored database without step 6, also
+when its writes have since moved the position past the highest stored one, so
+that the server now starts although writes were already skipped. It also
+applies when step 7 ran before step 6, so that the query in step 6 prints
+`STOP: the database has replication slots`, and when the server's start-up
+error sends you here. Writes made since the restore may be missing history
 records or webhooks as described in step 6; this does not bring those back,
 it stops new ones from being skipped.
 
