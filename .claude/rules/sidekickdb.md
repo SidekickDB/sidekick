@@ -65,8 +65,9 @@ Use the `land-change` skill. In short:
   that contacts a third party are the owner's.
 - Server (Clojure) tests run in CI; there is no JVM on the maintainer's
   machine. An upstream sync follows the steps in `UPSTREAM.md`, with the
-  Clojure tests left to CI. The benchmark workflow takes 35 to 60 minutes:
-  batch changes to its harness.
+  Clojure tests left to CI. The benchmark workflow takes 15 to 20 minutes on a
+  pull request and about 35 minutes or more when started by hand: batch
+  changes to its harness.
 - Every intentional difference from upstream is recorded in `UPSTREAM.md`,
   `scripts/upstream/divergences/<key>.mjs` and a file
   `scripts/upstream/divergence-prs/<PR number>` (`UPSTREAM.md`, "Maintaining
