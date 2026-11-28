@@ -467,6 +467,67 @@ test("release workflows keep their rights only while their shape holds", () => {
   );
 });
 
+test("the image release keeps its version tag checks before building and publishing", () => {
+  const BUILD_CHECK =
+    "      - name: Check version input\n        env:\n          VERSION: ${{ inputs.version }}\n          MOVE_VERSION_TAG: ${{ inputs.move_version_tag }}\n        run: node scripts/release/check-version-tag.mjs server dashboard\n\n";
+  const MANIFEST_CHECK =
+    "      - name: Check version tag\n        if: matrix.versioned\n        env:\n          VERSION: ${{ inputs.version }}\n          MOVE_VERSION_TAG: ${{ inputs.move_version_tag }}\n          PUBLISH_SHA: ${{ github.sha }}\n          IMAGE: ${{ matrix.image }}\n        run: node scripts/release/check-version-tag.mjs \"$IMAGE\"\n\n";
+  failsWith(
+    withWorkflows((d) => edit(d, IMAGES, BUILD_CHECK, "")),
+    'release job "build" must have a step matching',
+    'enabled job "build" pushes images',
+  );
+  // Moved after the build: still too late.
+  failsWith(
+    withWorkflows((d) => {
+      edit(d, IMAGES, BUILD_CHECK, "");
+      edit(d, IMAGES, "\n  manifest:\n", `\n${BUILD_CHECK.trimEnd()}\n\n  manifest:\n`);
+    }),
+    'release job "build" must have a step matching',
+  );
+  failsWith(
+    withWorkflows((d) => edit(d, IMAGES, MANIFEST_CHECK, "")),
+    'release job "manifest" must have a step matching',
+  );
+  // Switched off, run only sometimes, or allowed to fail: does not count.
+  for (const [check, job] of [
+    [BUILD_CHECK, "build"],
+    [MANIFEST_CHECK, "manifest"],
+  ])
+    for (const line of [
+      "        if: false\n",
+      "        if: 'false'\n",
+      '        if: "false"\n',
+      "        if: github.event_name == 'push'\n",
+      "        continue-on-error: true\n",
+    ]) {
+      const head = check.slice(0, check.indexOf("\n") + 1);
+      const off =
+        line.includes("if:") && check.includes("        if: ")
+          ? check.replace(/        if: .*\n/, line)
+          : check.replace(head, head + line);
+      failsWith(
+        withWorkflows((d) => edit(d, IMAGES, check, off)),
+        `release job "${job}" must have a step matching`,
+      );
+    }
+  // A run line that ignores the check's exit status does not count.
+  failsWith(
+    withWorkflows((d) =>
+      edit(d, IMAGES, "check-version-tag.mjs server dashboard\n", "check-version-tag.mjs server dashboard || true\n"),
+    ),
+    'release job "build" must have a step matching',
+  );
+  // Moved after the publish step (the last step of the file).
+  failsWith(
+    withWorkflows((d) => {
+      edit(d, IMAGES, MANIFEST_CHECK, "");
+      fs.appendFileSync(path.join(d, IMAGES), `\n${MANIFEST_CHECK.trimEnd()}\n`);
+    }),
+    'release job "manifest" must have a step matching',
+  );
+});
+
 test("a release workflow still may not use secrets or other write rights", () => {
   failsWith(
     withWorkflows((d) =>
@@ -933,6 +994,37 @@ test("the turbo cache prune job keeps actions: write only while it is main-only 
     ),
     'enabled job "build" asks for a write permission',
   );
+});
+
+// gen-llm-rules.ts writes the copies, LLM_RULES checks them: the targets of
+// one that git does not ignore must be the copies of the other.
+test("LLM_RULES lists the source and every target of gen-llm-rules.ts that git does not ignore", () => {
+  const dir = "client/www/scripts";
+  const src = fs.readFileSync(path.join(repo, dir, "gen-llm-rules.ts"), "utf8");
+  const paths = (text) =>
+    [...text.matchAll(/path\.join\(\s*__dirname,\s*'([^']+)',?\s*\)/g)].map((m) =>
+      path.posix.join(dir, m[1]),
+    );
+  const template = paths(src.match(/^const TEMPLATE_PATH = .*$/m)[0]);
+  const block = src.match(/^const TARGETS = \[[\s\S]*?^\];/m)[0];
+  const targets = paths(block);
+  // Anything left besides those entries, commas and comments is an entry
+  // this test cannot read (a string literal, a variable, a spread, ...).
+  const rest = block
+    .replace(/^const TARGETS = \[|\];$/g, "")
+    .replace(/path\.join\(\s*__dirname,\s*'[^']+',?\s*\)/g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+  assert.match(rest, /^[\s,]*$/, `TARGETS entries this test cannot read: ${rest.trim()}`);
+  // Git-ignored targets are build output (public/llm-rules); every other
+  // target, committed or not, must be checked.
+  const ignored = spawnSync("git", ["check-ignore", "--no-index", "--", ...targets], {
+    cwd: repo,
+    encoding: "utf8",
+  }).stdout.split("\n").filter(Boolean);
+  const copies = targets.filter((t) => !ignored.includes(t));
+  assert.ok(copies.length > 0, "no target outside .gitignore found in gen-llm-rules.ts");
+  assert.deepEqual(template, [LLM_RULES[0]]);
+  assert.deepEqual(copies.sort(), LLM_RULES.slice(1).sort());
 });
 
 test("every agent rules copy must equal the canonical file", () => {

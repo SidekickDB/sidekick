@@ -97,13 +97,20 @@ export const DISPATCH_ONLY = [
   "sync-instant-skills.yml",
 ];
 
+// Only image names or a quoted variable may follow, so `|| true` and the like
+// cannot turn the check off.
+const VERSION_TAG_CHECK =
+  /^\s+run:\s*node scripts\/release\/check-version-tag\.mjs(\s+(?:[\w-]+|"\$\w+"))+\s*$/;
+
 // SidekickDB's own release workflows (RELEASING.md). Upstream has no files
 // with these names. Each may use the rights matched by `allow` (whole job
 // lines), and only while checkReleaseShape finds nothing: workflow_dispatch as
 // the only trigger, `permissions: {}` at workflow level, the repository + main
 // guard and job-level permissions on every job, and the named environment on
-// every job that has an allowed line. Everything else in RISKY still fails in
-// these files.
+// every job that has an allowed line, and each `steps` entry: in job `job`, a
+// step with a line matching `run`, no `if:` or one listed in `ifs`, and no
+// continue-on-error, that comes before the first step with a line matching
+// `before`. Everything else in RISKY still fails in these files.
 export const RELEASE_WORKFLOWS = {
   "sidekick-release-npm.yml": {
     environment: "npm-release",
@@ -120,6 +127,22 @@ export const RELEASE_WORKFLOWS = {
       /^\s+packages:\s*write\s*$/,
       /^\s+uses:\s*docker\/login-action@[0-9a-f]{40}(\s+#.*)?$/,
       /^\s+push:\s*\$\{\{\s*inputs\.push\s*\}\}\s*$/,
+    ],
+    // The version tag check (RELEASING.md): before anything is built or
+    // pushed, and again just before the multi-arch tags are published.
+    steps: [
+      {
+        job: "build",
+        run: VERSION_TAG_CHECK,
+        ifs: [],
+        before: /^\s+uses:\s*docker\/(build-push|login)-action@/,
+      },
+      {
+        job: "manifest",
+        run: VERSION_TAG_CHECK,
+        ifs: ["matrix.versioned"],
+        before: /\bimagetools create\b/,
+      },
     ],
   },
 };
@@ -310,6 +333,22 @@ function checkReleaseShape(rel, spec, { jobs, triggers, top }) {
       );
     if (!j.lines.some(({ text }) => /^    permissions:/.test(text)))
       out.push(`${rel}:${j.start}: release job "${j.name}" must set its own permissions`);
+  }
+  for (const { job, run, ifs, before } of spec.steps ?? []) {
+    const steps = jobs.find((j) => j.name === job)?.steps ?? [];
+    const has = (re) => steps.findIndex((s) => s.lines.some(({ text }) => re.test(text)));
+    // A step that may be skipped, or whose failure is ignored, does not count.
+    const at = steps.findIndex(
+      (s) =>
+        (s.if === null || ifs.includes(s.if.trim())) &&
+        s.lines.some(({ text }) => run.test(text)) &&
+        !s.lines.some(({ text }) => /^\s*-?\s*continue-on-error:(?!\s*false\s*(#.*)?$)/.test(text)),
+    );
+    const end = has(before);
+    if (at < 0 || end < 0 || at > end)
+      out.push(
+        `${rel}: release job "${job}" must have a step matching ${run}, with ${ifs.length ? `no if: or if: ${ifs.join(" or ")}` : "no if:"} and no continue-on-error, before its first step matching ${before}`,
+      );
   }
   return out;
 }
