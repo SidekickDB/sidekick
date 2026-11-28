@@ -64,10 +64,6 @@ export const EXCLUDED_DIRS = [
   "server/", // includes server/flags-config
   "self-hosting/",
   ".github/",
-  "client/www/_posts/", // essays
-  "client/www/_emails/html/", // archived newsletters
-  "client/www/_emails/txt/",
-  "client/www/_emails/markdown/",
   "scripts/upstream/", // this tooling names the old identifiers on purpose
 ];
 
@@ -79,8 +75,6 @@ export const EXCLUDED_FILES = [
   "UPSTREAM.md",
   // Legacy-package compatibility tests: every old name in it is intentional.
   "client/packages/cli/__tests__/legacyPackageCompat.test.ts",
-  // Transcript of a recorded video.
-  "client/www/public/video-previews/captions.vtt",
   // The old-name check's allowlist spells the old names it allows.
   "scripts/brand/old-name-allowlist.txt",
 ];
@@ -190,8 +184,6 @@ export const ALLOWLIST = [
     /^\s*"instant-cli": "bin\/index\.js"/,
     "instant-cli binary alias",
   ],
-  // Instant's history timeline.
-  ["client/www/app/about/content.tsx", /create-instant-app/, "history"],
   // Paths to the unrenamed create-instant-app directory.
   [
     "client/scripts/publish_packages.clj",
@@ -464,7 +456,7 @@ const PACKAGE_JSON_RULES = [
 // the workspace: it is not published under the new name yet. A registry
 // range would make pnpm look for an unpublished @sidekickdb/* package.
 const WORKSPACE_PACKAGE_JSON =
-  /^client\/(package\.json|packages\/[^/]+\/package\.json|sandbox\/[^/]+\/package\.json|www\/package\.json|www\/_emails\/replace-images\/package\.json)$/;
+  /^client\/(package\.json|packages\/[^/]+\/package\.json|sandbox\/[^/]+\/package\.json|www\/package\.json)$/;
 
 export function isWorkspacePackageJson(file) {
   return WORKSPACE_PACKAGE_JSON.test(toPosix(file));
