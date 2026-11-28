@@ -1079,8 +1079,8 @@ not from instantdb.com.
   `# SidekickDB` heading.
 
 **Resolving:** keep SidekickDB's header and wordmark and do not take back the
-logo, badges or link row. Keep the relative diagram paths. The text below the header is
-SidekickDB's too since PR #56 (next section).
+logo, badges or link row. Keep the relative diagram paths. The text below the
+header is SidekickDB's too since PR #56 (next section).
 
 ### No Python starter
 
