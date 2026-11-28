@@ -1514,6 +1514,7 @@ SidekickDB releases no Python SDK, and nothing in it installs Instant's
 - `client/packages/python/` (the SDK), with its exclusions in
   `scripts/upstream/rename.mjs` (`EXCLUDED_DIRS` and the
   `client/packages/*/package.json` patterns) and `check.mjs`.
+- `client/sandbox/admin-sdk-python/` (the SDK's manual integration tester).
 - `examples/python-script/` (the starter; see "No Python starter").
 
 **Resolving:** drop upstream's changes to these paths in a sync: keep the
