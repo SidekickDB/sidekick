@@ -1162,7 +1162,8 @@ project as SidekickDB:
 - `client/packages/*/package.json` of the same packages: `description`, and
   `homepage` (the package's docs page at `https://sidekickdb.co/docs/<path>`,
   or `https://sidekickdb.co` for `@sidekickdb/version`) instead of its folder
-  on GitHub.
+  on GitHub. The private `mcp` package's `homepage` points at
+  `https://sidekickdb.co/docs/using-llms` too.
 - Upstream's community invite links: the seven offered starters whose README
   invited feedback on upstream's Discord now point at this repository's issue
   tracker, and `client/packages/components/src/config.ts` no longer exports
@@ -1258,14 +1259,14 @@ project as SidekickDB:
 **Resolving:** keep SidekickDB's text. When upstream changes what a README
 says (a new API, a new SDK, a changed command), write that change into
 SidekickDB's text by hand. In a `package.json` keep SidekickDB's `description`
-and `homepage` and take upstream's other changes. For printed text keep SidekickDB's wording,
-give a string upstream adds the same treatment, and update the tests that
-assert it. In the starters and the rules file keep SidekickDB's name and add no
-image from instantdb.com; copy the rules file to its template copy after
-every edit. If upstream edits a starter's "Got any feedback or questions?"
-sentence, keep SidekickDB's line pointing at the issue tracker; if upstream
-changes the three invite constants in `components/src/config.ts`, drop them
-again.
+and `homepage` and take upstream's other changes. For printed text keep
+SidekickDB's wording, give a string upstream adds the same treatment, and
+update the tests that assert it. In the starters and the rules file keep
+SidekickDB's name and add no image from instantdb.com; copy the rules file to
+its template copy after every edit. If upstream edits a starter's "Got any
+feedback or questions?" sentence, keep SidekickDB's line pointing at the issue
+tracker; if upstream changes the three invite constants in
+`components/src/config.ts`, drop them again.
 
 SDK source and server error links: in `client/packages/*/src` of admin, core,
 react, react-common, react-native, solidjs, svelte and vue, every docs link
