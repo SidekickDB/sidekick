@@ -481,7 +481,14 @@ service again. That path is untested. This guide has no tested
 swarm procedure.
 
 These commands cover the database only, and `backup.sh` uses `docker compose`,
-so it does not run on swarm. The uploaded files in the `storage_data` volume,
-on the node that runs the `storage` service, need their own copy, made while
-the server and the storage service are stopped, at the same point as the
-database dump (see [Back up](#back-up)), and restored together with it.
+so it does not run on swarm. The keys are the `server_config` secret above.
+The settings are `swarm.yml` and the environment `deploy-swarm.sh` reads, not
+`.env`; keep them with the backup yourself.
+
+The uploaded files in the `storage_data` volume, on the node that runs the
+`storage` service, need their own copy, made in the same stop as the database
+dump. `backup.sh` stops the server, dumps the database while Postgres keeps
+running, then stops the storage service, copies its volume and starts both
+again (see [Back up](#back-up)). A dump taken earlier while the server ran does
+not match that copy. Restore the files together with the dump from the same
+backup.
