@@ -206,20 +206,27 @@ export async function browserCheck({
 
     mark('sandbox editor');
     await page.goto(`${dashURI}/dash?s=main&app=${app.id}&t=sandbox`);
-    // The Sandbox code is in the editor, and the @sidekickdb/core types are
-    // registered (the last step of the editor's set-up).
+    // The Sandbox code is in the editor and unchanged since the last poll,
+    // and the @sidekickdb/core types are registered (the last step of the
+    // editor's set-up). The code is checked below, so that a changed default
+    // is reported by name rather than as a timeout here.
     await page.waitForFunction(
-      () =>
-        window.monaco?.editor
+      () => {
+        const code = window.monaco?.editor
           .getModels()
-          .some(
-            (m) =>
-              m.uri.toString().endsWith('sandbox.ts') &&
-              m.getValue().includes('db.'),
-          ) &&
-        Object.keys(
-          window.monaco.languages.typescript.typescriptDefaults.getExtraLibs(),
-        ).some((f) => f.includes('@sidekickdb/core/')),
+          .find((m) => m.uri.toString().endsWith('sandbox.ts'))
+          ?.getValue();
+        const settled = !!code && code === window.__sandboxCodeLastPoll;
+        window.__sandboxCodeLastPoll = code;
+        return (
+          settled &&
+          Object.keys(
+            window.monaco.languages.typescript.typescriptDefaults.getExtraLibs(),
+          ).some((f) => f.includes('@sidekickdb/core/'))
+        );
+      },
+      null,
+      { polling: 250 },
     );
     const sandboxCode = await page.evaluate(() =>
       window.monaco.editor

@@ -14,7 +14,7 @@ export function findRules(from: string = import.meta.url): string {
   const file = join(root, 'rules', 'AGENTS.md');
   if (!existsSync(file)) {
     throw new Error(
-      `SidekickDB rules file not found at ${file}; restore it with \`git checkout -- client/packages/mcp/rules/AGENTS.md\` or regenerate it with \`cd client/www && pnpm exec tsx scripts/gen-llm-rules.ts\`.`,
+      `SidekickDB rules file not found at ${file}; restore it from the repository root with \`git checkout -- client/packages/mcp/rules/AGENTS.md\` or regenerate it with \`cd client/www && pnpm exec tsx scripts/gen-llm-rules.ts\`.`,
     );
   }
   return file;
