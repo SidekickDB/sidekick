@@ -26,9 +26,6 @@ text | server/resources/migrations/** | - | permanent | applied migrations are h
 text | scripts/bench/self-hosted/results/*.json | - | permanent | recorded benchmark results
 text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b | permanent | the JDK class java.time.Instant
 
-## history content: card "Remove Instant: delete Instant's essays, archived emails, timeline and captions"
-text | client/www/public/** | - | history content | essay and email assets, video captions
-
 ## environment variables: card "Remove Instant: INSTANT_* environment variables to SIDEKICK_*"
 text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
 
@@ -40,6 +37,7 @@ text | server/** | @instantdb/[a-z-]+ | wire | session version keys
 
 ## browser storage: card "Remove Instant: browser and device storage names, with migration"
 text | client/packages/** | instant[_-](\$\{|user_)|'instant_user_'|__instant[A-Za-z_:]* | browser storage | store, cookie and flag names
+text | client/www/public/publicSelfHostedVariables.js | __instantConfig | browser storage | the window.__instantConfig runtime global
 
 ## SQL: card "Remove Instant: SQL objects, Postgres settings and stack defaults, with migration"
 text | server/** | \binstant_[a-z_]+ | SQL | tables, indexes, type and constraint

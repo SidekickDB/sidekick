@@ -37,7 +37,6 @@
     "@markdoc/markdoc": "0.1.13",
     "@markdoc/next.js": "^0.3.7",
     "@monaco-editor/react": "^4.6.0",
-    "@mux/mux-player-react": "3.6.0",
     "@octokit/webhooks": "^14.2.0",
     "@octokit/webhooks-types": "^7.6.1",
     "@radix-ui/react-collapsible": "^1.1.2",
