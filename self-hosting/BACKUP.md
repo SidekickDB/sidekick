@@ -252,7 +252,9 @@ It prints nothing when it succeeds.
 ### 6. Move the database past the positions it already holds
 
 Do this after step 5 and before step 7, while only Postgres runs and before
-the server has ever started on the new database.
+the server has ever started on the new database. When the step is needed and
+skipped, the server refuses to start: it exits with a message that names this
+step and prints the highest stored position and the current one.
 
 The server numbers every write with its position in Postgres' write-ahead log
 (WAL), and stores those numbers in four tables: `history` and
@@ -404,8 +406,13 @@ docker compose exec -T postgres sh -c \
 
 ### If the server started without this step
 
-This applies to a database restored before step 6 was in this guide, or when
-step 6 was skipped. Writes made since the restore may be missing history
+This applies when a server already ran on the restored database without step
+6. An older server image does that, because it starts without the check that
+step 6 describes. Once its writes have moved the position past the highest
+stored one, a newer server starts too, but some writes were already skipped.
+It also applies when step 7 ran before step 6, so that the query in step 6
+prints `STOP: the database has replication slots`, and when the server's
+start-up error sends you here. Writes made since the restore may be missing history
 records or webhooks as described in step 6; this does not bring those back,
 it stops new ones from being skipped.
 

@@ -110,7 +110,9 @@ is already stored: they get no history record and no webhook, and a webhook
 created after the upgrade can be sent an older write's data. App data is not
 affected. [BACKUP.md](BACKUP.md#6-move-the-database-past-the-positions-it-already-holds)
 explains this, what the command does and how to recover if the server already
-started without this step.
+started without this step. When this step is needed and skipped, the server
+refuses to start: it exits with a message that names this step and prints the
+highest stored position and the current one.
 
 Run this query. It prints `No step needed`, a `Run:` line, or `STOP`:
 

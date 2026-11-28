@@ -28,6 +28,7 @@
    [instant.health :as health]
    [instant.honeycomb-api :as honeycomb-api]
    [instant.jdbc.aurora :as aurora]
+   [instant.jdbc.stored-isn-check :as stored-isn-check]
    [instant.jdbc.wal :as wal]
    [instant.jvm-metrics :as jvm-metrics]
    [instant.lib.ring.compression :as compression]
@@ -482,6 +483,11 @@
         (jwt/start))
       (with-log-init :aurora
         (aurora/start))
+      ;; SidekickDB: refuse to start on a restored database whose stored ISNs
+      ;; are above its WAL position, before anything writes new ISNs. See
+      ;; UPSTREAM.md, "SidekickDB's own fixes".
+      (with-log-init :stored-isn-check
+        (stored-isn-check/check! (aurora/conn-pool :read)))
       (with-log-init :tx-model
         (tx-model/init (aurora/conn-pool :read)))
       (with-log-init :system-catalog

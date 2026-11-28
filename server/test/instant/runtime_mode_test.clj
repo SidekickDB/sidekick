@@ -104,7 +104,7 @@
       (is (core/skip-init-step? :nrepl))
       (doseq [step [:wal :invalidator :aggregator :grpc-server :ephemeral
                     :webhook-processor :app-backup-jobs :storage-sweeper
-                    :triples-size-updates :web-server]]
+                    :triples-size-updates :stored-isn-check :web-server]]
         (is (not (core/skip-init-step? step)) (str step)))))
   (testing "self-hosted with INSTANT_NREPL=true starts nREPL"
     (with-env {"INSTANT_RUNTIME_MODE" "self-hosted" "INSTANT_NREPL" "true"}
@@ -115,9 +115,9 @@
 ;; names, so a step that upstream adds or removes fails this test and gets a
 ;; decision: add it to core/self-hosted-skipped-init-steps or not, then
 ;; update the two values below.
-(def reviewed-step-count 41)
+(def reviewed-step-count 42)
 (def reviewed-steps-sha256
-  "08e8e996728fb11201f9a4e81367c32b21a2ab1b30f5758e8216845a9cc95368")
+  "3ca7b67301ee5c3f9bd402760ad999dc4dfbef41f766cba2e682a08866c4e18a")
 
 (defn- sha256 [^String s]
   (let [digest (.digest (MessageDigest/getInstance "SHA-256") (.getBytes s "UTF-8"))]
