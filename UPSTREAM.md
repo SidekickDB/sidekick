@@ -630,6 +630,11 @@ The self-hosted stack works without Instant infrastructure.
   never had a webhook gets `No step needed`. `BACKUP.md` step 6 says the
   same, and its step 8 says the restored server delivers the webhook events
   the backup holds as not yet delivered. SidekickDB's own text; keep it.
+- PR #141: `self-hosting/UPGRADE_DB.md` step 1 stops the server before
+  `pg_dump`, so no write is lost after the dump and step 5's "the whole stack
+  is down" holds, and step 6 says the server delivers the webhook events the
+  dump holds as not yet delivered (linking `BACKUP.md` step 8). SidekickDB's
+  own text; keep it.
 - PR #125: `self-hosting/docker-compose*.yml` and `swarm.yml`: `createbuckets`
   imports a lifecycle rule on `S3_APP_BACKUPS_BUCKET` that expires objects
   tagged `expire=true` after 32 days (the rule upstream keeps in its own
