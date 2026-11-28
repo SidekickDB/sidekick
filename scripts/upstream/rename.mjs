@@ -82,6 +82,8 @@ export const EXCLUDED_FILES = [
   "client/packages/cli/__tests__/legacyPackageCompat.test.ts",
   // Transcript of a recorded video.
   "client/www/public/video-previews/captions.vtt",
+  // The old-name check's allowlist spells the old names it allows.
+  "scripts/brand/old-name-allowlist.txt",
 ];
 
 // Lockfiles are only ever changed by the package manager.

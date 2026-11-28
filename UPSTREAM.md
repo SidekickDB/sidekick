@@ -1620,3 +1620,16 @@ instructions.
   second must report no leftovers and no files to change (apart from
   `client/www/recipes.ts` until its fix merges). CI runs the tests
   (`sidekick-checks.yml`) but not the normalizer check; run that by hand.
+- The old-name check: `scripts/brand/check-old-name.mjs` (run by
+  `sidekick-checks.yml`) fails when "instant", in any letter case, appears in a
+  tracked path or line that `scripts/brand/old-name-allowlist.txt` does not
+  cover. Words like "instantiate" and "instantaneous" are not matches. The
+  list is grouped by the layer that still holds the name and only shrinks: an
+  entry that covers nothing fails the check. Such an entry is deleted if it
+  has no regex; if it has one, its kind is changed to `done-text` or
+  `done-path` and it stays in place, so the broader entries after it cannot
+  allow that name again (CI compares the list with the base's and fails when
+  a regex entry is gone). When a sync brings
+  the name into a place the list no longer covers, add a rename rule so the
+  normalizer rewrites upstream's side; do not add an entry. A name that has to
+  stay for good is proposed to the planner first.
