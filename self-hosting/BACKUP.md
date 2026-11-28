@@ -479,3 +479,9 @@ stopping the Postgres service cleanly, running `pg_resetwal` with the same
 `-l` argument against the same volume as the `postgres` user, and starting the
 service again. That path is untested. This guide has no tested
 swarm procedure.
+
+These commands cover the database only, and `backup.sh` uses `docker compose`,
+so it does not run on swarm. The uploaded files in the `storage_data` volume,
+on the node that runs the `storage` service, need their own copy, made while
+the server and the storage service are stopped, at the same point as the
+database dump (see [Back up](#back-up)), and restored together with it.
