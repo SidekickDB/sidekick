@@ -95,7 +95,6 @@ function getDocEntries(): PageEntry[] {
 const staticPaths = [
   '/',
   '/about',
-  '/examples',
   '/hiring',
   '/hiring/backend-engineer',
   '/pricing',

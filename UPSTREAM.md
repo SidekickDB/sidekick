@@ -941,11 +941,9 @@ and take its other changes in the file.
   it passes 30 s once `jit_optimize_above_cost` is crossed is inferred, not
   measured. Keep the setting if upstream rewrites the "Prepare database" step.
 - PR #99: the example page, `client/www/app/examples/[slug]/page.tsx`,
-  serves only the slugs from `generateStaticParams` (`dynamicParams = false`)
-  and answers 404 for any other. `getExampleAppBySlug` in
-  `client/www/lib/examples/server.ts` looks the slug up in `appMetas` before
-  reading its file (`isExampleSlug`). Test
-  `client/www/__tests__/examples.test.ts`.
+  served only the slugs from `generateStaticParams` and looked each slug up
+  in `appMetas` before reading its file. The examples gallery has since been
+  removed (see "Brand"), with this page and its test.
 - PR #92: the self-hosted catch-all redirect in `client/www/next.config.js`
   also leaves `/platform/oauth` alone. The server sends platform OAuth users
   to `/platform/oauth/start`, the consent page, and upstream's list sent it to
@@ -1236,9 +1234,12 @@ project as SidekickDB:
   self-hosted text stays), no footer contact address, no `docs.`,
   `status.instantdb.com` or `/discord` redirects in `next.config.js`, and
   `next-sitemap.config.js` uses `https://sidekickdb.co`. The examples
-  gallery drops the todos, microblog and chat entries
-  (`client/www/lib/examples/data.ts`, `_examples/`), which linked to
-  Instant's `instant-examples` repository. The Open Graph preview shows
+  gallery is removed (`client/www/app/examples/`, `lib/examples/`,
+  `_examples/`, `public/img/showcase/`, `__tests__/examples.test.ts`, its
+  links in the nav, footer and Open Graph preview, and the `/examples?tab=`
+  redirect): its entries linked to Instant's `instant-examples` repository or
+  were third-party tutorials built on Instant's hosted service. If upstream
+  changes these files, keep them deleted. The Open Graph preview shows
   sidekickdb.co, the permissions demo on the about page uses the origin
   sidekickdb.co, the admin SDK page's HTTP samples call `$API_URI`, and
   `examples/stripe-one-off/.env.example` names the SidekickDB dashboard.

@@ -66,12 +66,7 @@ const nextConfig = {
         ],
         destination: '/docs/auth/magic-codes/:platform',
       },
-      {
-        permanent: true,
-        source: '/examples',
-        has: [{ type: 'query', key: 'tab', value: '(?<tab>mobile)' }],
-        destination: '/examples/:tab',
-      },
+      // SidekickDB: no examples gallery, so no /examples?tab= redirect.
       // SidekickDB: no /discord redirect to Instant's Discord.
     ];
 
