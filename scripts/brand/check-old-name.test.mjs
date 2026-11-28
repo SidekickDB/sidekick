@@ -10,6 +10,7 @@ import {
   ALLOWLIST_FILE,
   OLD_NAME,
   check,
+  compareWithBase,
   globToRegExp,
   parseAllowlist,
   run,
@@ -93,32 +94,64 @@ test("every match on a line needs cover, from the first entry that fits", () => 
 
 test("a done entry fails a match that a later entry would allow", () => {
   const entries = entriesOf([
-    `done | ** | ${N.toUpperCase()}_[A-Z_]+ | a | env names are gone`,
+    `done-text | ** | ${N.toUpperCase()}_[A-Z_]+ | a | env names are gone`,
+    `done-path | ** | ${N}\\.schema\\. | a | config files are renamed`,
     `text | src/** | - | a | the rest of src`,
+    `path | src/** | - | a | the rest of src`,
   ]);
   const { findings, stale } = check({
-    files: [],
+    files: [`src/${N}.schema.ts`, `src/${N}/b.ts`],
     lines: [
       line("src/a.ts", `${N.toUpperCase()}_APP_ID`),
-      line("src/b.ts", `${Cap}Error`),
+      line(`src/${N}/b.ts`, `${Cap}Error`),
     ],
     entries,
   });
   assert.deepEqual(findings, [
-    "src/a.ts:1: back after its layer was finished (a)",
+    `src/${N}.schema.ts (path): this name is finished (a), it is back`,
+    "src/a.ts:1: this name is finished (a), it is back",
   ]);
   assert.deepEqual(stale, []);
 });
 
-test("an entry that covers nothing is reported, a done entry is not", () => {
+test("an entry that covers nothing: delete it, or mark a regex entry done", () => {
   const entries = entriesOf([
     `text | gone/** | - | a | removed`,
     `path | gone/** | - | a | removed`,
-    `done | ** | X-${Cap}-[A-Za-z]+ | a | headers are gone`,
+    `text | ** | X-${Cap}-[A-Za-z]+ | a | headers`,
+    `done-text | ** | ${N}_users | a | tables are renamed`,
   ]);
   const { stale } = check({ files: [], lines: [], entries });
-  assert.equal(stale.length, 2);
-  assert.match(stale[0], /:2: covers nothing any more/);
+  assert.equal(stale.length, 3);
+  assert.match(stale[0], /:2: covers nothing any more, delete the entry/);
+  assert.match(stale[2], /:4: covers nothing any more, change its kind to done-text/);
+});
+
+test("against a base: a regex entry stays, as it was or done", () => {
+  const base = entriesOf([
+    `text | ** | ${N.toUpperCase()}_[A-Z_]+ | a | env`,
+    `path | ** | ${N}\\.schema\\. | a | config files`,
+    `done-text | ** | ${N}_users | a | tables`,
+    `text | src/** | - | a | the rest of src`,
+  ]);
+  const flipped = entriesOf([
+    `done-text | ** | ${N.toUpperCase()}_[A-Z_]+ | a | env`,
+    `done-path | ** | ${N}\\.schema\\. | a | config files`,
+    `done-text | ** | ${N}_users | a | tables`,
+  ]);
+  assert.deepEqual(compareWithBase(base, flipped), []);
+  assert.deepEqual(compareWithBase(base, base), []);
+  assert.deepEqual(compareWithBase([], base), []);
+
+  const deleted = entriesOf([
+    `done-text | ** | ${N.toUpperCase()}_[A-Z_]+ | a | env`,
+    `text | ** | ${N}_users | a | tables`,
+    `text | src/** | - | a | the rest of src`,
+  ]);
+  const problems = compareWithBase(base, deleted);
+  assert.equal(problems.length, 2);
+  assert.match(problems[0], /schema.*is gone; a regex entry is kept.*done-path/);
+  assert.match(problems[1], /_users" was done and allows the name again/);
 });
 
 test("the allowlist file is not checked against itself", () => {
@@ -136,7 +169,8 @@ test("parseAllowlist rejects malformed entries", () => {
   assert.match(bad(["## a", "text | ** | - | b | r"])[0], /not the heading/);
   assert.match(bad(["## a", "text | ** | - | a"])[0], /expected 5 fields/);
   assert.match(bad(["## a", "keep | ** | - | a | r"])[0], /unknown kind/);
-  assert.match(bad(["## a", "done | ** | - | a | r"])[0], /needs a regex/);
+  assert.match(bad(["## a", "done-text | ** | - | a | r"])[0], /needs a regex/);
+  assert.match(bad(["## a", "done | ** | x | a | r"])[0], /unknown kind/);
   assert.match(bad(["## a", "text | ** | ( | a | r"])[0], /Invalid regular/);
   assert.deepEqual(bad(["# note", "", "## a: card", "text | ** | - | a | r"]), []);
 });
@@ -179,4 +213,26 @@ test("in a repository: passes when allowed, fails on a new file", (t) => {
   assert.match(second.output, /src\/added\.ts:1: not in the allowlist/);
   assert.match(second.output, /-thing\.bin \(path\): not in the allowlist/);
   assert.match(second.output, /propose it to the\s+planner/);
+
+  // Deleting a regex entry instead of finishing its name fails against the base.
+  git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "base");
+  assert.equal(run(root, { base: "HEAD" }).ok, false);
+  fs.rmSync(path.join(root, "src/added.ts"));
+  fs.rmSync(path.join(root, `src/${N}-thing.bin`));
+  write(
+    ALLOWLIST_FILE,
+    `## legacy: card L\ntext | legacy/** | ${Cap} | legacy | old code\npath | legacy/** | - | legacy | old code\n`,
+  );
+  git("add", "-A");
+  git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "regex entry");
+  assert.equal(run(root, { base: "HEAD" }).ok, true);
+  write(
+    ALLOWLIST_FILE,
+    `## legacy: card L\ntext | legacy/** | - | legacy | old code\npath | legacy/** | - | legacy | old code\n`,
+  );
+  git("add", "-A");
+  const third = run(root, { base: "HEAD" });
+  assert.equal(third.ok, false);
+  assert.match(third.output, /is gone; a regex entry is kept/);
+  assert.equal(run(root, { base: "no-such-commit" }).ok, true);
 });

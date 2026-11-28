@@ -4,22 +4,33 @@
 //
 //   node scripts/brand/check-old-name.mjs            check, exit 1 on a finding
 //   node scripts/brand/check-old-name.mjs --report   also print hits per entry
+//   node scripts/brand/check-old-name.mjs --base <commit>
+//                                  also compare the allowlist with that commit's
 //
 // What counts as the old name: the seven letters below in any letter case,
 // except inside "instantiate"-like and "instantaneous"-like words, which never
 // mean the name. Everything else is a match, "instantly" and the plain English
 // word included.
 //
-// Rules, in old-name-allowlist.txt order (the first entry that covers a match
-// decides):
+// Entries of old-name-allowlist.txt, read in order; the first entry that
+// covers a match decides:
 //   path  <glob> [<regex>]   allows the old name in the path of a file
 //   text  <glob> [<regex>]   allows the old name in the lines of a file
-//                            (with a regex: only where a regex match, in the
-//                            path or in the line, contains the old name)
-//   done  <glob> <regex>     a finished layer: such a match fails even when a
-//                            later, broader entry would allow it
-// A match that no entry covers fails. So does a `path` or `text` entry that
-// covers nothing: delete it, the allowlist only shrinks.
+//   done-path, done-text  <glob> <regex>
+//                            a finished name: such a match fails
+// A regex is tested against the path (path, done-path) or the line (text,
+// done-text) and covers only an old name that one of its matches contains.
+// A match that no entry covers fails.
+//
+// The allowlist only shrinks, in two ways:
+//   - An entry without a regex that covers nothing fails the check: delete it.
+//   - An entry with a regex names something that cuts across directories, and
+//     broader entries further down would cover the same matches. So it is
+//     never deleted: when its last match is gone, change its kind to
+//     done-path or done-text and leave it where it is, above the broader
+//     entries. The check fails while such an entry covers nothing, and with
+//     --base it fails when a regex entry of that commit is gone or a done
+//     entry was turned back. Changing a kind to done is not adding an entry.
 //
 // The allowlist file is not checked against itself, since its globs have to
 // spell the paths they allow. Binary files are checked by path only.
@@ -37,7 +48,8 @@ const EXCEPT = "(?!iat|aneous)";
 export const oldNameRe = () => new RegExp(OLD_NAME + EXCEPT, "gi");
 
 export const ALLOWLIST_FILE = "scripts/brand/old-name-allowlist.txt";
-const KINDS = ["path", "text", "done"];
+const KINDS = ["path", "text", "done-path", "done-text"];
+const isDone = (kind) => kind.startsWith("done-");
 
 export function globToRegExp(glob) {
   let re = "";
@@ -53,7 +65,8 @@ export function globToRegExp(glob) {
   return new RegExp(`^${re}$`);
 }
 
-// One entry per line, fields separated by " | ":
+// One entry per line, fields separated by " | " (so a regex cannot contain
+// that sequence; write "\x20|\x20" if one ever has to):
 //   kind | glob | regex or "-" | layer | reason
 // "## <layer>: <the card that removes it>" starts a layer, and every entry
 // under it repeats the layer's name; other "#" lines and blank lines are
@@ -75,7 +88,7 @@ export function parseAllowlist(text) {
     if (name !== layer)
       errors.push(`${where}: layer "${name}" is not the heading it is under`);
     if (!reason) errors.push(`${where}: a reason is required`);
-    if (kind === "done" && pattern === "-")
+    if (KINDS.includes(kind) && isDone(kind) && pattern === "-")
       errors.push(`${where}: a done entry needs a regex`);
     let re = null;
     if (pattern !== "-") {
@@ -120,8 +133,8 @@ export function check({ files, lines, entries }) {
       if (!kinds.includes(e.kind) || !e.globRe.test(file)) continue;
       if (!covers(e, text, start)) continue;
       e.hits++;
-      if (e.kind === "done")
-        findings.push(`${at}: back after its layer was finished (${e.layer})`);
+      if (isDone(e.kind))
+        findings.push(`${at}: this name is finished (${e.layer}), it is back`);
       return;
     }
     findings.push(`${at}: not in the allowlist`);
@@ -130,20 +143,48 @@ export function check({ files, lines, entries }) {
   for (const file of files) {
     if (file === ALLOWLIST_FILE) continue;
     for (const m of file.matchAll(oldNameRe()))
-      decide(["path"], file, file, m.index, `${file} (path)`);
+      decide(["done-path", "path"], file, file, m.index, `${file} (path)`);
   }
   for (const { file, line, text } of lines) {
     if (file === ALLOWLIST_FILE) continue;
     for (const m of text.matchAll(oldNameRe()))
-      decide(["done", "text"], file, text, m.index, `${file}:${line}`);
+      decide(["done-text", "text"], file, text, m.index, `${file}:${line}`);
   }
   const stale = entries
-    .filter((e) => e.kind !== "done" && e.hits === 0)
+    .filter((e) => !isDone(e.kind) && e.hits === 0)
     .map(
       (e) =>
-        `${ALLOWLIST_FILE}:${e.line}: covers nothing any more, delete the entry`,
+        `${ALLOWLIST_FILE}:${e.line}: covers nothing any more, ` +
+        (e.re ? `change its kind to done-${e.kind}` : "delete the entry"),
     );
   return { findings, stale };
+}
+
+// Every regex entry of the base must still be there, as it was or done.
+export function compareWithBase(baseEntries, entries) {
+  const key = (e) => `${e.glob} | ${e.pattern}`;
+  const now = new Map();
+  for (const e of entries) {
+    if (!e.re) continue;
+    const scope = e.kind.replace("done-", "");
+    now.set(`${scope} | ${key(e)}`, e.kind);
+  }
+  const problems = [];
+  for (const b of baseEntries) {
+    if (!b.re) continue;
+    const scope = b.kind.replace("done-", "");
+    const kind = now.get(`${scope} | ${key(b)}`);
+    const was = `${b.kind} | ${key(b)}`;
+    if (!kind)
+      problems.push(
+        `${ALLOWLIST_FILE}: the entry "${was}" is gone; a regex entry is kept and its kind changed to done-${scope}`,
+      );
+    else if (isDone(b.kind) && !isDone(kind))
+      problems.push(
+        `${ALLOWLIST_FILE}: the entry "${was}" was done and allows the name again`,
+      );
+  }
+  return problems;
 }
 
 export function readRepo(root) {
@@ -175,10 +216,26 @@ export function readRepo(root) {
   return { files, lines };
 }
 
-export function run(root, { report = false } = {}) {
+function allowlistAt(root, commit) {
+  try {
+    return execFileSync("git", ["show", `${commit}:${ALLOWLIST_FILE}`], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    return ""; // the commit has no allowlist yet
+  }
+}
+
+export function run(root, { report = false, base = null } = {}) {
   const { entries, errors } = parseAllowlist(
     fs.readFileSync(path.join(root, ALLOWLIST_FILE), "utf8"),
   );
+  if (base)
+    errors.push(
+      ...compareWithBase(parseAllowlist(allowlistAt(root, base)).entries, entries),
+    );
   const { findings, stale } = check({ ...readRepo(root), entries });
   const out = [];
   if (report) {
@@ -205,8 +262,10 @@ export function run(root, { report = false } = {}) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const at = process.argv.indexOf("--base");
   const { ok, output } = run(path.resolve(here, "../.."), {
     report: process.argv.includes("--report"),
+    base: at > 0 ? process.argv[at + 1] : null,
   });
   console.log(output);
   process.exit(ok ? 0 : 1);

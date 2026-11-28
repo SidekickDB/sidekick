@@ -1625,7 +1625,11 @@ instructions.
   tracked path or line that `scripts/brand/old-name-allowlist.txt` does not
   cover. Words like "instantiate" and "instantaneous" are not matches. The
   list is grouped by the layer that still holds the name and only shrinks: an
-  entry that covers nothing fails the check and is deleted. When a sync brings
+  entry that covers nothing fails the check. Such an entry is deleted if it
+  has no regex; if it has one, its kind is changed to `done-text` or
+  `done-path` and it stays in place, so the broader entries after it cannot
+  allow that name again (CI compares the list with the base's and fails when
+  a regex entry is gone). When a sync brings
   the name into a place the list no longer covers, add a rename rule so the
   normalizer rewrites upstream's side; do not add an entry. A name that has to
   stay for good is proposed to the planner first.

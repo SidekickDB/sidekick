@@ -1,12 +1,18 @@
 # Where the old project name may still appear. Read by check-old-name.mjs,
 # which explains the format: kind | glob | regex or - | layer | reason.
-# Each "## <layer>: ..." heading names the card that removes the layer's entries.
+# Each "## <layer>: ..." heading names the card that clears the layer.
 #
 # The first entry that covers a match decides, so the order is: what stays for
 # good, what is deleted whole, names that cut across directories (one regex
-# each), then what is left per directory. An entry that covers nothing fails
-# the check: each "Remove Instant: ..." card deletes its own entries, and
-# nobody adds one (new exceptions go to the planner).
+# each), then what is left per directory.
+#
+# The list only shrinks. Nobody adds an allowance (a new exception goes to the
+# planner). A card clears its layer like this:
+#   - an entry without a regex: delete it once it covers nothing;
+#   - an entry with a regex: do not delete it. Change its kind to done-text or
+#     done-path and leave it in place, so the broader entries below cannot
+#     allow that name again. That is not adding an entry.
+# The check enforces both, the second one against the base commit in CI.
 
 ## permanent: stays for good (licence, upstream syncing, history, the JDK)
 text | NOTICE | - | permanent | Apache-2.0 attribution
@@ -14,7 +20,7 @@ text | README.md | It is not affiliated with or endorsed by Instant\.|Apache-2\.
 text | UPSTREAM.md | - | permanent | names upstream while syncing continues
 text | scripts/upstream/** | - | permanent | the sync tooling names upstream
 text | .claude/** | - | permanent | the upstream write guard and the agent rules name upstream
-text | .git-blame-ignore-revs | - | permanent | link to the upstream pull request that reformatted the tree
+text | .git-blame-ignore-revs | - | permanent | history: link to the upstream pull request that reformatted the tree
 path | server/resources/migrations/** | - | permanent | applied migrations are history
 text | server/resources/migrations/** | - | permanent | applied migrations are history
 text | scripts/bench/self-hosted/results/*.json | - | permanent | recorded benchmark results
