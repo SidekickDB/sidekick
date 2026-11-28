@@ -347,7 +347,6 @@ function NavItems() {
       <NavLink href="/examples">Examples</NavLink>
       <NavLink href="/recipes">Recipes</NavLink>
       <NavLink href="/docs">Docs</NavLink>
-      <NavLink href="/essays">Essays</NavLink>
       <NavLink href="/about">About</NavLink>
       <OtherNavItems />
     </>

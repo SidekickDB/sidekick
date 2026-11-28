@@ -27,10 +27,6 @@ text | scripts/bench/self-hosted/results/*.json | - | permanent | recorded bench
 text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b | permanent | the JDK class java.time.Instant
 
 ## history content: card "Remove Instant: delete Instant's essays, archived emails, timeline and captions"
-path | client/www/_posts/** | - | history content | deleted with the essays
-text | client/www/_posts/** | - | history content | deleted with the essays
-text | client/www/_emails/** | - | history content | deleted with the archived emails
-path | client/www/public/** | - | history content | essay and email images
 text | client/www/public/** | - | history content | essay and email assets, video captions
 
 ## Python SDK: card "Remove Instant: delete the Python SDK and its workflows"

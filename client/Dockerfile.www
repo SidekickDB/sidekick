@@ -61,8 +61,8 @@ COPY --from=builder /monorepo/www/.next/standalone ./
 # Copy static assets and public files
 COPY --from=builder /monorepo/www/.next/static ./www/.next/static
 # SidekickDB: only the public files the dashboard and the docs load. The rest of
-# public/ is Instant's website (essay media, newsletters, marketing images,
-# Instant's icons, the sitemap and feeds). A new file the dashboard loads must be
+# public/ is Instant's website (marketing images, Instant's icons, the
+# sitemap). A new file the dashboard loads must be
 # added here, and its folder to selfHostedStaticDirs in www/next.config.js.
 # docs, docs.md and llm-rules are written by the build (prebuild), llms.txt and
 # llms-full.txt after it (postbuild); a missing one fails the COPY.
