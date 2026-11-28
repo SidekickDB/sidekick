@@ -149,6 +149,15 @@ test('only a plain "manifest unknown" counts as free', async () => {
   }
 });
 
+test('"manifest unknown" with a status other than 404 does not count as free', async () => {
+  for (const status of [400, 401, 403, 500]) {
+    const answer = () => respond(status, { errors: [{ code: 'MANIFEST_UNKNOWN', message: 'manifest unknown' }] });
+    const r = await run({ images: ['server'] }, registry({ 'server:v2.0.1': answer }));
+    assert.equal(r.ok, false);
+    assert.match(r.lines.at(-1), new RegExp(`registry answered HTTP ${status} \\(MANIFEST_UNKNOWN manifest unknown\\).*Cannot tell`));
+  }
+});
+
 test('the override skips the lookup and passes', async () => {
   const reg = registry({ 'server:v2.0.1': release('server', SHA).index });
   const r = await run({ move: 'true' }, reg);

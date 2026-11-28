@@ -467,6 +467,38 @@ test("release workflows keep their rights only while their shape holds", () => {
   );
 });
 
+test("the image release keeps its version tag checks before building and publishing", () => {
+  const BUILD_CHECK =
+    "      - name: Check version input\n        env:\n          VERSION: ${{ inputs.version }}\n          MOVE_VERSION_TAG: ${{ inputs.move_version_tag }}\n        run: node scripts/release/check-version-tag.mjs server dashboard\n\n";
+  const MANIFEST_CHECK =
+    "      - name: Check version tag\n        if: matrix.versioned\n        env:\n          VERSION: ${{ inputs.version }}\n          MOVE_VERSION_TAG: ${{ inputs.move_version_tag }}\n          PUBLISH_SHA: ${{ github.sha }}\n          IMAGE: ${{ matrix.image }}\n        run: node scripts/release/check-version-tag.mjs \"$IMAGE\"\n\n";
+  failsWith(
+    withWorkflows((d) => edit(d, IMAGES, BUILD_CHECK, "")),
+    'release job "build" must have a step matching',
+    'enabled job "build" pushes images',
+  );
+  // Moved after the build: still too late.
+  failsWith(
+    withWorkflows((d) => {
+      edit(d, IMAGES, BUILD_CHECK, "");
+      edit(d, IMAGES, "\n  manifest:\n", `\n${BUILD_CHECK.trimEnd()}\n\n  manifest:\n`);
+    }),
+    'release job "build" must have a step matching',
+  );
+  failsWith(
+    withWorkflows((d) => edit(d, IMAGES, MANIFEST_CHECK, "")),
+    'release job "manifest" must have a step matching',
+  );
+  // Moved after the publish step (the last step of the file).
+  failsWith(
+    withWorkflows((d) => {
+      edit(d, IMAGES, MANIFEST_CHECK, "");
+      fs.appendFileSync(path.join(d, IMAGES), `\n${MANIFEST_CHECK.trimEnd()}\n`);
+    }),
+    'release job "manifest" must have a step matching',
+  );
+});
+
 test("a release workflow still may not use secrets or other write rights", () => {
   failsWith(
     withWorkflows((d) =>
@@ -933,6 +965,28 @@ test("the turbo cache prune job keeps actions: write only while it is main-only 
     ),
     'enabled job "build" asks for a write permission',
   );
+});
+
+// gen-llm-rules.ts writes the copies, LLM_RULES checks them: the tracked
+// targets of one must be the copies of the other.
+test("LLM_RULES lists the source and every tracked target of gen-llm-rules.ts", () => {
+  const dir = "client/www/scripts";
+  const src = fs.readFileSync(path.join(repo, dir, "gen-llm-rules.ts"), "utf8");
+  const paths = (text) =>
+    [...text.matchAll(/path\.join\(\s*__dirname,\s*'([^']+)',?\s*\)/g)].map((m) =>
+      path.posix.join(dir, m[1]),
+    );
+  const template = paths(src.match(/^const TEMPLATE_PATH = .*$/m)[0]);
+  const block = src.match(/^const TARGETS = \[[\s\S]*?^\];/m)[0];
+  const targets = paths(block);
+  assert.equal(targets.length, block.match(/\bpath\.\w+\(/g).length, "a TARGETS entry this test cannot read");
+  const tracked = spawnSync("git", ["ls-files", "--", ...targets], {
+    cwd: repo,
+    encoding: "utf8",
+  }).stdout.split("\n").filter(Boolean);
+  assert.ok(tracked.length > 0, "no tracked target found in gen-llm-rules.ts");
+  assert.deepEqual(template, [LLM_RULES[0]]);
+  assert.deepEqual(tracked.sort(), LLM_RULES.slice(1).sort());
 });
 
 test("every agent rules copy must equal the canonical file", () => {

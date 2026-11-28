@@ -178,7 +178,10 @@ existing tag also passes when it already lists exactly this commit's
 `<sha>-amd64` and `<sha>-arm64` images, which is what that job publishes. The
 check reads the public packages anonymously and fails closed: a tag counts as
 free only when ghcr.io answers 404 "manifest unknown", and any other answer, a
-timeout or a network error fails the run. To move an existing version tag on
+timeout or a network error fails the run. If ghcr.io ever rewords "manifest
+unknown", every release fails at this check until
+`scripts/release/check-version-tag.mjs` is updated, or a release is run with
+`move_version_tag` on purpose. To move an existing version tag on
 purpose, set `move_version_tag` (default unchecked), which skips the lookup.
 
 To release the next version, replace `vX.Y.Z` in both commands with the next
@@ -199,7 +202,10 @@ If a run fails, use **Re-run failed jobs**, never **Re-run all jobs**:
   in the final `imagetools inspect`): re-run the failed jobs. Each manifest
   job checks only its own image, and a version tag that already lists this
   commit's per-arch images passes, so the re-run publishes the same images
-  again.
+  again. Do this only while that run is still the latest release: the job
+  also moves `latest`, so re-running it after a newer release moves `latest`
+  back to the older commit. After a newer release, release a new version
+  instead.
 - A re-run's manifest check refuses with "with images other than": another
   release published that version tag in between. Stop, find out which
   release it was, and release the next unused version.
