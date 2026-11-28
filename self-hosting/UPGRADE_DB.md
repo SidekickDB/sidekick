@@ -34,7 +34,14 @@ revision if you have already pulled it, so the `postgres` service is still
 
 <!-- SidekickDB: pg_dump reads the user and database from the container, as steps 3 to 5 do. -->
 
+<!-- SidekickDB: the server stops before the dump, so step 5's "the whole stack is down" holds. -->
+
+Stop the server first and keep it stopped until step 6. Your apps write
+through it, so the dump is then the last state of the database: a write made
+after the dump would be lost when step 3 restores it.
+
 ```bash
+docker compose stop server
 docker compose up -d postgres
 # wait until it reports healthy
 docker compose exec -T postgres sh -c \
@@ -204,6 +211,16 @@ server will bootstrap it itself on first start, which is fine; continue to
 step 6.
 
 ### 6. Start the rest of the stack
+
+<!-- SidekickDB: pending webhook events, as in BACKUP.md step 8. -->
+
+When the server starts, it delivers the webhook events that the dump holds as
+not yet delivered, as after a restore
+([BACKUP.md, step 8](BACKUP.md#8-start-the-stack)). Because the server was
+stopped before the dump, these are events it had not sent yet, apart from any
+it was sending when it stopped. A repeated delivery carries the same
+`idempotencyKey` as the first one, so receivers can use it to skip what they
+already handled.
 
 ```bash
 docker compose up -d
