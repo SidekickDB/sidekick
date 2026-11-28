@@ -24,7 +24,7 @@ text | .git-blame-ignore-revs | - | permanent | history: link to the upstream pu
 path | server/resources/migrations/** | - | permanent | applied migrations are history
 text | server/resources/migrations/** | - | permanent | applied migrations are history
 text | scripts/bench/self-hosted/results/*.json | - | permanent | recorded benchmark results
-text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b|\bInstant\)|\bInstant\] | permanent | the JDK class java.time.Instant
+text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b | permanent | the JDK class java.time.Instant
 
 ## history content: card "Remove Instant: delete Instant's essays, archived emails, timeline and captions"
 path | client/www/_posts/** | - | history content | deleted with the essays

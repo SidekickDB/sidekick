@@ -139,19 +139,42 @@ test("against a base: a regex entry stays, as it was or done", () => {
     `done-path | ** | ${N}\\.schema\\. | a | config files`,
     `done-text | ** | ${N}_users | a | tables`,
   ]);
-  assert.deepEqual(compareWithBase(base, flipped), []);
-  assert.deepEqual(compareWithBase(base, base), []);
-  assert.deepEqual(compareWithBase([], base), []);
+  const ok = { problems: [], notes: [] };
+  assert.deepEqual(compareWithBase(base, flipped), ok);
+  assert.deepEqual(compareWithBase(base, base), ok);
 
   const deleted = entriesOf([
     `done-text | ** | ${N.toUpperCase()}_[A-Z_]+ | a | env`,
     `text | ** | ${N}_users | a | tables`,
     `text | src/** | - | a | the rest of src`,
   ]);
-  const problems = compareWithBase(base, deleted);
+  const { problems } = compareWithBase(base, deleted);
   assert.equal(problems.length, 2);
   assert.match(problems[0], /schema.*is gone; a regex entry is kept.*done-path/);
   assert.match(problems[1], /_users" was done and allows the name again/);
+});
+
+test("against a base: order is kept, new entries are noted", () => {
+  const rows = [
+    `done-text | ** | ${N.toUpperCase()}_[A-Z_]+ | a | env`,
+    `text | src/** | - | a | the rest of src`,
+    `text | docs/** | - | a | prose`,
+  ];
+  const base = entriesOf(rows);
+  const moved = compareWithBase(base, entriesOf([rows[1], rows[0], rows[2]]));
+  assert.equal(moved.problems.length, 1);
+  assert.match(moved.problems[0], /:2: entries are not in the order of the base/);
+
+  const shorter = compareWithBase(base, entriesOf([rows[0], rows[2]]));
+  assert.deepEqual(shorter, { problems: [], notes: [] });
+
+  const added = compareWithBase(
+    base,
+    entriesOf([`text | src/one.ts | ${Cap} | a | narrow`, ...rows]),
+  );
+  assert.deepEqual(added.problems, []);
+  assert.equal(added.notes.length, 1);
+  assert.match(added.notes[0], /:2: entry is not in the base's list/);
 });
 
 test("the allowlist file is not checked against itself", () => {
@@ -234,5 +257,7 @@ test("in a repository: passes when allowed, fails on a new file", (t) => {
   const third = run(root, { base: "HEAD" });
   assert.equal(third.ok, false);
   assert.match(third.output, /is gone; a regex entry is kept/);
-  assert.equal(run(root, { base: "no-such-commit" }).ok, true);
+  const unknown = run(root, { base: "no-such-commit" });
+  assert.equal(unknown.ok, false);
+  assert.match(unknown.output, /--base no-such-commit: no such commit here/);
 });

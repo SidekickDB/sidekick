@@ -29,8 +29,10 @@
 //     never deleted: when its last match is gone, change its kind to
 //     done-path or done-text and leave it where it is, above the broader
 //     entries. The check fails while such an entry covers nothing, and with
-//     --base it fails when a regex entry of that commit is gone or a done
-//     entry was turned back. Changing a kind to done is not adding an entry.
+//     --base it fails when a regex entry of that commit is gone, a done
+//     entry was turned back, or entries changed their order. Changing a kind
+//     to done is not adding an entry. Entries the base does not have are
+//     printed as notes for the review.
 //
 // The allowlist file is not checked against itself, since its globs have to
 // spell the paths they allow. Binary files are checked by path only.
@@ -160,31 +162,43 @@ export function check({ files, lines, entries }) {
   return { findings, stale };
 }
 
-// Every regex entry of the base must still be there, as it was or done.
+// Against the allowlist of a base commit: every regex entry must still be
+// there, as it was or done, and the entries both lists have must be in the
+// same order (a done entry moved below a broader entry would do nothing).
+// Entries the base does not have are returned as notes: they are visible in
+// review, where the planner's word for them is checked.
 export function compareWithBase(baseEntries, entries) {
-  const key = (e) => `${e.glob} | ${e.pattern}`;
-  const now = new Map();
-  for (const e of entries) {
-    if (!e.re) continue;
-    const scope = e.kind.replace("done-", "");
-    now.set(`${scope} | ${key(e)}`, e.kind);
-  }
+  const scope = (e) => e.kind.replace("done-", "");
+  const key = (e) => `${scope(e)} | ${e.glob} | ${e.pattern}`;
+  const now = new Map(entries.map((e) => [key(e), e]));
+  const before = new Map(baseEntries.map((e) => [key(e), e]));
   const problems = [];
   for (const b of baseEntries) {
-    if (!b.re) continue;
-    const scope = b.kind.replace("done-", "");
-    const kind = now.get(`${scope} | ${key(b)}`);
-    const was = `${b.kind} | ${key(b)}`;
-    if (!kind)
+    const e = now.get(key(b));
+    const was = `${b.kind} | ${b.glob} | ${b.pattern}`;
+    if (!e && b.re)
       problems.push(
-        `${ALLOWLIST_FILE}: the entry "${was}" is gone; a regex entry is kept and its kind changed to done-${scope}`,
+        `${ALLOWLIST_FILE}: the entry "${was}" is gone; a regex entry is kept and its kind changed to done-${scope(b)}`,
       );
-    else if (isDone(b.kind) && !isDone(kind))
+    else if (e && isDone(b.kind) && !isDone(e.kind))
       problems.push(
         `${ALLOWLIST_FILE}: the entry "${was}" was done and allows the name again`,
       );
   }
-  return problems;
+  const kept = baseEntries.filter((b) => now.has(key(b))).map(key);
+  const same = entries.filter((e) => before.has(key(e)));
+  const moved = same.find((e, i) => key(e) !== kept[i]);
+  if (moved)
+    problems.push(
+      `${ALLOWLIST_FILE}:${moved.line}: entries are not in the order of the base's list; keep the order, it decides which entry covers a match`,
+    );
+  const notes = entries
+    .filter((e) => !before.has(key(e)))
+    .map(
+      (e) =>
+        `${ALLOWLIST_FILE}:${e.line}: entry is not in the base's list (${e.kind} | ${e.glob} | ${e.pattern})`,
+    );
+  return { problems, notes };
 }
 
 export function readRepo(root) {
@@ -216,28 +230,39 @@ export function readRepo(root) {
   return { files, lines };
 }
 
+// The base's allowlist; "" when that commit has none yet. A commit that
+// cannot be read is an error, so a shallow checkout cannot switch this off.
 function allowlistAt(root, commit) {
-  try {
-    return execFileSync("git", ["show", `${commit}:${ALLOWLIST_FILE}`], {
+  const git = (...args) =>
+    execFileSync("git", args, {
       cwd: root,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     });
+  try {
+    git("rev-parse", "--verify", "--quiet", `${commit}^{commit}`);
   } catch {
-    return ""; // the commit has no allowlist yet
+    return null;
   }
+  const listed = git("ls-tree", "--name-only", commit, "--", ALLOWLIST_FILE);
+  return listed.trim() ? git("show", `${commit}:${ALLOWLIST_FILE}`) : "";
 }
 
 export function run(root, { report = false, base = null } = {}) {
   const { entries, errors } = parseAllowlist(
     fs.readFileSync(path.join(root, ALLOWLIST_FILE), "utf8"),
   );
-  if (base)
-    errors.push(
-      ...compareWithBase(parseAllowlist(allowlistAt(root, base)).entries, entries),
-    );
-  const { findings, stale } = check({ ...readRepo(root), entries });
   const out = [];
+  if (base) {
+    const text = allowlistAt(root, base);
+    if (text === null) errors.push(`--base ${base}: no such commit here`);
+    else if (text) {
+      const cmp = compareWithBase(parseAllowlist(text).entries, entries);
+      errors.push(...cmp.problems);
+      out.push(...cmp.notes.map((n) => `Note: ${n}`));
+    }
+  }
+  const { findings, stale } = check({ ...readRepo(root), entries });
   if (report) {
     for (const e of entries)
       out.push(
