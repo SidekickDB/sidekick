@@ -479,3 +479,19 @@ stopping the Postgres service cleanly, running `pg_resetwal` with the same
 `-l` argument against the same volume as the `postgres` user, and starting the
 service again. That path is untested. This guide has no tested
 swarm procedure.
+
+These commands cover the database only, and `backup.sh` uses `docker compose`,
+so it does not run on swarm. The keys are the `server_config` secret above.
+Keep the settings with the backup yourself: `swarm.yml` and any file you
+deploy with it, and the variables it reads from your environment (the list in
+`deploy-swarm.sh`; no `.env` is read, so keep the values wherever you set
+them).
+
+The uploaded files in the `storage_data` volume, on the node that runs the
+`storage` service, need their own copy. Take the dump while the server is
+stopped and copy the volume with the storage service stopped too, without
+starting the server in between, as `backup.sh` does (see [Back up](#back-up)):
+it stops the server, dumps the database while Postgres keeps running, then
+stops the storage service, copies its volume and starts both again. A dump
+taken while the server runs, before or after the copy, is not guaranteed to
+match it. Restore the files together with the dump from the same backup.
