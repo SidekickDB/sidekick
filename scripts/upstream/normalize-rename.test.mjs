@@ -7,7 +7,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { checkOldPaths } from "./check.mjs";
 import { git, gitTry, lines } from "./git.mjs";
-import { mergeMovedFile, moveOldPaths } from "./normalize-rename.mjs";
+import {
+  mergeMovedFile,
+  moveOldPaths,
+  normalizeFiles,
+} from "./normalize-rename.mjs";
 
 const OLD = "client/packages/create-instant-app";
 const NEW = "client/packages/create-sidekick-app";
@@ -229,6 +233,42 @@ test("sync: conflicts with default rename detection go to the right branch", asy
     assert.match(heavy, /^upstream's line 2$/m);
     assert.match(heavy, /^SidekickDB's line 20$/m);
     assert.ok(!fs.existsSync(path.join(root, OLD)));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("sync report: every upstream change at an old path, deletions apart", async () => {
+  const { oldPathFlags } = await import("./sync.mjs");
+  const flags = oldPathFlags(
+    [`${OLD}/a.ts`, `${OLD}/b.ts`, "client/packages/cli/src/c.ts"],
+    [`${OLD}/b.ts`, "client/packages/cli/src/d.ts"],
+  );
+  assert.equal(flags.length, 2);
+  assert.match(
+    flags[0],
+    /^Changed upstream at an old path: .*\/a\.ts is merged into client\/packages\/create-sidekick-app\/a\.ts/,
+  );
+  assert.match(
+    flags[1],
+    /^Deleted upstream at an old path: .*\/b\.ts\. Decide whether to delete client\/packages\/create-sidekick-app\/b\.ts/,
+  );
+});
+
+test("normalizeFiles: a non-UTF-8 file is reported, except in excluded paths", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sk-latin1-"));
+  try {
+    const bytes = Buffer.from("caf\xe9 @instantdb/react\n", "latin1");
+    for (const f of ["client/a.md", ".github/a.md"]) {
+      fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+      fs.writeFileSync(path.join(root, f), bytes);
+    }
+    const r = normalizeFiles(["client/a.md", ".github/a.md"], { root });
+    assert.deepEqual(
+      r.leftovers.map((l) => [l.file, l.items[0].id]),
+      [["client/a.md", "not-utf8"]],
+    );
+    assert.deepEqual(r.changed, []);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

@@ -180,6 +180,24 @@ function checkUpstreamRemote(root) {
 // ---------------------------------------------------------------------------
 // 2. Report
 
+/**
+ * Report lines for upstream's changes at paths SidekickDB moved
+ * (PATH_RENAMES), one per file. A deletion there merges cleanly when git does
+ * not pair the paths, and the file stays at the new path: a person decides.
+ * @param {string[]} files  paths upstream changed
+ * @param {string[]} deleted  paths upstream deleted
+ */
+export function oldPathFlags(files, deleted) {
+  const gone = new Set(deleted);
+  return files
+    .filter((f) => movedFrom(f))
+    .map((f) =>
+      gone.has(f)
+        ? `Deleted upstream at an old path: ${f}. Decide whether to delete ${renamePath(f)} (PATH_RENAMES in scripts/upstream/rename.mjs).`
+        : `Changed upstream at an old path: ${f} is merged into ${renamePath(f)} (PATH_RENAMES in scripts/upstream/rename.mjs).`,
+    );
+}
+
 function reportNewCommits({ root, ours, theirs, base, attribution }) {
   const commits = lines(
     git(
@@ -290,30 +308,24 @@ function reportNewCommits({ root, ours, theirs, base, attribution }) {
       );
     }
   }
-  // Upstream's changes at paths SidekickDB moved (PATH_RENAMES). A deletion
-  // there merges cleanly when git does not pair the paths, and the file
-  // stays at the new path: a person decides.
-  const deletedUpstream = new Set(
-    lines(
-      git(
-        [
-          "diff",
-          "--name-only",
-          "--no-renames",
-          "--diff-filter=D",
-          base,
-          theirs,
-        ],
-        { cwd: root },
+  flags.push(
+    ...oldPathFlags(
+      files,
+      lines(
+        git(
+          [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "--diff-filter=D",
+            base,
+            theirs,
+          ],
+          { cwd: root },
+        ),
       ),
     ),
   );
-  for (const f of files.filter((f) => movedFrom(f)))
-    flags.push(
-      deletedUpstream.has(f)
-        ? `Deleted upstream at an old path: ${f}. Decide whether to delete ${renamePath(f)} (PATH_RENAMES in scripts/upstream/rename.mjs).`
-        : `Changed upstream at an old path: ${f} is merged into ${renamePath(f)} (PATH_RENAMES in scripts/upstream/rename.mjs).`,
-    );
   for (const p of newPkgs)
     flags.push(
       `New upstream package ${p}: add it to SCOPED_PACKAGES in scripts/upstream/rename.mjs if it is published as @instantdb/*.`,
@@ -432,7 +444,13 @@ function upstreamAlreadyInOurHistory(root, file, ours, base, normalize) {
   return false;
 }
 
-export function resolveConflicts({ root, attribution, upstreamFiles, ours, base }) {
+export function resolveConflicts({
+  root,
+  attribution,
+  upstreamFiles,
+  ours,
+  base,
+}) {
   const results = {
     resolved: [],
     keptDeleted: [],

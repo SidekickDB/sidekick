@@ -179,10 +179,10 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // A path in a link to Instant's site or repository names Instant's copy,
 // which did not move: `https://www.instantdb.com/docs/create-instant-app`,
 // `github.com/instantdb/instant/tree/main/client/packages/...`. True if the
-// text before a match ends inside such a link (no space, quote or bracket in
-// between). A docs link that "docs-host" moved to sidekickdb.co first is not
+// text before a match ends inside such a link (no space, quote, comma or
+// bracket in between). A docs link that "docs-host" moved to sidekickdb.co first is not
 // one of these, so it gets the new path.
-const LINK_TAIL = /[^\s'"`()<>[\]{}]*$/;
+const LINK_TAIL = /[^\s'"`()<>[\]{},]*$/;
 const INSTANT_LINK =
   /(?:^|\/\/|[^\w.-])(?:[\w-]+\.)*instantdb\.com(?![\w-])|github\.com\/instantdb\//i;
 
@@ -347,6 +347,8 @@ function scopedReplacer(_m, escaped, name) {
   return `@sidekickdb${escaped}${name}`;
 }
 
+// A rule that moves a link's host to SidekickDB's goes here or in
+// PACKAGE_JSON_RULES, never after PATH_RULES (see there).
 const COMMON_RULES = [
   {
     id: "scoped-package",
@@ -459,13 +461,7 @@ const COMMON_RULES = [
     re: /\b(npm|pnpm|yarn|bun) (create|init) instant-app\b/g,
     to: "$1 $2 sidekick-app",
   },
-  {
-    id: "create-app",
-    // create-instant-app everywhere, also as a path segment: the directory
-    // and the docs route moved too (PATH_RENAMES).
-    re: /(?<![\w@-])create-instant-app(?![\w-])/g,
-    to: outsideInstantLinks("create-sidekick-app"),
-  },
+
   {
     id: "docs-host",
     // Docs links in what the CLI and create-sidekick-app print and write, the
@@ -475,8 +471,22 @@ const COMMON_RULES = [
     to: "https://sidekickdb.co",
     only: isDocsHostPath,
   },
-  // After "docs-host", so a docs link it moved gets the new route in the same
-  // pass, and one it leaves on Instant's host keeps the old one.
+];
+
+// Rules that rewrite a path or the create-app name, also inside a link. They
+// run after every other rule (rulesFor), so after every rule that moves a
+// link's host to SidekickDB's ("docs-host", "pkg-repo-url", and any rule added
+// later that does the same: put it in COMMON_RULES or PACKAGE_JSON_RULES, never
+// here or after these). A link is then either rewritten whole or left whole on
+// upstream's host, where these rules skip it and the leftover check reports it.
+const PATH_RULES = [
+  {
+    id: "create-app",
+    // create-instant-app everywhere, also as a path segment: the directory
+    // and the docs route moved too (PATH_RENAMES).
+    re: /(?<![\w@-])create-instant-app(?![\w-])/g,
+    to: outsideInstantLinks("create-sidekick-app"),
+  },
   ...PATH_REF_RULES,
 ];
 
@@ -587,7 +597,7 @@ function rulesFor(file) {
     for (const r of PACKAGE_JSON_RULES)
       if (!r.only || r.only(file)) rules.push(r);
   }
-  return rules;
+  return [...rules, ...PATH_RULES];
 }
 
 // ---------------------------------------------------------------------------

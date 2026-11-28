@@ -301,6 +301,33 @@ test("path rules: links to Instant's site and repository keep the old path", () 
   );
 });
 
+test("path rules: a package.json link moved to SidekickDB's repository gets the new path", () => {
+  // Upstream's create-instant-app package.json, as it is.
+  const f = "client/packages/create-sidekick-app/package.json";
+  const t =
+    '{\n  "homepage": "https://github.com/instantdb/instant/tree/main/client/packages/create-instant-app",\n  "repository": {\n    "directory": "client/packages/create-instant-app"\n  }\n}\n';
+  const out = norm(f, t);
+  assert.equal(
+    out,
+    '{\n  "homepage": "https://github.com/SidekickDB/sidekick/tree/main/client/packages/create-sidekick-app",\n  "repository": {\n    "directory": "client/packages/create-sidekick-app"\n  }\n}\n',
+  );
+  assert.deepEqual(
+    scanLeftovers(f, out).filter((l) => l.id !== "package-bugs-field"),
+    [],
+  );
+});
+
+test("path rules: a comma ends a link", () => {
+  const f = "client/packages/react/README.md";
+  assert.equal(
+    norm(
+      f,
+      "https://github.com/instantdb/instant/tree/main/client/packages/create-instant-app,packages/create-instant-app\n",
+    ),
+    "https://github.com/instantdb/instant/tree/main/client/packages/create-instant-app,packages/create-sidekick-app\n",
+  );
+});
+
 test("path rules: a docs link moved by docs-host gets the new route in one pass", () => {
   const f = "client/www/app/docs/a/page.md";
   const once = normalizeText(
