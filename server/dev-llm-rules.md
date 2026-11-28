@@ -117,7 +117,7 @@ Four route groups, each in their own directory:
 
 ### Background Jobs (`/scripts/`)
 
-Clojure scripts for scheduled/background work: `analytics.clj`, `daily_metrics.clj`, `newsletter.clj`, `clone_app.clj`, `welcome_email.clj`.
+Clojure scripts for scheduled/background work: `analytics.clj`, `daily_metrics.clj`, `clone_app.clj`, `welcome_email.clj`.
 
 ### Java Extensions (`/src/java/`)
 

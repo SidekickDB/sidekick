@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { getAllPosts } from '@/lib/posts';
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
@@ -93,23 +92,9 @@ function getDocEntries(): PageEntry[] {
   return entries;
 }
 
-function getEssayEntries(): PageEntry[] {
-  const posts = getAllPosts();
-  return posts.map((p) => {
-    const ogImage = p.og_image || p.hero || p.thumbnail || '/opengraph-image';
-    return {
-      path: `/essays/${p.slug}`,
-      title: p.title,
-      description: p.summary,
-      ogImage,
-    };
-  });
-}
-
 const staticPaths = [
   '/',
   '/about',
-  '/essays',
   '/examples',
   '/hiring',
   '/hiring/backend-engineer',
@@ -163,11 +148,7 @@ function getStaticPages(): PageEntry[] {
 }
 
 export default function OgPreviewPage() {
-  const allEntries = [
-    ...getStaticPages(),
-    ...getEssayEntries(),
-    ...getDocEntries(),
-  ];
+  const allEntries = [...getStaticPages(), ...getDocEntries()];
 
   return (
     <div style={{ padding: 40, fontFamily: 'system-ui', background: '#111' }}>

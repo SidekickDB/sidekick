@@ -24,13 +24,9 @@ import { queryExamples } from '@/lib/product/database/examples';
 import { motion } from 'motion/react';
 
 // Line animation timing (seconds)
-const T_HLINE_START = 0.3;
-const T_HLINE_DUR = 0.5;
-const T_VLINE_START = T_HLINE_START + T_HLINE_DUR;
-const T_VLINE_DUR = 1.4;
-const T_VLINE_END = T_VLINE_START + T_VLINE_DUR;
 const T_BOX_DUR = 0.3;
-const T_BOX_TOP = T_VLINE_END;
+// SidekickDB: the values box draws first (upstream's timeline is removed).
+const T_BOX_TOP = 0.3;
 const T_BOX_RIGHT = T_BOX_TOP + T_BOX_DUR;
 const T_BOX_BOTTOM = T_BOX_RIGHT + T_BOX_DUR;
 const T_BOX_LEFT = T_BOX_BOTTOM + T_BOX_DUR;
@@ -90,45 +86,6 @@ function HeroHeader() {
     </div>
   );
 }
-
-const timelineEvents = [
-  {
-    date: 'April 2021',
-    title: 'The Essay',
-    description:
-      '"Database in the Browser" outlines what the future of app development could look like. The ideas resonate with thousands of developers.',
-  },
-  {
-    date: 'August 2022',
-    title: 'The Architecture',
-    description:
-      '"A Graph-Based Firebase" goes viral on Twitter. The team lays out how a triple store and a new query language could give developers the best of Firebase and Supabase.',
-  },
-  {
-    date: 'August 2024',
-    title: 'Open Source Launch',
-    description:
-      'After two years of development, Instant is open-sourced. Hits the front page of Hacker News with 1,000+ upvotes. The demo of spinning up a database instantly captures developer imagination.',
-  },
-  {
-    date: 'January 2025',
-    title: 'Full Backend',
-    description:
-      'Instant becomes a complete backend as a service with database, auth, permissions, and storage.',
-  },
-  {
-    date: 'August 2025',
-    title: 'Create Instant App',
-    description:
-      'Launch of create-instant-app and end-to-end typesafety. Getting started with Instant becomes as easy as a single terminal command.',
-  },
-  {
-    date: 'January 2026',
-    title: 'Instant sings with AI',
-    description:
-      'Modern LLMs natively know how to use Instant. Agents can build full apps in a few prompts. Instant handles 10,000+ concurrent connections and 1,000+ queries per second in production.',
-  },
-];
 
 const values = [
   {
@@ -268,129 +225,9 @@ export default function AboutPage() {
         </Section>
       </div>
 
-      {/* ── Thread container: h-line → timeline → values box ── */}
+      {/* ── Thread container: values box ── */}
+      {/* SidekickDB: upstream's story and timeline, and the line above them, are removed. */}
       <div className="landing-width relative mx-auto">
-        {/* Horizontal line */}
-        <div className="relative h-px">
-          <ThreadLine
-            className="absolute inset-0"
-            delay={T_HLINE_START}
-            duration={T_HLINE_DUR}
-            direction="horizontal"
-            origin="left"
-          />
-        </div>
-
-        {/* Our Story + Timeline */}
-        <div className="relative pt-4 pb-12 sm:pt-8 sm:pb-16">
-          {/* Vertical thread line (lg only) — at the timeline dots' x position */}
-          <ThreadLine
-            className="absolute hidden w-px lg:block"
-            delay={T_VLINE_START}
-            duration={T_VLINE_DUR}
-            direction="vertical"
-            origin="top"
-            style={{ left: 'calc(50% + 3rem)', top: 0, bottom: 0 }}
-          />
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
-            {/* Left: narrative */}
-            <div className="text-center lg:text-left">
-              <Subheading>Our story</Subheading>
-              <div className="mt-8 space-y-6 text-left text-lg leading-relaxed text-gray-600">
-                <p>
-                  In 2021, we wrote{' '}
-                  <a
-                    href="/essays/db_browser"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-orange-600 underline underline-offset-2 hover:text-orange-700"
-                  >
-                    &ldquo;Database in the Browser&rdquo;
-                  </a>
-                  , a deep exploration of every pain point developers face
-                  building modern apps. Fetching data, keeping it consistent,
-                  optimistic updates, offline mode, permissions. The thesis was
-                  simple: these are all database problems in disguise.
-                </p>
-                <p>
-                  A year later, we published{' '}
-                  <a
-                    href="/essays/next_firebase"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-orange-600 underline underline-offset-2 hover:text-orange-700"
-                  >
-                    &ldquo;A Graph-Based Firebase&rdquo;
-                  </a>
-                  , which laid out how a triple store and a new query language
-                  could give developers the relational power of Supabase with
-                  the real-time magic of Firebase. The essay went viral and the
-                  team raised a seed round to build Instant.
-                </p>
-                <p>
-                  Two years of heads-down development later, Instant was
-                  open-sourced. It hit the front page of Hacker News with 1,000+
-                  upvotes. The demo of spinning up a database instantly
-                  resonated with the community.
-                </p>
-                <p>
-                  In 2025 Instant became a full backend solution with database,
-                  auth, permissions, and storage all governed by the same data
-                  model. Then came{' '}
-                  <span className="rounded bg-gray-200 px-1.5 py-0.5 font-mono text-sm">
-                    create-instant-app
-                  </span>{' '}
-                  and end-to-end typesafety, so getting started was as easy as a
-                  single terminal command.
-                </p>
-                <p>
-                  In 2026 Instant entered the AI era. Modern LLMs natively know
-                  how to use it. Give them a bit of context and they can build
-                  apps like Counter-Strike and Instagram in a few prompts.
-                </p>
-                <p>
-                  With the rise of agents, we believe more software will be
-                  built than ever. Infrastructure needs to scale to millions of
-                  apps, not just millions of users. Instant is the database for
-                  that future.
-                </p>
-              </div>
-            </div>
-
-            {/* Right: timeline */}
-            <div className="relative lg:mt-16">
-              {/* Local timeline line (mobile only — on lg the global line covers it) */}
-              <div className="absolute top-0 bottom-0 left-4 w-px bg-gray-200 lg:hidden" />
-              <div className="space-y-8">
-                {timelineEvents.map((event, i) => (
-                  <div key={event.date} className="relative pl-12">
-                    {/* Dot — pops in as the line reaches it */}
-                    <motion.div
-                      className="absolute top-1.5 left-2.5 h-3 w-3 rounded-full bg-orange-600 ring-4 ring-white"
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{
-                        duration: 0.3,
-                        delay:
-                          T_VLINE_START +
-                          (T_VLINE_DUR * (i + 0.5)) / timelineEvents.length,
-                        ease: 'easeOut',
-                      }}
-                    />
-                    <div className="text-base font-medium text-orange-600">
-                      {event.date}
-                    </div>
-                    <h3 className="mt-1 text-lg font-semibold">
-                      {event.title}
-                    </h3>
-                    <p className="mt-1 text-lg">{event.description}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* What we believe — muted box + animated bright overlay */}
         <div className="relative border border-gray-100">
           <div

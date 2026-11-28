@@ -33,7 +33,7 @@ module.exports = {
       };
     }
 
-    if (path.startsWith('/essays/') || path.startsWith('/docs/')) {
+    if (path.startsWith('/docs/')) {
       return {
         loc: path,
         changefreq: config.changefreq,
