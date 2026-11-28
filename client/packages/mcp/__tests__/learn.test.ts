@@ -55,6 +55,12 @@ describe('learn tool', () => {
         expect(() => findRules(pathToFileURL(learn).href)).toThrow(
           `SidekickDB rules file not found at ${join(pkg, 'rules', 'AGENTS.md')}`,
         );
+        expect(() => findRules(pathToFileURL(learn).href)).toThrow(
+          'git checkout -- client/packages/mcp/rules/AGENTS.md',
+        );
+        expect(() => findRules(pathToFileURL(learn).href)).toThrow(
+          'scripts/gen-llm-rules.ts',
+        );
       }
     } finally {
       rmSync(project, { recursive: true, force: true });

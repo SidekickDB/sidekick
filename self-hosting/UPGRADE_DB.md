@@ -160,7 +160,8 @@ and starts it again; it does not change any table. It is only safe here, before
 step 5 creates the `aggregator` slot and before the server first starts. On
 `STOP`, do not run `pg_resetwal`; see the link above. A `STOP` that names a
 slot number means a newer server, with a higher slot number than 2, wrote that
-data: do not continue, and restore with the server version that wrote it.
+data: do not continue, and restore with that version's guide and the server
+version that wrote it.
 
 ### 5. Reset the aggregator replication slot
 

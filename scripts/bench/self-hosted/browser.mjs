@@ -30,12 +30,14 @@ const require = createRequire(
 const WORKER_ERROR = /Failed to parse URL|WorkerGlobalScope/;
 
 // Quick info that only the @sidekickdb/core types give. The default Sandbox
-// code reads `const itemId = res.items[0]?.id;` from a db.query result, and
-// the Sandbox types db.query as returning InstaQLResponse<AppSchema, ...>
-// from @sidekickdb/core, with AppSchema built from the app's attributes. When
-// those types resolve, itemId is a string; with the Sandbox's fallback
-// declarations db.query returns Promise<any>, and when @sidekickdb/core does
-// not resolve InstaQLResponse stays unresolved: in both cases itemId is any.
+// code (initialSandboxValue in client/www/components/dash/Sandbox.tsx) reads
+// the app's first namespace from a db.query result, here
+// `const itemId = res["$files"][0]?.id;`, and the Sandbox types db.query as
+// returning InstaQLResponse<AppSchema, ...> from @sidekickdb/core, with
+// AppSchema built from the app's attributes. When those types resolve,
+// itemId is a string; with the Sandbox's fallback declarations db.query
+// returns Promise<any>, and when @sidekickdb/core does not resolve
+// InstaQLResponse stays unresolved: in both cases itemId is any.
 const SDK_TYPES_MARKER = /\bitemId: string\b/;
 
 // Runs in the page: asks the editor's TypeScript worker for quick info on
@@ -219,6 +221,19 @@ export async function browserCheck({
           window.monaco.languages.typescript.typescriptDefaults.getExtraLibs(),
         ).some((f) => f.includes('@sidekickdb/core/')),
     );
+    const sandboxCode = await page.evaluate(() =>
+      window.monaco.editor
+        .getModels()
+        .find((m) => m.uri.toString().endsWith('sandbox.ts'))
+        .getValue(),
+    );
+    for (const probe of ['db.query', 'const itemId']) {
+      if (!sandboxCode.includes(probe)) {
+        throw new Error(
+          `the default Sandbox code (initialSandboxValue in client/www/components/dash/Sandbox.tsx) has no ${JSON.stringify(probe)}, which the quick info probe looks up`,
+        );
+      }
+    }
     // A change of compiler options restarts the TypeScript worker, and a
     // request to the stopped one is never answered; the app's schema types
     // are added a moment after the editor loads. So ask again until the

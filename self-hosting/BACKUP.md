@@ -317,9 +317,11 @@ from (select pg_temp.max_stored_lsn() as stored) s;
 SQL
 ```
 
-It prints one line:
+It prints one line, or two on an error (`ERROR:` and `CONTEXT:`):
 
-- `No step needed: ...`: go on with step 7.
+- `No step needed: ...`: go on with step 7. A position of `0/0` means no
+  position with this server's slot number is stored, even when rows from the
+  old slot numbers 0 and 1 are.
 - `Run: ...`: run the command after `Run: ` exactly as printed (with your `-f`
   and `-p` options added to each `docker compose`), then run the query again.
   It must now print `No step needed`. In the test, a restore printed
@@ -328,7 +330,7 @@ It prints one line:
   see [If the server started without this step](#if-the-server-started-without-this-step).
 - `ERROR:  STOP: <table> holds positions with slot number ...`: a newer
   server, with a higher slot number than 2, wrote that data. Do not continue:
-  restore with the server version that wrote it.
+  restore with that version's guide and the server version that wrote it.
 
 The printed command stops Postgres and waits up to 300 seconds for it to shut
 down cleanly, runs `pg_resetwal -l` from the Postgres image on the same volume
