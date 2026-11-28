@@ -1,3 +1,4 @@
+<!-- SidekickDB: no Instant logo; questions go to this repository's issues. -->
 <p align="center">
   <h1 align="center">sandbox/strong-init-vite</h1>
 </p>
@@ -17,4 +18,4 @@ Once done, load [localhost:5173](http://localhost:5173), and you'll see a basic 
 
 # Questions?
 
-If you have any questions, feel free to drop us a line on our [Discord](https://discord.com/invite/VU53p7uQcE)!
+If you have any questions, open an issue on [GitHub](https://github.com/SidekickDB/sidekick/issues).

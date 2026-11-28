@@ -435,7 +435,10 @@ test("docs links get SidekickDB's host only in the listed paths", () => {
   }
   // Outside the listed paths, and paths that only start with "/docs", stay.
   for (const [f, t] of [
-    ["client/www/_posts/a.md", "https://www.instantdb.com/docs/x\n"],
+    ["self-hosting/README.md", "https://www.instantdb.com/docs/x\n"],
+    // Files another card deletes or renames keep their links until then.
+    ["client/www/app/getadb/README.md", "https://www.instantdb.com/docs/x\n"],
+    ["examples/python-script/README.md", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/mcp/README.md", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/react/src/a.ts", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/platform/src/other.ts", "https://instantdb.com/docs\n"],
@@ -443,6 +446,38 @@ test("docs links get SidekickDB's host only in the listed paths", () => {
   ]) {
     assert.equal(norm(f, t), t, f);
   }
+});
+
+test("links to upstream's repository get SidekickDB's in the docs-host paths", () => {
+  const f = "client/www/components/marketingUi.tsx";
+  for (const [t, want] of [
+    [
+      '<NavLink href="https://github.com/instantdb/instant">\n',
+      '<NavLink href="https://github.com/SidekickDB/sidekick">\n',
+    ],
+    [
+      "href: 'https://github.com/instantdb/instant/tree/main/client/sandbox/x',\n",
+      "href: 'https://github.com/SidekickDB/sidekick/tree/main/client/sandbox/x',\n",
+    ],
+    [
+      "[deps](https://github.com/instantdb/instant/blob/main/server/deps.edn)\n",
+      "[deps](https://github.com/SidekickDB/sidekick/blob/main/server/deps.edn)\n",
+    ],
+  ]) {
+    assert.equal(norm(f, t), want, t);
+  }
+  // Pull requests, issues, other branches and other repositories stay.
+  for (const t of [
+    "// https://github.com/instantdb/instant/pull/505\n",
+    "see https://github.com/instantdb/instant/issues/1\n",
+    "https://github.com/instantdb/instant/tree/some-branch/x\n",
+    "git clone https://github.com/instantdb/instant-examples\n",
+  ]) {
+    assert.equal(norm(f, t), t, t);
+  }
+  // Outside the docs-host paths nothing is rewritten.
+  const t = '"https://github.com/instantdb/instant"\n';
+  assert.equal(norm("client/packages/react/src/a.ts", t), t);
 });
 
 test("other instantdb.com links in the docs-host paths are leftovers", () => {

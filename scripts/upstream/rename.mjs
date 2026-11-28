@@ -7,6 +7,8 @@
 //   create-instant-app  -> create-sidekick-app  (directory name unchanged)
 // and, in the files listed in DOCS_HOST_PATHS only,
 //   https://(www.)instantdb.com/docs/... -> https://sidekickdb.co/docs/...
+//   https://github.com/instantdb/instant[/tree|blob/main...]
+//                                       -> https://github.com/SidekickDB/sidekick...
 // together with the paths that are never touched and the allowlist of old
 // names that stay on purpose (wire identifiers, legacy-project detection,
 // history). @instantdb/eventsource is not renamed either: admin has its own
@@ -373,6 +375,15 @@ const COMMON_RULES = [
     to: "https://sidekickdb.co",
     only: isDocsHostPath,
   },
+  {
+    id: "repo-link",
+    // Links to upstream's repository, its tree and its files point at
+    // SidekickDB's, in the same paths as "docs-host". Links to upstream's
+    // pull requests, issues or other repositories are not rewritten.
+    re: /https:\/\/github\.com\/instantdb\/instant(?=\/(?:tree|blob)\/main(?![\w.-])|(?![\w/.-]))/g,
+    to: "https://github.com/SidekickDB/sidekick",
+    only: isDocsHostPath,
+  },
 ];
 
 // Files whose instantdb.com docs links are rewritten by "docs-host"; any
@@ -394,11 +405,26 @@ export const DOCS_HOST_PATHS = [
   "examples/",
 ];
 
+// Inside DOCS_HOST_PATHS but left alone until the card that deletes or
+// renames them has landed (each holds Instant's own links on purpose).
+export const DOCS_HOST_PENDING = [
+  // Card "Remove Instant: paths, Instant-only infrastructure and leftovers".
+  "client/sandbox/task-tracker/instant-rules.md",
+  "client/www/app/getadb/",
+  "client/www/app/privacy/",
+  "client/www/app/recipes/",
+  "client/www/lib/intern/docs-feedback/",
+  "client/www/recipes.ts",
+  // Card "Remove Instant: delete the Python SDK and its workflows".
+  "examples/python-script/",
+];
+
+const inList = (list, f) =>
+  list.some((p) => (p.endsWith("/") ? f.startsWith(p) : f === p));
+
 export function isDocsHostPath(file) {
   const f = toPosix(file);
-  return DOCS_HOST_PATHS.some((p) =>
-    p.endsWith("/") ? f.startsWith(p) : f === p,
-  );
+  return inList(DOCS_HOST_PATHS, f) && !inList(DOCS_HOST_PENDING, f);
 }
 
 // Extra rules for package.json files only.

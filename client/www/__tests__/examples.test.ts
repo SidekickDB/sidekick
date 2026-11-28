@@ -20,7 +20,7 @@ test('every example file has metadata and every slug has a file', () => {
 });
 
 test('accepts only listed slugs', () => {
-  expect(isExampleSlug('todos')).toBe(true);
+  expect(isExampleSlug('mobile-chat')).toBe(true);
   expect(isExampleSlug('missing')).toBe(false);
   expect(isExampleSlug('a/b')).toBe(false);
   expect(isExampleSlug('')).toBe(false);
@@ -31,6 +31,6 @@ test('reads a file only for a listed slug', () => {
   expect(() => getExampleAppBySlug('missing')).toThrow();
   expect(() => getExampleAppBySlug('a/b')).toThrow();
   expect(read).not.toHaveBeenCalled();
-  expect(getExampleAppBySlug('todos').slug).toBe('todos');
+  expect(getExampleAppBySlug('mobile-chat').slug).toBe('mobile-chat');
   expect(read).toHaveBeenCalledTimes(1);
 });

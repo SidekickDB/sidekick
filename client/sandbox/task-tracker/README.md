@@ -11,4 +11,6 @@ To push schema changes:
 To pull schema changes:
 `npx @sidekickdb/cli pull`
 
-Got any feedback or questions? Join our [Discord](https://discord.gg/hgVf9R6SBm)
+<!-- SidekickDB: questions go to this repository's issues, not Instant's Discord. -->
+
+Got any feedback or questions? Open an issue on [GitHub](https://github.com/SidekickDB/sidekick/issues)

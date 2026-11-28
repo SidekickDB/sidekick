@@ -37,34 +37,7 @@ const nextConfig = {
   },
   async redirects() {
     const standardRedirects = [
-      {
-        permanent: false,
-        source: '/',
-        has: [
-          {
-            type: 'host',
-            value: 'docs.instantdb.com',
-          },
-        ],
-        destination: 'https://instantdb.com/docs/',
-      },
-      {
-        permanent: false,
-        source: '/:path*',
-        has: [
-          {
-            type: 'host',
-            value: 'docs.instantdb.com',
-          },
-        ],
-        destination: 'https://instantdb.com/:path*',
-      },
-      {
-        permanent: false,
-        basePath: false,
-        source: '/status',
-        destination: 'https://status.instantdb.com',
-      },
+      // SidekickDB: no redirects to Instant's docs and status hosts.
       // SidekickDB: no /pricing redirect; it led to an essay that is removed.
       // Redirect old search-param-based auth doc tabs to route segments
       ...[
@@ -99,12 +72,7 @@ const nextConfig = {
         has: [{ type: 'query', key: 'tab', value: '(?<tab>mobile)' }],
         destination: '/examples/:tab',
       },
-      {
-        permanent: false,
-        basePath: false,
-        source: '/discord',
-        destination: 'https://discord.com/invite/VU53p7uQcE',
-      },
+      // SidekickDB: no /discord redirect to Instant's Discord.
     ];
 
     if (process.env.NEXT_PUBLIC_SELF_HOSTED === 'true') {
@@ -118,11 +86,7 @@ const nextConfig = {
         'monaco',
       ];
       return [
-        // SidekickDB: /status and /discord lead to Instant's site and services;
-        // self-hosted, they end at /dash.
-        ...standardRedirects.filter(
-          (r) => !['/status', '/discord'].includes(r.source),
-        ),
+        ...standardRedirects,
         // redirect any page that isn't /api, /dash, /debug-uri, /docs, /intern, /logout, or /_devtool
         // SidekickDB: the line above is upstream's; this list is narrower. Also keep /platform/oauth,
         // the consent page the server sends platform OAuth users to.

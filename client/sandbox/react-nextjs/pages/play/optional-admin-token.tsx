@@ -34,6 +34,7 @@ const perms = {
 function App({ app }: { app: { id: string; 'admin-token': string } }) {
   const [results, setResults] = useState<TestResult[]>([]);
   const [running, setRunning] = useState(false);
+  // SidekickDB: sample addresses at example.com.
   const userEmail = 'alice@example.com';
   const appId = app.id;
   const adminToken = app['admin-token'];

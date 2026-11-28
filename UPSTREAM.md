@@ -412,7 +412,7 @@ unless they start with `client/`):
   and static files at the top level or in `selfHostedStaticDirs`. Everything
   else goes to `/dash`: every `/api` route (so the docs `og:image`,
   `/api/docs-og`, does not load), `/opengraph-image`, `/pricing`, and
-  `/status` and `/discord`, whose redirects to Instant's site are left out.
+  `/status` and `/discord`, which have no redirects to Instant's site.
   Tested in `__tests__/self-hosted-redirects.test.ts`; the benchmark workflow
   checks the built image on pull requests that change these files.
 - **No actions the self-hosted server refuses** (PR #121):
@@ -1196,8 +1196,8 @@ project as SidekickDB:
   invited feedback on upstream's Discord now point at this repository's issue
   tracker, and `client/packages/components/src/config.ts` no longer exports
   `discordInviteUrl`, `discordOAuthAppsFeedbackInviteUrl` and
-  `bugsAndQuestionsInviteUrl` (nothing imported them from the package; the
-  dashboard keeps its own copies in `client/www/lib/config.ts`).
+  `bugsAndQuestionsInviteUrl` (nothing imported them from the package);
+  `client/www/lib/config.ts` no longer has its copies either.
   The CLI's "unexpected job type" error (`client/packages/cli/src/old.js`)
   asks for an issue here instead of a message on upstream's Discord.
 - `client/packages/mcp/src/index.ts`: the `learn` tool (`src/learn.ts`)
@@ -1217,23 +1217,37 @@ project as SidekickDB:
   `learn.ts`, the copy and the host swap; write upstream's README changes into
   SidekickDB's text by hand.
 - `client/sandbox/*/README.md` and links in the sandbox, the site and the
-  examples: the sandbox READMEs show no Instant logo, and the sveltekit
-  sandbox's docs card has no Instant logo and reads "SidekickDB Docs". The
-  sandbox's links to its own READMEs and to `server/deps.edn`, the site's
-  GitHub links (`components/marketingUi.tsx`, `components/new-landing/Footer.tsx`,
-  `app/product/{auth,database}/content.tsx`) point at `SidekickDB/sidekick`;
-  the footer has no contact address; the recipes share link
-  (`app/recipes/content.tsx`) uses the dashboard's own origin; the Open Graph
-  preview (`app/intern/og-preview/page.tsx`) shows sidekickdb.co; the HTTP
-  samples on the admin SDK page (`lib/product/admin-sdk/examples.ts`) call
-  `$API_URI`; `examples/stripe-one-off/.env.example` names the SidekickDB
-  dashboard. Sample addresses in the sandbox are at example.com. Left as
-  upstream's: default API hosts in code (`client/sandbox/*/config.ts`,
-  `client/www/lib/config.ts`, `components/dash/Backups.tsx`,
-  `examples/vercel-ai-sdk/src/lib/mockModel.ts`), the dev hosts in
-  `client/sandbox/react-nextjs/README.md`, and rules files whose path a later
-  change renames. Resolving: keep SidekickDB's links and text; remove a new
-  Instant logo or instantdb.com link, never invent a URL.
+  examples. Rule-driven: the `docs-host` and `repo-link` rules in
+  `scripts/upstream/rename.mjs` cover all of `client/www/`, `client/sandbox/`
+  and `examples/` (`DOCS_HOST_PATHS`) except the files in
+  `DOCS_HOST_PENDING`, which other changes delete or rename; `repo-link`
+  points upstream's repository, `tree/main` and `blob/main` links at
+  `SidekickDB/sidekick` and leaves links to its pull requests, issues and
+  other repositories alone. By hand, each with a `SidekickDB:` comment: the
+  sandbox READMEs show no Instant logo and send questions to this
+  repository's issues instead of Instant's Discord; the sveltekit sandbox's
+  docs card reads "SidekickDB Docs" without Instant's logo; sample addresses
+  are at example.com. On the site: no link to Instant's Discord or X account
+  (`lib/config.ts` invite constants, `components/marketingUi.tsx`,
+  `components/new-landing/Footer.tsx`, `app/tutorial/content.tsx`,
+  `pages/_devtool/index.tsx`, `pages/dash/index.tsx`,
+  `pages/debug-uri/[trace-id]/[span-id].tsx`, `pages/platform/oauth/start.tsx`,
+  `components/dash/OAuthApps.tsx`, where the hosted branch is dropped and the
+  self-hosted text stays), no footer contact address, no `docs.`,
+  `status.instantdb.com` or `/discord` redirects in `next.config.js`, and
+  `next-sitemap.config.js` uses `https://sidekickdb.co`. The examples
+  gallery drops the todos, microblog and chat entries
+  (`client/www/lib/examples/data.ts`, `_examples/`), which linked to
+  Instant's `instant-examples` repository. The Open Graph preview shows
+  sidekickdb.co, the permissions demo on the about page uses the origin
+  sidekickdb.co, the admin SDK page's HTTP samples call `$API_URI`, and
+  `examples/stripe-one-off/.env.example` names the SidekickDB dashboard.
+  Not yet changed: default API hosts in code, the "ping us on Discord" texts
+  in hosted-only branches of the dashboard, the dev hosts in
+  `client/sandbox/react-nextjs/README.md`, and the files in
+  `DOCS_HOST_PENDING`. Resolving: keep SidekickDB's links and text; remove a
+  new Instant logo, Discord or X link or instantdb.com link, never invent a
+  URL; drop a path from `DOCS_HOST_PENDING` once its file is gone.
 - `README.md`: the body is SidekickDB's own text. It links to the docs pages
   in `client/www/app/docs` as served at sidekickdb.co/docs and names
   self-hosting as the way to get started. InstantDB is named only in the
@@ -1260,7 +1274,7 @@ project as SidekickDB:
   hint shows the host of the server's OAuth callback. The two docs links
   (`Schema.tsx`, the devtool help) are relative `/docs/...` links like the
   dashboard's others, the placeholders are at example.com, and the "Join the
-  community" Discord button on an app's home page is hidden when self-hosted.
+  community" Discord button on an app's home page is removed.
   Only the structural edits carry a `SidekickDB:` comment. Left as upstream's:
   identifiers (`type InstantDB` in `Sandbox.tsx`, `InstantIssue`,
   `X-Instant-*`), comments, hosted-only branches and the hosted check in

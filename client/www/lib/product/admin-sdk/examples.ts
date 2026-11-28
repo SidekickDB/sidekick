@@ -76,6 +76,7 @@ for (const sub of data.subscriptions) {
   },
 ];
 
+// SidekickDB: the samples call the user's own server ($API_URI).
 export const httpExamples = [
   {
     label: 'Query',

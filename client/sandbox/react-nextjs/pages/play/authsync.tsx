@@ -10,6 +10,7 @@ async function getToken() {
   const res = await fetch('http://localhost:3005/signin', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    // SidekickDB: sample addresses at example.com.
     body: JSON.stringify({ email: 'alice@example.com' }),
   });
   return await res.json();

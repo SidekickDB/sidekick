@@ -41,6 +41,7 @@
         rel="noopener noreferrer"
         class="border shadow flex flex-col py-8 gap-2 hover:bg-neutral-100 items-center justify-center font-semibold border-neutral-200 rounded"
       >
+        <!-- SidekickDB: no Instant logo. -->
         SidekickDB Docs
       </a>
     </div>

@@ -87,6 +87,7 @@ async function testTransact() {
 }
 
 async function testCreateTokenDepr() {
+  // SidekickDB: sample addresses at example.com.
   const token = await auth.createToken('alice@example.com');
   console.log('custom token!', token);
   const user = await auth.verifyToken(token);

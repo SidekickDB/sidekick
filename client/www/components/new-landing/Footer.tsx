@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import { DiscordIcon, GitHubIcon, XIcon } from './icons';
+import { GitHubIcon } from './icons';
 import { LogoType } from '../marketingUi';
 
-const twitterUrl = 'https://twitter.com/instant_db';
-const discordUrl = 'https://discord.com/invite/VU53p7uQcE';
+// SidekickDB: no links to Instant's X account, Discord or contact address.
 const githubUrl = 'https://github.com/SidekickDB/sidekick';
 
 const footerLinks = {
@@ -25,11 +24,7 @@ const footerLinks = {
     { href: '/privacy', label: 'Privacy Policy' },
     { href: '/terms', label: 'Terms' },
   ],
-  Community: [
-    { href: twitterUrl, label: 'Twitter' },
-    { href: discordUrl, label: 'Discord' },
-    { href: githubUrl, label: 'Github' },
-  ],
+  Community: [{ href: githubUrl, label: 'Github' }],
 };
 
 export function Footer() {
@@ -40,22 +35,6 @@ export function Footer() {
           <div className="col-span-2 flex items-center justify-between md:col-span-1 md:block">
             <LogoType />
             <div className="mt-3 flex items-center gap-3">
-              <a
-                href={twitterUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-500 transition-colors"
-              >
-                <XIcon className="h-5 w-5" />
-              </a>
-              <a
-                href={discordUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-500 transition-colors"
-              >
-                <DiscordIcon className="h-5 w-5" />
-              </a>
               <a
                 href={githubUrl}
                 target="_blank"

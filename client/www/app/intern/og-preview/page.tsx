@@ -252,6 +252,7 @@ function OgPanel({
               marginBottom: 4,
             }}
           >
+            {/* SidekickDB: the site's own domain. */}
             sidekickdb.co
           </div>
           <div
