@@ -469,9 +469,13 @@ server keys are the Docker secret `server_config`, which you already keep (see
 and `psql` commands with
 `docker exec -i $(docker ps -q -f name=instant_postgres) sh -c '...'` on the
 node that runs Postgres, and scale the server to zero before restoring
-(`docker service scale instant_server=0`). Step 6 is needed there too, but the
-command its query prints is for the Compose files and cannot run on swarm:
-adapt it by stopping the Postgres service cleanly, running `pg_resetwal` with
-the same `-l` argument against the same volume as the `postgres` user, and
-starting the service again. That path is untested. This guide has no tested
+(`docker service scale instant_server=0`). The command can return while the
+server's containers are still stopping (`swarm.yml` gives them 60 seconds), so
+before restoring, and wherever this guide stops the server, wait until
+`docker service ps instant_server` shows no task whose `CURRENT STATE` starts
+with `Starting` or `Running`. Step 6 is needed there too, but the command its
+query prints is for the Compose files and cannot run on swarm: adapt it by
+stopping the Postgres service cleanly, running `pg_resetwal` with the same
+`-l` argument against the same volume as the `postgres` user, and starting the
+service again. That path is untested. This guide has no tested
 swarm procedure.

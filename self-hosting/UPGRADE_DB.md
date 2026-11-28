@@ -40,10 +40,11 @@ stopped, from before the dump until step 5 is done. Scale it down with
 `deploy-swarm.sh` uses; put yours in its place). The command can return while
 the server's containers are still stopping (`swarm.yml` gives them 60
 seconds), so before the dump wait until `docker service ps instant_server`
-shows no task whose `CURRENT STATE` starts with `Running`. A redeploy with
-`deploy-swarm.sh` or `docker stack deploy`, also one that only switches the
-`postgres` service to the PostgreSQL 17 image, sets the server back to the
-two replicas in `swarm.yml`, so it must not happen before step 5 is done.
+shows no task whose `CURRENT STATE` starts with `Starting` or `Running`. A
+redeploy with `deploy-swarm.sh` or `docker stack deploy`, also one that only
+switches the `postgres` service to the PostgreSQL 17 image, sets the server
+back to the two replicas in `swarm.yml`, so it must not happen before step 5
+is done.
 [BACKUP.md, "Swarm"](BACKUP.md#swarm) shows how to run the `pg_dump`,
 `pg_restore` and `psql` commands through `docker exec` and how to adapt the
 step 4 reset command. This path is untested.
