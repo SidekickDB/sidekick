@@ -97,7 +97,10 @@ export const DISPATCH_ONLY = [
   "sync-instant-skills.yml",
 ];
 
-const VERSION_TAG_CHECK = /^\s+run:\s*node scripts\/release\/check-version-tag\.mjs\s/;
+// Only image names or a quoted variable may follow, so `|| true` and the like
+// cannot turn the check off.
+const VERSION_TAG_CHECK =
+  /^\s+run:\s*node scripts\/release\/check-version-tag\.mjs(\s+(?:[\w-]+|"\$\w+"))+\s*$/;
 
 // SidekickDB's own release workflows (RELEASING.md). Upstream has no files
 // with these names. Each may use the rights matched by `allow` (whole job
