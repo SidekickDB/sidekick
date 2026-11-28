@@ -1508,20 +1508,21 @@ renamed.
   `app/intern/content.tsx` and `app/intern/og-preview/page.tsx`,
   `pages/dash/index.tsx` (no claim of the agents essay's demo app),
   `next.config.js` (no `/pricing` redirect to the announcement essay),
-  `next-sitemap.config.js` (no essays, no `/pricing`), `middleware.ts`, `package.json` (no `gen-rss`),
-  `styles/globals.css`, `tailwind.config.js`, `.prettierignore`, the
-  `_posts` line of the Tailwind example in `app/docs/explorer-component/page.md`,
-  `client/package.json`, `client/pnpm-workspace.yaml`, `client/.dockerignore`,
-  `.gitignore`.
+  `next-sitemap.config.js` (no essays, no `/pricing`), `middleware.ts`,
+  `package.json` (no `gen-rss`), `styles/globals.css`, `tailwind.config.js`,
+  `.prettierignore`, the `_posts` line of the Tailwind example in
+  `app/docs/explorer-component/page.md`, `client/package.json`,
+  `client/pnpm-workspace.yaml`, `client/.dockerignore`, `.gitignore`.
 - Deleted, served only that content: `client/www/app/essays/`,
   `components/essays/`, `pages/launch-todo/` (the architecture essay's demo),
   `pages/intern/posts/`, `pages/api/intern/posts/` (and with it the PR #90
   fix and its test `__tests__/posts.test.ts`), `pages/intern/emails/`,
   `lib/posts.ts`, `lib/postUtils.ts`, `lib/emails.js`, `lib/ephemeral.tsx`,
   `components/Lightbox.tsx`, `components/DemoIframe.tsx`,
-  `lib/muxVideos.ts` (unused), `scripts/gen-rss.ts`, `server/src/instant/scripts/newsletter.clj`, the
-  email targets in `client/Makefile`, the dependencies `js-xxhash`,
-  `rehype-katex`, `remark-math` and `@mux/mux-player-react`.
+  `lib/muxVideos.ts` (unused), `scripts/gen-rss.ts`,
+  `server/src/instant/scripts/newsletter.clj`, the email targets in
+  `client/Makefile`, the dependencies `js-xxhash`, `rehype-katex`,
+  `remark-math` and `@mux/mux-player-react`.
 
 **Resolving:** a sync reports a modify/delete conflict for a new or changed
 essay, email or one of the deleted files: delete it on sight (`git rm`). In

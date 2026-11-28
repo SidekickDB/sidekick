@@ -34,7 +34,7 @@ import { usePostHog } from 'posthog-js/react';
 
 import config, { cliOauthParamName, isSelfHosted } from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
-import { jsonFetch, jsonMutate } from '@/lib/fetch';
+import { jsonFetch } from '@/lib/fetch';
 import { successToast } from '@/lib/toast';
 import {
   AppsSubscriptionResponse,
