@@ -163,7 +163,7 @@ jobs:
       # so that the user agent stays unset.
       - name: create-sidekick-app
         if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
-        working-directory: client/packages/create-instant-app
+        working-directory: client/packages/create-sidekick-app
         run: |
           stub="$RUNNER_TEMP/no-install"
           mkdir -p "$stub"

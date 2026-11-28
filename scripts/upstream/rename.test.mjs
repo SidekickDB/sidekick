@@ -1,7 +1,16 @@
 // Run with: node --test scripts/upstream/
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isExcluded, normalizeText, scanLeftovers } from "./rename.mjs";
+import {
+  isExcluded,
+  isMoveTarget,
+  isUntouched,
+  movedFrom,
+  normalizeText,
+  PATH_RENAMES,
+  renamePath,
+  scanLeftovers,
+} from "./rename.mjs";
 
 function norm(file, text) {
   const once = normalizeText(file, text).text;
@@ -127,7 +136,7 @@ test("prose without a runner is left for a person and reported", () => {
 test("module specifiers", () => {
   assert.equal(
     norm(
-      "client/packages/create-instant-app/src/a.ts",
+      "client/packages/create-sidekick-app/src/a.ts",
       "import { x } from 'instant-cli/ui';\nconst m = await import(\"instant-cli\");\n",
     ),
     "import { x } from '@sidekickdb/cli/ui';\nconst m = await import(\"@sidekickdb/cli\");\n",
@@ -137,7 +146,7 @@ test("module specifiers", () => {
 test("rewrites inside JS regex literals escape the new slash", () => {
   assert.equal(
     norm(
-      "client/packages/create-instant-app/__tests__/e2e/a.test.ts",
+      "client/packages/create-sidekick-app/__tests__/e2e/a.test.ts",
       "expect(out).toMatch(/npx instant-cli push/);\n",
     ),
     "expect(out).toMatch(/npx @sidekickdb\\/cli push/);\n",
@@ -160,7 +169,7 @@ test("wire identifiers are guarded wherever they appear", () => {
   assert.deepEqual(scanLeftovers("client/packages/newpkg/src/a.ts", t), []);
 });
 
-test("create-instant-app: renamed except as a path or route", () => {
+test("create-instant-app: renamed, also as a path or route", () => {
   const t =
     [
       "npx create-instant-app@latest my-app",
@@ -174,13 +183,80 @@ test("create-instant-app: renamed except as a path or route", () => {
     norm("client/www/app/docs/a/page.md", t),
     [
       "npx create-sidekick-app@latest my-app",
-      "cd client/packages/create-instant-app && pnpm dev",
-      "[docs](/docs/create-instant-app)",
-      "see create-instant-app/template/rules/AGENTS.md",
+      "cd client/packages/create-sidekick-app && pnpm dev",
+      "[docs](/docs/create-sidekick-app)",
+      "see create-sidekick-app/template/rules/AGENTS.md",
       "const home = join(tmpdir(), 'create-sidekick-app-e2e-home');",
       "npm create sidekick-app",
     ].join("\n") + "\n",
   );
+});
+
+test("path rules: files under an old path move to the new one", () => {
+  assert.equal(
+    renamePath("client/packages/create-instant-app/src/index.ts"),
+    "client/packages/create-sidekick-app/src/index.ts",
+  );
+  assert.equal(
+    renamePath("client/www/app/docs/create-instant-app/page.md"),
+    "client/www/app/docs/create-sidekick-app/page.md",
+  );
+  // A file rule comes before its directory's rule.
+  assert.equal(
+    renamePath(
+      "client/packages/create-instant-app/__tests__/e2e/create-instant-app.e2e.test.ts",
+    ),
+    "client/packages/create-sidekick-app/__tests__/e2e/create-sidekick-app.e2e.test.ts",
+  );
+  // Only whole segments: a sibling that shares the prefix stays.
+  for (const f of [
+    "client/packages/create-instant-app-x/a.ts",
+    "client/packages/create-sidekick-app/src/index.ts",
+    "client/packages/cli/src/index.ts",
+  ]) {
+    assert.equal(renamePath(f), f);
+    assert.equal(movedFrom(f), null, f);
+  }
+  assert.ok(movedFrom("client/packages/create-instant-app/package.json"));
+  assert.ok(isMoveTarget("client/packages/create-sidekick-app/package.json"));
+  assert.ok(!isMoveTarget("client/packages/cli/package.json"));
+  // No rule moves a file to a place another rule moves away from.
+  for (const r of PATH_RENAMES)
+    assert.equal(movedFrom(r.to), null, `${r.from} -> ${r.to}`);
+});
+
+test("path rules: references are rewritten, also in excluded paths", () => {
+  const t =
+    [
+      "working-directory: client/packages/create-instant-app",
+      "cd ./packages/create-instant-app/template && ls",
+      "homepage: https://sidekickdb.co/docs/create-instant-app#flags",
+      "client/packages/create-instant-app-x stays",
+    ].join("\n") + "\n";
+  const want =
+    [
+      "working-directory: client/packages/create-sidekick-app",
+      "cd ./packages/create-sidekick-app/template && ls",
+      "homepage: https://sidekickdb.co/docs/create-sidekick-app#flags",
+      "client/packages/create-instant-app-x stays",
+    ].join("\n") + "\n";
+  for (const f of [".github/workflows/x.yml", "server/README.md"]) {
+    assert.ok(isExcluded(f) && !isUntouched(f), f);
+    assert.equal(norm(f, t), want, f);
+    // Only path references: other old names stay in excluded paths.
+    const other = "npx instant-cli push @instantdb/react\n";
+    assert.equal(normalizeText(f, other).text, other, f);
+  }
+  // Untouched files keep the old paths.
+  for (const f of [
+    "UPSTREAM.md",
+    "scripts/upstream/rename.mjs",
+    "client/pnpm-lock.yaml",
+    "scripts/brand/old-name-allowlist.txt",
+  ]) {
+    assert.ok(isUntouched(f), f);
+    assert.equal(normalizeText(f, t).text, t, f);
+  }
 });
 
 test("package.json: names, deps, scripts, metadata; bin alias kept", () => {

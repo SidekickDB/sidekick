@@ -44,7 +44,7 @@ The client directory is a pnpm monorepo managed with Turbo. It contains the Inst
 - **`admin/`** (`@sidekickdb/admin`) - Server-side admin SDK for backend access to Instant.
 - **`platform/`** (`@sidekickdb/platform`) - Platform package for managing apps, schemas, permissions, and migrations. Used by CLI and internal tools.
 - **`cli/`** (`@sidekickdb/cli`) - Command-line tool for project init, schema management, and config.
-- **`create-instant-app/`** (`create-sidekick-app`) - Scaffolding tool for new Instant projects.
+- **`create-sidekick-app/`** (`create-sidekick-app`) - Scaffolding tool for new Instant projects.
 - **`components/`** (`@sidekickdb/components`) - Reusable UI components including the database Explorer (Monaco Editor, dnd-kit, Radix UI).
 - **`mcp/`** (`@sidekickdb/mcp`) - MCP server enabling AI assistants to manage Instant apps.
 - **`resumable-stream/`** (`@sidekickdb/resumable-stream`) - Drop-in replacement for Vercel's resumable-stream for Next.js streaming.

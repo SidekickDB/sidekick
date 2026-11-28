@@ -18,7 +18,7 @@ const TARGETS = [
   path.join(__dirname, '../public/llm-rules/AGENTS.md'),
   path.join(
     __dirname,
-    '../../packages/create-instant-app/template/rules/AGENTS.md',
+    '../../packages/create-sidekick-app/template/rules/AGENTS.md',
   ),
   // SidekickDB: the MCP server's learn tool returns this copy.
   path.join(__dirname, '../../packages/mcp/rules/AGENTS.md'),

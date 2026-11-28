@@ -51,7 +51,7 @@ make dev -- --filter create-sidekick-app
 Or cd into the package and run a separate command there:
 
 ```bash
-cd packages/create-instant-app && pnpm run dev
+cd packages/create-sidekick-app && pnpm run dev
 ```
 
 ## Dashboard & Docs
