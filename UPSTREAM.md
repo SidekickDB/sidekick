@@ -1066,16 +1066,21 @@ SidekickDB's.
 
 ### README header
 
-`README.md`: the top of the file is SidekickDB's plain-text header (name, one
+`README.md`: the top of the file is SidekickDB's own header (wordmark, one
 line on what it is, the relation to Instant, a link to this file). Upstream's
 logo, Discord and stars badges and row of instantdb.com links are removed.
 The two diagrams further down (`compression.svg`, `architecture.svg`) load
 from upstream's own copies in `client/www/public/readmes/` by relative path,
 not from instantdb.com.
 
-**Resolving:** keep SidekickDB's header and do not take back the logo, badges
-or link row. Keep the relative diagram paths. The text below the header is
-SidekickDB's too since PR #56 (next section).
+- `./README.md`: the heading is SidekickDB's wordmark in an `<h1>`, a
+  `<picture>` that shows `brand/wordmark-on-dark.svg` in dark mode and
+  `brand/wordmark-on-light.svg` otherwise, in place of the plain
+  `# SidekickDB` heading.
+
+**Resolving:** keep SidekickDB's header and wordmark and do not take back the
+logo, badges or link row. Keep the relative diagram paths. The text below the
+header is SidekickDB's too since PR #56 (next section).
 
 ### No Python starter
 

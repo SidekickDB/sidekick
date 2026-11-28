@@ -1,5 +1,10 @@
-<!-- SidekickDB: plain-text header in place of upstream's logo, badges and links. -->
-# SidekickDB
+<!-- SidekickDB: own header with SidekickDB's wordmark (brand/) in place of upstream's logo, badges and links. -->
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./brand/wordmark-on-dark.svg">
+    <img alt="SidekickDB" src="./brand/wordmark-on-light.svg" width="200">
+  </picture>
+</h1>
 
 SidekickDB is a realtime database with a sync engine that you can host yourself.
 
