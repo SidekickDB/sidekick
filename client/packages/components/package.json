@@ -5,7 +5,7 @@
   "type": "module",
   "description": "SidekickDB's UI components",
   "license": "Apache-2.0",
-  "homepage": "https://github.com/SidekickDB/sidekick/tree/main/client/packages/components",
+  "homepage": "https://sidekickdb.co/docs/explorer-component",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "repository": {

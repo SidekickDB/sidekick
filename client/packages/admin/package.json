@@ -4,7 +4,7 @@
   "description": "Admin SDK for SidekickDB",
   "license": "Apache-2.0",
   "type": "module",
-  "homepage": "https://github.com/SidekickDB/sidekick/tree/main/client/packages/admin",
+  "homepage": "https://sidekickdb.co/docs/backend",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SidekickDB/sidekick.git",

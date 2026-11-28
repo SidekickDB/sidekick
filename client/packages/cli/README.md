@@ -16,7 +16,7 @@ There is no default server: set `INSTANT_CLI_API_URI` (or `apiURI` in `instant.c
 
 ## Get Started
 
-Start by peeking at the [@sidekickdb/cli docs](https://github.com/SidekickDB/sidekick/blob/main/client/www/app/docs/cli/page.md).
+Start by peeking at the [@sidekickdb/cli docs](https://sidekickdb.co/docs/cli).
 
 # Contributing
 

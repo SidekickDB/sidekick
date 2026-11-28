@@ -82,7 +82,7 @@ export default function Page() {
 }
 ```
 
-The client-only flow described here uses PKCE and does not support refresh tokens. For a server-based flow that supports refresh tokens, see the [Platform OAuth docs](https://github.com/SidekickDB/sidekick/blob/main/client/www/app/docs/auth/platform-oauth/page.md).
+The client-only flow described here uses PKCE and does not support refresh tokens. For a server-based flow that supports refresh tokens, see the [Platform OAuth docs](https://sidekickdb.co/docs/auth/platform-oauth).
 
 ## Making API requests
 

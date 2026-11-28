@@ -4,7 +4,7 @@
   "description": "Webhook handlers for SidekickDB",
   "license": "Apache-2.0",
   "type": "module",
-  "homepage": "https://github.com/SidekickDB/sidekick/tree/main/client/packages/webhooks",
+  "homepage": "https://sidekickdb.co/docs/webhooks",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SidekickDB/sidekick.git",

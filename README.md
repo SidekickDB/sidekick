@@ -12,9 +12,9 @@ SidekickDB is an independent continuation of the Apache-2.0 InstantDB code. It i
 
 SidekickDB gives your app a database it can use from the client. You get auth, permissions, storage, presence, and streams.
 
-You write [relational queries](./client/www/app/docs/instaql/page.md) in the shape of the data you want, and SidekickDB handles the data fetching, permission checking, and offline caching. When you [change data](./client/www/app/docs/instaml/page.md), optimistic updates and rollbacks are handled for you as well. Every query is multiplayer by default.
+You write [relational queries](https://sidekickdb.co/docs/instaql) in the shape of the data you want, and SidekickDB handles the data fetching, permission checking, and offline caching. When you [change data](https://sidekickdb.co/docs/instaml), optimistic updates and rollbacks are handled for you as well. Every query is multiplayer by default.
 
-[Ephemeral](./client/www/app/docs/presence-and-topics/page.md) updates, like cursors or who's online, are supported too. There are SDKs for [JavaScript](./client/www/app/docs/start-vanilla/page.md), [React](./client/www/app/docs/page.md), [React Native](./client/www/app/docs/start-rn/page.md), [Vue](./client/www/app/docs/start-vue/page.md), [Svelte](./client/www/app/docs/start-svelte/page.md) and [SolidJS](./client/www/app/docs/start-solidjs/page.md).
+[Ephemeral](https://sidekickdb.co/docs/presence-and-topics) updates, like cursors or who's online, are supported too. There are SDKs for [JavaScript](https://sidekickdb.co/docs/start-vanilla), [React](https://sidekickdb.co/docs), [React Native](https://sidekickdb.co/docs/start-rn), [Vue](https://sidekickdb.co/docs/start-vue), [Svelte](https://sidekickdb.co/docs/start-svelte) and [SolidJS](https://sidekickdb.co/docs/start-solidjs).
 
 Here is a barebones chat app in about 12 lines:
 
@@ -68,7 +68,7 @@ With a database on the client you do not need stores, selectors, endpoints or lo
 
 All user data is stored as triples in one Postgres database.
 
-A sync server written in Clojure talks to Postgres. Its query engine understands datalog and [InstaQL](./client/www/app/docs/instaql/page.md), a relational language that looks a lot like GraphQL:
+A sync server written in Clojure talks to Postgres. Its query engine understands datalog and [InstaQL](https://sidekickdb.co/docs/instaql), a relational language that looks a lot like GraphQL:
 
 ```javascript
 // give me all users, their posts and comments
@@ -92,7 +92,7 @@ All data goes through a permission system powered by Google's [CEL library](http
 
 SidekickDB is self-hosted. [`self-hosting/README.md`](./self-hosting/README.md) starts the stack with Docker Compose: the server, dashboard and Postgres images from `ghcr.io/sidekickdb`, plus RustFS for object storage.
 
-The documentation is in this repository under [`client/www/app/docs`](./client/www/app/docs/page.md). [`RELEASING.md`](./RELEASING.md) says what is released and where.
+The documentation is at [sidekickdb.co/docs](https://sidekickdb.co/docs). Its source is in this repository under [`client/www/app/docs`](./client/www/app/docs). [`RELEASING.md`](./RELEASING.md) says what is released and where.
 
 Questions and bug reports go to [GitHub issues](https://github.com/SidekickDB/sidekick/issues). Report a vulnerability as [`SECURITY.md`](./SECURITY.md) describes, not in an issue.
 

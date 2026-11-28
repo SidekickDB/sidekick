@@ -763,8 +763,9 @@ all sides, so a remaining conflict is a real edit on both sides: keep both
 intents, written with SidekickDB names. Never edit `client/pnpm-lock.yaml` by
 hand. If upstream adds a package, add it to `SCOPED_PACKAGES` in
 `scripts/upstream/rename.mjs` (the checks report it as an unknown
-`@instantdb/*` name), add the `repository`/`bugs`/`homepage` fields as in PR #7,
-and normalize again.
+`@instantdb/*` name), add the `repository`/`bugs`/`homepage` fields as in PR #7
+(`homepage`: the package's docs page on `https://sidekickdb.co`, see "Brand"
+below), and normalize again.
 
 ### Configuration names: `SIDEKICK_*` and `sidekick.*`
 
@@ -1154,10 +1155,14 @@ project as SidekickDB:
 
 - `client/packages/*/README.md` of the 17 published packages: a plain-text
   header (package name, one line on the relation to InstantDB) instead of
-  Instant's logo, badges and link row; docs links to this repository;
-  "SidekickDB" for "Instant" in prose. Code samples and identifiers
-  (`Instant-Signature`, `instant.schema.ts`, `InstantError`) are unchanged.
-- `client/packages/*/package.json` of the same packages: `description`.
+  Instant's logo, badges and link row; docs links to
+  `https://sidekickdb.co/docs/<path>`; "SidekickDB" for "Instant" in prose.
+  Code samples and identifiers (`Instant-Signature`, `instant.schema.ts`,
+  `InstantError`) are unchanged.
+- `client/packages/*/package.json` of the same packages: `description`, and
+  `homepage` (the package's docs page at `https://sidekickdb.co/docs/<path>`,
+  or `https://sidekickdb.co` for `@sidekickdb/version`) instead of its folder
+  on GitHub.
 - Upstream's community invite links: the seven offered starters whose README
   invited feedback on upstream's Discord now point at this repository's issue
   tracker, and `client/packages/components/src/config.ts` no longer exports
@@ -1183,8 +1188,9 @@ project as SidekickDB:
   `learn.ts`, the copy and the host swap; write upstream's README changes into
   SidekickDB's text by hand.
 - `README.md`: the body is SidekickDB's own text. It links to the docs pages
-  in `client/www/app/docs`, names self-hosting as the way to get started and
-  credits InstantDB's authors for the design.
+  in `client/www/app/docs` as served at sidekickdb.co/docs, names
+  self-hosting as the way to get started and credits InstantDB's authors for
+  the design.
 - `client/www/app/layout.tsx` and `client/www/pages/_app.tsx` (`FavIconMeta`)
   link no favicons, touch icons or tiles and set the application name
   "SidekickDB"; Instant's files stay in `public/img/icon` until a SidekickDB
@@ -1252,7 +1258,7 @@ project as SidekickDB:
 **Resolving:** keep SidekickDB's text. When upstream changes what a README
 says (a new API, a new SDK, a changed command), write that change into
 SidekickDB's text by hand. In a `package.json` keep SidekickDB's `description`
-and take upstream's other changes. For printed text keep SidekickDB's wording,
+and `homepage` and take upstream's other changes. For printed text keep SidekickDB's wording,
 give a string upstream adds the same treatment, and update the tests that
 assert it. In the starters and the rules file keep SidekickDB's name and add no
 image from instantdb.com; copy the rules file to its template copy after
