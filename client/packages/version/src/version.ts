@@ -3,6 +3,6 @@
 // run of .github/workflows/sidekick-release-npm.yml (see RELEASING.md).
 
 // SidekickDB: its own version line, starting at v2.0.0 (see RELEASING.md).
-const version = 'v2.0.0';
+const version = 'v2.0.1';
 
 export { version };
