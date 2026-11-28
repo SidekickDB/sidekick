@@ -26,6 +26,20 @@ If your deployment uses a different compose file or project name, add the same
 `-f`/`-p` options to **every** `docker compose` command below, including the one
 nested inside the volume-lookup in step 2 and the ones in the rollback notes.
 
+<!-- SidekickDB: the guide is for the compose files; swarm gets a pointer, as in BACKUP.md. -->
+
+This guide is for the compose files (`docker-compose.yml`,
+`docker-compose.with-caddy.yml` and `docker-compose.local.yml`). It does not
+cover `swarm.yml`, whose volume holds PostgreSQL 16 only if the stack was
+deployed from InstantDB before 2026-08-02. On swarm, `docker compose` does not
+reach the services, so `docker compose stop server` does not stop the server.
+Scale it to zero before the dump with `docker service scale instant_server=0`
+(`instant` is the stack name `deploy-swarm.sh` uses; put yours in its place)
+and keep it at zero until step 6. A redeploy with `deploy-swarm.sh` or
+`docker stack deploy` sets the server back to the two replicas in `swarm.yml`,
+so do not redeploy before step 6. Adapt the other commands as in
+[BACKUP.md, "Swarm"](BACKUP.md#swarm). That path is untested.
+
 ### 1. Dump the database while still on PostgreSQL 16
 
 Do this **before** pulling the PostgreSQL 17 image. Check out the previous

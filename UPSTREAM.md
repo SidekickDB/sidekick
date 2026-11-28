@@ -635,6 +635,11 @@ The self-hosted stack works without Instant infrastructure.
   is down" holds, and step 6 says the server delivers the webhook events the
   dump holds as not yet delivered (linking `BACKUP.md` step 8). SidekickDB's
   own text; keep it.
+- `self-hosting/UPGRADE_DB.md` says before step 1 that it is for the compose
+  files and not `swarm.yml`, and for a swarm stack still on PostgreSQL 16
+  gives `docker service scale instant_server=0` until step 6, no redeploy
+  before then, and a link to `BACKUP.md`'s "Swarm" section, marked untested.
+  Upstream says nothing about swarm there. SidekickDB's own text; keep it.
 - PR #125: `self-hosting/docker-compose*.yml` and `swarm.yml`: `createbuckets`
   imports a lifecycle rule on `S3_APP_BACKUPS_BUCKET` that expires objects
   tagged `expire=true` after 32 days (the rule upstream keeps in its own
