@@ -18,7 +18,6 @@ const footerLinks = {
     { href: '/docs', label: 'Docs' },
     { href: '/tutorial', label: 'Tutorial' },
     { href: '/examples', label: 'Examples' },
-    { href: '/essays', label: 'Essays' },
   ],
   Company: [
     { href: '/about', label: 'About' },

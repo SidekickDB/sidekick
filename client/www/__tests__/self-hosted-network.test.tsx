@@ -30,20 +30,12 @@ function walk(dir: string, skip: Set<string>): string[] {
 
 const rel = (p: string) => path.relative(www, p);
 
-// Code that ships in the dashboard. Tests, build scripts, essays, emails and
-// generated files are not loaded by the browser.
+// Code that ships in the dashboard. Tests, build scripts and generated files
+// are not loaded by the browser.
 const sourceFiles = [
   ...walk(
     www,
-    new Set([
-      'node_modules',
-      '.next',
-      'public',
-      '_posts',
-      '_emails',
-      '__tests__',
-      'scripts',
-    ]),
+    new Set(['node_modules', '.next', 'public', '__tests__', 'scripts']),
   ),
   ...walk(components, new Set(['node_modules'])),
 ].filter(

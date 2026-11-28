@@ -67,13 +67,6 @@ const tools: ToolCard[] = [
     category: 'Comms',
   },
   {
-    title: 'User Newsletter',
-    href: '/intern/emails',
-    description:
-      'Little email previewer to make sure our newsletters look good before we send them out',
-    category: 'Comms',
-  },
-  {
     title: 'OG Image Preview',
     href: '/intern/og-preview',
     description:
