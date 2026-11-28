@@ -257,8 +257,11 @@ skipped, the server refuses to start: it exits with a message that names this
 step and prints the highest stored position and the current one.
 
 The server numbers every write with its position in Postgres' write-ahead log
-(WAL), and stores those numbers in four tables: `history` and
-`webhook_events` (for webhooks), `app_backups` and `backup_jobs`. The restored
+(WAL). It stores those numbers in four tables, and only for some writes:
+`history` and `webhook_events` hold them for the writes of apps that have, or
+once had, a webhook, and `app_backups` and `backup_jobs` for app backups. A
+deployment that never had a webhook or an app backup stores no positions, and
+the query below prints `No step needed`. The restored
 database is a new Postgres cluster whose log starts near the beginning again,
 so without this step the server hands out numbers that are already stored.
 In the test, the restored database started 12.7 MB of log below the highest
@@ -388,6 +391,18 @@ aggregator; the slot stays uncreated and the server sets it up on its first
 start. This is the same step as in [UPGRADE_DB.md](UPGRADE_DB.md).
 
 ### 8. Start the stack
+
+When the server starts, it delivers the webhook events that the backup holds
+as not yet delivered: those still waiting or in progress when the backup was
+taken, and failed ones waiting for a retry, once the retry is due. They go to the webhook URLs
+in the backup, possibly days after the writes they describe. An event
+delivered after the backup was taken is in the backup as not yet delivered,
+so it is sent again. The server only looks at events created in the current
+and the previous 30-day period, so up to 30 to 60 days old depending on the
+date, and not at events that had used up their attempts. A repeated delivery
+carries the same `idempotencyKey` as the first one, so receivers can use it to
+skip what they already handled (see the
+[webhooks docs](../client/www/app/docs/webhooks/page.md)).
 
 ```sh
 docker compose up -d --wait

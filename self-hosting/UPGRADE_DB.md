@@ -102,9 +102,11 @@ docker compose exec -T postgres sh -c \
 
 ### 4. Move the database past the positions it already holds
 
-The server numbers every write with its position in the write-ahead log and
-stores those numbers in `history`, `webhook_events`, `app_backups` and
-`backup_jobs`. The PostgreSQL 17 database is a new cluster whose log starts
+The server numbers every write with its position in the write-ahead log. It
+stores those numbers in `history` and `webhook_events` for the writes of apps
+that have, or once had, a webhook, and in `app_backups` and `backup_jobs` for
+app backups. A deployment that never had a webhook or an app backup stores no
+positions, and the query below prints `No step needed`. The PostgreSQL 17 database is a new cluster whose log starts
 near the beginning again, so without this step some writes get a number that
 is already stored: they get no history record and no webhook, and a webhook
 created after the upgrade can be sent an older write's data. App data is not
