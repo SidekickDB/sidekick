@@ -31,14 +31,22 @@ nested inside the volume-lookup in step 2 and the ones in the rollback notes.
 This guide is for the compose files (`docker-compose.yml`,
 `docker-compose.with-caddy.yml` and `docker-compose.local.yml`). It does not
 cover `swarm.yml`, whose volume holds PostgreSQL 16 only if the stack was
-deployed from InstantDB before 2026-08-02. On swarm, `docker compose` does not
-reach the services, so `docker compose stop server` does not stop the server.
-Scale it to zero before the dump with `docker service scale instant_server=0`
-(`instant` is the stack name `deploy-swarm.sh` uses; put yours in its place)
-and keep it at zero until step 6. A redeploy with `deploy-swarm.sh` or
-`docker stack deploy` sets the server back to the two replicas in `swarm.yml`,
-so do not redeploy before step 6. Adapt the other commands as in
-[BACKUP.md, "Swarm"](BACKUP.md#swarm). That path is untested.
+first deployed from InstantDB's `swarm.yml` before 2026-08-02, and it has no
+swarm form of step 2 or step 6. On swarm, `docker compose` does not reach the
+services, so `docker compose stop server` does not stop the server. Whatever
+you do instead, the server must stay at zero replicas, with its tasks
+stopped, from before the dump until step 5 is done. Scale it down with
+`docker service scale instant_server=0` (`instant` is the stack name
+`deploy-swarm.sh` uses; put yours in its place). The command can return while
+the server's containers are still stopping (`swarm.yml` gives them 60
+seconds), so before the dump wait until `docker service ps instant_server`
+shows no task whose `CURRENT STATE` starts with `Running`. A redeploy with
+`deploy-swarm.sh` or `docker stack deploy`, also one that only switches the
+`postgres` service to the PostgreSQL 17 image, sets the server back to the
+two replicas in `swarm.yml`, so it must not happen before step 5 is done.
+[BACKUP.md, "Swarm"](BACKUP.md#swarm) shows how to run the `pg_dump`,
+`pg_restore` and `psql` commands through `docker exec` and how to adapt the
+step 4 reset command. This path is untested.
 
 ### 1. Dump the database while still on PostgreSQL 16
 

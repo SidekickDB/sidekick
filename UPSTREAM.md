@@ -636,11 +636,15 @@ The self-hosted stack works without Instant infrastructure.
   dump holds as not yet delivered (linking `BACKUP.md` step 8). SidekickDB's
   own text; keep it.
 - PR #142: `self-hosting/UPGRADE_DB.md` says before step 1 that it is for the
-  compose files and not `swarm.yml`, and for a swarm stack still on
-  PostgreSQL 16 gives `docker service scale instant_server=0` until step 6,
-  no redeploy before then, and a link to `BACKUP.md`'s "Swarm" section,
-  marked untested.
-  Upstream says nothing about swarm there. SidekickDB's own text; keep it.
+  compose files and not `swarm.yml` (no swarm form of steps 2 and 6). For a
+  swarm stack still on PostgreSQL 16 it states the one rule: the server stays
+  at zero replicas, tasks stopped, from before the dump until step 5 is done.
+  It names `docker service scale instant_server=0`, says to wait until
+  `docker service ps instant_server` shows no `Running` task before the dump
+  (the scale command can return within the 60-second stop grace period),
+  warns that any redeploy restores two replicas, and links `BACKUP.md`'s
+  "Swarm" section for the `docker exec` forms, marked untested. Upstream says
+  nothing about swarm there. SidekickDB's own text; keep it.
 - PR #125: `self-hosting/docker-compose*.yml` and `swarm.yml`: `createbuckets`
   imports a lifecycle rule on `S3_APP_BACKUPS_BUCKET` that expires objects
   tagged `expire=true` after 32 days (the rule upstream keeps in its own
