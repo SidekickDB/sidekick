@@ -19,9 +19,6 @@ client/www/public/sitemap.xml
 client/www/public/llms.txt
 client/www/public/llms-full.txt
 
-# rss
-client/www/public/rss.xml
-
 # static docs
 client/www/public/docs
 client/www/public/docs*
@@ -218,9 +215,6 @@ dump.sql
 
 # metrics
 server/resources/metrics/*-usage.png
-
-# emails
-server/resources/emails/*
 
 # algolia
 client/www/scripts/algolia-objects.json

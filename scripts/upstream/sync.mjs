@@ -597,7 +597,6 @@ function workspaceManifestHash(root) {
         "client/package.json",
         "client/*/package.json",
         "client/*/*/package.json",
-        "client/www/_emails/replace-images/package.json",
       ],
       { cwd: root },
     ),

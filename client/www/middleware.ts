@@ -33,7 +33,5 @@ export function middleware(request: NextRequest) {
 export const config = {
   // Skip Next internals, API routes, and top-level /public/ asset folders so
   // middleware doesn't rewrite their paths under /getadb/* on the getadb host.
-  matcher: [
-    '/((?!_next|api|fonts|img|audio|marketing|posts|readmes|video-previews|llm-rules).*)',
-  ],
+  matcher: ['/((?!_next|api|fonts|img|audio|marketing|readmes|llm-rules).*)'],
 };

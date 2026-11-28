@@ -8,8 +8,7 @@
     "packages": [
       "sandbox/*",
       "packages/*",
-      "www",
-      "www/_emails/replace-images"
+      "www"
     ]
   },
   "scripts": {

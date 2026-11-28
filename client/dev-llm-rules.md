@@ -59,10 +59,9 @@ Next.js 15+ app serving instantdb.com (dashboard, docs, marketing).
 - **`dash/`** - User dashboard: app management, org management, onboarding, OAuth callbacks, user settings
 - **`docs/`** - Markdown-based documentation (auth guides, database, storage, permissions, InstaQL, InstaML, CLI, backend, HTTP API, patterns, common mistakes)
 - **`product/`** - Product feature pages (database, auth, storage, sync, admin-sdk)
-- **`essays/`** - Blog posts
 - **`examples/`** - Code examples showcase
 - **`recipes/`** - Interactive examples (todos, auth, cursors, etc.)
-- **`intern/`** - Internal tools (docs feedback dashboard, chat, email viewer, investor updates)
+- **`intern/`** - Internal tools (docs feedback dashboard, chat, investor updates)
 - **`labs/`** - Experimental features
 - **`api/`** - API routes (OG image generation, chat)
 - **`_devtool/`** - Development tool interface
@@ -72,7 +71,6 @@ Next.js 15+ app serving instantdb.com (dashboard, docs, marketing).
 - **`dash/`** - Dashboard UI (auth components, explorer, org management)
 - **`docs/`** - Documentation components and icons
 - **`product/`** - Product page components
-- **`essays/`** - Blog components
 - **`chat/`** - Chat interface
 - **`admin/`** - Admin components
 - **`ui/`** (inside `components/`) - Reusable primitives (buttons, cards, etc.)
@@ -84,16 +82,14 @@ Next.js 15+ app serving instantdb.com (dashboard, docs, marketing).
 - **`hooks/`** - Custom React hooks (`useDashFetch`, `useExplorerState`, `useOrgPaid`, `useLocalStorage`, `useMonacoJsonSchema`, etc.)
 - **`product/`** - Feature-specific utilities and examples
 - **`intern/`** - Internal tools config, docs feedback system, `instant-rules.md` (LLM rules)
-- **`types.ts`**, **`contexts.ts`**, **`format.ts`**, **`markdoc.ts`**, **`monaco.ts`**, **`posts.ts`** - Shared utilities
+- **`types.ts`**, **`contexts.ts`**, **`format.ts`**, **`markdoc.ts`**, **`monaco.ts`** - Shared utilities
 
 ### Other www directories
 
 - **`markdoc/`** - Custom Markdoc rendering config
 - **`styles/`** - Global styles and Tailwind config
-- **`scripts/`** - Build scripts (`gen-llm-rules.ts`, `gen-md-docs.ts`, `gen-rss.ts`, `index-docs.ts`)
-- **`_posts/`** - Blog post content
+- **`scripts/`** - Build scripts (`gen-llm-rules.ts`, `gen-md-docs.ts`, `index-docs.ts`)
 - **`_examples/`** - Example code content
-- **`_emails/`** - Email templates (HTML, text, markdown)
 - **`data/tutorial-snippets/`** - Tutorial code snippets
 - **`public/`** - Static assets (images, fonts, marketing assets, LLM rules)
 

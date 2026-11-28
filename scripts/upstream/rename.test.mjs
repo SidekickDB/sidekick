@@ -328,8 +328,6 @@ test("excluded paths are never touched", () => {
     "self-hosting/README.md",
     ".github/workflows/js.yml",
     "client/packages/python/README.md",
-    "client/www/_posts/essay.md",
-    "client/www/_emails/markdown/x.md",
     "client/pnpm-lock.yaml",
     "examples/a/bun.lock",
     "LICENSE.md",

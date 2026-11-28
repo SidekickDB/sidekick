@@ -415,7 +415,7 @@ unless they start with `client/`):
   `/_devtool`, `/debug-uri`, `/platform/oauth`, `/intern` with its three tools,
   and static files at the top level or in `selfHostedStaticDirs`. Everything
   else goes to `/dash`: every `/api` route (so the docs `og:image`,
-  `/api/docs-og`, does not load), `/opengraph-image`, and `/pricing`,
+  `/api/docs-og`, does not load), `/opengraph-image`, `/pricing`, and
   `/status` and `/discord`, whose redirects to Instant's site are left out.
   Tested in `__tests__/self-hosted-redirects.test.ts`; the benchmark workflow
   checks the built image on pull requests that change these files.
@@ -755,13 +755,10 @@ Old names that stay on purpose (the allowlist and guards in
   `Context.Tag` ids such as `instant-cli/new/...`;
 - legacy-project detection and aliasing in the CLI (`projectInfo.ts`,
   `loadConfig.ts`, `findConfigCandidates.ts`, `legacyPackageCompat.test.ts`);
-- the `instant-cli` binary alias in `client/packages/cli/package.json`;
-- history: Instant's timeline in `www/app/about/content.tsx`, essays in
-  `www/_posts`, archived emails, video captions.
+- the `instant-cli` binary alias in `client/packages/cli/package.json`.
 
 Never renamed (excluded paths): `server/` (including `server/flags-config`),
-`self-hosting/`, `.github/`, `client/packages/python/`, `client/www/_posts/`,
-`client/www/_emails/{html,txt,markdown}/`, `LICENSE.md`, `UPSTREAM.md`,
+`self-hosting/`, `.github/`, `client/packages/python/`, `LICENSE.md`, `UPSTREAM.md`,
 `scripts/upstream/`, lockfiles (pnpm
 regenerates `client/pnpm-lock.yaml`; the `examples/` lockfiles still resolve the
 published upstream packages and are left alone until `@sidekickdb/*` is
@@ -945,7 +942,7 @@ the dashboard responses and its dashboard readers, the cancel reason
 `sunset`). Take upstream's other changes in these files. The three tests above
 must pass and
 `git grep -n -i sunset -- server/src client/www/components client/www/pages client/www/lib`
-must print only the essay word count in `allExactCounts.json`.
+must print nothing.
 
 ### Removed: WebSocket playground
 
@@ -977,11 +974,6 @@ and take its other changes in the file.
   also leaves `/platform/oauth` alone. The server sends platform OAuth users
   to `/platform/oauth/start`, the consent page, and upstream's list sent it to
   `/dash`. Test `client/www/__tests__/self-hosted-redirects.test.ts`.
-- PR #90: the essay live preview route,
-  `client/www/pages/api/intern/posts/watch/[slug].ts`, answers 404 unless
-  `NODE_ENV` is `development`. It and `getPostBySlug` in
-  `client/www/lib/posts.ts` take only a slug of letters, digits, `_` and `-`
-  (`isPostSlug`). Test `client/www/__tests__/posts.test.ts`.
 - PR #63: team invites (`dash/routes.clj`, `team-member-invite-email` and
   `team-member-invite-send-post`) and app-transfer invites
   (`superadmin/routes.clj`, `transfer-app-invite-email` and
@@ -1524,6 +1516,41 @@ conflict: `git rm` it); remove a new link to
 Discord, essays, pricing, recipes or the examples gallery; never invent a
 URL. Identifiers, file names (`instant.schema.ts`), environment variables,
 `X-Instant-*` headers and API names stay upstream's.
+
+### Removed: Instant's essays, archived emails, timeline and demo video
+
+Instant's own history is not SidekickDB's, so it is deleted rather than
+renamed.
+
+- Deleted content: `client/www/_posts/` (essays), `client/www/_emails/`
+  (archived newsletters and the `replace-images` workspace package),
+  `client/www/public/img/emails/`, `public/img/essays/`, `public/posts/` and
+  `public/video-previews/` (the announcement video's captions and stills).
+- Edited: `client/www/app/about/content.tsx` (no story or timeline),
+  `components/new-landing/Hero.tsx` (no video), `components/marketingUi.tsx`
+  and `components/new-landing/Footer.tsx` (no Essays link),
+  `app/intern/content.tsx` and `app/intern/og-preview/page.tsx`,
+  `next.config.js` (no `/pricing` redirect to the announcement essay),
+  `next-sitemap.config.js`, `middleware.ts`, `package.json` (no `gen-rss`),
+  `styles/globals.css`, `tailwind.config.js`, `.prettierignore`, the
+  `_posts` line of the Tailwind example in `app/docs/explorer-component/page.md`,
+  `client/package.json`, `client/pnpm-workspace.yaml`, `client/.dockerignore`,
+  `.gitignore`.
+- Deleted, served only that content: `client/www/app/essays/`,
+  `components/essays/`, `pages/launch-todo/` (the architecture essay's demo),
+  `pages/intern/posts/`, `pages/api/intern/posts/` (and with it the PR #90
+  fix and its test `__tests__/posts.test.ts`), `pages/intern/emails/`,
+  `lib/posts.ts`, `lib/postUtils.ts`, `lib/emails.js`, `lib/ephemeral.tsx`,
+  `components/Lightbox.tsx`, `components/DemoIframe.tsx`,
+  `scripts/gen-rss.ts`, `server/src/instant/scripts/newsletter.clj`, the
+  email targets in `client/Makefile`, the dependencies `js-xxhash`,
+  `rehype-katex` and `remark-math`.
+
+**Resolving:** a sync reports a modify/delete conflict for a new or changed
+essay, email or one of the deleted files: delete it on sight (`git rm`). In
+the edited files take upstream's other changes and keep the timeline, the
+video, the Essays links and the `/pricing` redirect out.
+`git grep -n '_posts\|_emails' -- client/www` must print nothing.
 
 ### Upstream sync tooling
 

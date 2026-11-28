@@ -65,12 +65,7 @@ const nextConfig = {
         source: '/status',
         destination: 'https://status.instantdb.com',
       },
-      // Billing is closed for the sunset; send pricing traffic to the announcement
-      {
-        permanent: true,
-        source: '/pricing',
-        destination: '/essays/instant_team_joins_openai',
-      },
+      // SidekickDB: no /pricing redirect; it led to an essay that is removed.
       // Redirect old search-param-based auth doc tabs to route segments
       ...[
         { page: 'apple', values: 'web-popup|web-redirect|native' },
@@ -123,10 +118,10 @@ const nextConfig = {
         'monaco',
       ];
       return [
-        // SidekickDB: /pricing (Instant's announcement essay), /status and /discord lead to
-        // Instant's site and services; self-hosted, they end at /dash.
+        // SidekickDB: /status and /discord lead to Instant's site and services;
+        // self-hosted, they end at /dash.
         ...standardRedirects.filter(
-          (r) => !['/pricing', '/status', '/discord'].includes(r.source),
+          (r) => !['/status', '/discord'].includes(r.source),
         ),
         // redirect any page that isn't /api, /dash, /debug-uri, /docs, /intern, /logout, or /_devtool
         // SidekickDB: the line above is upstream's; this list is narrower. Also keep /platform/oauth,
