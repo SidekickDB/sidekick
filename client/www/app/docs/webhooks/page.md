@@ -209,7 +209,7 @@ If you'd rather not use the handler dispatch, you can stop after verification. `
 const { payloadUrl, token } = await db.webhooks.validate(
   signatureHeader,
   rawBody,
-  { tolerance: 300 }, // max signature age in seconds; default 300
+  { tolerance: 300 }, // seconds the timestamp may be before or after now; default 300
 );
 
 // Or, if you already have a Web Request:
@@ -218,7 +218,7 @@ const body = await db.webhooks.validateRequest(req);
 const payload = await db.webhooks.fetchPayloads({ payloadUrl, token });
 ```
 
-`validate` rejects requests whose signature is older than `tolerance` (default: 5 minutes). This is what protects against replays, so don't crank it up without thinking about it.
+`validate` rejects requests whose signature timestamp is more than `tolerance` seconds before or after the time the request was received (default: 5 minutes). This is what protects against replays, so don't crank it up without thinking about it. `tolerance` must be a finite number, 0 or more; anything else throws.
 
 ## Managing webhooks programmatically
 
@@ -313,7 +313,9 @@ The signed message is `t` + `.` + the raw request body, as UTF-8 bytes. Verify t
 __API_URI__/.well-known/webhooks/jwks.json
 ```
 
-Reject requests where `t` is older than a few minutes (the SDK defaults to 300 seconds) to prevent replays.
+Reject requests where `t` is more than a few minutes in the past or in the future (the SDK defaults to 300 seconds) to prevent replays.
+
+The samples below fetch the key set on every request to stay short. In a receiver you run, cache the public keys by `kid`. When a request names a `kid` that is not in your cache, refetch the key set at most about once a minute, and let concurrent requests share one fetch. Recheck cached keys against a fresh key set from time to time and drop any key the server no longer publishes. `db.webhooks` in `@sidekickdb/admin`, and the `Webhooks` class of `@sidekickdb/webhooks` it is built on, do all of this for you: a cached key is rechecked 10 minutes after it was last confirmed.
 
 {% language-tabs storageKey="webhook-verify" %}
 
@@ -338,8 +340,11 @@ def verify_webhook(signature_header: str, raw_body: bytes) -> dict:
     parts = dict(p.split("=", 1) for p in signature_header.split(","))
     t, kid, v1 = parts["t"], parts["kid"], parts["v1"]
 
-    if int(time.time()) - int(t) > TOLERANCE_SECONDS:
+    age = int(time.time()) - int(t)
+    if age > TOLERANCE_SECONDS:
         raise ValueError("signature too old")
+    if -age > TOLERANCE_SECONDS:
+        raise ValueError("signature timestamp in the future")
 
     message = t.encode("ascii") + b"." + raw_body
     _verify_key_for(kid).verify(message, bytes.fromhex(v1))  # raises BadSignatureError
@@ -401,8 +406,12 @@ func VerifyWebhook(signatureHeader string, rawBody []byte) (*WebhookBody, error)
 	t, kid, v1 := parts["t"], parts["kid"], parts["v1"]
 
 	ts, _ := strconv.ParseInt(t, 10, 64)
-	if time.Now().Unix()-ts > toleranceSeconds {
+	age := time.Now().Unix() - ts
+	if age > toleranceSeconds {
 		return nil, fmt.Errorf("signature too old")
+	}
+	if -age > toleranceSeconds {
+		return nil, fmt.Errorf("signature timestamp in the future")
 	}
 
 	sig, err := hex.DecodeString(v1)
@@ -443,7 +452,9 @@ def verify_webhook(signature_header, raw_body)
   parts = signature_header.split(",").map { |p| p.split("=", 2) }.to_h
   t, kid, v1 = parts["t"], parts["kid"], parts["v1"]
 
-  raise "signature too old" if Time.now.to_i - t.to_i > TOLERANCE_SECONDS
+  age = Time.now.to_i - t.to_i
+  raise "signature too old" if age > TOLERANCE_SECONDS
+  raise "signature timestamp in the future" if -age > TOLERANCE_SECONDS
 
   message = "#{t}.#{raw_body}"
   verify_key_for(kid).verify([v1].pack("H*"), message)  # raises Ed25519::VerifyError
@@ -500,8 +511,12 @@ public class WebhookVerifier {
     }
     String t = parts.get("t"), kid = parts.get("kid"), v1 = parts.get("v1");
 
-    if (Instant.now().getEpochSecond() - Long.parseLong(t) > TOLERANCE_SECONDS) {
+    long age = Instant.now().getEpochSecond() - Long.parseLong(t);
+    if (age > TOLERANCE_SECONDS) {
       throw new IllegalStateException("signature too old");
+    }
+    if (-age > TOLERANCE_SECONDS) {
+      throw new IllegalStateException("signature timestamp in the future");
     }
 
     var prefix = (t + ".").getBytes(StandardCharsets.UTF_8);
