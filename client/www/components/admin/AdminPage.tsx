@@ -237,8 +237,9 @@ export function Admin({
     try {
       await regenerateAdminToken(token, app.id, newAdminToken);
     } catch (error) {
+      // SidekickDB: the toast names no contact person.
       errorToast(
-        "Uh oh! We couldn't generate a new admin token. Please ping Joe & Stopa, or try again.",
+        "Uh oh! We couldn't generate a new admin token. Please try again.",
       );
       return;
     } finally {

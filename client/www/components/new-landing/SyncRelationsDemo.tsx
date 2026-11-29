@@ -28,11 +28,12 @@ type List = {
   items: Item[];
 };
 
+// SidekickDB: made-up demo personas with initials avatars, not upstream's people.
 const teamAvatars: Record<string, string> = {
-  Stopa: '/img/landing/stopa.jpg',
-  Joe: '/img/landing/joe.jpg',
-  Daniel: '/img/landing/daniel.png',
-  Drew: '/img/landing/drew.jpg',
+  Ava: '/img/landing/avatar-ava.svg',
+  Ben: '/img/landing/avatar-ben.svg',
+  Mia: '/img/landing/avatar-mia.svg',
+  Leo: '/img/landing/avatar-leo.svg',
 };
 
 const demoLists: List[] = [
@@ -44,22 +45,22 @@ const demoLists: List[] = [
         id: 1,
         text: 'Ship homepage update',
         done: true,
-        comments: [{ id: 1, user: 'Joe', text: 'Looks great!' }],
+        comments: [{ id: 1, user: 'Ben', text: 'Looks great!' }],
       },
       {
         id: 2,
         text: 'Review PR #42',
         done: true,
         comments: [
-          { id: 10, user: 'Daniel', text: 'LGTM, merging now' },
-          { id: 11, user: 'Drew', text: 'Nice, testing on staging' },
+          { id: 10, user: 'Mia', text: 'LGTM, merging now' },
+          { id: 11, user: 'Leo', text: 'Nice, testing on staging' },
         ],
       },
       {
         id: 3,
         text: 'Deploy to production',
         done: false,
-        comments: [{ id: 2, user: 'Stopa', text: 'Waiting on CI to pass' }],
+        comments: [{ id: 2, user: 'Ava', text: 'Waiting on CI to pass' }],
       },
     ],
   },
@@ -71,7 +72,7 @@ const demoLists: List[] = [
         id: 4,
         text: 'Update color palette',
         done: false,
-        comments: [{ id: 3, user: 'Drew', text: 'Love the new orange' }],
+        comments: [{ id: 3, user: 'Leo', text: 'Love the new orange' }],
       },
       {
         id: 5,
@@ -95,7 +96,7 @@ const demoLists: List[] = [
         id: 7,
         text: 'Optimize queries',
         done: true,
-        comments: [{ id: 4, user: 'Daniel', text: '3x faster now' }],
+        comments: [{ id: 4, user: 'Mia', text: '3x faster now' }],
       },
     ],
   },
