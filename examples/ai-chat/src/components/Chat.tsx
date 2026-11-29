@@ -29,7 +29,7 @@ function getMessageText(message: UIMessage): string {
     .join('');
 }
 
-class InstantChatTransport extends DefaultChatTransport<UIMessage> {
+class SidekickChatTransport extends DefaultChatTransport<UIMessage> {
   async reconnectToStream(
     options: { chatId: string } & Record<string, unknown>,
   ): Promise<ReadableStream<UIMessageChunk> | null> {
@@ -58,7 +58,7 @@ function ChatInner({
 
   const transport = useMemo(
     () =>
-      new InstantChatTransport({
+      new SidekickChatTransport({
         api: '/api/chat',
         // Send the id of the chat and the last message
         prepareSendMessagesRequest: ({

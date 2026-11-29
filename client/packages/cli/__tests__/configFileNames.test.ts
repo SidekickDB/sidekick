@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { getInstantModuleName } from '../src/context/projectInfo.ts';
+import { getSidekickModuleName } from '../src/context/projectInfo.ts';
 import {
   getEmailPathToWrite,
   getEmailReadCandidates,
@@ -11,7 +11,7 @@ import {
   getSchemaPathToWrite,
   getSchemaReadCandidates,
 } from '../src/util/findConfigCandidates.ts';
-import { readInstantConfigFile } from '../src/util/instantConfig.ts';
+import { readSidekickConfigFile } from '../src/util/sidekickConfig.ts';
 import { readLocalPermsFile } from '../src/old.js';
 
 // The file name prefix and the package scope from before the rename, spelled
@@ -85,7 +85,7 @@ describe('sidekick.config', () => {
       join(dir, 'sidekick.config.json'),
       JSON.stringify({ apiURI: 'https://new.example' }),
     );
-    expect(await readInstantConfigFile()).toEqual({
+    expect(await readSidekickConfigFile()).toEqual({
       apiURI: 'https://new.example',
     });
   });
@@ -96,20 +96,20 @@ describe('sidekick.config', () => {
       JSON.stringify({ apiURI: 'https://old.example' }),
     );
     // It stops with a message instead (oldConfigFiles.test.ts).
-    await expect(readInstantConfigFile()).rejects.toThrow('Rename it to');
+    await expect(readSidekickConfigFile()).rejects.toThrow('Rename it to');
   });
 });
 
 describe('SDK detection', () => {
   test('a project on @sidekickdb/* resolves to it', () => {
     expect(
-      getInstantModuleName({ dependencies: { '@sidekickdb/core': '^2.0.0' } }),
+      getSidekickModuleName({ dependencies: { '@sidekickdb/core': '^2.0.0' } }),
     ).toBe('@sidekickdb/core');
   });
 
   test('packages under the old scope are not detected', () => {
     expect(
-      getInstantModuleName({
+      getSidekickModuleName({
         dependencies: { [`${OLD_SCOPE}react`]: '^0.22.0' },
         devDependencies: { [`${OLD_SCOPE}admin`]: '*' },
       }),

@@ -22,7 +22,7 @@
 (defn send-discord! [msg]
   (if (config/prod?)
     (discord/send! config/discord-signups-channel-id
-                   (str (:instateam discord/mention-constants) " " msg))
+                   msg)
     (discord/send! config/discord-debug-channel-id
                    msg)))
 

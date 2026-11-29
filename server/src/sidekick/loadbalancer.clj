@@ -22,8 +22,8 @@
 ;; When we get a `DeregisterTargets` message for our instance-id (all machines get
 ;; all events), we start closing connections so that they will all be closed before
 ;; the loadbalancer forcibly closes them.
-;; SNS topic: https://us-east-1.console.aws.amazon.com/sns/v3/home?region=us-east-1#/topic/arn:aws:sns:us-east-1:597134865416:instance-events
-;; Eventbridge rule: https://us-east-1.console.aws.amazon.com/events/home?region=us-east-1#/eventbus/default/rules/notify-target-group-scaling
+;; SidekickDB: the topic and queue are the operator's
+;; (INSTANCE_EVENTS_SNS_TOPIC_ARN); upstream's console links are removed.
 
 (defonce process (atom nil))
 

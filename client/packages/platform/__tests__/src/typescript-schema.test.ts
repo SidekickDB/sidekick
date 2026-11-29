@@ -1,7 +1,7 @@
 import { i } from '@sidekickdb/core';
 import { test, expect } from 'vitest';
 import { generateSchemaTypescriptFile } from '../../src/schema';
-import { schemaTypescriptFileToInstantSchema } from '../../src/typescript-schema';
+import { schemaTypescriptFileToSidekickSchema } from '../../src/typescript-schema';
 import prettier from '@prettier/sync';
 
 test('roundtrips schema', () => {
@@ -10,7 +10,7 @@ test('roundtrips schema', () => {
     schema,
     '@sidekickdb/core',
   );
-  const extractedSchema = schemaTypescriptFileToInstantSchema(originalCode);
+  const extractedSchema = schemaTypescriptFileToSidekickSchema(originalCode);
   expect(extractedSchema).toEqual(schema);
   expect(
     generateSchemaTypescriptFile(null, schema, '@sidekickdb/core'),
@@ -28,7 +28,7 @@ test('roundtrips schema with prettier-ed code', () => {
     generateSchemaTypescriptFile(schema, schema, '@sidekickdb/core'),
   );
 
-  const extractedSchema = schemaTypescriptFileToInstantSchema(originalCode);
+  const extractedSchema = schemaTypescriptFileToSidekickSchema(originalCode);
   expect(extractedSchema).toEqual(schema);
   expect(
     format(generateSchemaTypescriptFile(null, schema, '@sidekickdb/core')),

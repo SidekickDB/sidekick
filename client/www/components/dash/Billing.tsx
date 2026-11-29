@@ -1,10 +1,10 @@
 import { SectionHeading, Button, Content } from '@/components/ui';
 import { friendlyErrorMessage, useAuthedFetch } from '@/lib/auth';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import config, { stripeKey } from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
 import { jsonFetch } from '@/lib/fetch';
-import { AppsSubscriptionResponse, InstantIssue } from '@/lib/types';
+import { AppsSubscriptionResponse, SidekickIssue } from '@/lib/types';
 import { loadStripe } from '@stripe/stripe-js/pure';
 import { useContext, useRef, useState } from 'react';
 import { Loading, ErrorMessage } from '@/components/dash/shared';
@@ -62,7 +62,7 @@ async function createCheckoutSession(appId: string, token: string) {
     })
     .catch((err) => {
       const message =
-        messageFromInstantError(err as InstantIssue) || stripeErrorMessage();
+        messageFromSidekickError(err as SidekickIssue) || stripeErrorMessage();
       const friendlyMessage = friendlyErrorMessage('dash-billing', message);
       errorToast(friendlyMessage);
       console.error(err);
@@ -89,7 +89,7 @@ async function createPortalSession(appId: string, token: string) {
     })
     .catch((err) => {
       const message =
-        messageFromInstantError(err as InstantIssue) || stripeErrorMessage();
+        messageFromSidekickError(err as SidekickIssue) || stripeErrorMessage();
       const friendlyMessage = friendlyErrorMessage('dash-billing', message);
       errorToast(friendlyMessage);
       console.error(err);
@@ -152,7 +152,7 @@ export default function Billing({ appId }: { appId: string }) {
       ]);
     } catch (err) {
       const message =
-        messageFromInstantError(err as InstantIssue) ||
+        messageFromSidekickError(err as SidekickIssue) ||
         'Failed to activate the included Pro plan.';
       errorToast(friendlyErrorMessage('dash-billing', message));
     } finally {

@@ -16,14 +16,14 @@ import { ListBulletIcon, NoSymbolIcon } from '@heroicons/react/24/outline';
 import config from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
 import { jsonFetch } from '@/lib/fetch';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import { errorToast, successToast } from '@/lib/toast';
 import { useReadyRouter } from '@/components/clientOnlyPage';
 import {
-  InstantApp,
-  InstantIssue,
-  InstantWebhook,
-  InstantWebhookAction,
+  SidekickApp,
+  SidekickIssue,
+  SidekickWebhook,
+  SidekickWebhookAction,
   SchemaNamespace,
 } from '@/lib/types';
 import {
@@ -55,7 +55,7 @@ import {
   ItemTitle,
 } from '@/components/components/ui/item';
 
-export const ALL_ACTIONS: InstantWebhookAction[] = [
+export const ALL_ACTIONS: SidekickWebhookAction[] = [
   'create',
   'update',
   'delete',
@@ -103,7 +103,7 @@ export function CopyableText({
 type CreateBody = {
   url: string;
   namespaces: string[];
-  actions: InstantWebhookAction[];
+  actions: SidekickWebhookAction[];
 };
 
 type UpdateBody = Partial<CreateBody>;
@@ -118,7 +118,7 @@ function createWebhook(token: string, appId: string, body: CreateBody) {
     method: 'POST',
     headers: headers(token),
     body: JSON.stringify(body),
-  }) as Promise<{ webhook: InstantWebhook }>;
+  }) as Promise<{ webhook: SidekickWebhook }>;
 }
 
 function updateWebhook(
@@ -134,21 +134,21 @@ function updateWebhook(
       headers: headers(token),
       body: JSON.stringify(body),
     },
-  ) as Promise<{ webhook: InstantWebhook }>;
+  ) as Promise<{ webhook: SidekickWebhook }>;
 }
 
 function deleteWebhook(token: string, appId: string, webhookId: string) {
   return jsonFetch(
     `${config.apiURI}/dash/apps/${appId}/webhooks/${webhookId}`,
     { method: 'DELETE', headers: headers(token) },
-  ) as Promise<{ webhook: InstantWebhook }>;
+  ) as Promise<{ webhook: SidekickWebhook }>;
 }
 
 function enableWebhook(token: string, appId: string, webhookId: string) {
   return jsonFetch(
     `${config.apiURI}/dash/apps/${appId}/webhooks/${webhookId}/enable`,
     { method: 'POST', headers: headers(token), body: '{}' },
-  ) as Promise<{ webhook: InstantWebhook }>;
+  ) as Promise<{ webhook: SidekickWebhook }>;
 }
 
 function disableWebhook(
@@ -164,14 +164,14 @@ function disableWebhook(
       headers: headers(token),
       body: JSON.stringify(reason ? { reason } : {}),
     },
-  ) as Promise<{ webhook: InstantWebhook }>;
+  ) as Promise<{ webhook: SidekickWebhook }>;
 }
 
 // ---- UI ----
 
 function reportError(e: unknown, fallback: string) {
   console.error(e);
-  const msg = messageFromInstantError(e as InstantIssue) || fallback;
+  const msg = messageFromSidekickError(e as SidekickIssue) || fallback;
   errorToast(msg, { autoClose: 5000 });
 }
 
@@ -189,7 +189,7 @@ function WebhookForm({
   initial?: {
     url: string;
     namespaces: string[];
-    actions: InstantWebhookAction[];
+    actions: SidekickWebhookAction[];
   };
   submitLabel: string;
   onSubmit: (body: CreateBody) => Promise<void>;
@@ -200,7 +200,7 @@ function WebhookForm({
   const [selectedNamespaces, setSelectedNamespaces] = useState<Set<string>>(
     () => new Set(initial?.namespaces ?? []),
   );
-  const [actions, setActions] = useState<Set<InstantWebhookAction>>(
+  const [actions, setActions] = useState<Set<SidekickWebhookAction>>(
     () => new Set(initial?.actions ?? ['create']),
   );
 
@@ -331,7 +331,7 @@ function CreateDialog({
   dialog,
   onCreated,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   namespaces: SchemaNamespace[] | null;
   dialog: ReturnType<typeof useDialog>;
   onCreated: () => void;
@@ -374,9 +374,9 @@ function EditDialog({
   dialog,
   onUpdated,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   namespaces: SchemaNamespace[] | null;
-  webhook: InstantWebhook;
+  webhook: SidekickWebhook;
   dialog: ReturnType<typeof useDialog>;
   onUpdated: () => void;
 }) {
@@ -421,8 +421,8 @@ function DisableDialog({
   dialog,
   onDisabled,
 }: {
-  app: InstantApp;
-  webhook: InstantWebhook;
+  app: SidekickApp;
+  webhook: SidekickWebhook;
   dialog: ReturnType<typeof useDialog>;
   onDisabled: () => void;
 }) {
@@ -480,8 +480,8 @@ function DeleteDialog({
   dialog,
   onDeleted,
 }: {
-  app: InstantApp;
-  webhook: InstantWebhook;
+  app: SidekickApp;
+  webhook: SidekickWebhook;
   dialog: ReturnType<typeof useDialog>;
   onDeleted: () => void;
 }) {
@@ -542,9 +542,9 @@ export function WebhookActionsMenu({
   webhook,
   onChanged,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   namespaces: SchemaNamespace[] | null;
-  webhook: InstantWebhook;
+  webhook: SidekickWebhook;
   onChanged: () => void;
 }) {
   const editDialog = useDialog();
@@ -624,9 +624,9 @@ function WebhookRow({
   webhook,
   onChanged,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   namespaces: SchemaNamespace[] | null;
-  webhook: InstantWebhook;
+  webhook: SidekickWebhook;
   onChanged: () => void;
 }) {
   const token = useContext(TokenContext);
@@ -714,7 +714,7 @@ export function Webhooks({
   app,
   namespaces,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   namespaces: SchemaNamespace[] | null;
 }) {
   const dash = useFetchedDash();

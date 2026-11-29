@@ -35,7 +35,7 @@ const _schema = i.schema({
       token_endpoint_auth_method: i.string().optional(),
       tos_uri: i.string().optional(),
     }),
-    instantTokens: i.entity({
+    sidekickTokens: i.entity({
       accessToken: i.string(),
       expiresAt: i.date(),
       refreshToken: i.string(),
@@ -53,18 +53,18 @@ const _schema = i.schema({
       authParams: i.json(),
       clientToken: i.string(),
       cookieHash: i.string().indexed(),
-      exchangedForInstantCode: i.boolean().optional(),
+      exchangedForSidekickCode: i.boolean().optional(),
       expiresAt: i.date(),
-      instantCode: i.string().optional(),
+      sidekickCode: i.string().optional(),
       mcpCodeHash: i.string().indexed().optional(),
       shownConfirmPage: i.boolean().optional(),
       state: i.string(),
     }),
   },
   links: {
-    instantTokensClient: {
+    sidekickTokensClient: {
       forward: {
-        on: 'instantTokens',
+        on: 'sidekickTokens',
         has: 'one',
         label: 'client',
         required: true,
@@ -73,7 +73,7 @@ const _schema = i.schema({
       reverse: {
         on: 'clients',
         has: 'many',
-        label: 'instantTokens',
+        label: 'sidekickTokens',
       },
     },
     mcpRefreshTokensClient: {
@@ -90,16 +90,16 @@ const _schema = i.schema({
         label: 'mcpRefreshTokens',
       },
     },
-    mcpRefreshTokensInstantToken: {
+    mcpRefreshTokensSidekickToken: {
       forward: {
         on: 'mcpRefreshTokens',
         has: 'one',
-        label: 'instantToken',
+        label: 'sidekickToken',
         required: true,
         onDelete: 'cascade',
       },
       reverse: {
-        on: 'instantTokens',
+        on: 'sidekickTokens',
         has: 'one',
         label: 'mcpRefreshToken',
         onDelete: 'cascade',
@@ -133,16 +133,16 @@ const _schema = i.schema({
         label: 'mcpTokens',
       },
     },
-    mcpTokensInstantToken: {
+    mcpTokensSidekickToken: {
       forward: {
         on: 'mcpTokens',
         has: 'one',
-        label: 'instantToken',
+        label: 'sidekickToken',
         required: true,
         onDelete: 'cascade',
       },
       reverse: {
-        on: 'instantTokens',
+        on: 'sidekickTokens',
         has: 'many',
         label: 'mcpTokens',
       },

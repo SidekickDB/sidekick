@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 
-import { tx, id, i, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { tx, id, i, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import EphemeralAppPage, {
   ResetButton,
 } from '../../components/EphemeralAppPage';
@@ -13,7 +13,7 @@ const schema = i.schema({
   },
 });
 
-function Example({ db }: { db: InstantReactAbstractDatabase<typeof schema> }) {
+function Example({ db }: { db: SidekickReactAbstractDatabase<typeof schema> }) {
   const pageSize = 4;
   const writeQueueRef = useRef<Promise<void>>(Promise.resolve());
   const [numberInput, setNumberInput] = useState('');

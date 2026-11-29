@@ -116,9 +116,9 @@ Every backend instance must use the same `override.edn`. SidekickDB uses this fi
 to encrypt secrets and sign webhooks. Generate it once:
 
 ```sh {% showCopy=true %}
-mkdir instant-config
+mkdir sidekick-config
 docker run --rm \
-  -v "$PWD/instant-config:/out" \
+  -v "$PWD/sidekick-config:/out" \
   ghcr.io/sidekickdb/server:latest \
   /app/start.sh generate-override-config /out/override.edn
 ```

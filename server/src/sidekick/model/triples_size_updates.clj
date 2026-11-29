@@ -79,8 +79,7 @@
                                            :consecutive-limit-hits hits}})
            (when (and (config/prod?)
                       (> hits (flags/triples-size-collection-loop-limit-alert-threshold)))
-             (discord/send-error-async! (str (:instateam discord/mention-constants)
-                                             " collect triples size is backed up after " loops " iterations"
+             (discord/send-error-async! (str "collect triples size is backed up after " loops " iterations"
                                              " (" hits " runs in a row)."))))
          (let [batch-size (flags/triples-size-collection-batch-size)
                {:keys [deleted_count aggregated_count]} (collect-batch! (aurora/conn-pool :write) batch-size)]

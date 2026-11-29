@@ -7,5 +7,5 @@ export const clientDb = init({
   appId,
   schema,
   useDateObjects: true,
-  firstPartyPath: "/api/instant",
+  firstPartyPath: "/api/sidekick",
 });

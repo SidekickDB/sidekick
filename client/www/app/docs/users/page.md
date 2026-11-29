@@ -20,7 +20,7 @@ set some default permissions.
 
 ```javascript
 // sidekick.perms.ts
-import type { InstantRules } from "@sidekickdb/react";
+import type { SidekickRules } from "@sidekickdb/react";
 
 const rules = {
   $users: {
@@ -31,7 +31,7 @@ const rules = {
       update: 'false', // users can't update by default
     },
   },
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;
 ```
@@ -44,7 +44,7 @@ If you want to make the users table public, you can always change the `view` per
 
 ```javascript
 // sidekick.perms.ts
-import type { InstantRules } from "@sidekickdb/react";
+import type { SidekickRules } from "@sidekickdb/react";
 
 const rules = {
   $users: {
@@ -55,7 +55,7 @@ const rules = {
       email: "auth.id == data.id" // but only the logged in user can see their own email.
     }
   },
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;
 ```

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { i } from '../../src/schema';
 import { parseSchemaFromJSON } from '../../src/parseSchemaFromJSON';
-import { InstantSchemaDef } from '../../src/schemaTypes';
+import { SidekickSchemaDef } from '../../src/schemaTypes';
 
 const schema = i.schema({
   entities: {
@@ -94,7 +94,7 @@ const schema = i.schema({
   },
 });
 
-type AnySchema = InstantSchemaDef<any, any, any>;
+type AnySchema = SidekickSchemaDef<any, any, any>;
 
 // compare schemas by stringifying them with json and comparing the strings
 const compareSchemas = (schema1: AnySchema, schema2: AnySchema) => {

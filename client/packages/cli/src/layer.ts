@@ -13,9 +13,9 @@ import {
   ProjectInfoLive,
 } from './context/projectInfo.ts';
 import {
-  InstantHttpAuthedLive,
-  InstantHttpError,
-  InstantHttpLive,
+  SidekickHttpAuthedLive,
+  SidekickHttpError,
+  SidekickHttpLive,
 } from './lib/http.ts';
 import { SimpleLogLayer } from './logging.ts';
 import { RequestError } from '@effect/platform/HttpClientError';
@@ -81,7 +81,7 @@ export const printRedErrors = Effect.catchAllCause((cause) =>
     }
 
     // Special error handling for specific error types
-    if (theError instanceof InstantHttpError) {
+    if (theError instanceof SidekickHttpError) {
       if (theError?.message) {
         yield* Effect.logError(
           'Error making request to SidekickDB API: ' + theError.message,
@@ -147,15 +147,15 @@ const AuthTokenLayer = ({
 }) =>
   Layer.provide(AuthTokenLive({ allowAdminToken, coerce }), NodeContext.layer);
 
-const InstantHttpLayer = Layer.provide(InstantHttpLive, NodeHttpClient.layer);
+const SidekickHttpLayer = Layer.provide(SidekickHttpLive, NodeHttpClient.layer);
 
-// Unauthenticated layer with InstantHttp + PlatformApi + GlobalOpts + NodeContext
+// Unauthenticated layer with SidekickHttp + PlatformApi + GlobalOpts + NodeContext
 export const BaseLayerLive = Layer.provideMerge(
-  Layer.mergeAll(InstantHttpLayer, PlatformApi.Default, GlobalOptsLive),
+  Layer.mergeAll(SidekickHttpLayer, PlatformApi.Default, GlobalOptsLive),
   NodeContext.layer,
 );
 
-// Authenticated layer extends BaseLayerLive with InstantHttpAuthed
+// Authenticated layer extends BaseLayerLive with SidekickHttpAuthed
 export const AuthLayerLive = ({
   allowAdminToken = true,
   coerce = false,
@@ -165,10 +165,10 @@ export const AuthLayerLive = ({
 }) =>
   Layer.provideMerge(
     Layer.provideMerge(
-      InstantHttpAuthedLive,
+      SidekickHttpAuthedLive,
       Layer.merge(
         AuthTokenLayer({ allowAdminToken, coerce }),
-        InstantHttpLayer,
+        SidekickHttpLayer,
       ),
     ),
     BaseLayerLive,

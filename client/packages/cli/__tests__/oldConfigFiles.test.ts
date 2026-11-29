@@ -18,12 +18,12 @@ import { printRedErrors } from '../src/layer.ts';
 import { CurrentApp } from '../src/context/currentApp.ts';
 import { GlobalOpts } from '../src/context/globalOpts.ts';
 import { ProjectInfo } from '../src/context/projectInfo.ts';
-import { InstantHttpAuthed } from '../src/lib/http.ts';
+import { SidekickHttpAuthed } from '../src/lib/http.ts';
 import { initCommand } from '../src/commands/init.ts';
 import { pullCommand } from '../src/commands/pull.ts';
 import { pushCommand } from '../src/commands/push.ts';
 import { readEmailConfig } from '../src/lib/email.ts';
-import { readInstantConfigFile } from '../src/util/instantConfig.ts';
+import { readSidekickConfigFile } from '../src/util/sidekickConfig.ts';
 import { findOldConfigFile } from '../src/util/oldConfigFiles.ts';
 
 // SidekickDB: a project with config files under the names from before the
@@ -61,12 +61,12 @@ const permsFile = `export default {};\n`;
 // No service is reached: the check runs before any request.
 const services = Layer.mergeAll(
   Layer.succeed(CurrentApp, { appId: 'test-app', source: 'env' }),
-  Layer.succeed(InstantHttpAuthed, {} as any),
+  Layer.succeed(SidekickHttpAuthed, {} as any),
   Layer.succeed(GlobalOpts, { yes: true }),
   Layer.succeed(ProjectInfo, {
     pkgDir: '',
     projectType: 'node',
-    instantModuleName: '@sidekickdb/core',
+    sidekickModuleName: '@sidekickdb/core',
   }),
   NodeContext.layer,
   Logger.replace(
@@ -150,14 +150,14 @@ describe('old-named config files', () => {
 
   test('the config file', async () => {
     writeFileSync(join(dir, `${OLD}config.json`), '{}');
-    await expect(readInstantConfigFile()).rejects.toThrow(
+    await expect(readSidekickConfigFile()).rejects.toThrow(
       `Found ${OLD}config.json, which SidekickDB no longer reads. Rename it to sidekick.config.json.`,
     );
     writeFileSync(
       join(dir, 'sidekick.config.json'),
       '{"apiURI":"https://a.example"}',
     );
-    expect(await readInstantConfigFile()).toEqual({
+    expect(await readSidekickConfigFile()).toEqual({
       apiURI: 'https://a.example',
     });
   });
@@ -180,6 +180,23 @@ describe('old-named config files', () => {
       expect(sidekickFiles()).toEqual(['sidekick.schema.ts']);
     },
   );
+});
+
+describe('a schema from older @sidekickdb/* packages', () => {
+  // The class name from before the rename, spelled in two parts so that the
+  // rename leaves it alone.
+  const OLD_CLASS = 'Ins' + 'tantSchemaDef';
+
+  test('push stops and says to upgrade the packages', async () => {
+    writeFileSync(
+      join(dir, 'sidekick.schema.js'),
+      `class ${OLD_CLASS} {}\nexport default new ${OLD_CLASS}();\n`,
+    );
+    expect(await runAsCli(pushCommand('schema', {} as any))).toBe(1);
+    expect(logs.join('\n')).toContain(
+      "Your project's @sidekickdb/* packages are older than this CLI. Upgrade the @sidekickdb/* packages to the same release as the CLI, then push again.",
+    );
+  });
 });
 
 describe('old-named config files in a parent directory', () => {
@@ -230,7 +247,7 @@ describe('old-named config files in a parent directory', () => {
 
   test('the config file above the app', async () => {
     writeFileSync(join(dir, `${OLD}config.ts`), 'export default {};\n');
-    await expect(readInstantConfigFile()).rejects.toThrow(
+    await expect(readSidekickConfigFile()).rejects.toThrow(
       `Found ${join('..', `${OLD}config.ts`)}, which SidekickDB no longer reads. Rename it to ${join('..', 'sidekick.config.ts')}.`,
     );
   });

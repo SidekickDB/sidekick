@@ -8,10 +8,10 @@ import {
   UserButton,
 } from '@clerk/nextjs';
 
-import { init, InstantReactWebDatabase } from '@sidekickdb/react';
+import { init, SidekickReactWebDatabase } from '@sidekickdb/react';
 import config from '../../config';
 
-function App({ db }: { db: InstantReactWebDatabase<any> }) {
+function App({ db }: { db: SidekickReactWebDatabase<any> }) {
   const { getToken, signOut } = useAuth();
   const signInWithToken = () => {
     getToken().then((jwt) => {

@@ -2,9 +2,7 @@
   (:require [honey.sql :as hsql]
             [sidekick.jdbc.sql :as sql]
             [sidekick.util.json :as json]
-            [next.jdbc :as next-jdbc]
-            [sidekick.model.sidekick-user :as sidekick-user-model]
-            [sidekick.jdbc.aurora :as aurora]))
+            [next.jdbc :as next-jdbc]))
 
 (defn export-app [conn app-id]
   {:app (sql/select-one conn (hsql/format {:select :*
@@ -55,31 +53,3 @@
                                                           (update :value (fn [v]
                                                                            [:cast (json/->json v) :jsonb]))))
                                                     triples)})))))
-
-(defn import!
-  [{:keys [local-user-email prod-app-id]}]
-  (let [_ (assert local-user-email "local-user-email is required")
-        _ (assert prod-app-id "prod-app-id is required")
-
-        _ (println (format  "Export app_id = %s" prod-app-id))
-        exported-data (tool/with-prod-conn [pool]
-                        (export-app pool prod-app-id))
-
-        _ (println "Exported")
-
-        _ (println (format "Fetch user by email = %s" local-user-email))
-        {user-id :id} (sidekick-user-model/get-by-email (aurora/conn-pool :write)
-                                                       {:email local-user-email})
-        _ (assert user-id (format "User with email %s not found" local-user-email))
-        _ (println (format "Fetched user id = %s" user-id))
-
-        _ (println (format  "Importing app_id = %s to user-email = %s" prod-app-id local-user-email))
-        _ (import-app (aurora/conn-pool :write) user-id exported-data)
-        _ (println "Done!")]))
-
-(comment
-  (binding [sql/*query-timeout-seconds* 300]
-    (import! {:local-user-email "stopa@instantdb.com"
-              :prod-app-id nil})))
-
-

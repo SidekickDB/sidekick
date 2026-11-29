@@ -37,10 +37,6 @@
                     date-str
                     (with-meta (excluded-emails) {:pgtype "text[]"})])))
 
-(comment
-  (tool/with-prod-conn [conn]
-    (get-daily-signups conn "2025-07-21")))
-
 (defn get-daily-actives
   "Returns the number of active devs and apps for a day"
   ([date-str]

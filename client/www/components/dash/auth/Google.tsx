@@ -2,8 +2,8 @@ import { FormEventHandler, useState, useContext } from 'react';
 import { errorToast, successToast } from '@/lib/toast';
 import { TokenContext } from '@/lib/contexts';
 import {
-  InstantApp,
-  InstantIssue,
+  SidekickApp,
+  SidekickIssue,
   OAuthClient,
   OAuthServiceProvider,
 } from '@/lib/types';
@@ -15,7 +15,7 @@ import {
   RedirectForwardingNote,
   updateClient,
 } from './shared';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import {
   Button,
   Checkbox,
@@ -92,7 +92,7 @@ export function AddGoogleClientForm({
   onCancel,
   usedClientNames,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   provider: OAuthServiceProvider;
   onAddClient: (client: OAuthClient) => void;
   onCancel: () => void;
@@ -177,11 +177,11 @@ export function AddGoogleClientForm({
       // SidekickDB: say plainly that the server has no shared dev credentials.
       const missingShared =
         useSharedCredentials &&
-        (e as InstantIssue).body?.hint?.['record-type'] ===
+        (e as SidekickIssue).body?.hint?.['record-type'] ===
           'shared-oauth-client';
       const msg = missingShared
         ? 'This server has no shared dev credentials for Google. Use your own credentials instead.'
-        : messageFromInstantError(e as InstantIssue) ||
+        : messageFromSidekickError(e as SidekickIssue) ||
           'Error creating client.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
@@ -327,7 +327,7 @@ function CredentialsEditor({
   appType,
   onUpdateClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   appType: AppType;
   onUpdateClient: (client: OAuthClient) => void;
@@ -375,7 +375,7 @@ function CredentialsEditor({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) ||
+        messageFromSidekickError(e as SidekickIssue) ||
         'Error updating credentials.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
@@ -485,7 +485,7 @@ export function GoogleClient({
   client,
   onUpdateClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   onUpdateClient: (client: OAuthClient) => void;
 }) {

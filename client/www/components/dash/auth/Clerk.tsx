@@ -11,12 +11,12 @@ import {
   SubsectionHeading,
   TextInput,
 } from '@/components/ui';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import { addClient, findName, updateClient, updateClientMeta } from './shared';
 import config from '@/lib/config';
 import {
-  InstantApp,
-  InstantIssue,
+  SidekickApp,
+  SidekickIssue,
   OAuthClient,
   OAuthServiceProvider,
 } from '@/lib/types';
@@ -51,7 +51,7 @@ const db = init({ appId: "${appId}", apiURI: "${config.apiURI}" });
 function ClerkSignedInComponent() {
   const { getToken, signOut } = useAuth();
 
-  const signInToInstantWithClerkToken = async () => {
+  const signInToSidekickWithClerkToken = async () => {
     // getToken gets the jwt from Clerk for your signed in user.
     const idToken = await getToken();
 
@@ -70,7 +70,7 @@ function ClerkSignedInComponent() {
   };
 
   useEffect(() => {
-    signInToInstantWithClerkToken();
+    signInToSidekickWithClerkToken();
   }, []);
 
   const { isLoading, user, error } = db.useAuth();
@@ -101,7 +101,7 @@ function ClerkSignedInComponent() {
   }
   return (
     <div>
-      <button onClick={signInToInstantWithClerkToken}>
+      <button onClick={signInToSidekickWithClerkToken}>
         Sign in to SidekickDB
       </button>
     </div>
@@ -133,7 +133,7 @@ function ClerkKeyEditor({
   client,
   onUpdateClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   onUpdateClient: (client: OAuthClient) => void;
 }) {
@@ -188,7 +188,7 @@ function ClerkKeyEditor({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) ||
+        messageFromSidekickError(e as SidekickIssue) ||
         'Error updating publishable key.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
@@ -256,7 +256,7 @@ export function ClerkClient({
   client,
   onUpdateClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   onUpdateClient: (client: OAuthClient) => void;
 }) {
@@ -289,7 +289,8 @@ export function ClerkClient({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) || 'Error updating client.';
+        messageFromSidekickError(e as SidekickIssue) ||
+        'Error updating client.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
       setIsLoading(false);
@@ -388,7 +389,7 @@ export function AddClerkClientForm({
   onCancel,
   usedClientNames,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   provider: OAuthServiceProvider;
   onAddClient: (client: OAuthClient) => void;
   onCancel: () => void;
@@ -448,7 +449,8 @@ export function AddClerkClientForm({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) || 'Error creating client.';
+        messageFromSidekickError(e as SidekickIssue) ||
+        'Error creating client.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
       setIsLoading(false);

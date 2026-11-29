@@ -3,8 +3,8 @@ import { IBM_Plex_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { AuthGate } from '@/components/AuthGate';
 import { Toaster } from 'sonner';
-import { InstantProvider } from '@/components/InstantProvider';
-import { getUnverifiedUserFromInstantCookie } from '@sidekickdb/react/nextjs';
+import { SidekickProvider } from '@/components/SidekickProvider';
+import { getUnverifiedUserFromSidekickCookie } from '@sidekickdb/react/nextjs';
 
 const headingFont = Space_Grotesk({
   variable: '--font-heading',
@@ -28,7 +28,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const user = await getUnverifiedUserFromInstantCookie(
+  const user = await getUnverifiedUserFromSidekickCookie(
     process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
   );
 
@@ -38,9 +38,9 @@ export default async function RootLayout({
         className={`${headingFont.variable} ${monoFont.variable} antialiased`}
       >
         <Toaster position="top-right" />
-        <InstantProvider user={user}>
+        <SidekickProvider user={user}>
           <AuthGate>{children}</AuthGate>
-        </InstantProvider>
+        </SidekickProvider>
       </body>
     </html>
   );

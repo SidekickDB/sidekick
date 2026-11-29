@@ -3,10 +3,10 @@ import {
   CardinalityKind,
   DataAttrDef,
   EntityDef,
-  InstantDBAttr,
-  InstantDBCheckedDataType,
-  InstantDBIdent,
-  InstantSchemaDef,
+  SidekickDBAttr,
+  SidekickDBCheckedDataType,
+  SidekickDBIdent,
+  SidekickSchemaDef,
   LinkAttrDef,
   RoomsDef,
 } from '@sidekickdb/core';
@@ -19,87 +19,87 @@ import {
   GenericSchemaDef,
 } from './util.ts';
 
-export type InstantAPIPlatformSchema = {
-  refs: Record<string, InstantDBAttr>;
-  blobs: Record<string, Record<string, InstantDBAttr>>;
+export type SidekickAPIPlatformSchema = {
+  refs: Record<string, SidekickDBAttr>;
+  blobs: Record<string, Record<string, SidekickDBAttr>>;
 };
 
-export type InstantAPISchemaPlanAddAttrStep = {
+export type SidekickAPISchemaPlanAddAttrStep = {
   type: 'add-attr';
   friendlyDescription: string;
-  attr: InstantDBAttr;
+  attr: SidekickDBAttr;
 };
 
-export type InstantAPISchemaPlanDeleteAttrStep = {
+export type SidekickAPISchemaPlanDeleteAttrStep = {
   type: 'delete-attr';
   friendlyDescription: string;
   attrId: string;
 };
 
-export type InstantAPISchemaPlanUpdateAttrStep = {
+export type SidekickAPISchemaPlanUpdateAttrStep = {
   type: 'update-attr';
   friendlyDescription: string;
-  attr: InstantDBAttr;
+  attr: SidekickDBAttr;
 };
 
-export type InstantAPISchemaPlanIndexStep = {
+export type SidekickAPISchemaPlanIndexStep = {
   type: 'index';
   friendlyDescription: string;
   attrId: string;
-  forwardIdentity: InstantDBIdent;
+  forwardIdentity: SidekickDBIdent;
 };
 
-export type InstantAPISchemaPlanRemoveIndexStep = {
+export type SidekickAPISchemaPlanRemoveIndexStep = {
   type: 'remove-index';
   friendlyDescription: string;
   attrId: string;
-  forwardIdentity: InstantDBIdent;
+  forwardIdentity: SidekickDBIdent;
 };
 
-export type InstantAPISchemaPlanUniqueStep = {
+export type SidekickAPISchemaPlanUniqueStep = {
   type: 'unique';
   friendlyDescription: string;
   attrId: string;
-  forwardIdentity: InstantDBIdent;
+  forwardIdentity: SidekickDBIdent;
 };
 
-export type InstantAPISchemaPlanRemoveUniqueStep = {
+export type SidekickAPISchemaPlanRemoveUniqueStep = {
   type: 'remove-unique';
   friendlyDescription: string;
   attrId: string;
-  forwardIdentity: InstantDBIdent;
+  forwardIdentity: SidekickDBIdent;
 };
 
-export type InstantAPISchemaPlanRequiredStep = {
+export type SidekickAPISchemaPlanRequiredStep = {
   type: 'required';
   friendlyDescription: string;
   attrId: string;
-  forwardIdentity: InstantDBIdent;
+  forwardIdentity: SidekickDBIdent;
 };
 
-export type InstantAPISchemaPlanRemoveRequiredStep = {
+export type SidekickAPISchemaPlanRemoveRequiredStep = {
   type: 'remove-required';
   friendlyDescription: string;
   attrId: string;
-  forwardIdentity: InstantDBIdent;
+  forwardIdentity: SidekickDBIdent;
 };
 
-export type InstantAPISchemaPlanCheckDataTypeStep = {
+export type SidekickAPISchemaPlanCheckDataTypeStep = {
   type: 'check-data-type';
   friendlyDescription: string;
   attrId: string;
-  forwardIdentity: InstantDBIdent;
-  checkedDataType: InstantDBCheckedDataType;
+  forwardIdentity: SidekickDBIdent;
+  checkedDataType: SidekickDBCheckedDataType;
 };
 
-export type InstantAPISchemaPlanRemoveDataTypeStep = {
+export type SidekickAPISchemaPlanRemoveDataTypeStep = {
   type: 'remove-data-type';
   friendlyDescription: string;
   attrId: string;
-  forwardIdentity: InstantDBIdent;
+  forwardIdentity: SidekickDBIdent;
 };
 
-type InstantBackgroundSchemaBaseJob = {
+type SidekickBackgroundSchemaBaseJob = {
   id: string;
   createdAt: Date;
   updatedAt: Date;
@@ -127,8 +127,8 @@ type InstantBackgroundSchemaBaseJob = {
   }[];
 };
 
-type InstantBackgroundSchemaBaseJobWithInvalidTriples =
-  InstantBackgroundSchemaBaseJob & {
+type SidekickBackgroundSchemaBaseJobWithInvalidTriples =
+  SidekickBackgroundSchemaBaseJob & {
     invalidTriplesSample?: {
       entityId: string;
       value: any;
@@ -143,70 +143,70 @@ type InstantBackgroundSchemaBaseJobWithInvalidTriples =
     }[];
   };
 
-export interface InstantBackgroundSchemaRemoveDataTypeJob
-  extends InstantBackgroundSchemaBaseJob {
+export interface SidekickBackgroundSchemaRemoveDataTypeJob
+  extends SidekickBackgroundSchemaBaseJob {
   type: 'remove-data-type';
 }
 
-export interface InstantBackgroundSchemaCheckDataTypeJob
-  extends InstantBackgroundSchemaBaseJobWithInvalidTriples {
+export interface SidekickBackgroundSchemaCheckDataTypeJob
+  extends SidekickBackgroundSchemaBaseJobWithInvalidTriples {
   type: 'check-data-type';
-  checkedDataType: InstantDBCheckedDataType;
+  checkedDataType: SidekickDBCheckedDataType;
 }
 
-export interface InstantBackgroundSchemaAddIndexJob
-  extends InstantBackgroundSchemaBaseJobWithInvalidTriples {
+export interface SidekickBackgroundSchemaAddIndexJob
+  extends SidekickBackgroundSchemaBaseJobWithInvalidTriples {
   type: 'index';
 }
 
-export interface InstantBackgroundSchemaRemoveIndexJob
-  extends InstantBackgroundSchemaBaseJob {
+export interface SidekickBackgroundSchemaRemoveIndexJob
+  extends SidekickBackgroundSchemaBaseJob {
   type: 'remove-index';
 }
 
-export interface InstantBackgroundSchemaAddUniqueJob
-  extends InstantBackgroundSchemaBaseJobWithInvalidTriples {
+export interface SidekickBackgroundSchemaAddUniqueJob
+  extends SidekickBackgroundSchemaBaseJobWithInvalidTriples {
   type: 'unique';
   invalidUniqueValue?: any;
 }
 
-export interface InstantBackgroundSchemaRemoveUniqueJob
-  extends InstantBackgroundSchemaBaseJob {
+export interface SidekickBackgroundSchemaRemoveUniqueJob
+  extends SidekickBackgroundSchemaBaseJob {
   type: 'remove-unique';
 }
 
-export interface InstantBackgroundSchemaAddRequiredJob
-  extends InstantBackgroundSchemaBaseJobWithInvalidTriples {
+export interface SidekickBackgroundSchemaAddRequiredJob
+  extends SidekickBackgroundSchemaBaseJobWithInvalidTriples {
   type: 'required';
 }
 
-export interface InstantBackgroundSchemaRemoveRequiredJob
-  extends InstantBackgroundSchemaBaseJob {
+export interface SidekickBackgroundSchemaRemoveRequiredJob
+  extends SidekickBackgroundSchemaBaseJob {
   type: 'remove-required';
 }
 
-export type InstantAPISchemaPlanStep =
-  | InstantAPISchemaPlanAddAttrStep
-  | InstantAPISchemaPlanDeleteAttrStep
-  | InstantAPISchemaPlanUpdateAttrStep
-  | InstantAPISchemaPlanIndexStep
-  | InstantAPISchemaPlanRemoveIndexStep
-  | InstantAPISchemaPlanUniqueStep
-  | InstantAPISchemaPlanRemoveUniqueStep
-  | InstantAPISchemaPlanRequiredStep
-  | InstantAPISchemaPlanRemoveRequiredStep
-  | InstantAPISchemaPlanCheckDataTypeStep
-  | InstantAPISchemaPlanRemoveDataTypeStep;
+export type SidekickAPISchemaPlanStep =
+  | SidekickAPISchemaPlanAddAttrStep
+  | SidekickAPISchemaPlanDeleteAttrStep
+  | SidekickAPISchemaPlanUpdateAttrStep
+  | SidekickAPISchemaPlanIndexStep
+  | SidekickAPISchemaPlanRemoveIndexStep
+  | SidekickAPISchemaPlanUniqueStep
+  | SidekickAPISchemaPlanRemoveUniqueStep
+  | SidekickAPISchemaPlanRequiredStep
+  | SidekickAPISchemaPlanRemoveRequiredStep
+  | SidekickAPISchemaPlanCheckDataTypeStep
+  | SidekickAPISchemaPlanRemoveDataTypeStep;
 
 type BackgroundJobByStep = {
-  index: InstantBackgroundSchemaAddIndexJob;
-  'remove-index': InstantBackgroundSchemaRemoveIndexJob;
-  unique: InstantBackgroundSchemaAddUniqueJob;
-  'remove-unique': InstantBackgroundSchemaRemoveUniqueJob;
-  required: InstantBackgroundSchemaAddRequiredJob;
-  'remove-required': InstantBackgroundSchemaRemoveRequiredJob;
-  'check-data-type': InstantBackgroundSchemaCheckDataTypeJob;
-  'remove-data-type': InstantBackgroundSchemaRemoveDataTypeJob;
+  index: SidekickBackgroundSchemaAddIndexJob;
+  'remove-index': SidekickBackgroundSchemaRemoveIndexJob;
+  unique: SidekickBackgroundSchemaAddUniqueJob;
+  'remove-unique': SidekickBackgroundSchemaRemoveUniqueJob;
+  required: SidekickBackgroundSchemaAddRequiredJob;
+  'remove-required': SidekickBackgroundSchemaRemoveRequiredJob;
+  'check-data-type': SidekickBackgroundSchemaCheckDataTypeJob;
+  'remove-data-type': SidekickBackgroundSchemaRemoveDataTypeJob;
 };
 
 // Adds the proper flavor of the backgroundJob type to the steps
@@ -216,47 +216,47 @@ export type WithBackgroundJob<P extends { type: string }> =
     ? P & { backgroundJob: BackgroundJobByStep[P['type']] }
     : P;
 
-export type InstantAPISchemaPushAddAttrStep =
-  WithBackgroundJob<InstantAPISchemaPlanAddAttrStep>;
+export type SidekickAPISchemaPushAddAttrStep =
+  WithBackgroundJob<SidekickAPISchemaPlanAddAttrStep>;
 
-export type InstantAPISchemaPushUpdateAttrStep =
-  WithBackgroundJob<InstantAPISchemaPlanUpdateAttrStep>;
+export type SidekickAPISchemaPushUpdateAttrStep =
+  WithBackgroundJob<SidekickAPISchemaPlanUpdateAttrStep>;
 
-export type InstantAPISchemaPushIndexStep =
-  WithBackgroundJob<InstantAPISchemaPlanIndexStep>;
+export type SidekickAPISchemaPushIndexStep =
+  WithBackgroundJob<SidekickAPISchemaPlanIndexStep>;
 
-export type InstantAPISchemaPushRemoveIndexStep =
-  WithBackgroundJob<InstantAPISchemaPlanRemoveIndexStep>;
+export type SidekickAPISchemaPushRemoveIndexStep =
+  WithBackgroundJob<SidekickAPISchemaPlanRemoveIndexStep>;
 
-export type InstantAPISchemaPushUniqueStep =
-  WithBackgroundJob<InstantAPISchemaPlanUniqueStep>;
+export type SidekickAPISchemaPushUniqueStep =
+  WithBackgroundJob<SidekickAPISchemaPlanUniqueStep>;
 
-export type InstantAPISchemaPushRemoveUniqueStep =
-  WithBackgroundJob<InstantAPISchemaPlanRemoveUniqueStep>;
+export type SidekickAPISchemaPushRemoveUniqueStep =
+  WithBackgroundJob<SidekickAPISchemaPlanRemoveUniqueStep>;
 
-export type InstantAPISchemaPushRequiredStep =
-  WithBackgroundJob<InstantAPISchemaPlanRequiredStep>;
+export type SidekickAPISchemaPushRequiredStep =
+  WithBackgroundJob<SidekickAPISchemaPlanRequiredStep>;
 
-export type InstantAPISchemaPushRemoveRequiredStep =
-  WithBackgroundJob<InstantAPISchemaPlanRemoveRequiredStep>;
+export type SidekickAPISchemaPushRemoveRequiredStep =
+  WithBackgroundJob<SidekickAPISchemaPlanRemoveRequiredStep>;
 
-export type InstantAPISchemaPushCheckDataTypeStep =
-  WithBackgroundJob<InstantAPISchemaPlanCheckDataTypeStep>;
+export type SidekickAPISchemaPushCheckDataTypeStep =
+  WithBackgroundJob<SidekickAPISchemaPlanCheckDataTypeStep>;
 
-export type InstantAPISchemaPushRemoveDataTypeStep =
-  WithBackgroundJob<InstantAPISchemaPlanRemoveDataTypeStep>;
+export type SidekickAPISchemaPushRemoveDataTypeStep =
+  WithBackgroundJob<SidekickAPISchemaPlanRemoveDataTypeStep>;
 
-export type InstantAPISchemaPushStep =
-  | InstantAPISchemaPushAddAttrStep
-  | InstantAPISchemaPushUpdateAttrStep
-  | InstantAPISchemaPushIndexStep
-  | InstantAPISchemaPushRemoveIndexStep
-  | InstantAPISchemaPushUniqueStep
-  | InstantAPISchemaPushRemoveUniqueStep
-  | InstantAPISchemaPushRequiredStep
-  | InstantAPISchemaPushRemoveRequiredStep
-  | InstantAPISchemaPushCheckDataTypeStep
-  | InstantAPISchemaPushRemoveDataTypeStep;
+export type SidekickAPISchemaPushStep =
+  | SidekickAPISchemaPushAddAttrStep
+  | SidekickAPISchemaPushUpdateAttrStep
+  | SidekickAPISchemaPushIndexStep
+  | SidekickAPISchemaPushRemoveIndexStep
+  | SidekickAPISchemaPushUniqueStep
+  | SidekickAPISchemaPushRemoveUniqueStep
+  | SidekickAPISchemaPushRequiredStep
+  | SidekickAPISchemaPushRemoveRequiredStep
+  | SidekickAPISchemaPushCheckDataTypeStep
+  | SidekickAPISchemaPushRemoveDataTypeStep;
 
 function attrDefToCodeString([name, attr]: [
   string,
@@ -288,39 +288,39 @@ function entityDefToCodeStr(
   return `${formatKey(name)}: i.entity({${attrBlock.length ? '\n' : ''}${indentLines(attrBlock, 2)}${attrBlock.length ? '\n' : ''}})`;
 }
 
-export function identEtype(ident: InstantDBIdent) {
+export function identEtype(ident: SidekickDBIdent) {
   return ident[1];
 }
 
-export function identLabel(ident: InstantDBIdent) {
+export function identLabel(ident: SidekickDBIdent) {
   return ident[2];
 }
 
-export function identName(ident: InstantDBIdent) {
+export function identName(ident: SidekickDBIdent) {
   return `${identEtype(ident)}.${identLabel(ident)}`;
 }
 
-export function attrFwdLabel(attr: InstantDBAttr) {
+export function attrFwdLabel(attr: SidekickDBAttr) {
   return attr['forward-identity']?.[2];
 }
 
-export function attrFwdEtype(attr: InstantDBAttr) {
+export function attrFwdEtype(attr: SidekickDBAttr) {
   return attr['forward-identity']?.[1];
 }
 
-export function attrRevLabel(attr: InstantDBAttr) {
+export function attrRevLabel(attr: SidekickDBAttr) {
   return attr['reverse-identity']?.[2];
 }
 
-export function attrRevEtype(attr: InstantDBAttr) {
+export function attrRevEtype(attr: SidekickDBAttr) {
   return attr['reverse-identity']?.[1];
 }
 
-export function attrFwdName(attr: InstantDBAttr) {
+export function attrFwdName(attr: SidekickDBAttr) {
   return `${attrFwdEtype(attr)}.${attrFwdLabel(attr)}`;
 }
 
-export function attrRevName(attr: InstantDBAttr) {
+export function attrRevName(attr: SidekickDBAttr) {
   if (attr['reverse-identity']) {
     return `${attrRevEtype(attr)}.${attrRevLabel(attr)}`;
   }
@@ -361,7 +361,7 @@ function roomsCodeStr(rooms: RoomsDef) {
 export function generateSchemaTypescriptFile(
   prevSchema: GenericSchemaDef | null | undefined,
   newSchema: GenericSchemaDef,
-  instantModuleName: string,
+  sidekickModuleName: string,
 ): string {
   // entities
   const entitiesEntriesCode = joinWithTrailingSep(
@@ -385,7 +385,7 @@ export function generateSchemaTypescriptFile(
 
   const code = `// Docs: https://sidekickdb.co/docs/modeling-data
 
-import { i } from "${instantModuleName ?? '@sidekickdb/core'}";
+import { i } from "${sidekickModuleName ?? '@sidekickdb/core'}";
 
 const _schema = i.schema({
 ${kv('entities', entitiesObjCode)},
@@ -412,7 +412,7 @@ export class SchemaValidationError extends Error {
   }
 }
 
-export function collectSystemCatalogIdentNames(currentAttrs: InstantDBAttr[]) {
+export function collectSystemCatalogIdentNames(currentAttrs: SidekickDBAttr[]) {
   const allSystemIdents = currentAttrs
     .filter((attr) => attr.catalog === 'system')
     .flatMap((attr) =>

@@ -1,10 +1,10 @@
 // Docs: https://sidekickdb.co/docs/permissions
 
-import type { InstantRules } from "@sidekickdb/core";
+import type { SidekickRules } from "@sidekickdb/core";
 
 const rules = {
   /**
-   * Welcome to Instant's permission system!
+   * Welcome to SidekickDB's permission system!
    * Right now your rules are empty. To start filling them in, check out the docs:
    * https://sidekickdb.co/docs/permissions
    *
@@ -19,6 +19,6 @@ const rules = {
    *   bind: {"isOwner": "auth.id != null && auth.id == data.ownerId"},
    * },
    */
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;

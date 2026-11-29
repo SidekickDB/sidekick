@@ -22,7 +22,11 @@ import { useAuthedFetch } from '@/lib/auth';
 import { jsonFetch, jsonMutate } from '@/lib/fetch';
 import { errorToast, successToast } from '@/lib/toast';
 import { TokenContext } from '@/lib/contexts';
-import { InstantApp, InstantAppBackup, InstantAppBackupJob } from '@/lib/types';
+import {
+  SidekickApp,
+  SidekickAppBackup,
+  SidekickAppBackupJob,
+} from '@/lib/types';
 
 import {
   Button,
@@ -61,7 +65,7 @@ import {
 } from '@/components/components/ui/item';
 
 function createBackup(token: string, appId: string, description?: string) {
-  return jsonMutate<{ job: InstantAppBackupJob }>(
+  return jsonMutate<{ job: SidekickAppBackupJob }>(
     `${config.apiURI}/dash/apps/${appId}/backups`,
     { token, body: description ? { description } : {} },
   );
@@ -70,7 +74,7 @@ function createBackup(token: string, appId: string, description?: string) {
 function fetchBackupJob(token: string, appId: string, jobId: string) {
   return jsonFetch(`${config.apiURI}/dash/apps/${appId}/backup-jobs/${jobId}`, {
     headers: { authorization: `Bearer ${token}` },
-  }) as Promise<{ job: InstantAppBackupJob | null }>;
+  }) as Promise<{ job: SidekickAppBackupJob | null }>;
 }
 
 function cancelBackupJob(token: string, appId: string, jobId: string) {
@@ -134,8 +138,8 @@ function BackupJobRow({
   job,
   onCancelled,
 }: {
-  app: InstantApp;
-  job: InstantAppBackupJob;
+  app: SidekickApp;
+  job: SidekickAppBackupJob;
   onCancelled: () => void;
 }) {
   const token = useContext(TokenContext);
@@ -229,8 +233,8 @@ function BackupRow({
   backup,
   onDeleted,
 }: {
-  app: InstantApp;
-  backup: InstantAppBackup;
+  app: SidekickApp;
+  backup: SidekickAppBackup;
   onDeleted: () => void;
 }) {
   const token = useContext(TokenContext);
@@ -410,7 +414,7 @@ function BackupRow({
   );
 }
 
-export function Backups({ app }: { app: InstantApp }) {
+export function Backups({ app }: { app: SidekickApp }) {
   const token = useContext(TokenContext);
   const createDialog = useDialog();
   const [description, setDescription] = useState('');
@@ -426,11 +430,11 @@ export function Backups({ app }: { app: InstantApp }) {
   }
 
   const backupsRes = useAuthedFetch<{
-    backups: InstantAppBackup[];
+    backups: SidekickAppBackup[];
   }>(`${config.apiURI}/dash/apps/${app.id}/backups`);
 
   const jobsRes = useAuthedFetch<{
-    jobs: InstantAppBackupJob[];
+    jobs: SidekickAppBackupJob[];
   }>(`${config.apiURI}/dash/apps/${app.id}/backup-jobs`);
 
   const jobs = jobsRes.data?.jobs ?? [];

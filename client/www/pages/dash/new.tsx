@@ -14,7 +14,7 @@ import {
 import config from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
 import { jsonFetch } from '@/lib/fetch';
-import { InstantApp } from '@/lib/types';
+import { SidekickApp } from '@/lib/types';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { ReactElement, useContext, useState } from 'react';
@@ -36,7 +36,7 @@ function NewApp() {
         ? undefined
         : dashResponse.data.currentWorkspaceId;
     const existingApps = dashResponse.data.apps;
-    const app: InstantApp & {
+    const app: SidekickApp & {
       org_id?: string | null | undefined;
     } = {
       id: v4(),

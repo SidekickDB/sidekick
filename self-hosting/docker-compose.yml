@@ -155,6 +155,10 @@ services:
       # DNS-over-HTTPS resolvers for outbound requests (webhooks, OAuth); "system"
       # uses the system resolver. Unset means Cloudflare and Google DoH.
       SIDEKICK_DNS_OVER_HTTPS_URLS: ${SIDEKICK_DNS_OVER_HTTPS_URLS:-}
+      SIDEKICK_DISCORD_SIGNUPS_CHANNEL_ID: ${SIDEKICK_DISCORD_SIGNUPS_CHANNEL_ID:-}
+      SIDEKICK_DISCORD_TEAMS_CHANNEL_ID: ${SIDEKICK_DISCORD_TEAMS_CHANNEL_ID:-}
+      SIDEKICK_DISCORD_DEBUG_CHANNEL_ID: ${SIDEKICK_DISCORD_DEBUG_CHANNEL_ID:-}
+      SIDEKICK_DISCORD_ERRORS_CHANNEL_ID: ${SIDEKICK_DISCORD_ERRORS_CHANNEL_ID:-}
       # Seconds over which a stopping server closes its WebSockets; see
       # README.md, "Restarts and rolling updates". Unset means 20.
       SIDEKICK_SHUTDOWN_DRAIN_SECONDS: ${SIDEKICK_SHUTDOWN_DRAIN_SECONDS:-}

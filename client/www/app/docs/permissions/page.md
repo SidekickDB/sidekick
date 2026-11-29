@@ -12,7 +12,7 @@ Here's an example ruleset below.
 <!-- prettier-ignore-start -->
 ```tsx {% showCopy=true %}
 // sidekick.perms.ts
-import type { InstantRules } from '@sidekickdb/react';
+import type { SidekickRules } from '@sidekickdb/react';
 
 const rules = {
   "todos": {
@@ -27,7 +27,7 @@ const rules = {
       "isStillOwner": "auth.id != null && auth.id == newData.creatorId"
     }
   }
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;
 ```

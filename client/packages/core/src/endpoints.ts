@@ -1,11 +1,11 @@
-import { InstantError } from './InstantError.ts';
+import { SidekickError } from './SidekickError.ts';
 
 /**
  * SidekickDB has no default server. Every client has to be told which server
  * to talk to; when it isn't, we throw this error instead of falling back to a
  * hosted service.
  */
-export class MissingApiURIError extends InstantError {
+export class MissingApiURIError extends SidekickError {
   constructor(message: string) {
     super(message);
     this.name = 'MissingApiURIError';
@@ -54,8 +54,8 @@ export function requireApiURI(
   throw new MissingApiURIError(missingApiURIMessage(opts));
 }
 
-function invalidApiURIError(apiURI: string): InstantError {
-  return new InstantError(
+function invalidApiURIError(apiURI: string): SidekickError {
+  return new SidekickError(
     `Invalid apiURI ${JSON.stringify(apiURI)}: expected an http(s) URL. ` +
       'Pass `websocketURI` as well if you need a custom websocket URL.',
   );

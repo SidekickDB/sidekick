@@ -97,8 +97,7 @@
   [{:keys [current-loop max-loops start-ms app-id limit]}]
   (when (= :prod (config/get-env))
     (discord/send-error-async!
-     (str (:nezaj discord/mention-constants)
-          " Storage sweeper processed more than "
+     (str "Storage sweeper processed more than "
           max-loops
           " loops in one job, it may be backed up!")))
   (tracer/record-info!

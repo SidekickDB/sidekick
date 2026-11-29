@@ -1,14 +1,14 @@
-import { schemaTypescriptFileToInstantSchema } from '@sidekickdb/platform';
+import { schemaTypescriptFileToSidekickSchema } from '@sidekickdb/platform';
 import { version } from '@sidekickdb/version';
 
 const dev = Boolean(process.env.SIDEKICK_CLI_DEV);
 
 // There is no default server or dashboard: both come from the environment
 // (or SIDEKICK_CLI_DEV for local development).
-export const instantDashOrigin: string | null =
+export const sidekickDashOrigin: string | null =
   process.env.SIDEKICK_CLI_DASH_URI || (dev ? 'http://localhost:3000' : null);
 
-export const instantBackendOrigin: string | null =
+export const sidekickBackendOrigin: string | null =
   process.env.SIDEKICK_CLI_API_URI || (dev ? 'http://localhost:8888' : null);
 
 export const missingBackendOriginMessage =
@@ -24,17 +24,17 @@ export const missingDashOriginMessage =
   'SidekickDB has no default dashboard.';
 
 export function requireBackendOrigin(): string {
-  if (!instantBackendOrigin) {
+  if (!sidekickBackendOrigin) {
     throw new Error(missingBackendOriginMessage);
   }
-  return instantBackendOrigin;
+  return sidekickBackendOrigin;
 }
 
 export function requireDashOrigin(): string {
-  if (!instantDashOrigin) {
+  if (!sidekickDashOrigin) {
     throw new Error(missingDashOriginMessage);
   }
-  return instantDashOrigin;
+  return sidekickDashOrigin;
 }
 
 export type ScaffoldMetadata = {
@@ -42,7 +42,7 @@ export type ScaffoldMetadata = {
   aiTool?: string;
   usedAiPrompt?: boolean;
   rules?: { code: Record<string, any> } | null;
-  schema?: ReturnType<typeof schemaTypescriptFileToInstantSchema> | null;
+  schema?: ReturnType<typeof schemaTypescriptFileToSidekickSchema> | null;
 };
 
 export async function fetchJson<T>({
