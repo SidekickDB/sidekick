@@ -4,7 +4,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AnimateIn } from './AnimateIn';
 import { RevenueDashboardDemo } from './RevenueDashboardDemo';
-import { LiveStreamDemo } from './LiveStreamDemo';
 import { StreamsDemoJoin } from './StreamsDemoJoin';
 import {
   FeatureBody,
@@ -13,7 +12,6 @@ import {
   SectionTitle,
   Subheading,
 } from './typography';
-import exampleDB from '@/lib/intern/docs-feedback/db';
 
 // ─── Auth Demo ───────────────────────────────────────────
 
@@ -419,378 +417,6 @@ function PermissionsDemo() {
   );
 }
 
-// ─── Storage Demo ────────────────────────────────────────
-
-function StorageFakeCursor({
-  x,
-  y,
-  clicking,
-}: {
-  x: number;
-  y: number;
-  clicking: boolean;
-}) {
-  return (
-    <motion.div
-      className="pointer-events-none absolute z-10"
-      initial={false}
-      animate={{ left: x, top: y, scale: clicking ? 0.85 : 1 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-    >
-      <svg
-        width="16"
-        height="20"
-        viewBox="0 0 16 20"
-        fill="none"
-        className="drop-shadow-md"
-      >
-        <path
-          d="M1 1L1 15L5 11L9 18L12 16.5L8 9.5L13 9L1 1Z"
-          fill="black"
-          stroke="white"
-          strokeWidth="1.5"
-        />
-      </svg>
-    </motion.div>
-  );
-}
-
-const storageRoom = exampleDB.room('homepageStorageDemo', 'storage');
-
-function StorageDemo() {
-  const [phase, setPhase] = useState<
-    'compose' | 'dragging' | 'uploading' | 'typing' | 'post'
-  >('compose');
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
-  const [showCursor, setShowCursor] = useState(false);
-  const [clicking, setClicking] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [typedText, setTypedText] = useState('');
-  const [showDragThumb, setShowDragThumb] = useState(false);
-  const [imageDropped, setImageDropped] = useState(false);
-
-  const timeouts = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const heartRef = useRef<HTMLDivElement>(null);
-  const hasStarted = useRef(false);
-
-  const caption = 'Newest member of the team';
-
-  const clear = useCallback(() => {
-    timeouts.current.forEach(clearTimeout);
-    timeouts.current = [];
-  }, []);
-
-  const sched = (fn: () => void, ms: number) => {
-    const t = setTimeout(fn, ms);
-    timeouts.current.push(t);
-  };
-
-  const animateHeart = () => {
-    const target = heartRef.current;
-    if (!target) return;
-
-    const count = 3 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < count; i++) {
-      const el = document.createElement('div');
-      el.innerText = '❤️';
-      target.appendChild(el);
-
-      const size = 14 + Math.random() * 14;
-      const xDrift = (Math.random() - 0.5) * 60;
-      const yDist = -(50 + Math.random() * 40);
-      const delay = i * 60;
-      const duration = 600 + Math.random() * 300;
-      const rotation = (Math.random() - 0.5) * 40;
-
-      Object.assign(el.style, {
-        position: 'absolute',
-        left: '50%',
-        top: '50%',
-        fontSize: `${size}px`,
-        lineHeight: '1',
-        pointerEvents: 'none',
-        zIndex: '9999',
-        transform: 'translate(-50%, -50%) scale(0)',
-        opacity: '1',
-        transition: `transform ${duration}ms cubic-bezier(0.2, 0.6, 0.3, 1), opacity ${duration}ms ease-out`,
-        transitionDelay: `${delay}ms`,
-      });
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          Object.assign(el.style, {
-            transform: `translate(calc(-50% + ${xDrift}px), calc(-50% + ${yDist}px)) scale(1) rotate(${rotation}deg)`,
-            opacity: '0',
-          });
-        });
-      });
-
-      setTimeout(() => el.remove(), duration + delay + 50);
-    }
-  };
-
-  const runCycle = useCallback(() => {
-    clear();
-    setPhase('compose');
-    setShowCursor(false);
-    setClicking(false);
-    setUploadProgress(0);
-    setTypedText('');
-    setShowDragThumb(false);
-    setImageDropped(false);
-
-    let t = 400;
-
-    // Cursor appears from the right, carrying a thumbnail
-    sched(() => {
-      setCursorPos({ x: 230, y: 80 });
-      setShowCursor(true);
-      setShowDragThumb(true);
-      setPhase('dragging');
-    }, t);
-
-    t += 500;
-
-    // Drag to the dropzone center
-    sched(() => setCursorPos({ x: 110, y: 130 }), t);
-
-    t += 800;
-
-    // Drop the image
-    sched(() => setClicking(true), t);
-    t += 200;
-    sched(() => {
-      setClicking(false);
-      setShowDragThumb(false);
-      setImageDropped(true);
-      setPhase('uploading');
-    }, t);
-
-    // Upload progress bar fills over ~1s
-    const uploadDuration = 1000;
-    const uploadSteps = 20;
-    const stepMs = uploadDuration / uploadSteps;
-    for (let i = 1; i <= uploadSteps; i++) {
-      const progress = (i / uploadSteps) * 100;
-      sched(() => setUploadProgress(progress), t + i * stepMs);
-    }
-    t += uploadDuration + 300;
-
-    // Move cursor to text area (below the image)
-    sched(() => {
-      setPhase('typing');
-      setCursorPos({ x: 35, y: 195 });
-    }, t);
-
-    t += 400;
-
-    // Type out caption character by character
-    for (let i = 0; i <= caption.length; i++) {
-      const text = caption.slice(0, i);
-      sched(() => setTypedText(text), t + i * 50);
-    }
-    t += caption.length * 50 + 500;
-
-    // Transition to post view
-    sched(() => setPhase('post'), t);
-
-    t += 600;
-
-    // Cursor moves to heart
-    sched(() => setCursorPos({ x: 18, y: 280 }), t);
-
-    t += 500;
-
-    // Heart click
-    sched(() => setClicking(true), t);
-    t += 200;
-    sched(() => {
-      setClicking(false);
-      animateHeart();
-    }, t);
-
-    t += 400;
-
-    // Hide cursor — animation ends, user can interact freely
-    sched(() => setShowCursor(false), t);
-  }, [clear]);
-
-  const publishHeart = exampleDB.rooms.usePublishTopic(storageRoom, 'hearts');
-
-  exampleDB.rooms.useTopicEffect(storageRoom, 'hearts', () => {
-    if (phase !== 'post') {
-      return;
-    }
-    animateHeart();
-  });
-
-  const handleHeartClick = () => {
-    if (phase !== 'post') return;
-    publishHeart({});
-    animateHeart();
-  };
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasStarted.current) {
-          hasStarted.current = true;
-          runCycle();
-        }
-      },
-      { threshold: 0.3 },
-    );
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      clear();
-    };
-  }, [runCycle, clear]);
-
-  const isPost = phase === 'post';
-
-  return (
-    <div ref={containerRef} className="relative mx-auto max-w-[260px]">
-      <div className="rounded-lg border border-gray-200 bg-white">
-        {/* Header */}
-        <div className="flex items-center gap-2 px-3 py-2">
-          <img
-            src="/img/landing/stopa.jpg"
-            alt="stopa"
-            className="h-6 w-6 rounded-full object-cover"
-          />
-          <span className="text-xs font-semibold text-gray-900">stopa</span>
-        </div>
-
-        {/* Image area with heart pill */}
-        <div className="relative w-full" style={{ aspectRatio: '4/3' }}>
-          <div className="absolute inset-0 overflow-hidden">
-            {imageDropped ? (
-              <>
-                <img
-                  src="/img/landing/dog-post.jpg"
-                  alt="Dog"
-                  className="h-full w-full object-cover"
-                />
-                {phase === 'uploading' && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                    <div className="h-1.5 w-3/4 rounded-full bg-white/30">
-                      <div
-                        className="h-full rounded-full bg-white transition-all duration-75"
-                        style={{ width: `${uploadProgress}%` }}
-                      />
-                    </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="absolute inset-3 flex flex-col items-center justify-center rounded-md border-2 border-dashed border-gray-200 text-gray-300">
-                <svg
-                  className="h-8 w-8"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.5}
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z"
-                  />
-                </svg>
-                <span className="mt-1 text-xs">Drop image here</span>
-              </div>
-            )}
-          </div>
-          {/* Heart pill — always mounted, fades and scales in on post */}
-          <motion.div
-            ref={heartRef}
-            initial={false}
-            animate={{
-              opacity: isPost ? 1 : 0,
-              scale: isPost ? 1 : 0.6,
-            }}
-            transition={{ duration: 0.35, ease: [0.34, 1.56, 0.64, 1] }}
-            className="absolute -right-2 -bottom-3"
-            style={{ overflow: 'visible' }}
-          >
-            <button
-              onClick={handleHeartClick}
-              className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xl shadow-sm transition-transform hover:shadow-md active:scale-90"
-            >
-              ❤️
-            </button>
-          </motion.div>
-        </div>
-
-        {/* Caption */}
-        <div className="px-3 pt-3 pb-2">
-          <div className="min-h-[20px] text-xs text-gray-800">
-            <AnimatePresence mode="wait">
-              {isPost ? (
-                <motion.p
-                  key="final"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.25 }}
-                >
-                  <span className="font-semibold">stopa</span>{' '}
-                  <span className="text-gray-600">{caption}</span>
-                </motion.p>
-              ) : (
-                <motion.div
-                  key="draft"
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  {typedText ? (
-                    <span>
-                      {typedText}
-                      {phase === 'typing' && (
-                        <span className="animate-pulse text-gray-400">|</span>
-                      )}
-                    </span>
-                  ) : (
-                    <span className="text-gray-300">Write a caption...</span>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-      </div>
-
-      {/* Drag thumbnail following cursor */}
-      {showDragThumb && (
-        <motion.div
-          className="pointer-events-none absolute z-20"
-          animate={{ left: cursorPos.x + 12, top: cursorPos.y + 12 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        >
-          <div className="h-10 w-10 overflow-hidden rounded border border-white shadow-lg">
-            <img
-              src="/img/landing/dog-post.jpg"
-              alt="Dog"
-              className="h-full w-full object-cover"
-            />
-          </div>
-        </motion.div>
-      )}
-
-      {showCursor && (
-        <StorageFakeCursor
-          x={cursorPos.x}
-          y={cursorPos.y}
-          clicking={clicking}
-        />
-      )}
-    </div>
-  );
-}
-
 // ─── Main Export ──────────────────────────────────────────
 
 export function BatteriesForAI() {
@@ -809,7 +435,9 @@ export function BatteriesForAI() {
       </AnimateIn>
 
       {/* Features */}
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+      {/* SidekickDB: no Storage and Presence demos; they ran against
+          upstream's hosted docs-feedback app. */}
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         {/* Auth */}
         <AnimateIn className="flex">
           <div className="col-span-1 space-y-4">
@@ -844,25 +472,8 @@ export function BatteriesForAI() {
           </div>
         </AnimateIn>
 
-        {/* Storage */}
-        <AnimateIn className="flex">
-          <div className="flex flex-col space-y-4">
-            <div>
-              <Subheading>Storage</Subheading>
-              <FeatureBody>
-                You don't need a separate service to upload images and videos.
-                Storage lets you upload files, and they <em>feel</em> like any
-                other row in your database.
-              </FeatureBody>
-            </div>
-            <div className="grow bg-radial from-white to-[#EEF2FF] px-5 py-8">
-              <StorageDemo />
-            </div>
-          </div>
-        </AnimateIn>
-
         {/* Payments */}
-        <AnimateIn className="flex lg:col-span-3">
+        <AnimateIn className="flex md:col-span-2">
           <div className="flex flex-col space-y-4 lg:grid lg:grid-cols-3 lg:items-center lg:gap-7 lg:space-y-0">
             <div className="col-span-1">
               <Subheading>Payments</Subheading>
@@ -880,24 +491,6 @@ export function BatteriesForAI() {
           </div>
         </AnimateIn>
       </div>
-
-      <AnimateIn>
-        <div className="flex grid-cols-3 flex-col-reverse gap-7 md:items-center lg:grid lg:items-stretch">
-          <div className="col-span-2">
-            <div className="bg-radial from-white to-[#F5F0FF] px-6 py-8">
-              <LiveStreamDemo />
-            </div>
-          </div>
-          <div className="col-span-1">
-            <Subheading>Presence</Subheading>
-            <FeatureBody>
-              Make your apps feel alive. You can use Presence and Broadcast
-              services to share who's online, who's typing, or whose cursor is
-              moving.
-            </FeatureBody>
-          </div>
-        </div>
-      </AnimateIn>
 
       <AnimateIn>
         <div className="flex grid-cols-3 flex-col items-stretch gap-7 lg:grid lg:items-center">
