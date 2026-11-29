@@ -9,11 +9,13 @@
 //   https://(www.)instantdb.com/docs/... -> https://sidekickdb.co/docs/...
 //   https://github.com/instantdb/instant[/tree|blob/main...]
 //                                       -> https://github.com/SidekickDB/sidekick...
-// and the paths SidekickDB moved (PATH_RENAMES: files and references to them),
+// and the paths SidekickDB moved (PATH_RENAMES: files and references to them,
+// among them the CLI's config files instant.{schema,perms,config,email}.* ->
+// sidekick.*),
 // and the wire identifiers (WIRE_RULES: headers, the CLI's User-Agent, the
 // cross-tab channel, the session `versions` keys, also in server/),
 // together with the paths that are never touched and the allowlist of old
-// names that stay on purpose (legacy-project detection, history). @instantdb/eventsource is not renamed either: admin has its own
+// names that stay on purpose (history). @instantdb/eventsource is not renamed either: admin has its own
 // copy (VENDORED_SCOPED), so the old name is reported wherever it appears.
 //
 // Only mechanical, unambiguous rewrites are applied. Anything that needs a
@@ -79,8 +81,6 @@ export const EXCLUDED_FILES = [
   "LICENSE.md",
   "NOTICE",
   "UPSTREAM.md",
-  // Legacy-package compatibility tests: every old name in it is intentional.
-  "client/packages/cli/__tests__/legacyPackageCompat.test.ts",
   // The old-name check's allowlist spells the old names it allows.
   "scripts/brand/old-name-allowlist.txt",
 ];
@@ -124,8 +124,21 @@ function toPosix(file) {
 // paths without the trailing slash. A ref is replaced where it is not part of
 // a longer name, so `client/packages/a` is not rewritten in `client/packages/ab`.
 
+// A rule with `match` (a regex for the whole path) and `to` (its
+// replacement) renames a file wherever it is instead, and has no `refs`
+// (a rule in PATH_RULES rewrites the references). It is applied after the
+// prefix rule that matches the same path, if any.
+
 export const PATH_RENAMES = [
-  // The first rule that matches decides: a file before its directory.
+  {
+    // The CLI's config files, read and written only under the new names.
+    // Not in server/ (server/flags-config is the server's).
+    match:
+      /^((?:client|examples)\/(?:.*\/)?)instant\.(schema|perms|config|email)(?=\.[^/]+$)/,
+    to: "$1sidekick.$2",
+    refs: [],
+  },
+  // The first prefix rule that matches decides: a file before its directory.
   {
     from: "client/packages/create-instant-app/__tests__/e2e/create-instant-app.e2e.test.ts",
     to: "client/packages/create-sidekick-app/__tests__/e2e/create-sidekick-app.e2e.test.ts",
@@ -162,21 +175,27 @@ export function isUntouched(file) {
 
 function ruleFor(file, side) {
   const f = toPosix(file);
-  return PATH_RENAMES.find((r) =>
-    r[side].endsWith("/") ? f.startsWith(r[side]) : f === r[side],
+  return PATH_RENAMES.find(
+    (r) =>
+      !r.match &&
+      (r[side].endsWith("/") ? f.startsWith(r[side]) : f === r[side]),
   );
 }
+
+const matchRuleFor = (f) => PATH_RENAMES.find((r) => r.match?.test(f));
 
 /** The path a file has in SidekickDB: moved if it is under an old path. */
 export function renamePath(file) {
   const f = toPosix(file);
   const r = ruleFor(f, "from");
-  return r ? r.to + f.slice(r.from.length) : f;
+  const moved = r ? r.to + f.slice(r.from.length) : f;
+  const m = matchRuleFor(moved);
+  return m ? moved.replace(m.match, m.to) : moved;
 }
 
 /** The rule that moved a path away from `file`, or null. */
 export function movedFrom(file) {
-  return ruleFor(file, "from") || null;
+  return ruleFor(file, "from") || matchRuleFor(toPosix(file)) || null;
 }
 
 /** True if `file` is under a path some rule moves files to. */
@@ -395,28 +414,6 @@ function mask(file, line) {
 // Each entry is [path, regex, reason].
 
 export const ALLOWLIST = [
-  // Legacy @instantdb/* project detection and aliasing in the CLI.
-  [
-    "client/packages/cli/src/context/projectInfo.ts",
-    /^\s*'@instantdb\/[\w-]+',\s*$/,
-    "legacy package detection",
-  ],
-  [
-    "client/packages/cli/src/util/loadConfig.ts",
-    /'@instantdb\/[\w-]+': coreDir|Legacy @instantdb\/\*/,
-    "legacy package aliasing",
-  ],
-  [
-    "client/packages/cli/src/util/findConfigCandidates.ts",
-    /Legacy @instantdb\/\*/,
-    "legacy package comment",
-  ],
-  // The old binary name stays as an alias.
-  [
-    "client/packages/cli/package.json",
-    /^\s*"instant-cli": "bin\/index\.js"/,
-    "instant-cli binary alias",
-  ],
   // The benchmark checks that the old docs route is gone.
   [
     ".github/workflows/sidekick-self-hosted-bench.yml",
@@ -783,6 +780,20 @@ const COMMON_RULES = [
     to: (_m, name) => (name === "www" ? "sidekick-www" : "sidekick-monorepo"),
   },
   {
+    id: "backup-file",
+    // The name of the zip file `backup download` writes by default.
+    re: /(?<![\w-])instant-backup-(?=\$\{|<|\d)/g,
+    to: "sidekick-backup-",
+    only: (file) => /^(client|examples)\//.test(file),
+  },
+  {
+    id: "fixture-email",
+    // Addresses at Instant's domain in the packages' test data.
+    re: /(?<=[\w.+-]@)instantdb\.com(?![\w.-])/g,
+    to: "example.com",
+    only: (file) => file.startsWith("client/packages/"),
+  },
+  {
     id: "docs-host",
     // Docs links in what the CLI and create-sidekick-app print and write, the
     // MCP server, the dashboard, site and docs, the sandbox and the examples
@@ -818,7 +829,20 @@ const COMMON_RULES = [
 // later that does the same: put it in COMMON_RULES or PACKAGE_JSON_RULES, never
 // here or after these). A link is then either rewritten whole or left whole on
 // upstream's host, where these rules skip it and the leftover check reports it.
+// A file name, not a JavaScript member such as `instant.config`: after a
+// path separator or a quote, or followed by an extension or a quote.
+const CONFIG_FILE_RE =
+  /(?<![\w.@-])instant\.(schema|perms|config|email)(?![\w-])(?:(?<=[/'"`]instant\.\w+)|(?=\.\w|['"`]))/g;
+
 const PATH_RULES = [
+  {
+    id: "config-file",
+    // The CLI's config files (PATH_RENAMES): instant.schema.ts, the import
+    // '../instant.schema', the candidate 'app/instant.perms'.
+    re: CONFIG_FILE_RE,
+    to: (m, kind, ...args) =>
+      inInstantLink(args.at(-1).slice(0, args.at(-2))) ? m : `sidekick.${kind}`,
+  },
   {
     id: "create-app",
     // create-instant-app everywhere, also as a path segment: the directory
@@ -870,15 +894,21 @@ export function isDocsHostPath(file) {
 // Extra rules for package.json files only.
 const PACKAGE_JSON_RULES = [
   {
+    id: "pkg-bin-cli",
+    // The binary in "bin" (applied there only): SidekickDB ships only
+    // sidekick-cli.
+    re: /^(\s*)"instant-cli"(\s*:\s*"bin\/)/,
+    to: '$1"sidekick-cli"$2',
+  },
+  {
     id: "pkg-name-cli",
     re: /^(\s*"name":\s*)"instant-cli"/,
     to: '$1"@sidekickdb/cli"',
   },
   {
     id: "pkg-dep-cli",
-    // "instant-cli": "<version spec>" in a dependency section. The bin alias
-    // ("instant-cli": "bin/index.js") is allowlisted and never matches the
-    // version-spec lookahead anyway.
+    // "instant-cli": "<version spec>" in a dependency section. The binary
+    // ("instant-cli": "bin/index.js") is "pkg-bin-cli"'s.
     re: /^(\s*)"instant-cli"(\s*:\s*)"(?=workspace:|link:|file:|npm:|catalog:|latest|next|\*|[\^~<>=]|\d)/,
     to: '$1"@sidekickdb/cli"$2"',
   },
@@ -949,6 +979,8 @@ const TRIGGER = new RegExp(
     "instantdb",
     "instant-cli",
     "instant-app",
+    CONFIG_FILE_RE.source,
+    "instant-backup-",
     "instant-www",
     "instant-local-monorepo",
     "// Instant app",
@@ -1048,6 +1080,7 @@ export function normalizeText(file, text) {
     const applicable = rules.filter((r) => {
       if (!sections) return true;
       if (r.id === "pkg-dep-cli") return DEP_SECTIONS.has(sections[i]);
+      if (r.id === "pkg-bin-cli") return sections[i] === "bin";
       if (r.id === "pkg-script-bin" || r.id === "pkg-script-key")
         return sections[i] === "scripts";
       return true;

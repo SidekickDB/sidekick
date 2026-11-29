@@ -149,7 +149,7 @@ describe('list', () => {
       expiresAt: new Date('2026-08-12T07:12:00Z'),
     });
     expect(backupZipName(backup)).toBe(
-      'instant-backup-2026-08-05T07-12-00-000Z.zip',
+      'sidekick-backup-2026-08-05T07-12-00-000Z.zip',
     );
   });
 });

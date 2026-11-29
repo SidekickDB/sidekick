@@ -444,7 +444,7 @@ export class InstantSolidDatabase<
  *  // You can also provide a schema for type safety and editor autocomplete!
  *
  *  import { init } from "@sidekickdb/solidjs"
- *  import schema from "../instant.schema.ts";
+ *  import schema from "../sidekick.schema.ts";
  *
  *  const db = init({ appId: "my-app-id", apiURI: "https://sidekick.example.com", schema })
  */

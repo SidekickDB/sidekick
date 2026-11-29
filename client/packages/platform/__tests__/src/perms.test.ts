@@ -90,7 +90,7 @@ const rules = {
 export default rules;
 `;
 
-  expect(permsTypescriptFileToCode(content, 'instant.perms.ts')).toEqual({
+  expect(permsTypescriptFileToCode(content, 'sidekick.perms.ts')).toEqual({
     $files: {
       allow: {
         view: 'isOwner',

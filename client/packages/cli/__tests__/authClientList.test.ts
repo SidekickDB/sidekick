@@ -25,7 +25,8 @@ const authResponse = {
       provider_id: 'prov-github',
       client_name: 'github',
       client_id: 'gh-id',
-      redirect_to: 'https://api.instantdb.com/runtime/oauth/callback',
+      // SidekickDB: an example host, not Instant's.
+      redirect_to: 'https://api.example.com/runtime/oauth/callback',
       meta: {},
       use_shared_credentials: false,
     },

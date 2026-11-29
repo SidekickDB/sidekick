@@ -184,10 +184,10 @@ Now that you have an app, you can change schemas and permissions too.
 
 **To change schemas and perms with the CLI:**
 
-If you are using the CLI, you'll have your `instant.schema.ts` and `instant.perms.ts` files in your directory. Run the [standard](/docs/cli) CLI push command with your token:
+If you are using the CLI, you'll have your `sidekick.schema.ts` and `sidekick.perms.ts` files in your directory. Run the [standard](/docs/cli) CLI push command with your token:
 
 ```ts
-// src/instant.schema.ts
+// src/sidekick.schema.ts
 import { i } from '@sidekickdb/react';
 
 const schema = i.schema({

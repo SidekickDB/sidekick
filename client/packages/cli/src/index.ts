@@ -69,15 +69,7 @@ program
     }),
   )
   .addHelpOption(globalOption('-h --help', 'Print the help text for a command'))
-  .usage(`<command> ${chalk.dim('[options] [args]')}`)
-  .addHelpText(
-    'after',
-    `
-Names:
-  The instant.config, instant.schema, instant.perms and instant.email files
-  can be named sidekick.* instead. The sidekick.* file wins when both exist.
-`,
-  );
+  .usage(`<command> ${chalk.dim('[options] [args]')}`);
 
 // Command List
 export const initDef = program
@@ -691,7 +683,7 @@ export const backupDownloadDef = backup
   .option('--latest', 'Download the most recent backup')
   .option(
     '-o --out <path>',
-    'Output zip path. Defaults to instant-backup-<timestamp>.zip',
+    'Output zip path. Defaults to sidekick-backup-<timestamp>.zip',
   )
   .action((backupId, opts) => {
     return runCommandEffect(
@@ -743,7 +735,7 @@ export const authEmailPushDef = authEmail
   )
   .option(
     '-f --file <path>',
-    'Path to instant.email.ts. Defaults to SIDEKICK_EMAIL_FILE_PATH or auto-discovery.',
+    'Path to sidekick.email.ts. Defaults to SIDEKICK_EMAIL_FILE_PATH or auto-discovery.',
   )
   .action((opts) =>
     runCommandEffect(
@@ -769,7 +761,7 @@ export const authEmailPullDef = authEmail
   )
   .option(
     '-f --file <path>',
-    'Path to instant.email.ts. Defaults to SIDEKICK_EMAIL_FILE_PATH or auto-discovery.',
+    'Path to sidekick.email.ts. Defaults to SIDEKICK_EMAIL_FILE_PATH or auto-discovery.',
   )
   .action((opts) =>
     runCommandEffect(
@@ -981,8 +973,8 @@ export const pullDef = program
     'after',
     `
 Environment Variables:
-  SIDEKICK_SCHEMA_FILE_PATH    Override schema file location (default: instant.schema.ts)
-  SIDEKICK_PERMS_FILE_PATH     Override perms file location (default: instant.perms.ts)
+  SIDEKICK_SCHEMA_FILE_PATH    Override schema file location (default: sidekick.schema.ts)
+  SIDEKICK_PERMS_FILE_PATH     Override perms file location (default: sidekick.perms.ts)
 `,
   )
   .action(async function (arg, inputOpts) {
@@ -1031,8 +1023,8 @@ export const pushDef = program
     'after',
     `
 Environment Variables:
-  SIDEKICK_SCHEMA_FILE_PATH    Override schema file location (default: instant.schema.ts)
-  SIDEKICK_PERMS_FILE_PATH     Override perms file location (default: instant.perms.ts)
+  SIDEKICK_SCHEMA_FILE_PATH    Override schema file location (default: sidekick.schema.ts)
+  SIDEKICK_PERMS_FILE_PATH     Override perms file location (default: sidekick.perms.ts)
 `,
   )
   .action(async function (arg, inputOpts) {

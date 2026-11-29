@@ -96,7 +96,7 @@ When a stream is created, you can get its ID and link it to other entities in yo
 First, define the link in your schema:
 
 ```ts {% showCopy=true %}
-// instant.schema.ts
+// sidekick.schema.ts
 import { i } from '@sidekickdb/react';
 
 const _schema = i.schema({
@@ -136,7 +136,7 @@ db.transact(db.tx.chats[chatId].link({ stream: streamId }));
 
 By default, all rules for streams are set to `"false"`. This means that until you explicitly set rules, non-admins won't be able to view or modify streams.
 
-You control access to streams in `instant.perms.ts` under the `$streams` namespace.
+You control access to streams in `sidekick.perms.ts` under the `$streams` namespace.
 
 - `create`: Controls who can create and write to streams (this is used by `createWriteStream`). For `create` rules, only `data.clientId` is available.
 - `view`: Controls who can read and query streams (this is used by `createReadStream`).
@@ -395,7 +395,7 @@ npx create-sidekick-app@latest --base ai-chat
 We'll start with a simple schema for our chats:
 
 ```ts {% showCopy=true %}
-// src/instant.schema.ts
+// src/sidekick.schema.ts
 import { i } from '@sidekickdb/react';
 
 const _schema = i.schema({
@@ -434,7 +434,7 @@ export default _schema;
 And we'll set permissions so that the user can read their own chats. We'll handle all writes, except for creating the initial chat, from the server:
 
 ```ts {% showCopy=true %}
-// src/instant.perms.ts
+// src/sidekick.perms.ts
 import type { InstantRules } from '@sidekickdb/react';
 
 const rules = {
@@ -476,7 +476,7 @@ We'll set up auth syncing so that the backend that talks to the LLM can authenti
 ```typescript {% showCopy=true %}
 // src/lib/db.ts
 import { init } from '@sidekickdb/react/nextjs';
-import schema from '@/instant.schema';
+import schema from '@/sidekick.schema';
 
 export const db = init({
   apiURI: '__API_URI__',
@@ -498,7 +498,7 @@ export const { POST } = createInstantRouteHandler({
 ```ts {% showCopy=true %}
 // src/lib/adminDb.ts
 import { init } from '@sidekickdb/admin';
-import schema from '@/instant.schema';
+import schema from '@/sidekick.schema';
 
 export const db = init({
   apiURI: '__API_URI__',

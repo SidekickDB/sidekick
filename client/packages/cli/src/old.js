@@ -29,7 +29,7 @@ const potentialAdminTokenEnvs = {
 };
 
 // No default dashboard: links are only printed when one is configured
-// (SIDEKICK_CLI_DASH_URI, dashURI in instant.config.ts, or SIDEKICK_CLI_DEV).
+// (SIDEKICK_CLI_DASH_URI, dashURI in sidekick.config.ts, or SIDEKICK_CLI_DEV).
 export async function readDashOrigin() {
   try {
     return Option.getOrNull(await Effect.runPromise(getOptionalDashUrl));

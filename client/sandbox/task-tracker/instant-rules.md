@@ -58,20 +58,20 @@ Below is a full demo app built with InstantDB, Next.js, and TailwindCSS with the
 Logic is split across three files:
 
 - `lib/db.ts` -- InstantDB client setup
-- `instant.schema.ts` - InstantDB schema, gives you type safety for your data!
+- `sidekick.schema.ts` - InstantDB schema, gives you type safety for your data!
 - `app/page.tsx` - Main logic, mostly UI with some Instant magic :)
 
 ```typescript
 /* FILE: lib/db.ts */
 import { init } from '@sidekickdb/react';
-import schema from '../instant.schema';
+import schema from '../sidekick.schema';
 
 const APP_ID = process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!;
 const db = init({ appId: APP_ID, schema });
 
 export default db;
 
-/* FILE: instant.schema.ts */
+/* FILE: sidekick.schema.ts */
 import { i } from '@sidekickdb/react';
 
 const _schema = i.schema({
@@ -136,7 +136,7 @@ import React, { useState, useEffect } from 'react';
 import { id, lookup, InstaQLEntity } from '@sidekickdb/react';
 
 import db from '../lib/db';
-import schema from '../instant.schema';
+import schema from '../sidekick.schema';
 
 // Instant utility types for query results
 type PostsWithProfile = InstaQLEntity<

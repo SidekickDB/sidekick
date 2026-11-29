@@ -21,6 +21,21 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
         const files = await readdir(projectDir);
         expect(files).toContain('package.json');
         expect(files).toContain('.gitignore');
+        // SidekickDB: the config files have sidekick.* names only.
+        expect(files).toContain('sidekick.config.ts');
+        const srcFiles = await readdir(join(projectDir, 'src'));
+        expect(srcFiles).toContain('sidekick.schema.ts');
+        expect(srcFiles).toContain('sidekick.perms.ts');
+        // The prefix from before the rename, spelled in two parts so that
+        // the rename leaves it alone.
+        const old = 'ins' + 'tant.';
+        expect(
+          [...files, ...srcFiles].filter((f) =>
+            ['schema', 'perms', 'config', 'email'].some((kind) =>
+              f.startsWith(`${old}${kind}.`),
+            ),
+          ),
+        ).toEqual([]);
 
         const pkgJson = JSON.parse(
           await readFile(join(projectDir, 'package.json'), 'utf-8'),

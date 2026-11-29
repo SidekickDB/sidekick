@@ -230,7 +230,7 @@ export function Sandbox({
       monacoDisposables.current.push(
         monaco.languages.typescript.typescriptDefaults.addExtraLib(
           schemaContent,
-          'file:///instant.schema.ts',
+          'file:///sidekick.schema.ts',
         ).dispose,
       );
       monacoDisposables.current.push(
@@ -1358,7 +1358,7 @@ declare global {
 export {};
 `.trim();
 
-// Generates the `instant.schema.ts` file from the attrs
+// Generates the `sidekick.schema.ts` file from the attrs
 const schemaTs = (attrs: Record<string, DBAttr>) => {
   const schema = apiSchemaToInstantSchemaDef(
     attrsToSchema(Object.values(attrs)),
@@ -1374,7 +1374,7 @@ import {
   TransactionChunk,
   TxChunk,
 } from '@sidekickdb/core';
-import schema, { type AppSchema } from './instant.schema';
+import schema, { type AppSchema } from './sidekick.schema';
 
 type InstantTx = TxChunk<AppSchema>;
 

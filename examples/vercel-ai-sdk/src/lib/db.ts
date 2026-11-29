@@ -1,5 +1,5 @@
 import { init } from '@sidekickdb/react/nextjs';
-import schema from '@/instant.schema';
+import schema from '@/sidekick.schema';
 
 export const db = init({
   appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,

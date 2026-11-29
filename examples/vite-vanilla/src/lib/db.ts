@@ -1,7 +1,7 @@
 // Initialize the database
 
 import { init } from "@sidekickdb/core";
-import schema from "../instant.schema";
+import schema from "../sidekick.schema";
 
 // ---------
 export const db = init({

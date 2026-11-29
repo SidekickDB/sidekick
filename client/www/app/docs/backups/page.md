@@ -34,7 +34,7 @@ A backup contains all of your app's data, including user records like email addr
 A backup is a zip file with this layout:
 
 ```text
-instant-backup-<timestamp>.zip
+sidekick-backup-<timestamp>.zip
 ├── config.json          # schema, rules, magic code email template, entity counts
 ├── entities/            # one .jsonl file per table with data
 │   ├── $users.jsonl

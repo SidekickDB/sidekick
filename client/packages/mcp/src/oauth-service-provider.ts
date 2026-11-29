@@ -14,7 +14,7 @@ import {
   InstaQLResult,
   lookup,
 } from '@sidekickdb/admin';
-import { AppSchema } from './db/instant.schema.ts';
+import { AppSchema } from './db/sidekick.schema.ts';
 import {
   AuthorizationParams,
   OAuthServerProvider,

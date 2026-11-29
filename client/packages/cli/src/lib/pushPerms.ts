@@ -11,6 +11,7 @@ import { CurrentApp } from '../context/currentApp.ts';
 import { promptOk } from './ui.ts';
 import boxen from 'boxen';
 import chalk from 'chalk';
+import { failOnOldConfigFiles } from '../util/oldConfigFiles.ts';
 
 export class NoPermsFileError extends Schema.TaggedError<NoPermsFileError>(
   'NoPermsFileError',
@@ -23,6 +24,8 @@ const PullPermsResponse = Schema.Struct({
 });
 
 export const pushPerms = Effect.gen(function* () {
+  // SidekickDB: stop when only an old-named perms file exists.
+  yield* failOnOldConfigFiles(['perms']);
   yield* Effect.log('Planning perms...');
   const { appId } = yield* CurrentApp;
   const http = yield* InstantHttpAuthed;
@@ -31,7 +34,7 @@ export const pushPerms = Effect.gen(function* () {
     Effect.flatMap(Option.fromNullable),
     Effect.mapError(() =>
       NoPermsFileError.make({
-        message: `We couldn't find your ${chalk.yellow('`instant.perms.ts`')} file. Make sure it's in the root directory. (Hint: You can use an SIDEKICK_PERMS_FILE_PATH environment variable to specify it.)`,
+        message: `We couldn't find your ${chalk.yellow('`sidekick.perms.ts`')} file. Make sure it's in the root directory. (Hint: You can use an SIDEKICK_PERMS_FILE_PATH environment variable to specify it.)`,
       }),
     ),
   );
