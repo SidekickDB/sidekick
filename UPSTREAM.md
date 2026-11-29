@@ -1602,7 +1602,12 @@ project as SidekickDB:
   the root `Makefile` comment, `self-hosting/UPGRADE_DB.md`, the runtime mode
   lines of `self-hosting/README.md` and `.env.example`: "SidekickDB" where the
   product is meant, "upstream" where Instant's hosted service is. Table,
-  database, stack and variable names are upstream's.
+  database, stack and variable names are upstream's. The sentence that
+  describes the product carries no tagline: upstream's "(Modern Firebase)" is
+  removed there and in the agent rules (`client/www/lib/intern/sidekick-rules.md`
+  and its copies) by the `upstream-tagline` rule in
+  `scripts/upstream/rename.mjs`, and by hand in `server/dev-llm-rules.md`
+  (`server/` is outside the rules).
 - `client/README.md`: title and first lines, and each line that named Instant
   (the `www/` description, the homepage, the client logs, the publishing steps
   with `SidekickDB/sidekick` and `sidekick-release-npm.yml`, the feedback app,
@@ -2497,7 +2502,15 @@ not run. Deleted, with nothing that stays using them:
   and dropped from the admin token toast in
   `client/www/components/admin/AdminPage.tsx`. At a sync, keep the personas
   and avatars and take upstream's other changes; a new upstream demo persona
-  with a photo gets the same treatment.
+  with a photo gets the same treatment. Upstream's people are left out of
+  shipped text too, by the `upstream-people*` rules in
+  `scripts/upstream/rename.mjs`: the SDK's fallback error text in
+  `client/packages/core/src/Reactor.js` and `SyncTable.ts` reads "Uh-oh,
+  something went wrong. Please try again.", and the example user in the docs
+  (`nickname: 'ava'`), in the terminal prompt of
+  `client/www/components/product/database/CLIPushCard.tsx` and in the
+  `asUser` example of `client/packages/admin/src/index.ts` is Ava. Test data
+  and server comments keep upstream's handles.
 - `client/www/public/img/peeps/` (eight photos of people), `img/startups/`,
   `img/yc_logo.png`, `img/x-logo.svg`, `img/github-logo.svg`,
   `img/npm-logo.svg`, `img/pnpm-logo.svg`, `img/bun-logo.svg`,

@@ -10,9 +10,9 @@ const dim = '#666';
 const subtle = '#9a9a9a';
 
 const promptSpans: TermSpan[] = [
-  { text: 'nezaj', color: green },
+  { text: 'ava', color: green },
   { text: ' at ', color: gray },
-  { text: 'nezaj', color: yellow },
+  { text: 'ava', color: yellow },
   { text: ' in ', color: gray },
   { text: '~/my-app', color: cyan },
   { text: ' at ', color: gray },
