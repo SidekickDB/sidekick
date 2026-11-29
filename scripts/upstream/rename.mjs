@@ -527,7 +527,7 @@ export function allowlistByPath(entries) {
 const ALLOW_BY_PATH = allowlistByPath(ALLOWLIST);
 
 function lineIsProtected(file, line) {
-  for (const a of ALLOW_BY_PATH.get(file) || [])
+  for (const a of ALLOW_BY_PATH.get(renamePath(file)) || [])
     if (a.re.test(line)) return a.why;
   return null;
 }
@@ -701,11 +701,138 @@ const renameSdkIdentifier = (m) =>
         i === "I" ? "Sidekick" : "sidekick",
       );
 
-const LOCAL_MODULE = /^(?:\.|\/|@sidekickdb\/|@\/|~\/|\$|#)/;
+// Relative paths, our packages, and the path aliases of the repository's
+// tsconfig files (@/, @lib/, ~/, $lib, $app) and Node's # imports.
+const LOCAL_MODULE = /^(?:\.|\/|@sidekickdb\/|@\/|@lib\/|~\/|\$|#)/;
+
+// The identifiers "sdk-identifier" and "sdk-identifier-end" rename: every
+// one in the tree when the rule was written. A name is also SidekickDB's in
+// a file that defines it or imports it from a local module or @sidekickdb/*.
+// Any other name that matches is left and reported ("foreign-name"); when a
+// sync brings a new SDK identifier, add it here and normalize again.
+export const SDK_IDENTIFIERS = [
+  "_instantStream", "addInstantLibs", "ApiInstantRoute",
+  "ApiInstantRouteImport", "apiSchemaToInstantSchemaDef", "ConnectToInstant",
+  "createInstantRouteHandler", "dbAttrToInstantDBAttr",
+  "displayInstantStandardError", "ensureInstantStream",
+  "exchangedForInstantCode", "getInstantAliases", "getInstantModuleName",
+  "getUnverifiedUserFromInstantCookie", "getUserFromInstantCookie",
+  "globalInstantCoreStore", "IInstantDatabase", "initGlobalInstantCoreStore",
+  "InstantAdminDatabase", "InstantAPIAppDetails", "InstantAPICreateAppBody",
+  "InstantAPICreateAppResponse", "InstantAPICreateTemporaryAppBody",
+  "InstantAPICreateTemporaryAppResponse", "InstantAPIDeleteAppResponse",
+  "InstantAPIError", "InstantAPIGetAppPermsResponse",
+  "InstantAPIGetAppResponse", "InstantAPIGetAppSchemaResponse",
+  "InstantAPIListAppsResponse", "InstantAPIListOrgsResponse",
+  "InstantAPIOrgDetails", "InstantAPIPlanSchemaPushResponse",
+  "InstantAPIPlatformSchema", "InstantAPIPushPermsBody",
+  "InstantAPIPushPermsResponse", "InstantAPISchemaPlanAddAttrStep",
+  "InstantAPISchemaPlanCheckDataTypeStep",
+  "InstantAPISchemaPlanDeleteAttrStep", "InstantAPISchemaPlanIndexStep",
+  "InstantAPISchemaPlanRemoveDataTypeStep",
+  "InstantAPISchemaPlanRemoveIndexStep",
+  "InstantAPISchemaPlanRemoveRequiredStep",
+  "InstantAPISchemaPlanRemoveUniqueStep", "InstantAPISchemaPlanRequiredStep",
+  "InstantAPISchemaPlanStep", "InstantAPISchemaPlanUniqueStep",
+  "InstantAPISchemaPlanUpdateAttrStep", "InstantAPISchemaPushAddAttrStep",
+  "InstantAPISchemaPushBody", "InstantAPISchemaPushCheckDataTypeStep",
+  "InstantAPISchemaPushIndexStep", "InstantAPISchemaPushRemoveDataTypeStep",
+  "InstantAPISchemaPushRemoveIndexStep",
+  "InstantAPISchemaPushRemoveRequiredStep",
+  "InstantAPISchemaPushRemoveUniqueStep", "InstantAPISchemaPushRequiredStep",
+  "InstantAPISchemaPushResponse", "InstantAPISchemaPushStep",
+  "InstantAPISchemaPushUniqueStep", "InstantAPISchemaPushUpdateAttrStep",
+  "InstantAPITokenInfoResponse", "InstantAPIUpdateAppBody",
+  "InstantAPIUpdateAppResponse", "InstantApp", "InstantAppBackup",
+  "InstantAppBackupJob", "instantAppId", "InstantAppInvite",
+  "instantBackendOrigin", "InstantBackgroundSchemaAddIndexJob",
+  "InstantBackgroundSchemaAddRequiredJob",
+  "InstantBackgroundSchemaAddUniqueJob", "InstantBackgroundSchemaBaseJob",
+  "InstantBackgroundSchemaBaseJobWithInvalidTriples",
+  "InstantBackgroundSchemaCheckDataTypeJob", "InstantBackgroundSchemaJob",
+  "InstantBackgroundSchemaRemoveDataTypeJob",
+  "InstantBackgroundSchemaRemoveIndexJob",
+  "InstantBackgroundSchemaRemoveRequiredJob",
+  "InstantBackgroundSchemaRemoveUniqueJob", "InstantChatTransport",
+  "instantCode", "instantConfig", "InstantConfig", "instantConfigContents",
+  "InstantConfigDb", "InstantConfigFilled", "InstantConfigSettings",
+  "InstantConfigSettingsContent", "instantConfigWithDefaults",
+  "InstantCoreDatabase", "instantDashOrigin", "InstantDBAttr",
+  "InstantDBAttrOnDelete", "InstantDBCheckedDataType", "InstantDBIdent",
+  "InstantDBInferredType", "InstantDBOAuthAccessToken", "instantEnabled",
+  "InstantEntity", "instantError", "InstantError", "InstantFile",
+  "InstantGraph", "InstantHttp", "InstantHttpAuthed", "InstantHttpAuthedLive",
+  "InstantHttpError", "InstantHttpLayer", "InstantHttpLive", "instantId",
+  "InstantIndexingJob", "InstantIndexingJobInvalidTriple", "InstantIssue",
+  "InstantIssueBody", "instantLogs", "InstantMember", "InstantMemberInvite",
+  "instantModuleName", "InstantNextDatabase", "InstantOAuthError",
+  "InstantObject", "instantOrigin", "InstantPlatformApi", "InstantProvider",
+  "instantQuery", "InstantQuery", "InstantQueryResult", "instantReact",
+  "InstantReactAbstractDatabase", "InstantReactClient",
+  "InstantReactNativeDatabase", "InstantReactRoom", "InstantReactWebDatabase",
+  "InstantReadableStream", "InstantRouteHandlerBody",
+  "InstantRouteHandlerPayloadByType", "InstantRouteHandlerType",
+  "InstantRules", "InstantRulesAllowBlock", "InstantRulesAttrsAllowBlock",
+  "InstantRulesEntityBlock", "InstantRulesRateLimit",
+  "InstantRulesRateLimitLimit", "InstantRulesRateLimitRefill",
+  "InstantRulesRateLimitRefillType", "InstantRulesRateLimits", "InstantSchema",
+  "InstantSchemaDatabase", "InstantSchemaDef", "InstantSolidDatabase",
+  "instantSolidjs", "InstantSolidRoom", "instantStream", "InstantStream",
+  "instantStreamEnabled", "instantStreamTransport", "InstantSuspenseProvider",
+  "InstantSuspenseProviderProps", "InstantSvelteDatabase", "InstantSvelteRoom",
+  "instantToAppLines", "instantToken", "instantTokenEnt",
+  "instantTokenExpiresAt", "instantTokenId", "instantTokens",
+  "instantTokensClient", "InstantTopics", "instantTransport", "InstantTx",
+  "InstantTypicalHttpErrorResponse", "InstantTypingIndicator",
+  "InstantUnknownSchema", "InstantUnknownSchemaDef", "instantUserMiddleware",
+  "instantVerified", "InstantVueDatabase", "InstantVueRoom", "InstantWebhook",
+  "InstantWebhookAction", "InstantWebhookAttempt", "InstantWebhookEvent",
+  "InstantWebhookEventsPage", "InstantWebhookEventStatus",
+  "InstantWebhookPayload", "InstantWebhookPayloadAction",
+  "InstantWebhookPayloadRecord", "InstantWebhookStatus",
+  "InstantWritableStream", "mcpRefreshTokensInstantToken",
+  "mcpTokensInstantToken", "messageFromInstantError", "readInstantConfigFile",
+  "registerInstantStream", "runCreateInstantApp",
+  "schemaTypescriptFileToInstantSchema", "setInstantEnabled",
+  "setInstantStreamEnabled", "setInstantWarningsEnabled", "setupInstantStream",
+  "showInstantLines", "signInToInstantWithClerkToken",
+  "startInstantOAuthClientOnlyFlow", "useInstantQuery", "useInstantSender",
+  "useInstantSuspenseQuery",
+];
+const SDK_NAMES = new Set(SDK_IDENTIFIERS);
+
+const NAME_TOKEN = /[\w$]*[Ii]nstant[\w$]*/g;
+const IMPORT_STATEMENT =
+  /\b(?:import|export)\s+(?:type\s+)?([^'"`;]*?)\s+from\s*(['"])([^'"]+)\2|\b(?:const|let|var)\s+([^=;]+?)\s*=\s*require\(\s*(['"])([^'"]+)\5\s*\)/g;
+const DEFINITION =
+  /\b(?:class|function\*?|const|let|var|type|interface|enum|namespace)\s+([\w$]+)/g;
+
+/**
+ * Which names with the word in them a file makes SidekickDB's (defines, or
+ * imports from a local module or @sidekickdb/*) and which it binds from
+ * another package. Reads the whole text, so a multi-line import counts.
+ */
+export function sdkNameContext(text) {
+  const ours = new Set();
+  const foreign = new Map();
+  for (const m of text.matchAll(IMPORT_STATEMENT)) {
+    const bindings = m[1] ?? m[4];
+    const from = m[3] ?? m[6];
+    for (const [t] of bindings.matchAll(NAME_TOKEN))
+      if (LOCAL_MODULE.test(from)) ours.add(t);
+      else foreign.set(t, from);
+  }
+  for (const m of text.matchAll(DEFINITION))
+    if (/[Ii]nstant/.test(m[1])) ours.add(m[1]);
+  return { ours, foreign };
+}
+
+// The context of the file normalizeText or scanLeftovers is working on.
+let NAMES = { ours: new Set(), foreign: new Map() };
 const IMPORT_FROM =
   /\b(?:from|import|require\s*\(|import\s*\(|vi\.mock\s*\(|jest\.mock\s*\()\s*(['"`])([^'"`]+)\1/g;
 
-export function foreignNameContext(file, line, at, rule) {
+export function foreignNameContext(file, line, at, rule, token) {
   if (/\.(?:css|scss|sass|less)$/.test(file)) return "a style sheet";
   const tail = line.slice(0, at).match(LINK_TAIL)[0];
   if (/:\/\//.test(tail) || /^[\w-]+(?:\.[\w-]+)+\//.test(tail)) return "a URL";
@@ -713,6 +840,14 @@ export function foreignNameContext(file, line, at, rule) {
     return "another package's scope";
   for (const m of line.matchAll(IMPORT_FROM))
     if (!LOCAL_MODULE.test(m[2])) return `a line that imports from '${m[2]}'`;
+  if (rule === "sdk-identifier" || rule === "sdk-identifier-end") {
+    if (NAMES.foreign.has(token))
+      return `a name imported from '${NAMES.foreign.get(token)}'`;
+    if (line[at - 1] === "-" || line[at + token.length] === "-")
+      return "a hyphenated name (a CSS class?)";
+    if (!SDK_NAMES.has(token) && !NAMES.ours.has(token))
+      return "a name that is not one of SidekickDB's identifiers (SDK_IDENTIFIERS in rename.mjs, or defined or imported from a local module in the file)";
+  }
   if (
     rule === "umd-global" &&
     /\b(?:const|let|var|function|class)\s+instant\b|\bimport\s+(?:\*\s+as\s+)?instant\b|[(,]\s*instant\s*[,)]/.test(
@@ -727,7 +862,7 @@ export function foreignNameContext(file, line, at, rule) {
 function unlessForeign(id, to) {
   return (file) =>
     (m, ...args) =>
-      foreignNameContext(file, args.at(-1), args.at(-2), id) ? m : to(m);
+      foreignNameContext(file, args.at(-1), args.at(-2), id, m) ? m : to(m);
 }
 
 // A rule that moves a link's host to SidekickDB's goes here or in
@@ -1177,6 +1312,7 @@ export function isBinary(buf) {
 export function normalizeText(file, text) {
   file = toPosix(file);
   if (isUntouched(file)) return { text, changes: [] };
+  NAMES = sdkNameContext(text);
   // Excluded paths get only the environment variables and path references,
   // in WIRE_DIRS also the wire identifiers, and in server/ the server
   // namespaces (serverNsRulesFor).
@@ -1272,6 +1408,11 @@ export function normalizeText(file, text) {
 
 const FOREIGN_NAME_RULES = [
   ["sdk-identifier", SDK_IDENTIFIER_RE, renameSdkIdentifier],
+  [
+    "sdk-identifier-end",
+    /(?<![\w$])ConnectToInstant(?![\w$])/g,
+    () => "ConnectToSidekick",
+  ],
   ["umd-global", UMD_GLOBAL_RE, () => "sidekick"],
   ["starter-route", STARTER_ROUTE_RE, () => "api/sidekick"],
 ];
@@ -1383,6 +1524,7 @@ const LEFTOVER_CHECKS = [
 export function scanLeftovers(file, text) {
   file = toPosix(file);
   if (isExcluded(file)) return [];
+  NAMES = sdkNameContext(text);
   const found = [];
   if (
     /^client\/packages\/[^/]+\/package\.json$/.test(file) &&
@@ -1412,13 +1554,13 @@ export function scanLeftovers(file, text) {
           continue;
         for (const m of scan.matchAll(re)) {
           if (rename(m[0]) === m[0]) continue;
-          const why = foreignNameContext(file, scan, m.index, id);
+          const why = foreignNameContext(file, scan, m.index, id, m[0]);
           if (why)
             found.push({
               line: i + 1,
               id: "foreign-name",
               text: line.trim().slice(0, 200),
-              hint: `${m[0]} is in ${why}, so ${id} left it: rename it by hand if it is ours, or leave it if it is someone else's`,
+              hint: `${m[0]} (${why}): ${id} left it; rename it by hand if it is SidekickDB's (or add it to SDK_IDENTIFIERS), leave it if it is someone else's`,
             });
         }
       }

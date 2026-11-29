@@ -901,12 +901,20 @@ CLI" when a schema's class has the old name (`pushSchema.ts`, permanent, like
 the old-file check). An older CLI with newer packages says it cannot find the
 schema export: upgrade both together.
 
-The identifier, global and route rules leave a match that may not be ours:
+A match is rewritten only when the name is SidekickDB's: one of
+`SDK_IDENTIFIERS` (the identifiers in the tree when the rule was written), or
+defined in the file, or imported in it from a relative path, a tsconfig alias
+(`@/`, `@lib/`, `~/`, `$lib`, `$app`) or `@sidekickdb/*`; and it is not
+bound in the file from another package (also by a multi-line, default,
+namespace or type import, a re-export or a `require`) or joined to a hyphen
+(a CSS class). Every match left alone is reported. Beyond those names, the
+identifier, global and route rules leave a match that may not be ours:
 inside a URL, under another package's scope (`@acme/...`), on a line that
 imports or requires another package, in a style sheet, or (the global) on a
 line with a variable named `instant`. `normalize-rename.mjs` reports each as
 a `foreign-name` leftover. **Resolving:** after a sync, read the
-`foreign-name` leftovers: rename by hand what is SidekickDB's own, leave what
+`foreign-name` leftovers: rename by hand what is SidekickDB's own (for a new
+SDK identifier, add it to `SDK_IDENTIFIERS` and normalize again), leave what
 belongs to someone else.
 
 Wire identifiers (`WIRE_RULES` in `scripts/upstream/rename.mjs`). The server

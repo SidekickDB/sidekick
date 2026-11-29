@@ -1014,8 +1014,8 @@ test("the script-tag (UMD) global is sidekick", () => {
 test("names that are not ours are left and reported, not rewritten", () => {
   const f = "client/packages/core/src/a.ts";
   for (const [t, why] of [
-    ["import { InstantSearch } from 'react-instantsearch';", "imports from 'react-instantsearch'"],
-    ["const { InstantSearch } = require('react-instantsearch');", "imports from 'react-instantsearch'"],
+    ["import { InstantSearch } from 'react-instantsearch';", "'react-instantsearch'"],
+    ["const { InstantSearch } = require('react-instantsearch');", "'react-instantsearch'"],
     ["see https://github.com/acme/kit/blob/main/src/InstantThing.ts", "a URL"],
     ["fetch('https://external.com/api/instant')", "a URL"],
     ["fetch('external.com/api/instant')", "a URL"],
@@ -1041,6 +1041,68 @@ test("names that are not ours are left and reported, not rewritten", () => {
     assert.equal(norm(f, `${t}\n`), `${want}\n`, t);
     assert.deepEqual(scanLeftovers(f, `${want}\n`), [], t);
   }
+});
+
+test("only SidekickDB's names are rewritten; every name left is reported", () => {
+  const f = "client/www/components/search.tsx";
+  const left = (t) =>
+    scanLeftovers(f, t).filter((l) => l.id === "foreign-name").map((l) => l.hint.split(" ")[0]);
+  // A multi-line import from another package: the name stays everywhere in
+  // the file, and each use is reported.
+  const multi = [
+    "import {",
+    "  InstantSearch,",
+    "  Hits,",
+    "} from 'react-instantsearch';",
+    "import { InstantError } from '@sidekickdb/core';",
+    "export const S = () => <InstantSearch client={c}><Hits /></InstantSearch>;",
+    "throw new InstantError('x');",
+    "",
+  ].join("\n");
+  const out = norm(f, multi);
+  assert.ok(out.includes("  InstantSearch,"), out);
+  assert.ok(out.includes("<InstantSearch client={c}><Hits /></InstantSearch>"), out);
+  assert.ok(out.includes("import { SidekickError } from '@sidekickdb/core';"), out);
+  assert.ok(out.includes("throw new SidekickError('x');"), out);
+  assert.deepEqual(left(out), ["InstantSearch", "InstantSearch", "InstantSearch"]);
+  // A one-line import: the next line's use stays too.
+  const one = "import { InstantSearch } from 'react-instantsearch';\n<InstantSearch />\n";
+  assert.equal(norm(f, one), one);
+  assert.equal(left(one).length, 2);
+  // Default, namespace, type and re-exported names from another package.
+  for (const t of [
+    "import InstantKit from 'kit';\nnew InstantKit();\n",
+    "import * as InstantNs from 'kit';\nInstantNs.x;\n",
+    "import type { InstantType } from 'kit';\nlet a: InstantType;\n",
+    "export { InstantThing } from 'kit';\n",
+  ])
+    assert.equal(norm(f, t), t, t);
+  // A class name in a string or CSS-in-JS: not ours, so left and reported.
+  for (const t of [
+    '<div className="ais-InstantSearch" />\n',
+    "const css = `.ais-InstantSearch-input { color: red; }`;\n",
+    "const cls = 'InstantBanner';\n",
+  ]) {
+    assert.equal(norm(f, t), t, t);
+    assert.ok(left(t).length >= 1, t);
+  }
+  // A name the file defines or imports from a local module is ours.
+  for (const [t, want] of [
+    ["export class InstantThing {}\nnew InstantThing();\n", "export class SidekickThing {}\nnew SidekickThing();\n"],
+    ["import { InstantWidget } from '@lib/widget';\n<InstantWidget />\n", "import { SidekickWidget } from '@lib/widget';\n<SidekickWidget />\n"],
+    ["import { useInstantThing } from './hooks';\n", "import { useSidekickThing } from './hooks';\n"],
+  ]) {
+    assert.equal(norm(f, t), want, t);
+    assert.deepEqual(left(want), [], t);
+  }
+  // A name that is in none of these is reported, not rewritten.
+  const unknown = "type T = InstantNewThing;\n";
+  assert.equal(norm(f, unknown), unknown);
+  assert.deepEqual(left(unknown), ["InstantNewThing"]);
+  // sdk-identifier-end is reported too when it leaves a match.
+  const end = "import { ConnectToInstant } from 'kit';\n";
+  assert.equal(norm(f, end), end);
+  assert.ok(left(end).includes("ConnectToInstant"));
 });
 
 test("starter routes: /api/instant becomes /api/sidekick", () => {
