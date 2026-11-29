@@ -492,7 +492,7 @@ describe('provider credential updates', () => {
       {
         name: 'clerk',
         'publishable-key':
-          'pk_test_Z3VpZGluZy1wZWdhc3VzLTkzLmNsZXJrLmFjY291bnRzLmRldiQ',
+          'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk',
       },
       { yes: true },
     );
@@ -501,10 +501,10 @@ describe('provider credential updates', () => {
     expect(updatedClients[0]).toMatchObject({
       oauthClientId: 'clerk',
       discoveryEndpoint:
-        'https://guiding-pegasus-93.clerk.accounts.dev/.well-known/openid-configuration',
+        'https://example-12.clerk.accounts.dev/.well-known/openid-configuration',
       meta: {
         clerkPublishableKey:
-          'pk_test_Z3VpZGluZy1wZWdhc3VzLTkzLmNsZXJrLmFjY291bnRzLmRldiQ',
+          'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk',
       },
     });
   });

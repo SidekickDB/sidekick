@@ -182,6 +182,23 @@ describe('old-named config files', () => {
   );
 });
 
+describe('a schema from older @sidekickdb/* packages', () => {
+  // The class name from before the rename, spelled in two parts so that the
+  // rename leaves it alone.
+  const OLD_CLASS = 'Ins' + 'tantSchemaDef';
+
+  test('push stops and says to upgrade the packages', async () => {
+    writeFileSync(
+      join(dir, 'sidekick.schema.js'),
+      `class ${OLD_CLASS} {}\nexport default new ${OLD_CLASS}();\n`,
+    );
+    expect(await runAsCli(pushCommand('schema', {} as any))).toBe(1);
+    expect(logs.join('\n')).toContain(
+      "Your project's @sidekickdb/* packages are older than this CLI. Upgrade the @sidekickdb/* packages to the same release as the CLI, then push again.",
+    );
+  });
+});
+
 describe('old-named config files in a parent directory', () => {
   // The loader searches the working directory and its parents; so does the
   // check.

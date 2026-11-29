@@ -165,7 +165,7 @@ export type WebhookAttempt = {
 
 export type WebhookEventInfo = {
   /**
-   * Instant Sequence Number — a stable, totally ordered identifier for the
+   * The sequence number (ISN) — a stable, totally ordered identifier for the
    * event.
    */
   isn: string;

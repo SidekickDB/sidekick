@@ -11,7 +11,7 @@ import {
 export type AppBackup = {
   /** Unique identifier for the backup. */
   id: string;
-  /** Instant sequence number the snapshot was taken at. */
+  /** Sequence number (ISN) the snapshot was taken at. */
   isn: string;
   /** When the snapshot was taken. */
   backupAt: Date;

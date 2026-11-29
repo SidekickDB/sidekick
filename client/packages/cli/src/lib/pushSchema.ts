@@ -84,6 +84,15 @@ export const pushSchema = (
         message: `We couldn't find your ${chalk.yellow('`sidekick.schema.ts`')} file. Make sure it's in the root directory. (Hint: You can use an SIDEKICK_SCHEMA_FILE_PATH environment variable to specify it.)`,
       });
     }
+    // SidekickDB: a schema built with the @sidekickdb/* packages from before
+    // the rename has the old class name; say so instead of "couldn't find".
+    // Spelled in two parts so that the rename leaves it alone.
+    if (localSchemaFile.schema?.constructor?.name === 'Ins' + 'tantSchemaDef') {
+      return yield* SchemaValidationError.make({
+        message:
+          "Your project's @sidekickdb/* packages are older than this CLI. Upgrade the @sidekickdb/* packages to the same release as the CLI, then push again.",
+      });
+    }
     if (localSchemaFile.schema?.constructor?.name !== 'InstantSchemaDef') {
       return yield* SchemaValidationError.make({
         message: `We couldn't find your schema export.\nIn your ${chalk.yellow('`sidekick.schema.ts`')} file, make sure you ${chalk.green('`export default schema`')}`,
