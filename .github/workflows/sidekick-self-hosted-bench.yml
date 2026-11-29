@@ -6,10 +6,13 @@
 # kept are committed under scripts/bench/self-hosted/results/.
 #
 # Read-only: no secrets, no write permissions, nothing is pushed or published.
+# On pull requests the server build writes its layers to the GitHub Actions
+# cache (scope server-ci), shared with the two-node smoke and e2e builds.
 # It runs on demand, and on pull requests that change the harness, this
-# file, or anything the dashboard image is built from: client/www, the
-# client packages it bundles, and the client's workspace, lockfile and build
-# files (client/Dockerfile.www and what it copies). The browser smoke check
+# file, server/Dockerfile.self-hosted, or anything the dashboard image is
+# built from: client/www, the client packages it bundles, and the client's
+# workspace, lockfile and build files (client/Dockerfile.www and what it
+# copies). The browser smoke check
 # exists to catch dashboard code that breaks only in a browser, such as the
 # code editor's workers (#113), so every such change runs it: 15 to 20
 # minutes per run, next to the JS checks. A pull request that changes only
@@ -19,8 +22,9 @@
 #
 # A pull request run is a check that the harness still works, not a baseline:
 # one runtime mode, a short idle wait, and a server image built with the
-# layer cache of the image release workflow. A baseline is a run started by
-# hand, which builds cold and uses the inputs below.
+# shared server-ci layer cache and that of the image release workflow. A
+# baseline is a run started by hand, which builds cold and uses the inputs
+# below.
 name: Self-hosted benchmark
 
 on:
@@ -43,6 +47,7 @@ on:
       - 'scripts/bench/self-hosted/**'
       - '!scripts/bench/self-hosted/results/**'
       - '.github/workflows/sidekick-self-hosted-bench.yml'
+      - 'server/Dockerfile.self-hosted'
       - 'client/Dockerfile.www'
       - 'client/.dockerignore'
       - 'client/package.json'
@@ -143,8 +148,9 @@ jobs:
 
       # Pull requests only: build both images here and hand them to the
       # harness, which then skips its own cold build and its build timing.
-      # The server build reads the layer cache the image release workflow
-      # wrote (never written here), which saves the dependency download. The
+      # The server build reads and writes server-ci, the builder layer cache
+      # shared with the two-node smoke and e2e builds, and reads the cache of
+      # the image release workflow, which saves the dependency download. The
       # dashboard build has no cache: nearly all of its time is the build of
       # the sources, which a layer cache cannot skip.
       - name: Set up Docker Buildx
@@ -161,7 +167,10 @@ jobs:
           push: false
           provenance: false
           tags: sidekick-bench/server:local
-          cache-from: type=gha,scope=server-amd64
+          cache-from: |
+            type=gha,scope=server-ci
+            type=gha,scope=server-amd64
+          cache-to: type=gha,scope=server-ci,mode=max,ignore-error=true
 
       - name: Build the dashboard image
         if: github.event_name == 'pull_request'

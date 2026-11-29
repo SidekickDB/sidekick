@@ -684,6 +684,12 @@ The self-hosted stack works without Instant infrastructure.
   `sidekick-self-hosting-check.yml`) tests the helper. At a sync, keep
   `retry` in front of these commands and take upstream's changes to the
   commands themselves.
+- PR #164: `server/Dockerfile.self-hosted` also runs
+  `clojure -P -X:deps` and `clojure -P -T:build` in the `clojure -P` layer,
+  which depends only on `deps.edn`, so `clojure -X:deps tree` and
+  `clojure -T:build uber` fetch nothing when that layer comes from the cache.
+  Upstream fetches those tools in the later steps. At a sync, keep the
+  prefetch in that layer, with the tools the later steps use.
 - PR #36: the step 1 `pg_dump` in `UPGRADE_DB.md` reads `POSTGRES_USER` and
   `POSTGRES_DB` from the container, like steps 3 and 4. Upstream hard-codes
   `-U instant` and the database `instant`. The intro paragraph says nothing
