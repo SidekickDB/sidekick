@@ -1,20 +1,20 @@
 # Stripe Strategy for Usage-Based Credits
 
-A simple pattern for adding credit pack purchases to InstantDB apps.
+A simple pattern for adding credit pack purchases to SidekickDB apps.
 
 ## The Pattern
 
 ```
 1. User signs in (required — credits are tied to accounts)
 2. User clicks "Buy Credits"
-3. Create/fetch Stripe customer, link to InstantDB user
+3. Create/fetch Stripe customer, link to SidekickDB user
 4. Redirect to Stripe checkout (one-time payment)
 5. User pays → webhook adds credits to account
-6. InstantDB real-time subscription updates the UI instantly
+6. SidekickDB real-time subscription updates the UI right away
 7. User spends credits → server deducts per use
 ```
 
-**The key idea:** Credits live on the user record. Stripe handles payment, our server handles the balance. The webhook uses Stripe session metadata for idempotency, and InstantDB's real-time subscriptions keep the UI in sync.
+**The key idea:** Credits live on the user record. Stripe handles payment, our server handles the balance. The webhook uses Stripe session metadata for idempotency, and SidekickDB's real-time subscriptions keep the UI in sync.
 
 ## Two Moving Parts
 
@@ -64,7 +64,7 @@ await adminDb.transact(
 );
 ```
 
-No separate sync endpoint is needed — InstantDB's real-time subscriptions update the client's balance the moment the webhook writes it.
+No separate sync endpoint is needed — SidekickDB's real-time subscriptions update the client's balance the moment the webhook writes it.
 
 ## Idempotency
 
@@ -133,11 +133,11 @@ Use a 100% off coupon to test live without real charges:
 ## That's It
 
 - Token-verified auth on all API routes = no user impersonation
-- Stripe customer linked to InstantDB user = repeat purchases work
+- Stripe customer linked to SidekickDB user = repeat purchases work
 - Session metadata flag = idempotent credit fulfillment
 - Webhook re-fetches session = idempotency works on retries
 - Server-side deduction = tamper-proof balance
-- InstantDB real-time subscriptions = instant UI updates after payment
-- InstantDB permissions = users only see their own haikus
+- SidekickDB real-time subscriptions = immediate UI updates after payment
+- SidekickDB permissions = users only see their own haikus
 
 See `tutorial.md` for full implementation details.

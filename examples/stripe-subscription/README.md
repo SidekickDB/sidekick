@@ -1,6 +1,6 @@
 # The Weekly Dispatch
 
-A reference implementation for adding Stripe subscriptions to InstantDB apps.
+A reference implementation for adding Stripe subscriptions to SidekickDB apps.
 
 Recurring payments with auth-based access control — users sign in to subscribe.
 
@@ -19,6 +19,13 @@ Recurring payments with auth-based access control — users sign in to subscribe
 - `subscription.md` — How the subscription flow works
 
 ## Setup
+
+<!-- SidekickDB: there is no hosted server to fall back to. -->
+
+The SidekickDB CLI finds your server through `SIDEKICK_CLI_API_URI` and your
+dashboard through `SIDEKICK_CLI_DASH_URI`; set both first. The SidekickDB SDKs
+also need the server's URL: add `apiURI: '<your server URL>'` to the `init`
+calls in `src/lib/db.ts` and `src/lib/adminDb.ts`, which do not pass it yet.
 
 ```bash
 pnpm install

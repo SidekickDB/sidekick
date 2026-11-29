@@ -113,7 +113,7 @@ java ${JAVA_FLAGS} \
 echo "Starting server..."
 exec java ${JAVA_FLAGS} \
     -cp resources:target/instant-standalone.jar \
-    instant.core
+    sidekick.core
 EOF
 
 RUN chmod +x /app/start.sh

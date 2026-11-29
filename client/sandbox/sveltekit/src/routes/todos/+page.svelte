@@ -23,7 +23,7 @@
 {#snippet welcome()}
   <div class="bg-white p-6 rounded-lg border border-neutral-200 shadow flex justify-center flex-col gap-2">
     <h2 class="tracking-wide text-[#F54A00] text-2xl text-center">
-      SvelteKit + Instant DB
+      SvelteKit + SidekickDB
     </h2>
     <div class="grid grid-cols-1 md:grid-cols-2 grow gap-2">
       <a

@@ -90,7 +90,9 @@ function Page() {
   return (
     <div>
       <Head>
-        <title>Instant Example App: Set presence when you join the room</title>
+        <title>
+          SidekickDB Example App: Set presence when you join the room
+        </title>
         <meta
           name="description"
           content="Relational Database, on the client."

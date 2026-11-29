@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
     if (auth.error) return auth.error;
     const userId = auth.user.id;
 
-    // Get user from InstantDB
+    // Get user from SidekickDB
     const { $users } = await adminDb.query({
       $users: { $: { where: { id: userId } } },
     });
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
       });
       customerId = customer.id;
 
-      // Save Stripe customer ID to InstantDB
+      // Save Stripe customer ID to SidekickDB
       await adminDb.transact(
         adminDb.tx.$users[userId].update({ stripeCustomerId: customerId })
       );

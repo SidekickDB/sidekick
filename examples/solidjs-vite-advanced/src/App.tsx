@@ -40,7 +40,7 @@ const AuthenticatedApp: Component = () => {
     <div class="max-w-4xl mx-auto p-4 space-y-4">
       <header class="flex items-center justify-between bg-white rounded-lg shadow p-4">
         <div>
-          <h1 class="text-xl font-bold">SolidJS + InstantDB Advanced Demo</h1>
+          <h1 class="text-xl font-bold">SolidJS + SidekickDB Advanced Demo</h1>
           <p class="text-sm text-gray-500">Signed in as {user().email}</p>
         </div>
         <button

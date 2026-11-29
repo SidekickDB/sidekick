@@ -115,7 +115,7 @@ transforms:
         if exists(.total_delay_ms) { .total_delay_ms = to_int(.total_delay_ms) ?? null }
         if exists(.wait_ms) { .wait_ms = to_int(.wait_ms) ?? null }
 
-        # Ints — Postgres socket counters (instant.jdbc.sql).
+        # Ints — Postgres socket counters (sidekick.jdbc.sql).
         if exists(.bytes_read) { .bytes_read = to_int(.bytes_read) ?? null }
         if exists(.bytes_written) { .bytes_written = to_int(.bytes_written) ?? null }
         if exists(.tx_bytes) { .tx_bytes = to_int(.tx_bytes) ?? null }
@@ -191,7 +191,7 @@ transforms:
 
 sinks:
   # Hourly-partitioned parquet so an Athena query keyed off a trace ID can
-  # decode the epoch-seconds tail (see instant.util.id-generator) and prune
+  # decode the epoch-seconds tail (see sidekick.util.id-generator) and prune
   # to a single partition.
   # https://vector.dev/docs/reference/configuration/sinks/aws_s3/
   s3_parquet:
@@ -251,7 +251,7 @@ tests:
       - insert_at: parse_logs
         type: log
         log_fields:
-          message: 'level=ERROR logger=instant.foo message="boom" exception_type=java.lang.RuntimeException exception_stacktrace="java.lang.RuntimeException: boom\n\tat instant.foo.bar(foo.clj:12)"'
+          message: 'level=ERROR logger=sidekick.foo message="boom" exception_type=java.lang.RuntimeException exception_stacktrace="java.lang.RuntimeException: boom\n\tat sidekick.foo.bar(foo.clj:12)"'
     outputs:
       - extract_from: parse_logs
         conditions:
@@ -259,7 +259,7 @@ tests:
             source: |
               assert_eq!(.level, "ERROR")
               assert_eq!(.exception_type, "java.lang.RuntimeException")
-              assert!(contains!(.exception_stacktrace, "instant.foo.bar"))
+              assert!(contains!(.exception_stacktrace, "sidekick.foo.bar"))
               # Log lines emit `message=`, so the parsed value is kept.
               assert_eq!(.message, "boom")
 

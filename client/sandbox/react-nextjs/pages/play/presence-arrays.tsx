@@ -134,7 +134,7 @@ const Canvas: FC = () => {
     Set<string>
   >(new Set());
 
-  // Set up InstantDB room and presence (using the "canvas" room with a fake id)
+  // Set up SidekickDB room and presence (using the "canvas" room with a fake id)
   const room = db.room('canvas', 'fake-id');
   const { isLoading, publishPresence, user, peers } =
     db.rooms.usePresence(room);
@@ -186,7 +186,9 @@ const Canvas: FC = () => {
 
   return (
     <div className="p-4">
-      <h2 className="mb-4 text-2xl font-bold">Canvas with Instant Presence</h2>
+      <h2 className="mb-4 text-2xl font-bold">
+        Canvas with SidekickDB Presence
+      </h2>
       <div
         ref={canvasRef}
         className="relative h-[50vh] w-full overflow-hidden bg-[#333] select-none"

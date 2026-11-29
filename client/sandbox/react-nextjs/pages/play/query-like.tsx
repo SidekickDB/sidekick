@@ -33,7 +33,7 @@ function Example({ db }: { db: InstantReactAbstractDatabase<typeof schema> }) {
   const { data } = db.useQuery({ items: {} });
 
   const { data: isEquality } = db.useQuery({
-    items: { $: { where: { val: { $like: '%Go Team Instant%' } } } },
+    items: { $: { where: { val: { $like: '%Go Team SidekickDB%' } } } },
   });
 
   const { data: isStartsWith } = db.useQuery({
@@ -41,7 +41,7 @@ function Example({ db }: { db: InstantReactAbstractDatabase<typeof schema> }) {
   });
 
   const { data: isEndsWith } = db.useQuery({
-    items: { $: { where: { val: { $like: '%Instant%' } } } },
+    items: { $: { where: { val: { $like: '%SidekickDB%' } } } },
   });
 
   const { data: isContains } = db.useQuery({
@@ -66,16 +66,18 @@ function Example({ db }: { db: InstantReactAbstractDatabase<typeof schema> }) {
         <button
           className="m-2 bg-black p-2 text-white"
           onClick={() =>
-            db.transact(tx.items[id()].update({ val: 'Go Team Instant' }))
+            db.transact(tx.items[id()].update({ val: 'Go Team SidekickDB' }))
           }
         >
-          Create item with val = "Go Team Instant"
+          Create item with val = "Go Team SidekickDB"
         </button>
         <button
           className="m-2 bg-black p-2 text-white"
-          onClick={() => db.transact(tx.items[id()].update({ val: 'Instant' }))}
+          onClick={() =>
+            db.transact(tx.items[id()].update({ val: 'SidekickDB' }))
+          }
         >
-          Create item with val = "Instant"
+          Create item with val = "SidekickDB"
         </button>
         <button
           className="m-2 bg-black p-2 text-white"
@@ -138,7 +140,7 @@ function Example({ db }: { db: InstantReactAbstractDatabase<typeof schema> }) {
         <div className="p-2">
           <details open>
             <summary>
-              equals 'Go Team Instant': ({isEquality?.items.length || 0}):
+              equals 'Go Team SidekickDB': ({isEquality?.items.length || 0}):
             </summary>
 
             {isEquality?.items.map((item) => (
@@ -184,7 +186,7 @@ function Example({ db }: { db: InstantReactAbstractDatabase<typeof schema> }) {
         <div className="p-2">
           <details open>
             <summary>
-              ends with "Instant" ({isEndsWith?.items.length || 0}):
+              ends with "SidekickDB" ({isEndsWith?.items.length || 0}):
             </summary>
 
             {isEndsWith?.items.map((item) => (

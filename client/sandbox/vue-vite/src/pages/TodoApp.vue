@@ -47,7 +47,7 @@ function deleteCompleted() {
       class="bg-white p-6 rounded-lg border border-neutral-200 shadow flex flex-col gap-2"
     >
       <h2 class="tracking-wide text-[#F54A00] text-2xl text-center">
-        Vue + Vite + Instant DB
+        Vue + Vite + SidekickDB
       </h2>
     </div>
 

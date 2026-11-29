@@ -12,11 +12,11 @@ const routes = [
 
 <template>
   <div class="p-8">
-    <h1 class="mb-3 text-2xl">Vue + Vite + Instant Sandbox</h1>
+    <h1 class="mb-3 text-2xl">Vue + Vite + SidekickDB Sandbox</h1>
     <p class="mb-3 text-sm text-neutral-500">
       The ephemeral app id is stored in this tab's URL
       (<code>?app=&lt;id&gt;</code>). Copy the URL into another tab or window to
-      share the same Instant app — for example, to test cursors or typing
+      share the same SidekickDB app — for example, to test cursors or typing
       indicators with two peers.
     </p>
     <ul class="list-disc pl-6">
