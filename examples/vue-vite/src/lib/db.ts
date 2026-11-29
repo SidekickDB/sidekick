@@ -1,5 +1,5 @@
 import { init } from "@sidekickdb/vue";
-import schema from "../instant.schema";
+import schema from "../sidekick.schema";
 
 export const db = init({
   appId: import.meta.env.VITE_SIDEKICK_APP_ID!,

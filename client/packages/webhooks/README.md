@@ -20,7 +20,7 @@ The `Webhooks` class is re-exported from a few places. Use whichever fits your s
 
 ```ts
 import { init } from '@sidekickdb/admin';
-import schema from './instant.schema';
+import schema from './sidekick.schema';
 
 // adminToken is optional if you're only using the SDK for the receiving side
 // of webhooks (processRequest / validate / etc.). Include it if you also want
@@ -40,7 +40,7 @@ await db.webhooks.processRequest(handlers, req);
 
 ```ts
 import { PlatformApi } from '@sidekickdb/platform';
-import schema from './instant.schema';
+import schema from './sidekick.schema';
 
 // Auth is optional if you're only using PlatformApi for the receiving side of
 // webhooks. Include it if you also want to use webhooks.manager.* (or any
@@ -60,7 +60,7 @@ await webhooks.processRequest(handlers, req);
 
 ```ts
 import { Webhooks } from '@sidekickdb/webhooks';
-import schema from './instant.schema';
+import schema from './sidekick.schema';
 
 // For receiving only (validate / processRequest / processPayload), the
 // adminToken is optional — you just need appId + schema for typed handlers.
@@ -104,7 +104,7 @@ Pass it a Web [`Request`](https://developer.mozilla.org/en-US/docs/Web/API/Reque
 ```ts
 // app/api/instant-webhook/route.ts
 import { init } from '@sidekickdb/admin';
-import schema from '@/instant.schema';
+import schema from '@/sidekick.schema';
 
 const db = init({
   appId: process.env.SIDEKICK_APP_ID!,

@@ -187,10 +187,10 @@ npx create-sidekick-app@latest
 ```
 
 This connects the generated app to your self-hosted
-deployment and saves the configuration in `instant.config.ts`:
+deployment and saves the configuration in `sidekick.config.ts`:
 
 ```ts
-// instant.config.ts
+// sidekick.config.ts
 export default {
   apiURI: 'https://api.example.com',
   dashURI: 'https://dash.example.com',

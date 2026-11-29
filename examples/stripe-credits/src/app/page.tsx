@@ -1,7 +1,7 @@
 "use client";
 
 import { db } from "@/lib/db";
-import { type AppSchema } from "@/instant.schema";
+import { type AppSchema } from "@/sidekick.schema";
 import { InstaQLEntity } from "@sidekickdb/react";
 import { useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";

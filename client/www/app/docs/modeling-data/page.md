@@ -16,7 +16,7 @@ We’ll build a micro-blog to illustrate; we'll have authors, posts, comments, a
 
 ## Schema as Code
 
-With SidekickDB you can define your schema and your permissions in code. If you haven't already, use the [CLI](/docs/cli) to generate an `instant.schema.ts` and an `instant.perms.ts` file:
+With SidekickDB you can define your schema and your permissions in code. If you haven't already, use the [CLI](/docs/cli) to generate an `sidekick.schema.ts` and an `sidekick.perms.ts` file:
 
 ```shell {% showCopy=true %}
 npx @sidekickdb/cli@latest init
@@ -24,14 +24,14 @@ npx @sidekickdb/cli@latest init
 
 The CLI will guide you through picking a SidekickDB app and generate these files for you.
 
-## instant.schema.ts
+## sidekick.schema.ts
 
 Now we can define the data model for our blog!
 
-Open `instant.schema.ts`, and paste the following:
+Open `sidekick.schema.ts`, and paste the following:
 
 ```typescript {% showCopy=true %}
-// instant.schema.ts
+// sidekick.schema.ts
 
 import { i } from '@sidekickdb/react';
 
@@ -99,7 +99,7 @@ Namespaces are equivalent to "tables" in relational databases or "collections" i
 They're all defined in the `entities` section:
 
 ```typescript
-// instant.schema.ts
+// sidekick.schema.ts
 
 const _schema = i.schema({
   entities: {
@@ -115,7 +115,7 @@ const _schema = i.schema({
 Attributes are properties associated with namespaces. Each is equivalent to a "column" in relational databases or a "field" in NoSQL. For the `posts` entity, we have the `title`, `body`, and `createdAt` attributes:
 
 ```typescript
-// instant.schema.ts
+// sidekick.schema.ts
 
 const _schema = i.schema({
   entities: {
@@ -142,7 +142,7 @@ Attributes can be typed as `i.string()`, `i.number()`, `i.boolean()`, `i.date()`
 When you type `posts.title` as a `string`:
 
 ```typescript
-// instant.schema.ts
+// sidekick.schema.ts
 
 const _schema = i.schema({
   entities: {
@@ -226,7 +226,7 @@ const _schema = i.schema({
 Sometimes you'll want to introduce a unique constraint. For example, say we wanted to add friendly URLs to posts. We could introduce a `slug` attribute:
 
 ```typescript
-// instant.schema.ts
+// sidekick.schema.ts
 
 const _schema = i.schema({
   entities: {
@@ -268,7 +268,7 @@ Suppose we wanted to query for products less than $100 and order by price.
 First we make sure that the `price` attribute is indexed:
 
 ```typescript
-// instant.schema.ts
+// sidekick.schema.ts
 
 const _schema = i.schema({
   entities: {
@@ -387,7 +387,7 @@ You can also use your schema inside `init`:
 ```typescript
 import { init } from '@sidekickdb/react';
 
-import schema from '../instant.schema.ts';
+import schema from '../sidekick.schema.ts';
 
 const db = init({
   apiURI: '__API_URI__',
@@ -427,7 +427,7 @@ In the earlier sections we mentioned that new `entities` and `attributes` can be
 To prevent changes to your schema on the fly, simply add these permissions to your app.
 
 ```typescript
-// instant.perms.ts
+// sidekick.perms.ts
 import type { InstantRules } from '@sidekickdb/react';
 
 const rules = {
@@ -447,7 +447,7 @@ Once you push these permissions to production:
 npx @sidekickdb/cli@latest push perms
 ```
 
-The CLI shows the diff between your local `instant.perms.ts` and the perms on your server and asks "Push these changes to your perms?" before it updates them.
+The CLI shows the diff between your local `sidekick.perms.ts` and the perms on your server and asks "Push these changes to your perms?" before it updates them.
 
 You'll still be able to make changes in the explorer or with the CLI, but client-side transactions that try to modify your schema will fail. This means your schema is safe from unwanted changes!
 

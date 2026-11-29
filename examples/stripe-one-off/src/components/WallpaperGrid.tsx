@@ -2,7 +2,7 @@
 
 import { WallpaperCard } from "./WallpaperCard";
 import type { InstaQLEntity } from "@sidekickdb/react";
-import type { AppSchema } from "@/instant.schema";
+import type { AppSchema } from "@/sidekick.schema";
 
 type Wallpaper = InstaQLEntity<AppSchema, "wallpapers">;
 

@@ -1,5 +1,5 @@
 import { id, type InstaQLEntity } from "@sidekickdb/core";
-import type { AppSchema } from "./instant.schema";
+import type { AppSchema } from "./sidekick.schema";
 import { db } from "./lib/db";
 
 type Todo = InstaQLEntity<AppSchema, "todos", {}, undefined, true>;
