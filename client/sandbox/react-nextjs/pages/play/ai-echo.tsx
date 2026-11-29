@@ -306,7 +306,7 @@ function App({ appId }: { appId: string }) {
   const instantTransport = useMemo(() => {
     if (!adminToken) return null;
     return new DefaultChatTransport({
-      api: '/api/chat-instant',
+      api: '/api/chat-sidekick',
       body: {
         appId,
         adminToken,
@@ -318,7 +318,7 @@ function App({ appId }: { appId: string }) {
   const instantStreamTransport = useMemo(() => {
     if (!adminToken) return null;
     return new DefaultChatTransport({
-      api: '/api/chat-instant-stream',
+      api: '/api/chat-sidekick-stream',
       body: {
         appId,
         adminToken,

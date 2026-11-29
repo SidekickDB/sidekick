@@ -366,7 +366,7 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
 - core `init()` requires `apiURI` (`MissingApiURIError`) and derives
   `websocketURI` from it (`client/packages/core/src/endpoints.ts`); the devtool
   loads nothing without `devtool.dashURI`.
-- The agent rules (`client/www/lib/intern/instant-rules.md` and its copies)
+- The agent rules (`client/www/lib/intern/sidekick-rules.md` and its copies)
   pass `apiURI` in the `init` samples, tell the agent to reuse the project's
   `apiURI`, and say where the CLI gets the server and dashboard URLs.
   `client/www/__tests__/docs-samples.test.ts` fails on a rules sample without
@@ -788,6 +788,10 @@ a directory prefix or one file):
 | `client/packages/create-instant-app/` | `client/packages/create-sidekick-app/` |
 | `client/packages/create-instant-app/__tests__/e2e/create-instant-app.e2e.test.ts` | `client/packages/create-sidekick-app/__tests__/e2e/create-sidekick-app.e2e.test.ts` |
 | `client/www/app/docs/create-instant-app/` (route `/docs/create-instant-app`) | `client/www/app/docs/create-sidekick-app/` (route `/docs/create-sidekick-app`) |
+| `client/www/lib/intern/instant-rules.md` (the agent rules) | `client/www/lib/intern/sidekick-rules.md` |
+| `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md` |
+| `client/www/data/tutorial-snippets/todos-update-delete-instant.tsx` | `client/www/data/tutorial-snippets/todos-update-delete-sidekick.tsx` |
+| `client/sandbox/react-nextjs/app/api/{chat-instant,chat-instant-stream,instant}/` | `client/sandbox/react-nextjs/app/api/{chat-sidekick,chat-sidekick-stream,sidekick}/` (the routes are renamed only inside the sandbox app, `refsIn`) |
 
 The normalizer rewrites references to a moved path (`packages/create-instant-app`,
 `/docs/create-instant-app`) in every file, also in the excluded directories
@@ -1335,7 +1339,7 @@ project as SidekickDB:
   titles, UI text and comments, and six of them no longer load Instant's logo
   from www.instantdb.com. The Expo title is "My SidekickDB App" in the starter
   and in `create-sidekick-app/src/scaffold.ts`, which replaces it. The agent
-  rules (`client/www/lib/intern/instant-rules.md` and its identical copies
+  rules (`client/www/lib/intern/sidekick-rules.md` and its identical copies
   `create-sidekick-app/template/rules/AGENTS.md` and `mcp/rules/AGENTS.md`) say "SidekickDB" and do not
   mention the Python SDK.
 - Docs links in what the CLI and `create-sidekick-app` print and write, the
@@ -1627,6 +1631,30 @@ again whatever upstream adds under them. Take upstream's other changes to the
 CLI files above without the Python project type, and to `create-sidekick-app`
 without the Python base (see "No Python starter").
 
+### Removed: upstream's own site services and company pages
+
+Upstream's site hosts services and pages of its company that SidekickDB does
+not run. Deleted, with nothing that stays using them:
+
+- `client/www/app/getadb/` (the getadb.com micro-site, which provisions apps
+  on upstream's hosted service), `client/www/middleware.ts` (only the
+  getadb.com host rewrite), `client/www/public/img/getadb-ghostty.png`, the
+  getadb variable in `client/www/.env.example` and its entry in
+  `client/www/__tests__/self-hosted-network.test.tsx`.
+- `client/www/app/hiring/`, `client/www/public/img/hiring/`,
+  `client/www/app/privacy/` and `client/www/app/terms/` (upstream's careers,
+  privacy policy and terms), with their links in
+  `client/www/components/marketingUi.tsx` (also the `/status` link) and
+  `client/www/components/new-landing/Footer.tsx`, their sitemap entries
+  (`client/www/next-sitemap.config.js`) and their og-preview entries
+  (`client/www/app/intern/og-preview/page.tsx`). SidekickDB writes no policy
+  of its own here.
+
+**Resolving:** a sync reports a modify/delete conflict for a deleted file
+upstream changed: delete it again (`git rm`). In the edited files take
+upstream's other changes and keep the links out. The server side of getadb
+(`server/src/instant/dash/get_a_db.clj`) is not part of this.
+
 ### Upstream sync tooling
 
 `UPSTREAM.md` and `scripts/upstream/`. Upstream has neither, so they never
@@ -1648,7 +1676,7 @@ for the person reviewing the sync PR.
 | No new build-time or runtime contact with Instant services | The same lists, plus the report's flag when `client/www/next.config.js` changes. Also look for new fetches in build scripts and Dockerfiles before building images |
 | Wire `versions` keys unchanged | `check.mjs` fails if a session `versions` key (`'@instantdb/<pkg>': version` in `client/packages/*/src`) disappears or appears under `@sidekickdb/` |
 | Rename leftovers | `check.mjs` fails if a changed file still needs the normalizer or has a leftover (an old name the rules do not rewrite and the allowlist does not cover) |
-| LLM rules copies | `client/www/lib/intern/instant-rules.md`, `client/packages/create-sidekick-app/template/rules/AGENTS.md` and `client/packages/mcp/rules/AGENTS.md` must stay byte-identical |
+| LLM rules copies | `client/www/lib/intern/sidekick-rules.md`, `client/packages/create-sidekick-app/template/rules/AGENTS.md` and `client/packages/mcp/rules/AGENTS.md` must stay byte-identical |
 | SidekickDB's version is above the server's version minimums | `check.mjs` fails and names the minimum (file, line, enclosing def) if `version.ts` is not above every version string literal (`x.y.z`, optional `v` and `-dev`) in `server/src/instant/reactive/session.clj` and `server/src/instant/dash/routes.clj`, whatever its name or form, and if either file has no version literal. Not seen: a minimum assembled at runtime, written as a version map by hand, or defined in another server file |
 | Conflict markers | none left in changed files |
 | Licence and attribution | `LICENSE.md` unchanged; this file still accurate |

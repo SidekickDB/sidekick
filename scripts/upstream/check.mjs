@@ -974,7 +974,7 @@ export function checkConflictMarkers(files, root) {
 
 // The canonical agent rules file first, then its committed copies.
 export const LLM_RULES = [
-  "client/www/lib/intern/instant-rules.md",
+  "client/www/lib/intern/sidekick-rules.md",
   "client/packages/create-sidekick-app/template/rules/AGENTS.md",
   "client/packages/mcp/rules/AGENTS.md",
 ];

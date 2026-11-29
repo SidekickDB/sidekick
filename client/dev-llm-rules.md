@@ -81,7 +81,7 @@ Next.js 15+ app serving instantdb.com (dashboard, docs, marketing).
 
 - **`hooks/`** - Custom React hooks (`useDashFetch`, `useExplorerState`, `useOrgPaid`, `useLocalStorage`, `useMonacoJsonSchema`, etc.)
 - **`product/`** - Feature-specific utilities and examples
-- **`intern/`** - Internal tools config, docs feedback system, `instant-rules.md` (LLM rules)
+- **`intern/`** - Internal tools config, docs feedback system, `sidekick-rules.md` (LLM rules)
 - **`types.ts`**, **`contexts.ts`**, **`format.ts`**, **`markdoc.ts`**, **`monaco.ts`** - Shared utilities
 
 ### Other www directories

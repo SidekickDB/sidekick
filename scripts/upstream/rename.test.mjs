@@ -344,6 +344,48 @@ test("path rules: a docs link moved by docs-host gets the new route in one pass"
   assert.deepEqual(scanLeftovers(f, once.text), []);
 });
 
+test("path rules: refsIn keeps a route rename inside its app", () => {
+  assert.equal(
+    renamePath("client/sandbox/react-nextjs/app/api/instant/route.ts"),
+    "client/sandbox/react-nextjs/app/api/sidekick/route.ts",
+  );
+  assert.equal(
+    renamePath(
+      "client/sandbox/react-nextjs/app/api/chat-instant-stream/route.ts",
+    ),
+    "client/sandbox/react-nextjs/app/api/chat-sidekick-stream/route.ts",
+  );
+  const t =
+    "  firstPartyPath: '/api/instant',\n  api: '/api/chat-instant-stream',\n  api: '/api/chat-instant',\n";
+  assert.equal(
+    norm("client/sandbox/react-nextjs/app/play/ssr/db.ts", t),
+    "  firstPartyPath: '/api/sidekick',\n  api: '/api/chat-sidekick-stream',\n  api: '/api/chat-sidekick',\n",
+  );
+  // Elsewhere (the examples, the docs) the route keeps its name.
+  for (const f of [
+    "examples/ai-chat/src/lib/db.ts",
+    "client/www/app/docs/next-ssr/page.md",
+  ])
+    assert.equal(
+      norm(f, "  firstPartyPath: '/api/instant',\n"),
+      "  firstPartyPath: '/api/instant',\n",
+      f,
+    );
+});
+
+test("path rules: the agent rules file and its sandbox copy", () => {
+  assert.equal(
+    norm(
+      "client/www/scripts/gen-llm-rules.ts",
+      "const TEMPLATE_PATH = path.join(__dirname, '../lib/intern/instant-rules.md');\n",
+    ),
+    "const TEMPLATE_PATH = path.join(__dirname, '../lib/intern/sidekick-rules.md');\n",
+  );
+  // A longer name that ends the same is not the file.
+  const t = "see figma-make-instant-rules.md\n";
+  assert.equal(norm("client/www/a.md", t), t);
+});
+
 test("package.json: names, deps, scripts, metadata; bin alias kept", () => {
   const pkg = `{
   "name": "instant-cli",
@@ -549,7 +591,7 @@ test("docs links get SidekickDB's host only in the listed paths", () => {
       "// Docs: https://sidekickdb.co/docs/permissions\n",
     ],
     [
-      "client/www/lib/intern/instant-rules.md",
+      "client/www/lib/intern/sidekick-rules.md",
       "- [Auth](https://www.instantdb.com/docs/auth/magic-codes.md): x\n",
       "- [Auth](https://sidekickdb.co/docs/auth/magic-codes.md): x\n",
     ],
@@ -597,7 +639,6 @@ test("docs links get SidekickDB's host only in the listed paths", () => {
   for (const [f, t] of [
     ["self-hosting/README.md", "https://www.instantdb.com/docs/x\n"],
     // Files another card deletes or renames keep their links until then.
-    ["client/www/app/getadb/README.md", "https://www.instantdb.com/docs/x\n"],
     ["client/www/recipes.ts", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/mcp/README.md", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/react/src/a.ts", "https://www.instantdb.com/docs/x\n"],

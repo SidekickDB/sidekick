@@ -504,14 +504,11 @@ export function LandingFooter() {
             <div>Engineered in San Francisco</div>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
-            <NavLink href="/hiring">Hiring</NavLink>
-            {/* SidekickDB: no link to Instant's Discord. */}
+            {/* SidekickDB: no link to Instant's Discord, and none to its
+                hiring, status, privacy and terms pages. */}
             <NavLink href="https://github.com/SidekickDB/sidekick">
               GitHub
             </NavLink>
-            <NavLink href="/status">Status</NavLink>
-            <NavLink href="/privacy">Privacy Policy</NavLink>
-            <NavLink href="/terms">Terms</NavLink>
           </div>
         </div>
       </div>

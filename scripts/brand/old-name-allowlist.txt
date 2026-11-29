@@ -62,7 +62,6 @@ text | client/sandbox/** | - | visible text | sandbox apps
 text | examples/** | - | visible text | examples
 
 ## paths: card "Remove Instant: paths, Instant-only infrastructure and leftovers"
-path | client/www/** | - | paths | rules files, snippets and routes
 path | client/sandbox/** | - | paths | sandbox routes
 path | .github/** | - | paths | Instant-only workflow
 text | .github/** | - | paths | Instant-only workflows, action and image names

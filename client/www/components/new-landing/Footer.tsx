@@ -19,10 +19,8 @@ const footerLinks = {
     { href: '/tutorial', label: 'Tutorial' },
   ],
   Company: [
+    // SidekickDB: no links to Instant's careers, privacy and terms pages.
     { href: '/about', label: 'About' },
-    { href: '/hiring', label: 'Careers' },
-    { href: '/privacy', label: 'Privacy Policy' },
-    { href: '/terms', label: 'Terms' },
   ],
   Community: [{ href: githubUrl, label: 'Github' }],
 };
