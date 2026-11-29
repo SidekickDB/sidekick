@@ -4,9 +4,9 @@ import {
   generateSchemaTypescriptFile,
   validateSchema,
   SchemaValidationError,
-  InstantAPIPlatformSchema,
+  SidekickAPIPlatformSchema,
 } from '../../src/schema';
-import { apiSchemaToInstantSchemaDef } from '../../src/api';
+import { apiSchemaToSidekickSchemaDef } from '../../src/api';
 import { i } from '@sidekickdb/core';
 
 test('generates schema', () => {
@@ -29,7 +29,7 @@ test('generates schema', () => {
           },
         },
       }),
-      apiSchemaToInstantSchemaDef({
+      apiSchemaToSidekickSchemaDef({
         refs: {
           '["bookshelves" "books" "books" "bookshelves"]': {
             'required?': false,
@@ -635,10 +635,10 @@ test('attrs without checked-data-type should be any, ignoring inferred types', (
         },
       },
     },
-  } satisfies InstantAPIPlatformSchema;
+  } satisfies SidekickAPIPlatformSchema;
 
   expect(
-    apiSchemaToInstantSchemaDef(apiSchemaDef).entities.books.attrs.description
+    apiSchemaToSidekickSchemaDef(apiSchemaDef).entities.books.attrs.description
       .valueType,
   ).toBe('json');
 });

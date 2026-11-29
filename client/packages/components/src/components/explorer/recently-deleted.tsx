@@ -3,10 +3,10 @@ import { ActionForm, Button, Divider, useDialog } from '@lib/components/ui';
 import { errorToast } from '../toast';
 import { SchemaNamespace, DBAttr } from '@lib/types';
 import useSWR from 'swr';
-import { InstantReactWebDatabase } from '@sidekickdb/react';
+import { SidekickReactWebDatabase } from '@sidekickdb/react';
 import { useEffect, useState } from 'react';
 import { ArrowPathIcon, ClockIcon } from '@heroicons/react/24/outline';
-import { InstantAPIError } from '@sidekickdb/core';
+import { SidekickAPIError } from '@sidekickdb/core';
 import { ExpandableDeletedAttr } from './expandable-deleted-attr';
 import { useAttrNotes } from '@lib/hooks/useAttrNotes';
 import { useMemo } from 'react';
@@ -101,7 +101,7 @@ export function RecentlyDeletedNamespaces({
   appId,
   db,
 }: {
-  db: InstantReactWebDatabase<any>;
+  db: SidekickReactWebDatabase<any>;
   appId: string;
 }) {
   const { data, mutate } = useRecentlyDeletedAttrs(appId);
@@ -207,7 +207,7 @@ export function RecentlyDeletedNamespaces({
 export const RecentlyDeletedAttrs: React.FC<{
   namespace: SchemaNamespace;
   appId: string;
-  db: InstantReactWebDatabase<any>;
+  db: SidekickReactWebDatabase<any>;
   notes: ReturnType<typeof useAttrNotes>;
 }> = ({ namespace, appId, db, notes }) => {
   const { data, mutate, error } = useRecentlyDeletedAttrs(appId);
@@ -235,7 +235,7 @@ export const RecentlyDeletedAttrs: React.FC<{
       }
     } catch (error) {
       console.error(error);
-      if (error instanceof InstantAPIError) {
+      if (error instanceof SidekickAPIError) {
         if (error.body?.type === 'record-not-unique') {
           errorToast(
             'Attribute already exists. Rename existing attribute first and then try again to restore.',

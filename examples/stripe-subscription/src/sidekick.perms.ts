@@ -1,6 +1,6 @@
 // Docs: https://sidekickdb.co/docs/permissions
 
-import type { InstantRules } from "@sidekickdb/react";
+import type { SidekickRules } from "@sidekickdb/react";
 
 const rules = {
   posts: {
@@ -15,6 +15,6 @@ const rules = {
       content: "!data.isPremium || isSubscriber",
     },
   },
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;

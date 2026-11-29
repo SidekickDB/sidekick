@@ -3,11 +3,11 @@ import config from '../config';
 import {
   EntitiesDef,
   init,
-  InstantReactAbstractDatabase,
-  InstantSchemaDef,
-  InstantConfig,
+  SidekickReactAbstractDatabase,
+  SidekickSchemaDef,
+  SidekickConfig,
   LinksDef,
-  InstantReactWebDatabase,
+  SidekickReactWebDatabase,
 } from '@sidekickdb/react';
 import { ReactNode, useEffect, useState } from 'react';
 import { RoomsDef, TransactionChunk } from '../../../packages/core/dist/esm';
@@ -33,7 +33,7 @@ type Cfg<
   Links extends LinksDef<Entities>,
   Rooms extends RoomsDef,
   UseDates extends boolean,
-> = InstantConfig<InstantSchemaDef<Entities, Links, Rooms>, UseDates>;
+> = SidekickConfig<SidekickSchemaDef<Entities, Links, Rooms>, UseDates>;
 
 type DB<
   Entities extends EntitiesDef,
@@ -41,8 +41,8 @@ type DB<
   Rooms extends RoomsDef,
   UseDates extends boolean,
   Config extends Cfg<Entities, Links, Rooms, UseDates>,
-> = InstantReactAbstractDatabase<
-  InstantSchemaDef<Entities, Links, Rooms>,
+> = SidekickReactAbstractDatabase<
+  SidekickSchemaDef<Entities, Links, Rooms>,
   UseDates,
   Config
 >;
@@ -60,7 +60,7 @@ const ShowWhenConnected = ({
   db,
 }: {
   children: ReactNode;
-  db: InstantReactWebDatabase<InstantSchemaDef<any, any, any>, any, any>;
+  db: SidekickReactWebDatabase<SidekickSchemaDef<any, any, any>, any, any>;
 }) => {
   const dbStatus = db.useConnectionStatus();
   return dbStatus === 'authenticated' ? children : null;
@@ -79,7 +79,7 @@ export async function provisionEphemeralApp<
   useDateObjects,
 }: {
   perms?: any;
-  schema?: InstantSchemaDef<Entities, Links, Rooms>;
+  schema?: SidekickSchemaDef<Entities, Links, Rooms>;
   onCreateApp?: OnCreateApp<Entities, Links, Rooms, UseDates, Config>;
   useDateObjects?: UseDates;
 }) {
@@ -146,7 +146,7 @@ function AppPage<
   waitForDBConnected,
 }: {
   urlAppId: string | undefined;
-  schema?: InstantSchemaDef<Entities, Links, Rooms>;
+  schema?: SidekickSchemaDef<Entities, Links, Rooms>;
   perms?: any;
   onCreateApp?: (
     db: DB<Entities, Links, Rooms, UseDates, Config>,
@@ -357,7 +357,7 @@ function Page<
   useDateObjects,
   waitForDBConnected,
 }: {
-  schema?: InstantSchemaDef<Entities, Links, Rooms>;
+  schema?: SidekickSchemaDef<Entities, Links, Rooms>;
   perms?: any;
   onCreateApp?: OnCreateApp<Entities, Links, Rooms, UseDates, Config>;
   Component: React.ComponentType<{

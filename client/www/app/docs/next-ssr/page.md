@@ -103,7 +103,7 @@ export const db = init({
   apiURI: '__API_URI__',
   appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
   schema,
-  firstPartyPath: '/api/instant',
+  firstPartyPath: '/api/sidekick',
 });
 ```
 
@@ -113,60 +113,60 @@ Note that we also included `firstPartyPath`. This lets us sync auth between clie
 
 Syncing auth is covered in more detail [here](/docs/backend#syncing-auth), but we'll reproduce the main steps to make this tutorial easy to follow.
 
-Let's create a route handler under `app/api/instant/route.ts`:
+Let's create a route handler under `app/api/sidekick/route.ts`:
 
 ```typescript {% showCopy=true %}
-// src/app/api/instant/route.ts
-import { createInstantRouteHandler } from '@sidekickdb/react/nextjs';
+// src/app/api/sidekick/route.ts
+import { createSidekickRouteHandler } from '@sidekickdb/react/nextjs';
 
-export const { POST } = createInstantRouteHandler({
+export const { POST } = createSidekickRouteHandler({
   appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
 });
 ```
 
 Once we do this, SidekickDB can start to detect the logged-in user both in the browser and on the server.
 
-### 3. Create an InstantProvider
+### 3. Create an SidekickProvider
 
-SSR relies on suspense. To support that we’ll need to make an `InstantProvider` component:
+SSR relies on suspense. To support that we’ll need to make an `SidekickProvider` component:
 
 ```typescript {% showCopy=true %}
-// src/InstantProvider.tsx
+// src/SidekickProvider.tsx
 "use client";
 import { db } from "@/app/lib/db";
 import { type User } from "@sidekickdb/react";
-import { InstantSuspenseProvider } from "@sidekickdb/react/nextjs";
+import { SidekickSuspenseProvider } from "@sidekickdb/react/nextjs";
 import React from "react";
 
-export const InstantProvider = ({
+export const SidekickProvider = ({
   children,
   user,
 }: {
   children: React.ReactNode;
   user: User;
 }) => (
-  <InstantSuspenseProvider user={user} db={db}>
+  <SidekickSuspenseProvider user={user} db={db}>
     {children}
-  </InstantSuspenseProvider>
+  </SidekickSuspenseProvider>
 );
 ```
 
 ### 4. Update layout.tsx
 
-Now we’ll want to use our InstantProvider in a server component, usually `app/layout.tsx`:
+Now we’ll want to use our SidekickProvider in a server component, usually `app/layout.tsx`:
 
 ```typescript {% showCopy=true %}
 // src/app/layout.tsx
-import { getUnverifiedUserFromInstantCookie } from "@sidekickdb/react/nextjs";
-import { InstantProvider } from "@/InstantProvider";
+import { getUnverifiedUserFromSidekickCookie } from "@sidekickdb/react/nextjs";
+import { SidekickProvider } from "@/SidekickProvider";
 
 export default async function RootLayout({ children }) {
-  const user = await getUnverifiedUserFromInstantCookie(process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!);
+  const user = await getUnverifiedUserFromSidekickCookie(process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!);
 
   return (
     <html>
       <body>
-        <InstantProvider user={user}>{children}</InstantProvider>
+        <SidekickProvider user={user}>{children}</SidekickProvider>
       </body>
     </html>
   );
@@ -195,4 +195,4 @@ export default function Page() {
 
 Note how there’s no `isLoading` or `error` state from db.useSuspenseQuery! This is handled using [React Suspense](https://react.dev/reference/react/Suspense), which makes sure we have the data when we render this page.
 
-If your code uses `useUser`, `useAuth`, or `db.SignedIn`/`db.SignedOut`, it will initially use the `user` value you provided to `InstantProvider` instead of a pending state. These hooks/components will continue to be reactive.
+If your code uses `useUser`, `useAuth`, or `db.SignedIn`/`db.SignedOut`, it will initially use the `user` value you provided to `SidekickProvider` instead of a pending state. These hooks/components will continue to be reactive.

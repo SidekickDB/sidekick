@@ -3,8 +3,8 @@ import type {
   InstaQLResponse,
   ValidQuery,
   InfiniteQuerySubscription,
-  InstantCoreDatabase,
-  InstantSchemaDef,
+  SidekickCoreDatabase,
+  SidekickSchemaDef,
   InstaQLOptions,
 } from '@sidekickdb/core';
 import { shallowRef, ref, watch, toValue } from 'vue';
@@ -13,7 +13,7 @@ import type { ShallowRef, Ref, MaybeRefOrGetter } from 'vue';
 import { tryOnScopeDispose } from './utils.js';
 
 export type InfiniteQueryResult<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean,
 > = {
@@ -37,11 +37,11 @@ export type InfiniteQueryResult<
  *    });
  */
 export function useInfiniteQuery<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean,
 >(
-  core: InstantCoreDatabase<Schema, UseDates>,
+  core: SidekickCoreDatabase<Schema, UseDates>,
   query: MaybeRefOrGetter<Q | null>,
   opts?: MaybeRefOrGetter<InstaQLOptions | undefined>,
 ): InfiniteQueryResult<Schema, Q, UseDates> {

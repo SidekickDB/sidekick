@@ -9,11 +9,11 @@ import {
   SubsectionHeading,
   TextInput,
 } from '@/components/ui';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import { addClient, findName, updateClient } from './shared';
 import {
-  InstantApp,
-  InstantIssue,
+  SidekickApp,
+  SidekickIssue,
   OAuthClient,
   OAuthServiceProvider,
 } from '@/lib/types';
@@ -68,7 +68,7 @@ function FirebaseProjectEditor({
   client,
   onUpdateClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   onUpdateClient: (client: OAuthClient) => void;
 }) {
@@ -112,7 +112,7 @@ function FirebaseProjectEditor({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) ||
+        messageFromSidekickError(e as SidekickIssue) ||
         'Error updating project ID.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
@@ -181,7 +181,7 @@ export function FirebaseClient({
   client,
   onUpdateClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   onUpdateClient: (client: OAuthClient) => void;
 }) {
@@ -227,7 +227,7 @@ export function AddFirebaseClientForm({
   onCancel,
   usedClientNames,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   provider: OAuthServiceProvider;
   onAddClient: (client: OAuthClient) => void;
   onCancel: () => void;
@@ -273,7 +273,8 @@ export function AddFirebaseClientForm({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) || 'Error creating client.';
+        messageFromSidekickError(e as SidekickIssue) ||
+        'Error creating client.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
       setIsLoading(false);

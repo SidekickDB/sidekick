@@ -2,7 +2,7 @@ import { Effect, Layer, Ref } from 'effect';
 import * as NodeHttpClient from '@effect/platform-node/NodeHttpClient';
 import { PlatformApi } from '../src/context/platformApi.ts';
 import { CurrentApp } from '../src/context/currentApp.ts';
-import { InstantHttpAuthedLive, InstantHttpLive } from '../src/lib/http.ts';
+import { SidekickHttpAuthedLive, SidekickHttpLive } from '../src/lib/http.ts';
 import { AuthToken } from '../src/context/authToken.ts';
 import { GlobalOpts } from '../src/context/globalOpts.ts';
 
@@ -19,9 +19,9 @@ export const getAppLayer = (title: string) =>
 
     const test = Layer.mergeAll(
       Layer.provideMerge(
-        InstantHttpAuthedLive,
+        SidekickHttpAuthedLive,
         Layer.merge(
-          InstantHttpLive.pipe(Layer.provide(NodeHttpClient.layer)),
+          SidekickHttpLive.pipe(Layer.provide(NodeHttpClient.layer)),
           Layer.succeed(AuthToken, {
             getAuthToken: Ref.get(authTokenRef),
             getSource: Effect.succeed('env' as const),

@@ -64,11 +64,16 @@ function searchedDirs(cwd: string) {
 }
 
 /**
- * The old-named file to rename and its new name. The search goes from the
- * working directory up, as the loader does, through the same candidate
- * places at each level: a sidekick.* file of this kind ends it, otherwise an
- * old-named one at one of those places is reported. An explicit path (an
- * environment variable, --file) is used as given, so it is not checked.
+ * The old-named file to rename and its new name. The search covers the same
+ * directories and candidate places as the loader, but level by level: at
+ * each directory, from the working directory up, a sidekick.* file of this
+ * kind ends it, otherwise an old-named one at one of those places is
+ * reported. The loader goes candidate by candidate instead (each candidate
+ * through every level, the first with a match wins), so it may load a
+ * sidekick.* file further up than an old-named one this reports. That errs
+ * on the safe side: it stops whenever an old-named file is nearer than every
+ * sidekick.* file. An explicit path (an environment variable, --file) is used
+ * as given, so it is not checked.
  */
 export function findOldConfigFile(
   kind: ConfigFileKind,

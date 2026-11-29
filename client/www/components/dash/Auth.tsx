@@ -8,7 +8,7 @@ import config, {
 } from '@/lib/config';
 import googleIconSvg from '../../public/img/google_g.svg';
 import Image from 'next/image';
-import { InstantIssue } from '@/lib/types';
+import { SidekickIssue } from '@/lib/types';
 import { url } from '@/lib/url';
 import { useRouter } from 'next/router';
 import { usePostHog } from 'posthog-js/react';
@@ -259,7 +259,7 @@ export default function Auth(props: {
   );
 }
 
-function errorFromVerifyMagicCode(res: InstantIssue): string {
+function errorFromVerifyMagicCode(res: SidekickIssue): string {
   const errorType = res.body?.type;
   switch (errorType) {
     case 'param-missing':
@@ -281,7 +281,7 @@ function magicCodeDefaultError() {
     : 'Uh oh, something went wrong, please ping us!';
 }
 
-function errorFromSendMagicCode(res: InstantIssue): string {
+function errorFromSendMagicCode(res: SidekickIssue): string {
   // Widen: the dash API returns error types the SDK union doesn't know about.
   const errorType: string | undefined = res.body?.type;
   const defaultMsg = magicCodeDefaultError();

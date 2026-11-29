@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { InstantSchemaDef } from '@sidekickdb/core';
-  import type { InstantSvelteDatabase } from './InstantSvelteDatabase.svelte.js';
+  import type { SidekickSchemaDef } from '@sidekickdb/core';
+  import type { SidekickSvelteDatabase } from './SidekickSvelteDatabase.svelte.js';
   import type { Snippet } from 'svelte';
 
   let { db, children }: {
-    db: InstantSvelteDatabase<InstantSchemaDef<any, any, any>>;
+    db: SidekickSvelteDatabase<SidekickSchemaDef<any, any, any>>;
     children: Snippet;
   } = $props();
 

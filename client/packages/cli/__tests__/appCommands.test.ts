@@ -8,7 +8,7 @@ import { Effect, Layer, Logger } from 'effect';
 import { GlobalOpts } from '../src/context/globalOpts.ts';
 import { CurrentApp } from '../src/context/currentApp.ts';
 import type { CurrentAppInfo } from '../src/context/currentApp.ts';
-import { InstantHttp, InstantHttpAuthed } from '../src/lib/http.ts';
+import { SidekickHttp, SidekickHttpAuthed } from '../src/lib/http.ts';
 
 vi.mock('../src/index.ts', () => ({}));
 
@@ -89,8 +89,8 @@ const loggerLayer = Logger.replace(
 const baseLayer = (opts: { yes?: boolean; currentApp?: CurrentAppInfo }) =>
   Layer.mergeAll(
     Layer.succeed(GlobalOpts, { yes: opts.yes ?? true }),
-    Layer.succeed(InstantHttpAuthed, makeHttp()),
-    Layer.succeed(InstantHttp, makeHttp()),
+    Layer.succeed(SidekickHttpAuthed, makeHttp()),
+    Layer.succeed(SidekickHttp, makeHttp()),
     loggerLayer,
     opts.currentApp ? Layer.succeed(CurrentApp, opts.currentApp) : Layer.empty,
   );

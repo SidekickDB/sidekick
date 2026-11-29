@@ -5,8 +5,8 @@ import { useContext, useEffect, useState } from 'react';
 import { Button } from '../ui';
 import { friendlyErrorMessage, useAuthedFetch } from '@/lib/auth';
 import { loadStripe } from '@stripe/stripe-js/pure';
-import { messageFromInstantError } from '@/lib/errors';
-import { InstantIssue } from '@sidekickdb/core';
+import { messageFromSidekickError } from '@/lib/errors';
+import { SidekickIssue } from '@sidekickdb/core';
 import { errorToast } from '@/lib/toast';
 import { useFetchedDash } from './MainDashLayout';
 
@@ -56,7 +56,7 @@ async function createPortalSession(orgId: string, token: string) {
     })
     .catch((err) => {
       const message =
-        messageFromInstantError(err as InstantIssue) || stripeErrorMessage();
+        messageFromSidekickError(err as SidekickIssue) || stripeErrorMessage();
       const friendlyMessage = friendlyErrorMessage('dash-billing', message);
       errorToast(friendlyMessage);
       console.error(err);
@@ -97,7 +97,7 @@ async function createCheckoutSession(orgId: string, token: string) {
     })
     .catch((err) => {
       const message =
-        messageFromInstantError(err as InstantIssue) || stripeErrorMessage();
+        messageFromSidekickError(err as SidekickIssue) || stripeErrorMessage();
       const friendlyMessage = friendlyErrorMessage('dash-billing', message);
       errorToast(friendlyMessage);
       console.error(err);

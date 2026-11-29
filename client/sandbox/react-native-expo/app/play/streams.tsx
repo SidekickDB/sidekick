@@ -7,7 +7,7 @@ import {
   ScrollView,
   StyleSheet,
 } from 'react-native';
-import { i, id, InstantReactNativeDatabase } from '@sidekickdb/react-native';
+import { i, id, SidekickReactNativeDatabase } from '@sidekickdb/react-native';
 import EphemeralAppPage, {
   ResetButton,
 } from '../../components/EphemeralAppPage';
@@ -46,7 +46,7 @@ function Writer({
   clientId,
   setClientId,
 }: {
-  db: InstantReactNativeDatabase<Schema, false>;
+  db: SidekickReactNativeDatabase<Schema, false>;
   clientId: string;
   setClientId: (id: string) => void;
 }) {
@@ -237,7 +237,7 @@ function Reader({
   db,
   defaultClientId,
 }: {
-  db: InstantReactNativeDatabase<Schema, false>;
+  db: SidekickReactNativeDatabase<Schema, false>;
   defaultClientId: string;
 }) {
   const [clientId, setClientId] = useState(defaultClientId);
@@ -381,7 +381,7 @@ function App({
   db,
   onReset,
 }: {
-  db: InstantReactNativeDatabase<Schema, false>;
+  db: SidekickReactNativeDatabase<Schema, false>;
   onReset?: () => void;
 }) {
   const [clientId, setClientId] = useState('');

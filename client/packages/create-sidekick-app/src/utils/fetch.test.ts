@@ -10,12 +10,12 @@ describe('Instant origins', () => {
     vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.instant.example');
     vi.stubEnv('SIDEKICK_CLI_DASH_URI', 'https://dash.instant.example');
 
-    const { instantBackendOrigin, instantDashOrigin } = await import(
+    const { sidekickBackendOrigin, sidekickDashOrigin } = await import(
       './fetch.js'
     );
 
-    expect(instantBackendOrigin).toBe('https://api.instant.example');
-    expect(instantDashOrigin).toBe('https://dash.instant.example');
+    expect(sidekickBackendOrigin).toBe('https://api.instant.example');
+    expect(sidekickDashOrigin).toBe('https://dash.instant.example');
   });
 
   it('uses localhost defaults in CLI dev mode', async () => {
@@ -23,12 +23,12 @@ describe('Instant origins', () => {
     vi.stubEnv('SIDEKICK_CLI_DASH_URI', '');
     vi.stubEnv('SIDEKICK_CLI_DEV', '1');
 
-    const { instantBackendOrigin, instantDashOrigin } = await import(
+    const { sidekickBackendOrigin, sidekickDashOrigin } = await import(
       './fetch.js'
     );
 
-    expect(instantBackendOrigin).toBe('http://localhost:8888');
-    expect(instantDashOrigin).toBe('http://localhost:3000');
+    expect(sidekickBackendOrigin).toBe('http://localhost:8888');
+    expect(sidekickDashOrigin).toBe('http://localhost:3000');
   });
 
   it('has no default server or dashboard', async () => {
@@ -37,14 +37,14 @@ describe('Instant origins', () => {
     vi.stubEnv('SIDEKICK_CLI_DEV', '');
 
     const {
-      instantBackendOrigin,
-      instantDashOrigin,
+      sidekickBackendOrigin,
+      sidekickDashOrigin,
       requireBackendOrigin,
       requireDashOrigin,
     } = await import('./fetch.js');
 
-    expect(instantBackendOrigin).toBeNull();
-    expect(instantDashOrigin).toBeNull();
+    expect(sidekickBackendOrigin).toBeNull();
+    expect(sidekickDashOrigin).toBeNull();
     expect(() => requireBackendOrigin()).toThrow(
       'No SidekickDB server URL configured. Set the SIDEKICK_CLI_API_URI environment variable',
     );

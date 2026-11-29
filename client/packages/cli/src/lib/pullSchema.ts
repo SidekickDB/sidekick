@@ -1,6 +1,6 @@
 import { FileSystem, HttpClientResponse, Path } from '@effect/platform';
 import {
-  apiSchemaToInstantSchemaDef,
+  apiSchemaToSidekickSchemaDef,
   generateSchemaTypescriptFile,
 } from '@sidekickdb/platform';
 import { Effect, Schema } from 'effect';
@@ -10,7 +10,7 @@ import { UI } from '../ui/index.ts';
 import { getSchemaPathToWrite } from '../util/findConfigCandidates.ts';
 import { CurrentApp } from '../context/currentApp.ts';
 import { ProjectInfo } from '../context/projectInfo.ts';
-import { InstantHttpAuthed, withCommand } from './http.ts';
+import { SidekickHttpAuthed, withCommand } from './http.ts';
 import { promptOk } from './ui.ts';
 import { ReadSchemaFileError } from './pushSchema.ts';
 import { mergeSchema, MergeSchemaError } from '../util/mergeSchema.ts';
@@ -26,7 +26,7 @@ export const pullSchema = ({
     yield* failOnOldConfigFiles(['schema']);
     yield* Effect.log('Pulling schema...');
     const { appId } = yield* CurrentApp;
-    const http = yield* InstantHttpAuthed;
+    const http = yield* SidekickHttpAuthed;
 
     const schemaResponse = yield* http
       .pipe(withCommand('pull'))
@@ -51,7 +51,7 @@ export const pullSchema = ({
     );
     const shortSchemaPath = getSchemaPathToWrite(prevSchemaFile?.path);
     const path = yield* Path.Path;
-    const { pkgDir, instantModuleName } = yield* ProjectInfo;
+    const { pkgDir, sidekickModuleName } = yield* ProjectInfo;
     const schemaPath = path.join(pkgDir, shortSchemaPath);
 
     if (prevSchemaFile) {
@@ -65,8 +65,8 @@ export const pullSchema = ({
 
     let newSchemaContent = generateSchemaTypescriptFile(
       prevSchemaFile?.schema,
-      apiSchemaToInstantSchemaDef(schemaResponse.schema),
-      instantModuleName,
+      apiSchemaToSidekickSchemaDef(schemaResponse.schema),
+      sidekickModuleName,
     );
 
     if (prevSchemaFile && experimentalTypePreservation) {

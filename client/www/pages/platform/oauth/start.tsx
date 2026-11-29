@@ -4,9 +4,9 @@ import { AppLogo } from '@/components/dash/OAuthApps';
 import { Button, Content, FullscreenLoading } from '@/components/ui';
 import { useAuthToken } from '@/lib/auth';
 import config from '@/lib/config';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import { jsonFetch } from '@/lib/fetch';
-import { InstantIssue } from '@/lib/types';
+import { SidekickIssue } from '@/lib/types';
 import { useEffect, useRef, useState } from 'react';
 
 /*
@@ -21,8 +21,8 @@ function InvalidRedirect({
   explanation: string;
   error?: unknown;
 }) {
-  const instantError = error
-    ? messageFromInstantError(error as InstantIssue)
+  const sidekickError = error
+    ? messageFromSidekickError(error as SidekickIssue)
     : null;
   return (
     <div className="flex h-full items-center justify-center p-4">
@@ -37,8 +37,8 @@ function InvalidRedirect({
             It looks like you're trying to give an external service access to
             your SidekickDB account, but {explanation}.
           </p>
-          {instantError ? (
-            <p className="border-l-4 pl-2">{instantError}</p>
+          {sidekickError ? (
+            <p className="border-l-4 pl-2">{sidekickError}</p>
           ) : null}
           {/* SidekickDB: no link to upstream's Discord. */}
           <p>

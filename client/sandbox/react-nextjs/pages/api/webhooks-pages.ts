@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { id, init, InstantError } from '@sidekickdb/admin';
+import { id, init, SidekickError } from '@sidekickdb/admin';
 
 export const config = {
   api: { bodyParser: false },
@@ -44,7 +44,7 @@ export default async function handler(
     const status = webhookConfig?.[0]?.nextStatusCode ?? 200;
     return res.status(status).json({ ok: status === 200, status });
   } catch (err) {
-    if (err instanceof InstantError) {
+    if (err instanceof SidekickError) {
       console.warn('[webhooks-pages] rejected', err.message, err.hint);
       return res
         .status(400)

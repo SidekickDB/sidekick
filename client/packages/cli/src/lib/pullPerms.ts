@@ -1,6 +1,6 @@
 import { Effect, Option, Schema } from 'effect';
 import { CurrentApp } from '../context/currentApp.ts';
-import { InstantHttpAuthed, withCommand } from './http.ts';
+import { SidekickHttpAuthed, withCommand } from './http.ts';
 import { HttpClientResponse } from '@effect/platform';
 import { readLocalPermsFile } from '../old.js';
 import { getPermsPathToWrite } from '../util/findConfigCandidates.ts';
@@ -17,7 +17,7 @@ export const pullPerms = Effect.gen(function* () {
   yield* failOnOldConfigFiles(['perms']);
   yield* Effect.log('\nPulling perms...');
   const { appId } = yield* CurrentApp;
-  const http = yield* InstantHttpAuthed;
+  const http = yield* SidekickHttpAuthed;
   const permsResponse = yield* http
     .pipe(withCommand('pull'))
     .get(`/dash/apps/${appId}/perms/pull`)
@@ -40,10 +40,10 @@ export const pullPerms = Effect.gen(function* () {
     });
     if (!shouldContinue) return;
   }
-  const { instantModuleName, pkgDir } = yield* ProjectInfo;
+  const { sidekickModuleName, pkgDir } = yield* ProjectInfo;
   const fileContent = generatePermsTypescriptFile(
     permsResponse?.perms || {},
-    instantModuleName,
+    sidekickModuleName,
   );
 
   const path = yield* Path.Path;

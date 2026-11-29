@@ -62,7 +62,7 @@ You can also configure your editor to connect to your local MCP. Here's an examp
 ```json
 {
   "mcpServers": {
-    "instant": {
+    "sidekickdb": {
       "command": "node",
       "args": [
         "<path-to-your-checkout>/client/packages/mcp/dist/index.js",

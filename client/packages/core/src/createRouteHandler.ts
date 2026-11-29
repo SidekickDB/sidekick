@@ -1,6 +1,6 @@
 import type {
-  InstantRouteHandlerBody,
-  InstantRouteHandlerPayloadByType,
+  SidekickRouteHandlerBody,
+  SidekickRouteHandlerPayloadByType,
 } from './routeHandlerProtocol.ts';
 
 type CreateRouteHandlerConfig = {
@@ -9,7 +9,7 @@ type CreateRouteHandlerConfig = {
 
 function createUserSyncResponse(
   config: CreateRouteHandlerConfig,
-  user: InstantRouteHandlerPayloadByType['sync-user']['user'],
+  user: SidekickRouteHandlerPayloadByType['sync-user']['user'],
 ) {
   if (user && user.refresh_token) {
     return new Response(JSON.stringify({ ok: true }), {
@@ -37,10 +37,12 @@ function errorResponse(status: number, message: string) {
   });
 }
 
-export const createInstantRouteHandler = (config: CreateRouteHandlerConfig) => {
+export const createSidekickRouteHandler = (
+  config: CreateRouteHandlerConfig,
+) => {
   return {
     POST: async (req: Request) => {
-      let body: Partial<InstantRouteHandlerBody>;
+      let body: Partial<SidekickRouteHandlerBody>;
       try {
         body = await req.json();
       } catch {

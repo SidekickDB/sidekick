@@ -4,8 +4,8 @@ import {
   tx,
   id,
   i,
-  InstantReactAbstractDatabase,
-  InstantSchemaDef,
+  SidekickReactAbstractDatabase,
+  SidekickSchemaDef,
 } from '@sidekickdb/react';
 import config from '../../config';
 import EphemeralAppPage from '../../components/EphemeralAppPage';
@@ -76,7 +76,7 @@ const perms = {
   },
 };
 
-function Login({ db }: { db: InstantReactAbstractDatabase<Schema> }) {
+function Login({ db }: { db: SidekickReactAbstractDatabase<Schema> }) {
   const [state, setState] = useState({
     sentEmail: '',
     email: '',
@@ -145,7 +145,7 @@ function Example({
   db,
   user,
 }: {
-  db: InstantReactAbstractDatabase<Schema>;
+  db: SidekickReactAbstractDatabase<Schema>;
   user: { id: string };
 }) {
   const { isLoading, error, data } = db.useQuery({

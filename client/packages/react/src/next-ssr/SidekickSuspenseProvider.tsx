@@ -1,17 +1,17 @@
 'use client';
-// InstantSuspenseProvider can only be used in a client context so this prevents errors from trying to use it in a server component.
+// SidekickSuspenseProvider can only be used in a client context so this prevents errors from trying to use it in a server component.
 
 import {
   FrameworkClient,
-  InstantConfig,
-  InstantSchemaDef,
+  SidekickConfig,
+  SidekickSchemaDef,
   InstaQLResponse,
   PageInfoResponse,
   RuleParams,
   User,
   ValidQuery,
 } from '@sidekickdb/core';
-import InstantReactWebDatabase from '../InstantReactWebDatabase.ts';
+import SidekickReactWebDatabase from '../SidekickReactWebDatabase.ts';
 import {
   createHydrationStreamProvider,
   isServer,
@@ -26,16 +26,16 @@ import {
   useEffect,
 } from 'react';
 import {
-  InstantReactAbstractDatabase,
+  SidekickReactAbstractDatabase,
   useQueryInternal,
 } from '@sidekickdb/react-common';
 
-type InstantSuspenseProviderProps<
-  Schema extends InstantSchemaDef<any, any, any>,
+type SidekickSuspenseProviderProps<
+  Schema extends SidekickSchemaDef<any, any, any>,
 > = {
   nonce?: string;
   children: React.ReactNode;
-  db: InstantReactWebDatabase<Schema, any>;
+  db: SidekickReactWebDatabase<Schema, any>;
   user?: User | null;
 };
 
@@ -51,10 +51,10 @@ export const SuspsenseQueryContext =
 
 // Creates a typed useSuspense hook
 export const createUseSuspenseQuery = <
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean,
 >(
-  _db: InstantReactWebDatabase<Schema, UseDates>,
+  _db: SidekickReactWebDatabase<Schema, UseDates>,
 ): (<Q extends ValidQuery<Q, Schema>>(
   q: Q,
   opts?: {
@@ -117,7 +117,7 @@ function makeUseSuspenseQueryServer(client: FrameworkClient) {
 }
 
 function makeUseSuspenseQueryClient(
-  db: InstantReactAbstractDatabase<any, any>,
+  db: SidekickReactAbstractDatabase<any, any>,
   client: FrameworkClient,
 ) {
   function getEntry(query: any, opts: SuspenseQueryOpts, allowFetch: boolean) {
@@ -199,7 +199,7 @@ function makeUseSuspenseQueryClient(
 }
 
 function createFrameworkClient(
-  db: InstantReactAbstractDatabase<any, any>,
+  db: SidekickReactAbstractDatabase<any, any>,
   user: User | null | undefined,
 ) {
   if (isServer) {
@@ -226,11 +226,11 @@ function createFrameworkClient(
   return client;
 }
 
-export const InstantSuspenseProvider = (
-  props: InstantSuspenseProviderProps<any>,
+export const SidekickSuspenseProvider = (
+  props: SidekickSuspenseProviderProps<any>,
 ) => {
   if (!props.db) {
-    throw new Error('Must provide db to InstantSuspenseProvider');
+    throw new Error('Must provide db to SidekickSuspenseProvider');
   }
 
   const db = props.db;

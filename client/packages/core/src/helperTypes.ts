@@ -6,84 +6,84 @@ import type {
 } from './queryTypes.ts';
 import type {
   IContainEntitiesAndLinks,
-  InstantSchemaDef,
+  SidekickSchemaDef,
 } from './schemaTypes.ts';
-import type { IInstantDatabase } from './coreTypes.ts';
+import type { ISidekickDatabase } from './coreTypes.ts';
 
 /**
  * @deprecated
- * `InstantQuery` is deprecated. Use `InstaQLParams` instead.
+ * `SidekickQuery` is deprecated. Use `InstaQLParams` instead.
  *
  * @example
  *  // Before
  *  const db = init_experimental({ ...config, schema });
  *  type DB = typeof db;
- *  const myQuery = { ... } satisfies InstantQuery<DB>;
+ *  const myQuery = { ... } satisfies SidekickQuery<DB>;
  *
  *  // After
  *  type Schema = typeof schema;
  *  const myQuery = { ... } satisfies InstaQLParams<Schema>;
  */
-export type InstantQuery<DB extends IInstantDatabase<any>> =
-  DB extends IInstantDatabase<infer Schema> ? InstaQLParams<Schema> : never;
+export type SidekickQuery<DB extends ISidekickDatabase<any>> =
+  DB extends ISidekickDatabase<infer Schema> ? InstaQLParams<Schema> : never;
 
 /**
  * @deprecated
- * `InstantQueryResult` is deprecated. Use `InstaQLResult` instead.
+ * `SidekickQueryResult` is deprecated. Use `InstaQLResult` instead.
  *
  * @example
  * // Before
  * const db = init_experimental({ ...config, schema });
  * type DB = typeof db;
- * type MyQueryResult = InstantQueryResult<DB, typeof myQuery>;
+ * type MyQueryResult = SidekickQueryResult<DB, typeof myQuery>;
  *
  * // After
  * type Schema = typeof schema;
  * type MyQueryResult = InstaQLResult<Schema, typeof myQuery>;
  */
-export type InstantQueryResult<DB extends IInstantDatabase<any>, Q> =
-  DB extends IInstantDatabase<infer Schema>
+export type SidekickQueryResult<DB extends ISidekickDatabase<any>, Q> =
+  DB extends ISidekickDatabase<infer Schema>
     ? Q extends InstaQLParams<Schema> | undefined
       ? InstaQLResult<Schema, Remove$<Q>>
       : never
     : never;
 /**
  * @deprecated
- * `InstantSchema` is deprecated. Use typeof schema directly:
+ * `SidekickSchema` is deprecated. Use typeof schema directly:
  * @example
  * // Before
  * const db = init_experimental({ ...config, schema });
- * type Schema = InstantSchema<typeof db>;
+ * type Schema = SidekickSchema<typeof db>;
  *
  * // After
  * type Schema = typeof schema;
  */
-export type InstantSchema<DB extends IInstantDatabase<any>> =
-  DB extends IInstantDatabase<infer Schema> ? Schema : never;
+export type SidekickSchema<DB extends ISidekickDatabase<any>> =
+  DB extends ISidekickDatabase<infer Schema> ? Schema : never;
 
 /**
  * @deprecated
- * `InstantEntity` is deprecated. Use `InstaQLEntity` instead.
+ * `SidekickEntity` is deprecated. Use `InstaQLEntity` instead.
  *
  * @example
  * // Before
  * const db = init_experimental({ ...config, schema });
  * type DB = typeof db;
- * type MyEntity = InstantEntity<DB, "myEntityName">;
+ * type MyEntity = SidekickEntity<DB, "myEntityName">;
  *
  * // After
  * type Schema = typeof schema;
  * type MyEntity = InstaQLEntity<Schema, "myEntityName">;
  */
-export type InstantEntity<
-  DB extends IInstantDatabase<any>,
-  EntityName extends DB extends IInstantDatabase<infer Schema>
+export type SidekickEntity<
+  DB extends ISidekickDatabase<any>,
+  EntityName extends DB extends ISidekickDatabase<infer Schema>
     ? Schema extends IContainEntitiesAndLinks<infer Entities, any>
       ? keyof Entities
       : never
     : never,
   Query extends
-    | (DB extends IInstantDatabase<infer Schema>
+    | (DB extends ISidekickDatabase<infer Schema>
         ? Schema extends IContainEntitiesAndLinks<infer Entities, any>
           ? {
               [QueryPropName in keyof Entities[EntityName]['links']]?: any;
@@ -92,24 +92,24 @@ export type InstantEntity<
         : never)
     | {} = {},
 > =
-  DB extends IInstantDatabase<infer Schema>
+  DB extends ISidekickDatabase<infer Schema>
     ? InstaQLEntity<Schema, EntityName, Query>
     : never;
 
 /**
  * @deprecated
- * `InstantSchemaDatabase` is deprecated. You generally don't need to
- * create a return type for a DB. But, if you like you can use `IInstantDatabase`:
+ * `SidekickSchemaDatabase` is deprecated. You generally don't need to
+ * create a return type for a DB. But, if you like you can use `ISidekickDatabase`:
  *
  * @example
  * // Before
- * type DB = InstantSchemaDatabase<typeof schema>;
+ * type DB = SidekickSchemaDatabase<typeof schema>;
  *
  * // After
- * type DB = IInstantDatabase<typeof schema>;
+ * type DB = ISidekickDatabase<typeof schema>;
  */
-export type InstantSchemaDatabase<
-  Schema extends InstantSchemaDef<any, any, any>,
+export type SidekickSchemaDatabase<
+  Schema extends SidekickSchemaDef<any, any, any>,
   _T1 extends any = any,
   _T2 extends any = any,
-> = IInstantDatabase<Schema>;
+> = ISidekickDatabase<Schema>;

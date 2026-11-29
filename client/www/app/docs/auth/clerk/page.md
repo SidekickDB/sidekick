@@ -83,7 +83,7 @@ const CLERK_CLIENT_NAME = 'REPLACE_ME';
 function ClerkSignedInComponent() {
   const { getToken, signOut } = useAuth();
 
-  const signInToInstantWithClerkToken = async () => {
+  const signInToSidekickWithClerkToken = async () => {
     // getToken gets the jwt from Clerk for your signed in user.
     const idToken = await getToken();
 
@@ -102,7 +102,7 @@ function ClerkSignedInComponent() {
   };
 
   useEffect(() => {
-    signInToInstantWithClerkToken();
+    signInToSidekickWithClerkToken();
   }, []);
 
   const { isLoading, user, error } = db.useAuth();
@@ -133,7 +133,7 @@ function ClerkSignedInComponent() {
   }
   return (
     <div>
-      <button onClick={signInToInstantWithClerkToken}>
+      <button onClick={signInToSidekickWithClerkToken}>
         Sign in to SidekickDB
       </button>
     </div>

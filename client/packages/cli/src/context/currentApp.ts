@@ -3,12 +3,12 @@ import { randomUUID } from 'node:crypto';
 import { Context, Data, Effect, Layer, Runtime, Schema, Option } from 'effect';
 import { UI } from '../ui/index.ts';
 import { handleEnv } from '../lib/handleEnv.ts';
-import { getBaseUrl, InstantHttpAuthed, withCommand } from '../lib/http.ts';
+import { getBaseUrl, SidekickHttpAuthed, withCommand } from '../lib/http.ts';
 import { runUIEffect } from '../lib/ui.ts';
 import { AuthToken } from './authToken.ts';
 import { GlobalOpts } from './globalOpts.ts';
 import { PlatformApi } from './platformApi.ts';
-import { readInstantConfigFile } from '../util/instantConfig.ts';
+import { readSidekickConfigFile } from '../util/sidekickConfig.ts';
 import { BadArgsError } from '../errors.ts';
 
 export type CurrentAppInfo = {
@@ -18,7 +18,7 @@ export type CurrentAppInfo = {
 };
 
 export class CurrentApp extends Context.Tag(
-  'instant-cli/new/context/currentApp',
+  'sidekick-cli/new/context/currentApp',
 )<CurrentApp, CurrentAppInfo>() {}
 
 function isUUID(uuid: string) {
@@ -72,7 +72,7 @@ export const CurrentAppLive = (args: {
         } else {
           // Check for sidekick.config.ts
           const config = yield* Effect.tryPromise(() =>
-            readInstantConfigFile(),
+            readSidekickConfigFile(),
           );
           if (!config) {
             return yield* new BadArgsError({
@@ -187,7 +187,7 @@ const createApp = Effect.fn(function* (title: string, orgId?: string) {
   const token = randomUUID();
   const app = { id, title, admin_token: token, org_id: orgId };
 
-  const http = yield* InstantHttpAuthed;
+  const http = yield* SidekickHttpAuthed;
   yield* HttpClientRequest.post('/dash/apps').pipe(
     HttpClientRequest.bodyJson(app),
     Effect.flatMap(http.execute),
@@ -229,7 +229,7 @@ const promptImportOrCreateApp = Effect.gen(function* () {
 const getSimpleApi = Effect.gen(function* () {
   const effectRuntime = yield* Effect.runtime<never>();
 
-  const http = yield* InstantHttpAuthed;
+  const http = yield* SidekickHttpAuthed;
   const dashData = yield* http
     .get('/dash')
     .pipe(Effect.flatMap(HttpClientResponse.schemaBodyJson(Schema.Any)));
@@ -244,7 +244,7 @@ const getSimpleApi = Effect.gen(function* () {
       return Runtime.runPromise(
         effectRuntime,
         createApp(title, orgId).pipe(
-          Effect.provideService(InstantHttpAuthed, http),
+          Effect.provideService(SidekickHttpAuthed, http),
         ),
       );
     },
@@ -296,6 +296,6 @@ const getAdminToken = Effect.gen(function* () {
 
 const trackAppImport = (appId: string) =>
   Effect.gen(function* () {
-    const http = (yield* InstantHttpAuthed).pipe(withCommand('init'));
+    const http = (yield* SidekickHttpAuthed).pipe(withCommand('init'));
     yield* http.post(`/dash/apps/${appId}/track-import`);
   });

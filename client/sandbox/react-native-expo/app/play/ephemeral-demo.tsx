@@ -1,4 +1,4 @@
-import { i, id, InstantReactNativeDatabase } from '@sidekickdb/react-native';
+import { i, id, SidekickReactNativeDatabase } from '@sidekickdb/react-native';
 import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import EphemeralAppPage, {
   ResetButton,
@@ -26,7 +26,7 @@ const perms = {
 };
 
 interface AppProps {
-  db: InstantReactNativeDatabase<Schema>;
+  db: SidekickReactNativeDatabase<Schema>;
   appId: string;
   onReset?: () => void;
 }

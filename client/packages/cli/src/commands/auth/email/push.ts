@@ -6,7 +6,7 @@ import {
   sendSenderVerification,
 } from '../../../lib/email.ts';
 import { CurrentApp } from '../../../context/currentApp.ts';
-import { InstantHttpAuthed, withCommand } from '../../../lib/http.ts';
+import { SidekickHttpAuthed, withCommand } from '../../../lib/http.ts';
 import {
   HttpClient,
   HttpClientRequest,
@@ -25,7 +25,7 @@ export const authEmailPushCmd = Effect.fn(function* (
 ) {
   const emailConfig = yield* readEmailConfig(opts.file);
   const { appId } = yield* CurrentApp;
-  const http = yield* InstantHttpAuthed;
+  const http = yield* SidekickHttpAuthed;
   const authEmail = emailConfig.authEmail;
   const defTemplate = yield* getDefaultEmailTemplate;
   const senderEmail =

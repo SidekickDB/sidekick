@@ -1,5 +1,5 @@
 import { ref, shallowRef } from 'vue';
-import { init, i, type InstantSchemaDef } from '@sidekickdb/vue';
+import { init, i, type SidekickSchemaDef } from '@sidekickdb/vue';
 import config from './config';
 
 const URL_PARAM = 'app';
@@ -20,7 +20,7 @@ const schema = i.schema({
 
 type AppSchema = typeof schema;
 
-async function provisionEphemeralApp(schema: InstantSchemaDef<any, any, any>) {
+async function provisionEphemeralApp(schema: SidekickSchemaDef<any, any, any>) {
   const r = await fetch(`${config.apiURI}/dash/apps/ephemeral`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
