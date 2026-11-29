@@ -2,7 +2,6 @@
   (:require [clojure.java.io :as io]
             [clojure.java.process :as process]
             [sidekick.util.crypt :as crypt-util]
-            [sidekick.config-edn :as config-edn]
             [sidekick.config :as config]
             [sidekick.config-app :as config-app]
             [sidekick.data.constants :refer [test-user-id]]
