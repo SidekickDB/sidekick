@@ -5,6 +5,6 @@ export default {
     ".github/workflows/python.yml and " +
     "python-publish.yml deleted (modify/delete: git rm them) and delete again whatever upstream adds under " +
     "them. Take upstream's other changes to the CLI (util/projectDir.ts, context/projectInfo.ts, " +
-    "util/loadConfig.ts) and to create-instant-app (projectBase.ts, backendConfig.ts, index.ts) without " +
+    "util/loadConfig.ts) and to create-sidekick-app (projectBase.ts, backendConfig.ts, index.ts) without " +
     "the Python project type, base and handling.",
 };

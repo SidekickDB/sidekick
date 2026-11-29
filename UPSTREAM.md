@@ -90,9 +90,9 @@ described below.
 | Script | What it does |
 |---|---|
 | `sync.mjs` | The routine below. `--help` lists the options |
-| `normalize-rename.mjs` | Applies the package rename to a tree or to files (also usable on its own) |
+| `normalize-rename.mjs` | Applies the package rename to a tree or to files and moves files at moved paths (also usable on its own) |
 | `check.mjs` | The post-sync checks |
-| `rename.mjs` | Rename map, excluded paths, allowlist and guards |
+| `rename.mjs` | Rename map, moved paths, excluded paths, allowlist and guards |
 | `divergences.mjs` | Loads the divergences and attributes changed paths to them |
 | `divergences/<key>.mjs` | Title and resolution hint of one divergence |
 | `divergence-prs/<PR number>` | Which divergence a PR belongs to, one file per PR |
@@ -135,23 +135,27 @@ The script:
    upstream versions. Conflicts that came only from the rename disappear. What
    remains is shown with diff3 markers (`<<<<<<< SidekickDB`,
    `||||||| last synced upstream`, `>>>>>>> upstream`). Excluded paths such as
-   `.github/` get the same markers but no renaming;
+   `.github/` get the same markers and only the moved-path references renamed;
 4. keeps SidekickDB's version when upstream's version of a conflicted file is
    one SidekickDB already had since the last sync. This happens when upstream
    merges a PR SidekickDB cherry-picked and changed again afterwards;
-5. keeps files deleted that SidekickDB deleted on purpose (it lists the upstream
+5. merges an upstream change to a path SidekickDB moved (`PATH_RENAMES`, see
+   "JS package rename") into the file at the new path, and keeps a file
+   upstream added in a moved directory at the new path;
+6. keeps files deleted that SidekickDB deleted on purpose (it lists the upstream
    commits that changed them, so you can check nothing there is needed);
-6. runs the rename normalizer on every file upstream changed;
-7. regenerates `client/pnpm-lock.yaml` with `pnpm install --ignore-scripts`,
+7. moves files upstream added at an old path, then runs the rename normalizer
+   on every file upstream changed;
+8. regenerates `client/pnpm-lock.yaml` with `pnpm install --ignore-scripts`,
    starting from SidekickDB's lockfile, when a workspace `package.json` or the
    lockfile changed. Lockfiles are never edited by hand. A full install is used
    because `pnpm install --lockfile-only` re-resolved hundreds of unrelated
    lines in testing;
-8. runs prettier on the files the normalizer changed, because a rename can make a
+9. runs prettier on the files the normalizer changed, because a rename can make a
    line too long;
-9. lists the remaining conflicts grouped by the divergence that causes them, with
+10. lists the remaining conflicts grouped by the divergence that causes them, with
    how to resolve each (the same text as the table below);
-10. if nothing is left, runs the post-sync checks and commits the merge. Its
+11. if nothing is left, runs the post-sync checks and commits the merge. Its
    message records the upstream commit, the previous sync point, the
    auto-resolved files, the files resolved by hand and the normalizer summary.
 
@@ -737,7 +741,7 @@ the change into that form.
 |---|---|
 | `@instantdb/<name>` (admin, components, core, expo-sqlite, mcp, platform, react, react-common, react-native, react-native-mmkv, resumable-stream, solidjs, svelte, version, vue, webhooks) | `@sidekickdb/<name>` |
 | `instant-cli` (package and binary) | package `@sidekickdb/cli`, binaries `sidekick-cli` and `instant-cli` (alias) |
-| `create-instant-app` | `create-sidekick-app` (the directory keeps its name) |
+| `create-instant-app` | `create-sidekick-app`, also its directory and docs route (see "Moved paths" below) |
 
 Runner forms: `npx @sidekickdb/cli`, `pnpm dlx --package=@sidekickdb/cli sidekick-cli`,
 `pnpx --package=@sidekickdb/cli sidekick-cli`, `bunx --package=@sidekickdb/cli sidekick-cli`.
@@ -751,9 +755,7 @@ Old names that stay on purpose (the allowlist and guards in
   `Context.Tag` ids such as `instant-cli/new/...`;
 - legacy-project detection and aliasing in the CLI (`projectInfo.ts`,
   `loadConfig.ts`, `findConfigCandidates.ts`, `legacyPackageCompat.test.ts`);
-- the `instant-cli` binary alias in `client/packages/cli/package.json`;
-- paths and routes: `packages/create-instant-app`, `/docs/create-instant-app`,
-  `/docs/instant-cli`.
+- the `instant-cli` binary alias in `client/packages/cli/package.json`.
 
 Never renamed (excluded paths): `server/` (including `server/flags-config`),
 `self-hosting/`, `.github/`, `LICENSE.md`, `UPSTREAM.md`,
@@ -778,10 +780,40 @@ and `join(..., 'node_modules', '@instantdb', 'react')` become `@sidekickdb`;
 leftovers. Guards mask only the protected token, so other old names on the same
 line are still renamed or reported.
 
+Moved paths (`PATH_RENAMES` in `scripts/upstream/rename.mjs`; each rule moves
+a directory prefix or one file):
+
+| Upstream | SidekickDB |
+|---|---|
+| `client/packages/create-instant-app/` | `client/packages/create-sidekick-app/` |
+| `client/packages/create-instant-app/__tests__/e2e/create-instant-app.e2e.test.ts` | `client/packages/create-sidekick-app/__tests__/e2e/create-sidekick-app.e2e.test.ts` |
+| `client/www/app/docs/create-instant-app/` (route `/docs/create-instant-app`) | `client/www/app/docs/create-sidekick-app/` (route `/docs/create-sidekick-app`) |
+
+The normalizer rewrites references to a moved path (`packages/create-instant-app`,
+`/docs/create-instant-app`) in every file, also in the excluded directories
+(`.github/`, `server/`, `self-hosting/`), where it changes nothing else. The
+files in `EXCLUDED_FILES` (`LICENSE`, `UPSTREAM.md`, ...), `scripts/upstream/`
+and the lockfiles keep them. A reference inside a link to Instant's site or
+repository (`instantdb.com`, `github.com/instantdb/...`) names Instant's copy
+and is not rewritten; outside the excluded paths the checks report it as a
+leftover. A docs link that the
+`docs-host` rule moves to `sidekickdb.co` gets the new route in the same pass.
+`normalize-rename.mjs --all` also moves a tracked file
+that sits at an old path (`git mv`). In a sync, git follows most moves itself;
+where it does not, `sync.mjs` merges upstream's change to the old path into the
+file at the new path (both sides with the rename applied) and removes the old
+path, or leaves the old path unmerged with the conflict markers in the new file.
+A file upstream adds in a moved directory goes to the new path. The sync
+report lists every upstream change at an old path; a file upstream deleted
+there is listed on its own, since the merge can keep it at the new path
+without a conflict: decide whether to delete it. `check.mjs`
+fails on any tracked file left at an old path.
+
 **Resolving:** `sync.mjs` re-merges conflicted files with the rename applied to
 all sides, so a remaining conflict is a real edit on both sides: keep both
 intents, written with SidekickDB names. Never edit `client/pnpm-lock.yaml` by
-hand. If upstream adds a package, add it to `SCOPED_PACKAGES` in
+hand. A conflict on a moved file is resolved in the file at the new path; then
+`git rm` the old path. If upstream adds a package, add it to `SCOPED_PACKAGES` in
 `scripts/upstream/rename.mjs` (the checks report it as an unknown
 `@instantdb/*` name), add the `repository`/`bugs`/`homepage` fields as in PR #7
 (`homepage`: the package's docs page on `https://sidekickdb.co`, see "Brand"
@@ -1133,9 +1165,9 @@ SidekickDB releases no Python SDK. `create-sidekick-app` therefore offers no
 Python starter; since the SDK and the starter are deleted (see "Removed:
 Python SDK"), the starter's code is gone too:
 
-- `client/packages/create-instant-app/src/cli.ts`: no `--python` option, flag
+- `client/packages/create-sidekick-app/src/cli.ts`: no `--python` option, flag
   mapping or menu entry.
-- `client/packages/create-instant-app/src/projectBase.ts`: no Python base and
+- `client/packages/create-sidekick-app/src/projectBase.ts`: no Python base and
   no Python backend config type; `index.ts` and `backendConfig.ts` have no
   Python handling.
 - The Python docs page is deleted (see "Docs pages: SidekickDB name and
@@ -1156,10 +1188,10 @@ does not release, add it to `unavailableProjectBases`.
   hosted services: without a model key it sends the user's prompt to
   `api.instantdb.com/examples/mma`, and its preview creates apps through the
   platform API without a server URL. The example itself is unchanged.
-- `client/packages/create-instant-app/src/projectBase.ts`: every offered base
+- `client/packages/create-sidekick-app/src/projectBase.ts`: every offered base
   is `bundled: true`. Upstream bundles some and clones the rest from
   `instantdb/instant` when the tool runs.
-- `client/packages/create-instant-app/src/scaffold.ts`: the download
+- `client/packages/create-sidekick-app/src/scaffold.ts`: the download
   fallback, reached only when a bundled template is missing, uses
   `SidekickDB/sidekick`.
 - `examples/ai-chat/src/lib/mockModel.ts`: the `User-Agent` of its Wikipedia
@@ -1250,9 +1282,9 @@ project as SidekickDB:
   `metadata` or `FavIconMeta`, drop them.
 - `CONTRIBUTING.md`: SidekickDB's own; upstream has none.
 - PR #61: what `sidekick-cli` and `create-sidekick-app` print.
-  `create-instant-app/src/utils/title.ts` shows a plain-text title, not
+  `create-sidekick-app/src/utils/title.ts` shows a plain-text title, not
   upstream's logo banner. Printed strings in `client/packages/cli/src` and
-  `create-instant-app/src` say "SidekickDB"; text that named a server feature
+  `create-sidekick-app/src` say "SidekickDB"; text that named a server feature
   says what it is ("shared dev credentials", "managed by the server", "Server
   verified"). The welcome comment `platform/src/perms.ts` writes into a new
   permissions file is changed too. Identifiers, `X-Instant-*` headers, the
@@ -1262,9 +1294,9 @@ project as SidekickDB:
   starters it offers (under `examples/`) say "SidekickDB" in READMEs, page
   titles, UI text and comments, and six of them no longer load Instant's logo
   from www.instantdb.com. The Expo title is "My SidekickDB App" in the starter
-  and in `create-instant-app/src/scaffold.ts`, which replaces it. The agent
+  and in `create-sidekick-app/src/scaffold.ts`, which replaces it. The agent
   rules (`client/www/lib/intern/instant-rules.md` and its identical copies
-  `create-instant-app/template/rules/AGENTS.md` and `mcp/rules/AGENTS.md`) say "SidekickDB" and do not
+  `create-sidekick-app/template/rules/AGENTS.md` and `mcp/rules/AGENTS.md`) say "SidekickDB" and do not
   mention the Python SDK.
 - Docs links in what the CLI and `create-sidekick-app` print and write, the
   headers `platform/src/perms.ts` and `schema.ts` generate (and their tests),
@@ -1573,7 +1605,7 @@ for the person reviewing the sync PR.
 | No new build-time or runtime contact with Instant services | The same lists, plus the report's flag when `client/www/next.config.js` changes. Also look for new fetches in build scripts and Dockerfiles before building images |
 | Wire `versions` keys unchanged | `check.mjs` fails if a session `versions` key (`'@instantdb/<pkg>': version` in `client/packages/*/src`) disappears or appears under `@sidekickdb/` |
 | Rename leftovers | `check.mjs` fails if a changed file still needs the normalizer or has a leftover (an old name the rules do not rewrite and the allowlist does not cover) |
-| LLM rules copies | `client/www/lib/intern/instant-rules.md`, `client/packages/create-instant-app/template/rules/AGENTS.md` and `client/packages/mcp/rules/AGENTS.md` must stay byte-identical |
+| LLM rules copies | `client/www/lib/intern/instant-rules.md`, `client/packages/create-sidekick-app/template/rules/AGENTS.md` and `client/packages/mcp/rules/AGENTS.md` must stay byte-identical |
 | SidekickDB's version is above the server's version minimums | `check.mjs` fails and names the minimum (file, line, enclosing def) if `version.ts` is not above every version string literal (`x.y.z`, optional `v` and `-dev`) in `server/src/instant/reactive/session.clj` and `server/src/instant/dash/routes.clj`, whatever its name or form, and if either file has no version literal. Not seen: a minimum assembled at runtime, written as a version map by hand, or defined in another server file |
 | Conflict markers | none left in changed files |
 | Licence and attribution | `LICENSE.md` unchanged; this file still accurate |
@@ -1605,6 +1637,14 @@ instructions.
 
 - Upstream adds or renames a package: update `SCOPED_PACKAGES` in
   `scripts/upstream/rename.mjs`.
+- SidekickDB moves a path: add a rule to `PATH_RENAMES` in
+  `scripts/upstream/rename.mjs` (`from` and `to`, directory prefixes with a
+  trailing slash or one file; a file before its directory) and `refs` if text
+  names the path in a shorter form than the rule's own paths, move the files
+  with `node scripts/upstream/normalize-rename.mjs --all`, and add the row to
+  "Moved paths" under "JS package rename". The rule also covers excluded
+  directories: a rule for `server/` moves files there and rewrites references
+  to them, nothing else.
 - An old name must stay somewhere new: add an `ALLOWLIST` entry (path, a regex
   for the line, the reason). Prefer a `GUARDS` entry (a regex for just the
   protected token) if it is a wire identifier that can appear anywhere.
