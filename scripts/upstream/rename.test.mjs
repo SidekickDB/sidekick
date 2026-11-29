@@ -585,7 +585,7 @@ test("brand text: upstream's tagline and people", () => {
     ["client/www/app/docs/a/page.md", "  extraFields: { nickname: 'nezajx' },\n"],
     ["client/www/app/docs/a/page.md", "[nezaj](https://github.com/nezaj)\n"],
     ["client/www/components/a.tsx", "      message: msg.message || 'Uh-oh, something went wrong. Ping Joe & Stopa.',\n"],
-    ["client/packages/core/__tests__/src/a.test.ts", "    instatx.lookup('email', 'stopa@example.com')\n"],
+    ["client/packages/core/__tests__/src/a.test.ts", "    sidetx.lookup('email', 'stopa@example.com')\n"],
     ["client/packages/admin/src/index.ts", "    email: 'stopa@example.com',\n"],
   ])
     assert.equal(norm(f, t), t, t);
@@ -1517,7 +1517,8 @@ test("docs links get SidekickDB's host only in the listed paths", () => {
     [
       "client/packages/mcp/src/index.ts",
       "    https://instantdb.com/docs/instaql`,\n",
-      "    https://sidekickdb.co/docs/instaql`,\n",
+      // SideQL rename, step 4: the page's path too.
+      "    https://sidekickdb.co/docs/sideql`,\n",
     ],
     [
       "client/www/components/dash/Onboarding.tsx",
@@ -2755,5 +2756,130 @@ test("path rule: migration 58's file names", () => {
   assert.equal(
     renamePath("server/resources/migrations/57_x.up.sql"),
     "server/resources/migrations/57_x.up.sql",
+  );
+});
+
+// SideQL rename, step 4: the client tree. The names are spelled in parts so
+// this file reads like upstream's side (scripts/upstream/ is exempt from the
+// derived-name check either way).
+test("SideQL client: exported types, words, modules and docs links", () => {
+  const f = "client/packages/react/src/index.ts";
+  assert.equal(
+    norm(
+      f,
+      [
+        "import { type InstaQLEntity, type InstaQLParams } from '@instantdb/core';",
+        "export type { InstaQLResult, InstaQLLifecycleState };",
+        "import instaql from './instaql.ts';",
+        "import * as instaml from './instaml.ts';",
+        "export { txInit } from './instatx.js';",
+        "import { extractTriples } from './model/instaqlResult.js';",
+        "function opToInstaqlOp(op) {}",
+        " * @see https://sidekickdb.co/docs/instaql#select-fields",
+        " * @see https://sidekickdb.co/docs/instaml.md",
+        "// Run an InstaQL query, write with InstaML.",
+        "",
+      ].join("\n"),
+    ),
+    [
+      "import { type SideQLEntity, type SideQLParams } from '@sidekickdb/core';",
+      "export type { SideQLResult, SideQLLifecycleState };",
+      "import sideql from './sideql.ts';",
+      "import * as sideml from './sideml.ts';",
+      "export { txInit } from './sidetx.js';",
+      "import { extractTriples } from './model/sideqlResult.js';",
+      "function opToSideqlOp(op) {}",
+      " * @see https://sidekickdb.co/docs/sideql#select-fields",
+      " * @see https://sidekickdb.co/docs/sideml.md",
+      "// Run an SideQL query, write with SideML.",
+      "",
+    ].join("\n"),
+  );
+  // The dashboard's editor loads the tx builder's type file by name, and
+  // the example app of the AI starter's prompt.
+  assert.equal(
+    norm("client/www/lib/monaco.ts", "    'instatx.d.ts',\n"),
+    "    'sidetx.d.ts',\n",
+  );
+  assert.equal(
+    norm(
+      "examples/vercel-ai-sdk/src/prompts/system.txt",
+      "Build an InstaReddit clone.\n",
+    ),
+    "Build an SideReddit clone.\n",
+  );
+  // Ordinary words stay.
+  const words = "install the instance; instantiate it, Instagram\n";
+  assert.equal(norm("client/packages/core/src/a.ts", words), words);
+});
+
+test("SideQL client: only in step 4's paths", () => {
+  // The server and the docs pages are steps 3 and 5.
+  for (const file of [
+    "server/src/instant/db/instaql.clj",
+    "client/www/app/docs/instaql/page.md",
+    "client/www/data/docsNavigation.js",
+    "README.md",
+  ]) {
+    const t = "InstaQLEntity and InstaML, see /docs/instaql\n";
+    assert.equal(normalizeText(file, t).text, t, file);
+  }
+  for (const file of [
+    "client/packages/cli/src/index.ts",
+    "client/sandbox/react-nextjs/pages/play/convert.tsx",
+    "client/www/components/dash/explorer/QueryInspector.tsx",
+    "client/www/pages/dino-habits/index.tsx",
+    "client/dev-llm-rules.md",
+    "examples/vite-react/src/App.tsx",
+    "scripts/bench/self-hosted/browser.mjs",
+  ]) {
+    assert.equal(
+      norm(file, "InstaQL query, InstaQLResponse, instaql_query\n"),
+      "SideQL query, SideQLResponse, sideql_query\n",
+      file,
+    );
+  }
+});
+
+test("SideQL client: a new exported type is reported, not renamed", () => {
+  const f = "client/packages/core/src/queryTypes.ts";
+  const t = "export type InstaQLSomethingNew<S> = InstaQLResult<S, {}>;\n";
+  assert.equal(
+    norm(f, t),
+    "export type InstaQLSomethingNew<S> = SideQLResult<S, {}>;\n",
+  );
+  assert.deepEqual(
+    scanLeftovers(f, norm(f, t)).map((l) => l.id),
+    ["sideql-name"],
+  );
+  assert.deepEqual(
+    scanLeftovers(f, "export type SideQLResult = {};\n"),
+    [],
+  );
+});
+
+test("SideQL client: core's modules and tests move", () => {
+  for (const [from, to] of [
+    ["src/instaql.ts", "src/sideql.ts"],
+    ["src/instaml.ts", "src/sideml.ts"],
+    ["src/instatx.ts", "src/sidetx.ts"],
+    ["src/model/instaqlResult.js", "src/model/sideqlResult.js"],
+    ["__tests__/src/instaql.test.ts", "__tests__/src/sideql.test.ts"],
+    ["__tests__/src/instaql.bench.ts", "__tests__/src/sideql.bench.ts"],
+    [
+      "__tests__/src/instaqlInference.test.ts",
+      "__tests__/src/sideqlInference.test.ts",
+    ],
+    ["__tests__/src/instaml.test.ts", "__tests__/src/sideml.test.ts"],
+  ]) {
+    const old = `client/packages/core/${from}`;
+    assert.equal(renamePath(old), `client/packages/core/${to}`);
+    assert.ok(movedFrom(old), old);
+    assert.equal(renamePath(`client/packages/core/${to}`), `client/packages/core/${to}`);
+  }
+  // The docs pages are step 5's.
+  assert.equal(
+    renamePath("client/www/app/docs/instaql/page.md"),
+    "client/www/app/docs/instaql/page.md",
   );
 });

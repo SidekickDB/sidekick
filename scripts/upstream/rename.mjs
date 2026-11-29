@@ -239,6 +239,21 @@ export const PATH_RENAMES = [
     refs: [["/api/chat-instant", "/api/chat-sidekick"]],
     refsIn: "client/sandbox/react-nextjs/",
   },
+  // SideQL rename, step 4: core's query, transaction and tx-builder modules
+  // and their tests ("sideql-word" renames the imports).
+  ...[
+    "src/instaql.ts",
+    "src/instaml.ts",
+    "src/instatx.ts",
+    "src/model/instaqlResult.js",
+    "__tests__/src/instaql.test.ts",
+    "__tests__/src/instaql.bench.ts",
+    "__tests__/src/instaqlInference.test.ts",
+    "__tests__/src/instaml.test.ts",
+  ].map((f) => ({
+    from: `client/packages/core/${f}`,
+    to: `client/packages/core/${f.replace(/insta(?=ql|ml|tx)/, "side")}`,
+  })),
   // The server's source, tests and Java package (SERVER_NS_RULES rename the
   // namespaces in them).
   { from: "server/src/instant/", to: "server/src/sidekick/" },
@@ -1183,7 +1198,7 @@ const WIRE_RULES = [
     re: /\b([Ii])nstaql-result\b/g,
     to: (_m, i) => `${i === "I" ? "S" : "s"}ideql-result`,
     only: (file) =>
-      renamePath(file) === "client/packages/core/src/model/instaqlResult.js",
+      renamePath(file) === "client/packages/core/src/model/sideqlResult.js",
   },
   {
     id: "sideql-wire-computation",
@@ -1611,6 +1626,60 @@ export const BRAND_TEXT_RULES = [
   },
 ];
 
+// SideQL rename, step 4 (UPSTREAM.md, "SideQL rename"): the names of the
+// query and transaction languages and of the example app in the client
+// packages, the sandbox, the dashboard's code, the client agent rules, the
+// starters and the benchmark harness. server/ and the docs pages are steps 3
+// and 5.
+const SIDEQL_CLIENT_PATHS = [
+  "client/packages/",
+  "client/sandbox/",
+  "client/www/lib/",
+  "client/www/components/",
+  "client/www/pages/",
+  "client/dev-llm-rules.md",
+  "examples/",
+  "scripts/bench/",
+];
+
+export function inSideqlClientScope(file) {
+  return inList(SIDEQL_CLIENT_PATHS, toPosix(file));
+}
+
+// The exported names "sideql-identifier" renames: every type with the name
+// in front in the tree when the rule was written. Another one (a type
+// upstream adds) is left and reported ("sideql-name"): add it here and to
+// the table of renamed exports in UPSTREAM.md, so the upgrade notes name it.
+export const SIDEQL_IDENTIFIERS = [
+  "InstaQLEntity", "InstaQLEntitySubquery", "InstaQLEntitySubqueryResult",
+  "InstaQLFields", "InstaQLLifecycleState", "InstaQLOptions", "InstaQLParams",
+  "InstaQLQueryEntityLinksResult", "InstaQLQueryEntityResult",
+  "InstaQLQueryParams", "InstaQLQueryResult", "InstaQLQuerySubqueryParams",
+  "InstaQLResponse", "InstaQLResult", "InstaQLSubqueryParams",
+  "InstaQLSubscriptionState",
+];
+const SIDEQL_NAMES = new Set(SIDEQL_IDENTIFIERS);
+const SIDEQL_IDENTIFIER_RE = /(?<![\w$])Insta(?:QL|ML)(?=[A-Z])[\w$]*/g;
+
+export const SIDEQL_CLIENT_RULES = [
+  {
+    id: "sideql-identifier",
+    re: SIDEQL_IDENTIFIER_RE,
+    to: (m) => (SIDEQL_NAMES.has(m) ? `Side${m.slice(5)}` : m),
+    only: inSideqlClientScope,
+  },
+  {
+    id: "sideql-word",
+    // Every other spelling, also inside a longer name: InstaQL, InstaML,
+    // instaql, Instaql (opToInstaqlOp), instaml, instatx, InstaReddit, the
+    // module names (./instaql.ts, instatx.d.ts) and the docs links
+    // (/docs/instaql, /docs/instaml.md).
+    re: /([Ii])nsta(?:(QL|ML)(?![A-Z])|(ql|ml|tx|Reddit))/g,
+    to: (_m, i, upper, lower) => `${i === "I" ? "S" : "s"}ide${upper ?? lower}`,
+    only: inSideqlClientScope,
+  },
+];
+
 // A rule that moves a link's host to SidekickDB's goes here or in
 // PACKAGE_JSON_RULES, never after PATH_RULES (see there).
 const COMMON_RULES = [
@@ -1854,6 +1923,7 @@ const COMMON_RULES = [
   },
   ...CLIENT_TEXT_RULES,
   ...BRAND_TEXT_RULES,
+  ...SIDEQL_CLIENT_RULES,
 ];
 
 // Rules that rewrite a path or the create-app name, also inside a link. They
@@ -2042,13 +2112,16 @@ const TRIGGER = new RegExp(
 const WIRE_TRIGGER = /instant(?:-|db |\s+signature)/i;
 // The lines the sideql-wire-* rules can match.
 const SIDEQL_WIRE_TRIGGER = /instaql-(?:query|result|topic\?)/;
+// The lines the SIDEQL_CLIENT_RULES can match.
+const SIDEQL_CLIENT_TRIGGER = /[Ii]nsta(?:QL|ML|ql|ml|tx|Reddit)/;
 
 /** Quick test: can any rule or leftover check match this line? */
 export function mayNeedRename(line) {
   return (
     TRIGGER.test(line) ||
     WIRE_TRIGGER.test(line) ||
-    SIDEQL_WIRE_TRIGGER.test(line)
+    SIDEQL_WIRE_TRIGGER.test(line) ||
+    SIDEQL_CLIENT_TRIGGER.test(line)
   );
 }
 
@@ -2339,6 +2412,17 @@ export function scanLeftovers(file, text) {
     });
   }
   splitLines(text).forEach((line, i) => {
+    if (inSideqlClientScope(file) && SIDEQL_CLIENT_TRIGGER.test(line)) {
+      for (const m of line.matchAll(SIDEQL_IDENTIFIER_RE)) {
+        if (SIDEQL_NAMES.has(m[0])) continue;
+        found.push({
+          line: i + 1,
+          id: "sideql-name",
+          text: line.trim().slice(0, 200),
+          hint: `${m[0]} is not in SIDEQL_IDENTIFIERS: if it is SidekickDB's, add it there and to the table of renamed exports in UPSTREAM.md ("SideQL rename") and normalize again`,
+        });
+      }
+    }
     if (
       inIdentifierScope(file) &&
       /instant/i.test(line) &&
