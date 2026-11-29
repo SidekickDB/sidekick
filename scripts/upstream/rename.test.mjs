@@ -299,7 +299,7 @@ test("recorded benchmark results are never touched", () => {
   );
 });
 
-test("wire identifiers are renamed in server/, where no other rule runs", () => {
+test("wire identifiers are renamed in server/, where only the excluded-path rules run", () => {
   const clj =
     [
       '(def core-version-key (keyword "@instantdb/core"))',
@@ -318,7 +318,7 @@ test("wire identifiers are renamed in server/, where no other rule runs", () => 
       '  (get headers "sidekick-cli-version") (get headers "x-sidekick-source")',
       '  {"X-Sidekick-Server-Hostname" h "Access-Control-Expose-Headers" "X-Sidekick-Server-Hostname, X-Sidekick-Server-Port"}',
       '  (header "Sidekick-Signature" sig)',
-      // The other rules do not run in server/.
+      // Only the env, wire, namespace and path rules run in server/.
       "  ;; e.g: instant-cli, create-instant-app, @instantdb/newpkg",
       '  (keyword "@instantdb/eventsource")',
     ].join("\n") + "\n",
@@ -1095,6 +1095,23 @@ test("server namespaces: ns forms, requires, symbols, keywords, imports", () => 
       assert.equal(norm(f, `${from}\n`), `${to}\n`, f);
 });
 
+test("server namespaces: a link to upstream's file keeps upstream's path", () => {
+  const keep = [
+    ";; https://github.com/instantdb/instant/blob/main/server/src/instant/core.clj",
+    ";; see github.com/instantdb/instant/tree/main/server/test/instant/db",
+  ];
+  for (const l of keep)
+    assert.equal(norm("server/src/instant/a.clj", `${l}\n`), `${l}\n`, l);
+  // Outside a link the same path is SidekickDB's.
+  assert.equal(
+    norm(
+      "server/README.md",
+      "see src/instant/core.clj and (ns " + "instant.core)\n",
+    ),
+    "see src/sidekick/core.clj and (ns sidekick.core)\n",
+  );
+});
+
 test("server namespaces: entry points and tool configuration", () => {
   const cases = [
     [
@@ -1204,6 +1221,11 @@ test("server namespaces: names that only look like namespaces stay", () => {
     "                                 select set_config('instant.wal_msg_app_id', ?::text, true) as app_id_config,",
     '               {:select [[[:set_config "instant.allow_system_catalog_app_attr_update" "true" true]]]}))',
     '      (doseq [setting ["instant.allow_system_catalog_app_attr_delete"',
+    // The same settings in the other spellings a Clojure file can use.
+    "  (set-config :instant.wal_msg_app_id app-id)",
+    "  (pg-setting 'instant.allow_system_catalog_app_ident_update)",
+    "  select current_setting(instant.wal_msg_log_to_table)",
+    '  "instant.wal_msg_new_setting"',
     // SQL identifiers, hosts, emails, other names.
     "  select id from instant_users where email = ?",
     '    :prod {"instant-storage" "https://files.instantdb.com"}',

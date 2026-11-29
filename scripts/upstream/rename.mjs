@@ -265,7 +265,12 @@ function envRuleApplies(file) {
 // instant.config.ts).
 
 const NS_START = String.raw`(?<=^|[^\w.$/-]|-D)instant`;
-const PG_SETTING = /^instant\.[a-z0-9]+(?:_[a-z0-9]+)+['"]/;
+// The Postgres settings the migrations' triggers read (current_setting) and
+// the server sets: renamed with the SQL objects, in any spelling.
+export const PG_SETTINGS = ["wal_msg_", "allow_system_catalog_"];
+const PG_SETTING = new RegExp(
+  String.raw`^instant\.(?:${PG_SETTINGS.join("|")})`,
+);
 const CONFIG_FILE =
   /^instant\.(?:(?:schema|perms|email)(?![\w-])|config\.(?:[cm]?[jt]sx?|json)\b)/;
 
@@ -277,8 +282,7 @@ export const SERVER_NS_RULES = [
     re: new RegExp(String.raw`${NS_START}(?=\.[A-Za-z]|\\\.)`, "g"),
     to: (m, at, str) => {
       const rest = str.slice(at);
-      if (PG_SETTING.test(rest) && /['"]$/.test(str.slice(0, at))) return m;
-      return CONFIG_FILE.test(rest) ? m : "sidekick";
+      return PG_SETTING.test(rest) || CONFIG_FILE.test(rest) ? m : "sidekick";
     },
   },
   {
@@ -302,8 +306,10 @@ export const SERVER_NS_RULES = [
     id: "server-ns-path",
     // Paths relative to server/: src/instant/config.clj,
     // "src/java/instant/socketutil", /test/instant/.
+    // A link to upstream's file keeps upstream's path.
     re: /(?<![\w-])((?:src|test|java)\/)instant(?=\/|["'`])/g,
-    to: "$1sidekick",
+    to: (m, dir, at, str) =>
+      inInstantLink(str.slice(0, at)) ? m : `${dir}sidekick`,
   },
 ];
 
@@ -476,7 +482,8 @@ function scopedReplacer(_m, escaped, name) {
 // and the X-Sidekick-Source values in the server's docstring. The server reads
 // and sends only the SidekickDB names and the clients send and verify only
 // those, so both sides must be renamed. These rules also run in WIRE_DIRS,
-// which are otherwise excluded; no other rule runs there.
+// which are otherwise excluded; there they run with the environment-variable
+// rule, the server namespace rules and the path references, nothing else.
 
 // Header suffixes after `X-Instant-` and after `Instant-`.
 const WIRE_X_HEADERS = [
