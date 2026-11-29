@@ -789,7 +789,8 @@ a directory prefix or one file):
 | `client/sandbox/react-nextjs/app/api/{chat-instant,chat-instant-stream,instant}/` | `client/sandbox/react-nextjs/app/api/{chat-sidekick,chat-sidekick-stream,sidekick}/` (the routes are renamed only inside the sandbox app, `refsIn`) |
 
 The normalizer rewrites references to a moved path (`packages/create-instant-app`,
-`/docs/create-instant-app`) in every file, also in the excluded directories
+`/docs/create-instant-app`) in every file (only under `refsIn` when a rule
+sets it), also in the excluded directories
 (`.github/`, `server/`, `self-hosting/`), where it changes nothing else. The
 files in `EXCLUDED_FILES` (`LICENSE`, `UPSTREAM.md`, ...), `scripts/upstream/`
 and the lockfiles keep them. A reference inside a link to Instant's site or
@@ -1667,8 +1668,15 @@ without the Python base (see "No Python starter").
 Upstream's site hosts services and pages of its company that SidekickDB does
 not run. Deleted, with nothing that stays using them:
 
+- `client/sandbox/react-nextjs/pages/play/hazelcast.tsx` and
+  `hazelcast-broadcast.tsx` (they framed the deleted recipes); and, left unused
+  by the deletions, `client/www/components/BrowserChrome.tsx`,
+  `components/select.tsx`, `components/new-landing/CopyToClipboardButton.tsx`,
+  `lib/cel.ts` and the dependencies `react-intersection-observer`,
+  `@marcbachmann/cel-js` and `@radix-ui/react-select`.
 - `client/www/app/about/` (upstream's company story) with
-  `client/www/components/about/` and its links; no SidekickDB about page.
+  `client/www/components/about/`, `client/www/public/img/about/` and its links;
+  no SidekickDB about page.
 - `client/www/app/api/webhooks/config/route.ts` (posted to upstream's Discord)
   and its variables in `client/www/.env.example`.
 - `client/www/app/getadb/` (the getadb.com micro-site, which provisions apps
@@ -1761,7 +1769,8 @@ instructions.
 - SidekickDB moves a path: add a rule to `PATH_RENAMES` in
   `scripts/upstream/rename.mjs` (`from` and `to`, directory prefixes with a
   trailing slash or one file; a file before its directory) and `refs` if text
-  names the path in a shorter form than the rule's own paths, move the files
+  names the path in a shorter form than the rule's own paths (`refsIn`, a
+  path prefix, limits those rewrites to the files under it), move the files
   with `node scripts/upstream/normalize-rename.mjs --all`, and add the row to
   "Moved paths" under "JS package rename". The rule also covers excluded
   directories: a rule for `server/` moves files there and rewrites references
