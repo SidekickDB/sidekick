@@ -42,7 +42,7 @@
                         customer-id (:id org)]))))
 
 (defn- get-by-sidekick-user-id
-  "Get a stripe customer information by instant user id."
+  "Get a stripe customer information by user id."
   ([params] (get-by-sidekick-user-id (aurora/conn-pool :read) params))
   ([conn {:keys [user-id]}]
    (sql/select-one conn
@@ -57,14 +57,14 @@
                     org-id])))
 
 (defn get-or-create-for-user!
-  "Get or create a stripe customer from an instant user."
+  "Get or create a stripe customer from a user."
   ([params] (get-or-create-for-user! (aurora/conn-pool :write) params))
   ([conn {:keys [user]}]
    (or (get-by-sidekick-user-id conn {:user-id (:id user)})
        (create-for-user! conn {:user user}))))
 
 (defn get-or-create-for-org!
-  "Get or create a stripe customer from an instant user."
+  "Get or create a stripe customer from a user."
   ([params] (get-or-create-for-org! (aurora/conn-pool :write) params))
   ([conn {:keys [org user-email]}]
    (or (get-by-org-id conn {:org-id (:id org)})

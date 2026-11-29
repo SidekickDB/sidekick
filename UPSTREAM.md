@@ -768,9 +768,11 @@ The CLI has no legacy-project support: it does not detect, alias or rewrite
 `@instantdb/*` packages, and it ships no `instant-cli` binary (the
 `pkg-bin-cli` rule renames upstream's `bin` entry).
 
-Never renamed (excluded paths; environment variables, moved paths and the
-server namespaces are the exceptions, see "Configuration names", "Moved paths"
-and "Server namespaces: `sidekick.*`"): `server/`, `self-hosting/`, `.github/`,
+Never renamed (excluded paths; environment variables, moved paths, the
+server namespaces and the SQL and stack names are the exceptions, see
+"Configuration names", "Moved paths", "Server namespaces: `sidekick.*`" and
+"SQL objects, Postgres settings and stack defaults"): `server/`,
+`self-hosting/`, `.github/`,
 `LICENSE.md`, `UPSTREAM.md`, `scripts/upstream/`, the recorded benchmark
 results in `scripts/bench/self-hosted/results/` (history), lockfiles (pnpm
 regenerates `client/pnpm-lock.yaml` and the `examples/` lockfiles, which
