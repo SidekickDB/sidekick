@@ -10,7 +10,7 @@ export type InstantConfig = {
 
 export async function readInstantConfigFile() {
   const old = findOldConfigFile('config');
-  if (old) throw oldConfigFileError(old.found, old.rename);
+  if (old) throw oldConfigFileError(old.found, old.rename, 'config');
   return (
     await loadConfig<InstantConfig>({
       sources: [

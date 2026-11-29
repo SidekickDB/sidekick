@@ -24,6 +24,7 @@ import { pullCommand } from '../src/commands/pull.ts';
 import { pushCommand } from '../src/commands/push.ts';
 import { readEmailConfig } from '../src/lib/email.ts';
 import { readInstantConfigFile } from '../src/util/instantConfig.ts';
+import { findOldConfigFile } from '../src/util/oldConfigFiles.ts';
 
 // SidekickDB: a project with config files under the names from before the
 // rename stops with a message. The old prefix is spelled in two parts so that
@@ -150,7 +151,7 @@ describe('old-named config files', () => {
   test('the config file', async () => {
     writeFileSync(join(dir, `${OLD}config.json`), '{}');
     await expect(readInstantConfigFile()).rejects.toThrow(
-      `Found ${OLD}config.json, which SidekickDB no longer reads. Rename it to sidekick.config.json`,
+      `Found ${OLD}config.json, which SidekickDB no longer reads. Rename it to sidekick.config.json.`,
     );
     writeFileSync(
       join(dir, 'sidekick.config.json'),
@@ -159,5 +160,78 @@ describe('old-named config files', () => {
     expect(await readInstantConfigFile()).toEqual({
       apiURI: 'https://a.example',
     });
+  });
+
+  test.each([
+    ['push', () => pushCommand(undefined, {} as any)],
+    ['pull', () => pullCommand('all', {} as any)],
+  ] as const)(
+    '%s checks every kind before any request or write',
+    async (_name, command) => {
+      // Half renamed: the schema has its new name, the perms do not. The
+      // schema step would reach the (stubbed, empty) HTTP client first.
+      writeFileSync(join(dir, 'src', 'sidekick.schema.ts'), schemaFile);
+      writeFileSync(join(dir, 'src', `${OLD}perms.ts`), permsFile);
+
+      expect(await runAsCli(command())).toBe(1);
+      expect(logs.join('\n')).toContain(
+        `Found ${join('src', `${OLD}perms.ts`)}, which SidekickDB no longer reads. Rename it to ${join('src', 'sidekick.perms.ts')} (and update the imports of it).`,
+      );
+      expect(sidekickFiles()).toEqual(['sidekick.schema.ts']);
+    },
+  );
+});
+
+describe('old-named config files in a parent directory', () => {
+  // The loader searches the working directory and its parents; so does the
+  // check.
+  let app: string;
+
+  beforeEach(() => {
+    app = join(dir, 'app');
+    mkdirSync(app);
+    writeFileSync(join(app, 'package.json'), '{"name":"app"}');
+    cwd.mockRestore();
+    cwd = vi.spyOn(process, 'cwd').mockReturnValue(app);
+  });
+
+  test.each([
+    ['push', () => pushCommand(undefined, {} as any)],
+    ['pull', () => pullCommand('all', {} as any)],
+    ['init', () => initCommand({} as any)],
+  ] as const)(
+    '%s stops on an old file above the app',
+    async (_name, command) => {
+      writeFileSync(join(dir, `${OLD}schema.ts`), schemaFile);
+      writeFileSync(join(dir, `${OLD}perms.ts`), permsFile);
+
+      expect(await runAsCli(command())).toBe(1);
+      expect(logs.join('\n')).toContain(
+        `Found ${join('..', `${OLD}schema.ts`)}, which SidekickDB no longer reads. Rename it to ${join('..', 'sidekick.schema.ts')}`,
+      );
+      expect(readdirSync(app)).toEqual(['package.json']);
+    },
+  );
+
+  test('a sidekick.* file nearer than an old one is used', () => {
+    writeFileSync(join(app, 'sidekick.schema.ts'), schemaFile);
+    writeFileSync(join(dir, `${OLD}schema.ts`), schemaFile);
+    expect(findOldConfigFile('schema')).toBeNull();
+  });
+
+  test('an old file nearer than a sidekick.* one is reported', () => {
+    writeFileSync(join(app, `${OLD}schema.ts`), schemaFile);
+    writeFileSync(join(dir, 'sidekick.schema.ts'), schemaFile);
+    expect(findOldConfigFile('schema')).toEqual({
+      found: `${OLD}schema.ts`,
+      rename: 'sidekick.schema.ts',
+    });
+  });
+
+  test('the config file above the app', async () => {
+    writeFileSync(join(dir, `${OLD}config.ts`), 'export default {};\n');
+    await expect(readInstantConfigFile()).rejects.toThrow(
+      `Found ${join('..', `${OLD}config.ts`)}, which SidekickDB no longer reads. Rename it to ${join('..', 'sidekick.config.ts')}.`,
+    );
   });
 });

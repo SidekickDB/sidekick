@@ -897,6 +897,11 @@ of the same places stops with a message that names both files and exits with
 the config file): `src/util/oldConfigFiles.ts` in the CLI checks only that the
 old file exists and never reads it; an explicit path is used as given. It
 spells the old prefix so that the rename rules leave it alone, and it stays.
+It searches the working directory and its parents, as the loader does, and
+`push` and `pull` check every kind they touch before any request or write. An
+old variable only warns because the command still works without it; an old
+file stops the command because an ignored file leads to a misleading "not
+found" or a silent second file next to the one the app imports.
 
 **Resolving:** a variable needs nothing: the normalizer gives both sides the
 `SIDEKICK_` name. When upstream adds one to the compose files, pass it as

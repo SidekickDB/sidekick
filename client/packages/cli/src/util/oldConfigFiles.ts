@@ -5,8 +5,8 @@
 // file next to it). Only the old file's existence is checked; it is never
 // read. The old prefix is spelled in two parts so that the rename rules
 // leave it alone. Everything for this check is in this file.
-import { existsSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { statSync } from 'node:fs';
+import { basename, dirname, join, parse, relative } from 'node:path';
 import { Data, Effect } from 'effect';
 import {
   getEmailReadCandidates,
@@ -40,11 +40,35 @@ function candidates(kind: ConfigFileKind, emailPath?: string) {
   }
 }
 
+const isFile = (path: string) => {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
+};
+
+// The directories the loader (unconfig's findUp) searches: the working
+// directory and each parent, up to but not including the filesystem root.
+function searchedDirs(cwd: string) {
+  const root = parse(cwd).root;
+  const dirs: string[] = [];
+  let current = cwd;
+  while (current && current !== root) {
+    dirs.push(current);
+    const parent = dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return dirs;
+}
+
 /**
- * The old-named file to rename and its new name, when no sidekick.* file of
- * this kind exists but an old-named one does at one of the same places. An
- * explicit path (an environment variable, --file) is used as given, so it is
- * not checked.
+ * The old-named file to rename and its new name. The search goes from the
+ * working directory up, as the loader does, through the same candidate
+ * places at each level: a sidekick.* file of this kind ends it, otherwise an
+ * old-named one at one of those places is reported. An explicit path (an
+ * environment variable, --file) is used as given, so it is not checked.
  */
 export function findOldConfigFile(
   kind: ConfigFileKind,
@@ -61,20 +85,32 @@ export function findOldConfigFile(
   const paths = list.flatMap((c) =>
     c.extensions!.map((ext) => `${c.files}.${ext}`),
   );
-  if (paths.some((p) => existsSync(join(cwd, p)))) return null;
-  for (const p of paths) {
-    const old = join(
-      dirname(p),
-      basename(p).replace(/^sidekick\./, OLD_PREFIX),
-    );
-    if (existsSync(join(cwd, old))) return { found: old, rename: p };
+  for (const dir of searchedDirs(cwd)) {
+    if (paths.some((p) => isFile(join(dir, p)))) return null;
+    for (const p of paths) {
+      const old = join(
+        dirname(p),
+        basename(p).replace(/^sidekick\./, OLD_PREFIX),
+      );
+      if (isFile(join(dir, old)))
+        return {
+          found: relative(cwd, join(dir, old)),
+          rename: relative(cwd, join(dir, p)),
+        };
+    }
   }
   return null;
 }
 
-export function oldConfigFileError(found: string, rename: string) {
+export function oldConfigFileError(
+  found: string,
+  rename: string,
+  kind: ConfigFileKind,
+) {
+  // Nothing imports the config file; the others are imported by the app.
+  const imports = kind === 'config' ? '' : ' (and update the imports of it)';
   return new OldConfigFileError({
-    message: `Found ${found}, which SidekickDB no longer reads. Rename it to ${rename} (and update the imports of it).`,
+    message: `Found ${found}, which SidekickDB no longer reads. Rename it to ${rename}${imports}.`,
   });
 }
 
@@ -86,6 +122,6 @@ export const failOnOldConfigFiles = (
   Effect.gen(function* () {
     for (const kind of kinds) {
       const old = findOldConfigFile(kind, emailPath);
-      if (old) return yield* oldConfigFileError(old.found, old.rename);
+      if (old) return yield* oldConfigFileError(old.found, old.rename, kind);
     }
   });
