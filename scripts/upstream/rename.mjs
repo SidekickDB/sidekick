@@ -10,9 +10,10 @@
 //   https://github.com/instantdb/instant[/tree|blob/main...]
 //                                       -> https://github.com/SidekickDB/sidekick...
 // and the paths SidekickDB moved (PATH_RENAMES: files and references to them),
+// and the wire identifiers (WIRE_RULES: headers, the CLI's User-Agent, the
+// cross-tab channel, the session `versions` keys, also in server/),
 // together with the paths that are never touched and the allowlist of old
-// names that stay on purpose (wire identifiers, legacy-project detection,
-// history). @instantdb/eventsource is not renamed either: admin has its own
+// names that stay on purpose (legacy-project detection, history). @instantdb/eventsource is not renamed either: admin has its own
 // copy (VENDORED_SCOPED), so the old name is reported wherever it appears.
 //
 // Only mechanical, unambiguous rewrites are applied. Anything that needs a
@@ -69,6 +70,7 @@ export const EXCLUDED_DIRS = [
   "self-hosting/",
   ".github/",
   "scripts/upstream/", // this tooling names the old identifiers on purpose
+  "scripts/bench/self-hosted/results/", // recorded benchmark results are history
 ];
 
 // Exact files.
@@ -148,6 +150,7 @@ export function isUntouched(file) {
   return (
     EXCLUDED_FILES.includes(f) ||
     f.startsWith("scripts/upstream/") ||
+    f.startsWith("scripts/bench/self-hosted/results/") ||
     isLockfile(f)
   );
 }
@@ -219,9 +222,9 @@ export const PATH_REF_RULES = PATH_RENAMES.flatMap((r) =>
 // Environment variables: INSTANT_* and its prefixed forms
 // (NEXT_PUBLIC_INSTANT_APP_ID, VITE_INSTANT_APP_ID, ...) become SIDEKICK_*.
 // The old names are not read anywhere any more. This rule also runs in the
-// excluded directories (server/, self-hosting/, .github/), where it is the
-// only rule besides the path references; not in UNTOUCHED files or applied
-// migrations.
+// excluded directories (server/, self-hosting/, .github/), where only it,
+// the path references and (in server/) the wire rules run; not in UNTOUCHED
+// files or applied migrations.
 
 export const ENV_RULE = {
   id: "env-var",
@@ -237,36 +240,14 @@ function envRuleApplies(file) {
 }
 
 // ---------------------------------------------------------------------------
-// Guards: wire identifiers and internal keys that keep an old name wherever
-// they appear, including in new upstream files. Only the matched text is
-// protected (masked while the rules run), so other old names on the same
-// line are still renamed or reported.
+// Guards: internal keys that keep an old name wherever they appear, including
+// in new upstream files. Only the matched text is protected (masked while the
+// rules run), so other old names on the same line are still renamed or
+// reported. The wire identifiers are renamed (WIRE_RULES), not guarded.
 
 export const GUARDS = [
-  // HTTP header values sent to the server.
-  {
-    re: /(['"`])X-Instant-Source\1\s*[:,]\s*(['"`])[^'"`]*\2/g,
-    why: "X-Instant-Source header value",
-  },
-  // CLI User-Agent `instant-cli/<version>`.
-  { re: /\binstant-cli\/(?=\$\{|\d|<)/g, why: "User-Agent value" },
-  { re: /\binstant-cli-version\b/g, why: "instant-cli-version header" },
   // Effect service tags such as 'instant-cli/new/context/authToken'.
   { re: /(['"`])instant-cli\/new\/[^'"`]*\1/g, why: "internal Effect tag" },
-  // Cross-tab runtime channel name.
-  {
-    re: /BroadcastChannel\(\s*(['"`])@instantdb\1\s*\)/g,
-    why: "BroadcastChannel name",
-  },
-  // Session `versions` keys, read by server/src/instant/reactive/session.clj:
-  // '@instantdb/<pkg>': version / coreVersion / pkg.version / '1.2.3'.
-  // check.mjs also fails if the set of these keys changes. Not in a
-  // package.json, where "@instantdb/<pkg>": "1.2.3" is a dependency.
-  {
-    re: /(['"])@instantdb\/[\w-]+\1(?=\s*:\s*(?:[\w.]*[vV]ersion\b|(['"`])\d+\.\d+))/g,
-    why: "session versions key (wire protocol)",
-    skip: (file) => path.posix.basename(file) === "package.json",
-  },
 ];
 
 const MASK_RE = /\u0000(\d+)\u0000/g;
@@ -375,6 +356,115 @@ function scopedReplacer(_m, escaped, name) {
   if (!SCOPED.has(name)) return _m;
   return `@sidekickdb${escaped}${name}`;
 }
+
+// Wire identifiers: header names, the CLI's and the server's User-Agents, the
+// cross-tab channel, the session `versions` keys, the webhook signature error
+// and the X-Sidekick-Source values in the server's docstring. The server reads
+// and sends only the SidekickDB names and the clients send and verify only
+// those, so both sides must be renamed. These rules also run in WIRE_DIRS,
+// which are otherwise excluded; no other rule runs there.
+
+// Header suffixes after `X-Instant-` and after `Instant-`.
+const WIRE_X_HEADERS = [
+  "source",
+  "version",
+  "command",
+  "metadata",
+  "server-hostname",
+  "server-port",
+];
+const WIRE_HEADERS = [
+  "signature",
+  "core-version",
+  "admin-version",
+  "platform-version",
+  "cli-version",
+];
+
+// Keeps the letter case of the old word: Instant, instant, INSTANT.
+function sidekickCase(word) {
+  if (word === word.toUpperCase()) return "SIDEKICK";
+  return word[0] === word[0].toUpperCase() ? "Sidekick" : "sidekick";
+}
+
+export const WIRE_DIRS = ["server/"];
+
+export function inWireDir(file) {
+  const f = toPosix(file);
+  return (
+    WIRE_DIRS.some((d) => f.startsWith(d)) &&
+    !f.startsWith("server/resources/migrations/")
+  );
+}
+
+const WIRE_RULES = [
+  {
+    id: "wire-article",
+    // "an Instant-Signature header" becomes "a Sidekick-Signature header",
+    // also before the other Instant-* headers.
+    re: new RegExp(
+      String.raw`\b([Aa])n(\s+\`?)(?=instant-(?:${WIRE_HEADERS.join("|")})(?![\w-]))`,
+      "gi",
+    ),
+    to: "$1$2",
+  },
+  {
+    id: "wire-header",
+    // X-Instant-Source, x-instant-version, Instant-Signature,
+    // instant-core-version, ... in any letter case.
+    re: /(?<![\w-])(x-)?(instant)(-[a-z]+(?:-[a-z]+)?)(?![\w-])/gi,
+    to: (m, x, word, rest) =>
+      (x ? WIRE_X_HEADERS : WIRE_HEADERS).includes(rest.slice(1).toLowerCase())
+        ? `${x || ""}${sidekickCase(word)}${rest}`
+        : m,
+  },
+  {
+    id: "wire-user-agent",
+    // The server's User-Agent toward webhook receivers and OAuth providers.
+    re: /(["'`])InstantDB (Webhook Sender|OAuth)\1/g,
+    to: "$1SidekickDB $2$1",
+  },
+  {
+    id: "signature-message",
+    // The webhooks package's error for a signature that does not verify.
+    re: /\bInstant Signature did not validate\b/g,
+    to: "Sidekick Signature did not validate",
+  },
+  {
+    id: "source-values-doc",
+    // The X-Sidekick-Source values listed in the server's docstring.
+    re: /\be\.g: instant-cli, create-instant-app\b/g,
+    to: "e.g: sidekick-cli, create-sidekick-app",
+    only: (file) => file === "server/src/instant/util/posthog.clj",
+  },
+  {
+    id: "wire-source-cli",
+    // The CLI's X-Sidekick-Source value (create-instant-app is renamed by
+    // "create-app" like everywhere else).
+    re: /((['"`])x-sidekick-source\2\s*[:,]\s*)(['"`])instant-cli\3/gi,
+    to: "$1$3sidekick-cli$3",
+  },
+  {
+    id: "cli-user-agent",
+    // User-Agent `instant-cli/<version>`.
+    re: /\binstant-cli\/(?=\$\{|\d|<)/g,
+    to: "sidekick-cli/",
+  },
+  {
+    id: "broadcast-channel",
+    // Cross-tab runtime channel name.
+    re: /(BroadcastChannel\(\s*)(['"`])@instantdb\2(\s*\))/g,
+    to: "$1$2@sidekickdb$2$3",
+  },
+  {
+    id: "session-key",
+    // The server's session `versions` keys, (keyword "@instantdb/core") and
+    // {"@instantdb/react": ...}. In client code "scoped-package" renames them.
+    re: /"@instantdb\/([a-z0-9]+(?:-[a-z0-9]+)*)"/g,
+    to: (m, name) => (SCOPED.has(name) ? `"@sidekickdb/${name}"` : m),
+    only: (file) => /^server\/(?:src|test)\/.*\.clj$/.test(file),
+  },
+];
 
 // A rule that moves a link's host to SidekickDB's goes here or in
 // PACKAGE_JSON_RULES, never after PATH_RULES (see there).
@@ -598,8 +688,7 @@ const PACKAGE_JSON_RULES = [
     // repository / bugs / homepage of our own packages.
     re: /https:\/\/github\.com\/instantdb\/instant(?=[.\/"#])/g,
     to: "https://github.com/SidekickDB/sidekick",
-    only: (file) =>
-      /^client\/packages\/[^/]+\/package\.json$/.test(file),
+    only: (file) => /^client\/packages\/[^/]+\/package\.json$/.test(file),
   },
 ];
 
@@ -624,10 +713,14 @@ function workspaceSpecRule(file) {
 
 const USER_FACING = /^(client\/www\/|examples\/)/;
 
+function wireRulesFor(file) {
+  return WIRE_RULES.filter((r) => !r.only || r.only(file));
+}
+
 function rulesFor(file) {
-  const rules = COMMON_RULES.filter((r) => !r.only || r.only(file)).map((r) =>
-    r.perFile ? { ...r, to: r.to(file) } : r,
-  );
+  const rules = [...WIRE_RULES, ...COMMON_RULES]
+    .filter((r) => !r.only || r.only(file))
+    .map((r) => (r.perFile ? { ...r, to: r.to(file) } : r));
   if (envRuleApplies(file)) rules.push(ENV_RULE);
   if (path.posix.basename(file) === "package.json") {
     for (const r of PACKAGE_JSON_RULES)
@@ -650,9 +743,11 @@ const TRIGGER = new RegExp(
   ].join("|"),
 );
 
+const WIRE_TRIGGER = /instant(?:-|db |\s+signature)/i;
+
 /** Quick test: can any rule or leftover check match this line? */
 export function mayNeedRename(line) {
-  return TRIGGER.test(line);
+  return TRIGGER.test(line) || WIRE_TRIGGER.test(line);
 }
 
 // Heuristic for a JS regex literal: a '/' in operand position (after an
@@ -708,10 +803,15 @@ export function isBinary(buf) {
 export function normalizeText(file, text) {
   file = toPosix(file);
   if (isUntouched(file)) return { text, changes: [] };
-  // Excluded paths get only the environment variables and path references.
+  // Excluded paths get only the environment variables and path references,
+  // and in WIRE_DIRS also the wire identifiers.
   const excluded = isExcluded(file);
   const rules = excluded
-    ? [...(envRuleApplies(file) ? [ENV_RULE] : []), ...PATH_REF_RULES]
+    ? [
+        ...(envRuleApplies(file) ? [ENV_RULE] : []),
+        ...(inWireDir(file) ? wireRulesFor(file) : []),
+        ...PATH_REF_RULES,
+      ]
     : rulesFor(file);
   const lines = splitLines(text);
   const sections =
@@ -795,6 +895,14 @@ export function normalizeText(file, text) {
 
 const LEFTOVER_CHECKS = [
   {
+    id: "wire-header",
+    // An old header name "wire-header" does not know.
+    re: /(?<![\w-])(?:x-instant-[a-z]+(?:-[a-z]+)*|instant-(?:signature|[a-z]+-version))(?![\w-])/gi,
+    test: () => true,
+    hint: () =>
+      "old header name: the server and the clients use only SidekickDB names (X-Sidekick-..., Sidekick-...). Add it to WIRE_X_HEADERS or WIRE_HEADERS in scripts/upstream/rename.mjs",
+  },
+  {
     id: "unknown-scoped-package",
     re: /@instantdb\\?\/([a-z0-9][a-z0-9-]*)/g,
     test: (m) =>
@@ -863,8 +971,7 @@ const LEFTOVER_CHECKS = [
   {
     id: "repo-url",
     re: /github\.com\/instantdb\/instant(?![\w-])/g,
-    test: (_m, file) =>
-      /^client\/packages\/[^/]+\/package\.json$/.test(file),
+    test: (_m, file) => /^client\/packages\/[^/]+\/package\.json$/.test(file),
     hint: () => "package metadata should point at SidekickDB/sidekick",
   },
   {
@@ -907,7 +1014,10 @@ export function scanLeftovers(file, text) {
     });
   }
   splitLines(text).forEach((line, i) => {
-    if (!/instantdb|instant-cli|instant-app|github\.com\/instantdb/i.test(line))
+    if (
+      !/instantdb|instant-cli|instant-app|github\.com\/instantdb/i.test(line) &&
+      !WIRE_TRIGGER.test(line)
+    )
       return;
     if (lineIsProtected(file, line)) return;
     const scan = mask(file, line).masked;

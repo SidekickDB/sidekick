@@ -11,7 +11,7 @@ Webhooks allow you to subscribe to changes to your entities via POST requests to
 
 A webhook subscribes to one or more **namespaces** and **actions** (`create`, `update`, `delete`). Whenever a matching write commits, SidekickDB queues an event and POSTs it to your endpoint.
 
-Each request carries an `Instant-Signature` header and a small body. The body holds a short-lived URL and a JWT. You exchange them for the full payload of records:
+Each request carries a `Sidekick-Signature` header and a small body. The body holds a short-lived URL and a JWT. You exchange them for the full payload of records:
 
 ```json
 {
@@ -187,7 +187,7 @@ app.post(
       schema,
     });
 
-    const signature = req.header('instant-signature')!;
+    const signature = req.header('sidekick-signature')!;
     const body = req.body.toString('utf8');
     try {
       const webhookBody = await db.webhooks.validate(signature, body);
@@ -203,7 +203,7 @@ app.post(
 
 ## Verifying signatures manually
 
-If you'd rather not use the handler dispatch, you can stop after verification. `validate` parses and checks the `Instant-Signature` header against the body and returns the `{ payloadUrl, token }` you'd use to fetch records:
+If you'd rather not use the handler dispatch, you can stop after verification. `validate` parses and checks the `Sidekick-Signature` header against the body and returns the `{ payloadUrl, token }` you'd use to fetch records:
 
 ```ts {% showCopy=true %}
 const { payloadUrl, token } = await db.webhooks.validate(
@@ -289,10 +289,10 @@ The `@sidekickdb/admin` SDK is the easiest way to receive webhooks, but the prot
 
 Every webhook arrives as a `POST` with two things you care about:
 
-- The `Instant-Signature` header, a comma-separated list of `key=value` pairs:
+- The `Sidekick-Signature` header, a comma-separated list of `key=value` pairs:
 
   ```http
-  Instant-Signature: t=1715551200,kid=1034696293,v1=4a8f...
+  Sidekick-Signature: t=1715551200,kid=123456789,v1=4a8f...
   ```
 
   - `t`: Unix timestamp (seconds) of when SidekickDB signed the request
