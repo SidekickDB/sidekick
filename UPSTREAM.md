@@ -1957,17 +1957,15 @@ not run. Deleted, with nothing that stays using them:
   `client/turbo.json`, and the example in `client/README.md`.
 - `client/www/lib/intern/skills-frontmatter.md` (input of the deleted skills
   workflow).
-- `client/www/pages/intern/investor_updates.tsx`, `overview.tsx`, `top.jsx`
-  and `lib/hooks/useCurrentDate.tsx` (upstream's metrics and investor tools),
-  with their cards, the categories left empty and the hosted-only text in
-  `client/www/app/intern/content.tsx`. `pages/intern/paid.tsx` stays: it
-  reads the operator's own server (`/dash/paid`), and the owner plans a paid
-  hosted SidekickDB.
 - `client/www/public/img/icon/figma-make.svg`,
   `client/www/public/img/landing/dog-post.jpg` and
   `client/www/public/img/landing/stream-clip.mp4`: images only the deleted
   getadb page and demos used (the hiring and about images and
   `getadb-ghostty.png` are listed with their pages).
+
+The operator pages under `client/www/pages/intern/` (`paid.tsx`, `top.jsx`,
+`overview.tsx`, `investor_updates.tsx`) stay: they read the operator's own
+server, and the owner plans a paid hosted SidekickDB.
 
 **Resolving:** a sync reports a modify/delete conflict for a deleted file
 upstream changed: delete it again (`git rm`). In the edited files take

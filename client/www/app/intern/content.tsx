@@ -25,6 +25,20 @@ type ToolCard = {
 
 const tools: ToolCard[] = [
   {
+    title: 'Overview',
+    href: '/intern/overview',
+    description:
+      'Our main dashboard on our big screen! Ideally this should show our key metrics and give us a pulse on our most active users!',
+    category: 'KPIs',
+  },
+  {
+    title: 'Top Apps',
+    href: '/intern/top',
+    description:
+      'Currently ranks which apps had the most transactions for the week. Set ?n=x at the end of the URL to change the number of days to look back (default 7).',
+    category: 'Analytics',
+  },
+  {
     title: 'Paid Subscriptions',
     href: '/intern/paid',
     description: 'Shows data about our paid apps.',
@@ -44,6 +58,13 @@ const tools: ToolCard[] = [
       'Quick overview of who is using storage and how much data they are using',
     category: 'Analytics',
     availableOnSelfHosted: true,
+  },
+  {
+    title: 'Investor Updates',
+    href: '/intern/investor_updates',
+    description:
+      'Generates graphs based on our metrics that we use for our investor updates',
+    category: 'Comms',
   },
   {
     title: 'OG Image Preview',
@@ -71,7 +92,7 @@ const tools: ToolCard[] = [
   },
 ];
 
-const categories = ['All', 'Analytics', 'Other'];
+const categories = ['All', 'KPIs', 'Analytics', 'Comms', 'Other'];
 
 const ToolCard = ({ title, href, description, category }: ToolCard) => (
   <Link href={href} className="no-underline">
@@ -171,8 +192,12 @@ export default function InternIndexPage() {
               <p>Manage this SidekickDB installation with the tools below.</p>
             ) : (
               <>
-                {/* SidekickDB: no description of upstream's own metrics and
-                    investor tools, which are removed. */}
+                <p>
+                  Below are various dashboards and tools we've built to help us
+                  manage SidekickDB. We've got things like our main metrics
+                  overview, a generator for investor updates, an email
+                  previewer, and more.
+                </p>
                 <p>
                   Got an idea for something useful? Build it on intern and add
                   it here!
