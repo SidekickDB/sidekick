@@ -1213,10 +1213,10 @@ does not release, add it to `unavailableProjectBases`.
 
 - `vercel-ai-sdk` is in `unavailableProjectBases`
   (PR #58): not offered and not bundled. Its preview
-  (`refreshPreviewApp.ts` in the example) creates apps with
-  `new PlatformApi({})`, without a server URL, so it still needs upstream's
-  platform API. The starter needs a model key; it no longer has pre-generated
-  responses (see "Brand").
+  (`refreshPreviewApp.ts` in the example) builds `new PlatformApi({})`
+  without `apiURI`, which throws `MissingApiURIError` on SidekickDB when the
+  module loads. The starter also needs a model key; it no longer has
+  pre-generated responses (see "Brand").
 - `client/packages/create-sidekick-app/src/projectBase.ts`: every offered base
   is `bundled: true`. Upstream bundles some and clones the rest from
   `instantdb/instant` when the tool runs.
@@ -1360,7 +1360,7 @@ project as SidekickDB:
   "right away" or "immediate" for "instantly" and "instant". Claims that were
   true only of upstream's hosted service are reworded: no server to run (the
   database product page), no storage to configure (storage), LLMs trained on
-  the product (`BuiltForAI.tsx`), signing up in the tutorial, and the free
+  the product (`BuiltForAI.tsx`), signing up in the tutorial (which now names the CLI's server variables), and the free
   tier section, which now says open source on your own servers. The landing
   page has no backers, press or testimonials (`SocialProof.tsx`,
   `StartupShowcase.tsx`, `FirebaseTestimonial.tsx` and their images deleted). The docs pages use

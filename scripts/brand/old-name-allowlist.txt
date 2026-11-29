@@ -27,7 +27,6 @@ text | scripts/bench/self-hosted/results/** | - | permanent | recorded benchmark
 text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b | permanent | the JDK class java.time.Instant
 text | client/www/app/docs/self-hosting/migrate/page.md | Instant Cloud | permanent | the migration guide names the service users move from (planner, 2026-11-29)
 text | client/www/app/docs/self-hosting/page.md | Instant Cloud | permanent | links the migration guide (planner, 2026-11-29)
-text | client/www/app/docs/self-hosting/aws/page.md | Instant Cloud | permanent | names the setup the AWS guide is modelled on (planner, 2026-11-29)
 text | client/www/data/docsNavigation.js | Instant Cloud | permanent | the migration guide's navigation title (planner, 2026-11-29)
 text | client/www/app/docs/webhooks/page.md | java\.time\.Instant|Instant\.now\( | permanent | the JDK class in the Java sample (planner, 2026-11-29)
 

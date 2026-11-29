@@ -21,7 +21,7 @@ function InvalidRedirect({
   explanation: string;
   error?: unknown;
 }) {
-  const serverError = error
+  const instantError = error
     ? messageFromInstantError(error as InstantIssue)
     : null;
   return (
@@ -37,8 +37,8 @@ function InvalidRedirect({
             It looks like you're trying to give an external service access to
             your SidekickDB account, but {explanation}.
           </p>
-          {serverError ? (
-            <p className="border-l-4 pl-2">{serverError}</p>
+          {instantError ? (
+            <p className="border-l-4 pl-2">{instantError}</p>
           ) : null}
           {/* SidekickDB: no link to upstream's Discord. */}
           <p>

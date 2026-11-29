@@ -270,7 +270,7 @@ export function AutoPlayDemo() {
             <div className="flex items-center gap-2.5">
               <img
                 src="/img/icon/favicon-96x96.svg"
-                alt="SidekickDB"
+                alt=""
                 className="h-6 w-6"
               />
               <span className="text-sm font-medium">With SidekickDB</span>

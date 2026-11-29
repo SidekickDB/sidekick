@@ -564,6 +564,19 @@ export default function Tutorial() {
                   following command in the terminal with your favorite package
                   manager.
                 </p>
+                {/* SidekickDB: the CLI has no hosted default to fall back to. */}
+                <p>
+                  The CLI finds your server through{' '}
+                  <code>SIDEKICK_CLI_API_URI</code> and your dashboard through{' '}
+                  <code>SIDEKICK_CLI_DASH_URI</code>, so set both first. See{' '}
+                  <a
+                    href="/docs/self-hosting#configure-the-sidekick-db-cli"
+                    className="text-blue-600 underline hover:text-blue-800"
+                  >
+                    Configure the SidekickDB CLI
+                  </a>
+                  .
+                </p>
               </div>
               <div className="mt-6">
                 <TerminalBlock

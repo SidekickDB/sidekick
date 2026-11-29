@@ -141,7 +141,7 @@ export default function Database() {
                   database.
                 </p>
                 <p className="mt-2 text-base">
-                  You run one SidekickDB server, and it handles sync,
+                  You run a SidekickDB server (or cluster), and it handles sync,
                   permissions and storage for every app on it.
                 </p>
               </div>
