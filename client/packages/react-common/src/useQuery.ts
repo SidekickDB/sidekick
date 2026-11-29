@@ -4,9 +4,9 @@ import {
   weakHash,
   coerceQuery,
   type InstaQLOptions,
-  InstantCoreDatabase,
+  SidekickCoreDatabase,
   InstaQLLifecycleState,
-  InstantSchemaDef,
+  SidekickSchemaDef,
   ValidQuery,
 } from '@sidekickdb/core';
 import { useCallback, useRef, useSyncExternalStore } from 'react';
@@ -30,10 +30,10 @@ function stateForResult(result: any) {
 
 export function useQueryInternal<
   Q extends ValidQuery<Q, Schema>,
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean,
 >(
-  _core: InstantCoreDatabase<Schema, UseDates>,
+  _core: SidekickCoreDatabase<Schema, UseDates>,
   _query: null | Q,
   _opts?: InstaQLOptions,
   serverSnapshot?: () => InstaQLLifecycleState<Schema, Q, UseDates> | undefined,

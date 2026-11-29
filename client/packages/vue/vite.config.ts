@@ -9,8 +9,8 @@ export default defineConfig({
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
         cli: resolve(__dirname, 'src/cli.ts'),
-        InstantVueDatabase: resolve(__dirname, 'src/InstantVueDatabase.ts'),
-        InstantVueRoom: resolve(__dirname, 'src/InstantVueRoom.ts'),
+        SidekickVueDatabase: resolve(__dirname, 'src/SidekickVueDatabase.ts'),
+        SidekickVueRoom: resolve(__dirname, 'src/SidekickVueRoom.ts'),
         useInfiniteQuery: resolve(__dirname, 'src/useInfiniteQuery.ts'),
         utils: resolve(__dirname, 'src/utils.ts'),
         version: resolve(__dirname, 'src/version.ts'),

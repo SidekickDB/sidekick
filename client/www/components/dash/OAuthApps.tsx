@@ -11,11 +11,11 @@ import {
   redactedValue,
 } from '@/components/ui';
 import { useAuthedFetch, useAuthToken } from '@/lib/auth';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import config from '@/lib/config';
 import { jsonFetch } from '@/lib/fetch';
 import {
-  InstantIssue,
+  SidekickIssue,
   OAuthApp,
   OAuthAppClient,
   OAuthAppClientSecret,
@@ -317,7 +317,7 @@ interface OAuthAppContext {
 const OAuthAppContext = createContext<OAuthAppContext | null>(null);
 
 function exceptionToast(e: unknown, backupMsg: string) {
-  const msg = messageFromInstantError(e as InstantIssue) || backupMsg;
+  const msg = messageFromSidekickError(e as SidekickIssue) || backupMsg;
   errorToast(msg, { autoClose: 60000 });
 }
 

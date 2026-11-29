@@ -3,7 +3,7 @@ import { astToJson } from './typescript-schema.ts';
 
 export function generatePermsTypescriptFile(
   permsCode: null | Record<string, any>,
-  instantModuleName: string,
+  sidekickModuleName: string,
 ) {
   const rulesTxt =
     permsCode && Object.keys(permsCode).length
@@ -30,9 +30,9 @@ export function generatePermsTypescriptFile(
 
   return `// Docs: https://sidekickdb.co/docs/permissions
 
-import type { InstantRules } from "${instantModuleName ?? '@sidekickdb/core'}";
+import type { SidekickRules } from "${sidekickModuleName ?? '@sidekickdb/core'}";
 
-const rules = ${rulesTxt} satisfies InstantRules;
+const rules = ${rulesTxt} satisfies SidekickRules;
 
 export default rules;
 `;

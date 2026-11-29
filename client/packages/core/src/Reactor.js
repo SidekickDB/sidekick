@@ -32,12 +32,12 @@ import {
   queryFootprint,
   footprintsIntersect,
 } from './notifyScope.ts';
-import { InstantError } from './InstantError.ts';
-import { InstantAPIError } from './utils/fetch.ts';
+import { SidekickError } from './SidekickError.ts';
+import { SidekickAPIError } from './utils/fetch.ts';
 import { validate as validateUUID } from 'uuid';
 import { WSConnection, SSEConnection } from './Connection.ts';
 import { SyncTable } from './SyncTable.ts';
-import { InstantStream } from './Stream.ts';
+import { SidekickStream } from './Stream.ts';
 
 /** @typedef {import('./utils/log.ts').Logger} Logger */
 /** @typedef {import('./Connection.ts').Connection} Connection */
@@ -229,8 +229,8 @@ export default class Reactor {
 
   /** @type {SyncTable} */
   _syncTable;
-  /** @type {InstantStream} */
-  _instantStream;
+  /** @type {SidekickStream} */
+  _sidekickStream;
 
   /** @type {Record<string, Array<{ q: any, cb: (data: any) => any }>>} */
   queryCbs = {};
@@ -318,7 +318,7 @@ export default class Reactor {
       PENDING_MUTATION_CLEANUP_THRESHOLD;
 
     this._log = createLogger(
-      config.verbose || flags.devBackend || flags.instantLogs,
+      config.verbose || flags.devBackend || flags.sidekickLogs,
       () => this._reactorStats(),
       config.logger,
     );
@@ -383,7 +383,7 @@ export default class Reactor {
       () => this.ensureAttrs(),
     );
 
-    this._instantStream = new InstantStream({
+    this._sidekickStream = new SidekickStream({
       WStream: this.config.WritableStream || WritableStream,
       RStream: this.config.ReadableStream || ReadableStream,
       trySend: this._trySendAuthed.bind(this),
@@ -539,7 +539,7 @@ export default class Reactor {
       if (errorMsg?.type) {
         const { status, ...body } = errorMsg;
         dfd.reject(
-          new InstantAPIError({
+          new SidekickAPIError({
             // @ts-expect-error body.type is not constant typed
             body,
             status: status ?? 0,
@@ -547,7 +547,7 @@ export default class Reactor {
         );
       } else {
         dfd.reject(
-          new InstantError(
+          new SidekickError(
             errorMsg?.message || 'Unknown error',
             errorMsg?.hint,
             errorMsg?.traceId,
@@ -561,7 +561,7 @@ export default class Reactor {
     this.status = status;
     this._errorMessage = err;
     this.notifyConnectionStatusSubs(status);
-    this._instantStream.onConnectionStatusChange(status);
+    this._sidekickStream.onConnectionStatusChange(status);
   }
 
   _onMergeKv = (key, storageV, inMemoryV) => {
@@ -725,19 +725,19 @@ export default class Reactor {
         break;
       }
       case 'start-stream-ok': {
-        this._instantStream.onStartStreamOk(msg);
+        this._sidekickStream.onStartStreamOk(msg);
         break;
       }
       case 'stream-flushed': {
-        this._instantStream.onStreamFlushed(msg);
+        this._sidekickStream.onStreamFlushed(msg);
         break;
       }
       case 'append-failed': {
-        this._instantStream.onAppendFailed(msg);
+        this._sidekickStream.onAppendFailed(msg);
         break;
       }
       case 'stream-append': {
-        this._instantStream.onStreamAppend(msg);
+        this._sidekickStream.onStreamAppend(msg);
         break;
       }
       case 'refresh-ok': {
@@ -946,11 +946,11 @@ export default class Reactor {
   }
 
   createWriteStream(opts) {
-    return this._instantStream.createWriteStream(opts);
+    return this._sidekickStream.createWriteStream(opts);
   }
 
   createReadStream(opts) {
-    return this._instantStream.createReadStream(opts);
+    return this._sidekickStream.createReadStream(opts);
   }
 
   _pendingMutations() {
@@ -1060,7 +1060,7 @@ export default class Reactor {
       case 'append-stream':
       case 'subscribe-stream':
       case 'unsubscribe-stream': {
-        this._instantStream.onRecieveError(msg);
+        this._sidekickStream.onRecieveError(msg);
         return;
       }
     }
@@ -1601,10 +1601,10 @@ export default class Reactor {
     if (this._appStatusState.isReadOnly) {
       return Promise.reject(
         this._appStatusState.status === 'disabled'
-          ? new InstantError('This app is currently disabled.', {
+          ? new SidekickError('This app is currently disabled.', {
               status: 'disabled',
             })
-          : new InstantError('This app is in read-only mode.', {
+          : new SidekickError('This app is in read-only mode.', {
               status: 'read-only',
             }),
       );
@@ -2196,7 +2196,7 @@ export default class Reactor {
   async getAuth() {
     const { user, error } = await this.getCurrentUser();
     if (error) {
-      throw new InstantError('Could not get current user: ' + error.message);
+      throw new SidekickError('Could not get current user: ' + error.message);
     }
     return user ?? null;
   }

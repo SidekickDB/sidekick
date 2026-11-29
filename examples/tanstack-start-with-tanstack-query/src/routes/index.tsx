@@ -6,12 +6,12 @@ import { getRequest } from "@tanstack/react-start/server";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { adminDb } from "@/lib/adminDb";
-import { useInstantSuspenseQuery } from "@/lib/instantQuery";
+import { useSidekickSuspenseQuery } from "@/lib/sidekickQuery";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-const instantUserMiddleware = createMiddleware().server(async ({ next }) => {
+const sidekickUserMiddleware = createMiddleware().server(async ({ next }) => {
   const request = getRequest();
-  // /api/instant keeps your user's cookie in sync
+  // /api/sidekick keeps your user's cookie in sync
   // this reads the cookie from the request to see who made it
   const user = await adminDb.auth.getUserFromRequest(request);
   return next({
@@ -22,7 +22,7 @@ const instantUserMiddleware = createMiddleware().server(async ({ next }) => {
 // Here, we're going to make a little fake "getSecretData" function,
 // but you could make special queries, or changes, or anything you want
 const getSecretData = createServerFn()
-  .middleware([instantUserMiddleware])
+  .middleware([sidekickUserMiddleware])
   .handler(async ({ context }) => {
     if (!context.user) {
       throw new Error("Unauthorized");
@@ -61,7 +61,7 @@ type Todo = InstaQLEntity<AppSchema, "todos">;
 
 function App() {
   // Read Data
-  const { data } = useInstantSuspenseQuery({ todos: {} });
+  const { data } = useSidekickSuspenseQuery({ todos: {} });
 
   const todos = data.todos;
   return (

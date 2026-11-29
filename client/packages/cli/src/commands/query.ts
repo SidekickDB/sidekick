@@ -4,7 +4,7 @@ import { queryDef } from '../index.ts';
 import type { OptsFromCommand } from '../index.ts';
 import { CurrentApp } from '../context/currentApp.ts';
 import { BadArgsError } from '../errors.ts';
-import { InstantHttpAuthed, withCommand } from '../lib/http.ts';
+import { SidekickHttpAuthed, withCommand } from '../lib/http.ts';
 import { HttpBody } from '@effect/platform';
 import { WithAppLayer } from '../layer.ts';
 
@@ -41,7 +41,7 @@ export const queryCmd = (arg: string, opts: OptsFromCommand<typeof queryDef>) =>
       headers['as-token'] = opts.asToken;
     }
 
-    const http = (yield* InstantHttpAuthed).pipe(withCommand('query'));
+    const http = (yield* SidekickHttpAuthed).pipe(withCommand('query'));
     const response = yield* http.post('/admin/query', {
       headers,
       body: HttpBody.unsafeJson({

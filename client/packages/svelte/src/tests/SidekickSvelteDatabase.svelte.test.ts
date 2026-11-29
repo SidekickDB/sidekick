@@ -53,16 +53,16 @@ vi.mock('@sidekickdb/core', async () => {
   };
 });
 
-import { InstantSvelteDatabase } from '../lib/InstantSvelteDatabase.svelte.js';
+import { SidekickSvelteDatabase } from '../lib/SidekickSvelteDatabase.svelte.js';
 
-describe('InstantSvelteDatabase', () => {
+describe('SidekickSvelteDatabase', () => {
   let mockCore: ReturnType<typeof createMockCore>;
-  let db: InstantSvelteDatabase<any>;
+  let db: SidekickSvelteDatabase<any>;
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockCore = createMockCore();
-    db = new InstantSvelteDatabase(mockCore as any);
+    db = new SidekickSvelteDatabase(mockCore as any);
   });
 
   describe('non-reactive methods', () => {
@@ -411,7 +411,7 @@ describe('InstantSvelteDatabase', () => {
         },
         error: undefined,
       };
-      const freshDb = new InstantSvelteDatabase(mockCore as any);
+      const freshDb = new SidekickSvelteDatabase(mockCore as any);
 
       let auth: any;
       const cleanup = $effect.root(() => {

@@ -775,15 +775,17 @@ the change into that form.
 Runner forms: `npx @sidekickdb/cli`, `pnpm dlx --package=@sidekickdb/cli sidekick-cli`,
 `pnpx --package=@sidekickdb/cli sidekick-cli`, `bunx --package=@sidekickdb/cli sidekick-cli`.
 
-Old names that stay on purpose (the allowlist and guards in
-`scripts/upstream/rename.mjs`):
-
-- The one-time migration lines that read the storage names of earlier
-  releases, to move their data (`client/packages/core/src/storeMove.ts`, see
-  "Storage names" below; `ALLOWLIST`), and the dashboard's move of its
-  localStorage keys (`moveOldLocalStorageKeys` in `client/www/lib/config.ts`,
-  which no rule touches).
-- Effect `Context.Tag` ids such as `instant-cli/new/...` (internal, `GUARDS`).
+Old names that stay on purpose: the lines in the `ALLOWLIST` of
+`scripts/upstream/rename.mjs` (an upstream pull request cited in a comment,
+the benchmark's check that an old route is gone, the one-time migration lines
+that read the storage names of earlier releases to move their data, see
+"Storage names" below and `client/packages/core/src/storeMove.ts`), the
+dashboard's move of its localStorage keys (`moveOldLocalStorageKeys` in
+`client/www/lib/config.ts`, which no rule touches), and what the identifier
+rules leave by design (see "SDK identifiers" below: the English word,
+`InstantDB` on its own). `GUARDS` is empty. An `ALLOWLIST` entry protects its
+file also after `PATH_RENAMES` moves it (the entry may name the old or the new
+path).
 
 The CLI has no legacy-project support: it does not detect, alias or rewrite
 `@instantdb/*` packages, and it ships no `instant-cli` binary (the
@@ -822,11 +824,13 @@ a directory prefix or one file):
 | `client/packages/create-instant-app/__tests__/e2e/create-instant-app.e2e.test.ts` | `client/packages/create-sidekick-app/__tests__/e2e/create-sidekick-app.e2e.test.ts` |
 | `client/www/app/docs/create-instant-app/` (route `/docs/create-instant-app`) | `client/www/app/docs/create-sidekick-app/` (route `/docs/create-sidekick-app`) |
 | `client/www/lib/intern/instant-rules.md` (the agent rules) | `client/www/lib/intern/sidekick-rules.md` |
-| `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md` |
+| `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md`, which is deleted (`REMOVED_SITE_PATHS`): an upstream change to it is moved there and then fails the removed-paths check; `git rm` it |
 | `client/www/data/tutorial-snippets/todos-update-delete-instant.tsx` | `client/www/data/tutorial-snippets/todos-update-delete-sidekick.tsx` |
-| `client/sandbox/react-nextjs/app/api/{chat-instant,chat-instant-stream,instant}/` | `client/sandbox/react-nextjs/app/api/{chat-sidekick,chat-sidekick-stream,sidekick}/` (the routes are renamed only inside the sandbox app, `refsIn`) |
+| `client/sandbox/react-nextjs/app/api/{chat-instant,chat-instant-stream}/` | `client/sandbox/react-nextjs/app/api/{chat-sidekick,chat-sidekick-stream}/` (the routes are renamed only inside the sandbox app, `refsIn`; its `api/instant` route handler moves like the starters', below) |
 | `server/src/instant/`, `server/test/instant/`, `server/src/java/instant/` | `server/src/sidekick/`, `server/test/sidekick/`, `server/src/java/sidekick/` (see "Server namespaces: `sidekick.*`") |
 | `instant.schema.*`, `instant.perms.*`, `instant.config.*`, `instant.email.*` anywhere under `client/` and `examples/` | `sidekick.schema.*`, `sidekick.perms.*`, `sidekick.config.*`, `sidekick.email.*` in the same directory |
+| a file named after an SDK identifier anywhere under `client/` (not `client/www/public/`) and `examples/` (`InstantError.ts`, `getUserFromInstantCookie.ts`, `instantConfig.ts`, `InstantProvider.tsx`) | the same name with `Sidekick`/`sidekick` (`SidekickError.ts`, ...) in the same directory (`match` rule) |
+| `.../api/instant/` and `.../api/instant.ts` under `client/` and `examples/` (the starters' route handler) | `.../api/sidekick/`, `.../api/sidekick.ts` (`match` rule) |
 
 The config file rule is a `match` rule (a regex for the whole path); its
 references (`'../instant.schema'`, `instant.perms.ts`) are rewritten by the
@@ -868,6 +872,55 @@ hand. A conflict on a moved file is resolved in the file at the new path; then
 `@instantdb/*` name), add the `repository`/`bugs`/`homepage` fields as in PR #7
 (`homepage`: the package's docs page on `https://sidekickdb.co`, see "Brand"
 below), and normalize again.
+
+SDK identifiers (`sdk-identifier`, `sdk-identifier-end`, `umd-global`,
+`starter-route`, `cli-effect-tag` and two `PATH_RENAMES` `match` rules in
+`scripts/upstream/rename.mjs`). In `client/` (not
+`client/www/public/`) and `examples/`, every identifier with `Instant` or
+`instant` followed by a capital letter gets `Sidekick` or `sidekick`:
+`InstantSchemaDef` → `SidekickSchemaDef`, `IInstantDatabase` →
+`ISidekickDatabase`, `createInstantRouteHandler` →
+`createSidekickRouteHandler`, `instantModuleName` → `sidekickModuleName`, the
+error names (`SidekickError`, `SidekickAPIError`, `SidekickOAuthError`) and
+the UMD globals (`sidekickReact`, `sidekickSolidjs`). `sdk-identifier-end`
+renames the one identifier that ends with the name (`ConnectToInstant` in
+platform's OAuth docs comment). `umd-global` renames core's, platform's,
+resumable-stream's and version's script-tag global `instant` to `sidekick`:
+`name: 'instant'` in those packages' vite configs, `instant.init(`,
+`} = instant;` and `window.instant`, nothing else. There are no aliases.
+Source files named after such an identifier move with it (`InstantError.ts`
+→ `SidekickError.ts`, `getUserFromInstantCookie.ts`, `instantConfig.ts`,
+`InstantProvider.tsx`, ...), so imports and files stay consistent. The
+starters' route handler moves from `api/instant` to `api/sidekick`
+(`firstPartyPath`, the route files, TanStack's generated route tree). The
+rule leaves the English word and a point in time (`instantly`,
+`dateStrToInstant`: no capital follows), `InstantDB` on its own, and the
+`__instant*` globals and storage keys (the storage rules rename those, see
+"Storage names"). The MCP server's
+entities are renamed too (`sidekickTokens`); it is private and holds no
+deployed data. The CLI's Effect tag
+ids are `sidekick-cli/new/...` (`cli-effect-tag`).
+
+The CLI stops with "Your project's @sidekickdb/* packages are older than this
+CLI" when a schema's class has the old name (`pushSchema.ts`, permanent, like
+the old-file check). An older CLI with newer packages says it cannot find the
+schema export: upgrade both together.
+
+A match is rewritten only when the name is SidekickDB's: one of
+`SDK_IDENTIFIERS` (the identifiers in the tree when the rule was written), or
+defined in the file, or imported in it from a relative path, a tsconfig alias
+(`@/`, `@lib/`, `~/`, `$lib`, `$app`) or `@sidekickdb/*`; and it is not
+bound in the file from another package (also by a multi-line, default,
+namespace or type import, a re-export or a `require`) or joined to a hyphen
+(a CSS class). Every match left alone is reported. Beyond those names, the
+identifier, global and route rules leave a match that may not be ours:
+inside a URL, under another package's scope (`@acme/...`), on a line that
+imports or requires another package, in a style sheet, or (the global) on a
+line with a variable named `instant`. `normalize-rename.mjs` reports each as
+a `foreign-name` leftover. **Resolving:** after a sync, read the
+`foreign-name` leftovers: rename by hand what is SidekickDB's own (for a new
+SDK identifier, add it to `SDK_IDENTIFIERS` and normalize again), leave what
+belongs to someone else.
 
 Wire identifiers (`WIRE_RULES` in `scripts/upstream/rename.mjs`). The server
 reads and sends only the SidekickDB names and the clients send and verify only
@@ -1108,6 +1161,16 @@ and take its other changes in the file.
   its cost estimate crossed `jit_above_cost` (9,556 functions compiled); that
   it passes 30 s once `jit_optimize_above_cost` is crossed is inferred, not
   measured. Keep the setting if upstream rewrites the "Prepare database" step.
+- PR #177: `client/packages/core/src/infiniteQuery.ts`: when
+  `subscribeInfiniteQuery` has shown a full first page from optimistic data
+  and the starter query's first answer with a start cursor already holds
+  rows added before that page, the first forward chunk's limit grows by that
+  many rows. Upstream started the chunk at the server's first row with the
+  page size as limit, so the page's last row dropped out for good (the
+  intermittent "adding negative numbers" failure in
+  `client/packages/core/__tests__/src/infiniteQuery.e2e.test.ts`). Test
+  `client/packages/core/__tests__/src/infiniteQuery.test.ts`. Keep ours
+  unless upstream fixes the same race.
 - PR #157: `client/packages/svelte/src/lib/Cursors.svelte` passes `svelte-check`
   (the package's `check` script), which reported four type errors under the
   package's `noUncheckedIndexedAccess`: the touch handler reads `touch?.target`
@@ -1410,7 +1473,7 @@ project as SidekickDB:
   header (package name, one line on the relation to InstantDB) instead of
   Instant's logo, badges and link row; docs links to
   `https://sidekickdb.co/docs/<path>`; "SidekickDB" for "Instant" in prose.
-  Code samples and identifiers (`InstantError`) are unchanged; header names
+  Code samples use SidekickDB's identifiers (see "SDK identifiers"); header names
   are SidekickDB's (see "Wire identifiers" under "JS package rename") and
   config file names are `sidekick.*` (see "Moved paths").
 - `client/packages/*/package.json` of the same packages: `description`, and
@@ -1512,20 +1575,28 @@ project as SidekickDB:
   only of upstream's hosted service say what a SidekickDB deployment needs:
   the sandbox READMEs create the app on the local backend,
   `client/sandbox/cli-nodejs/README.md` names `SIDEKICK_CLI_API_URI` for
-  `pull`, the Stripe READMEs name the CLI's server variables, and magic
-  codes go through the deployment's email provider. The auth pages
-  (`guest.tsx`, `googleloginbutton.tsx`, `oauth-extra-fields-google.tsx`,
+  `pull`, the Stripe READMEs name the CLI's server variables, and magic codes
+  go through the deployment's email provider. The auth pages (`guest.tsx`,
+  `googleloginbutton.tsx`, `oauth-extra-fields-google.tsx`,
   `sign-in-with-apple.tsx`, `firebase.tsx`) and
   `client/sandbox/vanilla-js-vite/src/main.ts` read their third-party test
   accounts from `NEXT_PUBLIC_*` and `VITE_*` variables (empty in
   `.env.example`) and show `MissingEnv` or a message instead of loading a
   provider's script or calling it; the Expo sandbox's name, slug and scheme
   are `expo-sidekick`; the Stripe examples' metadata key is `sidekickUserId`.
-  Identifiers, routes and storage keys stay upstream's here (the react-nextjs
-  API routes are moved, see "Moved paths"). Resolving: prose
-  is edited by hand; take upstream's change to such a sentence and say
-  SidekickDB again. Keep the env reads and never take upstream's client IDs,
-  keys or project IDs.
+  Storage keys stay upstream's here; identifiers and routes follow "SDK
+  identifiers". The `ai-echo.tsx` page's names, labels and storage keys, the
+  AI SDK preview's `sidekickAppId` global and the chat routes' Redis key
+  prefixes are SidekickDB's; the react-nextjs API routes are moved (see
+  "Moved paths"), and the IndexedDB name stays upstream's here.
+  `client/sandbox/task-tracker/sidekick-rules.md`, an old hand-written copy of
+  the agent rules that nothing read, is deleted and kept deleted (a
+  modify/delete conflict: `git rm` it). Resolving: prose is edited by hand;
+  take upstream's change to such a sentence and say SidekickDB again. Keep the
+  env reads and never take upstream's client IDs, keys or project IDs.
+  `scripts/upstream/check.mjs` fails on an added line under `client/sandbox/`
+  or `examples/` that holds such an identifier (a Google or Apple client ID, a
+  Clerk or Firebase key, upstream's Firebase project).
 - `README.md`: the body is SidekickDB's own text. It links to the docs pages
   in `client/www/app/docs` as served at sidekickdb.co/docs and names
   self-hosting as the way to get started. InstantDB is named only in the
@@ -1554,7 +1625,7 @@ project as SidekickDB:
   dashboard's others, the placeholders are at example.com, and the "Join the
   community" Discord button on an app's home page is removed.
   Only the structural edits carry a `SidekickDB:` comment. Left as upstream's:
-  identifiers (`type InstantDB` in `Sandbox.tsx`, `InstantIssue`),
+  the bare `type InstantDB` in `Sandbox.tsx` (the identifier rule leaves it),
   comments, hosted-only branches and the hosted check in
   `Backups.tsx`. Resolving: keep SidekickDB's text and give a string upstream
   adds to these pages the same treatment; keep SidekickDB's icon links in
@@ -1588,11 +1659,15 @@ project as SidekickDB:
   server and asks for the key of the chosen model's provider before it saves
   the chat. `lib/getGithubStars.ts` and `instantRepo` were unused and are
   deleted. `SidekickDB:` comments name upstream as "upstream", not by name.
-  Resolving: prose is edited by hand, not by a rule: when upstream edits one
-  of these sentences, take its change and say "SidekickDB" again; a new
-  sentence naming Instant gets the same treatment, and a new testimonial,
-  press link or third-party tutorial about Instant is left out. Identifiers,
-  storage keys, environment variables and headers stay upstream's here.
+  The typings the dashboard's sandbox editor shows
+  (`components/dash/Sandbox.tsx`) name the db type `SidekickDB`, the AWS
+  guide's config directory is `sidekick-config`, and the platform OAuth docs
+  link to `/docs/modeling-data#sidekick-schema-ts`. Resolving: prose is edited
+  by hand, not by a rule: when upstream edits one of these sentences, take its
+  change and say "SidekickDB" again; a new sentence naming Instant gets the
+  same treatment, and a new testimonial, press link or third-party tutorial
+  about Instant is left out. Storage keys stay upstream's here; identifiers,
+  environment variables and headers are renamed by rule.
 - `CONTRIBUTING.md`: SidekickDB's own; upstream has none. It names upstream
   only as "upstream", like `SECURITY.md`.
 - PR #61: what `sidekick-cli` and `create-sidekick-app` print.
@@ -1601,9 +1676,8 @@ project as SidekickDB:
   `create-sidekick-app/src` say "SidekickDB"; text that named a server feature
   says what it is ("shared dev credentials", "managed by the server", "Server
   verified"). The welcome comment `platform/src/perms.ts` writes into a new
-  permissions file is changed too. Identifiers, the
-  `instant-cli` alias and generated file names are upstream's (docs links:
-  see below).
+  permissions file is changed too. Identifiers and generated file names
+  follow the rename rules (docs links: see below).
 - PR #62: what `create-sidekick-app` writes into a new project. The 11
   starters it offers (under `examples/`) say "SidekickDB" in READMEs, page
   titles, UI text and comments, and six of them no longer load Instant's logo
@@ -1802,8 +1876,8 @@ chrome present the product as SidekickDB.
   client's default read timeout) and the whole attempt is capped at 20
   seconds. Claims about Instant's own site (the homepage emoji panel, the
   OAuth demo page, setup-time and LLM marketing lines) are removed.
-  Identifiers stay: the "Instant Sequence Number" that `isn` stands for,
-  Java's `Instant`. The webhook signature header is `Sidekick-Signature`.
+  The `isn` field (its expansion says "sequence number") and Java's `Instant`
+  stay. The webhook signature header is `Sidekick-Signature`.
 - Removed: `client/www/app/docs/start-python/page.md` (Instant's `instantdb`
   Python package, which defaults to Instant's hosted server) and the link to
   it in `client/www/app/docs/backend/page.md`.
@@ -1840,8 +1914,8 @@ dropped;
 if upstream changes `start-python/page.md`, keep it deleted (a modify/delete
 conflict: `git rm` it); remove a new link to
 Discord, essays, pricing, recipes or the examples gallery; never invent a
-URL. Identifiers (`InstantError`, `init`) and API names stay upstream's for
-now; header names are SidekickDB's (rename.mjs `WIRE_RULES`), environment
+URL. API names stay upstream's; identifiers are SidekickDB's (see "SDK
+identifiers"), header names are SidekickDB's (rename.mjs `WIRE_RULES`), environment
 variables are `SIDEKICK_*` (see "Configuration names") and config file names
 are `sidekick.*` (see "Moved paths").
 

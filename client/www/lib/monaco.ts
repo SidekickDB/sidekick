@@ -1,7 +1,7 @@
 import { Monaco } from '@monaco-editor/react';
 import { monacoPath } from './monacoLoader';
 
-export async function addInstantLibs(monaco: Monaco) {
+export async function addSidekickLibs(monaco: Monaco) {
   const files = [
     'index.d.ts',
     'schema.d.ts',

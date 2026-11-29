@@ -3,7 +3,7 @@ import { Effect, Layer, Logger } from 'effect';
 import * as NodeContext from '@effect/platform-node/NodeContext';
 import { GlobalOpts } from '../src/context/globalOpts.ts';
 import { CurrentApp } from '../src/context/currentApp.ts';
-import { InstantHttpAuthed } from '../src/lib/http.ts';
+import { SidekickHttpAuthed } from '../src/lib/http.ts';
 
 // -- mocks --
 
@@ -72,7 +72,7 @@ const run = (flags: Map<string, string>, { yes }: { yes: boolean }) =>
         Layer.mergeAll(
           Layer.succeed(GlobalOpts, { yes }),
           Layer.succeed(CurrentApp, { appId: 'test-app', source: 'env' }),
-          Layer.succeed(InstantHttpAuthed, {} as any),
+          Layer.succeed(SidekickHttpAuthed, {} as any),
           // Provides FileSystem (required by the Apple handler).
           NodeContext.layer,
           Logger.replace(

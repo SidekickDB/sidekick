@@ -6,10 +6,10 @@ import { ArrowRightIcon } from '@heroicons/react/24/solid';
 
 import { Button, CodeEditor, cn } from '@/components/ui';
 import { errorToast } from '@/lib/toast';
-import { init, InstantReactWebDatabase } from '@sidekickdb/react';
+import { init, SidekickReactWebDatabase } from '@sidekickdb/react';
 import { DBAttr, SchemaNamespace } from '@/lib/types';
 import { attrsToSchema } from '@/lib/schema';
-import { apiSchemaToInstantSchemaDef } from '@sidekickdb/platform';
+import { apiSchemaToSidekickSchemaDef } from '@sidekickdb/platform';
 import { useDarkMode } from '../DarkModeToggle';
 
 const SAVED_QUERIES_CACHE_KEY = '__sidekick:explorer-saved-queries';
@@ -58,13 +58,13 @@ class QueryInspectorCache {
 }
 
 function dbForAttrs(
-  baseDb: InstantReactWebDatabase<any>,
+  baseDb: SidekickReactWebDatabase<any>,
   attrs: Record<string, DBAttr> | null,
-): InstantReactWebDatabase<any> {
+): SidekickReactWebDatabase<any> {
   if (!attrs) {
     return baseDb;
   }
-  const schema = apiSchemaToInstantSchemaDef(
+  const schema = apiSchemaToSidekickSchemaDef(
     attrsToSchema(Object.values(attrs)),
   );
   return init({
@@ -83,7 +83,7 @@ export function QueryInspector({
 }: {
   className?: string;
   appId: string;
-  db: InstantReactWebDatabase<any>;
+  db: SidekickReactWebDatabase<any>;
   namespaces: SchemaNamespace[] | null;
   attrs: Record<string, DBAttr> | null;
 }) {
@@ -95,7 +95,7 @@ export function QueryInspector({
   const [saved, setSavedQueries] = useState<CachedQueryItem[]>([]);
 
   const { data, isLoading, error } = (
-    db as InstantReactWebDatabase<any>
+    db as SidekickReactWebDatabase<any>
   ).useQuery(query);
 
   const { darkMode } = useDarkMode();

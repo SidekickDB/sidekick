@@ -21,18 +21,18 @@ import {
   validateTransactions,
   TransactionValidationError,
 } from './transactionValidation.ts';
-import { setInstantWarningsEnabled } from './warningToggle.ts';
+import { setSidekickWarningsEnabled } from './warningToggle.ts';
 
 import {
   StoreInterface,
   type StoreInterfaceClass,
   type StoreInterfaceStoreName,
 } from './utils/PersistedObject.ts';
-import { createInstantRouteHandler } from './createRouteHandler.ts';
+import { createSidekickRouteHandler } from './createRouteHandler.ts';
 import type {
-  InstantRouteHandlerPayloadByType,
-  InstantRouteHandlerType,
-  InstantRouteHandlerBody,
+  SidekickRouteHandlerPayloadByType,
+  SidekickRouteHandlerType,
+  SidekickRouteHandlerBody,
 } from './routeHandlerProtocol.ts';
 import { parseSchemaFromJSON } from './parseSchemaFromJSON.ts';
 import type { Logger } from './utils/log.ts';
@@ -46,7 +46,7 @@ import type {
 import type {
   DevtoolConfig,
   IDatabase,
-  IInstantDatabase,
+  ISidekickDatabase,
   StrictDevtoolConfig,
 } from './coreTypes.ts';
 import type {
@@ -55,7 +55,7 @@ import type {
   InstaQLResponse,
   PageInfoResponse,
   Exactly,
-  InstantObject,
+  SidekickObject,
   InstaQLParams,
   InstaQLOptions,
   InstaQLQueryParams,
@@ -77,18 +77,18 @@ import type {
   AppStatusState,
 } from './clientTypes.ts';
 import type {
-  InstantQuery,
-  InstantQueryResult,
-  InstantSchema,
-  InstantEntity,
-  InstantSchemaDatabase,
+  SidekickQuery,
+  SidekickQueryResult,
+  SidekickSchema,
+  SidekickEntity,
+  SidekickSchemaDatabase,
 } from './helperTypes.ts';
 import type {
-  InstantDBAttr,
-  InstantDBAttrOnDelete,
-  InstantDBCheckedDataType,
-  InstantDBIdent,
-  InstantDBInferredType,
+  SidekickDBAttr,
+  SidekickDBAttrOnDelete,
+  SidekickDBCheckedDataType,
+  SidekickDBIdent,
+  SidekickDBInferredType,
 } from './attrTypes.ts';
 import type {
   AttrsDefs,
@@ -98,8 +98,8 @@ import type {
   EntitiesWithLinks,
   EntityDef,
   RoomsDef,
-  InstantSchemaDef,
-  InstantGraph,
+  SidekickSchemaDef,
+  SidekickGraph,
   LinkAttrDef,
   LinkDef,
   LinksDef,
@@ -109,15 +109,15 @@ import type {
   TopicsOf,
   TopicOf,
   ValueTypes,
-  InstantUnknownSchema,
-  InstantUnknownSchemaDef,
+  SidekickUnknownSchema,
+  SidekickUnknownSchemaDef,
   BackwardsCompatibleSchema,
   UpdateParams,
   LinkParams,
   CreateParams,
   RuleParams,
 } from './schemaTypes.ts';
-import type { InstantRules } from './rulesTypes.ts';
+import type { SidekickRules } from './rulesTypes.ts';
 import type { UploadFileResponse, DeleteFileResponse } from './StorageAPI.ts';
 import { FrameworkClient, type FrameworkConfig } from './framework.ts';
 
@@ -133,8 +133,8 @@ import type {
   VerifyResponse,
 } from './authAPI.ts';
 
-import { InstantAPIError, type InstantIssue } from './utils/fetch.js';
-import { InstantError } from './InstantError.ts';
+import { SidekickAPIError, type SidekickIssue } from './utils/fetch.js';
+import { SidekickError } from './SidekickError.ts';
 import {
   MissingApiURIError,
   requireApiURI,
@@ -156,9 +156,9 @@ import type {
   SetupError as SyncTableSetupError,
 } from './SyncTable.ts';
 import {
-  InstantStream,
-  InstantWritableStream,
-  InstantReadableStream,
+  SidekickStream,
+  SidekickWritableStream,
+  SidekickReadableStream,
   ReadableStreamCtor,
   WritableStreamCtor,
 } from './Stream.ts';
@@ -189,8 +189,8 @@ export type Config = {
   disableValidation?: boolean;
 };
 
-export type InstantConfig<
-  S extends InstantSchemaDef<any, any, any>,
+export type SidekickConfig<
+  S extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean = false,
 > = {
   appId: string;
@@ -217,7 +217,7 @@ export type InstantConfig<
   ReadableStream?: ReadableStreamCtor;
 };
 
-export type ConfigWithSchema<S extends InstantGraph<any, any>> = Config & {
+export type ConfigWithSchema<S extends SidekickGraph<any, any>> = Config & {
   schema: S;
 };
 
@@ -317,7 +317,7 @@ function initGlobalInstantCoreStore(): Record<string, any> {
   return globalThis.__sidekickDbStore;
 }
 
-function reactorKey(config: InstantConfig<any, boolean>): string {
+function reactorKey(config: SidekickConfig<any, boolean>): string {
   // @ts-expect-error
   const adminToken = config.__adminToken;
   // Sometimes you _want_ to simulate two separate db instances in the same
@@ -341,7 +341,7 @@ function reactorKey(config: InstantConfig<any, boolean>): string {
   );
 }
 
-const globalInstantCoreStore = initGlobalInstantCoreStore();
+const globalSidekickCoreStore = initGlobalSidekickCoreStore();
 const schemaHashStore = initSchemaHashStore();
 
 type SignoutOpts = {
@@ -631,7 +631,7 @@ class Streams {
    */
   createReadStream = (
     opts: CreateReadStreamOpts,
-  ): InstantReadableStream<string> => {
+  ): SidekickReadableStream<string> => {
     return this.db.createReadStream(opts);
   };
 
@@ -646,7 +646,7 @@ class Streams {
    */
   createWriteStream = (
     opts: CreateWriteStreamOpts,
-  ): InstantWritableStream<string> => {
+  ): SidekickWritableStream<string> => {
     return this.db.createWriteStream(opts);
   };
 }
@@ -658,10 +658,10 @@ function coerceQuery(o: any) {
   return JSON.parse(JSON.stringify(o));
 }
 
-class InstantCoreDatabase<
-  Schema extends InstantSchemaDef<any, any, any>,
+class SidekickCoreDatabase<
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean = false,
-> implements IInstantDatabase<Schema>
+> implements ISidekickDatabase<Schema>
 {
   public _reactor: Reactor<RoomsOf<Schema>>;
   public auth: Auth;
@@ -897,7 +897,7 @@ class InstantCoreDatabase<
   }
 
   shutdown() {
-    delete globalInstantCoreStore[reactorKey(this._reactor.config)];
+    delete globalSidekickCoreStore[reactorKey(this._reactor.config)];
     this._reactor.shutdown();
   }
 
@@ -945,7 +945,7 @@ class InstantCoreDatabase<
   }
 }
 
-function schemaHash(schema?: InstantSchemaDef<any, any, any>): string {
+function schemaHash(schema?: SidekickSchemaDef<any, any, any>): string {
   if (!schema) {
     return '0';
   }
@@ -960,8 +960,8 @@ function schemaHash(schema?: InstantSchemaDef<any, any, any>): string {
 }
 
 function schemaChanged(
-  existingClient: InstantCoreDatabase<any, boolean>,
-  newSchema?: InstantSchemaDef<any, any, any>,
+  existingClient: SidekickCoreDatabase<any, boolean>,
+  newSchema?: SidekickSchemaDef<any, any, any>,
 ): boolean {
   return (
     schemaHash(existingClient._reactor.config.schema) !== schemaHash(newSchema)
@@ -996,19 +996,19 @@ function schemaChanged(
  *  // To learn more: https://sidekickdb.co/docs/modeling-data
  */
 function init<
-  Schema extends InstantSchemaDef<any, any, any> = InstantUnknownSchema,
+  Schema extends SidekickSchemaDef<any, any, any> = SidekickUnknownSchema,
   UseDates extends boolean = false,
 >(
   // Allows config with missing `useDateObjects`, but keeps `UseDates`
-  // as a non-nullable in the InstantConfig type.
-  config: Omit<InstantConfig<Schema, UseDates>, 'useDateObjects'> & {
+  // as a non-nullable in the SidekickConfig type.
+  config: Omit<SidekickConfig<Schema, UseDates>, 'useDateObjects'> & {
     useDateObjects?: UseDates;
   },
   Store?: any,
   NetworkListener?: any,
   versions?: { [key: string]: string },
   EventSourceImpl?: any,
-): InstantCoreDatabase<Schema, UseDates> {
+): SidekickCoreDatabase<Schema, UseDates> {
   const apiURI = requireApiURI(config.apiURI, { target: 'init()' });
   const configStrict = {
     ...config,
@@ -1017,9 +1017,9 @@ function init<
     websocketURI: config.websocketURI || websocketURIFromApiURI(apiURI),
     useDateObjects: (config.useDateObjects ?? false) as UseDates,
   };
-  const existingClient = globalInstantCoreStore[
+  const existingClient = globalSidekickCoreStore[
     reactorKey(configStrict)
-  ] as InstantCoreDatabase<any, UseDates>;
+  ] as SidekickCoreDatabase<any, UseDates>;
 
   if (existingClient) {
     if (schemaChanged(existingClient, configStrict.schema)) {
@@ -1039,8 +1039,8 @@ function init<
     EventSourceImpl,
   );
 
-  const client = new InstantCoreDatabase<any, UseDates>(reactor);
-  globalInstantCoreStore[reactorKey(configStrict)] = client;
+  const client = new SidekickCoreDatabase<any, UseDates>(reactor);
+  globalSidekickCoreStore[reactorKey(configStrict)] = client;
 
   handleDevtool(configStrict.appId, configStrict.devtool);
 
@@ -1109,10 +1109,10 @@ export {
   Reactor,
 
   // error
-  InstantAPIError,
+  SidekickAPIError,
 
   // warnings
-  setInstantWarningsEnabled,
+  setSidekickWarningsEnabled,
 
   // cli
   i,
@@ -1124,12 +1124,12 @@ export {
   coerceToDate,
   IndexedDBStorage,
   WindowNetworkListener,
-  InstantCoreDatabase,
+  SidekickCoreDatabase,
   Auth,
   Storage,
   Streams,
   version,
-  InstantError,
+  SidekickError,
   MissingApiURIError,
   requireApiURI,
   websocketURIFromApiURI,
@@ -1147,7 +1147,7 @@ export {
   type QueryResponse,
   type InstaQLResponse,
   type PageInfoResponse,
-  type InstantObject,
+  type SidekickObject,
   type Exactly,
   type TransactionChunk,
   type AuthState,
@@ -1173,11 +1173,11 @@ export {
   type Cursor,
   type InstaQLOptions,
   type InstaQLQueryParams,
-  type InstantQuery,
-  type InstantQueryResult,
-  type InstantSchema,
-  type InstantEntity,
-  type InstantSchemaDatabase,
+  type SidekickQuery,
+  type SidekickQueryResult,
+  type SidekickSchema,
+  type SidekickEntity,
+  type SidekickSchemaDatabase,
   type InstaQLFields,
   type Order,
   type InstaQLQueryEntityResult,
@@ -1189,11 +1189,11 @@ export {
   type CardinalityKind,
   type DataAttrDef,
   type EntitiesDef,
-  type InstantUnknownSchemaDef,
+  type SidekickUnknownSchemaDef,
   type EntitiesWithLinks,
   type EntityDef,
   type RoomsDef,
-  type InstantGraph,
+  type SidekickGraph,
   type LinkAttrDef,
   type LinkDef,
   type LinksDef,
@@ -1206,22 +1206,22 @@ export {
   type InstaQLEntity,
   type InstaQLResult,
   type InstaQLEntitySubquery,
-  type InstantSchemaDef,
-  type InstantUnknownSchema,
-  type IInstantDatabase,
+  type SidekickSchemaDef,
+  type SidekickUnknownSchema,
+  type ISidekickDatabase,
   type BackwardsCompatibleSchema,
-  type InstantRules,
+  type SidekickRules,
   type UpdateParams,
   type LinkParams,
   type CreateParams,
   type RuleParams,
 
   // attr types
-  type InstantDBAttr,
-  type InstantDBAttrOnDelete,
-  type InstantDBCheckedDataType,
-  type InstantDBIdent,
-  type InstantDBInferredType,
+  type SidekickDBAttr,
+  type SidekickDBAttrOnDelete,
+  type SidekickDBCheckedDataType,
+  type SidekickDBIdent,
+  type SidekickDBInferredType,
 
   // auth types
   type CheckMagicCodeParams,
@@ -1246,13 +1246,13 @@ export {
   type EventSourceConstructor,
 
   // streams
-  InstantStream,
+  SidekickStream,
   type WritableStreamCtor,
   type ReadableStreamCtor,
   type CreateReadStreamOpts,
   type CreateWriteStreamOpts,
-  type InstantWritableStream,
-  type InstantReadableStream,
+  type SidekickWritableStream,
+  type SidekickReadableStream,
 
   // sync table types
   type SyncTableCallback,
@@ -1264,7 +1264,7 @@ export {
   type SyncTableSetupError,
 
   // error types
-  type InstantIssue,
+  type SidekickIssue,
 
   // store (e.g. indexeddb) interface
   StoreInterface,

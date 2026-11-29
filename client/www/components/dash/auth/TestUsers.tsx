@@ -3,7 +3,7 @@ import config from '@/lib/config';
 import { jsonMutate } from '@/lib/fetch';
 import { TokenContext } from '@/lib/contexts';
 import { useAuthedFetch } from '@/lib/auth';
-import { InstantApp } from '@/lib/types';
+import { SidekickApp } from '@/lib/types';
 import {
   BlockHeading,
   Button,
@@ -24,7 +24,7 @@ type TestUser = {
   created_at: string;
 };
 
-export function TestUsers({ app }: { app: InstantApp }) {
+export function TestUsers({ app }: { app: SidekickApp }) {
   const token = useContext(TokenContext);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('424242');

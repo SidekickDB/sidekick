@@ -29,14 +29,14 @@ export async function GET(
 
   // Get the active stream ID for this chat
   const activeStreamId = await subscriber.get(
-    `instant-chat-stream:${id}:activeStreamId`,
+    `sidekick-chat-stream:${id}:activeStreamId`,
   );
 
   if (!activeStreamId) {
     return new Response(null, { status: 204 });
   }
 
-  const configStr = await subscriber.get(`instant-chat-stream:${id}:config`);
+  const configStr = await subscriber.get(`sidekick-chat-stream:${id}:config`);
 
   if (!configStr) {
     return new Response(null, { status: 204 });
@@ -57,7 +57,7 @@ export async function GET(
   if (!stream) {
     // Stream completed, clear the active stream ID
     const { publisher } = getFilePubSub();
-    await publisher.set(`instant-chat-stream:${id}:activeStreamId`, '');
+    await publisher.set(`sidekick-chat-stream:${id}:activeStreamId`, '');
     return new Response(null, { status: 204 });
   }
 

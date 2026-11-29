@@ -1,7 +1,7 @@
 import {
   coerceQuery,
   QueryValidationError,
-  type InstantCoreDatabase,
+  type SidekickCoreDatabase,
   type ValidQuery,
 } from './index.ts';
 import {
@@ -10,7 +10,7 @@ import {
   Cursor,
   Order,
 } from './queryTypes.ts';
-import { InstantSchemaDef } from './schemaTypes.ts';
+import { SidekickSchemaDef } from './schemaTypes.ts';
 import { assert } from './utils/error.ts';
 
 //   Example for {order: {value: "asc"}}
@@ -111,7 +111,7 @@ const readCanLoadNextPage = (forwardChunks: Map<string, Chunk>) => {
 };
 
 const reverseOrder = <
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Entity extends keyof Schema['entities'],
 >(
   order?: Order<Schema, Entity>,
@@ -133,7 +133,7 @@ const reverseOrder = <
 };
 
 const resolveOrder = <
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Entity extends keyof Schema['entities'],
 >(
   order?: Order<Schema, Entity>,
@@ -169,7 +169,7 @@ const normalizeChunks = (
 const PRE_BOOTSTRAP_CURSOR: Cursor = ['bootstrap', 'bootstrap', 'bootstrap', 1];
 
 export type InfiniteQueryCallbackResponse<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Query extends Record<string, any>,
   UseDatesLocal extends boolean,
 > =
@@ -185,11 +185,11 @@ export type InfiniteQueryCallbackResponse<
     };
 
 export const subscribeInfiniteQuery = <
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean,
 >(
-  db: InstantCoreDatabase<Schema, UseDates>,
+  db: SidekickCoreDatabase<Schema, UseDates>,
   fullQuery: Q,
   cb: (resp: InfiniteQueryCallbackResponse<Schema, Q, UseDates>) => void,
   opts?: InstaQLOptions,
@@ -209,6 +209,9 @@ export const subscribeInfiniteQuery = <
   let isActive = true;
   let lastReverseAdvancedChunkKey: string | null = null;
   let starterUnsub: (() => void) | null = null;
+  // SidekickDB: id of the first row of a full page shown from optimistic data,
+  // before the server gave a start cursor.
+  let optimisticPageFirstId: string | null = null;
 
   const sendError = (err: { message: string }) => {
     cb({ error: err, data: undefined, canLoadNextPage: false });
@@ -321,13 +324,17 @@ export const subscribeInfiniteQuery = <
     allUnsubs.set(chunkSubKey('reverse', startCursor), querySub);
   };
 
-  const pushNewForward = (startCursor: Cursor, afterInclusive = false) => {
+  const pushNewForward = (
+    startCursor: Cursor,
+    afterInclusive = false,
+    limit = pageSize,
+  ) => {
     const querySub = db.subscribeQuery(
       {
         [entity]: {
           ...query,
           $: {
-            limit: pageSize,
+            limit,
             after: startCursor,
             afterInclusive,
             where: query.$?.where,
@@ -492,6 +499,7 @@ export const subscribeInfiniteQuery = <
       // state.
       const initialForwardCursor = pageInfo.startCursor;
       if (!initialForwardCursor) {
+        optimisticPageFirstId ??= rows[0]?.id ?? null;
         setForwardChunk(PRE_BOOTSTRAP_CURSOR, {
           data: rows,
           status: 'pre-bootstrap',
@@ -501,7 +509,21 @@ export const subscribeInfiniteQuery = <
 
       forwardChunks.delete(makeChunkKey(PRE_BOOTSTRAP_CURSOR));
 
-      pushNewForward(initialForwardCursor, true);
+      // SidekickDB: rows added before an optimistic full page while the
+      // server had not yet answered with a start cursor would otherwise push
+      // that page's last rows out of the first chunk. The first chunk keeps
+      // them by growing by that many rows.
+      const shownStart = rows.findIndex(
+        (row: any) => row.id === optimisticPageFirstId,
+      );
+      const serverStart = rows.findIndex(
+        (row: any) => row.id === initialForwardCursor[0],
+      );
+      const addedBefore =
+        serverStart >= 0 && shownStart > serverStart
+          ? shownStart - serverStart
+          : 0;
+      pushNewForward(initialForwardCursor, true, pageSize + addedBefore);
       pushNewReverse(pageInfo.startCursor);
       hasKickstarted = true;
     },
@@ -526,11 +548,11 @@ export const subscribeInfiniteQuery = <
 };
 
 export const getInfiniteQueryInitialSnapshot = <
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean,
 >(
-  db: InstantCoreDatabase<Schema, UseDates>,
+  db: SidekickCoreDatabase<Schema, UseDates>,
   fullQuery: Q | null,
   opts?: InstaQLOptions,
 ):

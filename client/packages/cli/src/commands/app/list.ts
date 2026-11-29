@@ -1,6 +1,6 @@
 import { HttpClientResponse } from '@effect/platform';
 import { Effect, Schema } from 'effect';
-import { InstantHttpAuthed } from '../../lib/http.ts';
+import { SidekickHttpAuthed } from '../../lib/http.ts';
 import chalk from 'chalk';
 import stringWidth from 'string-width';
 
@@ -18,7 +18,7 @@ const pad = (value: string, width: number) =>
 
 export const appListCommand = (opts: { json?: boolean }) =>
   Effect.gen(function* () {
-    const http = yield* InstantHttpAuthed;
+    const http = yield* SidekickHttpAuthed;
     const dashData = yield* http.get('/dash').pipe(
       Effect.flatMap(HttpClientResponse.schemaBodyJson(DashResponse)),
       Effect.mapError((e) => new Error("Couldn't get apps.", { cause: e })),

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { InstantProvider } from '@/components/InstantProvider';
+import { SidekickProvider } from '@/components/SidekickProvider';
 import { AuthGate } from '@/components/AuthGate';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { getUnverifiedUserFromInstantCookie } from '@sidekickdb/react/nextjs';
+import { getUnverifiedUserFromSidekickCookie } from '@sidekickdb/react/nextjs';
 
 export const metadata: Metadata = {
   title: 'AI Chat with SidekickDB Streams',
@@ -16,18 +16,18 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getUnverifiedUserFromInstantCookie(
+  const user = await getUnverifiedUserFromSidekickCookie(
     process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
   );
 
   return (
     <html lang="en">
       <body>
-        <InstantProvider user={user}>
+        <SidekickProvider user={user}>
           <TooltipProvider>
             <AuthGate>{children}</AuthGate>
           </TooltipProvider>
-        </InstantProvider>
+        </SidekickProvider>
       </body>
     </html>
   );

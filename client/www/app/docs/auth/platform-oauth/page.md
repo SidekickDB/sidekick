@@ -550,7 +550,7 @@ __API_URI__/platform/oauth/revoke?token=YOUR_TOKEN
   }
   ```
 
-  - `schema` (object, required): An object with `entities` and `links` that matches the structure of [sidekick.schema.ts](/docs/modeling-data#instant-schema-ts)
+  - `schema` (object, required): An object with `entities` and `links` that matches the structure of [sidekick.schema.ts](/docs/modeling-data#sidekick-schema-ts)
 
 - **Success Response:**
   - Code: `200 OK`
@@ -675,7 +675,7 @@ __API_URI__/platform/oauth/revoke?token=YOUR_TOKEN
   }
   ```
 
-  - `schema` (object, required): An object with `entities` and `links` that matches the structure of [sidekick.schema.ts](/docs/modeling-data#instant-schema-ts)
+  - `schema` (object, required): An object with `entities` and `links` that matches the structure of [sidekick.schema.ts](/docs/modeling-data#sidekick-schema-ts)
 
 - **Success Response:**
   - Code: `200 OK`

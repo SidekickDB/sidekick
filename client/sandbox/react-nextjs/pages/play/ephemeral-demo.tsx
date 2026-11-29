@@ -1,4 +1,4 @@
-import { i, id, InstantReactAbstractDatabase, tx } from '@sidekickdb/react';
+import { i, id, SidekickReactAbstractDatabase, tx } from '@sidekickdb/react';
 import EphemeralAppPage, {
   ResetButton,
 } from '../../components/EphemeralAppPage';
@@ -19,7 +19,7 @@ const perms = {
   },
 };
 
-function App({ db }: { db: InstantReactAbstractDatabase<typeof schema> }) {
+function App({ db }: { db: SidekickReactAbstractDatabase<typeof schema> }) {
   const { isLoading, error, data } = db.useQuery({ docs: {} });
 
   if (isLoading) {

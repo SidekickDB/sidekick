@@ -7,7 +7,7 @@ import {
 } from '@/components/ui';
 import { DBAttr } from '@/lib/types';
 import {
-  apiSchemaToInstantSchemaDef,
+  apiSchemaToSidekickSchemaDef,
   generateSchemaTypescriptFile,
 } from '@sidekickdb/platform';
 import { Monaco } from '@monaco-editor/react';
@@ -16,7 +16,7 @@ import Highlight, { defaultProps, Prism } from 'prism-react-renderer';
 
 import { attrsToSchema } from '@/lib/schema';
 import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
-import { addInstantLibs } from '@/lib/monaco';
+import { addSidekickLibs } from '@/lib/monaco';
 import { useDarkMode } from './DarkModeToggle';
 
 type Pkg =
@@ -26,7 +26,7 @@ type Pkg =
   | '@sidekickdb/admin';
 
 function attrsToTsFile(attrs: Record<string, DBAttr>, pkg: Pkg) {
-  const schema = apiSchemaToInstantSchemaDef(
+  const schema = apiSchemaToSidekickSchemaDef(
     attrsToSchema(Object.values(attrs)),
   );
 
@@ -42,7 +42,7 @@ export function Schema({ attrs }: { attrs: Record<string, DBAttr> | null }) {
   >('@sidekickdb/core');
 
   const onMount = (_editor: any, monaco: Monaco) => {
-    addInstantLibs(monaco);
+    addSidekickLibs(monaco);
   };
 
   const { darkMode } = useDarkMode();

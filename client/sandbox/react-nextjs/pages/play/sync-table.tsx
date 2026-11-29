@@ -4,7 +4,7 @@ import {
   i,
   init,
   tx,
-  InstantReactAbstractDatabase,
+  SidekickReactAbstractDatabase,
   id,
   SyncTableCallbackEventType,
   type SyncTableCallbackEvent,
@@ -173,7 +173,7 @@ function Main({
   onResetApp,
   appId,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
   onResetApp: () => void;
   appId: string;
 }) {
@@ -627,7 +627,7 @@ function Items({
   db,
 }: {
   items: { id: string; name: string }[];
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
 }) {
   if (items.length === 0) {
     return (

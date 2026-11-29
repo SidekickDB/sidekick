@@ -5,21 +5,21 @@ import {
   i,
 
   // error
-  InstantAPIError,
+  SidekickAPIError,
 
   // sync table enums
   SyncTableCallbackEventType,
 
   // types
   type QueryResponse,
-  type InstantQuery,
-  type InstantQueryResult,
-  type InstantSchema,
-  type InstantObject,
-  type InstantEntity,
-  type InstantSchemaDatabase,
-  type InstantUnknownSchemaDef,
-  type IInstantDatabase,
+  type SidekickQuery,
+  type SidekickQueryResult,
+  type SidekickSchema,
+  type SidekickObject,
+  type SidekickEntity,
+  type SidekickSchemaDatabase,
+  type SidekickUnknownSchemaDef,
+  type ISidekickDatabase,
   type User,
   type AuthState,
   type Query,
@@ -38,8 +38,8 @@ import {
   type EntitiesDef,
   type EntitiesWithLinks,
   type EntityDef,
-  type InstantGraph,
-  type InstantConfig,
+  type SidekickGraph,
+  type SidekickConfig,
   type LinkAttrDef,
   type LinkDef,
   type LinksDef,
@@ -56,10 +56,10 @@ import {
   type TopicOf,
   type RoomHandle,
   type TransactionChunk,
-  type InstantUnknownSchema,
-  type InstantSchemaDef,
+  type SidekickUnknownSchema,
+  type SidekickSchemaDef,
   type BackwardsCompatibleSchema,
-  type InstantRules,
+  type SidekickRules,
   type UpdateParams,
   type LinkParams,
   type CreateParams,
@@ -86,16 +86,16 @@ import {
   type SyncTableLoadFromStorage,
   type SyncTableSetupError,
   StoreInterface,
-  createInstantRouteHandler,
-  type InstantRouteHandlerPayloadByType,
-  type InstantRouteHandlerType,
-  type InstantRouteHandlerBody,
+  createSidekickRouteHandler,
+  type SidekickRouteHandlerPayloadByType,
+  type SidekickRouteHandlerType,
+  type SidekickRouteHandlerBody,
   type StoreInterfaceStoreName,
   type Logger,
 } from '@sidekickdb/core';
 
-import { InstantVueDatabase, init } from './InstantVueDatabase.js';
-import { InstantVueRoom } from './InstantVueRoom.js';
+import { SidekickVueDatabase, init } from './SidekickVueDatabase.js';
+import { SidekickVueRoom } from './SidekickVueRoom.js';
 import SignedIn from './components/SignedIn.vue';
 import SignedOut from './components/SignedOut.vue';
 import Cursors from './components/Cursors.vue';
@@ -105,35 +105,35 @@ export {
   tx,
   lookup,
   init,
-  InstantVueDatabase,
-  InstantVueRoom,
+  SidekickVueDatabase,
+  SidekickVueRoom,
   SignedIn,
   SignedOut,
   Cursors,
   i,
 
   // error
-  InstantAPIError,
+  SidekickAPIError,
 
   // sync table enums
   SyncTableCallbackEventType,
 
   // types
   type Config,
-  type InstantConfig,
-  type InstantUnknownSchemaDef,
+  type SidekickConfig,
+  type SidekickUnknownSchemaDef,
   type Query,
   type QueryResponse,
-  type InstantObject,
+  type SidekickObject,
   type User,
   type AuthState,
   type ConnectionStatus,
-  type InstantQuery,
-  type InstantQueryResult,
-  type InstantSchema,
-  type InstantEntity,
-  type InstantSchemaDatabase,
-  type IInstantDatabase,
+  type SidekickQuery,
+  type SidekickQueryResult,
+  type SidekickSchema,
+  type SidekickEntity,
+  type SidekickSchemaDatabase,
+  type ISidekickDatabase,
   type InstaQLParams,
   type ValidQuery,
   type InstaQLFields,
@@ -148,7 +148,7 @@ export {
   type EntitiesDef,
   type EntitiesWithLinks,
   type EntityDef,
-  type InstantGraph,
+  type SidekickGraph,
   type LinkAttrDef,
   type LinkDef,
   type LinksDef,
@@ -164,10 +164,10 @@ export {
   type TopicsOf,
   type TopicOf,
   type RoomHandle,
-  type InstantUnknownSchema,
-  type InstantSchemaDef,
+  type SidekickUnknownSchema,
+  type SidekickSchemaDef,
   type BackwardsCompatibleSchema,
-  type InstantRules,
+  type SidekickRules,
   type UpdateParams,
   type LinkParams,
   type CreateParams,
@@ -199,10 +199,10 @@ export {
   type SyncTableSetupError,
 
   // Server helper
-  createInstantRouteHandler,
-  type InstantRouteHandlerPayloadByType,
-  type InstantRouteHandlerType,
-  type InstantRouteHandlerBody,
+  createSidekickRouteHandler,
+  type SidekickRouteHandlerPayloadByType,
+  type SidekickRouteHandlerType,
+  type SidekickRouteHandlerBody,
 
   // logger
   type Logger,

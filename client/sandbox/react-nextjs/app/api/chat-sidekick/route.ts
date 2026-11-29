@@ -117,7 +117,7 @@ export async function POST(req: Request) {
       writer.write({ type: 'text-end', id: textId });
     },
     onFinish: async () => {
-      await publisher.set(`instant-chat:${chatId}:activeStreamId`, '');
+      await publisher.set(`sidekick-chat:${chatId}:activeStreamId`, '');
     },
   });
 
@@ -126,13 +126,13 @@ export async function POST(req: Request) {
     async consumeSseStream({ stream: sseStream }) {
       // Store credentials so the reconnect endpoint can use them
       await publisher.set(
-        `instant-chat:${chatId}:config`,
+        `sidekick-chat:${chatId}:config`,
         JSON.stringify({ appId, adminToken, apiURI }),
       );
 
       const streamId = generateId();
 
-      await publisher.set(`instant-chat:${chatId}:activeStreamId`, streamId);
+      await publisher.set(`sidekick-chat:${chatId}:activeStreamId`, streamId);
 
       const writeStream = db.streams.createWriteStream({ clientId: streamId });
 

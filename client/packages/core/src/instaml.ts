@@ -15,7 +15,7 @@ import {
   IContainEntitiesAndLinks,
   LinkDef,
 } from './schemaTypes.ts';
-import { InstantDBAttr, InstantDBIdent } from './attrTypes.ts';
+import { SidekickDBAttr, SidekickDBIdent } from './attrTypes.ts';
 
 export type AttrMapping = {
   attrIdMap: Record<string, string>;
@@ -466,14 +466,14 @@ function createRefAttr(
   schema: Schema | undefined,
   etype: string,
   label: string,
-  props?: Partial<InstantDBAttr> | undefined,
-): InstantDBAttr {
+  props?: Partial<SidekickDBAttr> | undefined,
+): SidekickDBAttr {
   const schemaRefProps = schema
     ? refPropsFromSchema(schema, etype, label)
     : null;
   const attrId = uuid();
-  const fwdIdent: InstantDBIdent = [uuid(), etype, label];
-  const revIdent: InstantDBIdent = [uuid(), label, etype];
+  const fwdIdent: SidekickDBIdent = [uuid(), etype, label];
+  const revIdent: SidekickDBIdent = [uuid(), label, etype];
   return {
     id: attrId,
     // @ts-ignore: ts thinks it's any[]
@@ -505,8 +505,11 @@ const SUPPORTS_LOOKUP_ACTIONS = new Set([
   'ruleParams',
 ]);
 
-const lookupProps: Partial<InstantDBAttr> = { 'unique?': true, 'index?': true };
-const refLookupProps: Partial<InstantDBAttr> = {
+const lookupProps: Partial<SidekickDBAttr> = {
+  'unique?': true,
+  'index?': true,
+};
+const refLookupProps: Partial<SidekickDBAttr> = {
   ...lookupProps,
   cardinality: 'one',
 };
@@ -545,10 +548,10 @@ function createMissingAttrs(
   ops,
 ): [AttrsStore, TXStep[]] {
   const addedIds = new Set();
-  const localAttrs: InstantDBAttr[] = [];
+  const localAttrs: SidekickDBAttr[] = [];
   const addOps: TXStep[] = [];
 
-  function attrByFwdIdent(etype, label): InstantDBAttr | undefined {
+  function attrByFwdIdent(etype, label): SidekickDBAttr | undefined {
     return (
       getAttrByFwdIdentName(attrsStore, etype, label) ||
       localAttrs.find(
@@ -559,7 +562,7 @@ function createMissingAttrs(
     );
   }
 
-  function attrByRevIdent(etype, label): InstantDBAttr | undefined {
+  function attrByRevIdent(etype, label): SidekickDBAttr | undefined {
     return (
       getAttrByReverseIdentName(attrsStore, etype, label) ||
       localAttrs.find(
@@ -570,15 +573,15 @@ function createMissingAttrs(
     );
   }
 
-  function addAttr(attr: InstantDBAttr) {
+  function addAttr(attr: SidekickDBAttr) {
     localAttrs.push(attr);
     addOps.push(['add-attr', attr]);
     addedIds.add(attr.id);
   }
   function addUnsynced(
     attr:
-      | (InstantDBAttr & { isUnsynced?: boolean })
-      | InstantDBAttr
+      | (SidekickDBAttr & { isUnsynced?: boolean })
+      | SidekickDBAttr
       | undefined,
   ) {
     if (

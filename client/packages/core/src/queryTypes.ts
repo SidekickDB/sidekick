@@ -4,7 +4,7 @@
 import type {
   EntitiesDef,
   IContainEntitiesAndLinks,
-  InstantGraph,
+  SidekickGraph,
   LinkAttrDef,
   RuleParams,
   ResolveAttrs,
@@ -12,7 +12,7 @@ import type {
   DataAttrDef,
   AttrsDefs,
   EntityDefFromSchema,
-  InstantUnknownSchemaDef,
+  SidekickUnknownSchemaDef,
 } from './schemaTypes.ts';
 
 type BuiltIn = Date | Function | Error | RegExp;
@@ -178,14 +178,14 @@ interface Query {
   [namespace: string]: NamespaceVal;
 }
 
-type InstantObject = {
+type SidekickObject = {
   id: string;
   [prop: string]: any;
 };
 
 type ResponseObject<K, Schema> = K extends keyof Schema
   ? { id: string } & Schema[K]
-  : InstantObject;
+  : SidekickObject;
 
 type IsEmptyObject<T> = T extends Record<string, never> ? true : false;
 
@@ -209,7 +209,7 @@ type QueryResponse<
   WithCardinalityInference extends boolean = false,
   UseDates extends boolean = false,
 > =
-  Schema extends InstantGraph<infer E, any>
+  Schema extends SidekickGraph<infer E, any>
     ? InstaQLQueryResult<E, Q, WithCardinalityInference, UseDates>
     : ResponseOf<{ [K in keyof Q]: Remove$<Q[K]> }, Schema>;
 
@@ -692,7 +692,7 @@ type ExtractAttrFromDotPath<
 type ValidQuery<
   Q extends Record<string, any>,
   S extends IContainEntitiesAndLinks<any, any>,
-> = S extends InstantUnknownSchemaDef
+> = S extends SidekickUnknownSchemaDef
   ? InstaQLParams<S>
   : keyof Q extends keyof S['entities']
     ? {
@@ -705,7 +705,7 @@ export {
   QueryResponse,
   InstaQLResponse,
   PageInfoResponse,
-  InstantObject,
+  SidekickObject,
   Exactly,
   Remove$,
   ValidQuery,

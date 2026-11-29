@@ -1,7 +1,7 @@
 import { i } from '../../src/schema';
 import { validateQuery } from '../../src/queryValidation.ts';
 import { expect, test, vi } from 'vitest';
-import { id, InstantSchemaDef } from '../../src';
+import { id, SidekickSchemaDef } from '../../src';
 
 const testSchema = i.schema({
   entities: {
@@ -81,7 +81,7 @@ const testSchema = i.schema({
 
 const beValid = (
   q: unknown,
-  schema: InstantSchemaDef<any, any, any> | null = testSchema,
+  schema: SidekickSchemaDef<any, any, any> | null = testSchema,
 ) => {
   expect(() => validateQuery(q, schema ?? undefined)).not.toThrow();
   if (schema) {
@@ -91,7 +91,7 @@ const beValid = (
 
 const beWrong = (
   q: unknown,
-  schema: InstantSchemaDef<any, any, any> | null = testSchema,
+  schema: SidekickSchemaDef<any, any, any> | null = testSchema,
 ) => {
   expect(() => validateQuery(q, schema ?? undefined)).toThrow();
 };

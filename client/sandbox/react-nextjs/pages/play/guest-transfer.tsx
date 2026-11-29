@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { id, i, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { id, i, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import EphemeralAppPage from '../../components/EphemeralAppPage';
 
 const schema = i.schema({
@@ -41,7 +41,7 @@ const perms = {
 function SignInWithMagicCode({
   db,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
 }) {
   const [email, setEmail] = useState('a@b.c');
   const [sentEmail, setSentEmail] = useState('');
@@ -109,7 +109,7 @@ function SignInWithMagicCode({
 function SignInAsGuest({
   db,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
 }) {
   const handleSignInAsGuest = () => {
     db.auth.signInAsGuest().catch((err) => {
@@ -137,7 +137,7 @@ function SignInAsGuest({
 function SignedOut({
   db,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
 }) {
   return (
     <div className="mx-auto max-w-4xl p-6">
@@ -156,7 +156,7 @@ function SignedInAsGuest({
   db,
 }: {
   user: any;
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
 }) {
   return (
     <div className="mx-auto max-w-4xl">
@@ -175,7 +175,7 @@ function SignedIn({
   db,
 }: {
   user: any;
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
 }) {
   const { data, isLoading, error } = db.useQuery({
     todos: { $: { where: { owner: user.id } } },
@@ -277,7 +277,7 @@ function SignedIn({
 function UserDashboard({
   db,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
 }) {
   const user = db.useUser();
   return user.isGuest ? (
@@ -287,7 +287,7 @@ function UserDashboard({
   );
 }
 
-function App({ db }: { db: InstantReactAbstractDatabase<typeof schema> }) {
+function App({ db }: { db: SidekickReactAbstractDatabase<typeof schema> }) {
   return (
     <div>
       <db.SignedIn>

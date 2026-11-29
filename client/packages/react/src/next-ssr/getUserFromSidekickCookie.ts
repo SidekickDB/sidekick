@@ -2,18 +2,18 @@ import { User } from '@sidekickdb/core';
 import { cookies } from 'next/headers.js';
 
 /**
- * @deprecated Please use `getUnverifiedUserFromInstantCookie` instead
+ * @deprecated Please use `getUnverifiedUserFromSidekickCookie` instead
  */
-export const getUserFromInstantCookie = async (
+export const getUserFromSidekickCookie = async (
   appId: string,
 ): Promise<User | null> => {
-  return getUnverifiedUserFromInstantCookie(appId);
+  return getUnverifiedUserFromSidekickCookie(appId);
 };
 
 /**
  * Parses a user object from current Next.JS request context's cookies.
  */
-export const getUnverifiedUserFromInstantCookie = async (
+export const getUnverifiedUserFromSidekickCookie = async (
   appId: string,
 ): Promise<User | null> => {
   const cookieStore = await cookies();

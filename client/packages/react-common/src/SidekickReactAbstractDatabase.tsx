@@ -11,16 +11,16 @@ import {
   type TransactionChunk,
   type RoomSchemaShape,
   type InstaQLOptions,
-  type InstantConfig,
+  type SidekickConfig,
   type PageInfoResponse,
-  InstantCoreDatabase,
+  SidekickCoreDatabase,
   init as core_init,
   InstaQLLifecycleState,
   InstaQLResponse,
   RoomsOf,
-  InstantSchemaDef,
-  IInstantDatabase,
-  InstantError,
+  SidekickSchemaDef,
+  ISidekickDatabase,
+  SidekickError,
   ValidQuery,
   Streams,
 } from '@sidekickdb/core';
@@ -37,7 +37,7 @@ import {
   type InfiniteQueryResult,
   useInfiniteQuerySubscription,
 } from './useInfiniteQuerySubscription.ts';
-import { InstantReactRoom, rooms } from './InstantReactRoom.ts';
+import { SidekickReactRoom, rooms } from './SidekickReactRoom.ts';
 
 const defaultAuthState = {
   isLoading: true,
@@ -50,33 +50,33 @@ const defaultAppStatusState: AppStatusState = {
   isReadOnly: undefined,
 };
 
-export default abstract class InstantReactAbstractDatabase<
+export default abstract class SidekickReactAbstractDatabase<
   // need to pull this schema out to another generic for query params, not sure why
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean = false,
-  Config extends InstantConfig<Schema, boolean> = InstantConfig<
+  Config extends SidekickConfig<Schema, boolean> = SidekickConfig<
     Schema,
     UseDates
   >,
   Rooms extends RoomSchemaShape = RoomsOf<Schema>,
-> implements IInstantDatabase<Schema>
+> implements ISidekickDatabase<Schema>
 {
   public tx = txInit<Schema>();
 
   public auth: Auth;
   public storage: Storage;
   public streams: Streams;
-  public core: InstantCoreDatabase<Schema, UseDates>;
+  public core: SidekickCoreDatabase<Schema, UseDates>;
 
   /** @deprecated use `core` instead */
-  public _core: InstantCoreDatabase<Schema, UseDates>;
+  public _core: SidekickCoreDatabase<Schema, UseDates>;
 
   static Store?: any;
   static NetworkListener?: any;
   static EventSourceImpl?: any;
 
   constructor(
-    config: Omit<InstantConfig<Schema, UseDates>, 'useDateObjects'> & {
+    config: Omit<SidekickConfig<Schema, UseDates>, 'useDateObjects'> & {
       useDateObjects?: UseDates;
     },
     versions?: { [key: string]: string },
@@ -154,7 +154,7 @@ export default abstract class InstantReactAbstractDatabase<
     type: RoomType = '_defaultRoomType' as RoomType,
     id: string = '_defaultRoomId',
   ) {
-    return new InstantReactRoom<Schema, Rooms, RoomType>(this.core, type, id);
+    return new SidekickReactRoom<Schema, Rooms, RoomType>(this.core, type, id);
   }
 
   /**
@@ -308,7 +308,7 @@ export default abstract class InstantReactAbstractDatabase<
   useUser = (): User => {
     const { user } = this.useAuth();
     if (!user) {
-      throw new InstantError(
+      throw new SidekickError(
         'useUser must be used within an auth-protected route',
       );
     }

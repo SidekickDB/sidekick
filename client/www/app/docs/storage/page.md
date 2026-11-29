@@ -55,7 +55,7 @@ export default schema;
 Similarly, open `sidekick.perms.ts` and replace the contents with the following:
 
 ```javascript {% showCopy=true %}
-import type { InstantRules } from "@sidekickdb/react";
+import type { SidekickRules } from "@sidekickdb/react";
 
 // Not recommended for production since this allows anyone to
 // upload/delete, but good for getting started
@@ -67,7 +67,7 @@ const rules = {
       "delete": "true"
     }
   }
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;
 ```
@@ -87,7 +87,7 @@ import { init, InstaQLEntity } from '@sidekickdb/react';
 import schema, { AppSchema } from '../sidekick.schema';
 import React from 'react';
 
-type InstantFile = InstaQLEntity<AppSchema, '$files'>
+type SidekickFile = InstaQLEntity<AppSchema, '$files'>
 
 const APP_ID = process.env.NEXT_PUBLIC_SIDEKICK_APP_ID;
 
@@ -206,9 +206,9 @@ function ImageUpload() {
   );
 }
 
-function ImageGrid({ images }: { images: InstantFile[] }) {
+function ImageGrid({ images }: { images: SidekickFile[] }) {
   // Use `db.transact` to delete files
-  const handleDelete = async (image: InstantFile) => {
+  const handleDelete = async (image: SidekickFile) => {
     db.transact(db.tx.$files[image.id].delete());
   }
 

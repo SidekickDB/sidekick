@@ -1,5 +1,5 @@
 let devBackend = false;
-let instantLogs = false;
+let sidekickLogs = false;
 let devtoolLocalDashboard = false;
 
 if (
@@ -22,4 +22,4 @@ if (
   devtoolLocalDashboard = !!window.localStorage.getItem('__devtoolLocalDash');
 }
 
-export { devBackend, instantLogs, devtoolLocalDashboard };
+export { devBackend, sidekickLogs, devtoolLocalDashboard };

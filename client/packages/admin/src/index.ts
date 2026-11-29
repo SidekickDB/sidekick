@@ -9,18 +9,18 @@ import {
   id,
   txInit,
   version as coreVersion,
-  InstantAPIError,
-  setInstantWarningsEnabled,
+  SidekickAPIError,
+  setSidekickWarningsEnabled,
   requireApiURI,
   MissingApiURIError,
-  type InstantIssue,
+  type SidekickIssue,
   type TransactionChunk,
   type AuthToken,
 
   // core types
   type User,
   type Query,
-  InstantError,
+  SidekickError,
 
   // query types
   type QueryResponse,
@@ -28,14 +28,14 @@ import {
   type InstaQLParams,
   type ValidQuery,
   type InstaQLFields,
-  type InstantQuery,
-  type InstantQueryResult,
-  type InstantSchema,
-  type InstantSchemaDatabase,
-  type InstantObject,
-  type InstantEntity,
+  type SidekickQuery,
+  type SidekickQueryResult,
+  type SidekickSchema,
+  type SidekickSchemaDatabase,
+  type SidekickObject,
+  type SidekickEntity,
   type BackwardsCompatibleSchema,
-  type IInstantDatabase,
+  type ISidekickDatabase,
 
   // schema types
   type AttrsDefs,
@@ -44,10 +44,10 @@ import {
   type EntitiesDef,
   type EntitiesWithLinks,
   type EntityDef,
-  type InstantGraph,
+  type SidekickGraph,
   type LinkAttrDef,
   type LinkDef,
-  type InstantUnknownSchemaDef,
+  type SidekickUnknownSchemaDef,
   type LinksDef,
   type RoomsOf,
   type RoomsDef,
@@ -55,12 +55,12 @@ import {
   type RoomHandle,
   type ResolveAttrs,
   type ValueTypes,
-  type InstantSchemaDef,
-  type InstantUnknownSchema,
+  type SidekickSchemaDef,
+  type SidekickUnknownSchema,
   type InstaQLEntity,
   type InstaQLResult,
   type InstaQLEntitySubquery,
-  type InstantRules,
+  type SidekickRules,
   type UpdateParams,
   type CreateParams,
   type LinkParams,
@@ -74,18 +74,18 @@ import {
   type DeleteFileResponse,
   validateQuery,
   validateTransactions,
-  createInstantRouteHandler,
-  type InstantRouteHandlerPayloadByType,
-  type InstantRouteHandlerType,
-  type InstantRouteHandlerBody,
+  createSidekickRouteHandler,
+  type SidekickRouteHandlerPayloadByType,
+  type SidekickRouteHandlerType,
+  type SidekickRouteHandlerBody,
   SSEConnection,
-  InstantStream,
+  SidekickStream,
   EventSourceConstructor,
   EventSourceType,
   type WritableStreamCtor,
   type ReadableStreamCtor,
-  InstantWritableStream,
-  InstantReadableStream,
+  SidekickWritableStream,
+  SidekickReadableStream,
   type Logger,
 } from '@sidekickdb/core';
 
@@ -145,8 +145,8 @@ type Config = {
   logger?: Logger;
 };
 
-export type InstantConfig<
-  Schema extends InstantSchemaDef<any, any, any>,
+export type SidekickConfig<
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean = false,
 > = {
   appId: string;
@@ -165,10 +165,10 @@ export type InstantConfig<
   ReadableStream?: ReadableStreamCtor;
 };
 
-type InstantConfigFilled<
-  Schema extends InstantSchemaDef<any, any, any>,
+type SidekickConfigFilled<
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean,
-> = InstantConfig<Schema, UseDates> & { apiURI: string };
+> = SidekickConfig<Schema, UseDates> & { apiURI: string };
 
 type FilledConfig = Config & { apiURI: string };
 
@@ -184,12 +184,12 @@ type DebugTransactResult = {
 
 const requireApiURIOpts = { target: 'init() in @sidekickdb/admin' };
 
-function instantConfigWithDefaults<
-  Schema extends InstantSchemaDef<any, any, any>,
+function sidekickConfigWithDefaults<
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean,
 >(
-  config: InstantConfig<Schema, UseDates>,
-): InstantConfigFilled<Schema, UseDates> {
+  config: SidekickConfig<Schema, UseDates>,
+): SidekickConfigFilled<Schema, UseDates> {
   return {
     ...config,
     apiURI: requireApiURI(config.apiURI, requireApiURIOpts),
@@ -282,10 +282,10 @@ async function jsonReject(rejectFn, res) {
   const body = await res.text();
   try {
     const json = JSON.parse(body);
-    return rejectFn(new InstantAPIError({ status: res.status, body: json }));
+    return rejectFn(new SidekickAPIError({ status: res.status, body: json }));
   } catch (_e) {
     return rejectFn(
-      new InstantAPIError({
+      new SidekickAPIError({
         status: res.status,
         body: { type: undefined, message: body },
       }),
@@ -409,15 +409,15 @@ function makeEventSourceWrapper(opts: {
  *  // To learn more: https://sidekickdb.co/docs/modeling-data
  */
 function init<
-  Schema extends InstantSchemaDef<any, any, any> = InstantUnknownSchema,
+  Schema extends SidekickSchemaDef<any, any, any> = SidekickUnknownSchema,
   UseDates extends boolean = false,
 >(
   // Allows config with missing `useDateObjects`, but keeps `UseDates`
-  // as a non-nullable in the InstantConfig type.
-  config: Omit<InstantConfig<Schema, UseDates>, 'useDateObjects'> & {
+  // as a non-nullable in the SidekickConfig type.
+  config: Omit<SidekickConfig<Schema, UseDates>, 'useDateObjects'> & {
     useDateObjects?: UseDates;
   },
-): InstantAdminDatabase<Schema, UseDates, InstantConfig<Schema, UseDates>> {
+): SidekickAdminDatabase<Schema, UseDates, SidekickConfig<Schema, UseDates>> {
   if (!config.appId || !uuidValidate(config.appId)) {
     console.warn(
       'warning: SidekickDB Admin DB must be initialized with a valid appId. Received: ' +
@@ -432,10 +432,10 @@ function init<
     useDateObjects: (config.useDateObjects ?? false) as UseDates,
   };
 
-  return new InstantAdminDatabase<
+  return new SidekickAdminDatabase<
     Schema,
     UseDates,
-    InstantConfig<Schema, UseDates>
+    SidekickConfig<Schema, UseDates>
   >(configStrict);
 }
 
@@ -464,7 +464,7 @@ type PresenceResult<Data> = {
   [peerId: string]: { data: Data; 'peer-id': string; user: User | null };
 };
 
-class Rooms<Schema extends InstantSchemaDef<any, any, any>> {
+class Rooms<Schema extends SidekickSchemaDef<any, any, any>> {
   config: FilledConfig;
 
   constructor(config: FilledConfig) {
@@ -487,7 +487,7 @@ class Rooms<Schema extends InstantSchemaDef<any, any, any>> {
   }
 }
 
-class Auth<Schema extends InstantSchemaDef<any, any, any>> {
+class Auth<Schema extends SidekickSchemaDef<any, any, any>> {
   config: FilledConfig;
 
   constructor(config: FilledConfig) {
@@ -793,7 +793,7 @@ class Auth<Schema extends InstantSchemaDef<any, any, any>> {
    * Get instant user from Request
    *
    * Reads cookies and gets a validated user
-   * @param req The request containing a cookie synced with createInstantRouteHandler
+   * @param req The request containing a cookie synced with createSidekickRouteHandler
    * @param opts Allow disabling validation of refresh token
    */
   getUserFromRequest = async (
@@ -1077,10 +1077,10 @@ type CreateWriteStreamOpts = {
  * Functions to manage streams.
  */
 class Streams {
-  #ensureInstantStream: () => InstantStream;
+  #ensureSidekickStream: () => SidekickStream;
 
-  constructor(ensureInstantStream: () => InstantStream) {
-    this.#ensureInstantStream = ensureInstantStream;
+  constructor(ensureSidekickStream: () => SidekickStream) {
+    this.#ensureSidekickStream = ensureSidekickStream;
   }
 
   /**
@@ -1094,8 +1094,8 @@ class Streams {
    */
   createReadStream = (
     opts: CreateReadStreamOpts,
-  ): InstantReadableStream<string> => {
-    return this.#ensureInstantStream().createReadStream(opts);
+  ): SidekickReadableStream<string> => {
+    return this.#ensureSidekickStream().createReadStream(opts);
   };
 
   /**
@@ -1109,8 +1109,8 @@ class Streams {
    */
   createWriteStream = (
     opts: CreateWriteStreamOpts,
-  ): InstantWritableStream<string> => {
-    return this.#ensureInstantStream().createWriteStream(opts);
+  ): SidekickWritableStream<string> => {
+    return this.#ensureSidekickStream().createWriteStream(opts);
   };
 }
 
@@ -1143,15 +1143,15 @@ function createLogger(
  *    apiURI: "https://sidekick.example.com",
  *  })
  */
-class InstantAdminDatabase<
-  Schema extends InstantSchemaDef<any, any, any>,
+class SidekickAdminDatabase<
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean = false,
-  Config extends InstantConfig<Schema, UseDates> = InstantConfig<
+  Config extends SidekickConfig<Schema, UseDates> = SidekickConfig<
     Schema,
     UseDates
   >,
 > {
-  config: InstantConfigFilled<Schema, UseDates>;
+  config: SidekickConfigFilled<Schema, UseDates>;
   auth: Auth<Schema>;
   storage: Storage;
   streams: Streams;
@@ -1161,16 +1161,16 @@ class InstantAdminDatabase<
 
   #sseConnection: SSEConnection | null = null;
   #sseBackoff = 0;
-  #instantStream: InstantStream | null = null;
+  #sidekickStream: SidekickStream | null = null;
   #log: Logger;
 
   public tx = txInit<NonNullable<Schema>>();
 
   constructor(_config: Config) {
-    this.config = instantConfigWithDefaults(_config);
+    this.config = sidekickConfigWithDefaults(_config);
     this.auth = new Auth<Schema>(this.config);
     this.storage = new Storage(this.config, this.impersonationOpts);
-    this.streams = new Streams(this.#ensureInstantStream.bind(this));
+    this.streams = new Streams(this.#ensureSidekickStream.bind(this));
     this.rooms = new Rooms<Schema>(this.config);
     this.webhooks = new Webhooks<Schema>(this.config, jsonFetch);
     this.#log = createLogger(!!this.config.verbose, this.config.logger);
@@ -1187,8 +1187,8 @@ class InstantAdminDatabase<
    */
   asUser = (
     opts: ImpersonationOpts,
-  ): InstantAdminDatabase<Schema, UseDates, Config> => {
-    const newClient = new InstantAdminDatabase<Schema, UseDates, Config>({
+  ): SidekickAdminDatabase<Schema, UseDates, Config> => {
+    const newClient = new SidekickAdminDatabase<Schema, UseDates, Config>({
       ...(this.config as Config),
     });
     newClient.impersonationOpts = opts;
@@ -1502,9 +1502,9 @@ class InstantAdminDatabase<
     }
   }
 
-  #setupInstantStream() {
+  #setupSidekickStream() {
     this.#ensureSSEConnection();
-    const instantStream = new InstantStream({
+    const sidekickStream = new SidekickStream({
       WStream: this.config.WritableStream || WritableStream,
       RStream: this.config.ReadableStream || ReadableStream,
       trySend: (eventId, msg) => {
@@ -1513,12 +1513,12 @@ class InstantAdminDatabase<
       log: this.#log,
     });
 
-    this.#instantStream = instantStream;
-    return instantStream;
+    this.#sidekickStream = sidekickStream;
+    return sidekickStream;
   }
 
-  #ensureInstantStream() {
-    return this.#instantStream || this.#setupInstantStream();
+  #ensureSidekickStream() {
+    return this.#sidekickStream || this.#setupSidekickStream();
   }
 
   #onopen = (e) => {
@@ -1532,7 +1532,7 @@ class InstantAdminDatabase<
     }
     this.#log.info('[socket][open]', e.target.id);
     this.#sseBackoff = 0;
-    this.#instantStream?.onConnectionStatusChange('authenticated');
+    this.#sidekickStream?.onConnectionStatusChange('authenticated');
   };
 
   #onclose = (e) => {
@@ -1545,7 +1545,7 @@ class InstantAdminDatabase<
       return;
     }
     this.#log.info('[socket][close]', e.target.id);
-    this.#instantStream?.onConnectionStatusChange('closed');
+    this.#sidekickStream?.onConnectionStatusChange('closed');
     if (this.#sseConnection) {
       this.#sseConnection = null;
       if (!this.#connectionIsIdle()) {
@@ -1567,11 +1567,11 @@ class InstantAdminDatabase<
     }
     this.#log.info('[socket][error]', e.target.id);
 
-    this.#instantStream?.onConnectionStatusChange('closed');
+    this.#sidekickStream?.onConnectionStatusChange('closed');
   };
 
   #connectionIsIdle() {
-    return !this.#instantStream || !this.#instantStream.hasActiveStreams();
+    return !this.#sidekickStream || !this.#sidekickStream.hasActiveStreams();
   }
 
   #maybeShutdownConnection() {
@@ -1597,19 +1597,19 @@ class InstantAdminDatabase<
     this.#log.info('[receive]', msg);
     switch (msg.op) {
       case 'start-stream-ok': {
-        this.#instantStream?.onStartStreamOk(msg);
+        this.#sidekickStream?.onStartStreamOk(msg);
         break;
       }
       case 'stream-flushed': {
-        this.#instantStream?.onStreamFlushed(msg);
+        this.#sidekickStream?.onStreamFlushed(msg);
         break;
       }
       case 'append-failed': {
-        this.#instantStream?.onAppendFailed(msg);
+        this.#sidekickStream?.onAppendFailed(msg);
         break;
       }
       case 'stream-append': {
-        this.#instantStream?.onStreamAppend(msg);
+        this.#sidekickStream?.onStreamAppend(msg);
         break;
       }
 
@@ -1619,7 +1619,7 @@ class InstantAdminDatabase<
           case 'append-stream':
           case 'subscribe-stream':
           case 'unsubscribe-stream': {
-            this.#instantStream?.onRecieveError(msg);
+            this.#sidekickStream?.onRecieveError(msg);
             break;
           }
         }
@@ -1639,10 +1639,10 @@ export {
   tx,
   lookup,
   i,
-  createInstantRouteHandler,
-  type InstantRouteHandlerPayloadByType,
-  type InstantRouteHandlerType,
-  type InstantRouteHandlerBody,
+  createSidekickRouteHandler,
+  type SidekickRouteHandlerPayloadByType,
+  type SidekickRouteHandlerType,
+  type SidekickRouteHandlerBody,
   Webhooks,
   WebhooksManager,
   type WebhookAction,
@@ -1664,38 +1664,38 @@ export {
   type UpdateWebhookParams,
 
   // error
-  InstantAPIError,
+  SidekickAPIError,
 
   // warnings
-  setInstantWarningsEnabled,
+  setSidekickWarningsEnabled,
 
   // types
   type Config,
   type ImpersonationOpts,
   type TransactionChunk,
   type DebugCheckResult,
-  type InstantAdminDatabase,
+  type SidekickAdminDatabase,
 
   // core types
   type User,
   type InstaQLParams,
   type ValidQuery,
   type Query,
-  InstantError,
+  SidekickError,
   MissingApiURIError,
   requireApiURI,
 
   // query types
   type QueryResponse,
   type InstaQLResponse,
-  type InstantQuery,
-  type InstantUnknownSchemaDef,
-  type InstantQueryResult,
-  type InstantSchema,
-  type InstantSchemaDatabase,
-  type IInstantDatabase,
-  type InstantObject,
-  type InstantEntity,
+  type SidekickQuery,
+  type SidekickUnknownSchemaDef,
+  type SidekickQueryResult,
+  type SidekickSchema,
+  type SidekickSchemaDatabase,
+  type ISidekickDatabase,
+  type SidekickObject,
+  type SidekickEntity,
   type BackwardsCompatibleSchema,
   type InstaQLFields,
   type SubscribeQueryCallback,
@@ -1710,7 +1710,7 @@ export {
   type EntitiesDef,
   type EntitiesWithLinks,
   type EntityDef,
-  type InstantGraph,
+  type SidekickGraph,
   type LinkAttrDef,
   type LinkDef,
   type LinksDef,
@@ -1720,12 +1720,12 @@ export {
   type RoomsDef,
   type RoomHandle,
   type ValueTypes,
-  type InstantSchemaDef,
-  type InstantUnknownSchema,
+  type SidekickSchemaDef,
+  type SidekickUnknownSchema,
   type InstaQLEntity,
   type InstaQLResult,
   type InstaQLEntitySubquery,
-  type InstantRules,
+  type SidekickRules,
   type CreateParams,
   type UpdateParams,
   type LinkParams,
@@ -1739,10 +1739,10 @@ export {
   // stream types
   type CreateReadStreamOpts,
   type CreateWriteStreamOpts,
-  type InstantWritableStream,
+  type SidekickWritableStream,
 
   // error types
-  type InstantIssue,
+  type SidekickIssue,
 
   // logger
   type Logger,

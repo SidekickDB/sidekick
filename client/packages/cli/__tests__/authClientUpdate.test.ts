@@ -3,7 +3,7 @@ import { Effect, Layer, Logger } from 'effect';
 import * as NodeContext from '@effect/platform-node/NodeContext';
 import { GlobalOpts } from '../src/context/globalOpts.ts';
 import { CurrentApp } from '../src/context/currentApp.ts';
-import { InstantHttpAuthed } from '../src/lib/http.ts';
+import { SidekickHttpAuthed } from '../src/lib/http.ts';
 import { BadArgsError } from '../src/errors.ts';
 
 // Prevent src/index.ts side-effect (program.parse) from running.
@@ -96,7 +96,7 @@ const run = (flags: Record<string, any>, { yes }: { yes: boolean }) =>
         Layer.mergeAll(
           Layer.succeed(GlobalOpts, { yes }),
           Layer.succeed(CurrentApp, { appId: 'test-app', source: 'env' }),
-          Layer.succeed(InstantHttpAuthed, {} as any),
+          Layer.succeed(SidekickHttpAuthed, {} as any),
           NodeContext.layer,
           Logger.replace(
             Logger.defaultLogger,
@@ -491,8 +491,7 @@ describe('provider credential updates', () => {
     await run(
       {
         name: 'clerk',
-        'publishable-key':
-          'pk_test_Z3VpZGluZy1wZWdhc3VzLTkzLmNsZXJrLmFjY291bnRzLmRldiQ',
+        'publishable-key': 'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk',
       },
       { yes: true },
     );
@@ -501,10 +500,9 @@ describe('provider credential updates', () => {
     expect(updatedClients[0]).toMatchObject({
       oauthClientId: 'clerk',
       discoveryEndpoint:
-        'https://guiding-pegasus-93.clerk.accounts.dev/.well-known/openid-configuration',
+        'https://example-12.clerk.accounts.dev/.well-known/openid-configuration',
       meta: {
-        clerkPublishableKey:
-          'pk_test_Z3VpZGluZy1wZWdhc3VzLTkzLmNsZXJrLmFjY291bnRzLmRldiQ',
+        clerkPublishableKey: 'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk',
       },
     });
   });

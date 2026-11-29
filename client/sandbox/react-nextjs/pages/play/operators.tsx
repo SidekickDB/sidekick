@@ -1,4 +1,4 @@
-import { tx, id, i, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { tx, id, i, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 
 import EphemeralAppPage, {
   ResetButton,
@@ -39,7 +39,7 @@ function randInt(max: number) {
 
 const d = new Date();
 
-function Example({ db }: { db: InstantReactAbstractDatabase<typeof schema> }) {
+function Example({ db }: { db: SidekickReactAbstractDatabase<typeof schema> }) {
   const { data } = db.useQuery({
     comments: {
       $: { where: { order: { $gt: 50 } } },

@@ -233,7 +233,7 @@ const db = init({
 
 const room = db.room('main');
 
-export default function InstantTopics() {
+export default function SidekickTopics() {
   // Use publishEmoji to broadcast to peers listening to `emoji` events.
   const publishEmoji = db.rooms.usePublishTopic(room, 'emoji');
 
@@ -433,7 +433,7 @@ const user = {
 
 const room = db.room('chat', 'hacker-chat-room-id');
 
-export default function InstantTypingIndicator() {
+export default function SidekickTypingIndicator() {
   // 1. Publish your presence in the room.
   db.rooms.useSyncPresence(room, user);
 
