@@ -20,6 +20,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { ReactNode, useEffect, useState } from 'react';
 import { validate as isUuid } from 'uuid';
+import { configAppOf, missingConfigAppMessage } from '@/lib/configApp';
 
 type SignupMode = 'open' | 'restricted' | 'closed';
 
@@ -911,9 +912,7 @@ function DeploymentSettingsContent() {
   }
 
   const data = dashResponse.data;
-  const configApp = data.apps.find(
-    (app) => app.id === data.instant_config_app_id,
-  );
+  const configApp = configAppOf(data);
 
   if (!data.superuser) {
     return (
@@ -923,11 +922,11 @@ function DeploymentSettingsContent() {
     );
   }
 
+  // SidekickDB: a server that does not send sidekick_config_app_id (one from
+  // before the key was renamed) gets its own message.
   if (!configApp) {
     return (
-      <p className="text-sm text-red-600">
-        The config app is not available for this account.
-      </p>
+      <p className="text-sm text-red-600">{missingConfigAppMessage(data)}</p>
     );
   }
 

@@ -18,7 +18,7 @@
     (catch Exception _ nil)))
 
 (defn throw-send-error!
-  "Translates a failed SendGrid send into a typed instant-exception with a
+  "Translates a failed SendGrid send into a typed sidekick-exception with a
    human-readable message, so the client gets a real error instead of a generic
    500. The provider's status/error text are recorded to the trace for
    debugging, not surfaced to the client."

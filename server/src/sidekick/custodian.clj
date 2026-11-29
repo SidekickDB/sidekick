@@ -268,16 +268,16 @@
   ;; config app — it leaves nothing behind but produces the triples WAL (plus the
   ;; transactions anchor) that advances both slots.
   (when (clojure.string/includes? config/server-origin "localhost")
-    (let [attrs (attr-model/get-by-app-id conn config/instant-config-app-id)
+    (let [attrs (attr-model/get-by-app-id conn config/sidekick-config-app-id)
           id-attr (attr-model/resolve-attr-id attrs "flags" "id")
           setting-attr (attr-model/resolve-attr-id attrs "flags" "setting")
           value-attr (attr-model/resolve-attr-id attrs "flags" "value")
           entity-id (random-uuid)]
-      (tx/transact! conn attrs config/instant-config-app-id
+      (tx/transact! conn attrs config/sidekick-config-app-id
                     [[:add-triple entity-id id-attr entity-id]
                      [:add-triple entity-id setting-attr (str ::bump-slots)]
                      [:add-triple entity-id value-attr "true"]])
-      (tx/transact! conn attrs config/instant-config-app-id
+      (tx/transact! conn attrs config/sidekick-config-app-id
                     [[:delete-entity entity-id]]))))
 
 (defn sample-lag! [backing-off?]

@@ -967,7 +967,7 @@
                   app-id
                   [[:= :attr-id email-attr-id]]))))
         (testing "unicity throws"
-          (let [ex-data  (test-util/instant-ex-data
+          (let [ex-data  (test-util/sidekick-ex-data
                           (tx/transact!
                            (aurora/conn-pool :write)
                            (attr-model/get-by-app-id app-id)
@@ -1015,7 +1015,7 @@
                   (attr-model/get-by-app-id app-id)))))
 
         (testing "adding duplicate attribute label throws with proper error message"
-          (let [ex-data (test-util/instant-ex-data
+          (let [ex-data (test-util/sidekick-ex-data
                          (tx/transact!
                           (aurora/conn-pool :write)
                           (attr-model/get-by-app-id app-id)
@@ -1106,7 +1106,7 @@
         (testing "invalid uuids are rejected"
           (is
            (= ::ex/validation-failed
-              (->  (test-util/instant-ex-data
+              (->  (test-util/sidekick-ex-data
                     (tx/transact!
                      (aurora/conn-pool :write)
                      (attr-model/get-by-app-id app-id)
@@ -1115,7 +1115,7 @@
                    ::ex/type)))
           (is
            (= "Linked value must be a valid uuid."
-              (-> (test-util/instant-ex-data
+              (-> (test-util/sidekick-ex-data
                    (tx/transact!
                     (aurora/conn-pool :write)
                     (attr-model/get-by-app-id app-id)
@@ -1247,7 +1247,7 @@
 
         (is
          (= ::ex/record-not-unique
-            (::ex/type (test-util/instant-ex-data
+            (::ex/type (test-util/sidekick-ex-data
                         (tx/transact!
                          (aurora/conn-pool :write)
                          (attr-model/get-by-app-id app-id)
@@ -3666,7 +3666,7 @@
             [:add-triple stopa-eid email-attr-id "test@instantdb.com"]])
           (is (= ::ex/record-not-unique
                  (::ex/type
-                  (test-util/instant-ex-data
+                  (test-util/sidekick-ex-data
                    (tx/transact!
                     (aurora/conn-pool :write)
                     (attr-model/get-by-app-id app-id)
@@ -3681,7 +3681,7 @@
                      [:add-triple stopa-eid email-attr-id "test@instantdb.com"]]))))))
         (testing "invalid foreign key for attrs triggers sql raise"
           (is (= ::ex/sql-raise
-                 (->  (test-util/instant-ex-data
+                 (->  (test-util/sidekick-ex-data
                        (tx/transact!
                         (aurora/conn-pool :write)
                         (attr-model/get-by-app-id app-id)
@@ -3694,7 +3694,7 @@
     (fn [app r]
       (let [alex-eid (resolvers/->uuid r "eid-alex")
             bookshelf-aid (resolvers/->uuid r :users/bookshelves)
-            ex (test-util/instant-ex-data
+            ex (test-util/sidekick-ex-data
                 (tx/transact!
                  (aurora/conn-pool :write)
                  (attr-model/get-by-app-id (:id app))
@@ -3776,7 +3776,7 @@
                                                    :checked-data-type "string",
                                                    :attr-id (str email-attr-id)
                                                    :entity-id (str eid)}}
-                   (dissoc (test-util/instant-ex-data
+                   (dissoc (test-util/sidekick-ex-data
                             (tx/transact! (aurora/conn-pool :write)
                                           (attr-model/get-by-app-id app-id)
                                           app-id
@@ -3824,7 +3824,7 @@
                                                    :attr-id (str email-attr-id)
                                                    :entity-id (str eid)
                                                    :value-too-large? true}}
-                   (dissoc (test-util/instant-ex-data
+                   (dissoc (test-util/sidekick-ex-data
                             (tx/transact! (aurora/conn-pool :write)
                                           (attr-model/get-by-app-id app-id)
                                           app-id
@@ -3844,7 +3844,7 @@
                                              :entity-id (str eid)
                                              :value-too-large? true}}
                    (dissoc
-                    (test-util/instant-ex-data
+                    (test-util/sidekick-ex-data
                      (tx/transact! (aurora/conn-pool :write)
                                    (attr-model/get-by-app-id app-id)
                                    app-id
@@ -4139,7 +4139,7 @@
         (testing "throws when deep-merging into ref"
           (is
            (string/includes?
-            (::ex/message (test-util/instant-ex-data (tx/transact!
+            (::ex/message (test-util/sidekick-ex-data (tx/transact!
                                                       (aurora/conn-pool :write)
                                                       (attr-model/get-by-app-id app-id)
                                                       app-id
@@ -4340,7 +4340,7 @@
                 (next.jdbc/with-transaction [conn (aurora/conn-pool :write)]
                   (testing label
                     (let [ex-data
-                          (test-util/instant-ex-data
+                          (test-util/sidekick-ex-data
                            (attr-model/insert-multi! conn
                                                      system-catalog-app-id
                                                      [{:id (random-uuid)
@@ -4364,7 +4364,7 @@
   (next.jdbc/with-transaction [conn (aurora/conn-pool :write)]
     (try
       (let [ex-data
-            (test-util/instant-ex-data
+            (test-util/sidekick-ex-data
              (attr-model/update-multi! conn
                                        system-catalog-app-id
                                        [{:id (system-catalog/get-attr-id "$users" "email")
@@ -4379,7 +4379,7 @@
 (deftest cant-create-system-attr-with-system-catalog-ident-name
   (with-empty-app
     (fn [{app-id :id}]
-      (let [ex-data (test-util/instant-ex-data
+      (let [ex-data (test-util/sidekick-ex-data
                      (tx/transact! (aurora/conn-pool :write)
                                    (attr-model/get-by-app-id app-id)
                                    app-id
@@ -4396,7 +4396,7 @@
 (deftest cant-create-system-attr-with-$-name
   (with-empty-app
     (fn [{app-id :id}]
-      (let [ex-data (test-util/instant-ex-data
+      (let [ex-data (test-util/sidekick-ex-data
                      (tx/transact! (aurora/conn-pool :write)
                                    (attr-model/get-by-app-id app-id)
                                    app-id
@@ -4423,7 +4423,7 @@
                                          :cardinality :one
                                          :unique? false
                                          :index? false}]])
-            ex-data (test-util/instant-ex-data
+            ex-data (test-util/sidekick-ex-data
                      (tx/transact! (aurora/conn-pool :write)
                                    (attr-model/get-by-app-id app-id)
                                    app-id
@@ -4440,7 +4440,7 @@
 (deftest cant-create-required-system-attr
   (with-empty-app
     (fn [{app-id :id}]
-      (let [ex-data (test-util/instant-ex-data
+      (let [ex-data (test-util/sidekick-ex-data
                      (tx/transact! (aurora/conn-pool :write)
                                    (attr-model/get-by-app-id app-id)
                                    app-id
@@ -4742,7 +4742,7 @@
                                      :metadata {:size 100
                                                 :content-type "image/jpeg"
                                                 :content-disposition "inline"}})
-            (let [ex-data  (test-util/instant-ex-data
+            (let [ex-data  (test-util/sidekick-ex-data
                             (permissioned-tx/transact!
                              (make-ctx)
                              [[:add-triple file-id path-attr-id existing-path]]))]
@@ -5330,14 +5330,14 @@
                        :let [id (random-uuid)]]
                    [:add-triple id (resolvers/->uuid r :users/id) (str id)])
 
-            instant-ex-data (test-util/instant-ex-data
+            sidekick-ex-data (test-util/sidekick-ex-data
                              (tx/transact!
                               (aurora/conn-pool :write)
                               (attr-model/get-by-app-id (:id app))
                               (:id app)
                               txes))]
         (is (= ::ex/parameter-limit-exceeded
-               (::ex/type instant-ex-data)))))))
+               (::ex/type sidekick-ex-data)))))))
 
 (deftest soft-delete-obj-attrs
   (with-empty-app
@@ -5429,7 +5429,7 @@
         (testing "We can't create new triples for deleted attrs"
           (is (= ::ex/sql-raise
                  (::ex/type
-                  (test-util/instant-ex-data
+                  (test-util/sidekick-ex-data
                    (tx/transact!
                     (aurora/conn-pool :write)
                     (attr-model/get-by-app-id app-id)
@@ -5437,7 +5437,7 @@
                     [[:add-triple p1 attr-posts-title "This will fail"]])))))
           (is (= ::ex/sql-raise
                  (::ex/type
-                  (test-util/instant-ex-data
+                  (test-util/sidekick-ex-data
                    (tx/transact!
                     (aurora/conn-pool :write)
                     (attr-model/get-by-app-id app-id)
@@ -5445,7 +5445,7 @@
                     [[:deep-merge-triple p1 attr-posts-title "This will fail"]])))))
           (is (= ::ex/sql-raise
                  (::ex/type
-                  (test-util/instant-ex-data
+                  (test-util/sidekick-ex-data
                    (tx/transact!
                     (aurora/conn-pool :write)
                     (attr-model/get-by-app-id app-id)
@@ -5456,7 +5456,7 @@
                       [attr-posts-slug "new-slug"]]])))))
           (is (= ::ex/sql-raise
                  (::ex/type
-                  (test-util/instant-ex-data
+                  (test-util/sidekick-ex-data
                    (tx/transact!
                     (aurora/conn-pool :write)
                     (attr-model/get-by-app-id app-id)
@@ -6035,7 +6035,7 @@
                                   [:add-triple post-id posts-featured-attr true]]))))))))))
 
 (defn rate-limit-err? [e]
-  (= ::ex/rate-limited (::ex/type (ex-data (ex/find-instant-exception e)))))
+  (= ::ex/rate-limited (::ex/type (ex-data (ex/find-sidekick-exception e)))))
 
 (deftest user-rate-limit-e2e
   (with-empty-app

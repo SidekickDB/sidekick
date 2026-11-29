@@ -200,7 +200,7 @@ export type OrgSummary = {
 
 export type DashResponse = {
   apps: SidekickApp[];
-  instant_config_app_id?: string;
+  sidekick_config_app_id?: string;
   // SidekickDB: sent to the superuser; see Deployment Settings.
   temporary_apps_default?: boolean;
   invites?: SidekickMemberInvite[];

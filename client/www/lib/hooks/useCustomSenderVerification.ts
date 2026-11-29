@@ -9,6 +9,7 @@ import { errorToast, successToast } from '../toast';
 import { jsonFetch, jsonMutate } from '../fetch';
 import { config } from '../config';
 import { SenderVerificationInfo } from '@/components/dash/auth/Email';
+import { serverVerifiedSender } from '../senderVerification';
 
 export function getSenderVerification({
   token,
@@ -18,7 +19,7 @@ export function getSenderVerification({
   appId: string;
 }): Promise<{
   verification: SenderVerificationInfo | null;
-  instant?: { 'verified?': boolean };
+  server?: { 'verified?': boolean };
 }> {
   return jsonFetch(`${config.apiURI}/dash/apps/${appId}/sender-verification`, {
     method: 'GET',
@@ -123,7 +124,7 @@ export const useCustomSenderVerification = (app: SidekickApp) => {
 
   return {
     raw: resp,
-    sidekickVerified: resp.data?.instant?.['verified?'] ?? true,
+    sidekickVerified: serverVerifiedSender(resp.data),
     postmarkVerified: resp.data?.verification?.Confirmed ?? false,
     loading: resp.isValidating,
     refetch: resp.mutate,

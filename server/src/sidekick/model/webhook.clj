@@ -331,7 +331,7 @@
 (defn enable-webhooks-config-flag
   "Enables the flag that tells us to include wal-logs for this instance."
   [app-id]
-  (let [config-app-id config/instant-config-app-id]
+  (let [config-app-id config/sidekick-config-app-id]
     (app-model/assert-write-allowed! config-app-id)
     (next.jdbc/with-transaction [conn (aurora/conn-pool :write)]
       ;; The add and deep-merge use different SQL statements that can lock the
