@@ -1,6 +1,6 @@
 // Docs: https://sidekickdb.co/docs/permissions
 
-import type { InstantRules } from '@sidekickdb/core';
+import type { SidekickRules } from '@sidekickdb/core';
 
 const rules = {
   $default: {
@@ -8,6 +8,6 @@ const rules = {
       $default: 'false',
     },
   },
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;

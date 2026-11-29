@@ -1,14 +1,14 @@
 import {
-  InstantAPIError,
-  InstantError,
-  InstantSchemaDef,
-  InstantUnknownSchema,
+  SidekickAPIError,
+  SidekickError,
+  SidekickSchemaDef,
+  SidekickUnknownSchema,
   ResolveAttrs,
   requireApiURI,
   version as coreVersion,
 } from '@sidekickdb/core';
 
-type Config<Schema extends InstantSchemaDef<any, any, any>> = {
+type Config<Schema extends SidekickSchemaDef<any, any, any>> = {
   appId?: string | null | undefined;
   adminToken?: string | null | undefined;
   token?: string | null | undefined;
@@ -45,12 +45,12 @@ export type WebhookBody = {
 };
 
 export type WebhookEntity<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   NamespaceName extends keyof Schema['entities'] & string,
 > = { id: string } & ResolveAttrs<Schema['entities'], NamespaceName, false>;
 
 export type WebhookPayloadRecord<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
 > = {
   [NamespaceName in keyof Schema['entities'] & string]:
     | {
@@ -79,7 +79,7 @@ export type WebhookPayloadRecord<
       };
 }[keyof Schema['entities'] & string];
 
-export type WebhookPayload<Schema extends InstantSchemaDef<any, any, any>> = {
+export type WebhookPayload<Schema extends SidekickSchemaDef<any, any, any>> = {
   data: WebhookPayloadRecord<Schema>[];
   idempotencyKey: string;
 };
@@ -165,7 +165,7 @@ export type WebhookAttempt = {
 
 export type WebhookEventInfo = {
   /**
-   * Instant Sequence Number — a stable, totally ordered identifier for the
+   * The sequence number (ISN) — a stable, totally ordered identifier for the
    * event.
    */
   isn: string;
@@ -204,7 +204,7 @@ export type WebhookEventsPage = {
 };
 
 export type CreateWebhookParams<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
 > = {
   /**
    * HTTPS endpoint Instant will POST events to. Must use the `https` scheme
@@ -221,7 +221,7 @@ export type CreateWebhookParams<
 };
 
 export type UpdateWebhookParams<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
 > = {
   /** New delivery URL. Omit to leave unchanged. */
   url?: string;
@@ -232,7 +232,7 @@ export type UpdateWebhookParams<
 };
 
 export type WebhookPayloadRecordFor<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   NamespaceName extends keyof Schema['entities'] & string,
   Action extends WebhookAction,
 > = Action extends 'create'
@@ -265,7 +265,7 @@ export type WebhookPayloadRecordFor<
       : never;
 
 export type WebhookHandlerFn<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   NamespaceName extends keyof Schema['entities'] & string,
   Action extends WebhookAction,
   Result = any,
@@ -281,7 +281,7 @@ export type ResolveHandlerAction<Action> = Action extends DefaultKey
     ? Action
     : never;
 
-export type WebhookHandlers<Schema extends InstantSchemaDef<any, any, any>> = {
+export type WebhookHandlers<Schema extends SidekickSchemaDef<any, any, any>> = {
   [NamespaceName in keyof Schema['entities'] & string]?: {
     [Action in WebhookAction | DefaultKey]?: WebhookHandlerFn<
       Schema,
@@ -300,7 +300,7 @@ export type WebhookHandlers<Schema extends InstantSchemaDef<any, any, any>> = {
 };
 
 export type TypedHandlerEntry<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   NamespaceName extends keyof Schema['entities'] & string,
   Action extends WebhookAction | DefaultKey,
 > = {
@@ -314,7 +314,7 @@ export type TypedHandlerEntry<
   };
 };
 
-export type TypedDefaultEntry<Schema extends InstantSchemaDef<any, any, any>> =
+export type TypedDefaultEntry<Schema extends SidekickSchemaDef<any, any, any>> =
   {
     $default: WebhookHandlerFn<
       Schema,
@@ -324,7 +324,7 @@ export type TypedDefaultEntry<Schema extends InstantSchemaDef<any, any, any>> =
     >;
   };
 
-export type WebhookHelpers<Schema extends InstantSchemaDef<any, any, any>> = {
+export type WebhookHelpers<Schema extends SidekickSchemaDef<any, any, any>> = {
   typedHandlers: {
     (
       namespace: DefaultKey,
@@ -477,7 +477,7 @@ function parseSignatureHeader(h: string): {
   }
 
   if (missingKeys.length || !t || !kid || !v1) {
-    throw new InstantError('Invalid Sidekick-Signature header.', {
+    throw new SidekickError('Invalid Sidekick-Signature header.', {
       header: h,
       missingKeys,
     });
@@ -490,20 +490,20 @@ function parseSignatureHeader(h: string): {
 // it, and within the tolerance in both directions.
 function validateT(receivedAt: Date, t: string, tolerance: number): void {
   if (!/^[0-9]{1,12}$/.test(t)) {
-    throw new InstantError('Invalid timestamp in Sidekick-Signature header.', {
+    throw new SidekickError('Invalid timestamp in Sidekick-Signature header.', {
       t,
     });
   }
   const age = Math.floor(receivedAt.getTime() / 1000) - Number(t);
   if (age > tolerance) {
-    throw new InstantError('Webhook signature is too old', {
+    throw new SidekickError('Webhook signature is too old', {
       tolerance,
       receivedAt,
       t,
     });
   }
   if (-age > tolerance) {
-    throw new InstantError('Webhook signature timestamp is in the future', {
+    throw new SidekickError('Webhook signature timestamp is in the future', {
       tolerance,
       receivedAt,
       t,
@@ -624,7 +624,7 @@ function resultWithin<T>(
 }
 
 function keysUnavailable(apiURI: string) {
-  return new InstantError('Could not fetch signing keys, try again later', {
+  return new SidekickError('Could not fetch signing keys, try again later', {
     apiURI,
   });
 }
@@ -642,7 +642,7 @@ function jwksState(apiURI: string): JwksState {
 class KeySetUnavailable extends Error {}
 
 function keyNotConfirmed(kid: string) {
-  return new InstantError(
+  return new SidekickError(
     'Could not confirm the signing key, try again later',
     { kid },
   );
@@ -717,7 +717,7 @@ async function jwksKeys(
   }
   const keys = fetchJwks().then((jwks) => {
     if (!Array.isArray(jwks?.keys)) {
-      throw new InstantError('The signing key set has no keys array', {
+      throw new SidekickError('The signing key set has no keys array', {
         apiURI,
       });
     }
@@ -748,16 +748,16 @@ function sameKey(a: any, b: any): boolean {
 }
 
 async function jsonReject(
-  rejectFn: (err: InstantAPIError) => any,
+  rejectFn: (err: SidekickAPIError) => any,
   res: Response,
 ) {
   const body = await res.text();
   try {
     const json = JSON.parse(body);
-    return rejectFn(new InstantAPIError({ status: res.status, body: json }));
+    return rejectFn(new SidekickAPIError({ status: res.status, body: json }));
   } catch (_e) {
     return rejectFn(
-      new InstantAPIError({
+      new SidekickAPIError({
         status: res.status,
         body: { type: undefined, message: body },
       }),
@@ -817,7 +817,7 @@ function toWebhookEventInfo(raw: any): WebhookEventInfo {
   };
 }
 
-export class WebhooksManager<Schema extends InstantSchemaDef<any, any, any>> {
+export class WebhooksManager<Schema extends SidekickSchemaDef<any, any, any>> {
   #appId: string | null | undefined;
   #apiURI: string;
   #token: string | null | undefined;
@@ -843,7 +843,7 @@ export class WebhooksManager<Schema extends InstantSchemaDef<any, any, any>> {
     opts?: { method?: string; body?: unknown },
   ): Promise<any> {
     if (!this.#appId) {
-      throw new InstantError(
+      throw new SidekickError(
         'appId is required to manage webhooks. Pass it to the Webhooks constructor.',
       );
     }
@@ -864,7 +864,7 @@ export class WebhooksManager<Schema extends InstantSchemaDef<any, any, any>> {
       return this.#withAuth(run);
     }
     if (!this.#token) {
-      throw new InstantError(
+      throw new SidekickError(
         'A token is required to manage webhooks. Pass `adminToken` or `token` to the Webhooks constructor.',
       );
     }
@@ -1040,7 +1040,7 @@ export class WebhooksManager<Schema extends InstantSchemaDef<any, any, any>> {
  * Usually accessed as `db.webhooks` on the admin or platform SDK rather than
  * constructed directly.
  */
-export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
+export class Webhooks<Schema extends SidekickSchemaDef<any, any, any>> {
   /** App this instance is bound to. */
   appId: string | null | undefined;
   /** Schema used to type webhook payloads and handler records. */
@@ -1073,7 +1073,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
    * );
    */
   static helpers<
-    Schema extends InstantSchemaDef<any, any, any> = InstantUnknownSchema,
+    Schema extends SidekickSchemaDef<any, any, any> = SidekickUnknownSchema,
   >(): WebhookHelpers<Schema> {
     function typedHandlers(...args: any[]): any {
       if (args.length === 2) {
@@ -1157,7 +1157,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
     }
     dropCachedKey(this.apiURI, kid, cached);
     if (!published) {
-      throw new InstantError('Signing key is no longer published', { kid });
+      throw new SidekickError('Signing key is no longer published', { kid });
     }
     const res = {
       ...(await importKey(published)),
@@ -1233,7 +1233,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
     const jwk = pinned || set!.keys.find((k: any) => k?.kid === kid);
 
     if (!jwk) {
-      throw new InstantError('Could not find matching signing key', { kid });
+      throw new SidekickError('Could not find matching signing key', { kid });
     }
 
     const res = { ...(await importKey(jwk)), jwk, confirmedAt: set?.at };
@@ -1273,7 +1273,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
       !Number.isFinite(tolerance) ||
       tolerance < 0
     ) {
-      throw new InstantError(
+      throw new SidekickError(
         'Invalid tolerance option: expected a finite number of seconds, 0 or more',
         { tolerance },
       );
@@ -1284,7 +1284,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
       !(receivedAt instanceof Date) ||
       !Number.isFinite(receivedAt.getTime())
     ) {
-      throw new InstantError(
+      throw new SidekickError(
         'Invalid receivedAt option: expected a valid Date',
         {
           receivedAt,
@@ -1302,7 +1302,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
     const verified = await verify(alg, key, hexToUint8Array(v1), message);
 
     if (!verified) {
-      throw new InstantError('Sidekick Signature did not validate', {
+      throw new SidekickError('Sidekick Signature did not validate', {
         header: signatureHeader,
       });
     }
@@ -1313,7 +1313,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
       typeof res.payloadUrl !== 'string' ||
       typeof res.token !== 'string'
     ) {
-      throw new InstantError(
+      throw new SidekickError(
         'Invalid webhook body, expected an object with payloadUrl and token fields',
         { body: res },
       );
@@ -1337,7 +1337,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
   ): Promise<WebhookBody> {
     const signatureHeader = req.headers.get('sidekick-signature');
     if (!signatureHeader) {
-      throw new InstantError('Request is missing Sidekick-Signature header');
+      throw new SidekickError('Request is missing Sidekick-Signature header');
     }
     return this.validate(signatureHeader, () => req.text(), opts);
   }
@@ -1592,7 +1592,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
         rawBody = JSON.stringify(bodyValue);
         bodyWasReserialized = true;
       } catch {
-        throw new InstantError(
+        throw new SidekickError(
           'Webhook request body has already been parsed and could not be re-serialized. Configure this route to receive the raw request body instead of parsed JSON.',
         );
       }
@@ -1612,7 +1612,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
       }
       rawBody = new TextDecoder('utf-8').decode(buf);
     } else {
-      throw new InstantError(
+      throw new SidekickError(
         'Could not read the webhook request body. Pass a Node IncomingMessage with an unconsumed stream, or set `req.body` to the raw bytes (Buffer/Uint8Array) or string.',
       );
     }
@@ -1635,10 +1635,10 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
     } catch (e) {
       if (
         bodyWasReserialized &&
-        e instanceof InstantError &&
+        e instanceof SidekickError &&
         e.message === 'Sidekick Signature did not validate'
       ) {
-        throw new InstantError(
+        throw new SidekickError(
           'Webhook signature did not validate. The request body was re-serialized from a parsed JSON object, which can produce different bytes than the server signed. Configure this route to receive the raw request body instead of parsed JSON.',
           { hint: e.hint },
         );

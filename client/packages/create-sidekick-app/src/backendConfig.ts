@@ -8,7 +8,7 @@ import {
 
 const normalizeAPIURI = (apiURI: string) => apiURI.replace(/\/+$/, '');
 
-const instantConfigContents = (apiURI: string, dashURI?: string) => {
+const sidekickConfigContents = (apiURI: string, dashURI?: string) => {
   const entries = [
     `  apiURI: ${JSON.stringify(apiURI)},`,
     dashURI ? `  dashURI: ${JSON.stringify(dashURI)},` : null,
@@ -119,6 +119,6 @@ export const applyBackendConfig = (
 
   fs.writeFileSync(
     path.join(projectDir, 'sidekick.config.ts'),
-    instantConfigContents(normalizedAPIURI, dashURI),
+    sidekickConfigContents(normalizedAPIURI, dashURI),
   );
 };

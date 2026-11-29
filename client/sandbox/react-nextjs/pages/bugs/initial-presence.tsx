@@ -1,4 +1,4 @@
-import { i, id, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { i, id, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import { useState, useEffect } from 'react';
 import EphemeralAppPage, {
   ResetButton,
@@ -18,7 +18,7 @@ const schema = i.schema({
 type Schema = typeof schema;
 
 interface AppProps {
-  db: InstantReactAbstractDatabase<Schema>;
+  db: SidekickReactAbstractDatabase<Schema>;
   appId: string;
 }
 
@@ -27,7 +27,7 @@ function Presence({
   name,
   setJoin,
 }: {
-  db: InstantReactAbstractDatabase<Schema>;
+  db: SidekickReactAbstractDatabase<Schema>;
   name: string;
   setJoin: (join: boolean) => void;
 }) {

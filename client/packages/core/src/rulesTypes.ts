@@ -1,6 +1,6 @@
-import { InstantSchemaDef, InstantUnknownSchema } from './schemaTypes.ts';
+import { SidekickSchemaDef, SidekickUnknownSchema } from './schemaTypes.ts';
 
-type InstantRulesAttrsAllowBlock = {
+type SidekickRulesAttrsAllowBlock = {
   $default?: string | null | undefined;
   view?: string | null | undefined;
   create?: string | null | undefined;
@@ -8,7 +8,7 @@ type InstantRulesAttrsAllowBlock = {
   delete?: string | null | undefined;
 };
 
-export type InstantRulesAllowBlock = InstantRulesAttrsAllowBlock & {
+export type SidekickRulesAllowBlock = SidekickRulesAttrsAllowBlock & {
   link?: { [key: string]: string } | null | undefined;
   unlink?: { [key: string]: string } | null | undefined;
 };
@@ -18,13 +18,13 @@ export type InstantRulesAllowBlock = InstantRulesAttrsAllowBlock & {
  * - `'greedy'`: tokens trickle in continuously over the period.
  * - `'interval'`: all tokens are added at once when the period elapses.
  */
-export type InstantRulesRateLimitRefillType = 'interval' | 'greedy';
+export type SidekickRulesRateLimitRefillType = 'interval' | 'greedy';
 
 /**
  * Configuration for how a rate limit bucket refills.
  * All fields are optional and have sensible defaults.
  */
-export type InstantRulesRateLimitRefill = {
+export type SidekickRulesRateLimitRefill = {
   /** Number of tokens added per refill. Defaults to the bucket's capacity. */
   amount?: number | null | undefined;
   /**
@@ -33,41 +33,41 @@ export type InstantRulesRateLimitRefill = {
    */
   period?: string | null | undefined;
   /** Refill strategy. Defaults to `"greedy"`. */
-  type?: InstantRulesRateLimitRefillType | null | undefined;
+  type?: SidekickRulesRateLimitRefillType | null | undefined;
 };
 
 /**
  * A single rate limit within a bucket. Each limit represents one token bucket
  * constraint. You can combine multiple limits (e.g. a burst limit and a sustained limit).
  */
-export type InstantRulesRateLimitLimit = {
+export type SidekickRulesRateLimitLimit = {
   /** Maximum number of tokens in the bucket. */
   capacity: number;
   /** Refill configuration. Defaults to greedy refill of the full capacity every hour. */
-  refill?: InstantRulesRateLimitRefill | null | undefined;
+  refill?: SidekickRulesRateLimitRefill | null | undefined;
 };
 
 /**
  * A named rate limit bucket configuration. Use in permission rules via
  * `rateLimit.bucketName.limit(key)`.
  */
-export type InstantRulesRateLimit = {
+export type SidekickRulesRateLimit = {
   /** One or more token bucket limits to apply. */
-  limits: Array<InstantRulesRateLimitLimit>;
+  limits: Array<SidekickRulesRateLimitLimit>;
 };
 
 /**
  * Map of rate limit names to their configurations.
  * Defined under the `$rateLimits` key in your permission rules.
  */
-export type InstantRulesRateLimits = Record<string, InstantRulesRateLimit>;
+export type SidekickRulesRateLimits = Record<string, SidekickRulesRateLimit>;
 
-type InstantRulesEntityBlock<
-  Schema extends InstantSchemaDef<any, any, any>,
+type SidekickRulesEntityBlock<
+  Schema extends SidekickSchemaDef<any, any, any>,
   EntityName extends keyof Schema['entities'],
 > = {
   bind?: string[] | Record<string, string>;
-  allow: InstantRulesAllowBlock;
+  allow: SidekickRulesAllowBlock;
   fields?: {
     [AttrName in Exclude<
       keyof Schema['entities'][EntityName]['attrs'],
@@ -83,21 +83,21 @@ type InstantRulesEntityBlock<
 // 2. If you do pass a schema, then we can handle each special key separately
 //    without it collapsing into string.
 
-export type InstantRules<
-  Schema extends InstantSchemaDef<any, any, any> = InstantUnknownSchema,
+export type SidekickRules<
+  Schema extends SidekickSchemaDef<any, any, any> = SidekickUnknownSchema,
 > = {
   [K in 'attrs' | '$default' | '$rateLimits']?: K extends 'attrs'
     ? {
         bind?: string[] | Record<string, string>;
-        allow: InstantRulesAttrsAllowBlock;
+        allow: SidekickRulesAttrsAllowBlock;
       }
     : K extends '$default'
       ? {
           bind?: string[] | Record<string, string>;
-          allow: InstantRulesAllowBlock;
+          allow: SidekickRulesAllowBlock;
         }
       : K extends '$rateLimits'
-        ? InstantRulesRateLimits
+        ? SidekickRulesRateLimits
         : never;
 } & {
   [K in
@@ -107,16 +107,16 @@ export type InstantRules<
     | '$rateLimits']?: K extends 'attrs'
     ? {
         bind?: string[] | Record<string, string>;
-        allow: InstantRulesAttrsAllowBlock;
+        allow: SidekickRulesAttrsAllowBlock;
       }
     : K extends '$default'
       ? {
           bind?: string[] | Record<string, string>;
-          allow: InstantRulesAllowBlock;
+          allow: SidekickRulesAllowBlock;
         }
       : K extends '$rateLimits'
-        ? InstantRulesRateLimits
+        ? SidekickRulesRateLimits
         : K extends keyof Schema['entities']
-          ? InstantRulesEntityBlock<Schema, K>
+          ? SidekickRulesEntityBlock<Schema, K>
           : never;
 };

@@ -1,6 +1,6 @@
 import { DBAttr, SchemaAttr, SchemaNamespace } from '@/lib/types';
-import { InstantDBAttr } from '@sidekickdb/core';
-import { InstantAPIPlatformSchema } from '@sidekickdb/platform';
+import { SidekickDBAttr } from '@sidekickdb/core';
+import { SidekickAPIPlatformSchema } from '@sidekickdb/platform';
 
 // We show most attrs in the explorer except for some system attrs
 function isVisibleAttr(attr: DBAttr) {
@@ -143,7 +143,7 @@ function nameComparator(a: { name: string }, b: { name: string }) {
 
 const FILES_URL_AID = '96653230-13ff-ffff-2a35-48afffffffff';
 
-function dbAttrToInstantDBAttr(attr: DBAttr): InstantDBAttr {
+function dbAttrToSidekickDBAttr(attr: DBAttr): SidekickDBAttr {
   return {
     ...attr,
     'required?': attr['required?'] ?? false,
@@ -216,7 +216,7 @@ function getFwdLabel(attr: DBAttr) {
 
 // Make sure any changes here match changes to sidekick.model.schema in Clojure
 // Converts attrs to the server's API schema format
-export function attrsToSchema(attrs: DBAttr[]): InstantAPIPlatformSchema {
+export function attrsToSchema(attrs: DBAttr[]): SidekickAPIPlatformSchema {
   const filteredAttrs = removeHidden(attrs).map(transformFilesUrlAttr);
 
   const grouped = filteredAttrs.reduce(
@@ -234,8 +234,8 @@ export function attrsToSchema(attrs: DBAttr[]): InstantAPIPlatformSchema {
   const blobs = grouped.blob || [];
   const refs = grouped.ref || [];
 
-  const refsIndexed: InstantAPIPlatformSchema['refs'] = refs.reduce(
-    (acc: InstantAPIPlatformSchema['refs'], attr) => {
+  const refsIndexed: SidekickAPIPlatformSchema['refs'] = refs.reduce(
+    (acc: SidekickAPIPlatformSchema['refs'], attr) => {
       const {
         'forward-identity': forwardIdentity,
         'reverse-identity': reverseIdentity,
@@ -246,7 +246,7 @@ export function attrsToSchema(attrs: DBAttr[]): InstantAPIPlatformSchema {
         reverseIdentity?.[1],
         reverseIdentity?.[2],
       ]);
-      acc[key] = dbAttrToInstantDBAttr(attr);
+      acc[key] = dbAttrToSidekickDBAttr(attr);
       return acc;
     },
     {},
@@ -264,13 +264,13 @@ export function attrsToSchema(attrs: DBAttr[]): InstantAPIPlatformSchema {
     {},
   );
 
-  const blobsIndexed: InstantAPIPlatformSchema['blobs'] = Object.entries(
+  const blobsIndexed: SidekickAPIPlatformSchema['blobs'] = Object.entries(
     blobsGrouped,
-  ).reduce((acc: InstantAPIPlatformSchema['blobs'], [entityType, attrs]) => {
+  ).reduce((acc: SidekickAPIPlatformSchema['blobs'], [entityType, attrs]) => {
     acc[entityType] = attrs.reduce(
-      (attrMap: Record<string, InstantDBAttr>, attr) => {
+      (attrMap: Record<string, SidekickDBAttr>, attr) => {
         const attrName = attr['forward-identity'][2];
-        attrMap[attrName] = dbAttrToInstantDBAttr(attr);
+        attrMap[attrName] = dbAttrToSidekickDBAttr(attr);
         return attrMap;
       },
       {},

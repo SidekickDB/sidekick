@@ -4,9 +4,9 @@ import version from './version.ts';
 import {
   id,
   version as coreVersion,
-  InstantAPIError,
-  InstantConfig,
-  InstantSchemaDef,
+  SidekickAPIError,
+  SidekickConfig,
+  SidekickSchemaDef,
   InstaQLResponse,
   ValidQuery,
   PageInfoResponse,
@@ -21,7 +21,7 @@ export type SubscribeQuerySessionInfo = {
 };
 
 export type SubscribeQueryPayload<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean = false,
 > =
@@ -33,20 +33,20 @@ export type SubscribeQueryPayload<
     }
   | {
       type: 'error';
-      error: InstantAPIError;
+      error: SidekickAPIError;
       readyState: SubscriptionReadyState;
       isClosed: boolean;
       sessionInfo: SubscribeQuerySessionInfo | null;
     };
 
 export type SubscribeQueryCallback<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean = false,
 > = (payload: SubscribeQueryPayload<Schema, Q, UseDates>) => void;
 
 export interface SubscribeQueryResponse<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean = false,
 > {
@@ -72,7 +72,7 @@ export interface SubscribeQueryResponse<
 }
 
 function makeAsyncIterator<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean = false,
 >(
@@ -221,7 +221,7 @@ function formatPageInfo(
 }
 
 export function subscribe<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean,
 >(
@@ -331,7 +331,7 @@ export function subscribe<
       case 'error': {
         deliver({
           type: 'error',
-          error: new InstantAPIError({ body: msg, status: msg.status }),
+          error: new SidekickAPIError({ body: msg, status: msg.status }),
           get readyState() {
             return esReadyState(es);
           },
@@ -354,7 +354,7 @@ export function subscribe<
         } catch (_e) {}
         deliver({
           type: 'error',
-          error: new InstantAPIError({
+          error: new SidekickAPIError({
             status: fetchErrorResponse.status,
             body,
           }),
@@ -371,7 +371,7 @@ export function subscribe<
       const deliverError = () => {
         deliver({
           type: 'error',
-          error: new InstantAPIError({
+          error: new SidekickAPIError({
             status: e.code || 500,
             body: {
               type: undefined,

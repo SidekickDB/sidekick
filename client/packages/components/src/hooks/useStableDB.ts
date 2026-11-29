@@ -1,7 +1,7 @@
 import { init } from '@sidekickdb/react';
 import { useMemo } from 'react';
 
-type InstantReactClient = ReturnType<typeof init>;
+type SidekickReactClient = ReturnType<typeof init>;
 export const useStableDB = ({
   appId,
   apiURI,
@@ -13,7 +13,7 @@ export const useStableDB = ({
   websocketURI: string;
   adminToken?: string;
 }) => {
-  const connection = useMemo<InstantReactClient>(
+  const connection = useMemo<SidekickReactClient>(
     () =>
       init({
         appId,

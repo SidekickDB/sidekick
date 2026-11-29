@@ -16,7 +16,7 @@ const state = vi.hoisted(() => ({
   promptResponses: [] as unknown[],
 }));
 
-// Mock at the SDK boundary: any `new InstantPlatformApi(...)` returns a stub
+// Mock at the SDK boundary: any `new SidekickPlatformApi(...)` returns a stub
 // whose `.backups(appId)` is the per-test fake manager.
 vi.mock('@sidekickdb/platform', async (importOriginal) => {
   const orig: any = await importOriginal();

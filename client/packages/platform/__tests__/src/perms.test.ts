@@ -21,7 +21,7 @@ test('generates perms file', () => {
     ),
   ).toEqual(`// Docs: https://sidekickdb.co/docs/permissions
 
-import type { InstantRules } from "@sidekickdb/core";
+import type { SidekickRules } from "@sidekickdb/core";
 
 const rules = {
   "$files": {
@@ -34,7 +34,7 @@ const rules = {
       "data.path.startsWith(auth.id + '/')"
     ]
   }
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;
 `);
@@ -44,7 +44,7 @@ test('generates empty perms file', () => {
   expect(generatePermsTypescriptFile(null, '@sidekickdb/core'))
     .toEqual(`// Docs: https://sidekickdb.co/docs/permissions
 
-import type { InstantRules } from "@sidekickdb/core";
+import type { SidekickRules } from "@sidekickdb/core";
 
 const rules = {
   /**
@@ -63,7 +63,7 @@ const rules = {
    *   bind: {"isOwner": "auth.id != null && auth.id == data.ownerId"},
    * },
    */
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;
 `);
@@ -72,7 +72,7 @@ export default rules;
 test('readsPermsFromFile', () => {
   const content = `// Docs: https://sidekickdb.co/docs/permissions
 
-import type { InstantRules } from "@sidekickdb/core";
+import type { SidekickRules } from "@sidekickdb/core";
 
 const rules = {
   "$files": {
@@ -85,7 +85,7 @@ const rules = {
       "data.path.startsWith(auth.id + '/')"
     ]
   }
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;
 `;

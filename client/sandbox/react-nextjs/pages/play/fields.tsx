@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { id, i, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { id, i, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 
 import { InstaQLFields } from '../../../../packages/core/dist/esm';
 import EphemeralAppPage, {
@@ -35,7 +35,11 @@ const defaultFields: InstaQLFields<AppSchema, 'characters'> = [
   'rating',
 ];
 
-function Example({ db }: { db: InstantReactAbstractDatabase<typeof _schema> }) {
+function Example({
+  db,
+}: {
+  db: SidekickReactAbstractDatabase<typeof _schema>;
+}) {
   const [fields, setFields] =
     useState<InstaQLFields<AppSchema, 'characters'>>(defaultFields);
   const [noFields, setNoFields] = useState(false);

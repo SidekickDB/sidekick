@@ -2,7 +2,7 @@ import { TxChunk } from './instatx.ts';
 import { RoomSchemaShape } from './presence.ts';
 import type {
   IContainEntitiesAndLinks,
-  InstantSchemaDef,
+  SidekickSchemaDef,
 } from './schemaTypes.ts';
 
 export interface IDatabase<
@@ -13,14 +13,14 @@ export interface IDatabase<
   tx: TxChunk<
     Schema extends IContainEntitiesAndLinks<any, any>
       ? Schema
-      : InstantSchemaDef<any, any, any>
+      : SidekickSchemaDef<any, any, any>
   >;
 
   withCardinalityInference?: WithCardinalityInference;
 }
 
-export interface IInstantDatabase<
-  Schema extends InstantSchemaDef<any, any, any>,
+export interface ISidekickDatabase<
+  Schema extends SidekickSchemaDef<any, any, any>,
 > {
   tx: TxChunk<Schema>;
 }

@@ -9,7 +9,7 @@ import {
 import crypto from 'crypto';
 import {
   id,
-  InstantAdminDatabase,
+  SidekickAdminDatabase,
   InstaQLEntity,
   InstaQLResult,
   lookup,
@@ -46,14 +46,14 @@ export type OAuthConfig = {
 };
 
 export async function tokensOfBearerToken(
-  db: InstantAdminDatabase<AppSchema>,
+  db: SidekickAdminDatabase<AppSchema>,
   token: string,
 ): Promise<{
   mcpToken: InstaQLResult<
     AppSchema,
-    { mcpTokens: { client: {}; instantToken: {} } }
+    { mcpTokens: { client: {}; sidekickToken: {} } }
   >['mcpTokens'][number];
-  instantToken: InstaQLEntity<AppSchema, 'instantTokens'>;
+  sidekickToken: InstaQLEntity<AppSchema, 'sidekickTokens'>;
 }> {
   const queryRes = await db.query({
     mcpTokens: {
@@ -63,7 +63,7 @@ export async function tokensOfBearerToken(
         },
       },
       client: {},
-      instantToken: {},
+      sidekickToken: {},
     },
   });
 
@@ -72,34 +72,34 @@ export async function tokensOfBearerToken(
     throw new InvalidTokenError('Token not found.');
   }
 
-  return { mcpToken: tokenEnt, instantToken: tokenEnt.instantToken! };
+  return { mcpToken: tokenEnt, sidekickToken: tokenEnt.sidekickToken! };
 }
 
 export function makeApiAuth(
   oauthConfig: OAuthConfig,
   key: KeyConfig,
-  db: InstantAdminDatabase<AppSchema>,
-  instantTokenEnt: InstaQLEntity<AppSchema, 'instantTokens'>,
+  db: SidekickAdminDatabase<AppSchema>,
+  sidekickTokenEnt: InstaQLEntity<AppSchema, 'sidekickTokens'>,
 ): PlatformApiAuth {
   return {
     accessToken: decrypt({
       key,
-      enc: instantTokenEnt.accessToken,
-      aad: instantTokenEnt.id,
+      enc: sidekickTokenEnt.accessToken,
+      aad: sidekickTokenEnt.id,
     }),
     refreshToken: decrypt({
       key,
-      enc: instantTokenEnt.refreshToken,
-      aad: instantTokenEnt.id,
+      enc: sidekickTokenEnt.refreshToken,
+      aad: sidekickTokenEnt.id,
     }),
     clientId: oauthConfig.clientId,
     clientSecret: oauthConfig.clientSecret,
     onRefresh: async ({ accessToken, expiresAt }) => {
       await db.transact(
-        db.tx.instantTokens[instantTokenEnt.id].update({
+        db.tx.sidekickTokens[sidekickTokenEnt.id].update({
           accessToken: encrypt({
             key,
-            aad: instantTokenEnt.id,
+            aad: sidekickTokenEnt.id,
             plaintext: accessToken,
           }),
           expiresAt: expiresAt.getTime(),
@@ -127,12 +127,12 @@ function patchClientForScopes(
 }
 
 export class ServiceProvider implements OAuthServerProvider {
-  #db: InstantAdminDatabase<AppSchema>;
+  #db: SidekickAdminDatabase<AppSchema>;
   #oauthConfig: OAuthConfig;
   #keyConfig: KeyConfig;
 
   constructor(
-    db: InstantAdminDatabase<AppSchema>,
+    db: SidekickAdminDatabase<AppSchema>,
     oauthConfig: OAuthConfig,
     keyConfig: KeyConfig,
   ) {
@@ -237,7 +237,7 @@ export class ServiceProvider implements OAuthServerProvider {
       throw new Error('Could not find OAuth request.');
     }
 
-    if (!redirect.exchangedForInstantCode) {
+    if (!redirect.exchangedForSidekickCode) {
       throw new Error(
         'OAuth flow is in an invalid state. Expected to exchange a code for a token first.',
       );
@@ -272,13 +272,13 @@ export class ServiceProvider implements OAuthServerProvider {
       throw new InvalidRequestError('Invalid redirect_uri.');
     }
 
-    if (!redirect.exchangedForInstantCode || !redirect.instantCode) {
+    if (!redirect.exchangedForSidekickCode || !redirect.sidekickCode) {
       throw new InvalidRequestError(
         'OAuth flow is in an invalid state. Expected to exchange a code for a token first.',
       );
     }
 
-    const code = redirect.instantCode;
+    const code = redirect.sidekickCode;
 
     const tokenInfo = await exchangeCodeForToken({
       code,
@@ -288,29 +288,29 @@ export class ServiceProvider implements OAuthServerProvider {
       apiURI: this.#oauthConfig.apiURI,
     });
 
-    const instantTokenExpiresAt = tokenInfo.expiresAt;
+    const sidekickTokenExpiresAt = tokenInfo.expiresAt;
     const mcpTokenExpiresAt = new Date(
-      instantTokenExpiresAt.getTime() - 1000 * 60 * 60,
+      sidekickTokenExpiresAt.getTime() - 1000 * 60 * 60,
     );
 
     const mcpToken = `at_${crypto.randomUUID()}`;
     const mcpRefreshToken = `rt_${crypto.randomUUID()}`;
     const mcpTokenId = id();
     const mcpRefreshTokenId = id();
-    const instantTokenId = id();
+    const sidekickTokenId = id();
 
     await this.#db.transact([
-      this.#db.tx.instantTokens[instantTokenId]
+      this.#db.tx.sidekickTokens[sidekickTokenId]
         .update({
           accessToken: encrypt({
             key: this.#keyConfig,
-            aad: instantTokenId,
+            aad: sidekickTokenId,
             plaintext: tokenInfo.accessToken,
           }),
-          expiresAt: instantTokenExpiresAt.getTime(),
+          expiresAt: sidekickTokenExpiresAt.getTime(),
           refreshToken: encrypt({
             key: this.#keyConfig,
-            aad: instantTokenId,
+            aad: sidekickTokenId,
             plaintext: tokenInfo.refreshToken,
           }),
         })
@@ -321,7 +321,7 @@ export class ServiceProvider implements OAuthServerProvider {
           expiresAt: mcpTokenExpiresAt.getTime(),
           scope: tokenInfo.scopes,
         })
-        .link({ instantToken: instantTokenId })
+        .link({ sidekickToken: sidekickTokenId })
         .link({ mcpRefreshToken: mcpRefreshTokenId })
         .link({ client: lookup('client_id', client.client_id) }),
       this.#db.tx.mcpRefreshTokens[mcpRefreshTokenId]
@@ -329,7 +329,7 @@ export class ServiceProvider implements OAuthServerProvider {
           tokenHash: hash(mcpRefreshToken),
           scope: tokenInfo.scopes,
         })
-        .link({ instantToken: instantTokenId })
+        .link({ sidekickToken: sidekickTokenId })
         .link({ client: lookup('client_id', client.client_id) }),
     ]);
 
@@ -355,7 +355,7 @@ export class ServiceProvider implements OAuthServerProvider {
           },
         },
         client: {},
-        instantToken: {},
+        sidekickToken: {},
       },
     });
 
@@ -377,9 +377,9 @@ export class ServiceProvider implements OAuthServerProvider {
           expiresAt,
           scope: tokenEnt.scope,
         })
-        // instantToken is required, so we should be able to fix the types
+        // sidekickToken is required, so we should be able to fix the types
         // so we don't need the `!`s
-        .link({ instantToken: tokenEnt.instantToken!.id })
+        .link({ sidekickToken: tokenEnt.sidekickToken!.id })
         .link({ mcpRefreshToken: tokenEnt.id })
         .link({ client: lookup('client_id', client.client_id) }),
     );
@@ -393,7 +393,7 @@ export class ServiceProvider implements OAuthServerProvider {
   }
 
   async verifyAccessToken(token: string): Promise<AuthInfo> {
-    const { instantToken, mcpToken } = await tokensOfBearerToken(
+    const { sidekickToken, mcpToken } = await tokensOfBearerToken(
       this.#db,
       token,
     );
@@ -403,7 +403,7 @@ export class ServiceProvider implements OAuthServerProvider {
         this.#oauthConfig,
         this.#keyConfig,
         this.#db,
-        instantToken,
+        sidekickToken,
       ),
     });
 
@@ -448,7 +448,7 @@ interface ReqWithRedirect extends Request {
 }
 
 function useRedirectFromCookie(
-  db: InstantAdminDatabase<AppSchema>,
+  db: SidekickAdminDatabase<AppSchema>,
 ): RequestHandler {
   return async (req: ReqWithRedirect, res: Response, next: NextFunction) => {
     const cookie = req.cookies.__session;
@@ -484,7 +484,7 @@ function useRedirectFromCookie(
 }
 
 async function cleanupRedirect(
-  db: InstantAdminDatabase<AppSchema>,
+  db: SidekickAdminDatabase<AppSchema>,
   redirect: NonNullable<ReqWithRedirect['oauthRedirect']>,
 ) {
   await db.transact(db.tx.redirects[redirect.id].delete());
@@ -663,7 +663,7 @@ export function oauthStartHtml(
 }
 
 async function oauthStart(
-  db: InstantAdminDatabase<AppSchema>,
+  db: SidekickAdminDatabase<AppSchema>,
   req: ReqWithRedirect,
   res: Response,
 ) {
@@ -690,7 +690,7 @@ async function oauthStart(
 }
 
 async function oauthRedirectFromStart(
-  db: InstantAdminDatabase<AppSchema>,
+  db: SidekickAdminDatabase<AppSchema>,
   oauthConfig: OAuthConfig,
   req: ReqWithRedirect,
   res: Response,
@@ -738,13 +738,13 @@ async function oauthRedirectFromStart(
 }
 
 async function oauthExternalRedirect(
-  db: InstantAdminDatabase<AppSchema>,
+  db: SidekickAdminDatabase<AppSchema>,
   req: ReqWithRedirect,
   res: Response,
 ) {
   const redirect = req.oauthRedirect!;
 
-  if (redirect.exchangedForInstantCode) {
+  if (redirect.exchangedForSidekickCode) {
     await cleanupRedirect(db, redirect);
     res.status(400).send('OAuth flow is expired, please try again.');
     return;
@@ -766,9 +766,9 @@ async function oauthExternalRedirect(
     return;
   }
 
-  const instantCode = req.query.code as string | undefined;
+  const sidekickCode = req.query.code as string | undefined;
 
-  if (!instantCode) {
+  if (!sidekickCode) {
     await cleanupRedirect(db, redirect);
     res
       .status(400)
@@ -810,9 +810,9 @@ async function oauthExternalRedirect(
 
   await db.transact(
     db.tx.redirects[redirect.id].update({
-      instantCode,
+      sidekickCode,
       mcpCodeHash,
-      exchangedForInstantCode: true,
+      exchangedForSidekickCode: true,
     }),
   );
 
@@ -828,7 +828,7 @@ async function oauthExternalRedirect(
 
 export function addOAuthRoutes(
   app: Express,
-  db: InstantAdminDatabase<AppSchema>,
+  db: SidekickAdminDatabase<AppSchema>,
   oauthConfig: OAuthConfig,
 ) {
   app.get(

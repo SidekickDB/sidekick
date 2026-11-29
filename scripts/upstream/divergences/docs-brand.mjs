@@ -14,8 +14,8 @@ export default {
     "'// SidekickDB app' marker that Fence.jsx matches (the docs-app-marker rule in rename.mjs rewrites " +
     "upstream's '// Instant app'). Project names in commands are sidekick-*, sample webhook URLs " +
     "/api/sidekick-webhook, the using-llms MCP server key \"sidekickdb\"; a word \"instantly\" upstream " +
-    "adds is reworded (\"right away\"). Identifiers, file names, " +
-    "environment variables and API names stay upstream's; header names are SidekickDB's (rename.mjs WIRE_RULES). Docs samples pass " +
+    "adds is reworded (\"right away\"). API names stay upstream's; identifiers, file names, routes and " +
+    "environment variables follow the rename rules; header names are SidekickDB's (rename.mjs WIRE_RULES). Docs samples pass " +
     "apiURI: '__API_URI__' (Fence.jsx fills it in); give a sample upstream adds the same, docs-samples.test.ts " +
     "names any that lacks it. Links to files the dashboard serves (llms-full.txt) stay relative. " +
     "A devtool config sample sets dashURI: '__DASH_URI__' (Fence.jsx fills in the dashboard's origin).",

@@ -6,7 +6,7 @@ import {
   type TransactionChunk,
   type RoomSchemaShape,
   type InstaQLOptions,
-  type InstantConfig,
+  type SidekickConfig,
   type PageInfoResponse,
   type InstaQLLifecycleState,
   type InstaQLResponse,
@@ -17,17 +17,17 @@ import {
   Storage,
   Streams,
   txInit,
-  InstantCoreDatabase,
+  SidekickCoreDatabase,
   init as core_init,
   coerceQuery,
   getInfiniteQueryInitialSnapshot,
-  InstantSchemaDef,
+  SidekickSchemaDef,
   RoomsOf,
-  InstantError,
-  IInstantDatabase,
+  SidekickError,
+  ISidekickDatabase,
 } from '@sidekickdb/core';
 
-import { InstantSvelteRoom, rooms } from './InstantSvelteRoom.svelte.js';
+import { SidekickSvelteRoom, rooms } from './SidekickSvelteRoom.svelte.js';
 import version from './version.js';
 
 const defaultState = {
@@ -38,7 +38,7 @@ const defaultState = {
 } as const;
 
 export type InfiniteQueryState<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean,
 > = {
@@ -65,20 +65,20 @@ function stateForResult(result: any) {
   };
 }
 
-export class InstantSvelteDatabase<
-  Schema extends InstantSchemaDef<any, any, any>,
+export class SidekickSvelteDatabase<
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean = false,
   Rooms extends RoomSchemaShape = RoomsOf<Schema>,
-> implements IInstantDatabase<Schema>
+> implements ISidekickDatabase<Schema>
 {
   public tx = txInit<Schema>();
 
   public auth: Auth;
   public storage: Storage;
   public streams: Streams;
-  public core: InstantCoreDatabase<Schema, UseDates>;
+  public core: SidekickCoreDatabase<Schema, UseDates>;
 
-  constructor(core: InstantCoreDatabase<Schema, UseDates>) {
+  constructor(core: SidekickCoreDatabase<Schema, UseDates>) {
     this.core = core;
     this.auth = this.core.auth;
     this.storage = this.core.storage;
@@ -337,7 +337,7 @@ export class InstantSvelteDatabase<
     return new Proxy({} as User, {
       get(_target, prop, receiver) {
         if (!auth.user) {
-          throw new InstantError(
+          throw new SidekickError(
             'useUser must be used within an auth-protected route',
           );
         }
@@ -411,7 +411,7 @@ export class InstantSvelteDatabase<
     type: RoomType = '_defaultRoomType' as RoomType,
     id: string = '_defaultRoomId',
   ) {
-    return new InstantSvelteRoom<Schema, Rooms, RoomType>(this.core, type, id);
+    return new SidekickSvelteRoom<Schema, Rooms, RoomType>(this.core, type, id);
   }
 
   /**
@@ -448,15 +448,15 @@ export class InstantSvelteDatabase<
  *  const db = init({ appId: "my-app-id", apiURI: "https://sidekick.example.com", schema })
  */
 export function init<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean = false,
 >(
-  config: Omit<InstantConfig<Schema, UseDates>, 'useDateObjects'> & {
+  config: Omit<SidekickConfig<Schema, UseDates>, 'useDateObjects'> & {
     useDateObjects?: UseDates;
   },
-): InstantSvelteDatabase<Schema, UseDates> {
+): SidekickSvelteDatabase<Schema, UseDates> {
   const coreDb = core_init<Schema, UseDates>(config, undefined, undefined, {
     '@sidekickdb/svelte': version,
   });
-  return new InstantSvelteDatabase<Schema, UseDates>(coreDb);
+  return new SidekickSvelteDatabase<Schema, UseDates>(coreDb);
 }

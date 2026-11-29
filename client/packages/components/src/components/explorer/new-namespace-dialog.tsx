@@ -1,5 +1,5 @@
 import React from 'react';
-import { id, InstantReactWebDatabase } from '@sidekickdb/react';
+import { id, SidekickReactWebDatabase } from '@sidekickdb/react';
 import { useState } from 'react';
 import { DBAttr } from '@lib/types';
 import { ActionButton, ActionForm, TextInput } from '../ui';
@@ -8,7 +8,7 @@ export function NewNamespaceDialog({
   db,
   onClose,
 }: {
-  db: InstantReactWebDatabase<any>;
+  db: SidekickReactWebDatabase<any>;
   onClose: (p?: { id: string; name: string }) => void;
 }) {
   const [name, setName] = useState('');

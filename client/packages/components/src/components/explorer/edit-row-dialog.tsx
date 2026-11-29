@@ -1,5 +1,5 @@
 import React from 'react';
-import { id, InstantReactWebDatabase, tx } from '@sidekickdb/react';
+import { id, SidekickReactWebDatabase, tx } from '@sidekickdb/react';
 import {
   TextareaHTMLAttributes,
   useEffect,
@@ -263,7 +263,7 @@ function RefItemTooltip({
   namespace,
   item,
 }: {
-  db: InstantReactWebDatabase<any>;
+  db: SidekickReactWebDatabase<any>;
   namespace: SchemaNamespaceMap;
   item: Record<string, any>;
 }) {
@@ -401,7 +401,7 @@ function LinkCombobox({
   ignoreIds,
   onClose,
 }: {
-  db: InstantReactWebDatabase<any>;
+  db: SidekickReactWebDatabase<any>;
   namespace: SchemaNamespaceMap;
   onLinkRef: (item: any) => void;
   ignoreIds: Set<string>;
@@ -531,7 +531,7 @@ function RefItem({
   handleLinkRef,
   handleUnlinkRef,
 }: {
-  db: InstantReactWebDatabase<any>;
+  db: SidekickReactWebDatabase<any>;
   item: Record<string, any>;
   attr: SchemaAttr;
   namespace: SchemaNamespaceMap;
@@ -685,7 +685,7 @@ export function EditRowDialog({
   onClose,
   focusAttr,
 }: {
-  db: InstantReactWebDatabase<any>;
+  db: SidekickReactWebDatabase<any>;
   namespace: SchemaNamespace;
   item: Record<string, any>;
   onClose: () => void;

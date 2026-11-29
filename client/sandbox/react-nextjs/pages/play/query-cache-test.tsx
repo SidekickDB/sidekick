@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router';
 import { useState, useEffect } from 'react';
-import { i, id, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { i, id, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import EphemeralAppPage, {
   ResetButton,
 } from '../../components/EphemeralAppPage';
@@ -52,7 +52,7 @@ function QueryCacheApp({
   db,
   appId,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
   appId: string;
 }) {
   const router = useRouter();

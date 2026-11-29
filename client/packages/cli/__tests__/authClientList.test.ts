@@ -1,7 +1,7 @@
 import { test, expect, describe, vi, beforeEach } from 'vitest';
 import { Effect, Layer, Logger } from 'effect';
 import { CurrentApp } from '../src/context/currentApp.ts';
-import { InstantHttpAuthed } from '../src/lib/http.ts';
+import { SidekickHttpAuthed } from '../src/lib/http.ts';
 
 vi.mock('../src/index.ts', () => ({}));
 
@@ -49,7 +49,7 @@ const run = (opts: { json?: boolean }) =>
       Effect.provide(
         Layer.mergeAll(
           Layer.succeed(CurrentApp, { appId: 'test-app', source: 'env' }),
-          Layer.succeed(InstantHttpAuthed, {} as any),
+          Layer.succeed(SidekickHttpAuthed, {} as any),
           Logger.replace(
             Logger.defaultLogger,
             Logger.make(({ message }) => {

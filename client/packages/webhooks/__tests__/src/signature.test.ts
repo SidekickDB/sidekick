@@ -1,5 +1,5 @@
 import { afterEach, describe, test, expect, vi } from 'vitest';
-import { InstantError } from '@sidekickdb/core';
+import { SidekickError } from '@sidekickdb/core';
 import { Webhooks } from '../../src/index';
 
 // Signs deliveries the way the server does (webhook_sender.clj): an Ed25519
@@ -1207,7 +1207,7 @@ describe('key set fetches', () => {
       const error = await wh
         .validate(`t=${T},kid=7,v1=00`, BODY, { receivedAt: RECEIVED_AT })
         .catch((e) => e);
-      expect(error).toBeInstanceOf(InstantError);
+      expect(error).toBeInstanceOf(SidekickError);
       expect(error.message).toBe('Could not find matching signing key');
       for (const field of ['ok', 'pending', 'limit', 'keys']) {
         expect(
@@ -1859,7 +1859,7 @@ describe('receivedAt option', () => {
     const error = await wh
       .validate(header, BODY, { receivedAt: new Date(NaN) })
       .catch((e) => e);
-    expect(error).toBeInstanceOf(InstantError);
+    expect(error).toBeInstanceOf(SidekickError);
   });
 
   test('a valid Date is used as now', async () => {

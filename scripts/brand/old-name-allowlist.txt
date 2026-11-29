@@ -50,10 +50,9 @@ text | self-hosting/** | :-instant\b|instant-bucket|instant-backups|instant-back
 ## SDK types and config files: card "Remove Instant: SDK types Instant* and config files instant.* to Sidekick names"
 done-path | ** | instant\.(schema|perms|config|email)\. | SDK types and config files | config file names
 done-text | ** | instant\.(schema|perms|config|email) | SDK types and config files | config file names
-text | client/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
-text | examples/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
-path | examples/** | - | SDK types and config files | starter routes and helper file names
-path | client/packages/** | [Ii]nstant(?!-app/) | SDK types and config files | source file names
+done-text | client/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
+done-text | examples/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
+done-path | client/packages/** | [Ii]nstant(?!-app/) | SDK types and config files | source file names
 text | client/packages/** | - | SDK types and config files | identifiers, globals, comments and messages
 
 ## visible text: card "Remove Instant: visible text and links (dashboard, docs, examples, sandbox)"
@@ -62,10 +61,8 @@ text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to ups
 text | client/README.md | - | visible text | prose
 text | client/www/** | - | visible text | dashboard, site and docs
 text | client/sandbox/** | - | visible text | sandbox apps
-text | examples/** | - | visible text | examples
 
 ## paths: card "Remove Instant: paths, Instant-only infrastructure and leftovers"
-path | client/sandbox/** | - | paths | sandbox routes
 text | .github/** | - | paths | Instant-only workflows, action and image names
 text | self-hosting/** | - | paths | other self-hosting text
 text | scripts/** | - | paths | bench, smoke and self-hosting scripts

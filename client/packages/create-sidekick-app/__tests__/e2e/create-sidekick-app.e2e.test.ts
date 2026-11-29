@@ -1,7 +1,7 @@
 import { describe, it as baseIt, expect } from 'vitest';
 import { readFile, readdir, access } from 'fs/promises';
 import { join } from 'path';
-import { runCreateInstantApp, createTestDir, apiUrl } from './helpers.js';
+import { runCreateSidekickApp, createTestDir, apiUrl } from './helpers.js';
 
 // SidekickDB: skipped unless SIDEKICK_E2E_API_URI is set (see helpers.ts).
 const it = (apiUrl ? baseIt : baseIt.skip) as typeof baseIt;
@@ -11,7 +11,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('scaffolds a project with default template', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(['my-test-app', '--yes'], {
+        const result = await runCreateSidekickApp(['my-test-app', '--yes'], {
           cwd: t.dir,
         });
 
@@ -49,7 +49,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('creates .env file with SIDEKICK_APP_ID', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(['env-test-app', '--yes'], {
+        const result = await runCreateSidekickApp(['env-test-app', '--yes'], {
           cwd: t.dir,
         });
 
@@ -66,7 +66,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('includes CLAUDE.md and git repo by default', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(['rules-test-app', '--yes'], {
+        const result = await runCreateSidekickApp(['rules-test-app', '--yes'], {
           cwd: t.dir,
         });
 
@@ -87,7 +87,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('skips git initialization', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(
+        const result = await runCreateSidekickApp(
           ['no-git-app', '--no-git', '--yes'],
           {
             cwd: t.dir,
@@ -108,7 +108,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('scaffolds with --vanilla flag', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(
+        const result = await runCreateSidekickApp(
           ['vanilla-app', '--vanilla', '--yes'],
           {
             cwd: t.dir,
@@ -128,7 +128,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('scaffolds with --base flag', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(
+        const result = await runCreateSidekickApp(
           ['base-app', '--base', 'vite-vanilla', '--yes'],
           { cwd: t.dir },
         );
@@ -148,7 +148,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('scaffolds with --vite-react flag', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(
+        const result = await runCreateSidekickApp(
           ['vite-react-app', '--vite-react', '--yes'],
           { cwd: t.dir },
         );
@@ -174,7 +174,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('rejects the --python flag', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(
+        const result = await runCreateSidekickApp(
           ['python-app', '--python', '--yes'],
           { cwd: t.dir },
         );
@@ -191,7 +191,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('scaffolds with --cursor flag', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(
+        const result = await runCreateSidekickApp(
           ['cursor-app', '--cursor', '--yes'],
           {
             cwd: t.dir,
@@ -212,7 +212,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('scaffolds with --codex flag', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(
+        const result = await runCreateSidekickApp(
           ['codex-app', '--codex', '--yes'],
           {
             cwd: t.dir,
@@ -235,7 +235,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('fails with --yes but no project name', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(['--yes'], {
+        const result = await runCreateSidekickApp(['--yes'], {
           cwd: t.dir,
         });
 
@@ -250,7 +250,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('fails with --yes and --ai', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(['ai-app', '--ai', '--yes'], {
+        const result = await runCreateSidekickApp(['ai-app', '--ai', '--yes'], {
           cwd: t.dir,
         });
 
@@ -267,7 +267,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('fails with --app but no login or --token', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(
+        const result = await runCreateSidekickApp(
           ['linked-app', '--yes', '--app', 'fake-app-id'],
           { cwd: t.dir },
         );
@@ -283,7 +283,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
     it('fails with invalid --app and --token combination', async () => {
       const t = await createTestDir();
       try {
-        const result = await runCreateInstantApp(
+        const result = await runCreateSidekickApp(
           [
             'linked-app',
             '--yes',

@@ -6,7 +6,7 @@ export type OAuthScope =
   | 'storage-read'
   | 'storage-write';
 
-export class InstantOAuthError extends Error {
+export class SidekickOAuthError extends Error {
   error: string;
   errorDescription: string | null | undefined;
 
@@ -24,15 +24,15 @@ export class InstantOAuthError extends Error {
 
     // Maintain proper stack trace for where our error was thrown
     if (Error.captureStackTrace) {
-      Error.captureStackTrace(this, InstantOAuthError);
+      Error.captureStackTrace(this, SidekickOAuthError);
     }
 
-    this.name = 'InstantOAuthError';
+    this.name = 'SidekickOAuthError';
     this.error = config.error;
     this.errorDescription = config.errorDescription;
   }
 
   get [Symbol.toStringTag]() {
-    return 'InstantOAuthError';
+    return 'SidekickOAuthError';
   }
 }

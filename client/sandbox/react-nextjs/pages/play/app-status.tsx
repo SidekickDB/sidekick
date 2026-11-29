@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { i, id, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { i, id, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import EphemeralAppPage from '../../components/EphemeralAppPage';
 import config from '../../config';
 
@@ -61,7 +61,7 @@ function App({
   db,
   appId,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
   appId: string;
 }) {
   const { isLoading: statusLoading, isReadOnly } = db.useAppStatus();
