@@ -366,6 +366,18 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
   `apiURI`, and say where the CLI gets the server and dashboard URLs.
   `client/www/__tests__/docs-samples.test.ts` fails on a rules sample without
   `apiURI`.
+- `examples/{stripe-credits,stripe-one-off,stripe-subscription,solidjs-vite-advanced,vercel-ai-sdk}`,
+  the examples `create-sidekick-app` does not rewrite: every `init` and
+  `new PlatformApi` in `src/lib/` and `scripts/` passes `apiURI` from
+  `NEXT_PUBLIC_SIDEKICK_API_URI` (`VITE_SIDEKICK_API_URI` in the Solid one),
+  also on the server side, so each app has one value. The AI SDK preview page
+  wraps the `init` it hands to the generated code to add the same URL, so
+  `src/prompts/system.txt` is unchanged. Each `.env.example` and README names
+  the variable, and the Stripe READMEs run the seed scripts with
+  `tsx --env-file=.env.local`. Resolving: each edit is a marked
+  `SidekickDB:` line next to upstream's; on a conflict keep upstream's change
+  and the `apiURI` line. A new `init` or `PlatformApi` call upstream adds
+  there gets the same variable.
 
 **Resolving:** keep SidekickDB's side of every endpoint default. If upstream adds
 a client, option or command that talks to a server, make it take the URL
@@ -1389,9 +1401,8 @@ project as SidekickDB:
   only of upstream's hosted service say what a SidekickDB deployment needs:
   the sandbox READMEs create the app on the local backend,
   `client/sandbox/cli-nodejs/README.md` names `SIDEKICK_CLI_API_URI` for
-  `pull`, the Stripe READMEs name the CLI's server variables and the `apiURI`
-  the SDKs need, magic codes go through the deployment's email provider, and
-  the AI SDK README says the starter does not run yet. The auth pages
+  `pull`, the Stripe READMEs name the CLI's server variables, and magic
+  codes go through the deployment's email provider. The auth pages
   (`guest.tsx`, `googleloginbutton.tsx`, `oauth-extra-fields-google.tsx`,
   `sign-in-with-apple.tsx`, `firebase.tsx`) and
   `client/sandbox/vanilla-js-vite/src/main.ts` read their third-party test

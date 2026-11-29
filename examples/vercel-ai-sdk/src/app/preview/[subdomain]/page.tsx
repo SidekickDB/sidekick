@@ -86,6 +86,9 @@ export default function PreviewSubdomainPage({
 
       if (!transformedCode) throw new Error('Failed to transform code');
 
+      // SidekickDB: the generated code calls init without a server URL, and
+      // there is no default server; its init gets this app's.
+      const apiURI = JSON.stringify(process.env.NEXT_PUBLIC_SIDEKICK_API_URI);
       const evalBody = `
         const exports = {};
         const module = { exports };
@@ -93,7 +96,12 @@ export default function PreviewSubdomainPage({
         const require = function(name) {
           const modules = {
             'react': React,
-            '@sidekickdb/react': { id, i, init, InstaQLEntity: {} }
+            '@sidekickdb/react': {
+              id,
+              i,
+              init: (config) => init({ apiURI: ${apiURI}, ...config }),
+              InstaQLEntity: {},
+            }
           };
 
           if (modules[name]) return modules[name];

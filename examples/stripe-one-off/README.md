@@ -22,16 +22,16 @@ Buy-once digital product with token-based access control — no user accounts re
 <!-- SidekickDB: there is no hosted server to fall back to. -->
 
 The SidekickDB CLI finds your server through `SIDEKICK_CLI_API_URI` and your
-dashboard through `SIDEKICK_CLI_DASH_URI`; set both first. The SidekickDB SDKs
-also need the server's URL: add `apiURI: '<your server URL>'` to the `init`
-calls in `src/lib/db.ts` and `src/lib/adminDb.ts`, which do not pass it yet.
+dashboard through `SIDEKICK_CLI_DASH_URI`; set both first. The app finds the
+server through `NEXT_PUBLIC_SIDEKICK_API_URI` in `.env.local`: set it to the
+same URL as `SIDEKICK_CLI_API_URI`.
 
 ```bash
 pnpm install
 cp .env.example .env.local  # Add your keys
 npx @sidekickdb/cli push schema
 npx @sidekickdb/cli push perms
-npx tsx scripts/seed-wallpapers.ts  # Populate initial wallpapers
+npx tsx --env-file=.env.local scripts/seed-wallpapers.ts  # Populate initial wallpapers
 pnpm dev
 ```
 

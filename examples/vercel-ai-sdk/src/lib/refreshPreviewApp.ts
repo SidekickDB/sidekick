@@ -3,7 +3,10 @@ import { PlatformApi } from '@sidekickdb/platform';
 import schema from '@/instant.schema';
 import { id as createId } from '@sidekickdb/core';
 
-const platformApi = new PlatformApi({});
+// SidekickDB: the same server as src/lib/adminDb.ts; there is no default.
+const platformApi = new PlatformApi({
+  apiURI: process.env.NEXT_PUBLIC_SIDEKICK_API_URI,
+});
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
