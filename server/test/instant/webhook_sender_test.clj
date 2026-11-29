@@ -143,7 +143,7 @@
                                                          StandardCharsets/UTF_8)))
                                    sig-bytes))]
           (is (= body recorded-body))
-          (is (= "InstantDB Webhook Sender"
+          (is (= "SidekickDB Webhook Sender"
                  (.. recorded (getHeaders) (get "User-Agent"))))
           ;; SidekickDB: the signature goes only in Sidekick-Signature.
           (is (nil? (.. recorded (getHeaders) (get (str "Inst" "ant-Signature")))))

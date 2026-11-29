@@ -67,6 +67,7 @@ export const EXCLUDED_DIRS = [
   "self-hosting/",
   ".github/",
   "scripts/upstream/", // this tooling names the old identifiers on purpose
+  "scripts/bench/self-hosted/results/", // recorded benchmark results are history
 ];
 
 // Exact files.
@@ -146,6 +147,7 @@ export function isUntouched(file) {
   return (
     EXCLUDED_FILES.includes(f) ||
     f.startsWith("scripts/upstream/") ||
+    f.startsWith("scripts/bench/self-hosted/results/") ||
     isLockfile(f)
   );
 }
@@ -367,8 +369,12 @@ export function inWireDir(file) {
 const WIRE_RULES = [
   {
     id: "wire-article",
-    // "an Instant-Signature header" becomes "a Sidekick-Signature header".
-    re: /\b([Aa])n(\s+`?)(?=instant-signature(?![\w-]))/gi,
+    // "an Instant-Signature header" becomes "a Sidekick-Signature header",
+    // also before the other Instant-* headers.
+    re: new RegExp(
+      String.raw`\b([Aa])n(\s+\`?)(?=instant-(?:${WIRE_HEADERS.join("|")})(?![\w-]))`,
+      "gi",
+    ),
     to: "$1$2",
   },
   {
@@ -380,6 +386,25 @@ const WIRE_RULES = [
       (x ? WIRE_X_HEADERS : WIRE_HEADERS).includes(rest.slice(1).toLowerCase())
         ? `${x || ""}${sidekickCase(word)}${rest}`
         : m,
+  },
+  {
+    id: "wire-user-agent",
+    // The server's User-Agent toward webhook receivers and OAuth providers.
+    re: /(["'`])InstantDB (Webhook Sender|OAuth)\1/g,
+    to: "$1SidekickDB $2$1",
+  },
+  {
+    id: "signature-message",
+    // The webhooks package's error for a signature that does not verify.
+    re: /\bInstant Signature did not validate\b/g,
+    to: "Sidekick Signature did not validate",
+  },
+  {
+    id: "source-values-doc",
+    // The X-Sidekick-Source values listed in the server's docstring.
+    re: /\be\.g: instant-cli, create-instant-app\b/g,
+    to: "e.g: sidekick-cli, create-sidekick-app",
+    only: (file) => file === "server/src/instant/util/posthog.clj",
   },
   {
     id: "wire-source-cli",
@@ -626,8 +651,7 @@ const PACKAGE_JSON_RULES = [
     // repository / bugs / homepage of our own packages.
     re: /https:\/\/github\.com\/instantdb\/instant(?=[.\/"#])/g,
     to: "https://github.com/SidekickDB/sidekick",
-    only: (file) =>
-      /^client\/packages\/[^/]+\/package\.json$/.test(file),
+    only: (file) => /^client\/packages\/[^/]+\/package\.json$/.test(file),
   },
 ];
 
@@ -680,7 +704,7 @@ const TRIGGER = new RegExp(
   ].join("|"),
 );
 
-const WIRE_TRIGGER = /instant-/i;
+const WIRE_TRIGGER = /instant(?:-|db |\s+signature)/i;
 
 /** Quick test: can any rule or leftover check match this line? */
 export function mayNeedRename(line) {
@@ -904,8 +928,7 @@ const LEFTOVER_CHECKS = [
   {
     id: "repo-url",
     re: /github\.com\/instantdb\/instant(?![\w-])/g,
-    test: (_m, file) =>
-      /^client\/packages\/[^/]+\/package\.json$/.test(file),
+    test: (_m, file) => /^client\/packages\/[^/]+\/package\.json$/.test(file),
     hint: () => "package metadata should point at SidekickDB/sidekick",
   },
   {

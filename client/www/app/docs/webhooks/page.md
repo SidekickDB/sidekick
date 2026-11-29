@@ -292,7 +292,7 @@ Every webhook arrives as a `POST` with two things you care about:
 - The `Sidekick-Signature` header, a comma-separated list of `key=value` pairs:
 
   ```http
-  Sidekick-Signature: t=1715551200,kid=1034696293,v1=4a8f...
+  Sidekick-Signature: t=1715551200,kid=123456789,v1=4a8f...
   ```
 
   - `t`: Unix timestamp (seconds) of when SidekickDB signed the request

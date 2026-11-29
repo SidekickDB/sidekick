@@ -952,7 +952,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
     const verified = await verify(alg, key, hexToUint8Array(v1), message);
 
     if (!verified) {
-      throw new InstantError('Instant Signature did not validate', {
+      throw new InstantError('Sidekick Signature did not validate', {
         header: signatureHeader,
       });
     }
@@ -1286,7 +1286,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
       if (
         bodyWasReserialized &&
         e instanceof InstantError &&
-        e.message === 'Instant Signature did not validate'
+        e.message === 'Sidekick Signature did not validate'
       ) {
         throw new InstantError(
           'Webhook signature did not validate. The request body was re-serialized from a parsed JSON object, which can produce different bytes than the server signed. Configure this route to receive the raw request body instead of parsed JSON.',

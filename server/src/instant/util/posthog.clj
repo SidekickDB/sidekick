@@ -51,7 +51,7 @@
 
 (defn extract-source
   "Extract source identifier from request headers.
-   e.g: instant-cli, create-instant-app, platform-sdk, dashboard, etc."
+   e.g: sidekick-cli, create-sidekick-app, platform-sdk, dashboard, etc."
   [request]
   (or (get-in request [:headers "x-sidekick-source"])
       "unknown"))

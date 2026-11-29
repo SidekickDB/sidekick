@@ -40,7 +40,7 @@ describe('validate', () => {
 
     await expect(
       wh.validate(SIGNATURE_HEADER, tampered, { receivedAt: RECEIVED_AT }),
-    ).rejects.toThrow('Instant Signature did not validate');
+    ).rejects.toThrow('Sidekick Signature did not validate');
   });
 
   test('rejects when the signature is older than the tolerance', async () => {

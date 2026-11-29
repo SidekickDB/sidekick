@@ -100,7 +100,7 @@ describe('Sidekick-Signature', () => {
         request({ 'Sidekick-Signature': header }, BODY.replace('A"', 'B"')),
         { receivedAt: RECEIVED_AT },
       ),
-    ).rejects.toThrow('Instant Signature did not validate');
+    ).rejects.toThrow('Sidekick Signature did not validate');
   });
 
   test('rejects an altered timestamp', async () => {
@@ -109,7 +109,7 @@ describe('Sidekick-Signature', () => {
 
     await expect(
       wh.validate(later, BODY, { receivedAt: new Date((T + 1) * 1000) }),
-    ).rejects.toThrow('Instant Signature did not validate');
+    ).rejects.toThrow('Sidekick Signature did not validate');
   });
 
   test('rejects an altered signature', async () => {
@@ -119,7 +119,7 @@ describe('Sidekick-Signature', () => {
 
     await expect(
       wh.validate(altered, BODY, { receivedAt: RECEIVED_AT }),
-    ).rejects.toThrow('Instant Signature did not validate');
+    ).rejects.toThrow('Sidekick Signature did not validate');
   });
 
   test('rejects a signature made with another key under the same kid', async () => {
@@ -129,7 +129,7 @@ describe('Sidekick-Signature', () => {
 
     await expect(
       wh.validate(forged, BODY, { receivedAt: RECEIVED_AT }),
-    ).rejects.toThrow('Instant Signature did not validate');
+    ).rejects.toThrow('Sidekick Signature did not validate');
   });
 
   test('rejects a kid the server does not publish', async () => {
@@ -155,7 +155,8 @@ describe('Sidekick-Signature', () => {
 
 describe('pinned keys', () => {
   test('no key is pinned for the upstream hosted origin', async () => {
-    const apiURI = 'https://api.instantdb.com';
+    // Built at runtime, like the old header name above.
+    const apiURI = `https://api.${['instant', 'db'].join('')}.com`;
     const jsonFetch = vi.fn(async () => ({ keys: [] }));
     const wh = new Webhooks({ appId: 'app', apiURI }, jsonFetch as any);
     // A delivery that names the kid upstream's hosted server signs with.

@@ -177,7 +177,7 @@
           parsed-url (HttpUrl/parse url)
           request (.. (Request$Builder.)
                       (url parsed-url)
-                      (header "User-Agent" "InstantDB Webhook Sender")
+                      (header "User-Agent" "SidekickDB Webhook Sender")
                       (header "Sidekick-Signature" (str "t=" (:t sig)
                                                        ",kid=" (:kid sig)
                                                        ",v1=" (:signature sig)))

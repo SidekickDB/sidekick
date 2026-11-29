@@ -756,7 +756,8 @@ Old names that stay on purpose (the allowlist and guards in
 
 Never renamed (excluded paths): `server/` (including `server/flags-config`),
 `self-hosting/`, `.github/`, `LICENSE.md`, `UPSTREAM.md`,
-`scripts/upstream/`, lockfiles (pnpm
+`scripts/upstream/`, the recorded benchmark results in
+`scripts/bench/self-hosted/results/` (history), lockfiles (pnpm
 regenerates `client/pnpm-lock.yaml`; the `examples/` lockfiles still resolve the
 published upstream packages and are left alone until `@sidekickdb/*` is
 published).
@@ -832,6 +833,9 @@ those; upstream's names are not read anywhere:
 | session `versions` keys `@instantdb/<pkg>` | `@sidekickdb/<pkg>` | core, react, react-native, admin, solidjs, svelte, vue | `server/src/instant/reactive/session.clj` (core, react, react-native) |
 | CLI `User-Agent` `instant-cli/<version>` | `sidekick-cli/<version>` | CLI (`backupDownload.ts`) | (not read) |
 | `BroadcastChannel('@instantdb')` | `BroadcastChannel('@sidekickdb')` | core (`Reactor.js`) | core, other tabs |
+| User-Agent `InstantDB Webhook Sender` | `SidekickDB Webhook Sender` | `server/src/instant/webhook_sender.clj` | webhook receivers |
+| User-Agent `InstantDB OAuth` | `SidekickDB OAuth` | `server/src/instant/auth/oauth.clj` | OAuth providers |
+| error `Instant Signature did not validate` | `Sidekick Signature did not validate` | `@sidekickdb/webhooks` (`validate`, also compared in the same file) | receivers that match on the message |
 
 `@sidekickdb/webhooks` pins no signing key for upstream's hosted server
 (`knownKeys` keeps only the `http://localhost:8888` development key); every
@@ -1363,9 +1367,8 @@ the admin doc comments are at example.com, and the unexpected-error text in
 `components/src/components/explorer/edit-namespace-dialog.tsx` asks the user to
 share the details with the administrator of their server. These edits carry no
 `SidekickDB:` comment (one per doc comment would be noise). Left as upstream's:
-`'Instant Signature did not validate'` in `webhooks/src/index.ts`, because the
-same file compares the message as a string; the instantdb.com addresses in test
-data; identifiers. Header names are SidekickDB's (see "Wire identifiers" under
+the instantdb.com addresses in test data; identifiers. The signature error
+message is SidekickDB's. Header names are SidekickDB's (see "Wire identifiers" under
 "JS package rename").
 
 Server emails and messages: the dashboard and team sender names default to

@@ -221,6 +221,75 @@ test("wire headers: the article before Sidekick-Signature", () => {
   );
 });
 
+test("wire headers: the article before every Instant-* header", () => {
+  const f = "client/www/app/docs/a/page.md";
+  assert.equal(
+    norm(
+      f,
+      "an Instant-Core-Version header, an `instant-admin-version`, An Instant-Platform-Version, an instant-cli-version\n",
+    ),
+    "a Sidekick-Core-Version header, a `sidekick-admin-version`, A Sidekick-Platform-Version, a sidekick-cli-version\n",
+  );
+  // X-... starts with a vowel sound either way, and other words keep "an".
+  const t = "an X-Instant-Source header, an Instant app\n";
+  assert.equal(norm(f, t), "an X-Sidekick-Source header, an Instant app\n");
+});
+
+test("server User-Agents, the signature error and the source docstring", () => {
+  assert.equal(
+    norm(
+      "server/src/instant/webhook_sender.clj",
+      '(header "User-Agent" "InstantDB Webhook Sender")\n',
+    ),
+    '(header "User-Agent" "SidekickDB Webhook Sender")\n',
+  );
+  assert.equal(
+    norm(
+      "server/src/instant/auth/oauth.clj",
+      '"User-Agent" "InstantDB OAuth"}\n',
+    ),
+    '"User-Agent" "SidekickDB OAuth"}\n',
+  );
+  assert.equal(
+    norm(
+      "client/packages/webhooks/src/index.ts",
+      "throw new InstantError('Instant Signature did not validate', {\n",
+    ),
+    "throw new InstantError('Sidekick Signature did not validate', {\n",
+  );
+  const doc =
+    '   e.g: instant-cli, create-instant-app, platform-sdk, dashboard, etc."\n';
+  assert.equal(
+    norm("server/src/instant/util/posthog.clj", doc),
+    '   e.g: sidekick-cli, create-sidekick-app, platform-sdk, dashboard, etc."\n',
+  );
+  // The docstring rule is for that file only; prose elsewhere in server/
+  // is not the wire rules' business.
+  assert.equal(norm("server/src/instant/other.clj", doc), doc);
+});
+
+test("recorded benchmark results are never touched", () => {
+  for (const f of [
+    "scripts/bench/self-hosted/results/2026-11-24-eb6dd470.md",
+    "scripts/bench/self-hosted/results/2026-11-24-eb6dd470.json",
+  ]) {
+    assert.ok(isExcluded(f), f);
+    assert.ok(isUntouched(f), f);
+    const t =
+      "headers: `X-Instant-Server-Hostname` packages/create-instant-app @instantdb/react\n";
+    assert.equal(normalizeText(f, t).text, t, f);
+    assert.deepEqual(scanLeftovers(f, t), [], f);
+  }
+  // The harness next to them is renamed as usual.
+  assert.equal(
+    norm(
+      "scripts/bench/self-hosted/smoke.mjs",
+      "res.headers.get('x-instant-server-hostname');\n",
+    ),
+    "res.headers.get('x-sidekick-server-hostname');\n",
+  );
+});
+
 test("wire identifiers are renamed in server/, where no other rule runs", () => {
   const clj =
     [
