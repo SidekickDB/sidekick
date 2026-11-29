@@ -375,9 +375,11 @@ Any future expiry, any CVC, any ZIP.
 
 Manually set subscription status for testing:
 
+<!-- SidekickDB: the script's own usage line; tsx loads no env file by itself. -->
+
 ```bash
-source .env && pnpm tsx scripts/set-subscription.ts user@email.com active
-source .env && pnpm tsx scripts/set-subscription.ts user@email.com canceled
+npx tsx --env-file=.env.local scripts/set-subscription.ts user@email.com active
+npx tsx --env-file=.env.local scripts/set-subscription.ts user@email.com canceled
 ```
 
 ### Production testing
