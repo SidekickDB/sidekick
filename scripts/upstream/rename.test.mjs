@@ -1360,7 +1360,6 @@ test("server namespaces: java.time.Instant is never touched", () => {
     '      "epoch" (Instant/ofEpochMilli 0)',
     ';; {"google.com/.well-known/..." {:data {...}, :date #obj[java.time.Instant...]}',
     '  (.write w (str "#instant \\"" o "\\"")))',
-    "              :signing-instant (Instant/now)",
     "      (if-let [instant (try-parse-date-string parser s)]",
   ];
   for (const f of [
@@ -1452,4 +1451,51 @@ test("server namespaces: outside server/ only by directory or entry point", () =
   const t = "(ns " + "instant.core)\nserver/src/instant/core.clj\n";
   for (const f of ["UPSTREAM.md", "scripts/upstream/check.mjs"])
     assert.equal(normalizeText(f, t).text, t, f);
+});
+
+test("server text: signing-instant, the uberjar and the ISN expansion", () => {
+  // Lines from server/.
+  const cases = [
+    [
+      "              :signing-instant (Instant/now)",
+      "              :signing-time (Instant/now)",
+    ],
+    ["(defn bucketed-signing-instant", "(defn bucketed-signing-time"],
+    [
+      "  (let [signing-instant (bucketed-signing-instant)",
+      "  (let [signing-time (bucketed-signing-time)",
+    ],
+    [
+      "        example-signing-instant (Instant/parse s)",
+      "        example-signing-time (Instant/parse s)",
+    ],
+    [
+      "    -cp resources:target/instant-standalone.jar \\",
+      "    -cp resources:target/sidekick-standalone.jar \\",
+    ],
+    [
+      '(def uber-file "target/instant-standalone.jar")',
+      '(def uber-file "target/sidekick-standalone.jar")',
+    ],
+    [
+      ";; an Instant sequence number (isn), the Instant Sequence Number",
+      ";; a sequence number (isn), the Sequence Number",
+    ],
+  ];
+  for (const f of ["server/src/instant/a.clj", "server/Dockerfile.self-hosted"])
+    for (const [from, to] of cases)
+      assert.equal(norm(f, `${from}\n`), `${to}\n`, `${f}: ${from}`);
+  // Other point-in-time words and the JDK class stay; outside server/ and in
+  // migrations nothing changes.
+  for (const l of [
+    "  start-of-day-instant (.toInstant x)",
+    "(defn date-str->instant [s]",
+  ])
+    assert.equal(norm("server/src/instant/a.clj", `${l}\n`), `${l}\n`, l);
+  const isn = "   * Instant Sequence Number, signing-instant\n";
+  assert.equal(norm("client/packages/webhooks/src/index.ts", isn), isn);
+  assert.equal(
+    normalizeText("server/resources/migrations/9_x.up.sql", isn).text,
+    isn,
+  );
 });

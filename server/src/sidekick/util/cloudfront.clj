@@ -13,11 +13,11 @@
 
 (defn sign-cloudfront-url [{:keys [url key-id
                                    ^PrivateKey private-key
-                                   ^Instant signing-instant
+                                   ^Instant signing-time
                                    ^Duration duration]}]
   (let [url-with-cache (str url "?response-cache-control=public%2C%20max-age%3D86400%2C%20immutable")
         policy {:Statement [{:Resource url-with-cache
-                             :Condition {:DateLessThan {:AWS:EpochTime (+ (.getEpochSecond signing-instant)
+                             :Condition {:DateLessThan {:AWS:EpochTime (+ (.getEpochSecond signing-time)
                                                                           (.toSeconds duration))}}}]}
         policy-bytes (.getBytes ^String (json/->json policy) "UTF-8")
         signer (doto (Signature/getInstance "SHA1withRSA")

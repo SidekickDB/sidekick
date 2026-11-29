@@ -444,7 +444,7 @@
 ;; Rate limit
 
 ;; SidekickDB: without a superuser email the message sends users to the
-;; server's administrator (upstream: Instant's support address and Discord).
+;; server's administrator (upstream: its own support address and Discord).
 (defn throw-rate-limited! []
   (throw+ {::type ::rate-limited
            ::message (if (config/superuser-email)

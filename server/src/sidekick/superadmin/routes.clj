@@ -215,7 +215,7 @@
 ;; SidekickDB: the sender and the link come from this server's configuration
 ;; (upstream: teams@pm.instantdb.com and instantdb.com/dash), and the letter
 ;; is structured for email-router. The subject and the link text say
-;; SidekickDB (upstream: Instant).
+;; SidekickDB (upstream: its product name).
 (defn transfer-app-invite-email [inviter-user app invitee-email]
   (let [{sender-name :name sender-email :email} (config/team-email-sender)
         invite-url (str (config/dashboard-origin) "/dash?s=invites")]

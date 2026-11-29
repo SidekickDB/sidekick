@@ -332,6 +332,31 @@ export const SERVER_NS_RULES = [
   },
 ];
 
+// Other names in server/ (not in applied migrations) that carry the old name
+// where a rule can tell: the point-in-time word in `signing-instant` (the
+// time an S3 URL is signed for), the server's uberjar, and the brand in the
+// expansion of ISN (the acronym and the `isn` name stay).
+export const SERVER_TEXT_RULES = [
+  {
+    id: "signing-time",
+    // signing-instant, :signing-instant, bucketed-signing-instant,
+    // example-signing-instant.
+    re: /signing-instant(?![\w-])/g,
+    to: "signing-time",
+  },
+  {
+    id: "server-jar",
+    re: /(?<![\w-])instant-standalone\.jar\b/g,
+    to: "sidekick-standalone.jar",
+  },
+  {
+    id: "isn-expansion",
+    // "an Instant Sequence Number" -> "a Sequence Number".
+    re: /\b(?:([Aa])n )?Instant ([Ss]equence [Nn]umber)\b/g,
+    to: (_m, a, rest) => `${a ? `${a} ` : ""}${rest}`,
+  },
+];
+
 // The namespace directories under server/src/instant and server/test/instant.
 export const SERVER_NS_DIRS = [
   "admin",
@@ -374,7 +399,7 @@ export function inServerNsDir(file) {
 // The namespace rules for an excluded file: all of them in server/, none in
 // applied migrations, SERVER_NS_REF in the other excluded directories.
 function serverNsRulesFor(file) {
-  if (inServerNsDir(file)) return SERVER_NS_RULES;
+  if (inServerNsDir(file)) return [...SERVER_NS_RULES, ...SERVER_TEXT_RULES];
   return toPosix(file).startsWith("server/") ? [] : [SERVER_NS_REF];
 }
 
@@ -919,6 +944,9 @@ const TRIGGER = new RegExp(
     "// Instant app",
     "INSTANT_",
     String.raw`instant[.;/\\\s]`,
+    "-instant",
+    "instant-standalone",
+    "Instant [Ss]equence",
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
   ].join("|"),
 );
