@@ -820,7 +820,7 @@ a directory prefix or one file):
 | `client/packages/create-instant-app/__tests__/e2e/create-instant-app.e2e.test.ts` | `client/packages/create-sidekick-app/__tests__/e2e/create-sidekick-app.e2e.test.ts` |
 | `client/www/app/docs/create-instant-app/` (route `/docs/create-instant-app`) | `client/www/app/docs/create-sidekick-app/` (route `/docs/create-sidekick-app`) |
 | `client/www/lib/intern/instant-rules.md` (the agent rules) | `client/www/lib/intern/sidekick-rules.md` |
-| `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md` |
+| `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md`, which is deleted (`REMOVED_SITE_PATHS`): an upstream change to it is moved there and then fails the removed-paths check; `git rm` it |
 | `client/www/data/tutorial-snippets/todos-update-delete-instant.tsx` | `client/www/data/tutorial-snippets/todos-update-delete-sidekick.tsx` |
 | `client/sandbox/react-nextjs/app/api/{chat-instant,chat-instant-stream}/` | `client/sandbox/react-nextjs/app/api/{chat-sidekick,chat-sidekick-stream}/` (the routes are renamed only inside the sandbox app, `refsIn`; its `api/instant` route handler moves like the starters', below) |
 | `server/src/instant/`, `server/test/instant/`, `server/src/java/instant/` | `server/src/sidekick/`, `server/test/sidekick/`, `server/src/java/sidekick/` (see "Server namespaces: `sidekick.*`") |
@@ -1119,6 +1119,16 @@ and take its other changes in the file.
   its cost estimate crossed `jit_above_cost` (9,556 functions compiled); that
   it passes 30 s once `jit_optimize_above_cost` is crossed is inferred, not
   measured. Keep the setting if upstream rewrites the "Prepare database" step.
+- PR #177: `client/packages/core/src/infiniteQuery.ts`: when
+  `subscribeInfiniteQuery` has shown a full first page from optimistic data
+  and the starter query's first answer with a start cursor already holds
+  rows added before that page, the first forward chunk's limit grows by that
+  many rows. Upstream started the chunk at the server's first row with the
+  page size as limit, so the page's last row dropped out for good (the
+  intermittent "adding negative numbers" failure in
+  `client/packages/core/__tests__/src/infiniteQuery.e2e.test.ts`). Test
+  `client/packages/core/__tests__/src/infiniteQuery.test.ts`. Keep ours
+  unless upstream fixes the same race.
 - PR #157: `client/packages/svelte/src/lib/Cursors.svelte` passes `svelte-check`
   (the package's `check` script), which reported four type errors under the
   package's `noUncheckedIndexedAccess`: the touch handler reads `touch?.target`
@@ -1523,9 +1533,9 @@ project as SidekickDB:
   only of upstream's hosted service say what a SidekickDB deployment needs:
   the sandbox READMEs create the app on the local backend,
   `client/sandbox/cli-nodejs/README.md` names `SIDEKICK_CLI_API_URI` for
-  `pull`, the Stripe READMEs name the CLI's server variables, and magic
-  codes go through the deployment's email provider. The auth pages
-  (`guest.tsx`, `googleloginbutton.tsx`, `oauth-extra-fields-google.tsx`,
+  `pull`, the Stripe READMEs name the CLI's server variables, and magic codes
+  go through the deployment's email provider. The auth pages (`guest.tsx`,
+  `googleloginbutton.tsx`, `oauth-extra-fields-google.tsx`,
   `sign-in-with-apple.tsx`, `firebase.tsx`) and
   `client/sandbox/vanilla-js-vite/src/main.ts` read their third-party test
   accounts from `NEXT_PUBLIC_*` and `VITE_*` variables (empty in
@@ -1533,11 +1543,18 @@ project as SidekickDB:
   provider's script or calling it; the Expo sandbox's name, slug and scheme
   are `expo-sidekick`; the Stripe examples' metadata key is `sidekickUserId`.
   Storage keys stay upstream's here; identifiers and routes follow "SDK
-  identifiers" (the react-nextjs API routes are moved, see "Moved paths").
-  Resolving: prose
-  is edited by hand; take upstream's change to such a sentence and say
-  SidekickDB again. Keep the env reads and never take upstream's client IDs,
-  keys or project IDs.
+  identifiers". The `ai-echo.tsx` page's names, labels and storage keys, the
+  AI SDK preview's `sidekickAppId` global and the chat routes' Redis key
+  prefixes are SidekickDB's; the react-nextjs API routes are moved (see
+  "Moved paths"), and the IndexedDB name stays upstream's here.
+  `client/sandbox/task-tracker/sidekick-rules.md`, an old hand-written copy of
+  the agent rules that nothing read, is deleted and kept deleted (a
+  modify/delete conflict: `git rm` it). Resolving: prose is edited by hand;
+  take upstream's change to such a sentence and say SidekickDB again. Keep the
+  env reads and never take upstream's client IDs, keys or project IDs.
+  `scripts/upstream/check.mjs` fails on an added line under `client/sandbox/`
+  or `examples/` that holds such an identifier (a Google or Apple client ID, a
+  Clerk or Firebase key, upstream's Firebase project).
 - `README.md`: the body is SidekickDB's own text. It links to the docs pages
   in `client/www/app/docs` as served at sidekickdb.co/docs and names
   self-hosting as the way to get started. InstantDB is named only in the
@@ -1600,12 +1617,15 @@ project as SidekickDB:
   server and asks for the key of the chosen model's provider before it saves
   the chat. `lib/getGithubStars.ts` and `instantRepo` were unused and are
   deleted. `SidekickDB:` comments name upstream as "upstream", not by name.
-  Resolving: prose is edited by hand, not by a rule: when upstream edits one
-  of these sentences, take its change and say "SidekickDB" again; a new
-  sentence naming Instant gets the same treatment, and a new testimonial,
-  press link or third-party tutorial about Instant is left out. Storage keys
-  stay upstream's here; identifiers, environment variables and headers are
-  renamed by rule.
+  The typings the dashboard's sandbox editor shows
+  (`components/dash/Sandbox.tsx`) name the db type `SidekickDB`, the AWS
+  guide's config directory is `sidekick-config`, and the platform OAuth docs
+  link to `/docs/modeling-data#sidekick-schema-ts`. Resolving: prose is edited
+  by hand, not by a rule: when upstream edits one of these sentences, take its
+  change and say "SidekickDB" again; a new sentence naming Instant gets the
+  same treatment, and a new testimonial, press link or third-party tutorial
+  about Instant is left out. Storage keys stay upstream's here; identifiers,
+  environment variables and headers are renamed by rule.
 - `CONTRIBUTING.md`: SidekickDB's own; upstream has none. It names upstream
   only as "upstream", like `SECURITY.md`.
 - PR #61: what `sidekick-cli` and `create-sidekick-app` print.

@@ -280,11 +280,11 @@ function App({ appId }: { appId: string }) {
   });
   const [sidekickEnabled, setSidekickEnabled] = useState(() => {
     if (typeof window === 'undefined') return true;
-    return localStorage.getItem('ai-echo-instant-enabled') !== 'false';
+    return localStorage.getItem('ai-echo-sidekick-enabled') !== 'false';
   });
   const [sidekickStreamEnabled, setSidekickStreamEnabled] = useState(() => {
     if (typeof window === 'undefined') return true;
-    return localStorage.getItem('ai-echo-instant-stream-enabled') !== 'false';
+    return localStorage.getItem('ai-echo-sidekick-stream-enabled') !== 'false';
   });
   const sendFnsRef = useRef<Array<(opts: { text: string }) => void>>([]);
 
@@ -334,7 +334,7 @@ function App({ appId }: { appId: string }) {
     [],
   );
 
-  const registerInstant = useCallback(
+  const registerSidekick = useCallback(
     (fns: { sendMessage: (opts: { text: string }) => void }) => {
       sendFnsRef.current[1] = fns.sendMessage;
     },
@@ -362,8 +362,8 @@ function App({ appId }: { appId: string }) {
       <div className="mb-4">
         <h1 className="text-2xl font-bold">AI Echo Demo</h1>
         <p className="text-gray-600">
-          Comparing Vercel AI SDK resumable streams (left), InstantDB streams
-          (middle), and InstantDB resumable streams (right).
+          Comparing Vercel AI SDK resumable streams (left), SidekickDB streams
+          (middle), and SidekickDB resumable streams (right).
         </p>
       </div>
 
@@ -401,23 +401,23 @@ function App({ appId }: { appId: string }) {
           <button
             onClick={() =>
               setSidekickEnabled((v) => {
-                localStorage.setItem('ai-echo-instant-enabled', String(!v));
+                localStorage.setItem('ai-echo-sidekick-enabled', String(!v));
                 return !v;
               })
             }
             className={`mb-2 rounded px-2 py-1 text-xs ${sidekickEnabled ? 'bg-purple-200 hover:bg-purple-300' : 'bg-gray-200 hover:bg-gray-300'}`}
           >
-            {sidekickEnabled ? 'Disable' : 'Enable'} Instant
+            {sidekickEnabled ? 'Disable' : 'Enable'} SidekickDB
           </button>
           {sidekickEnabled && sidekickTransport ? (
             <div className="min-h-0 flex-1">
               <ChatPanel
-                prefix="ai-echo-instant"
+                prefix="ai-echo-sidekick"
                 transport={sidekickTransport}
-                title="Instant Streams"
-                subtitle="InstantDB admin SDK write/read streams"
+                title="SidekickDB Streams"
+                subtitle="SidekickDB admin SDK write/read streams"
                 badgeColor="bg-purple-50 text-purple-700"
-                onReady={registerInstant}
+                onReady={registerSidekick}
               />
             </div>
           ) : (
@@ -431,7 +431,7 @@ function App({ appId }: { appId: string }) {
             onClick={() =>
               setSidekickStreamEnabled((v) => {
                 localStorage.setItem(
-                  'ai-echo-instant-stream-enabled',
+                  'ai-echo-sidekick-stream-enabled',
                   String(!v),
                 );
                 return !v;
@@ -439,15 +439,15 @@ function App({ appId }: { appId: string }) {
             }
             className={`mb-2 rounded px-2 py-1 text-xs ${sidekickStreamEnabled ? 'bg-orange-200 hover:bg-orange-300' : 'bg-gray-200 hover:bg-gray-300'}`}
           >
-            {sidekickStreamEnabled ? 'Disable' : 'Enable'} Instant Stream
+            {sidekickStreamEnabled ? 'Disable' : 'Enable'} SidekickDB Stream
           </button>
           {sidekickStreamEnabled && sidekickStreamTransport ? (
             <div className="min-h-0 flex-1">
               <ChatPanel
-                prefix="ai-echo-instant-stream"
+                prefix="ai-echo-sidekick-stream"
                 transport={sidekickStreamTransport}
-                title="Instant Resumable Streams"
-                subtitle="InstantDB resumable-stream context"
+                title="SidekickDB Resumable Streams"
+                subtitle="SidekickDB resumable-stream context"
                 badgeColor="bg-orange-50 text-orange-700"
                 onReady={registerSidekickStream}
               />

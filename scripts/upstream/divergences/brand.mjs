@@ -38,6 +38,11 @@ export default {
     "Sandbox auth pages and vanilla-js-vite read their test accounts from NEXT_PUBLIC_*/VITE_* variables and load " +
     "no provider script without one; the Expo sandbox scheme is expo-sidekick; the Stripe metadata key is " +
     "sidekickUserId. Keep the env reads and never take upstream's client IDs, keys or project IDs. " +
+    "Keep sidekickAppId in examples/vercel-ai-sdk/src/app/preview/[subdomain]/page.tsx and src/prompts/system.txt " +
+    "together; ai-echo.tsx's names and storage keys and the chat routes' Redis prefixes (sidekick-chat:, " +
+    "sidekick-chat-stream:) stay SidekickDB's; check.mjs fails on upstream's test accounts in client/sandbox and " +
+    "examples. client/sandbox/task-tracker/sidekick-rules.md is deleted and kept deleted (a modify/delete " +
+    "conflict: git rm it). " +
     "Square mark: keep SidekickDB's (brand/mark*.svg) in core/src/devtool.ts, www/public/img/icon, lib/ogImage.tsx, " +
     "the react-nextjs sandbox, components/product/database/ArchDiagramAnimated.tsx and public/readmes/compression.svg; rerun scripts/brand/render-icons.sh for a PNG, keep " +
     "img/icon/logo_with_text.svg, public/readmes/logo_with_text_*.svg and public/img/og_preview.png deleted (a " +

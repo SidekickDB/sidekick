@@ -4,7 +4,7 @@ import type { SidekickRules } from '@sidekickdb/react-native';
 
 const rules = {
   /**
-   * Welcome to Instant's permission system!
+   * Welcome to SidekickDB's permission system!
    * Right now your rules are empty. To start filling them in, check out the docs:
    * https://sidekickdb.co/docs/permissions
    *
