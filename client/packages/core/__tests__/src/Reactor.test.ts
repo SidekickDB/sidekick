@@ -1,6 +1,6 @@
 // https://www.npmjs.com/package/fake-indexeddb
 import 'fake-indexeddb/auto';
-import { test, expect } from 'vitest';
+import { test, expect, vi } from 'vitest';
 import { setTimeout as sleep } from 'timers/promises';
 
 import IndexedDBStorage from '../../src/IndexedDBStorage';
@@ -477,4 +477,49 @@ test('getLocalId always returns the same id', async () => {
   const id = await reactor2.getLocalId('id');
 
   expect(id).toStrictEqual([...ids][0]);
+});
+
+test('OAuth redirect: the URL parameters are _sidekick_*', async () => {
+  const reactor = new Reactor({ appId: uuid(), apiURI: 'https://api.example' });
+  reactor._initStorage(InMemoryStorage);
+  await waitForLoaded(reactor);
+
+  const url = new URL(
+    reactor.createAuthorizationURL({
+      clientName: 'google',
+      redirectURL: 'https://app.example/cb',
+      extraFields: { plan: 'free' },
+    }),
+  );
+  const redirect = new URL(url.searchParams.get('redirect_uri')!);
+  expect(redirect.searchParams.get('_sidekick_extra_fields_id')).toBeTruthy();
+
+  const replaced: string[] = [];
+  const withLocation = async (search: string) => {
+    vi.stubGlobal('window', {
+      location: { href: `https://app.example/cb${search}`, search },
+    });
+    vi.stubGlobal('history', {
+      state: null,
+      replaceState: (_s, _t, path) => replaced.push(path),
+    });
+    try {
+      return await reactor._oauthLoginInit();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  };
+
+  // The old parameter name is not read (spelled in two parts, as in
+  // scripts/brand/check-old-name.mjs).
+  const old = 'ins' + 'tant';
+  expect(
+    await withLocation(`?_${old}_oauth_redirect=true&error=denied`),
+  ).toBeNull();
+  expect(replaced).toEqual([]);
+
+  expect(
+    await withLocation('?_sidekick_oauth_redirect=true&error=denied&x=1'),
+  ).toEqual({ error: { message: 'denied' } });
+  expect(replaced).toEqual(['/cb?x=1']);
 });

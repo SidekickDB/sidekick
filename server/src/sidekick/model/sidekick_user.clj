@@ -166,6 +166,6 @@
      res)))
 
 (comment
-  (get-by-email {:email "stopa@instantdb.com"})
+  (get-by-email {:email "stopa@example.com"})
   (create! {:id (UUID/randomUUID) :email "testinguser@gmail.com"})
   (delete-by-email! {:email "testinguser@gmail.com"}))

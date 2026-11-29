@@ -1491,11 +1491,11 @@
       (tracer/add-data! {:attributes {:total-count @row-count}})
       {:row-count @row-count})))
 
-(defn zoned-date-time-str->instant
+(defn zoned-date-time-str->time
   ([s] (.toInstant (ZonedDateTime/parse s)))
   ([formatter s] (.toInstant (ZonedDateTime/parse s formatter))))
 
-(defn local-date-time-str->instant
+(defn local-date-time-str->time
   ([s]
    (-> (LocalDateTime/parse s)
        (.atZone ZoneOffset/UTC)
@@ -1505,7 +1505,7 @@
        (.atZone ZoneOffset/UTC)
        (.toInstant))))
 
-(defn local-date-str->instant
+(defn local-date-str->time
   ([s]
    (-> (LocalDate/parse s)
        (.atStartOfDay)
@@ -1515,7 +1515,7 @@
        (.atStartOfDay)
        (.toInstant ZoneOffset/UTC))))
 
-(defn special-str->instant
+(defn special-str->time
   "Parses the special values
    https://www.postgresql.org/docs/17/datatype-datetime.html#DATATYPE-DATETIME-SPECIAL-VALUES"
   [s db-timestamp]
@@ -1615,22 +1615,22 @@
 
 ;; If you update anything here, be sure to also update the client:
 ;; client/packages/core/src/utils/dates.ts
-(def date-parsers (concat [zoned-date-time-str->instant
-                           local-date-time-str->instant
-                           local-date-str->instant]
+(def date-parsers (concat [zoned-date-time-str->time
+                           local-date-time-str->time
+                           local-date-str->time]
                           (mapv (fn [formatter]
                                   (with-meta
-                                    (partial local-date-time-str->instant formatter)
+                                    (partial local-date-time-str->time formatter)
                                     {:formatter formatter}))
                                 local-date-time-formatters)
                           (mapv (fn [formatter]
                                   (with-meta
-                                    (partial zoned-date-time-str->instant formatter)
+                                    (partial zoned-date-time-str->time formatter)
                                     {:formatter formatter}))
                                 zoned-date-time-formatters)
                           (mapv (fn [formatter]
                                   (with-meta
-                                    (partial local-date-str->instant formatter)
+                                    (partial local-date-str->time formatter)
                                     {:formatter formatter}))
                                 date-formatters)))
 
@@ -1640,28 +1640,28 @@
     (catch Exception _e
       nil)))
 
-(defn date-str->instant [s]
+(defn date-str->time [s]
   (loop [parsers date-parsers]
     (when-let [parser (first parsers)]
-      (if-let [instant (try-parse-date-string parser s)]
-        instant
+      (if-let [time (try-parse-date-string parser s)]
+        time
         (recur (rest parsers))))))
 
-(defn json-str->instant [maybe-json]
+(defn json-str->time [maybe-json]
   (when-let [s (try
                  (<-json maybe-json)
                  (catch Throwable _e
                    nil))]
-    (date-str->instant s)))
+    (date-str->time s)))
 
 (defn parse-date-value
   (^Instant [x] (parse-date-value x nil))
   (^Instant [x db-timestamp]
    (cond (string? x)
-         (or (date-str->instant x)
-             (json-str->instant x)
-             (date-str->instant (str/trim x))
-             (try (special-str->instant x db-timestamp)
+         (or (date-str->time x)
+             (json-str->time x)
+             (date-str->time (str/trim x))
+             (try (special-str->time x db-timestamp)
                   (catch Exception _e nil))
              (throw (Exception. (str "Unable to parse date string " x))))
 

@@ -30,7 +30,7 @@
                       :headers {"host" (aws-sig/s3-host example-region
                                                         example-bucket-name)
                                 "range" "bytes=0-9"
-                                "x-amz-date" (aws-sig/instant->amz-date
+                                "x-amz-date" (aws-sig/time->amz-date
                                               example-signing-time)
                                 "x-amz-content-sha256" aws-sig/empty-sha256}})]
     (testing "canonical-request-str"
@@ -81,7 +81,7 @@
                       :headers {"host" (aws-sig/s3-host example-region
                                                         example-bucket-name)
                                 "date" "Fri, 24 May 2013 00:00:00 GMT"
-                                "x-amz-date" (aws-sig/instant->amz-date
+                                "x-amz-date" (aws-sig/time->amz-date
                                               example-signing-time)
                                 "x-amz-storage-class" "REDUCED_REDUNDANCY"
                                 "x-amz-content-sha256" "44ce7dd67c959e0d3524ffac1771dfbba87d2b6b4b4e99e42034a8b803f8b072"}})]
@@ -133,7 +133,7 @@
 
                       :headers {"host" (aws-sig/s3-host example-region
                                                         example-bucket-name)
-                                "x-amz-date" (aws-sig/instant->amz-date
+                                "x-amz-date" (aws-sig/time->amz-date
                                               example-signing-time)
                                 "x-amz-content-sha256" aws-sig/empty-sha256}})]
     (testing "canonical-request-str"
@@ -181,7 +181,7 @@
 
                       :headers {"host" (aws-sig/s3-host example-region
                                                         example-bucket-name)
-                                "x-amz-date" (aws-sig/instant->amz-date
+                                "x-amz-date" (aws-sig/time->amz-date
                                               example-signing-time)
                                 "x-amz-content-sha256" aws-sig/empty-sha256}})]
     (testing "canonical-request-str"

@@ -89,8 +89,11 @@ export async function fetchJson<T>({
     data = null;
   }
   if (!res.ok) {
+    // SidekickDB: an error without a JSON body (a proxy's HTML page) names the HTTP status.
     const message: string =
-      data.message || data.hint?.errors?.[0]?.message || 'There was an error';
+      data?.message ||
+      data?.hint?.errors?.[0]?.message ||
+      `Request to ${path} failed with HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ''}`;
     throw new Error(message);
   }
 

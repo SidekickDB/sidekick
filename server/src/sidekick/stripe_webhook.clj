@@ -14,7 +14,8 @@
    [sidekick.util.tracer :as tracer]
    [sidekick.util.uuid :as uuid-util]
    [ring.util.http-response :as response]
-   [ring.util.request :refer [body-string]])
+   [ring.util.request :refer [body-string]]
+   [clojure.tools.logging :as log])
   (:import
    (com.stripe.model Event)
    (com.stripe.net Webhook)))
@@ -25,6 +26,22 @@
                    msg)
     (discord/send! config/discord-debug-channel-id
                    msg)))
+
+;; SidekickDB: the billing mails go from the operator's dashboard sender
+;; (SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL, _NAME) to the superuser
+;; (SIDEKICK_SUPERUSER_EMAIL); upstream sent them between its own addresses.
+;; nil when either is unset, and then nothing is sent.
+(defn email-addresses []
+  (let [{:keys [email] :as sender} (config/dashboard-email-sender)
+        to (config/superuser-email)]
+    (when (and email to)
+      {:from (postmark/structured->email-str sender)
+       :to to})))
+
+(defn- send-billing-email! [subject html]
+  (if-let [addresses (email-addresses)]
+    (postmark/send! (assoc addresses :subject subject :html html))
+    (log/infof "Not sending billing email %s: SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL or SIDEKICK_SUPERUSER_EMAIL is unset" subject)))
 
 (defn ping-js-on-new-customer [{:keys [user-id org-id app-id]}]
   (let [{email :email} (sidekick-user-model/get-by-id {:id user-id})
@@ -40,20 +57,17 @@
                         email)]
     (send-discord! message)
     (when (config/prod?)
-      (postmark/send!
-       {:from "Instant Assistant <hello@pm.instantdb.com>"
-        :to "founders@instantdb.com"
-        :subject message
-        :html
-        (str
-         "<div>
+      (send-billing-email!
+       message
+       (str
+        "<div>
              <p>Hey hey! We just got a new paying customer!</p>
              <p>Email: " email "</p>
              <p>Woohoo! Send them a ping as a token of appreciation!</p>
-           </div>")}))))
+           </div>")))))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (ping-js-on-new-customer (:id u)))
 
 (defn ping-js-on-churned-customer [{:keys [user-id org-id app-id]}]
@@ -70,17 +84,14 @@
                         email)]
     (send-discord! message)
     (when (config/prod?)
-      (postmark/send!
-       {:from "Instant Assistant <hello@pm.instantdb.com>"
-        :to "founders@instantdb.com"
-        :subject message
-        :html
-        (str
-         "<div>
+      (send-billing-email!
+       message
+       (str
+        "<div>
              <p>Looks like one of our customers churned!</p>
              <p>Email: " email "</p>
              <p>Maybe we should send them a ping to learn why they churned?</p>
-           </div>")}))))
+           </div>")))))
 
 (defn ping-on-paid-app-tranferred-to-org [{:keys [user-id transfer-org-id app-id]}]
   (let [{email :email} (sidekick-user-model/get-by-id {:id user-id})
@@ -120,7 +131,7 @@
         :org-subscription-id org-subscription-id}))))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (ping-js-on-churned-customer (:id u)))
 
 (defn- processed-event?

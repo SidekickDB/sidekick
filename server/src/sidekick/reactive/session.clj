@@ -524,7 +524,7 @@
 
 (defn- handle-failed-refresh!
   "Called when a refresh failed or was cancelled after it may have recomputed
-   queries but before it sent their results (instantdb/instant#2932).
+   queries but before it sent their results (upstream issue #2932).
    `queries` is {:recomputed [q ...] :timed-out [q ...]}: the ones that
    finished, and the ones the cancellation interrupted.
 

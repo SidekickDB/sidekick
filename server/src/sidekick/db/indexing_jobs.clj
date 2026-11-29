@@ -1435,7 +1435,7 @@
 
 (defn insert-nulls-for-existing-indexed-blob-attrs
   "Inserts nulls for existing attrs. Should be run after
-   https://github.com/instantdb/instant/pull/869 is fully deployed"
+   upstream pull request #869 is fully deployed"
   []
   (let [attrs (sql/select (aurora/conn-pool :read)
                           (hsql/format {:select :*

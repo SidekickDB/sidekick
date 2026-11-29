@@ -1,13 +1,18 @@
 (ns sidekick.scripts.mail-daemons-test
-  "SidekickDB: the analytics summary and the welcome email use the operator's
-   settings, and send nothing when a needed one is unset."
+  "SidekickDB: the analytics summary, the welcome email and the billing mails
+   of the Stripe webhook use the operator's settings, and send nothing when a
+   needed one is unset."
   (:require
    [clojure.string :as string]
    [clojure.test :refer [deftest is testing]]
    [sidekick.config :as config]
    [sidekick.flags :as flags]
+   [sidekick.model.app :as app-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
+   [sidekick.postmark :as postmark]
    [sidekick.scripts.analytics :as analytics]
-   [sidekick.scripts.welcome-email :as welcome-email]))
+   [sidekick.scripts.welcome-email :as welcome-email]
+   [sidekick.stripe-webhook :as stripe-webhook]))
 
 (deftest analytics-addresses
   (testing "from the dashboard sender to the superuser"
@@ -49,9 +54,39 @@
       (is (= ["t@example.com" "team@example.com" "friend@example.com" "power@example.com"]
              (analytics/excluded-emails))))))
 
+(deftest stripe-billing-emails
+  (let [sent (atom [])
+        ping! (fn []
+                (reset! sent [])
+                (stripe-webhook/ping-js-on-new-customer {:user-id (random-uuid) :app-id (random-uuid)})
+                (stripe-webhook/ping-js-on-churned-customer {:user-id (random-uuid) :app-id (random-uuid)})
+                @sent)]
+    (with-redefs [config/prod? (constantly true)
+                  stripe-webhook/send-discord! (constantly nil)
+                  sidekick-user-model/get-by-id (constantly {:email "customer@example.com"})
+                  app-model/get-by-id (constantly {:title "An app"})
+                  postmark/send! (fn [m] (swap! sent conj m))]
+      (testing "from the dashboard sender to the superuser"
+        (with-redefs [config/dashboard-email-sender (constantly {:name "Ops" :email "ops@example.com"})
+                      config/superuser-email (constantly "owner@example.com")]
+          (is (= {:from "Ops <ops@example.com>" :to "owner@example.com"}
+                 (stripe-webhook/email-addresses)))
+          (is (= [{:from "Ops <ops@example.com>" :to "owner@example.com"}
+                  {:from "Ops <ops@example.com>" :to "owner@example.com"}]
+                 (map #(select-keys % [:from :to]) (ping!))))))
+      (testing "nothing without a sender or a superuser"
+        (with-redefs [config/dashboard-email-sender (constantly {:name "Ops" :email nil})
+                      config/superuser-email (constantly "owner@example.com")]
+          (is (nil? (stripe-webhook/email-addresses)))
+          (is (empty? (ping!))))
+        (with-redefs [config/dashboard-email-sender (constantly {:name "Ops" :email "ops@example.com"})
+                      config/superuser-email (constantly nil)]
+          (is (empty? (ping!))))))))
+
 (deftest no-upstream-addresses
-  (doseq [f ["src/sidekick/scripts/analytics.clj" "src/sidekick/scripts/welcome_email.clj"]]
-    (is (not (string/includes? (slurp f) (str "instantdb" ".com"))) f)))
+  (doseq [f ["src/sidekick/scripts/analytics.clj" "src/sidekick/scripts/welcome_email.clj"
+             "src/sidekick/stripe_webhook.clj"]]
+    (is (not (re-find #"instantdb\.com" (slurp f))) f)))
 
 (deftest welcome-bodies-name-no-one
   (doseq [body [welcome-email/html-body-personal welcome-email/text-body-personal

@@ -587,7 +587,7 @@
           redirect-url (url/add-query-params
                         (:redirect_url oauth-redirect)
                         {:code code
-                         :_instant_oauth_redirect "true"})]
+                         :_sidekick_oauth_redirect "true"})]
 
       (if (some-> redirect-url uri/parse :scheme (string/starts-with? "http"))
         (response/found redirect-url)
@@ -601,7 +601,7 @@
           (ex/throw-oauth-err! message))
         (response/found (url/add-query-params (:redirect_url oauth-redirect)
                                               {:error (-> e ex-data :message)
-                                               :_instant_oauth_redirect "true"}))))))
+                                               :_sidekick_oauth_redirect "true"}))))))
 
 (defn oauth-callback [{:keys [params] :as req}]
   (if (:test-redirect params)
