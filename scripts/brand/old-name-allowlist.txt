@@ -72,7 +72,6 @@ text | client/sandbox/** | - | visible text | sandbox apps
 text | examples/** | - | visible text | examples
 
 ## paths: card "Remove Instant: paths, Instant-only infrastructure and leftovers"
-path | client/packages/create-instant-app/** | - | paths | directory moves to create-sidekick-app
 path | client/www/** | - | paths | rules files, snippets and routes
 path | client/sandbox/** | - | paths | sandbox routes
 path | .github/** | - | paths | Instant-only workflow
@@ -87,7 +86,6 @@ text | self-hosting/** | - | paths | other self-hosting text
 text | scripts/** | - | paths | bench, smoke and self-hosting scripts
 text | client/* | - | paths | client build and deploy files
 text | client/scripts/** | - | paths | client scripts
-text | .gitignore | - | paths | ignored path under create-instant-app
 text | Makefile | - | paths | comment
 text | dev-llm-rules.md | - | paths | inherited agent rules file
 text | dev-llm-docs/** | - | paths | agent prompt

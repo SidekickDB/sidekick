@@ -26,6 +26,7 @@
 //     every server version minimum;
 //   - files still need the rename normalizer, or rename leftovers remain
 //     (unless --allow-leftovers);
+//   - a tracked file sits at a path SidekickDB moved (PATH_RENAMES);
 //   - the two copies of the LLM rules differ;
 //   - conflict markers remain in changed files.
 // Lists for review (does not fail): added lines that mention Instant-owned
@@ -37,7 +38,7 @@ import path from "node:path";
 import { checkServerMinimums } from "../../client/scripts/sidekick-release-npm.mjs";
 import { git, gitTry, lines, repoRoot } from "./git.mjs";
 import { normalizeFiles } from "./normalize-rename.mjs";
-import { isExcluded } from "./rename.mjs";
+import { isUntouched, movedFrom, renamePath } from "./rename.mjs";
 
 // ---------------------------------------------------------------------------
 // Workflow lockdown
@@ -977,7 +978,7 @@ export function checkConflictMarkers(files, root) {
 // The canonical agent rules file first, then its committed copies.
 export const LLM_RULES = [
   "client/www/lib/intern/instant-rules.md",
-  "client/packages/create-instant-app/template/rules/AGENTS.md",
+  "client/packages/create-sidekick-app/template/rules/AGENTS.md",
   "client/packages/mcp/rules/AGENTS.md",
 ];
 
@@ -991,6 +992,17 @@ export function checkLlmRules(root) {
     .map(
       ([b, f]) =>
         `${fs.existsSync(b) ? `${LLM_RULES[0]} and ${f} differ` : `${f} is missing`} (regenerate with client/www/scripts/gen-llm-rules.ts)`,
+    );
+}
+
+// Tracked files at a path SidekickDB moved: upstream added or changed them
+// there, and the sync did not move them.
+export function checkOldPaths(root) {
+  return lines(git(["ls-files", "-z"], { cwd: root }).replace(/\0/g, "\n"))
+    .filter((f) => movedFrom(f))
+    .map(
+      (f) =>
+        `${f}: at a path SidekickDB moved; belongs at ${renamePath(f)} (PATH_RENAMES in scripts/upstream/rename.mjs; normalize-rename.mjs --all moves it)`,
     );
 }
 
@@ -1026,7 +1038,7 @@ export function runChecks({
   for (const f of markers) failures.push(`${f}: conflict markers remain`);
 
   const norm = normalizeFiles(
-    files.filter((f) => !isExcluded(f)),
+    files.filter((f) => !isUntouched(f)),
     { root, check: true },
   );
   for (const c of norm.changed)
@@ -1042,6 +1054,7 @@ export function runChecks({
   }
 
   failures.push(...checkLlmRules(root));
+  failures.push(...[...new Set(checkOldPaths(root))]);
 
   const vk = compareVersionsKeys(
     versionsKeys(filesAt(base, root)),

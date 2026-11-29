@@ -13,7 +13,7 @@
                     :react-native "./packages/react-native"
                     :cli "./packages/cli"
                     :platform "./packages/platform"
-                    :create-instant-app "./packages/create-instant-app"
+                    :create-sidekick-app "./packages/create-sidekick-app"
                     :mcp "./packages/mcp"
                     :components "./packages/components"
                     :solidjs "./packages/solidjs"

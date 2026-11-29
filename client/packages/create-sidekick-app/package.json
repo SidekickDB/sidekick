@@ -2,11 +2,11 @@
   "name": "create-sidekick-app",
   "version": "0.0.0",
   "description": "Scaffold a new web/mobile app with SidekickDB",
-  "homepage": "https://sidekickdb.co/docs/create-instant-app",
+  "homepage": "https://sidekickdb.co/docs/create-sidekick-app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SidekickDB/sidekick.git",
-    "directory": "client/packages/create-instant-app"
+    "directory": "client/packages/create-sidekick-app"
   },
   "bugs": {
     "url": "https://github.com/SidekickDB/sidekick/issues"
