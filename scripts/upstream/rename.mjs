@@ -124,6 +124,21 @@ function toPosix(file) {
 // paths without the trailing slash. A ref is replaced where it is not part of
 // a longer name, so `client/packages/a` is not rewritten in `client/packages/ab`.
 
+// server/src/<ns>/model/instant_<name>.clj and the test, by <name>.
+const SQL_MODEL_FILES = [
+  "src/cli_login.clj",
+  "src/oauth_code.clj",
+  "src/oauth_redirect.clj",
+  "src/personal_access_token.clj",
+  "src/profile.clj",
+  "src/stripe_customer.clj",
+  "src/subscription.clj",
+  "src/user.clj",
+  "src/user_magic_code.clj",
+  "src/user_refresh_token.clj",
+  "test/user_test.clj",
+];
+
 export const PATH_RENAMES = [
   // The first rule that matches decides: a file before its directory.
   {
@@ -141,6 +156,18 @@ export const PATH_RENAMES = [
     to: "client/www/app/docs/create-sidekick-app/",
     refs: [["/docs/create-instant-app", "/docs/create-sidekick-app"]],
   },
+  // The model namespaces named after a SQL table (SQL_RULES rename the
+  // namespaces), at upstream's path and at the path before the SQL rename.
+  ...SQL_MODEL_FILES.flatMap((f) => [
+    {
+      from: `server/${f.replace(/^(src|test)\//, "$1/instant/model/instant_")}`,
+      to: `server/${f.replace(/^(src|test)\//, "$1/sidekick/model/sidekick_")}`,
+    },
+    {
+      from: `server/${f.replace(/^(src|test)\//, "$1/sidekick/model/instant_")}`,
+      to: `server/${f.replace(/^(src|test)\//, "$1/sidekick/model/sidekick_")}`,
+    },
+  ]),
   // The server's source, tests and Java package (SERVER_NS_RULES rename the
   // namespaces in them).
   { from: "server/src/instant/", to: "server/src/sidekick/" },
@@ -258,15 +285,16 @@ function envRuleApplies(file) {
 //
 // Left alone: the JDK class java.time.Instant (`Instant/now`, `^Instant`,
 // `.toInstant`: the rules match the lower-case word only); Postgres settings
-// such as 'instant.wal_msg_app_id' (a quoted snake_case name, renamed with the
-// SQL objects); `instant-*` and `instant_*` names inside a namespace
-// (`sidekick.model.instant-user`, named after its SQL table); the CLI's
-// config files (instant.schema, instant.perms, instant.email,
+// such as 'instant.wal_msg_app_id' (SQL_RULES rename them, "pg-setting");
+// `instant-*` and `instant_*` names inside a namespace
+// (`sidekick.model.instant-user`, named after its SQL table: SQL_RULES); the
+// CLI's config files (instant.schema, instant.perms, instant.email,
 // instant.config.ts).
 
 const NS_START = String.raw`(?<=^|[^\w.$/-]|-D)instant`;
 // The Postgres settings the migrations' triggers read (current_setting) and
-// the server sets: renamed with the SQL objects, in any spelling.
+// the server sets. "pg-setting" (SQL_RULES) renames them to sidekick.*, in any
+// spelling; the namespace rules leave them to it.
 export const PG_SETTINGS = ["wal_msg_", "allow_system_catalog_"];
 const PG_SETTING = new RegExp(
   String.raw`^instant\.(?:${PG_SETTINGS.join("|")})`,
@@ -357,6 +385,108 @@ export function inServerNsDir(file) {
 function serverNsRulesFor(file) {
   if (inServerNsDir(file)) return SERVER_NS_RULES;
   return toPosix(file).startsWith("server/") ? [] : [SERVER_NS_REF];
+}
+
+// ---------------------------------------------------------------------------
+// SQL objects, Postgres settings and stack defaults. The migration
+// 127_sidekick_names renames upstream's instant_* tables, their indexes and
+// constraints and the enum type to sidekick_*, and makes the trigger
+// functions read sidekick.* settings. SQL_RULES rename every reference in
+// server/: table names in SQL and in honeysql keywords (:instant_users,
+// :instant-users), the model namespaces, files and aliases named after a
+// table (sidekick.model.instant-user, instant-user-model), the Stripe
+// metadata keys instant_user_id and instant_org_id, the Postgres settings,
+// the advisory lock names and the development database name. They also run
+// in a migration upstream adds after 126: it runs after 127_sidekick_names,
+// so it must use the new names. They never run in the applied migrations
+// before it, or in 127_sidekick_names, which names both. STACK_RULES rename
+// the database, user and bucket defaults and the swarm stack name in
+// self-hosting/.
+
+export const SIDEKICK_NAMES_MIGRATION =
+  "server/resources/migrations/127_sidekick_names.";
+const SIDEKICK_NAMES_VERSION = 127;
+
+/** A migration that runs after 127_sidekick_names (upstream's, at a sync). */
+export function isMigrationAfterRename(file) {
+  const f = toPosix(file);
+  const m = f.match(/^server\/resources\/migrations\/(\d+)_/);
+  return Boolean(
+    m &&
+      Number(m[1]) >= SIDEKICK_NAMES_VERSION &&
+      !f.startsWith(SIDEKICK_NAMES_MIGRATION),
+  );
+}
+
+// The words after instant_ or instant- that name one of the renamed tables
+// (users, user_refresh_tokens, oauth_app_clients, ...), the enum type, a
+// model namespace or alias (instant-user-model) or a Stripe metadata key.
+const SQL_TABLE_WORDS = String.raw`users?|profiles?|oauth|stripe|subscriptions?|cli[-_]logins?|personal[-_]access|org[-_]id`;
+
+export const SQL_RULES = [
+  {
+    id: "sql-name",
+    // instant_users, :instant-oauth-apps, sidekick.model.instant-user,
+    // instant-user-model, get-by-instant-user-id, "instant_org_id". Not
+    // _instant_oauth_redirect (a URL parameter the client reads).
+    re: new RegExp(
+      String.raw`(?<![\w$/])instant(?=[-_](?:${SQL_TABLE_WORDS})(?![a-z]))`,
+      "g",
+    ),
+    to: "sidekick",
+  },
+  {
+    id: "pg-setting",
+    // 'instant.wal_msg_app_id', `instant.allow_system_catalog_app_attr_update`.
+    re: new RegExp(
+      String.raw`(?<![\w.$/-])instant(?=\.(?:${PG_SETTINGS.join("|")}))`,
+      "g",
+    ),
+    to: "sidekick",
+  },
+  {
+    id: "advisory-lock",
+    // pg_advisory_xact_lock(hashtext('instant-config-bootstrap')).
+    re: /(?<=["'])instant(?=-(?:config-bootstrap|system-catalog-migration)["'])/g,
+    to: "sidekick",
+  },
+  {
+    id: "dev-database",
+    // localhost:5432/instant, postgresql://instant:pass@postgres:5432/instant,
+    // POSTGRES_USER: instant, "pg_isready", "-U", "instant", psql -d instant.
+    re: /(?<=:5432\/|postgresql:\/\/|^\s*POSTGRES_(?:USER|DB):\s+|"-U",\s*"|\spsql(?:\s+-h\s+\S+)?\s+-d\s+)instant(?![\w.-])/g,
+    to: "sidekick",
+  },
+];
+
+export const STACK_RULES = [
+  {
+    id: "stack-database",
+    // ${POSTGRES_USER:-instant}, $${POSTGRES_DB:-instant}, and
+    // POSTGRES_USER=instant in .env.example.
+    re: /(?<=POSTGRES_(?:USER|DB):-)instant(?=\})|(?<=^POSTGRES_(?:USER|DB)=)instant(?=\s*$)/g,
+    to: "sidekick",
+  },
+  {
+    id: "stack-bucket",
+    // instant-bucket, instant-backups.
+    re: /(?<!\w|\w-)instant(?=-(?:bucket|backups)(?![\w-]))/g,
+    to: "sidekick",
+  },
+  {
+    id: "stack-name",
+    // docker stack deploy -c - instant, and the services it names:
+    // instant_postgres, instant_server.
+    re: /(?<=docker stack deploy(?: -c \S+)+ )instant(?![\w-])|(?<![\w-])instant(?=_(?:postgres|server|storage|createbuckets|www|caddy)(?![\w-]))/g,
+    to: "sidekick",
+  },
+];
+
+function sqlRulesFor(file) {
+  const f = toPosix(file);
+  if (f.startsWith("self-hosting/")) return STACK_RULES;
+  if (inServerNsDir(f) || isMigrationAfterRename(f)) return SQL_RULES;
+  return [];
 }
 
 // ---------------------------------------------------------------------------
@@ -887,6 +1017,8 @@ const TRIGGER = new RegExp(
     "// Instant app",
     "INSTANT_",
     String.raw`instant[.;/\\\s]`,
+    // SQL_RULES and STACK_RULES: instant_users, instant-bucket, :-instant}.
+    String.raw`instant[-_}"'?]`,
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
   ].join("|"),
 );
@@ -952,14 +1084,16 @@ export function normalizeText(file, text) {
   file = toPosix(file);
   if (isUntouched(file)) return { text, changes: [] };
   // Excluded paths get only the environment variables and path references,
-  // in WIRE_DIRS also the wire identifiers, and in server/ the server
-  // namespaces (serverNsRulesFor).
+  // in WIRE_DIRS also the wire identifiers, in server/ the server
+  // namespaces (serverNsRulesFor), and in server/ and self-hosting/ the SQL
+  // and stack names (sqlRulesFor).
   const excluded = isExcluded(file);
   const rules = excluded
     ? [
         ...(envRuleApplies(file) ? [ENV_RULE] : []),
         ...(inWireDir(file) ? wireRulesFor(file) : []),
         ...serverNsRulesFor(file),
+        ...sqlRulesFor(file),
         ...PATH_REF_RULES,
       ]
     : rulesFor(file);
