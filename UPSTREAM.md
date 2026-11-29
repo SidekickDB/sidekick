@@ -374,7 +374,8 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
   each app has one value. The AI SDK preview page wraps the `init` it hands
   to the generated code to add the same URL, so `src/prompts/system.txt` is
   unchanged. Each `.env.example` and README names the variable, and the
-  Stripe READMEs and the usage lines in `scripts/` run the scripts with
+  Stripe READMEs, `examples/stripe-subscription/tutorial.md` and the usage
+  lines in `scripts/` run the scripts with
   `tsx --env-file=.env.local` (Node 20.6 or later). The Solid one's README
   also says how to push the schema and sign in and names Vite's port, 5173,
   and its `@sidekickdb/core` is `latest` like its `@sidekickdb/solidjs`
