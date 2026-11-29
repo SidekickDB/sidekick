@@ -840,6 +840,7 @@ test("storage names: databases, keys, cookie, flags and globals", () => {
     ["server/src/instant/model/instant_user.clj", "from instant_user_refresh_tokens\n"],
     ["client/www/a.ts", "const x = my_instant_${y};\n"],
     ["client/www/a.ts", "const instantLogs = 1;\n"],
+    ["client/www/a.ts", "select * from instant_user_refresh_tokens;\n"],
   ])
     assert.equal(norm(file, t), t, file);
 });

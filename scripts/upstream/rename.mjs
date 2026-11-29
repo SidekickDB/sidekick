@@ -759,7 +759,7 @@ const COMMON_RULES = [
     // database and AsyncStorage keys (instant_${...}), the MMKV and Expo
     // SQLite stores (instant-${...}) and the auth cookie (instant_user_...).
     // The lines that move data from the old names are in ALLOWLIST.
-    re: /(?<![\w$.\/-])instant(?=[_-]\$\{|_user_)/g,
+    re: /(?<![\w$.\/-])instant(?=[_-]\$\{|_user_(?:\$\{|'))/g,
     to: "sidekick",
     only: (file) => file.startsWith("client/"),
   },

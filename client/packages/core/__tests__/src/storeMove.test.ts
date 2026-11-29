@@ -328,9 +328,11 @@ describe('moving the old IndexedDB database', () => {
       id: 'u1',
       refresh_token: 't1',
     });
-    const names = await dbNames();
-    expect(names).not.toContain(oldName(appId));
-    expect(names).not.toContain(oldName(appId, 5));
+    await vi.waitFor(async () => {
+      const names = await dbNames();
+      expect(names).not.toContain(oldName(appId));
+      expect(names).not.toContain(oldName(appId, 5));
+    });
   });
 
   test('works where indexedDB.databases() is missing or fails', async () => {
@@ -355,6 +357,142 @@ describe('moving the old IndexedDB database', () => {
     const names = await dbNames();
     expect(names).toContain(newName(appId));
     expect(names.filter((n) => n.includes(appId))).toEqual([newName(appId)]);
+  });
+});
+
+describe('moving the old IndexedDB database: failures and bounds', () => {
+  // A request that never fires an event, like an open or delete queued
+  // behind a connection another tab holds.
+  const silentRequest = () => ({}) as IDBOpenDBRequest;
+
+  function failFirstOpen(name: string, how: 'error' | 'silent') {
+    const open = indexedDB.open.bind(indexedDB);
+    let failed = false;
+    return vi.spyOn(indexedDB, 'open').mockImplementation((n, v) => {
+      if (n !== name || failed) return open(n, v);
+      failed = true;
+      if (how === 'silent') return silentRequest();
+      const req = {} as IDBOpenDBRequest & { error: DOMException };
+      req.error = new DOMException('backing store', 'UnknownError');
+      setTimeout(() => req.onerror?.(new Event('error')));
+      return req;
+    });
+  }
+
+  test('an old database that exists but cannot be opened is kept, not deleted', async () => {
+    const appId = randomUUID();
+    await writeDb(oldName(appId), oldContents());
+    failFirstOpen(oldName(appId), 'error');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const s = await openAll(appId);
+
+    expect(await s.kv.getItem('currentUser')).toBeNull();
+    expect(await readDb(oldName(appId))).toEqual(oldContents());
+
+    vi.mocked(indexedDB.open).mockRestore();
+    const next = await openAll(appId);
+    expect(await next.kv.getItem('currentUser')).toEqual({
+      id: 'u1',
+      refresh_token: 't1',
+    });
+    expect(await dbNames()).not.toContain(oldName(appId));
+  });
+
+  test('an open with no answer gives up after the bound and keeps the old database', async () => {
+    const appId = randomUUID();
+    await writeDb(oldName(appId), oldContents());
+    failFirstOpen(oldName(appId), 'silent');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const started = Date.now();
+    const s = await openAll(appId);
+    const waited = Date.now() - started;
+
+    expect(waited).toBeGreaterThanOrEqual(1900);
+    expect(waited).toBeLessThan(4000);
+    expect(await s.kv.getItem('currentUser')).toBeNull();
+    expect(await readDb(oldName(appId))).toEqual(oldContents());
+  }, 10_000);
+
+  test('a delete with no answer does not hold up the start, and the old database is empty', async () => {
+    const appId = randomUUID();
+    await writeDb(oldName(appId, 5), { kv: { currentUser: { id: 'u5' } } });
+    await writeDb(oldName(appId), oldContents());
+    const deleteDatabase = indexedDB.deleteDatabase.bind(indexedDB);
+    vi.spyOn(indexedDB, 'deleteDatabase').mockImplementation((name) =>
+      name.startsWith(OLD) ? silentRequest() : deleteDatabase(name),
+    );
+
+    const started = Date.now();
+    const s = await openAll(appId);
+    expect(Date.now() - started).toBeLessThan(4000);
+    expect(await s.kv.getItem('pendingMutations')).toEqual([
+      ['ev1', mutation(1)],
+    ]);
+    // What was moved is gone from the old database; only meta records stay.
+    const left = await readDb(oldName(appId));
+    for (const store of stores) {
+      expect(
+        Object.keys(left[store] ?? {}).filter((k) => k !== '__meta'),
+      ).toEqual([]);
+    }
+
+    // The transaction is acknowledged under the new name. The surviving old
+    // database cannot bring it back.
+    await s.kv.multiSet([['pendingMutations', []]]);
+    vi.mocked(indexedDB.deleteDatabase).mockRestore();
+    const next = await openAll(appId);
+    expect(await next.kv.getItem('pendingMutations')).toEqual([]);
+    expect(await dbNames()).not.toContain(oldName(appId));
+  }, 15_000);
+
+  test('a large cache moves in chunks, and a move that stops goes on next load', async () => {
+    const appId = randomUUID();
+    const querySubs: Record<string, any> = {};
+    for (let n = 0; n < 250; n++) querySubs[`h${n}`] = { q: n };
+    await writeDb(oldName(appId), { ...oldContents(), querySubs });
+    const transaction = IDBDatabase.prototype.transaction;
+    let writes = 0;
+    vi.spyOn(IDBDatabase.prototype, 'transaction').mockImplementation(function (
+      this: IDBDatabase,
+      names,
+      mode,
+      ...rest
+    ) {
+      if (
+        this.name === newName(appId) &&
+        mode === 'readwrite' &&
+        names === 'querySubs' &&
+        ++writes === 2
+      ) {
+        throw new DOMException('quota', 'QuotaExceededError');
+      }
+      return transaction.call(this, names, mode, ...rest);
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const s = await openAll(appId);
+    // kv moved first; one chunk of the cache moved before the failure.
+    expect(await s.kv.getItem('pendingMutations')).toEqual([
+      ['ev1', mutation(1)],
+    ]);
+    const moved = (await s.querySubs.getAllKeys()).filter(
+      (k) => k !== '__meta',
+    );
+    expect(moved).toHaveLength(100);
+    expect(await dbNames()).toContain(oldName(appId));
+
+    vi.mocked(IDBDatabase.prototype.transaction).mockRestore();
+    const next = await openAll(appId);
+    const all = (await next.querySubs.getAllKeys()).filter(
+      (k) => k !== '__meta',
+    );
+    expect(all).toHaveLength(250);
+    expect(
+      Object.keys((await next.querySubs.getItem('__meta')).objects),
+    ).toHaveLength(250);
+    expect(await dbNames()).not.toContain(oldName(appId));
   });
 });
 

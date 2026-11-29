@@ -89,3 +89,26 @@ test('does not overwrite keys already stored under the new name', async () => {
   expect(await kv.getItem('currentUser')).toEqual({ id: 'new' });
   expect(data.has(oldKey('a', 'currentUser'))).toBe(false);
 });
+
+test('an unreadable value is left out and the rest moves', async () => {
+  const Store = await loadStore();
+  data.set(oldKey('a', 'broken'), '{not json');
+  data.set(oldKey('a', 'currentUser'), JSON.stringify({ id: 'u1' }));
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+
+  const kv = new Store('a', 'kv');
+  expect(await kv.getItem('currentUser')).toEqual({ id: 'u1' });
+  expect([...data.keys()].filter((k) => k.startsWith(OLD))).toEqual([]);
+});
+
+test('keeps the old keys when they cannot be listed', async () => {
+  const Store = await loadStore();
+  data.set(oldKey('a', 'currentUser'), JSON.stringify({ id: 'u1' }));
+  vi.spyOn(AsyncStorage, 'getAllKeys').mockRejectedValueOnce(
+    new Error('unavailable'),
+  );
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+
+  await new Store('a', 'kv').getItem('currentUser');
+  expect(data.has(oldKey('a', 'currentUser'))).toBe(true);
+});

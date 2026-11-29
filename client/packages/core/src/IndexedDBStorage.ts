@@ -32,31 +32,6 @@ function logErrorCb(source: string) {
   };
 }
 
-async function existingDb(name: string): Promise<IDBDatabase | null> {
-  if (typeof indexedDB === 'undefined') {
-    return null;
-  }
-  return new Promise((resolve) => {
-    const request = indexedDB.open(name);
-
-    request.onerror = (_event) => {
-      resolve(null);
-    };
-
-    request.onsuccess = (event) => {
-      const target = event.target as IDBOpenDBRequest;
-      const db = target.result;
-      resolve(db);
-    };
-
-    request.onupgradeneeded = (event) => {
-      const target = event.target as IDBOpenDBRequest;
-      target.transaction?.abort();
-      resolve(null);
-    };
-  });
-}
-
 async function upgradeQuerySubs5To6(
   hash: string,
   value: any,
@@ -114,10 +89,12 @@ async function moveKvEntry5To6(
   });
 }
 
-async function upgrade5To6(appId: string, v6Db: IDBDatabase): Promise<void> {
-  const v5db = await existingDb(oldDbName(appId, 5));
+// SidekickDB: resolves whether there was a version 5 database to upgrade.
+// It reads it with openIfExists (rejects when it cannot be opened).
+async function upgrade5To6(appId: string, v6Db: IDBDatabase): Promise<boolean> {
+  const v5db = await openIfExists(oldDbName(appId, 5));
   if (!v5db) {
-    return;
+    return false;
   }
 
   const data: Array<[string, any]> = await new Promise((resolve, reject) => {
@@ -181,6 +158,7 @@ async function upgrade5To6(appId: string, v6Db: IDBDatabase): Promise<void> {
   });
   // SidekickDB: closed so that moveOldDbs can delete it.
   v5db.close();
+  return true;
 }
 
 // SidekickDB: the database names of clients from before the rename. Each page
@@ -189,10 +167,50 @@ async function upgrade5To6(appId: string, v6Db: IDBDatabase): Promise<void> {
 // merges).
 const oldDbName = (appId: string, v: number) => `instant_${appId}_${v}`;
 
-// Like existingDb, but closes the connection when the database did not exist,
-// so that the empty database the open created can be deleted.
+// The move waits at most this long for each open, listing or delete of an old
+// database. A request on a database another tab holds open can stay without
+// an event until that tab closes it; the move then stops for this page load
+// without deleting anything, and the SDK starts on the new database.
+const STEP_TIMEOUT_MS = 2000;
+// Entries copied per transaction, so a large cache is never held whole.
+const CHUNK_SIZE = 100;
+// kv (auth, pending transactions) first, the query cache last.
+const moveOrder: StoreInterfaceStoreName[] = ['kv', 'syncSubs', 'querySubs'];
+
+function withTimeout<T>(p: Promise<T>, what: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () =>
+        reject(new Error(`No answer within ${STEP_TIMEOUT_MS} ms: ${what}`)),
+      STEP_TIMEOUT_MS,
+    );
+    p.then(
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(timer);
+        reject(e);
+      },
+    );
+  });
+}
+
+function done(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? new Error('Transaction aborted'));
+  });
+}
+
+// Opens `name`. Resolves null only when the database does not exist (the
+// empty database the open created is deleted again); rejects when it exists
+// but cannot be opened, or on no answer within STEP_TIMEOUT_MS.
 function openIfExists(name: string): Promise<IDBDatabase | null> {
-  return new Promise((resolve) => {
+  let gaveUp = false;
+  const open = new Promise<IDBDatabase | null>((resolve, reject) => {
     let created = false;
     const request = indexedDB.open(name);
     request.onupgradeneeded = () => {
@@ -200,18 +218,34 @@ function openIfExists(name: string): Promise<IDBDatabase | null> {
       request.transaction?.abort();
       request.result.close();
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => {
-      if (created) void deleteDb(name).then(() => resolve(null));
-      else resolve(null);
+    request.onsuccess = () => {
+      const db = request.result;
+      if (gaveUp) {
+        db.close();
+        return;
+      }
+      db.onversionchange = () => db.close();
+      resolve(db);
     };
+    request.onerror = () => {
+      if (!created) {
+        reject(request.error ?? new Error(`Could not open ${name}`));
+        return;
+      }
+      void deleteDb(name).then(() => resolve(null));
+    };
+  });
+  return withTimeout(open, `open ${name}`).catch((e) => {
+    gaveUp = true;
+    throw e;
   });
 }
 
 async function dbExists(name: string): Promise<boolean> {
   if (typeof indexedDB.databases === 'function') {
     try {
-      return (await indexedDB.databases()).some((d) => d.name === name);
+      const dbs = await withTimeout(indexedDB.databases(), 'list databases');
+      return dbs.some((d) => d.name === name);
     } catch (_e) {}
   }
   const db = await openIfExists(name);
@@ -219,87 +253,127 @@ async function dbExists(name: string): Promise<boolean> {
   return !!db;
 }
 
+// Resolves once the delete succeeded, failed (logged), is blocked by another
+// tab (the browser deletes it when that tab closes it), or after
+// STEP_TIMEOUT_MS. The old database is empty by then, apart from its meta
+// record, so one that survives holds nothing to move again.
 function deleteDb(name: string): Promise<void> {
-  return new Promise((resolve) => {
+  const deleted = new Promise<void>((resolve) => {
     const request = indexedDB.deleteDatabase(name);
     request.onsuccess = () => resolve();
     request.onerror = (event) => {
       logErrorCb(`Could not delete the old database ${name}`)(event);
       resolve();
     };
-    // Another tab still has it open; the browser deletes it once that tab
-    // closes the connection.
     request.onblocked = () => resolve();
   });
+  return withTimeout(deleted, `delete ${name}`).catch(() => {});
 }
 
-function readAll(db: IDBDatabase): Promise<Map<string, Array<[string, any]>>> {
-  const names = storeNames.filter((n) => db.objectStoreNames.contains(n));
-  const result = new Map<string, Array<[string, any]>>();
-  if (!names.length) return Promise.resolve(result);
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(names, 'readonly');
-    for (const name of names) {
-      const entries: Array<[string, any]> = [];
-      result.set(name, entries);
-      const cursorReq = tx.objectStore(name).openCursor();
-      cursorReq.onsuccess = () => {
-        const cursor = cursorReq.result;
-        if (cursor) {
-          entries.push([cursor.key as string, cursor.value]);
-          cursor.continue();
-        }
-      };
+// The next CHUNK_SIZE entries of an old store, and its meta record.
+async function readChunk(
+  oldDb: IDBDatabase,
+  storeName: StoreInterfaceStoreName,
+): Promise<{ entries: Array<[string, any]>; meta: any; more: boolean }> {
+  const tx = oldDb.transaction(storeName, 'readonly');
+  const store = tx.objectStore(storeName);
+  const metaReq = store.get(META_KEY);
+  const cursorReq = store.openCursor();
+  const entries: Array<[string, any]> = [];
+  let more = false;
+  cursorReq.onsuccess = () => {
+    const cursor = cursorReq.result;
+    if (!cursor) return;
+    if (cursor.key === META_KEY) {
+      cursor.continue();
+    } else if (entries.length === CHUNK_SIZE) {
+      more = true;
+    } else {
+      entries.push([cursor.key as string, cursor.value]);
+      cursor.continue();
     }
-    tx.oncomplete = () => resolve(result);
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error);
-  });
+  };
+  await done(tx);
+  return { entries, meta: metaReq.result, more };
 }
 
-// Merges the old database into `db` in one transaction: it commits whole or
-// not at all.
-async function moveOldDb(name: string, db: IDBDatabase): Promise<void> {
+// Merges entries into the new store in one transaction.
+async function mergeChunk(
+  db: IDBDatabase,
+  storeName: StoreInterfaceStoreName,
+  oldEntries: Array<[string, any]>,
+): Promise<void> {
+  const tx = db.transaction(storeName, 'readwrite');
+  const store = tx.objectStore(storeName);
+  const keysReq = store.getAllKeys();
+  const metaReq = store.get(META_KEY);
+  const pendingReq = store.get('pendingMutations');
+  // Requests in a transaction complete in order.
+  pendingReq.onsuccess = () => {
+    const values = {
+      [META_KEY]: metaReq.result,
+      pendingMutations: pendingReq.result,
+    };
+    const writes = entriesToMove(
+      storeName,
+      oldEntries,
+      new Set(keysReq.result as string[]),
+      (k) => values[k],
+    );
+    for (const [k, v] of writes) {
+      store.put(v, k);
+    }
+  };
+  await done(tx);
+}
+
+async function removeKeys(
+  oldDb: IDBDatabase,
+  storeName: StoreInterfaceStoreName,
+  keys: string[],
+): Promise<void> {
+  const tx = oldDb.transaction(storeName, 'readwrite');
+  const store = tx.objectStore(storeName);
+  for (const k of keys) store.delete(k);
+  await done(tx);
+}
+
+// Moves the old database's entries chunk by chunk: each chunk is merged into
+// `db` in one transaction and only then removed from the old database. A
+// move that stops (closed tab, error, quota) goes on from there on the next
+// load, and what was moved is no longer in the old database, so it cannot
+// be merged a second time. Resolves false when the old database does not
+// exist; rejects when it cannot be read.
+async function moveOldDb(name: string, db: IDBDatabase): Promise<boolean> {
   const oldDb = await openIfExists(name);
-  if (!oldDb) return;
-  let old: Map<string, Array<[string, any]>>;
+  if (!oldDb) return false;
   try {
-    old = await readAll(oldDb);
+    for (const storeName of moveOrder) {
+      if (!oldDb.objectStoreNames.contains(storeName)) continue;
+      // Bounded in case another tab keeps writing the same keys.
+      for (let i = 0; i < 1000; i++) {
+        const { entries, meta, more } = await readChunk(oldDb, storeName);
+        if (!entries.length) break;
+        const withMeta: Array<[string, any]> =
+          meta === undefined ? entries : [[META_KEY, meta], ...entries];
+        await mergeChunk(db, storeName, withMeta);
+        await removeKeys(
+          oldDb,
+          storeName,
+          entries.map(([k]) => k),
+        );
+        if (!more) break;
+      }
+    }
   } finally {
     oldDb.close();
   }
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction([...storeNames], 'readwrite');
-    for (const storeName of storeNames) {
-      const oldEntries = old.get(storeName);
-      if (!oldEntries?.length) continue;
-      const store = tx.objectStore(storeName);
-      const keysReq = store.getAllKeys();
-      const metaReq = store.get(META_KEY);
-      const pendingReq = store.get('pendingMutations');
-      // Requests in a transaction complete in order.
-      pendingReq.onsuccess = () => {
-        const values = {
-          [META_KEY]: metaReq.result,
-          pendingMutations: pendingReq.result,
-        };
-        const writes = entriesToMove(
-          storeName,
-          oldEntries,
-          new Set(keysReq.result as string[]),
-          (k) => values[k],
-        );
-        for (const [k, v] of writes) {
-          store.put(v, k);
-        }
-      };
-    }
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error);
-  });
+  return true;
 }
 
+// Deletes an old database only after its entries were moved (moveOldDb or
+// upgrade5To6 resolved true). A database that could not be opened or read is
+// kept for the next load.
 async function moveOldDbs(
   appId: string,
   db: IDBDatabase,
@@ -308,13 +382,16 @@ async function moveOldDbs(
   const v6 = oldDbName(appId, 6);
   const v5 = oldDbName(appId, 5);
   if (await dbExists(v6)) {
-    await moveOldDb(v6, db);
-    await deleteDb(v6);
-    // The old client moved version 5 into version 6 when it created it.
-    if (await dbExists(v5)) await deleteDb(v5);
+    if (await moveOldDb(v6, db)) {
+      await deleteDb(v6);
+      // The old client moved version 5 into version 6 when it created it.
+      // Not waited for: a tab of the old client may still hold it open.
+      void dbExists(v5)
+        .then((exists) => (exists ? deleteDb(v5) : undefined))
+        .catch(() => {});
+    }
   } else if (created && (await dbExists(v5))) {
-    await upgrade5To6(appId, db);
-    await deleteDb(v5);
+    if (await upgrade5To6(appId, db)) await deleteDb(v5);
   }
 }
 

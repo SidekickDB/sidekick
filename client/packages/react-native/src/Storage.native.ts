@@ -59,7 +59,10 @@ class PrefixedKeys {
     );
   }
 
+  // The pending transactions first, so that a removal that stops halfway
+  // cannot leave them to be merged again.
   async removeAll(): Promise<void> {
+    await AsyncStorage.removeItem(this.makeKey('pendingMutations'));
     const keys = await this.getAllKeys();
     if (keys.length) {
       await AsyncStorage.multiRemove(keys.map((k) => this.makeKey(k)));

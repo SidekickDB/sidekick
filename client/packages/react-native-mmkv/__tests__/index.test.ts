@@ -68,3 +68,43 @@ test('creates nothing under the old name when there is none', async () => {
   await kv.setItem('currentUser', { id: 'u' });
   expect([...instances.keys()]).toEqual(['sidekick-a-kv']);
 });
+
+test('an unreadable value is left out and the rest moves', async () => {
+  instances.set(
+    `${OLD}-a-kv`,
+    new Map([
+      ['broken', '{not json'],
+      ['currentUser', JSON.stringify({ id: 'u1' })],
+    ]),
+  );
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+
+  const kv = new Store('a', 'kv');
+  expect(await kv.getItem('currentUser')).toEqual({ id: 'u1' });
+  expect(instances.has(`${OLD}-a-kv`)).toBe(false);
+});
+
+test('keeps the old instance when the copy fails', async () => {
+  instances.set(
+    `${OLD}-a-kv`,
+    new Map([['currentUser', JSON.stringify({ id: 'u1' })]]),
+  );
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const realSet = Map.prototype.set;
+  let fail = true;
+  vi.spyOn(Map.prototype, 'set').mockImplementation(function (
+    this: Map<any, any>,
+    k,
+    v,
+  ) {
+    if (fail && this === instances.get('sidekick-a-kv')) {
+      fail = false;
+      throw new Error('disk full');
+    }
+    return realSet.call(this, k, v);
+  });
+
+  const kv = new Store('a', 'kv');
+  expect(await kv.getItem('currentUser')).toBeNull();
+  expect(instances.get(`${OLD}-a-kv`)?.size).toBe(1);
+});

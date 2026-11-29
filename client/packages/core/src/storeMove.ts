@@ -95,8 +95,11 @@ export type MoveTarget = MoveSource & {
 
 /**
  * Merges `from` into `to` (see entriesToMove), then calls `removeFrom`. Never
- * rejects: when the merge fails, `from` is kept, the error is logged, and the
- * next start tries again.
+ * rejects. `removeFrom` runs only when the old store could be listed and the
+ * copy was written and read back (or there was nothing to copy); otherwise
+ * `from` is kept, the error is logged, and the next start tries again. A
+ * value that cannot be read (for example invalid JSON) is logged and left
+ * out, so it cannot stop the rest from moving.
  */
 export async function moveStore(
   storeName: StoreInterfaceStoreName,
@@ -108,7 +111,14 @@ export async function moveStore(
   try {
     const oldEntries: Array<[string, any]> = [];
     for (const key of await from.getAllKeys()) {
-      oldEntries.push([key, await from.getItem(key)]);
+      try {
+        oldEntries.push([key, await from.getItem(key)]);
+      } catch (e) {
+        console.error(
+          `Left out the unreadable key ${key} of the old ${storeName} store.`,
+          e,
+        );
+      }
     }
     if (oldEntries.length) {
       const newKeys = new Set(await to.getAllKeys());
@@ -119,7 +129,13 @@ export async function moveStore(
       const writes = entriesToMove(storeName, oldEntries, newKeys, (key) =>
         values.get(key),
       );
-      if (writes.length) await to.multiSet(writes);
+      if (writes.length) {
+        await to.multiSet(writes);
+        const written = new Set(await to.getAllKeys());
+        if (writes.some(([k]) => !written.has(k))) {
+          throw new Error('The copy was not written');
+        }
+      }
     }
   } catch (e) {
     console.error(

@@ -17,19 +17,14 @@ function asMoveSource(store: SQLiteStorage) {
 }
 
 // SidekickDB: one-time migration of the database stored under the old name
-// (moveStore in @sidekickdb/core says how it merges). Opening a database
-// creates its file, so the old one is only looked for while the new one is
-// still empty, and then deleted.
+// (moveStore in @sidekickdb/core says how it merges), looked for on every
+// start. Opening it creates the file when there is none; an empty one is
+// deleted again.
 async function moveOldStore(
   storeName: StoreInterfaceStoreName,
   store: SQLiteStorage,
   oldName: string,
 ): Promise<void> {
-  try {
-    if ((await store.getAllKeysAsync()).length) return;
-  } catch (_e) {
-    return;
-  }
   const old = new SQLiteStorage(oldName);
   await moveStore(
     storeName,
@@ -40,6 +35,9 @@ async function moveOldStore(
         store.multiSet(pairs.map(([k, v]) => [k, JSON.stringify(v)])),
     },
     async () => {
+      // Emptied first, so a file whose delete fails holds nothing to merge
+      // again.
+      await old.clearAsync();
       await old.closeAsync();
       await deleteDatabaseAsync(oldName);
     },

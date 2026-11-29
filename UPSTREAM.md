@@ -764,7 +764,9 @@ Old names that stay on purpose (the allowlist and guards in
 
 - The one-time migration lines that read the storage names of earlier
   releases, to move their data (`client/packages/core/src/storeMove.ts`, see
-  "Storage names" below; `ALLOWLIST`).
+  "Storage names" below; `ALLOWLIST`), and the dashboard's move of its
+  localStorage keys (`moveOldLocalStorageKeys` in `client/www/lib/config.ts`,
+  which no rule touches).
 - Effect `Context.Tag` ids such as `instant-cli/new/...` (internal, `GUARDS`).
 
 The CLI has no legacy-project support: it does not detect, alias or rewrite
@@ -891,10 +893,15 @@ users' devices.
 
 Each store moves what an earlier release stored under the old name when it
 opens (`client/packages/core/src/storeMove.ts`): it copies the keys the new
-store lacks, joins the queue of pending transactions, then deletes the old
-store; a failed copy keeps the old store for the next start. The browser
-checks for the old databases on every page load, so an old database that a
-tab still running an earlier release writes again is merged as well. The
+store lacks and joins the queues of pending transactions. An old store is
+deleted only after its entries were copied (and, on devices, read back) or
+when it holds nothing; one that cannot be opened or read is kept for the next
+start. In the browser the move runs on every page load, `kv` first, in
+chunks of 100 entries that are removed from the old database once copied;
+each open, listing or delete it waits for is bounded at 2 s, after which it
+stops for that load without deleting. AsyncStorage, MMKV and Expo SQLite look
+for the old store on every start. An old store that a client of an earlier
+release writes again (another tab, a downgrade) is merged the same way. The
 route handler expires the old cookie, the SSR helper moves it where cookies
 can be set, and `getUserFromRequest` reads it while it is the only one. The
 lines that name the old stores are in `ALLOWLIST`; they go when the owner
