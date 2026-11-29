@@ -9,9 +9,9 @@
    [sidekick.util.exception :as ex]
    [sidekick.util.tracer :as tracer]))
 
-(def sendgrid-froms
-  {"verify@auth-pm.instantdb.com" "verify@auth-sg.instantdb.com"
-   "verify@dash-pm.instantdb.com" "verify@auth-sg.instantdb.com"})
+;; SidekickDB: empty, so :sendgrid-hosted is never chosen (upstream: its own
+;; Postmark senders and their SendGrid equivalents).
+(def sendgrid-froms {})
 
 (defn missing-sender-message []
   (str "Email is configured on this server, but no sender address is set for "
@@ -61,7 +61,7 @@
          (not (config/postmark-send-enabled?)))
     :sendgrid
 
-    ;; Hosted: gated by the feature flag, and only for the known Instant
+    ;; Hosted: gated by the feature flag, and only for the known upstream
     ;; from-addresses that have a SendGrid equivalent.
     (and (flags/send-with-sendgrid?)
          (contains? sendgrid-froms from-email))

@@ -1556,9 +1556,6 @@ importers:
       '@heroicons/react':
         specifier: ^2.1.5
         version: 2.2.0(react@18.3.1)
-      '@marcbachmann/cel-js':
-        specifier: ^7.6.0
-        version: 7.6.0
       '@markdoc/markdoc':
         specifier: 0.1.13
         version: 0.1.13(@types/markdown-it@14.1.2)(@types/react@18.3.1)
@@ -1592,9 +1589,6 @@ importers:
       '@radix-ui/react-scroll-area':
         specifier: ^1.2.10
         version: 1.2.10(@types/react-dom@18.3.1)(@types/react@18.3.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@radix-ui/react-select':
-        specifier: ^2.2.6
-        version: 2.2.6(@types/react-dom@18.3.1)(@types/react@18.3.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@radix-ui/react-separator':
         specifier: ^1.1.8
         version: 1.1.8(@types/react-dom@18.3.1)(@types/react@18.3.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -1760,9 +1754,6 @@ importers:
       react-dom:
         specifier: ^18.3.1
         version: 18.3.1(react@18.3.1)
-      react-intersection-observer:
-        specifier: ^9.8.2
-        version: 9.15.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-markdown:
         specifier: ^10.1.0
         version: 10.1.0(@types/react@18.3.1)(react@18.3.1)
@@ -5117,11 +5108,6 @@ packages:
   '@mapbox/node-pre-gyp@2.0.0':
     resolution: {integrity: sha512-llMXd39jtP0HpQLVI37Bf1m2ADlEb35GYSh1SDSLsBhR+5iCxiNGlT31yqbNtVHygHAtMy6dWFERpU2JgufhPg==}
     engines: {node: '>=18'}
-    hasBin: true
-
-  '@marcbachmann/cel-js@7.6.0':
-    resolution: {integrity: sha512-oJmhyQIoWUDiwf9sjcbX0WnAFzXUvwksbSEctl/RCcDwp05m+kP00HtzqUb9snS3A4GOEna962R6nr65QH9ouA==}
-    engines: {node: '>=20.19.0'}
     hasBin: true
 
   '@markdoc/markdoc@0.1.13':
@@ -22854,8 +22840,6 @@ snapshots:
     transitivePeerDependencies:
       - encoding
       - supports-color
-
-  '@marcbachmann/cel-js@7.6.0': {}
 
   '@markdoc/markdoc@0.1.13(@types/markdown-it@14.1.2)(@types/react@18.3.1)':
     dependencies:

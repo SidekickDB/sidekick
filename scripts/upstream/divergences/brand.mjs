@@ -12,7 +12,7 @@ export default {
     "samples (InstantError) stay upstream's; header names are SidekickDB's (rename.mjs WIRE_RULES). Printed text in " +
     "client/packages/cli/src and create-instant-app/src: keep SidekickDB's wording and the plain-text title " +
     "in utils/title.ts; give a string upstream adds the same treatment, and update the tests that assert it. " +
-    "Starters under examples/ that create-sidekick-app offers and client/www/lib/intern/instant-rules.md: " +
+    "Starters under examples/ that create-sidekick-app offers and client/www/lib/intern/sidekick-rules.md: " +
     "keep SidekickDB in prose and titles, no image from instantdb.com, no Python SDK in the rules; after " +
     "editing the rules file copy it to create-instant-app/template/rules/AGENTS.md and mcp/rules/AGENTS.md (check.mjs compares them). " +
     "Starter READMEs keep the feedback line pointing at github.com/SidekickDB/sidekick/issues; drop the " +

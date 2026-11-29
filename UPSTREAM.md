@@ -361,7 +361,7 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
 - core `init()` requires `apiURI` (`MissingApiURIError`) and derives
   `websocketURI` from it (`client/packages/core/src/endpoints.ts`); the devtool
   loads nothing without `devtool.dashURI`.
-- The agent rules (`client/www/lib/intern/instant-rules.md` and its copies)
+- The agent rules (`client/www/lib/intern/sidekick-rules.md` and its copies)
   pass `apiURI` in the `init` samples, tell the agent to reuse the project's
   `apiURI`, and say where the CLI gets the server and dashboard URLs.
   `client/www/__tests__/docs-samples.test.ts` fails on a rules sample without
@@ -740,8 +740,8 @@ The self-hosted stack works without Instant infrastructure.
   refusal names the setting. `dash/routes.clj` sends
   `temporary_apps_default` to the superuser for
   `client/www/pages/intern/deployment-settings.tsx`. `create-sidekick-app`
-  (`src/login.ts`), the CLI's `init-without-files --temp`, the docs recipes
-  and the sandboxes show the server's message; the compose files, `swarm.yml`, `deploy-swarm.sh` and
+  (`src/login.ts`), the CLI's `init-without-files --temp` and the sandboxes
+  show the server's message; the compose files, `swarm.yml`, `deploy-swarm.sh` and
   `.env.example` pass the variable; the e2e, two-node smoke and benchmark
   stacks set it. At a sync, keep the default, the limits and the message, and
   port upstream's changes to the handler into this form.
@@ -831,6 +831,10 @@ a directory prefix or one file):
 | `client/packages/create-instant-app/` | `client/packages/create-sidekick-app/` |
 | `client/packages/create-instant-app/__tests__/e2e/create-instant-app.e2e.test.ts` | `client/packages/create-sidekick-app/__tests__/e2e/create-sidekick-app.e2e.test.ts` |
 | `client/www/app/docs/create-instant-app/` (route `/docs/create-instant-app`) | `client/www/app/docs/create-sidekick-app/` (route `/docs/create-sidekick-app`) |
+| `client/www/lib/intern/instant-rules.md` (the agent rules) | `client/www/lib/intern/sidekick-rules.md` |
+| `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md` |
+| `client/www/data/tutorial-snippets/todos-update-delete-instant.tsx` | `client/www/data/tutorial-snippets/todos-update-delete-sidekick.tsx` |
+| `client/sandbox/react-nextjs/app/api/{chat-instant,chat-instant-stream,instant}/` | `client/sandbox/react-nextjs/app/api/{chat-sidekick,chat-sidekick-stream,sidekick}/` (the routes are renamed only inside the sandbox app, `refsIn`) |
 | `server/src/instant/`, `server/test/instant/`, `server/src/java/instant/` | `server/src/sidekick/`, `server/test/sidekick/`, `server/src/java/sidekick/` (see "Server namespaces: `sidekick.*`") |
 | `instant.schema.*`, `instant.perms.*`, `instant.config.*`, `instant.email.*` anywhere under `client/` and `examples/` | `sidekick.schema.*`, `sidekick.perms.*`, `sidekick.config.*`, `sidekick.email.*` in the same directory |
 
@@ -843,7 +847,8 @@ names (the server's). Test data addresses at Instant's domain in
 `client/` and `examples/`).
 
 The normalizer rewrites references to a moved path (`packages/create-instant-app`,
-`/docs/create-instant-app`) in every file, also in the excluded directories
+`/docs/create-instant-app`) in every file (only under `refsIn` when a rule
+sets it), also in the excluded directories
 (`.github/`, `server/`, `self-hosting/`), where only the rules named in
 their own sections run besides it (environment variables, wire identifiers,
 server namespaces). The
@@ -1489,7 +1494,8 @@ project as SidekickDB:
   `.env.example`) and show `MissingEnv` or a message instead of loading a
   provider's script or calling it; the Expo sandbox's name, slug and scheme
   are `expo-sidekick`; the Stripe examples' metadata key is `sidekickUserId`.
-  Identifiers, routes and storage keys stay upstream's here. Resolving: prose
+  Identifiers, routes and storage keys stay upstream's here (the react-nextjs
+  API routes are moved, see "Moved paths"). Resolving: prose
   is edited by hand; take upstream's change to such a sentence and say
   SidekickDB again. Keep the env reads and never take upstream's client IDs,
   keys or project IDs.
@@ -1576,7 +1582,7 @@ project as SidekickDB:
   titles, UI text and comments, and six of them no longer load Instant's logo
   from www.instantdb.com. The Expo title is "My SidekickDB App" in the starter
   and in `create-sidekick-app/src/scaffold.ts`, which replaces it. The agent
-  rules (`client/www/lib/intern/instant-rules.md` and its identical copies
+  rules (`client/www/lib/intern/sidekick-rules.md` and its identical copies
   `create-sidekick-app/template/rules/AGENTS.md` and `mcp/rules/AGENTS.md`) say "SidekickDB" and do not
   mention the Python SDK.
 - Docs links in what the CLI and `create-sidekick-app` print and write, the
@@ -1978,6 +1984,100 @@ is resolved in the file at the new path; then `git rm` the old path. When
 upstream adds a namespace directory, add it to `SERVER_NS_DIRS`. A namespace
 name built at run time (`(str "instant." x)`) is not seen by the rules: look
 for one with `git grep -n '"instant'` in `server/` after a sync.
+`check.mjs` fails on a `current_setting(` or `set_config(` of an `instant.*`
+Postgres setting whose prefix is not in `PG_SETTINGS`: add the prefix there.
+
+`SERVER_TEXT_RULES` rename three more names in the same files:
+`signing-instant` (and `:signing-instant`, `bucketed-signing-instant`,
+`example-signing-instant`) to `signing-time`, the uberjar
+`instant-standalone.jar` to `sidekick-standalone.jar`
+(`server/build.clj`, `server/Dockerfile.self-hosted`), and the brand in the
+expansion of ISN ("Instant Sequence Number" to "Sequence Number"; the acronym
+and `isn` stay). Other point-in-time words (`date-str->instant`,
+`pg-epoch-instant`, a local named `instant`) are not the product's name and
+stay.
+
+Removed from upstream's server, all for its hosted service:
+
+- `GET /dash/admin-debug-uri` (`dash/routes.clj`), the `:debug-uri` error
+  hint (`server/src/sidekick/util/http.clj`) and `span-uri`, `honeycomb-uri`
+  and `athena-query` in `server/src/sidekick/util/tracer.clj` (upstream's
+  debug page, Honeycomb team and Athena tables).
+- Defaults on upstream's hosts in `server/src/sidekick/config.clj`
+  (`dashboard-origin` and `server-origin` for `:prod`/`:staging`,
+  `cloudfront-s3-url`), `server/src/sidekick/email_router.clj`
+  (`sendgrid-froms`) and the founders email of `ping-for-outreach`;
+  `config_test.clj` checks the two files name no upstream host.
+- `server/src/sidekick/dash/get_a_db.clj` (the getadb.com service), its routes
+  `POST /dash/apps/get_a_db` and `GET /dash/apps/get_a_db/:app_id`, and the
+  `get-a-db-app?` branch of `claim-app-post` in
+  `server/src/sidekick/dash/routes.clj`, which claims ephemeral apps only.
+  `server/src/tasks.clj` keeps the creator migration 105 seeds among the
+  bundled users whose login is disabled.
+
+Server prose, visible strings (the index page, the config app's title, the
+task messages, the welcome-email and analytics scripts), the CloudWatch
+namespaces and the development host `dev.sidekick.localhost` are SidekickDB's
+text, edited by hand.
+
+**Resolving those:** keep the removed code removed (a modify/delete conflict:
+`git rm`); `server/test/sidekick/dash/removed_routes_test.clj` must pass. In a
+prose conflict keep SidekickDB's wording and take upstream's other changes.
+
+### Removed: upstream's own site services and company pages
+
+Upstream's site hosts services and pages of its company that SidekickDB does
+not run. Deleted, with nothing that stays using them:
+
+- `client/sandbox/react-nextjs/pages/play/hazelcast.tsx` and
+  `hazelcast-broadcast.tsx` (they framed the deleted recipes); and, left unused
+  by the deletions, `client/www/components/BrowserChrome.tsx`,
+  `components/select.tsx`, `components/new-landing/CopyToClipboardButton.tsx`,
+  `lib/cel.ts` and the dependencies `react-intersection-observer`,
+  `@marcbachmann/cel-js` and `@radix-ui/react-select`.
+- `client/www/app/about/` (upstream's company story) with
+  `client/www/components/about/`, `client/www/public/img/about/` and its links;
+  no SidekickDB about page.
+- `client/www/app/api/webhooks/config/route.ts` (posted to upstream's Discord)
+  and its variables in `client/www/.env.example`.
+- `client/www/app/getadb/` (the getadb.com micro-site, which provisions apps
+  on upstream's hosted service), `client/www/middleware.ts` (only the
+  getadb.com host rewrite), `client/www/public/img/getadb-ghostty.png`, the
+  getadb variable in `client/www/.env.example` and its entry in
+  `client/www/__tests__/self-hosted-network.test.tsx`.
+- `client/www/app/hiring/`, `client/www/public/img/hiring/`,
+  `client/www/app/privacy/` and `client/www/app/terms/` (upstream's careers,
+  privacy policy and terms), with their links in
+  `client/www/components/marketingUi.tsx` (also the `/status` link) and
+  `client/www/components/new-landing/Footer.tsx`, their sitemap entries
+  (`client/www/next-sitemap.config.js`) and their og-preview entries
+  (`client/www/app/intern/og-preview/page.tsx`). SidekickDB writes no policy
+  of its own here.
+- `client/www/app/recipes/`, `client/www/lib/recipes/`, `client/www/recipes.ts`
+  and `demoConfig` in `client/www/lib/config.ts` (they ran against upstream's
+  demo server), with the Recipes link.
+- `client/www/lib/intern/docs-feedback/` (upstream's hosted docs-feedback app)
+  and the marketing demos that used it: `components/new-landing/LiveStreamDemo.tsx`,
+  the Storage and Presence demos of `components/new-landing/BatteriesForAI.tsx`
+  and the Photos card of `app/product/storage/content.tsx`; the feedback
+  variables in `client/www/.env.example`, `client/Makefile` and
+  `client/turbo.json`, and the example in `client/README.md`.
+- `client/www/lib/intern/skills-frontmatter.md` (input of the deleted skills
+  workflow).
+- `client/www/public/img/icon/figma-make.svg`,
+  `client/www/public/img/landing/dog-post.jpg` and
+  `client/www/public/img/landing/stream-clip.mp4`: images only the deleted
+  getadb page and demos used (the hiring and about images and
+  `getadb-ghostty.png` are listed with their pages).
+
+The operator pages under `client/www/pages/intern/` (`paid.tsx`, `top.jsx`,
+`overview.tsx`, `investor_updates.tsx`) stay: they are operator views that
+read the operator's own server.
+
+**Resolving:** a sync reports a modify/delete conflict for a deleted file
+upstream changed: delete it again (`git rm`). In the edited files take
+upstream's other changes and keep the links, demos and cards out. The server
+side of getadb (`server/src/sidekick/dash/get_a_db.clj`) is not part of this.
 
 ### Upstream sync tooling
 
@@ -2000,7 +2100,7 @@ for the person reviewing the sync PR.
 | No new build-time or runtime contact with Instant services | The same lists, plus the report's flag when `client/www/next.config.js` changes. Also look for new fetches in build scripts and Dockerfiles before building images |
 | Wire `versions` keys unchanged | `check.mjs` fails if a session `versions` key (`'@instantdb/<pkg>': version` in `client/packages/*/src`) disappears or appears under `@sidekickdb/` |
 | Rename leftovers | `check.mjs` fails if a changed file still needs the normalizer or has a leftover (an old name the rules do not rewrite and the allowlist does not cover) |
-| LLM rules copies | `client/www/lib/intern/instant-rules.md`, `client/packages/create-sidekick-app/template/rules/AGENTS.md` and `client/packages/mcp/rules/AGENTS.md` must stay byte-identical |
+| LLM rules copies | `client/www/lib/intern/sidekick-rules.md`, `client/packages/create-sidekick-app/template/rules/AGENTS.md` and `client/packages/mcp/rules/AGENTS.md` must stay byte-identical |
 | SidekickDB's version is above the server's version minimums | `check.mjs` fails and names the minimum (file, line, enclosing def) if `version.ts` is not above every version string literal (`x.y.z`, optional `v` and `-dev`) in `server/src/sidekick/reactive/session.clj` and `server/src/sidekick/dash/routes.clj`, whatever its name or form, and if either file has no version literal. Not seen: a minimum assembled at runtime, written as a version map by hand, or defined in another server file |
 | Conflict markers | none left in changed files |
 | Licence and attribution | `LICENSE.md` unchanged; this file still accurate |
@@ -2036,8 +2136,9 @@ instructions.
   `scripts/upstream/rename.mjs` (`from` and `to`, directory prefixes with a
   trailing slash or one file; a file before its directory; or `match` and
   `to` for a file name wherever it is, with a rule in `PATH_RULES` for its
-  references) and `refs` if text
-  names the path in a shorter form than the rule's own paths, move the files
+  references) and `refs` if text names the path in a shorter form than the
+  rule's own paths (`refsIn`, a path prefix, limits those rewrites to the
+  files under it), move the files
   with `node scripts/upstream/normalize-rename.mjs --all`, and add the row to
   "Moved paths" under "JS package rename". The rule also covers excluded
   directories: a rule for `server/` moves files there and rewrites references

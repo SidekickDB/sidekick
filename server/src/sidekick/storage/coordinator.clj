@@ -40,7 +40,7 @@
 ;; TODO(dww): open up create/update capability for the client sdks,
 ;;            but need to clean up if the create fails
 (defn upload-file!
-  "Uploads a file to S3 and tracks it in Instant. Returns a file id"
+  "Uploads a file to S3 and tracks it in SidekickDB. Returns a file id"
   [{:keys [app-id path current-user mode skip-perms-check?] :as ctx}
    file]
   (storage-beta/assert-storage-enabled! app-id)
@@ -81,7 +81,7 @@
                         (ex-cause e)))))))
 
 (defn delete-files!
-  "Deletes multiple files from Instant. S3 cleanup is handled by the storage sweeper."
+  "Deletes multiple files from SidekickDB. S3 cleanup is handled by the storage sweeper."
   [{:keys [app-id paths current-user skip-perms-check?]}]
   (storage-beta/assert-storage-enabled! app-id)
   (when (not skip-perms-check?)
@@ -93,7 +93,7 @@
     {:ids (mapv :id deleted)}))
 
 (defn delete-file!
-  "Deletes a file from Instant. S3 cleanup is handled by the storage sweeper."
+  "Deletes a file from SidekickDB. S3 cleanup is handled by the storage sweeper."
   [{:keys [app-id path current-user skip-perms-check?]}]
   (when (not skip-perms-check?)
     (assert-storage-permission! "delete" {:app-id app-id
@@ -106,7 +106,7 @@
 ;; -------------------------
 
 (defn create-upload-url!
-  "Creates a limited time url for uploading a file to Instant"
+  "Creates a limited time url for uploading a file to SidekickDB"
   [{:keys [app-id path skip-perms-check? current-user]}]
   (storage-beta/assert-storage-enabled! app-id)
   (when (not skip-perms-check?)
@@ -117,7 +117,7 @@
     (str config/server-origin "/storage/" upload-id "/consume-upload-url")))
 
 (defn consume-upload-url!
-  "Consume an Instant upload url and if it's valid kicks off our upload process"
+  "Consume an upload url and if it's valid kicks off our upload process"
   [{:keys [upload-id content-type content-length]} file]
   (let [{app-id :app_id path :path expired-at :expired_at}
         (app-upload-url-model/consume! {:upload-id upload-id})]
@@ -135,7 +135,7 @@
       :skip-perms-check? true} file)))
 
 (defn create-download-url
-  "Returns a temporary url for downloading a file from Instant"
+  "Returns a temporary url for downloading a file from SidekickDB"
   [{:keys [app-id path skip-perms-check? current-user]}]
   (storage-beta/assert-storage-enabled! app-id)
   (when (not skip-perms-check?)

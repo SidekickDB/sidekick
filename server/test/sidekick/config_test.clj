@@ -67,7 +67,7 @@
         (is (= "http://storage:9000" (config/s3-public-endpoint)))))))
 
 (deftest no-instant-aws-account-fallbacks-test
-  (testing "config has no resources in Instant's AWS account as defaults"
+  (testing "config has no resources in upstream's AWS account as defaults"
     (is (not (re-find #"597134865416"
                       (slurp (io/resource "sidekick/config.clj"))))))
 
@@ -96,6 +96,19 @@
       (is (nil? (:email (config/app-email-sender)))))
     (when-not (env/getenv "SIDEKICK_TEAM_EMAIL_SENDER_EMAIL")
       (is (nil? (:email (config/team-email-sender)))))))
+
+(deftest no-instant-host-defaults-test
+  (testing "config and the email router name no host of upstream's service"
+    (doseq [f ["sidekick/config.clj" "sidekick/email_router.clj"]]
+      (is (not (re-find #"instantdb\.com" (slurp (io/resource f)))) f)))
+  (testing "no CloudFront host for any bucket"
+    (is (= {} config/cloudfront-s3-url)))
+  (testing "the origins fall back to localhost, whatever the environment"
+    (when-not (System/getenv "SIDEKICK_DASHBOARD_URL")
+      (doseq [env [:prod :staging :dev]]
+        (is (= "http://localhost:3000" (config/dashboard-origin {:env env})))))
+    (when-not (System/getenv "SIDEKICK_BACKEND_URL")
+      (is (re-find #"^http://localhost:\d+$" config/server-origin)))))
 
 (deftest missing-email-sender-env-vars-test
   (with-redefs [config/dashboard-email-sender (constantly {:name "D" :email "login@example.com"})

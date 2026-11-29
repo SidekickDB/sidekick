@@ -1,6 +1,6 @@
-# About InstantDB
+# About SidekickDB
 
-Instant is the Modern Firebase. With Instant you can easily build realtime and collaborative apps. You can get started for free at https://instantdb.com
+SidekickDB is a realtime database with a sync engine that you can host yourself. With SidekickDB you can easily build realtime and collaborative apps. Its docs are at https://sidekickdb.co/docs
 
 # How to use Instant in projects
 
@@ -676,16 +676,16 @@ The bullets below are links to the InstantDB documentation. They provide detaile
 
 Fetch the URL for a topic to learn more about it.
 
-- [Common mistakes](https://instantdb.com/docs/common-mistakes.md): Common mistakes when working with Instant
-- [Initializing Instant](https://instantdb.com/docs/init.md): How to integrate Instant with your app.
-- [Modeling data](https://instantdb.com/docs/modeling-data.md): How to model data with Instant's schema.
-- [Writing data](https://instantdb.com/docs/instaml.md): How to write data with Instant using InstaML.
-- [Reading data](https://instantdb.com/docs/instaql.md): How to read data with Instant using InstaQL.
-- [Instant on the Backend](https://instantdb.com/docs/backend.md): How to use Instant on the server with the Admin SDK.
-- [Patterns](https://instantdb.com/docs/patterns.md): Common patterns for working with InstantDB.
-- [Auth](https://instantdb.com/docs/auth.md): Instant supports magic code, OAuth, Clerk, and custom auth.
-- [Auth](https://instantdb.com/docs/auth/magic-codes.md): How to add magic code auth to your Instant app.
-- [Managing users](https://instantdb.com/docs/users.md): How to manage users in your Instant app.
-- [Presence, Cursors, and Activity](https://instantdb.com/docs/presence-and-topics.md): How to add ephemeral features like presence and cursors to your Instant app.
-- [Instant CLI](https://instantdb.com/docs/cli.md): How to use the Instant CLI to manage schema.
-- [Storage](https://instantdb.com/docs/storage.md): How to upload and serve files with Instant.
+- [Common mistakes](https://sidekickdb.co/docs/common-mistakes.md): Common mistakes when working with Instant
+- [Initializing Instant](https://sidekickdb.co/docs/init.md): How to integrate Instant with your app.
+- [Modeling data](https://sidekickdb.co/docs/modeling-data.md): How to model data with Instant's schema.
+- [Writing data](https://sidekickdb.co/docs/instaml.md): How to write data with Instant using InstaML.
+- [Reading data](https://sidekickdb.co/docs/instaql.md): How to read data with Instant using InstaQL.
+- [Instant on the Backend](https://sidekickdb.co/docs/backend.md): How to use Instant on the server with the Admin SDK.
+- [Patterns](https://sidekickdb.co/docs/patterns.md): Common patterns for working with InstantDB.
+- [Auth](https://sidekickdb.co/docs/auth.md): Instant supports magic code, OAuth, Clerk, and custom auth.
+- [Auth](https://sidekickdb.co/docs/auth/magic-codes.md): How to add magic code auth to your Instant app.
+- [Managing users](https://sidekickdb.co/docs/users.md): How to manage users in your Instant app.
+- [Presence, Cursors, and Activity](https://sidekickdb.co/docs/presence-and-topics.md): How to add ephemeral features like presence and cursors to your Instant app.
+- [Instant CLI](https://sidekickdb.co/docs/cli.md): How to use the Instant CLI to manage schema.
+- [Storage](https://sidekickdb.co/docs/storage.md): How to upload and serve files with Instant.

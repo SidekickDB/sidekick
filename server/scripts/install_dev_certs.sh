@@ -8,7 +8,7 @@ brew install nss
 mkcert -install
 mkdir -p dev-resources/certs
 cd dev-resources/certs
-DOMAIN="dev.instantdb.com"
+DOMAIN="dev.sidekick.localhost"
 mkcert ${DOMAIN}
 
 CA_ROOT="$(mkcert -CAROOT)/rootCA.pem"

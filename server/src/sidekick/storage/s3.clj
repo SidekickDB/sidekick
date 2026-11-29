@@ -199,7 +199,7 @@
   [object-key]
   (last (string/split object-key #"/")))
 
-;; Instant <> S3 integration
+;; SidekickDB <> S3 integration
 ;; ----------------------
 
 (def ^Tika tika (Tika.))
@@ -295,8 +295,8 @@
                        location-ids)]
     (s3-util/delete-objects-paginated (s3-client) bucket-name location-keys)))
 
-(defn bucketed-signing-instant
-  "AWS URLs depend on the signing-instant.
+(defn bucketed-signing-time
+  "AWS URLs depend on the signing-time.
 
   We want to keep URLs stable: repeated calls to the same object should return
   the same URL, so that browsers can cache the object.
@@ -311,7 +311,7 @@
 (defn location-id-url [app-id location-id]
   (if-let [mock *s3-mock*]
     ((:location-id-url mock) app-id location-id)
-    (let [signing-instant (bucketed-signing-instant)
+    (let [signing-time (bucketed-signing-time)
           duration (Duration/ofDays 7)
           object-key (->object-key app-id location-id)]
       (str (s3-util/generate-presigned-url
@@ -321,7 +321,7 @@
              :bucket-name bucket-name
              :key object-key
              :duration duration
-             :signing-instant signing-instant})))))
+             :signing-time signing-time})))))
 
 (defn create-signed-download-url! [app-id location-id]
   (when location-id

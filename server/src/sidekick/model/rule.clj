@@ -277,7 +277,7 @@
        (recur (next paths))))))
 
 (defn- internal-etype?
-  "Instant manages these namespaces, so they always use their built-in rules."
+  "The server manages these namespaces, so they always use their built-in rules."
   [etype]
   (and (contains? system-catalog/all-etypes etype)
        (not (contains? system-catalog/editable-etypes etype))))

@@ -10,7 +10,6 @@
             [sidekick.backup :as backup]
             [sidekick.dash.admin :as dash-admin]
             [sidekick.dash.ephemeral-app :as ephemeral-app]
-            [sidekick.dash.get-a-db :as get-a-db]
             [sidekick.db.app-backup-jobs :as app-backup-jobs]
             [sidekick.db.app-restore-jobs :as app-restore-jobs]
             [sidekick.db.indexing-jobs :as indexing-jobs]
@@ -182,8 +181,7 @@
 (defn ping-for-outreach [user-id]
   (when (config/prod?)
     (let [{user-id :id email :email} (instant-user-model/get-by-id! {:id user-id})
-          outreach (outreach-model/get-by-user-id {:user-id user-id})
-          turn (rand-nth ["Stopa" "Joe"])]
+          outreach (outreach-model/get-by-user-id {:user-id user-id})]
       (if outreach
         (log/infof "ignoring outreach for user = %s" user-id)
         (do
@@ -191,18 +189,8 @@
           (discord/send!
            config/discord-signups-channel-id
            (str "🎉 A new user signed up! Say hi to " "`" email "`"))
-          (postmark/send!
-           {:from "Instant Assistant <hello@pm.instantdb.com>"
-            :to "founders@instantdb.com"
-            :reply-to email
-            :subject (str "New sign up! " email " -- turn: " turn)
-            :html
-            (str
-             "<div>
-                <p>Hey hey! We just got a new sign up</p>
-                <p>Email: <a href=\"mailto:" email "\">" email "</a></p>
-                <p>" turn ", it's on you to send the ping :). Research and let's find out why they're peeking at Instant!</p>
-              </div>")}))))))
+          ;; SidekickDB: no email to upstream's founders about the sign-up.
+          nil)))))
 
 (comment
   (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
@@ -240,7 +228,7 @@
   (def m {:code (string-util/rand-num-str 6)})
   (email-router/send-structured! (magic-code-email {:user user :magic-code m})))
 
-;; SidekickDB: "this deployment" (upstream names Instant here).
+;; SidekickDB: "this deployment" (upstream names its product here).
 (def dashboard-signup-denied-message
   "This email is not allowed to sign up for this deployment.")
 
@@ -267,7 +255,7 @@
                     {:id (UUID/randomUUID)
                      :code (instant-user-magic-code-model/rand-code)
                      :user-id user-id})]
-    ;; SidekickDB: the banner names SidekickDB (upstream: INSTANT).
+    ;; SidekickDB: the banner names SidekickDB (upstream: its product name in capitals).
     (when-not (config/email-send-enabled?)
       (log/infof (str "\n"
                       "============================================================\n"
@@ -411,31 +399,8 @@
     (assert-admin-email! email)
     (response/ok {:apps (dash-admin/get-storage-metrics)})))
 
-(defn admin-debug-uri-get [req]
-  (let [{:keys [email]} (req->auth-user! req)
-        _ (assert-admin-email! email)
-        trace-id (ex/get-param! req [:params :trace-id] string-util/coerce-non-blank-str)
-        span-id (ex/get-param! req [:params :span-id] string-util/coerce-non-blank-str)]
-
-    ;; Make sure our trace-id and span-id are valid
-    (try
-      (crypt-util/hex-string->bytes trace-id)
-      (catch Exception _
-        (ex/throw+ {::ex/type ::ex/param-malformed
-                    ::ex/message "Invalid trace id"
-                    ::ex/hint {:trace-id trace-id}})))
-    (try
-      (crypt-util/hex-string->bytes span-id)
-      (catch Exception _
-        (ex/throw+ {::ex/type ::ex/param-malformed
-                    ::ex/message "Invalid span id"
-                    ::ex/hint {:span-id span-id}})))
-
-    (response/ok {:urls [{:label "View trace in Honeycomb"
-                          :url (tracer/honeycomb-uri {:trace-id trace-id
-                                                      :span-id span-id})}
-                         (merge {:label "Search trace in Athena"}
-                                (tracer/athena-query {:trace-id trace-id}))]})))
+;; SidekickDB: upstream's admin-debug-uri-get (GET /dash/admin-debug-uri, links
+;; from an error's trace to upstream's Honeycomb and Athena) is removed.
 
 ;; ---
 ;; Restore
@@ -811,21 +776,20 @@
                                                :client_id :created_at])})))
 
 (defn claim-app-post
-  "Users can claim two kinds of apps:
+  "Users can claim ephemeral apps.
 
-  1. Ephemeral Apps
-  2. Apps made by getadb.com"
+  SidekickDB: upstream also lets users claim the apps its getadb.com service
+  created; that service's code is removed."
   [req]
   (let [app-id (ex/get-param! req [:params :app_id] uuid-util/coerce)
         token (ex/get-param! req [:body :token] uuid-util/coerce)
         {user-id :id user-email :email} (req->auth-user! req)
         {app-creator-id :creator_id} (app-model/get-by-id! {:id app-id})
 
-        ephemeral-app? (= (:id @ephemeral-app/ephemeral-creator) app-creator-id)
-        get-a-db-app? (= (:id @get-a-db/get-a-db-creator) app-creator-id)]
+        ephemeral-app? (= (:id @ephemeral-app/ephemeral-creator) app-creator-id)]
     (ex/assert-permitted!
      :claimable-app?
-     app-id (or ephemeral-app? get-a-db-app?))
+     app-id ephemeral-app?)
     ;; make sure the request comes with a valid admin token
     (app-admin-token-model/fetch! {:app-id app-id :token token})
     (app-model/change-creator! {:id app-id
@@ -833,7 +797,6 @@
     (posthog/capture! user-email
                       "app:claim"
                       {:ephemeral-app? ephemeral-app?
-                       :get-a-db-app? get-a-db-app?
                        :app-id  (str app-id)
                        :user-id (str user-id)
                        :$email  user-email
@@ -1222,7 +1185,7 @@
     ;; SidekickDB: a structured letter for email-router, so the invite goes
     ;; through whichever provider is configured. Upstream builds a Postmark
     ;; request and calls postmark/send! directly. The subject and the link
-    ;; text say SidekickDB (upstream: Instant).
+    ;; text say SidekickDB (upstream: its product name).
     {:from {:name sender-name
             :email sender-email}
      :to [{:email invitee-email}]
@@ -1602,8 +1565,8 @@
   (def tmpl-res (email-template-post (assoc (fixtures/mock-app-req any-app) :body {:email-type "magic-code"
                                                                                    :subject "Hey {user_email}! Your code for '{app_title}' is: {code}"
                                                                                    :body "<b>{codes}</b>"
-                                                                                   :sender-email "instant-test-7@marky.fyi"
-                                                                                   :sender-name "Marky at Instant"})))
+                                                                                   :sender-email "sender-test@example.com"
+                                                                                   :sender-name "Sender Test"})))
   (def tmpl-id (str (get-in tmpl-res [:body :id])))
   (email-template-delete (assoc-in (fixtures/mock-app-req any-app) [:params :id] tmpl-id)))
 
@@ -1949,7 +1912,7 @@
               :method :get
               :bucket-name (backup/backups-bucket-name!)
               :key object-key
-              :signing-instant (Instant/now)
+              :signing-time (Instant/now)
               :duration (Duration/ofHours 1)})]
     (response/ok {:url (str url)})))
 
@@ -1993,7 +1956,7 @@
                                :method :get
                                :bucket-name config/s3-bucket-name
                                :key (storage-s3/->object-key app-id location-id)
-                               :signing-instant (Instant/now)
+                               :signing-time (Instant/now)
                                :duration (Duration/ofHours 12)})]
                      (.write writer ^String (json/->json {:locationId location-id
                                                           :path (get entity "path")
@@ -2424,7 +2387,7 @@
 
 (defn oauth-app-post
   "Updates an existing OAuth platform app.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :collaborator req)
@@ -2475,7 +2438,7 @@
 
 (defn oauth-app-delete
   "Deletes an existing OAuth app.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :admin req)
@@ -2489,7 +2452,7 @@
 
 (defn oauth-app-client-delete
   "Deletes an existing OAuth app client.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app client."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :admin req)
@@ -2503,7 +2466,7 @@
 
 (defn oauth-app-clients-post
   "Create a new OAuth client for an OAuth app.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app client."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :collaborator req)
@@ -2540,7 +2503,7 @@
 
 (defn oauth-app-client-post
   "Update an existing OAuth app client.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app client."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :collaborator req)
@@ -2576,7 +2539,7 @@
 
 (defn oauth-app-client-secrets
   "Create a new OAuth app client secret.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app client."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :collaborator req)
@@ -2593,7 +2556,7 @@
 
 (defn oauth-app-client-secret-delete
   "Delete an existing OAuth app client secret.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app client secret."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :collaborator req)
@@ -2651,7 +2614,6 @@
   (GET "/dash/investor_updates" [] admin-investor-updates-get)
   (GET "/dash/overview/daily" [] admin-overview-daily-get)
   (GET "/dash/overview/minute" [] admin-overview-minute-get)
-  (GET "/dash/admin-debug-uri" [] admin-debug-uri-get)
   (POST "/dash/restores/zip" [] restore-zip-post)
   (GET "/dash/restore-jobs" [] restore-jobs-get)
   (GET "/dash/restore-jobs/:id" [] restore-job-get)
@@ -2678,8 +2640,6 @@
   (POST "/dash/apps/ephemeral/:app_id/claim" [] claim-app-post)
   (POST "/dash/apps/:app_id/claim" [] claim-app-post)
 
-  (GET "/dash/apps/get_a_db/:app_id" [] get-a-db/http-get-handler)
-  (POST "/dash/apps/get_a_db" [] get-a-db/http-post-handler)
 
   (GET "/dash/apps/:app_id/auth" [] dash-apps-auth-get)
   (POST "/dash/apps/:app_id/authorized_redirect_origins" [] authorized-redirect-origins-post)

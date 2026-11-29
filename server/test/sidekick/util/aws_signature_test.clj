@@ -11,7 +11,7 @@
 
 (def example-aws-access-key "AKIAIOSFODNN7EXAMPLE")
 (def example-aws-secret-key "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY")
-(def example-signing-instant (Instant/parse "2013-05-24T00:00:00Z"))
+(def example-signing-time (Instant/parse "2013-05-24T00:00:00Z"))
 (def example-bucket-name "examplebucket")
 (def example-region "us-east-1")
 
@@ -25,13 +25,13 @@
                       :service "s3"
                       :path "/test.txt"
 
-                      :signing-instant example-signing-instant
+                      :signing-time example-signing-time
 
                       :headers {"host" (aws-sig/s3-host example-region
                                                         example-bucket-name)
                                 "range" "bytes=0-9"
                                 "x-amz-date" (aws-sig/instant->amz-date
-                                              example-signing-instant)
+                                              example-signing-time)
                                 "x-amz-content-sha256" aws-sig/empty-sha256}})]
     (testing "canonical-request-str"
       (is (= ["GET"
@@ -76,13 +76,13 @@
                       :service "s3"
                       :path "/test$file.text"
 
-                      :signing-instant example-signing-instant
+                      :signing-time example-signing-time
 
                       :headers {"host" (aws-sig/s3-host example-region
                                                         example-bucket-name)
                                 "date" "Fri, 24 May 2013 00:00:00 GMT"
                                 "x-amz-date" (aws-sig/instant->amz-date
-                                              example-signing-instant)
+                                              example-signing-time)
                                 "x-amz-storage-class" "REDUCED_REDUNDANCY"
                                 "x-amz-content-sha256" "44ce7dd67c959e0d3524ffac1771dfbba87d2b6b4b4e99e42034a8b803f8b072"}})]
 
@@ -129,12 +129,12 @@
                       :path "/"
                       :query {"lifecycle" ""}
 
-                      :signing-instant example-signing-instant
+                      :signing-time example-signing-time
 
                       :headers {"host" (aws-sig/s3-host example-region
                                                         example-bucket-name)
                                 "x-amz-date" (aws-sig/instant->amz-date
-                                              example-signing-instant)
+                                              example-signing-time)
                                 "x-amz-content-sha256" aws-sig/empty-sha256}})]
     (testing "canonical-request-str"
       (is (= ["GET"
@@ -177,12 +177,12 @@
                       :query {"max-keys" 2
                               "prefix" "J"}
 
-                      :signing-instant example-signing-instant
+                      :signing-time example-signing-time
 
                       :headers {"host" (aws-sig/s3-host example-region
                                                         example-bucket-name)
                                 "x-amz-date" (aws-sig/instant->amz-date
-                                              example-signing-instant)
+                                              example-signing-time)
                                 "x-amz-content-sha256" aws-sig/empty-sha256}})]
     (testing "canonical-request-str"
       (is (= ["GET"
@@ -228,7 +228,7 @@
                   :region example-region
                   :method :get
                   :bucket example-bucket-name
-                  :signing-instant example-signing-instant
+                  :signing-time example-signing-time
                   :expires-duration (Duration/ofSeconds 400)
                   :path (storage-s3/->object-key example-app-id example-location-id)})
         put-req (aws-sig/presign-s3-url
@@ -237,7 +237,7 @@
                   :region example-region
                   :method :put
                   :bucket example-bucket-name
-                  :signing-instant example-signing-instant
+                  :signing-time example-signing-time
                   :expires-duration (Duration/ofSeconds 400)
                   :path (storage-s3/->object-key example-app-id example-location-id)})]
     (is (=
