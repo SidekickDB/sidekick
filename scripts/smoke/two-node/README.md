@@ -50,7 +50,18 @@ unless the migrations ran to the latest one and are not dirty, nothing in the
 database is still named for the old project, the server connects as
 `sidekick` to `sidekick`, the row counts are unchanged, node B returns the
 app's data, and both probe files and their tags are in the new buckets. The
-checks above then run on the upgraded stack.
+checks above then run on the upgraded stack. Each data check records what
+its session received from the server (`trace` in `result.json`).
+
+With `--restart`, it also writes data before node A restarts and reads it
+afterwards through new sessions on both nodes.
+
+Two limits. `renameDatabase` and `copyBuckets` in `run.mjs` repeat the
+README's commands rather than reading them, so a change to one must be made
+to the other by hand. And once a server image with migration
+`127_sidekick_names` is released as `latest`, upgrading from `latest` no
+longer runs that migration; pass `upgrade_from` with an older image (such as
+`ghcr.io/sidekickdb/server:v2.0.3`) to test it again.
 
 It runs on GitHub Actions in `.github/workflows/sidekick-two-node-smoke.yml`.
 

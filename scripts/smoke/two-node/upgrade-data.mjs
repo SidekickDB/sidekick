@@ -69,9 +69,12 @@ function traced(db, session) {
   return { db, session, ms };
 }
 
-// Resolves once the query returns exactly `want`, and records every result
-// before it (see `trace`). On a timeout it names the last result.
-function query({ db, session, ms }, want) {
+// The query's first result, which comes from the server's add-query-ok (the
+// session's store is in memory and new). With `wait`, resolves instead once a
+// result equals `want`: a write made through another session may still be on
+// its way. Every result is recorded (see `trace`); on a timeout the error
+// names the last one.
+function query({ db, session, ms }, want, { wait = false } = {}) {
   let last = null;
   return withTimeout(
     new Promise((resolve, reject) => {
@@ -80,7 +83,8 @@ function query({ db, session, ms }, want) {
         if (!resp.data) return;
         last = sorted(resp.data.items);
         trace.push({ session, ms: ms(), callback_items: last.length });
-        if (JSON.stringify(last) === JSON.stringify(want)) resolve(last);
+        if (!wait || JSON.stringify(last) === JSON.stringify(want))
+          resolve(last);
       });
     }),
     timeoutMs,
@@ -111,11 +115,13 @@ try {
       timeoutMs,
       `transact on ${url}`,
     );
-    // A second session reads what the server stored, not the first
-    // session's own pending changes.
+    // transact resolves with status "enqueued" when the session is not
+    // connected yet, and the first session's own query shows its pending
+    // changes. A second session sees only what the server stored, and waits
+    // for it: the write may still be on its way.
     const check = openDb(url, app.id, "upgrade-write-check");
     try {
-      await query(traced(check, "write-check"), items);
+      await query(traced(check, "write-check"), items, { wait: true });
     } finally {
       check.shutdown();
     }
@@ -125,7 +131,12 @@ try {
     const saved = JSON.parse(fs.readFileSync(args.file, "utf8"));
     db = openDb(url, saved.app_id, `upgrade-read-${Date.now()}`);
     result.app_id = saved.app_id;
-    result.items = (await query(traced(db, "read"), saved.items)).length;
+    const read = await query(traced(db, "read"), saved.items);
+    result.items = read.length;
+    if (JSON.stringify(read) !== JSON.stringify(saved.items))
+      throw new Error(
+        `expected ${JSON.stringify(saved.items)}, got ${JSON.stringify(read)}`,
+      );
   } else {
     throw new Error(`unknown mode ${mode}: write or read`);
   }

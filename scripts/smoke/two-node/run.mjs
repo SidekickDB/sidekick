@@ -426,17 +426,22 @@ function renameDatabase() {
     `select 'create role sidekick_rename login superuser' where not exists (select from pg_roles where rolname = 'sidekick_rename') \\gexec\n`,
     '-U "$POSTGRES_USER" -d postgres',
   );
-  psql(
+  const kept = psql(
     [
       `select 'alter database ${OLD} rename to sidekick' where exists (select from pg_database where datname = '${OLD}') \\gexec`,
       `select 'alter role ${OLD} rename to sidekick' where exists (select from pg_roles where rolname = '${OLD}') \\gexec`,
-      "\\getenv password POSTGRES_PASSWORD",
-      "alter role sidekick password :'password';",
+      "select case when rolpassword like 'SCRAM-SHA-256$%' then 'password kept' else 'set the password again' end from pg_authid where rolname = 'sidekick';",
       "",
     ].join("\n"),
     "-U sidekick_rename -d postgres",
   );
+  if (kept !== "password kept") throw new Error(`renamed user: ${kept}`);
   psql("drop role sidekick_rename;\n", "-U sidekick -d sidekick");
+  const left = psql(
+    "select rolname from pg_roles where rolname = 'sidekick_rename';\n",
+    "-U sidekick -d sidekick",
+  );
+  if (left) throw new Error("the temporary user sidekick_rename is still there");
 }
 
 function copyBuckets() {
