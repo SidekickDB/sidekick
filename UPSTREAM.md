@@ -360,7 +360,7 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
   `<Explorer>` require `apiURI`; resumable-stream falls back only to
   `INSTANT_API_URI`.
 - CLI and create-sidekick-app need `INSTANT_CLI_API_URI` (or `apiURI` in
-  `instant.config.ts`, or `INSTANT_CLI_DEV` for localhost) and fail otherwise;
+  `sidekick.config.ts`, or `INSTANT_CLI_DEV` for localhost) and fail otherwise;
   dashboard commands need `INSTANT_CLI_DASH_URI` / `dashURI`.
 - MCP uses `--api-url` or `INSTANT_API_URL`, and hosted mode requires it.
 - core `init()` requires `apiURI` (`MissingApiURIError`) and derives
@@ -740,7 +740,7 @@ the change into that form.
 | Upstream | SidekickDB |
 |---|---|
 | `@instantdb/<name>` (admin, components, core, expo-sqlite, mcp, platform, react, react-common, react-native, react-native-mmkv, resumable-stream, solidjs, svelte, version, vue, webhooks) | `@sidekickdb/<name>` |
-| `instant-cli` (package and binary) | package `@sidekickdb/cli`, binaries `sidekick-cli` and `instant-cli` (alias) |
+| `instant-cli` (package and binary) | package `@sidekickdb/cli`, binary `sidekick-cli` |
 | `create-instant-app` | `create-sidekick-app`, also its directory and docs route (see "Moved paths" below) |
 
 Runner forms: `npx @sidekickdb/cli`, `pnpm dlx --package=@sidekickdb/cli sidekick-cli`,
@@ -752,10 +752,11 @@ Old names that stay on purpose (the allowlist and guards in
 - wire identifiers: session `versions` keys such as `'@instantdb/core': version`,
   the `X-Instant-Source` header values, the CLI `User-Agent` and the
   `instant-cli-version` header, `BroadcastChannel('@instantdb')`, Effect
-  `Context.Tag` ids such as `instant-cli/new/...`;
-- legacy-project detection and aliasing in the CLI (`projectInfo.ts`,
-  `loadConfig.ts`, `findConfigCandidates.ts`, `legacyPackageCompat.test.ts`);
-- the `instant-cli` binary alias in `client/packages/cli/package.json`.
+  `Context.Tag` ids such as `instant-cli/new/...`.
+
+The CLI has no legacy-project support: it does not detect, alias or rewrite
+`@instantdb/*` packages, and it ships no `instant-cli` binary (the
+`pkg-bin-cli` rule renames upstream's `bin` entry).
 
 Never renamed (excluded paths): `server/` (including `server/flags-config`),
 `self-hosting/`, `.github/`, `LICENSE.md`, `UPSTREAM.md`,
@@ -788,6 +789,13 @@ a directory prefix or one file):
 | `client/packages/create-instant-app/` | `client/packages/create-sidekick-app/` |
 | `client/packages/create-instant-app/__tests__/e2e/create-instant-app.e2e.test.ts` | `client/packages/create-sidekick-app/__tests__/e2e/create-sidekick-app.e2e.test.ts` |
 | `client/www/app/docs/create-instant-app/` (route `/docs/create-instant-app`) | `client/www/app/docs/create-sidekick-app/` (route `/docs/create-sidekick-app`) |
+| `instant.schema.*`, `instant.perms.*`, `instant.config.*`, `instant.email.*` anywhere under `client/` and `examples/` | `sidekick.schema.*`, `sidekick.perms.*`, `sidekick.config.*`, `sidekick.email.*` in the same directory |
+
+The config file rule is a `match` rule (a regex for the whole path); its
+references (`'../instant.schema'`, `instant.perms.ts`) are rewritten by the
+`config-file` rule outside the excluded paths. `server/flags-config` keeps its
+names (the server's). Test data addresses at Instant's domain in
+`client/packages/` become `example.com` (`fixture-email`).
 
 The normalizer rewrites references to a moved path (`packages/create-instant-app`,
 `/docs/create-instant-app`) in every file, also in the excluded directories
@@ -821,9 +829,10 @@ below), and normalize again.
 
 ### Configuration names: `SIDEKICK_*` and `sidekick.*`
 
-Every `INSTANT_*` variable can also be set as `SIDEKICK_*`, and the CLI's
-`instant.config`, `instant.schema`, `instant.perms` and `instant.email` files
-can be named `sidekick.*`. The SidekickDB name wins when both exist; a blank
+The CLI's and create-sidekick-app's config files are `sidekick.config`,
+`sidekick.schema`, `sidekick.perms` and `sidekick.email`; they read and write
+only those names (see "Moved paths"). Every `INSTANT_*` variable can also be
+set as `SIDEKICK_*`. The SidekickDB name wins when both exist; a blank
 `SIDEKICK_*` value counts as unset. The source keeps upstream's `INSTANT_*`
 names, and the alias lives in one place per component:
 
@@ -840,21 +849,18 @@ names, and the alias lives in one place per component:
   `System/getenv` wherever an `INSTANT_*` variable is read (`config.clj`,
   `config_edn.clj`, `util/logging_exporter.clj`), and `env/describe` names the
   variable in messages (`config.clj`, `email_router.clj`, `webhook_sender.clj`).
-- create-sidekick-app: `src/envAliases.ts` (imported first in `src/index.ts`),
-  `src/utils/appConfig.ts`.
+- create-sidekick-app: `src/envAliases.ts` (imported first in `src/index.ts`).
 - CLI: `src/util/envAliases.ts` copies `SIDEKICK_` variables onto their
-  `INSTANT_` names, called from `src/util/loadEnv.ts`;
-  `src/util/findConfigCandidates.ts` (`withSidekickFileNames`) and
-  `src/util/instantConfig.ts` look for `sidekick.*` files first.
+  `INSTANT_` names, called from `src/util/loadEnv.ts`.
 
-Files the CLI creates keep the `instant.*` names, and a new `.env` gets the
-`INSTANT_*` names. The MCP server has no aliases.
+A new `.env` gets the `INSTANT_*` names. The MCP server has no aliases.
 
 **Resolving:** keep upstream's `INSTANT_*` name in the source and keep the
 lookup. When upstream adds a variable: on the server read it with
 `env/getenv`; in the compose files give it the nested form; in the CLI nothing
 is needed. When upstream adds an `instant.*` file kind to the CLI, add it to
-`LEGACY_CONFIG_FILE` in `findConfigCandidates.ts`.
+the config file rules in `scripts/upstream/rename.mjs` (`PATH_RENAMES` and
+`config-file`).
 
 ### Self-hosted runtime mode
 
@@ -1220,8 +1226,8 @@ project as SidekickDB:
   header (package name, one line on the relation to InstantDB) instead of
   Instant's logo, badges and link row; docs links to
   `https://sidekickdb.co/docs/<path>`; "SidekickDB" for "Instant" in prose.
-  Code samples and identifiers (`Instant-Signature`, `instant.schema.ts`,
-  `InstantError`) are unchanged.
+  Code samples and identifiers (`Instant-Signature`, `InstantError`) are
+  unchanged; config file names are `sidekick.*` (see "Moved paths").
 - `client/packages/*/package.json` of the same packages: `description`, and
   `homepage` (the package's docs page at `https://sidekickdb.co/docs/<path>`,
   or `https://sidekickdb.co` for `@sidekickdb/version`) instead of its folder
@@ -1564,8 +1570,8 @@ dropped;
 if upstream changes `start-python/page.md`, keep it deleted (a modify/delete
 conflict: `git rm` it); remove a new link to
 Discord, essays, pricing, recipes or the examples gallery; never invent a
-URL. Identifiers, file names (`instant.schema.ts`), environment variables,
-`X-Instant-*` headers and API names stay upstream's.
+URL. Identifiers, environment variables, `X-Instant-*` headers and API names
+stay upstream's; config file names are `sidekick.*` (see "Moved paths").
 
 ### Removed: Instant's essays, archived emails, timeline and demo video
 
@@ -1682,7 +1688,9 @@ instructions.
   `scripts/upstream/rename.mjs`.
 - SidekickDB moves a path: add a rule to `PATH_RENAMES` in
   `scripts/upstream/rename.mjs` (`from` and `to`, directory prefixes with a
-  trailing slash or one file; a file before its directory) and `refs` if text
+  trailing slash or one file; a file before its directory; or `match` and
+  `to` for a file name wherever it is, with a rule in `PATH_RULES` for its
+  references) and `refs` if text
   names the path in a shorter form than the rule's own paths, move the files
   with `node scripts/upstream/normalize-rename.mjs --all`, and add the row to
   "Moved paths" under "JS package rename". The rule also covers excluded

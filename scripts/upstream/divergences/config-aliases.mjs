@@ -6,7 +6,6 @@ export default {
     "(instant.util.env) wherever an INSTANT_* variable is read, and use it for a variable upstream adds. " +
     "Self-hosting compose files: keep ${SIDEKICK_X:-${INSTANT_X:-default}} and give a new INSTANT_* " +
     "variable the same form (not in swarm.yml: docker stack cannot nest defaults; add it to " +
-    "deploy-swarm.sh instead). CLI: keep applyEnvAliases in loadEnv.ts, withSidekickFileNames in " +
-    "findConfigCandidates.ts and the sidekick.config source in instantConfig.ts; a new instant.* file " +
-    "kind must be added to LEGACY_CONFIG_FILE. Take upstream's other changes.",
+    "deploy-swarm.sh instead). CLI: keep applyEnvAliases in loadEnv.ts. The CLI reads only sidekick.* files (the config file rules in rename.mjs rename upstream's side); a " +
+    "new instant.* file kind is added to those rules. Take upstream's other changes.",
 };
