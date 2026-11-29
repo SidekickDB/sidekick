@@ -10,7 +10,7 @@ const friendlyNameFromIn = (inArr: string[]) => {
   return friendlyName(inArr[inArr.length - 1]);
 };
 
-/* Standardize error messages from Instant */
+/* Standardize error messages from the server */
 export const messageFromInstantError = (
   e: InstantIssue,
 ): string | undefined => {

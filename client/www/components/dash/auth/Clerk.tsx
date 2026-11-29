@@ -13,7 +13,7 @@ import {
 } from '@/components/ui';
 import { messageFromInstantError } from '@/lib/errors';
 import { addClient, findName, updateClient, updateClientMeta } from './shared';
-import config, { isSelfHosted } from '@/lib/config';
+import config from '@/lib/config';
 import {
   InstantApp,
   InstantIssue,
@@ -22,10 +22,9 @@ import {
 } from '@/lib/types';
 import { useDarkMode } from '../DarkModeToggle';
 
+// SidekickDB: only the self-hosted message; the other asked for upstream's Discord.
 function clerkDomainError() {
-  return isSelfHosted
-    ? 'Could not determine Clerk domain from key. Contact your deployment administrator for help.'
-    : 'Could not determine Clerk domain from key. Ping us in Discord for help.';
+  return 'Could not determine Clerk domain from key. Contact your deployment administrator for help.';
 }
 
 function clerkExampleCode({
@@ -57,7 +56,7 @@ function ClerkSignedInComponent() {
     const idToken = await getToken();
 
     if (!idToken) {
-      // No jwt, can't sign in to instant
+      // No jwt, can't sign in to SidekickDB
       return;
     }
 

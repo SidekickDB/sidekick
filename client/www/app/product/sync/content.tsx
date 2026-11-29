@@ -29,14 +29,14 @@ const syncCompanies = [
 
 const features = [
   {
-    title: 'Every interaction is instant',
+    title: 'Every interaction is immediate',
     description:
       'There is no loading spinner, lag, or waiting. When you click a button, the app responds immediately.',
   },
   {
     title: 'Collaboration is enabled by default',
     description:
-      "No need to pull to refresh. You can work together in real-time and see each other's changes instantly.",
+      "No need to pull to refresh. You can work together in real-time and see each other's changes right away.",
   },
   {
     title: "Apps keep working even when you're offline",
@@ -53,7 +53,7 @@ const layers: {
 }[] = [
   {
     title: 'Optimistic Update Layer',
-    why: 'Users want instant feedback. Without optimistic updates, every action waits for a server round trip.',
+    why: 'Users want immediate feedback. Without optimistic updates, every action waits for a server round trip.',
     description:
       "When a user makes a change we first apply it to a local store so users see the update immediately. We'll also need to track this as a pending mutation. That way we can rollback if the server rejects the mutation. If the server accepts, we clear the mutation from the pending queue.",
     Walkthrough: OptimisticUpdateDiagram,
@@ -141,7 +141,7 @@ function HardSection() {
 
 export default function SyncEngine() {
   const description =
-    'Make every feature feel instant, be collaborative, and work offline. No extra code required.';
+    'Make every feature feel immediate, be collaborative, and work offline. No extra code required.';
 
   return (
     <div className="text-off-black w-full overflow-x-auto">
@@ -213,7 +213,7 @@ export default function SyncEngine() {
         </div>
       </Section>
 
-      {/* Mini CTA: With Instant you get sync for free */}
+      {/* Mini CTA: With SidekickDB you get sync for free */}
       <div className="relative overflow-hidden bg-[#F0F5FA]">
         <div className="pointer-events-none absolute top-0 right-0 left-0 z-[5] h-48 bg-gradient-to-b from-white to-transparent" />
         <div className="pointer-events-none absolute right-0 bottom-0 left-0 z-[5] h-48 bg-gradient-to-b from-transparent to-white" />
@@ -221,7 +221,7 @@ export default function SyncEngine() {
           <AnimateIn>
             <div className="text-center">
               <SectionTitle>
-                With Instant you get <br className="hidden md:block" />
+                With SidekickDB you get <br className="hidden md:block" />
                 <span className="text-orange-600">sync for free.</span>
               </SectionTitle>
               <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-600">

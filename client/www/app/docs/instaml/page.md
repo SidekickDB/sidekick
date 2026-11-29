@@ -14,7 +14,7 @@ We use the `create` action to create entities:
 ```typescript
 import { init, id } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });
 

@@ -1,4 +1,4 @@
-<!-- SidekickDB: no Instant logo; questions go to this repository's issues. -->
+<!-- SidekickDB: no upstream logo; questions go to this repository's issues. -->
 <p align="center">
   <h1 align="center">sandbox/strong-init-vite</h1>
 </p>

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { GitHubIcon } from './icons';
 import { LogoType } from '../marketingUi';
 
-// SidekickDB: no links to Instant's X account, Discord or contact address,
+// SidekickDB: no links to upstream's X account, Discord or contact address,
 // and no examples gallery.
 const githubUrl = 'https://github.com/SidekickDB/sidekick';
 
@@ -74,7 +74,7 @@ export function Footer() {
 
         <div className="mt-4 border-t border-gray-200 pt-4">
           <p className="text-sm text-gray-500">
-            &copy; {new Date().getFullYear()} Instant. All rights reserved.
+            &copy; {new Date().getFullYear()} SidekickDB.
           </p>
         </div>
       </div>

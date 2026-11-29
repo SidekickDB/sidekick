@@ -451,19 +451,4 @@ export default function RestorePage() {
   );
 }
 
-/*
-TODOs
-  1. [DRAFTED] Better explanation of what this does.
-       Added intro + dialog copy, but the wording still needs your review.
-  2. [DONE] Warn that the zip should be a backup downloaded from Instant.
-  3. [DONE] Explain the app is assigned to the signed-in user (shows the email).
-  4. [DONE] "Start restore" button opens a dialog with the form.
-  5. [BUILT, UNVERIFIED] Show the last N restores (GET /dash/restore-jobs + list).
-       Not run end-to-end yet; needs migration 123 applied.
-  6. [PARTIAL] Link to the app in the dashboard (/dash?app=<id>).
-       Errored restores delete their partial app, so those links 404 --
-       should only link when job_status === 'completed'.
-  7. [PARTIAL] Show "uploading" while the file uploads.
-       Only a button label ("Uploading…") + spinner. No real upload progress --
-       fetch() can't report upload %; would need XHR with upload.onprogress.
- */
+// SidekickDB: upstream's TODO notes for this page are removed.

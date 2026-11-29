@@ -13,8 +13,8 @@ export function SyncRelations() {
           <SectionTitle>Relational at the Core</SectionTitle>
           <SectionSubtitle>
             Real apps aren't flat. Data needs to connect. Most backends make you
-            choose between real-time sync and relational queries. Instant gives
-            you both.
+            choose between real-time sync and relational queries. SidekickDB
+            gives you both.
           </SectionSubtitle>
         </SectionIntro>
       </AnimateIn>

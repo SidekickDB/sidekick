@@ -1014,7 +1014,7 @@ function App({ app }: { app: OAuthApp }) {
       {app.isPublic ? null : (
         <div className="flex max-w-md bg-sky-50 dark:bg-slate-800/60 dark:ring-1 dark:ring-slate-300/10">
           <Content className="prose-a:text-sky-900 prose-code:text-sky-900 dark:prose-code:text-slate-300 m-4 text-sm text-sky-800 [--tw-prose-background:var(--color-sky-50)] dark:text-slate-300">
-            {/* SidekickDB: no link to Instant's Discord; the server's
+            {/* SidekickDB: no link to upstream's Discord; the server's
                 administrator releases an app. */}
             <>
               This app is in test mode. Only members of this SidekickDB app will

@@ -43,7 +43,7 @@ export default function UI() {
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4 p-4">
       <h2 className="text-center font-mono text-2xl font-bold text-slate-500">
-        instant/ui
+        sidekickdb/ui
       </h2>
       <GroupName>Info</GroupName>
       <Example label={`Content`}>

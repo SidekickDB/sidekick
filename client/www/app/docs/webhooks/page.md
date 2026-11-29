@@ -66,7 +66,7 @@ const db = init({
 });
 
 const webhook = await db.webhooks.manager.create({
-  url: 'https://example.com/api/instant-webhook',
+  url: 'https://example.com/api/sidekick-webhook',
   namespaces: ['posts', 'comments'],
   actions: ['create', 'update'],
 });
@@ -81,7 +81,7 @@ The URL must be `https` and resolve to a public host. An app can have up to **10
 ### Next.js (App Router)
 
 ```ts {% showCopy=true %}
-// app/api/instant-webhook/route.ts
+// app/api/sidekick-webhook/route.ts
 import { init } from '@sidekickdb/admin';
 import { sendNewPostEmail } from '@/lib/emails';
 import schema from '@/instant.schema';
@@ -123,7 +123,7 @@ Handlers run concurrently. `processRequest` resolves once every handler resolves
 The Pages Router gives you a Node-style request, so use `processNodeRequest`. You also need to disable Next's body parser so the raw bytes are available for signature verification:
 
 ```ts {% showCopy=true %}
-// pages/api/instant-webhook.ts
+// pages/api/sidekick-webhook.ts
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { init, Webhooks } from '@sidekickdb/admin';
 import { sendNewPostEmail } from '@/lib/emails';
@@ -178,7 +178,7 @@ const handlers = combineHandlers(
 const app = express();
 
 app.post(
-  '/api/instant-webhook',
+  '/api/sidekick-webhook',
   express.raw({ type: '*/*' }),
   async (req, res) => {
     const db = init({
@@ -230,7 +230,7 @@ const webhooks = await db.webhooks.manager.list();
 
 // Create
 const hook = await db.webhooks.manager.create({
-  url: 'https://example.com/instant',
+  url: 'https://example.com/sidekick',
   namespaces: ['posts'],
   actions: ['create', 'update', 'delete'],
 });
@@ -267,7 +267,7 @@ do {
   cursor = pageInfo.hasNextPage ? pageInfo.endCursor : null;
 } while (cursor);
 
-// Fetch one event by its ISN (Instant Sequence Number)
+// Fetch one event by its ISN (the event's sequence number)
 const event = await db.webhooks.manager.getEvent(hook.id, isn);
 
 // Fetch the full payload for an event

@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// CEL environment matching Instant's server (cel.clj)
+// CEL environment matching the server's (cel.clj)
 //
 // Lazily initialized — the @marcbachmann/cel-js module only loads
 // when getCelEnv() is first called.
@@ -231,7 +231,7 @@ export async function getCelEnv(): Promise<CelEnv> {
     params: [{ name: 'v', type: 'double' }],
   });
 
-  // --- Instant custom functions ---
+  // --- Server custom functions ---
 
   // ref() — graph traversal
   env.registerFunction({

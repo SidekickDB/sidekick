@@ -79,7 +79,7 @@ function App({ Component, pageProps }: AppPropsWithLayout) {
 }
 
 // SidekickDB: no favicons or tiles until a SidekickDB mark is approved
-// (Instant's stay in public/img/icon); the application name is SidekickDB.
+// (upstream's stay in public/img/icon); the application name is SidekickDB.
 function FavIconMeta() {
   return <meta name="application-name" content="SidekickDB" />;
 }

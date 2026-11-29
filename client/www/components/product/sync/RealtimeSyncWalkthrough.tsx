@@ -45,7 +45,7 @@ const STEPS: Step[] = [
   {
     title: 'Alyssa paints blue',
     description:
-      'Alyssa paints the ball blue. Thanks to optimistic updates she sees her color change instantly. Her mutation then heads over to the server.',
+      'Alyssa paints the ball blue. Thanks to optimistic updates she sees her color change right away. Her mutation then heads over to the server.',
     alyssa: { serverUpdate: GRAY, pendingMut: BLUE },
     louis: { serverUpdate: GRAY, pendingMut: null },
     serverBall: GRAY,
