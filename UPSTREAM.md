@@ -870,6 +870,18 @@ On the server, `server/src/sidekick/util/env.clj` has only `getenv`
 (`System/getenv`). SidekickDB's own settings in `config.clj` are read through
 it so that tests can replace it; upstream's reads stay `System/getenv`.
 
+For now, a variable set under its old name (also behind a framework prefix) is
+named in a warning, never read and never logged with its value: by the server
+at startup (`server/src/sidekick/old_env_names.clj`, called from `-main` in
+`core.clj` before `config/init`), by the dashboard's start script in
+`client/Dockerfile.www`, and by the CLI (`src/util/oldEnvNames.ts`, called
+from `loadEnv.ts`, after `.env` is loaded). Compose does not pass an old name
+to the containers, so `self-hosting/README.md` ("Upgrading an existing
+deployment") has a command that prints the old names left in `.env`, tested by
+`scripts/self-hosting/old-names.test.mjs`. Each spells the old prefix so that
+the rename rule leaves it alone. All of it is removed once deployments run with
+only `SIDEKICK_*` names.
+
 The CLI's `instant.config`, `instant.schema`, `instant.perms` and
 `instant.email` files can be named `sidekick.*`, and the `sidekick.*` file wins
 when both exist: `src/util/findConfigCandidates.ts` (`withSidekickFileNames`)

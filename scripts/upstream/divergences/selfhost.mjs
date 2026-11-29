@@ -22,6 +22,6 @@ export default {
     "(add upstream's new ones; scripts/self-hosting/deploy-swarm.test.mjs names them) and the check that " +
     "stops when the server_config secret is missing without ever creating or replacing it. In jwt.clj and " +
     "oauth.clj keep the dashboard-google-oauth-configured? condition around the boot prefetch; in config.clj " +
-    "and webhook_sender.clj keep INSTANT_DNS_OVER_HTTPS_URLS and no system-resolver fallback after a failed " +
+    "and webhook_sender.clj keep SIDEKICK_DNS_OVER_HTTPS_URLS and no system-resolver fallback after a failed " +
     "DoH lookup.",
 };

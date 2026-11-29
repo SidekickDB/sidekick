@@ -42,6 +42,8 @@
    [sidekick.nippy]
    [sidekick.nrepl :as nrepl]
    [sidekick.oauth-apps.routes :as oauth-app-routes]
+   ;; SidekickDB: temporary, see old_env_names.clj.
+   [sidekick.old-env-names :as old-env-names]
    [sidekick.rate-limit :as rate-limit]
    [sidekick.reactive.aggregator :as agg]
    [sidekick.reactive.ephemeral :as eph]
@@ -453,6 +455,9 @@
     (binding [*print-namespace-maps* false]
       (log-config/init)
       (log/info "Initializing...")
+      ;; SidekickDB: before config/init, so the names are logged also when a
+      ;; missed rename stops the startup. Temporary, see old_env_names.clj.
+      (old-env-names/warn!)
       (let [{:keys [aead-keyset]} (config/init)]
         (crypt-util/init aead-keyset))
       (doseq [warning (config/startup-warnings)]

@@ -101,6 +101,20 @@ encrypted, so never regenerate or replace the secret of a running deployment.
   `MINIO_ROOT_PASSWORD` are no longer read, and an `.env` that only has them
   is refused with a message asking to rename them. See
   [Renaming the storage keys](#renaming-the-storage-keys).
+- Settings are now read only under their `SIDEKICK_` names (see
+  [Variable names](#variable-names)). A setting left in `.env` under its name
+  from before the rename is ignored, and the compose files do not pass it to
+  the server, so the server cannot warn about it. Before starting the new
+  release, run this in the directory with your `.env`. It only reads the file
+  and prints the names still to rename, never their values; it prints nothing
+  when there are none:
+
+  ```sh
+  sed -nE 's/^[[:space:]]*(export[[:space:]]+)?(((NEXT|EXPO|NUXT|BUN)_PUBLIC_|PUBLIC_|VITE_)?INSTAN[T]_[A-Za-z0-9_]+)[[:space:]]*=.*/\2/p' .env
+  ```
+
+  Rename each one it prints by giving it the `SIDEKICK_` prefix in its place
+  (keep a framework prefix such as `NEXT_PUBLIC_` in front), then run it again.
 - The server now runs in the self-hosted runtime mode by default. See
   [Runtime mode](#runtime-mode) for what changes and how to switch it off.
 - The server container now has a memory limit (`SERVER_MEMORY_LIMIT`, default
@@ -335,12 +349,12 @@ releases cannot share tasks over Hazelcast.
 
 Set `SIDEKICK_SHUTDOWN_DRAIN_SECONDS` to a whole number of seconds from 0 to
 3600 to change it; `0` closes every connection at once. Any other value stops
-the server at startup with a message naming the variable (earlier versions logged a warning and used 20 seconds).
-The compose files and
-`swarm.yml` give the server 60 seconds to stop (`stop_grace_period`) before
-Docker kills it. After the drain the server waits up to 20 seconds for open
-requests and then stops its background jobs, so keep the drain below about 35
-seconds or raise `stop_grace_period` with it. Outside the self-hosted mode, an unset value keeps
+the server at startup with a message naming the variable (earlier versions
+logged a warning and used 20 seconds). The compose files and `swarm.yml` give
+the server 60 seconds to stop (`stop_grace_period`) before Docker kills it.
+After the drain the server waits up to 20 seconds for open requests and then
+stops its background jobs, so keep the drain below about 35 seconds or raise
+`stop_grace_period` with it. Outside the self-hosted mode, an unset value keeps
 upstream's drain: 1 second in development and 4 minutes otherwise.
 
 ## Startup and DNS

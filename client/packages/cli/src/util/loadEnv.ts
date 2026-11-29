@@ -1,4 +1,5 @@
 import dotenvFlow from 'dotenv-flow';
+import { warnOldEnvNames } from './oldEnvNames.ts';
 
 export const loadEnv = () => {
   const envIndex = process.argv.indexOf('--env');
@@ -8,4 +9,6 @@ export const loadEnv = () => {
     silent: true,
     files: envFile ? [envFile] : undefined,
   });
+  // SidekickDB: temporary, see oldEnvNames.ts.
+  warnOldEnvNames();
 };
