@@ -640,7 +640,7 @@ export const SERVER_TEXT_RULES = [
     // comments, docstrings, tests and sample data: the same mailbox at
     // example.com. One in live code is left for the old-name gate and
     // check.mjs to report.
-    re: /(?<=[\w.+-]@(?:[\w-]+\.)*)instantdb\.com(?![\w.-])/g,
+    re: /(?<=[\w.+-]@(?:[\w-]+\.)*)instantdb\.com(?![\w-]|\.\w)/g,
     to: (m, at, seg) => (exampleAddressAllowed(seg, at) ? "example.com" : m),
   },
   {

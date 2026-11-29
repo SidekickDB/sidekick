@@ -2435,6 +2435,13 @@ test("server leftovers: addresses only in REPL forms, comments, docstrings, test
   );
   assert.equal(
     norm(
+      "server/test/sidekick/a_test.clj",
+      ";; signs in with Apple, relay off: stopa@instantdb.com.\n",
+    ),
+    ";; signs in with Apple, relay off: stopa@example.com.\n",
+  );
+  assert.equal(
+    norm(
       "server/resources/sample_triples/zeneca.json",
       '  ["2", "users/email", "stopa+magic-code@instantdb.com"],\n',
     ),
