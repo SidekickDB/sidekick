@@ -45,7 +45,7 @@ text | client/packages/** | instant[_-](\$\{|user_)|'instant_user_'|__instant[A-
 text | client/www/public/publicSelfHostedVariables.js | __instantConfig | browser storage | the window.__instantConfig runtime global
 
 ## SQL: card "Remove Instant: SQL objects, Postgres settings and stack defaults, with migration"
-text | server/** | \binstant_[a-z_]+ | SQL | tables, indexes, type and constraint
+done-text | server/** | \binstant_[a-z_]+ | SQL | tables, indexes, type and constraint
 text | self-hosting/** | :-instant\b|instant-bucket|instant-backups|instant-backup- | SQL | database and bucket defaults
 
 ## SDK types and config files: card "Remove Instant: SDK types Instant* and config files instant.* to Sidekick names"

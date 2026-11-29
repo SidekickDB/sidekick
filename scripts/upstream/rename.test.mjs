@@ -1905,9 +1905,7 @@ test("SQL names: tables, namespaces, aliases, settings and locks in server/", ()
   for (const l of [
     // A URL parameter the client reads (a wire name).
     '  (assoc params :_instant_oauth_redirect "true")',
-    "  (def instant-org-members [])",
     '  (str "instant-clone-" id)',
-    "  (let [attr (.instant_attr x)]",
     "  (date-str->instant s)",
   ])
     assert.equal(norm("server/src/instant/a.clj", `${l}\n`), `${l}\n`, l);
