@@ -3,6 +3,7 @@
    [clojure.test :refer [deftest is testing use-fixtures]]
    [datascript.core :as ds]
    [sidekick.db.sideql :as iq]
+   [sidekick.db.sideql-topic :as sideql-topic]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.fixtures :refer [with-empty-app]]
    [sidekick.flags :as flags]
@@ -364,3 +365,19 @@
               (is (= (rq/collect-sideql-results-for-client @nodes) (:sideql-result changed)))
               (is (= 2 @collections)))
             (is (= 3 @query-calls))))))))
+
+(deftest topic-compiler-toggle-is-read-under-its-new-name-only
+  ;; A config-app row under upstream's name is ignored: the compiler keeps its
+  ;; default, on. The old name is spelled in parts so it stays out of the tree.
+  (let [compile-topic @#'rq/compile-sideql-topic
+        compiles? (fn [toggle-rows]
+                    (with-redefs [flags/query-result
+                                  (constantly (flags/transform-query-result
+                                               {"toggles" toggle-rows}))
+                                  iq/->forms! (fn [_ q] q)
+                                  sideql-topic/sideql-topic (constantly {:program :compiled})]
+                      (binding [flags/*toggle-overrides* nil]
+                        (some? (compile-topic nil {:items {}})))))]
+    (is (compiles? []))
+    (is (not (compiles? [{"setting" "sideql-topic-compiler" "toggled" false}])))
+    (is (compiles? [{"setting" (str "insta" "ql-topic-compiler") "toggled" false}]))))

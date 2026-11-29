@@ -637,7 +637,7 @@
             can-skip-attrs? (supports-skip-attrs? features)
             attrs-hash      (hash attrs)
             attrs-changed?  (not= prev-attrs-hash attrs-hash)]
-        (doseq [{:keys [duration-ms] sideql-query :sideql-query sideql-query-hash :sideql-query-hash sideql-topic? :sideql-topic?} spam]
+        (doseq [{:keys [sideql-query sideql-query-hash duration-ms sideql-topic?]} spam]
           (tracer/record-info! {:name "handle-refresh/spam"
                                 :attributes {:app-id app-id
                                              :wal-log-enabled (flags/enable-wal-entity-log? app-id)
