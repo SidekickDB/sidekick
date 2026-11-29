@@ -73,6 +73,12 @@ const SPLIT = {
       : file.startsWith("client/www/")
         ? "removed-site-pages"
         : "removed-hosting",
+  // Offers the AI SDK starter again, and fixes the stripe-subscription
+  // tutorial's script command.
+  184: (file) =>
+    file.startsWith("examples/stripe-subscription/")
+      ? "fail-closed"
+      : "bundled-starters",
 };
 
 /**
