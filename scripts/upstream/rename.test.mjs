@@ -1601,18 +1601,6 @@ test("server internal names: config app, exceptions, aliases, CEL names", () => 
       `${to}\n`,
       from,
     );
-  // The log prefix and span names stay (log searches use them), and so do
-  // the names this pull request leaves for later.
-  for (const l of [
-    '     (throw (ex-info (str "[instant-exception] " message)',
-    '               "[instant-exception] Record not found: app-user-magic-code",',
-    '  (tracer/record-exception-span! e {:name "instant-ex/bad-request"})',
-    '  (.setFullMethodName "InstantStreams/Subscribe")',
-    '  :or {instance-name "instant-hz-v3"',
-    "(def instant-on-instant-app-id",
-    '(def cookie-value-prefix "instantdb_")',
-  ])
-    assert.equal(norm("server/src/sidekick/a.clj", `${l}\n`), `${l}\n`, l);
   // The dashboard reads the same key.
   assert.equal(
     norm(
@@ -1680,10 +1668,6 @@ test("server internal names: exact names only, the log prefix and time words sta
   ])
     assert.equal(norm(f, `${from}\n`), `${to}\n`, from);
   for (const l of [
-    // The log prefix, wherever [ comes right before it.
-    '     (throw (ex-info (str "[instant-exception] " message)',
-    '  (is (re-find #"\\[instant-exception\\] Record not found" msg))',
-    '  "Socket error [instant-exception] for session"',
     // Other names that only contain the words.
     "  :foo-instant-error",
     "  instant-errors instant-exceptions",
@@ -1694,6 +1678,35 @@ test("server internal names: exact names only, the log prefix and time words sta
     '  (.write w (str "#instant \\"" o "\\"")))',
     "                    :value-type :instant",
     '(def ^{:tag Instant} pg-epoch-instant (Instant/parse "2000-01-01T00:00:00Z"))',
+  ])
+    assert.equal(norm(f, `${l}\n`), `${l}\n`, l);
+});
+
+test("server operator-visible names: gRPC, Hazelcast, tracer, log prefix, spans, cookie", () => {
+  const f = "server/src/sidekick/a.clj";
+  for (const [from, to] of [
+    ['      (.setFullMethodName "InstantStreams/Subscribe")', '      (.setFullMethodName "SidekickStreams/Subscribe")'],
+    ['      (.setFullMethodName "InstantTesting/Test")', '      (.setFullMethodName "SidekickTesting/Test")'],
+    ['    (-> (ServerServiceDefinition/builder "InstantStreams")', '    (-> (ServerServiceDefinition/builder "SidekickStreams")'],
+    ["(defn instant-stream-service ^ServerServiceDefinition [store]", "(defn sidekick-stream-service ^ServerServiceDefinition [store]"],
+    ["      (.addService (instant-invalidator-service))", "      (.addService (sidekick-invalidator-service))"],
+    ['                          :or {instance-name "instant-hz-v3"', '                          :or {instance-name "sidekick-hz-v3"'],
+    ['                               cluster-name "instant-server-v2"}}]', '                               cluster-name "sidekick-server-v2"}}]'],
+    // A later upstream version comes through.
+    ['  cluster-name "instant-server-v3"', '  cluster-name "sidekick-server-v3"'],
+    ['    (reset! tracer (.getTracer sdk "instant-server"))))', '    (reset! tracer (.getTracer sdk "sidekick-server"))))'],
+    ['     (throw (ex-info (str "[instant-exception] " message)', '     (throw (ex-info (str "[sidekick-exception] " message)'],
+    ['  (is (re-find #"\\[instant-exception\\] Record not found" msg))', '  (is (re-find #"\\[sidekick-exception\\] Record not found" msg))'],
+    ['  (tracer/record-exception-span! e {:name "instant-ex/bad-request"})', '  (tracer/record-exception-span! e {:name "sidekick-ex/bad-request"})'],
+    ['(def cookie-value-prefix "instantdb_")', '(def cookie-value-prefix "sidekick_")'],
+    ['    (is (string/starts-with? cookie "__session=instantdb_"))', '    (is (string/starts-with? cookie "__session=sidekick_"))'],
+    ["  (let [app-id config/instant-on-instant-app-id", "  (let [app-id config/sidekick-on-sidekick-app-id"],
+  ])
+    assert.equal(norm(f, `${from}\n`), `${to}\n`, from);
+  for (const l of [
+    "  instant-servers instant-hz-version",
+    "  (str \"instantdb_\" x)",
+    "  @instantdb_x",
   ])
     assert.equal(norm(f, `${l}\n`), `${l}\n`, l);
 });

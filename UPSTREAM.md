@@ -779,9 +779,6 @@ Old names that stay on purpose (the allowlist and guards in
 `scripts/upstream/rename.mjs`):
 
 - Effect `Context.Tag` ids such as `instant-cli/new/...` (internal, `GUARDS`).
-- in `server/`: the log prefix `[instant-exception]` (`server/src/sidekick/util/exception.clj`)
-  and span names such as `instant-ex/bad-request` (`server/src/sidekick/util/http.clj`):
-  log searches and trace queries use them (`internal-ex` leaves them).
 
 The CLI has no legacy-project support: it does not detect, alias or rewrite
 `@instantdb/*` packages, and it ships no `instant-cli` binary (the
@@ -2010,8 +2007,7 @@ They also rename internal names that nothing stores or sends:
 and `instant-verified-sender?` (`server-verified?`, `server-verified-sender?`),
 `instant-ex`,
 `find-instant-exception` and the other `instant-ex`/`instant-exception`/
-`instant-error` names (`sidekick-...`; not the log prefix
-`[instant-exception]` or span names such as `instant-ex/bad-request`), the
+`instant-error` names (`sidekick-...`), the
 aliases `instant-s3`, `instant-app-members` and `instant-org-members`, and the
 CEL names the server builds itself: the `DataKey` field `instant-attr`
 (`checked-attr`) in `server/src/sidekick/db/cel.clj` and the InstaQL topic
@@ -2022,6 +2018,21 @@ programs live in memory. The wire rule `config-app-key` renames the `/dash`
 response key `instant_config_app_id` to `sidekick_config_app_id` on both
 sides (`server/src/sidekick/dash/routes.clj`, `client/www/lib/types.ts`,
 `client/www/pages/intern/deployment-settings.tsx`).
+
+Names an operator sees in logs, traces and between nodes, also by rule:
+
+| Upstream | SidekickDB | Rule |
+|---|---|---|
+| log prefix `[instant-exception]` (`server/src/sidekick/util/exception.clj`) | `[sidekick-exception]` | `internal-ex` |
+| span names `instant-ex/unauthorized`, `instant-ex/timeout`, `instant-ex/bad-request` (`server/src/sidekick/util/http.clj`) | `sidekick-ex/...` | `internal-ex` |
+| tracer service name `instant-server` (`server/src/sidekick/util/tracer.clj`) | `sidekick-server` | `tracer-service` |
+| gRPC services `InstantStreams`, `InstantTesting` (`server/src/sidekick/grpc.clj`, `grpc_server.clj`) | `SidekickStreams`, `SidekickTesting` | `grpc-services` |
+| Hazelcast `instance-name` `instant-hz-v3`, `cluster-name` `instant-server-v2` (`server/src/sidekick/reactive/ephemeral.clj`) | `sidekick-hz-v3`, `sidekick-server-v2` (upstream's version number kept) | `hazelcast-names` |
+| OAuth sign-in cookie value prefix `instantdb_` (`server/src/sidekick/runtime/routes.clj`) | `sidekick_` | `oauth-cookie-prefix` |
+| `config/instant-on-instant-app-id` | `sidekick-on-sidekick-app-id` | `byop-app-id` |
+
+Nodes of the two releases do not join one Hazelcast cluster and their gRPC
+calls fail, so every server node is stopped before the new release starts.
 
 Removed from upstream's server, all for its hosted service:
 
