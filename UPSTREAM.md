@@ -520,20 +520,20 @@ Cherry-picks of open upstream PRs, each with `Upstream-PR:` and
   `style-src 'unsafe-inline'` added), #2876 (non-ASCII upload filenames), #2926
   (smaller backup upload buffers), #2945 (bounded `logical_decoding_work_mem`,
   with a follow-up that keeps the bound when `DATABASE_URL` has `options=`).
-  Paths: `server/src/instant/{admin/routes,backup,core,dash/routes,db/datalog,jdbc/wal,runtime/routes,storage/routes}.clj`,
+  Paths: `server/src/sidekick/{admin/routes,backup,core,dash/routes,db/datalog,jdbc/wal,runtime/routes,storage/routes}.clj`,
   `client/packages/core/src/StorageAPI.ts`, `client/packages/admin/src/index.ts`,
   `client/packages/components/src/components/explorer/inner-explorer.tsx`,
   `client/www/app/docs/http-api/page.md`, and their tests.
 - PR #3 (batch 1): instantdb/instant#2903, #2948, #2944, #2936, #2954, #2940,
   #2941 and follow-up `f0c3e113`. Paths:
-  `server/src/instant/{db/cel,db/datalog,db/permissioned_transaction,grouped_queue,reactive/invalidator}.clj`,
+  `server/src/sidekick/{db/cel,db/datalog,db/permissioned_transaction,grouped_queue,reactive/invalidator}.clj`,
   `client/packages/core/src/Reactor.js`,
   `client/packages/react-common/src/useQuery.ts` and their tests.
 - PR #35: instantdb/instant#2953 (a permission check fetches, and so
   subscribes to, only the fields its rules read plus `id`; fixes
   instantdb/instant#2951). Paths:
-  `server/src/instant/{db/cel,db/instaql,model/rule}.clj` and
-  `server/test/instant/{db/cel,db/instaql,db/seeks_permission_helpers,reactive/session}_test.clj`.
+  `server/src/sidekick/{db/cel,db/instaql,model/rule}.clj` and
+  `server/test/sidekick/{db/cel,db/instaql,db/seeks_permission_helpers,reactive/session}_test.clj`.
   In `session_test.clj` only upstream's five new tests are added: the helpers
   above them are byte-identical to the ones #2954 (PR #3) already added.
 
@@ -664,7 +664,7 @@ The self-hosted stack works without Instant infrastructure.
   `deploy-swarm.sh` (`STACK_VARS`) and `.env.example` carry it and
   `render-check.mjs` asserts it. Upstream passes only `POSTMARK_TOKEN`, so a
   custom sender address could not be saved. `sync-sender!` in
-  `server/src/instant/model/app_email_sender.clj`, and
+  `server/src/sidekick/model/app_email_sender.clj`, and
   `sender-verification-get` in `dash/routes.clj` for a saved sender, stop
   with a validation error on `sender-email` before calling Postmark's
   Signatures API unless the server sends through Postmark
@@ -700,7 +700,7 @@ The self-hosted stack works without Instant infrastructure.
   `mem_limit: ${SERVER_MEMORY_LIMIT:-2g}` (a memory limit in `swarm.yml`)
   and a default `JAVA_OPTS` (`-XX:MaxRAMPercentage=60` plus the two native
   memory flags upstream set in `server/docker-compose.yml`).
-- `server/src/instant/`: `config.clj` (no defaults in Instant's AWS account
+- `server/src/sidekick/`: `config.clj` (no defaults in Instant's AWS account
   outside tests; blank values count as unset), `backup.clj`,
   `db/app_backup_jobs.clj`, `core.clj`, `dash/routes.clj`, `email_router.clj`,
   `postmark.clj`, `sendgrid.clj` (no `instantdb.com` sender or reply-to
@@ -788,10 +788,13 @@ a directory prefix or one file):
 | `client/packages/create-instant-app/` | `client/packages/create-sidekick-app/` |
 | `client/packages/create-instant-app/__tests__/e2e/create-instant-app.e2e.test.ts` | `client/packages/create-sidekick-app/__tests__/e2e/create-sidekick-app.e2e.test.ts` |
 | `client/www/app/docs/create-instant-app/` (route `/docs/create-instant-app`) | `client/www/app/docs/create-sidekick-app/` (route `/docs/create-sidekick-app`) |
+| `server/src/instant/`, `server/test/instant/`, `server/src/java/instant/` | `server/src/sidekick/`, `server/test/sidekick/`, `server/src/java/sidekick/` (see "Server namespaces: `sidekick.*`") |
 
 The normalizer rewrites references to a moved path (`packages/create-instant-app`,
 `/docs/create-instant-app`) in every file, also in the excluded directories
-(`.github/`, `server/`, `self-hosting/`), where it changes nothing else. The
+(`.github/`, `server/`, `self-hosting/`), where only the rules named in
+their own sections run besides it (environment variables, wire identifiers,
+server namespaces). The
 files in `EXCLUDED_FILES` (`LICENSE`, `UPSTREAM.md`, ...), `scripts/upstream/`
 and the lockfiles keep them. A reference inside a link to Instant's site or
 repository (`instantdb.com`, `github.com/instantdb/...`) names Instant's copy
@@ -836,7 +839,7 @@ names, and the alias lives in one place per component:
   expand a nested default. `.env.example` and `README.md` use the `SIDEKICK_*`
   names.
 - `client/packages/resumable-stream/src/index.ts` (`readEnv`).
-- Server: `server/src/instant/util/env.clj`. `env/getenv` replaces
+- Server: `server/src/sidekick/util/env.clj`. `env/getenv` replaces
   `System/getenv` wherever an `INSTANT_*` variable is read (`config.clj`,
   `config_edn.clj`, `util/logging_exporter.clj`), and `env/describe` names the
   variable in messages (`config.clj`, `email_router.clj`, `webhook_sender.clj`).
@@ -884,7 +887,7 @@ Changes outside `config.clj`, each one small on purpose:
 - The three OAuth cookie sites (`runtime/routes.clj`, `oauth_apps/routes.clj`,
   `dash/routes.clj`) use `secure-cookies?`.
 
-`server/test/instant/runtime_mode_test.clj` covers all of it. It records the
+`server/test/sidekick/runtime_mode_test.clj` covers all of it. It records the
 set of `with-log-init` step names in `core.clj` as a count and a SHA-256, so a
 step upstream adds or removes fails the test until someone decides whether
 the self-hosted mode skips it.
@@ -896,10 +899,10 @@ test.
 
 ### Removed: session-count WebSocket
 
-`server/src/instant/session_counter.clj`, its start in `core.clj` and the route
+`server/src/sidekick/session_counter.clj`, its start in `core.clj` and the route
 `GET /dash/session_counts` in `dash/routes.clj` are removed. SidekickDB has no
 use for that internal reporting endpoint, and nothing in the clients or the
-dashboard calls it. `server/test/instant/dash/removed_routes_test.clj` keeps it
+dashboard calls it. `server/test/sidekick/dash/removed_routes_test.clj` keeps it
 removed.
 
 **Resolving:** if upstream changes `session_counter.clj`, keep it deleted. If
@@ -931,8 +934,8 @@ and the dashboard; no code reads that flag, so setting it has no effect.
 - `flags.clj`: the sunset section. `model/app.clj`: `get-status` is the app's
   own status; no `apply-sunset-stage`, no gate in `create!`. `model/org.clj`
   and `model/instant_subscription.clj`: no `paid-features-free`.
-- Deleted: `server/src/instant/sunset.clj`, `server/test/instant/sunset_test.clj`.
-- Tests: `server/test/instant/app_status_test.clj` (new),
+- Deleted: `server/src/sidekick/sunset.clj`, `server/test/sidekick/sunset_test.clj`.
+- Tests: `server/test/sidekick/app_status_test.clj` (new),
   `dash/removed_routes_test.clj`, `runtime_mode_test.clj`.
 - `util/exception.clj` (three error types), `backup.clj` (final-backup step),
   `core.clj` (startup step), `stripe.clj`, `stripe_webhook.clj` and
@@ -956,9 +959,9 @@ must print nothing.
 
 The unused inherited debug endpoint `GET /dash/ws_playground` and its handler
 (`ws-playground-get`, `id-atom`) are removed from `dash/routes.clj`, together
-with the `instant.lib.ring.websocket` require and the `WebSocketChannel` import
+with the `sidekick.lib.ring.websocket` require and the `WebSocketChannel` import
 that only it used. Nothing in the clients or the dashboard calls it.
-`server/test/instant/dash/removed_routes_test.clj` keeps it removed.
+`server/test/sidekick/dash/removed_routes_test.clj` keeps it removed.
 
 **Resolving:** if upstream changes the handler or the route, keep them removed
 and take its other changes in the file.
@@ -967,7 +970,7 @@ and take its other changes in the file.
 
 - PR #93: `.github/workflows/clojure.yml` turns off Postgres JIT for the
   test database. `on-delete-cascade-perf` in
-  `server/test/instant/db/transaction_test.clj` sometimes hit the 30 s query
+  `server/test/sidekick/db/transaction_test.clj` sometimes hit the 30 s query
   timeout. With JIT on, its 1,365-CTE entity query was measured at 3.6 s when
   its cost estimate crossed `jit_above_cost` (9,556 functions compiled); that
   it passes 30 s once `jit_optimize_above_cost` is crossed is inferred, not
@@ -995,66 +998,66 @@ and take its other changes in the file.
   replication slots use `wal2json`, so without it the server never starts
   against an image built from the current `postgres:17`.
 - PR #49: the hourly refresh of cached signing keys in
-  `server/src/instant/auth/jwt.clj` uses `doseq`; upstream's `for` built a
+  `server/src/sidekick/auth/jwt.clj` uses `doseq`; upstream's `for` built a
   lazy seq that was thrown away, so the refresh never ran. Test
   `scheduled-refresh-refreshes-expiring-keys` in
-  `server/test/instant/auth/jwt_test.clj`.
+  `server/test/sidekick/auth/jwt_test.clj`.
 - PR #76: a request that matches no route gets the 404 from `not-found` in
-  `server/src/instant/core.clj`. Upstream's `add-security-headers` and
+  `server/src/sidekick/core.clj`. Upstream's `add-security-headers` and
   `wrap-dev-server-info` turned the nil from an unmatched route into a map
   with headers and no status, so `routes` never reached `not-found` and
   Undertow answered an empty 200. Both now use `some->`, and the 404 gets
   the security headers too. Tests `unmatched-routes-are-not-found` in
-  `server/test/instant/core_test.clj` and `sunset-routes-are-gone` in
-  `server/test/instant/dash/removed_routes_test.clj`.
-- PR #16: `server/src/instant/db/attr_sketch.clj` loads attr sketches on its
+  `server/test/sidekick/core_test.clj` and `sunset-routes-are-gone` in
+  `server/test/sidekick/dash/removed_routes_test.clj`.
+- PR #16: `server/src/sidekick/db/attr_sketch.clj` loads attr sketches on its
   own virtual-thread executor instead of `ForkJoinPool.commonPool()`, with
-  `server/test/instant/db/attr_sketch_lookup_test.clj`.
-- PR #134: `server/src/instant/jdbc/stored_isn_check.clj`, run as the
+  `server/test/sidekick/db/attr_sketch_lookup_test.clj`.
+- PR #134: `server/src/sidekick/jdbc/stored_isn_check.clj`, run as the
   start-up step `:stored-isn-check` right after `:aurora` in
-  `server/src/instant/core.clj`, refuses to start when the highest stored
+  `server/src/sidekick/core.clj`, refuses to start when the highest stored
   ISN with `invalidator-slot-num` (in `history`, `webhook_events`,
   `app_backups`, `backup_jobs`) is above `pg_current_wal_lsn()`. That
   happens after a restore that skipped the guide step "Move the database
   past the positions it already holds" (`self-hosting/BACKUP.md` step 6,
   `self-hosting/UPGRADE_DB.md` step 4), and new writes would silently lose
   their history record and webhook. Tests
-  `server/test/instant/jdbc/stored_isn_check_test.clj`. If upstream raises
+  `server/test/sidekick/jdbc/stored_isn_check_test.clj`. If upstream raises
   the slot number or adds a table that stores ISNs, keep the check in step
   with the guide's query. PR #138 widens the start-up message to a restore
   where the slot step (`BACKUP.md` step 7) already ran.
 - PR #24: `combine` for `:refresh-presence` in
-  `server/src/instant/reactive/session.clj` keeps a full snapshot when one of
+  `server/src/sidekick/reactive/session.clj` keeps a full snapshot when one of
   the two queued refreshes is a snapshot; it used to send only the patch, so
   a session that had just joined could miss the peers already in the room.
   Test `combine-refresh-presence` in `session_test.clj`.
 - PR #12 (instantdb/instant#2932, no upstream fix): a refresh cancelled by
   the receive timeout no longer removes the session's queries.
-  `server/src/instant/reactive/{query,session,store}.clj`: a cancelled
+  `server/src/sidekick/reactive/{query,session,store}.clj`: a cancelled
   recompute keeps its query, the queries of a failed or cancelled refresh
   are marked stale with their result hash retracted
   (`rs/mark-refresh-failed!`), and the refresh is retried after 500 ms, 1 s
   and 2 s with jitter (flag `:refresh-retry-delays-ms`). A query whose
   refresh is cancelled `:refresh-timeout-limit` (3) times in a row is
   removed and the client gets an error shaped like a failed `add-query`.
-  Tests in `server/test/instant/reactive/session_test.clj` and
+  Tests in `server/test/sidekick/reactive/session_test.clj` and
   `store_test.clj`. Keep ours unless upstream fixes #2932 itself.
 - PR #85: `ensure-attrs-on-system-catalog-app` in
-  `server/src/instant/system_catalog_migration.clj` reads the system catalog
+  `server/src/sidekick/system_catalog_migration.clj` reads the system catalog
   attrs and inserts the missing ones in one transaction on the write pool,
   after `pg_advisory_xact_lock(hashtext('instant-system-catalog-migration'))`.
   Upstream read and inserted without a lock, so of two nodes starting at once
   on an empty database one could insert attrs the other had just inserted,
   hit the `prevent_update_system_catalog_ident` trigger and exit at startup.
   Test `concurrent-boots-insert-catalog-attrs-once` in
-  `server/test/instant/system_catalog_migration_test.clj`.
+  `server/test/sidekick/system_catalog_migration_test.clj`.
 - Tests that hung or flaked on 2-vCPU CI runners:
-  `server/test/instant/util/cache_test.clj` (PR #1, `8947950b`),
-  `server/test/instant/reactive/session_test.clj` (PR #6),
-  `server/test/instant/custodian_test.clj` and
-  `server/test/instant/reactive/invalidator_singleton_test.clj` (PR #8),
+  `server/test/sidekick/util/cache_test.clj` (PR #1, `8947950b`),
+  `server/test/sidekick/reactive/session_test.clj` (PR #6),
+  `server/test/sidekick/custodian_test.clj` and
+  `server/test/sidekick/reactive/invalidator_singleton_test.clj` (PR #8),
   `child-tracked-futures-are-canceled` in
-  `server/test/instant/util/async_test.clj` (PR #69).
+  `server/test/sidekick/util/async_test.clj` (PR #69).
 
 **Resolving:** keep SidekickDB's fix unless upstream fixed the same problem;
 then take upstream's version. Take upstream's new tests as they are. For the
@@ -1128,7 +1131,7 @@ lists it in `TWO_NODE_SMOKE_WORKFLOWS` without any exception from its rules.
 
 **Resolving:** upstream has none of these files. When upstream changes the
 compose file, `swarm.yml`, the self-hosted Dockerfile or how `init-hz` in
-`server/src/instant/reactive/ephemeral.clj` discovers peers, keep upstream's
+`server/src/sidekick/reactive/ephemeral.clj` discovers peers, keep upstream's
 change and adapt the override or `run.mjs`.
 
 ### Security policy
@@ -1374,7 +1377,7 @@ SDK source and server error links: in `client/packages/*/src` of admin, core,
 react, react-common, react-native, solidjs, svelte and vue, every docs link
 (`@see`, "To learn more", the `queryOnce` error in `core/src/Reactor.js`)
 points at `https://sidekickdb.co/docs/...` with upstream's path and anchor, as
-do the two `:doc-urls`/message links in `server/src/instant/util/exception.clj`.
+do the two `:doc-urls`/message links in `server/src/sidekick/util/exception.clj`.
 The `init` doc comments say "Find your `appId` in your SidekickDB dashboard"
 instead of linking to Instant's hosted dashboard. The appId errors in
 `core/src/Reactor.js` and `admin/src/index.ts` and the missing-store error in
@@ -1594,7 +1597,7 @@ renamed.
   `lib/posts.ts`, `lib/postUtils.ts`, `lib/emails.js`, `lib/ephemeral.tsx`,
   `components/Lightbox.tsx`, `components/DemoIframe.tsx`,
   `lib/muxVideos.ts` (unused), `scripts/gen-rss.ts`,
-  `server/src/instant/scripts/newsletter.clj`, the email targets in
+  `server/src/sidekick/scripts/newsletter.clj`, the email targets in
   `client/Makefile`, the dependencies `js-xxhash`, `rehype-katex`,
   `remark-math` and `@mux/mux-player-react`.
 
@@ -1627,6 +1630,45 @@ again whatever upstream adds under them. Take upstream's other changes to the
 CLI files above without the Python project type, and to `create-sidekick-app`
 without the Python base (see "No Python starter").
 
+### Server namespaces: `sidekick.*`
+
+The server's Clojure namespaces are `sidekick.*` where upstream has
+`instant.*`, and its Java package is `sidekick` (upstream: `instant`). The
+files are in `server/src/sidekick/`, `server/test/sidekick/` and
+`server/src/java/sidekick/` ("Moved paths" under "JS package rename"). With
+them changed: the entry points `sidekick.core` (`server/deps.edn`,
+`server/build.clj`, `server/Dockerfile.self-hosted`) and `sidekick.test-core`
+(`server/deps.edn`, `server/Makefile`), the JVM property `sidekick.env`
+(`-Dsidekick.env=test`, read in `config.clj`), the metric paths
+(`sidekick.server.*`, `sidekick.jdb.wal.*`, ...), class names in strings
+(`"sidekick.SocketWrapper"`, `"sidekick.jdbc.Tls12SocketFactory"`), the
+`clj-kondo` hooks, `data_readers.clj`, and the names logs and traces take
+from a namespace (`:sidekick.util.exception/type`, span names written as
+`::name`).
+
+`SERVER_NS_RULES` in `scripts/upstream/rename.mjs` rename them in every file
+under `server/` except `server/resources/migrations/` (an excluded path, where
+otherwise only the environment-variable, wire and path rules run).
+`SERVER_NS_REF` renames a namespace elsewhere only when it is named by one of
+the namespace directories (`SERVER_NS_DIRS`), as an entry point or as the JVM
+property, since `instant.` is also a JavaScript variable in client code. Not
+renamed: the JDK class `java.time.Instant`; the Postgres settings
+`instant.wal_msg_*` and `instant.allow_system_catalog_*` (they go with the SQL
+objects); `instant-*` segments inside a namespace, such as
+`sidekick.model.instant-user` (named after its SQL table); the CLI's
+`instant.schema`, `instant.perms`, `instant.email` and `instant.config.ts`
+file names. Hazelcast sends a task's var name between nodes, so all nodes of a
+cluster run the same release.
+
+**Resolving:** a namespace needs nothing: the normalizer renames upstream's
+side and moves a file upstream adds under an old path. Every upstream server
+commit lands on the old paths; git follows most moves, and `sync.mjs` merges
+the rest into the file at the new path (see "Moved paths"). A conflict there
+is resolved in the file at the new path; then `git rm` the old path. When
+upstream adds a namespace directory, add it to `SERVER_NS_DIRS`. A namespace
+name built at run time (`(str "instant." x)`) is not seen by the rules: look
+for one with `git grep -n '"instant'` in `server/` after a sync.
+
 ### Upstream sync tooling
 
 `UPSTREAM.md` and `scripts/upstream/`. Upstream has neither, so they never
@@ -1649,7 +1691,7 @@ for the person reviewing the sync PR.
 | Wire `versions` keys unchanged | `check.mjs` fails if a session `versions` key (`'@instantdb/<pkg>': version` in `client/packages/*/src`) disappears or appears under `@sidekickdb/` |
 | Rename leftovers | `check.mjs` fails if a changed file still needs the normalizer or has a leftover (an old name the rules do not rewrite and the allowlist does not cover) |
 | LLM rules copies | `client/www/lib/intern/instant-rules.md`, `client/packages/create-sidekick-app/template/rules/AGENTS.md` and `client/packages/mcp/rules/AGENTS.md` must stay byte-identical |
-| SidekickDB's version is above the server's version minimums | `check.mjs` fails and names the minimum (file, line, enclosing def) if `version.ts` is not above every version string literal (`x.y.z`, optional `v` and `-dev`) in `server/src/instant/reactive/session.clj` and `server/src/instant/dash/routes.clj`, whatever its name or form, and if either file has no version literal. Not seen: a minimum assembled at runtime, written as a version map by hand, or defined in another server file |
+| SidekickDB's version is above the server's version minimums | `check.mjs` fails and names the minimum (file, line, enclosing def) if `version.ts` is not above every version string literal (`x.y.z`, optional `v` and `-dev`) in `server/src/sidekick/reactive/session.clj` and `server/src/sidekick/dash/routes.clj`, whatever its name or form, and if either file has no version literal. Not seen: a minimum assembled at runtime, written as a version map by hand, or defined in another server file |
 | Conflict markers | none left in changed files |
 | Licence and attribution | `LICENSE.md` unchanged; this file still accurate |
 
@@ -1687,7 +1729,8 @@ instructions.
   with `node scripts/upstream/normalize-rename.mjs --all`, and add the row to
   "Moved paths" under "JS package rename". The rule also covers excluded
   directories: a rule for `server/` moves files there and rewrites references
-  to them, nothing else.
+  to them. Renaming the contents is a rule of its own (`SERVER_NS_RULES` for
+  the server's namespaces).
 - An old name must stay somewhere new: add an `ALLOWLIST` entry (path, a regex
   for the line, the reason). Prefer a `GUARDS` entry (a regex for just the
   protected token) if it is a wire identifier that can appear anywhere.

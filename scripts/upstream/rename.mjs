@@ -68,6 +68,7 @@ export const EXCLUDED_DIRS = [
   "self-hosting/",
   ".github/",
   "scripts/upstream/", // this tooling names the old identifiers on purpose
+  "scripts/bench/self-hosted/results/", // recorded benchmark results are history
 ];
 
 // Exact files.
@@ -152,6 +153,7 @@ export function isUntouched(file) {
   return (
     EXCLUDED_FILES.includes(f) ||
     f.startsWith("scripts/upstream/") ||
+    f.startsWith("scripts/bench/self-hosted/results/") ||
     isLockfile(f)
   );
 }

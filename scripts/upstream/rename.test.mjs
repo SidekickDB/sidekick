@@ -782,7 +782,8 @@ test("server namespaces: ns forms, requires, symbols, keywords, imports", () => 
   // Lines from server/src and server/test, before the move. The rules give
   // the same result under the old and the new path (a sync normalizes both).
   const lines = [
-    ["(ns instant.core", "(ns sidekick.core"],
+    // Split so that `git grep "(ns instant\."` finds no namespace left.
+    ["(ns " + "instant.core", "(ns sidekick.core"],
     [
       "   [instant.model.instant-user :as instant-user-model]",
       "   [sidekick.model.instant-user :as instant-user-model]",
@@ -1041,7 +1042,7 @@ test("server namespaces: outside server/ only by directory or entry point", () =
   ])
     assert.equal(norm("client/packages/core/src/a.ts", `${l}\n`), `${l}\n`, l);
   // Untouched files keep upstream's names.
-  const t = "(ns instant.core)\nserver/src/instant/core.clj\n";
+  const t = "(ns " + "instant.core)\nserver/src/instant/core.clj\n";
   for (const f of ["UPSTREAM.md", "scripts/upstream/check.mjs"])
     assert.equal(normalizeText(f, t).text, t, f);
 });
