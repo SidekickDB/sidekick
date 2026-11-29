@@ -345,10 +345,8 @@ function NavItems() {
       <ProductDropdownDesktop />
       <ProductAccordionMobile />
       <NavLink href="/tutorial">Tutorial</NavLink>
-      {/* SidekickDB: no examples gallery. */}
-      <NavLink href="/recipes">Recipes</NavLink>
+      {/* SidekickDB: no examples gallery, recipes or about page. */}
       <NavLink href="/docs">Docs</NavLink>
-      <NavLink href="/about">About</NavLink>
       <OtherNavItems />
     </>
   );
@@ -504,14 +502,11 @@ export function LandingFooter() {
             <div>SidekickDB</div>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
-            <NavLink href="/hiring">Hiring</NavLink>
-            {/* SidekickDB: no link to upstream's Discord. */}
+            {/* SidekickDB: no link to upstream's Discord, and none to its
+                hiring, status, privacy and terms pages. */}
             <NavLink href="https://github.com/SidekickDB/sidekick">
               GitHub
             </NavLink>
-            <NavLink href="/status">Status</NavLink>
-            <NavLink href="/privacy">Privacy Policy</NavLink>
-            <NavLink href="/terms">Terms</NavLink>
           </div>
         </div>
       </div>

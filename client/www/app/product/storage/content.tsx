@@ -20,7 +20,6 @@ import { TopWash } from '@/components/new-landing/TopWash';
 import { AnimateIn } from '@/components/new-landing/AnimateIn';
 import { TabbedCodeExample } from '@/components/new-landing/TabbedCodeExample';
 import { PreviewPlayer, tracks } from '@/lib/product/storage/musicPreview';
-import exampleDB from '@/lib/intern/docs-feedback/db';
 
 function FrequencyBars({ player }: { player: PreviewPlayer }) {
   const barsRef = useRef<(HTMLDivElement | null)[]>([]);
@@ -174,106 +173,6 @@ function MusicApp() {
   );
 }
 
-function animateHeart(target: HTMLElement) {
-  const count = 3 + Math.floor(Math.random() * 3);
-  for (let i = 0; i < count; i++) {
-    const el = document.createElement('div');
-    el.innerText = '❤️';
-    target.appendChild(el);
-
-    const size = 14 + Math.random() * 14;
-    const xDrift = (Math.random() - 0.5) * 60;
-    const yDist = -(50 + Math.random() * 40);
-    const delay = i * 60;
-    const duration = 600 + Math.random() * 300;
-    const rotation = (Math.random() - 0.5) * 40;
-
-    Object.assign(el.style, {
-      position: 'absolute',
-      left: '50%',
-      top: '50%',
-      fontSize: `${size}px`,
-      lineHeight: '1',
-      pointerEvents: 'none',
-      zIndex: '9999',
-      transform: 'translate(-50%, -50%) scale(0)',
-      opacity: '1',
-      transition: `transform ${duration}ms cubic-bezier(0.2, 0.6, 0.3, 1), opacity ${duration}ms ease-out`,
-      transitionDelay: `${delay}ms`,
-    });
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        Object.assign(el.style, {
-          transform: `translate(calc(-50% + ${xDrift}px), calc(-50% + ${yDist}px)) scale(1) rotate(${rotation}deg)`,
-          opacity: '0',
-        });
-      });
-    });
-
-    setTimeout(() => el.remove(), duration + delay + 50);
-  }
-}
-
-const storageRoom = exampleDB.room('homepageStorageDemo', 'storage');
-
-function PhotoApp() {
-  const heartRef = useRef<HTMLDivElement>(null);
-
-  const publishHeart = exampleDB.rooms.usePublishTopic(storageRoom, 'hearts');
-
-  exampleDB.rooms.useTopicEffect(storageRoom, 'hearts', () => {
-    if (heartRef.current) animateHeart(heartRef.current);
-  });
-
-  const handleHeartClick = () => {
-    publishHeart({});
-    if (heartRef.current) animateHeart(heartRef.current);
-  };
-
-  return (
-    <div className="rounded-lg border border-gray-200 bg-white">
-      {/* Header */}
-      <div className="flex items-center gap-2 rounded-t-lg px-3 py-2">
-        <img
-          src="/img/landing/stopa.jpg"
-          alt="stopa"
-          className="h-7 w-7 rounded-full object-cover"
-        />
-        <span className="text-xs font-semibold text-gray-900">stopa</span>
-      </div>
-      {/* Photo */}
-      <div className="relative aspect-square w-full">
-        <img
-          src="/img/landing/dog-post.jpg"
-          alt="Dog licking a spoon"
-          className="h-full w-full object-cover"
-        />
-        {/* Heart button */}
-        <div
-          ref={heartRef}
-          className="absolute -right-2 -bottom-3"
-          style={{ overflow: 'visible' }}
-        >
-          <button
-            onClick={handleHeartClick}
-            className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xl shadow-sm transition-transform hover:shadow-md active:scale-90"
-          >
-            ❤️
-          </button>
-        </div>
-      </div>
-      {/* Caption */}
-      <div className="px-3 pt-3 pb-2">
-        <p className="text-xs text-gray-800">
-          <span className="font-semibold">stopa</span>{' '}
-          <span className="text-gray-600">Newest member of the team</span>
-        </p>
-      </div>
-    </div>
-  );
-}
-
 const books = [
   {
     title: 'How to Win Friends and Influence People',
@@ -400,21 +299,21 @@ function BookApp() {
   );
 }
 
+// SidekickDB: no Photos card; it ran against upstream's hosted docs-feedback
+// app.
 const appDemos = [
   { label: 'Music', component: MusicApp },
   { label: 'Books', component: BookApp },
-  { label: 'Photos', component: PhotoApp },
 ];
 
 const cardStyles = [
   'rotate-[-2.5deg] translate-y-2 justify-self-start',
-  'z-10 justify-self-center',
-  'rotate-[1.5deg] translate-y-4 justify-self-end',
+  'z-10 rotate-[1.5deg] translate-y-4 justify-self-end',
 ];
 
 function AppGallery() {
   return (
-    <div className="mx-auto grid max-w-[740px] items-end">
+    <div className="mx-auto grid max-w-[460px] items-end">
       {appDemos.map((demo, i) => {
         const Demo = demo.component;
         return (
@@ -469,7 +368,7 @@ export default function Storage() {
               </p>
               <p className="mt-2 text-base">
                 When you've got storage with your database you can easily build
-                apps like Instagram, Spotify, Goodreads and more!
+                apps like Spotify, Goodreads and more!
               </p>
             </div>
             <div className="min-w-0 grow lg:bg-radial lg:from-white lg:to-[#FFF9F4] lg:px-[66px] lg:py-[37px]">
