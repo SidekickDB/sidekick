@@ -82,14 +82,14 @@
 
 (comment
   (def instant-user (instant-user-model/get-by-email
-                     {:email "stopa@instantdb.com"}))
+                     {:email "you@example.com"}))
   (def app (first (app-model/get-all-for-user {:user-id (:id instant-user)})))
   (def runtime-user (app-user-model/get-by-email {:app-id (:id app)
-                                                  :email "stopa@instantdb.com"}))
+                                                  :email "you@example.com"}))
 
-  (send-magic-code-post {:body {:email "stopainstantdb.com"}})
-  (send-magic-code-post {:body {:email "stopa@instantdb.com" :app-id 1}})
-  (send-magic-code-post {:body {:email "stopa@instantdb.com" :app-id (:id app)}}))
+  (send-magic-code-post {:body {:email "youexample.com"}})
+  (send-magic-code-post {:body {:email "you@example.com" :app-id 1}})
+  (send-magic-code-post {:body {:email "you@example.com" :app-id (:id app)}}))
 
 (defn verify-magic-code-post [req]
   (let [email        (ex/get-param! req [:body :email]  email/coerce)
@@ -112,18 +112,18 @@
 
 (comment
   (def instant-user (instant-user-model/get-by-email
-                     {:email "stopa@instantdb.com"}))
+                     {:email "you@example.com"}))
   (def app (first (app-model/get-all-for-user {:user-id (:id instant-user)})))
   (def runtime-user (app-user-model/get-by-email {:app-id (:id app)
-                                                  :email "stopa@instantdb.com"}))
+                                                  :email "you@example.com"}))
 
   (def m (app-user-magic-code-model/create!
           {:id (random-uuid) :user-id (:id runtime-user) :code (app-user-magic-code-model/rand-code)
            :app-id (:id app)}))
-  (verify-magic-code-post {:body {:email "stopainstantdb.com" :code (:code m)}})
-  (verify-magic-code-post {:body {:email "stopa@instantdb.com" :code (:code m)}})
-  (verify-magic-code-post {:body {:email "stopa@instantdb.com" :code "0" :app-id (:id app)}})
-  (verify-magic-code-post {:body {:email "stopa@instantdb.com" :code (:code m) :app-id (:id app)}}))
+  (verify-magic-code-post {:body {:email "youexample.com" :code (:code m)}})
+  (verify-magic-code-post {:body {:email "you@example.com" :code (:code m)}})
+  (verify-magic-code-post {:body {:email "you@example.com" :code "0" :app-id (:id app)}})
+  (verify-magic-code-post {:body {:email "you@example.com" :code (:code m) :app-id (:id app)}}))
 
 ;; -----
 ;; Guest sign in

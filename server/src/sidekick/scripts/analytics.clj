@@ -3,6 +3,7 @@
    [chime.core :as chime-core]
    [clojure.tools.logging :as log]
    [hiccup2.core :as h]
+   [sidekick.config :as config]
    [sidekick.flags :as flags :refer [get-emails]]
    [sidekick.grab :as grab]
    [sidekick.jdbc.aurora :as aurora]
@@ -13,10 +14,23 @@
   (:import
    (java.time LocalDate Period Instant ZonedDateTime)))
 
+;; SidekickDB: the accounts left out of the counts are the ones the config
+;; app's email flags list (test, team, friend, power-user), as for the
+;; leaderboard (upstream: three of its own addresses written into the SQL).
+(defn excluded-emails []
+  (let [{:keys [test team friend power-user]} (get-emails)]
+    (vec (concat test team friend power-user))))
+
+(defn- excluded-emails-param []
+  (with-meta (excluded-emails) {:pgtype "text[]"}))
+
 (defn get-num-users
-  "Total number of users, -2 for stopa, joe, and testuser"
+  "Total number of users, without the excluded accounts"
   []
-  (:count (sql/select-one (aurora/conn-pool :read) ["SELECT COUNT(*) - 3 as count FROM instant_users"])))
+  (:count (sql/select-one (aurora/conn-pool :read)
+                          ["SELECT COUNT(*) as count FROM instant_users
+                             WHERE email NOT IN (SELECT unnest(?::text[]))"
+                           (excluded-emails-param)])))
 
 (defn get-num-users-yday
   "Number of users who signed up yesterday"
@@ -30,24 +44,22 @@
            (aurora/conn-pool :read)
            ["select count(*)
               from apps a join instant_users u on a.creator_id = u.id
-              where u.email not in ('joe@instantdb.com', 'stopa@instantdb.com', 'testuser@instantdb.com')"])))
+              where u.email not in (SELECT unnest(?::text[]))"
+            (excluded-emails-param)])))
 
 (defn get-num-apps-yday []
   (:count (sql/select-one
            (aurora/conn-pool :read)
            ["select count(*) from apps a join instant_users u on a.creator_id = u.id
-              where u.email not in ('joe@instantdb.com', 'stopa@instantdb.com', 'testuser@instantdb.com')
-              and a.created_at::date >= current_date - 1;"])))
+              where u.email not in (SELECT unnest(?::text[]))
+              and a.created_at::date >= current_date - 1;"
+            (excluded-emails-param)])))
 
 (defn get-email-app-creators-yday []
   (sql/select
    (aurora/conn-pool :read)
    ["SELECT distinct(u.email) from apps a join instant_users u on a.creator_id = u.id
       where a.created_at::date >= current_date - 1;"]))
-
-(defn excluded-emails []
-  (let [{:keys [test team friend power-user]} (get-emails)]
-    (vec (concat test team friend power-user))))
 
 (defn top-recent-users []
   (sql/select
@@ -65,17 +77,18 @@
      JOIN app_counts ac ON a.id = ac.app_id
      JOIN instant_users iu ON a.creator_id = iu.id
      ORDER BY ac.app_count DESC;"
-    (with-meta (excluded-emails) {:pgtype "text[]"})]))
+    (excluded-emails-param)]))
 
 (defn get-num-triples []
   (:count
    (sql/select-one (aurora/conn-pool :read)
                    ["WITH filtered_users AS (
                        SELECT id FROM instant_users
-                       WHERE email NOT IN ('joe@instantdb.com', 'stopa@instantdb.com', 'testuser@instantdb.com')
+                       WHERE email NOT IN (SELECT unnest(?::text[]))
                      ) SELECT COUNT(*) from triples t
                      JOIN apps a ON t.app_id = a.id
-                     JOIN filtered_users fu ON a.creator_id = fu.id"])))
+                     JOIN filtered_users fu ON a.creator_id = fu.id"
+                    (excluded-emails-param)])))
 
 (comment
   (get-num-users)
@@ -137,12 +150,23 @@
 (comment
   (html-body (build-data)))
 
+;; SidekickDB: the summary goes from the operator's dashboard sender
+;; (SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL, _NAME) to the superuser
+;; (SIDEKICK_SUPERUSER_EMAIL); upstream sent it between its own addresses.
+;; nil when either is unset, and then nothing is sent.
+(defn email-addresses []
+  (let [{:keys [email] :as sender} (config/dashboard-email-sender)
+        to (config/superuser-email)]
+    (when (and email to)
+      {:from (postmark/structured->email-str sender)
+       :to to})))
+
 (defn prepare-email []
-  (let [report-date (date/numeric-date-str (LocalDate/now))]
-    {:from "assistant@pm.instantdb.com"
-     :to "stopa@instantdb.com, joe@instantdb.com"
-     :subject (str "SidekickDB Summary: " report-date)
-     :html (postmark/standard-body (html-body (build-data)))}))
+  (when-let [addresses (email-addresses)]
+    (let [report-date (date/numeric-date-str (LocalDate/now))]
+      (assoc addresses
+             :subject (str "SidekickDB Summary: " report-date)
+             :html (postmark/standard-body (html-body (build-data)))))))
 
 (defn period []
   (let [now (date/et-now)
@@ -162,8 +186,10 @@
       (grab/run-once!
        (str "analytics-" date-str)
        (fn []
-         (log/infof "Sending analytics email %s" date-str)
-         (postmark/send! (prepare-email)))))))
+         (if-let [email (prepare-email)]
+           (do (log/infof "Sending analytics email %s" date-str)
+               (postmark/send! email))
+           (log/infof "Not sending analytics email %s: SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL or SIDEKICK_SUPERUSER_EMAIL is unset" date-str)))))))
 
 (comment
   (chime-core/chime-at [(Instant/now)] handle-email))

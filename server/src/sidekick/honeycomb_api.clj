@@ -32,7 +32,7 @@
 (comment
   (def ex-trigger
     {:body {:status "TRIGGERED"
-            :result_url "https://instantdb.com/"
+            :result_url "https://example.com/"
             :result_groups_triggered
             [{:Group
               {:exception.message
@@ -53,4 +53,4 @@
   (webhook ex-trigger))
 
 (comment
-  (webhook {:body {:status "OK" :result_url "https://instantdb.com/"}}))
+  (webhook {:body {:status "OK" :result_url "https://example.com/"}}))

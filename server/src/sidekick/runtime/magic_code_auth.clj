@@ -248,12 +248,12 @@
 
 (comment
   (def instant-user (instant-user-model/get-by-email
-                     {:email "stopa@instantdb.com"}))
+                     {:email "you@example.com"}))
   (def app (first (app-model/get-all-for-user {:user-id (:id instant-user)})))
   (def runtime-user (app-user-model/get-by-email {:app-id (:id app)
-                                                  :email "stopa@instantdb.com"}))
+                                                  :email "you@example.com"}))
 
-  (send! {:app-id (:id app) :email "stopa@instantdb.com"}))
+  (send! {:app-id (:id app) :email "you@example.com"}))
 
 (defn matches-test-user?
   "Returns true if it's a test user and the given code match's the user's static code."
@@ -322,13 +322,13 @@
 
 (comment
   (def instant-user (instant-user-model/get-by-email
-                     {:email "stopa@instantdb.com"}))
+                     {:email "you@example.com"}))
   (def app (first (app-model/get-all-for-user {:user-id (:id instant-user)})))
   (def runtime-user (app-user-model/get-by-email {:app-id (:id app)
-                                                  :email "stopa@instantdb.com"}))
+                                                  :email "you@example.com"}))
   (def m
-    (:magic-code (app-user-magic-code-model/create! {:app-id (:id app) :email "stopa@instantdb.com"})))
+    (:magic-code (app-user-magic-code-model/create! {:app-id (:id app) :email "you@example.com"})))
 
-  (verify! {:app-id (:id app) :email "stopa@instantdb.com" :code "0"})
+  (verify! {:app-id (:id app) :email "you@example.com" :code "0"})
 
-  (verify! {:app-id (:id app) :email "stopa@instantdb.com" :code (:code m)}))
+  (verify! {:app-id (:id app) :email "you@example.com" :code (:code m)}))
