@@ -27,7 +27,8 @@ export async function POST(request: NextRequest) {
     if (!customerId) {
       const customer = await stripe.customers.create({
         email: user.email || undefined,
-        metadata: { instantUserId: userId },
+        // SidekickDB: the Stripe metadata key is sidekickUserId.
+        metadata: { sidekickUserId: userId },
       });
       customerId = customer.id;
 
@@ -75,7 +76,7 @@ export async function POST(request: NextRequest) {
         // Create a new customer
         const customer = await stripe.customers.create({
           email: user.email || undefined,
-          metadata: { instantUserId: userId },
+          metadata: { sidekickUserId: userId },
         });
         customerId = customer.id;
 
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest) {
       allow_promotion_codes: true,
       success_url: `${request.headers.get("origin")}/account?success=true`,
       cancel_url: `${request.headers.get("origin")}/account?canceled=true`,
-      metadata: { instantUserId: userId },
+      metadata: { sidekickUserId: userId },
     });
 
     return NextResponse.json({ url: session.url });

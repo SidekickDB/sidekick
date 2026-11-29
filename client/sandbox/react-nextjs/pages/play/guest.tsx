@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { init, id } from '@sidekickdb/react';
 import config from '../../config';
+import { MissingEnv } from '../../components/MissingEnv';
+
 // Import Google OAuth components
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 // Import Clerk components
@@ -11,6 +13,11 @@ import {
   SignedOut as ClerkSignedOut,
   SignInButton,
 } from '@clerk/nextjs';
+
+// SidekickDB: test accounts come from .env, not upstream's.
+const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
+const appleClientId = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID ?? '';
+const clerkPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? '';
 
 const db = init(config);
 const { useAuth, auth } = db;
@@ -112,42 +119,46 @@ function GoogleLoginPopup() {
         <span className="text-sm font-medium">Google Popup</span>
       </div>
       <div className="w-[500px]">
-        <GoogleOAuthProvider
-          // Use your google client id
-          clientId="292083552505-vvdg13drvp8sn49acmi52lcbd163jk64.apps.googleusercontent.com"
-          // Include the nonce on the provider
-          nonce={nonce}
-        >
-          <GoogleLogin
-            // Include the nonce on the button
+        {!googleClientId ? (
+          <MissingEnv names={['NEXT_PUBLIC_GOOGLE_CLIENT_ID']} />
+        ) : (
+          <GoogleOAuthProvider
+            // Use your google client id
+            clientId={googleClientId}
+            // Include the nonce on the provider
             nonce={nonce}
-            locale="en"
-            onSuccess={(credentialResponse) => {
-              // Log in to SidekickDB with the id_token
-              const idToken = credentialResponse.credential;
-              if (!idToken) {
-                setError('Missing id_token.');
-                return;
-              }
-              auth
-                .signInWithIdToken({
-                  // Use the name you created when you registered the client
-                  clientName: 'google',
-                  idToken,
-                  nonce,
-                })
-                .catch((err) => {
-                  console.log(err.body);
-                  alert('Uh oh: ' + err.body?.message);
-                });
-            }}
-            onError={() => {
-              setError('Login failed.');
-            }}
-            type="standard"
-          />
-          {error && <div className="mt-2 text-sm text-red-500">{error}</div>}
-        </GoogleOAuthProvider>
+          >
+            <GoogleLogin
+              // Include the nonce on the button
+              nonce={nonce}
+              locale="en"
+              onSuccess={(credentialResponse) => {
+                // Log in to SidekickDB with the id_token
+                const idToken = credentialResponse.credential;
+                if (!idToken) {
+                  setError('Missing id_token.');
+                  return;
+                }
+                auth
+                  .signInWithIdToken({
+                    // Use the name you created when you registered the client
+                    clientName: 'google',
+                    idToken,
+                    nonce,
+                  })
+                  .catch((err) => {
+                    console.log(err.body);
+                    alert('Uh oh: ' + err.body?.message);
+                  });
+              }}
+              onError={() => {
+                setError('Login failed.');
+              }}
+              type="standard"
+            />
+            {error && <div className="mt-2 text-sm text-red-500">{error}</div>}
+          </GoogleOAuthProvider>
+        )}
       </div>
     </div>
   );
@@ -257,13 +268,15 @@ async function signInApplePopup() {
 
 function AppleLoginPopup() {
   useEffect(() => {
+    // SidekickDB: nothing is loaded from Apple without a client id.
+    if (!appleClientId) return;
     const scriptUrl =
       'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js';
     loadScript(scriptUrl, 'appleid_auth', () => {
       let AppleID = (window as any).AppleID;
-      if (AppleID) {
+      if (AppleID && appleClientId) {
         AppleID.auth.init({
-          clientId: 'com.instantdb.signin.test',
+          clientId: appleClientId,
           scope: 'name email',
           redirectURI: window.location.href,
         });
@@ -283,9 +296,13 @@ function AppleLoginPopup() {
             fontFamily: 'SF Pro, -apple-system, BlinkMacSystemFont, sans-serif',
           }}
           onClick={signInApplePopup}
+          disabled={!appleClientId}
         >
           􀣺 Sign in with Apple Popup
         </button>
+        {!appleClientId ? (
+          <MissingEnv names={['NEXT_PUBLIC_APPLE_CLIENT_ID']} />
+        ) : null}
       </div>
     </div>
   );
@@ -369,9 +386,9 @@ function ClerkLoginInternal() {
 }
 
 function ClerkLogin() {
-  const clerkPublishableKey =
-    'pk_test_Z3Jvd24tY2FyaWJvdS04NC5jbGVyay5hY2NvdW50cy5kZXYk';
-
+  if (!clerkPublishableKey) {
+    return <MissingEnv names={['NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY']} />;
+  }
   return (
     <ClerkProvider publishableKey={clerkPublishableKey}>
       <ClerkLoginInternal />

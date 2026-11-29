@@ -120,13 +120,13 @@ $users                                 haikus
 │   └── $users.haikus ◄──▶ haikus.author
 │                           │
 │                           ▼
-│             ┌─────────────────────────┐
-│             │    Stripe Customer      │
-│             ├─────────────────────────┤
-│             │  checkout sessions[]    │
-│             │    └── metadata         │
-│             │       └── instantUserId │
-│             └─────────────────────────┘
+│             ┌──────────────────────────┐
+│             │    Stripe Customer       │
+│             ├──────────────────────────┤
+│             │  checkout sessions[]     │
+│             │    └── metadata          │
+│             │       └── sidekickUserId │
+│             └──────────────────────────┘
 ```
 
 ## Access Control

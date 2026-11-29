@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import config from '../../config';
 import Link from 'next/link';
+import { MissingEnv } from '../../components/MissingEnv';
 
 const APP_ID = process.env.NEXT_PUBLIC_SIDEKICK_APP_ID;
-const GOOGLE_CLIENT_ID =
-  '873926401300-t33oit5b8j5n0gl1nkk9fee6lvuiaia0.apps.googleusercontent.com';
+// SidekickDB: test accounts come from .env, not upstream's.
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 
 const schema = i.schema({
   entities: {
@@ -104,6 +105,9 @@ function Login() {
     extraFields: displayName ? { displayName } : undefined,
   });
 
+  if (!GOOGLE_CLIENT_ID) {
+    return <MissingEnv names={['NEXT_PUBLIC_GOOGLE_CLIENT_ID']} />;
+  }
   return (
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
       <div className="p-4">

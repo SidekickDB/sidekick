@@ -77,9 +77,42 @@ function renderSignInPage() {
     renderMagicCodePage(email);
   });
   const nonce = crypto.randomUUID();
+  // SidekickDB: the Google client comes from .env, not upstream's.
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
+  const googleButton = document.getElementById('google-one-tap')!;
+  if (!googleClientId) {
+    googleButton.textContent =
+      "Set VITE_GOOGLE_CLIENT_ID in this sandbox's .env to try Google sign-in.";
+    return;
+  }
+  // SidekickDB: Google's script loads only once a client id is set, and once.
+  if (window.google?.accounts) {
+    renderGoogleButton(googleClientId, nonce, googleButton);
+    return;
+  }
+  const existing = document.getElementById('google-gsi');
+  const gsi =
+    (existing as HTMLScriptElement | null) ?? document.createElement('script');
+  gsi.addEventListener('load', () =>
+    renderGoogleButton(googleClientId, nonce, googleButton),
+  );
+  gsi.addEventListener('error', () => {
+    googleButton.textContent = "Could not load Google's sign-in script.";
+  });
+  if (!existing) {
+    gsi.id = 'google-gsi';
+    gsi.src = 'https://accounts.google.com/gsi/client';
+    document.head.appendChild(gsi);
+  }
+}
+
+function renderGoogleButton(
+  googleClientId: string,
+  nonce: string,
+  googleButton: HTMLElement,
+) {
   window.google.accounts.id.initialize({
-    client_id:
-      '873926401300-t33oit5b8j5n0gl1nkk9fee6lvuiaia0.apps.googleusercontent.com',
+    client_id: googleClientId,
     callback: (response: any) => {
       db.auth.signInWithIdToken({
         idToken: response.credential,
@@ -89,15 +122,12 @@ function renderSignInPage() {
     },
     nonce: nonce,
   });
-  window.google.accounts.id.renderButton(
-    document.getElementById('google-one-tap')!,
-    {
-      theme: 'outline',
-      size: 'large',
-      type: 'standard',
-      width: 300,
-    },
-  );
+  window.google.accounts.id.renderButton(googleButton, {
+    theme: 'outline',
+    size: 'large',
+    type: 'standard',
+    width: 300,
+  });
 }
 
 function renderMagicCodePage(email: string) {

@@ -37,7 +37,7 @@ if (!customerId) {
 stripe.checkout.sessions.create({
   customer: customerId,
   mode: "payment",
-  metadata: { instantUserId: userId },
+  metadata: { sidekickUserId: userId },
 });
 ```
 
