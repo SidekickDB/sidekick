@@ -148,7 +148,7 @@ function readmeCheck() {
     .join('\n');
 }
 
-test('the README check prints the names .env does not set', () => {
+test('the UPGRADE.md check prints the names .env does not set', () => {
   const cmd = readmeCheck();
   for (const [env, want] of [
     ['', 'POSTGRES_USER POSTGRES_DB S3_BUCKET S3_APP_BACKUPS_BUCKET'],

@@ -812,7 +812,8 @@ benchmark results in `scripts/bench/self-hosted/results/`; the JDK class
 `java.time.Instant` in `server/` and in the Java sample of
 `client/www/app/docs/webhooks/page.md`; "Instant Cloud" in the migration
 guide (`client/www/app/docs/self-hosting/migrate/page.md`,
-`self-hosting/page.md`, `client/www/data/docsNavigation.js`); the
+`client/www/app/docs/self-hosting/page.md`,
+`client/www/data/docsNavigation.js`); the
 benchmark's check that `/docs/create-instant-app` stays gone
 (`.github/workflows/sidekick-self-hosted-bench.yml`); the test network
 guards that refuse upstream's host (`client/packages/core/vitest.config.ts`,

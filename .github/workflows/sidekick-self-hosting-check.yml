@@ -65,10 +65,10 @@ jobs:
           for s in sh bash zsh dash; do printf '%s: %s\n' "$s" "$(command -v $s)"; done
           node --test scripts/self-hosting/rename-keys.test.mjs
 
-      # Runs the README check for variable names from before the rename to
-      # SIDEKICK_* as written, under the same shells. Temporary, removed with
-      # that README text.
-      - name: Test the README old-names check
+      # Runs the UPGRADE.md check for variable names from before the rename to
+      # SIDEKICK_* as written, under the same shells. It stays as long as that
+      # check is in UPGRADE.md.
+      - name: Test the UPGRADE.md old-names check
         run: node --test scripts/self-hosting/old-names.test.mjs
 
       # Runs deploy-swarm.sh with stand-ins for docker and ssh: every variable
@@ -88,8 +88,8 @@ jobs:
       # Every test in scripts/self-hosting, so that one added later runs too:
       # among them stack-names.test.mjs, which runs the createbuckets script of
       # each stack file with a stand-in rc (it stops when only a bucket with
-      # the old default name exists) and the README check for the database,
-      # user and bucket names .env does not set.
+      # the old default name exists) and the UPGRADE.md check for the
+      # database, user and bucket names .env does not set.
       - name: All self-hosting script tests
         run: node --test scripts/self-hosting/*.test.mjs
 
