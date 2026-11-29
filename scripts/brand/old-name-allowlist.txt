@@ -71,7 +71,7 @@ done-text | ** | instant\.(schema|perms|config|email) | SDK types and config fil
 done-text | client/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
 done-text | examples/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
 done-path | client/packages/** | [Ii]nstant(?!-app/) | SDK types and config files | source file names
-text | client/packages/** | - | SDK types and config files | identifiers, globals, comments and messages
+text | client/packages/core/src/Reactor.js | _instant_(oauth_redirect|extra_fields_id) | SDK types and config files | the OAuth URL parameters; renamed together with the server (card "server namespaces")
 
 ## visible text: card "Remove Instant: visible text and links (dashboard, docs, examples, sandbox)"
 text | ** | [a-z0-9.-]*instantdb\.com | visible text | hosts

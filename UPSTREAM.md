@@ -952,7 +952,10 @@ for localhost, upstream's own cloud). After upgrading, a user logs in once with
 `sidekick-cli login`. The names that stay in `client/packages/` are listed in
 `scripts/brand/old-name-allowlist.txt`: the attribution line of each
 package README, the test network guard and the webhook tests that refuse
-upstream's host and header, and the old-variable warning's `'INSTANT'`.
+upstream's host and header, the old-variable warning's `'INSTANT'`, the
+one-time storage migration lines (see "Storage names") and, until the
+server renames them in the same release, the two OAuth URL parameters in
+`core/src/Reactor.js`.
 
 The CLI stops with "Your project's @sidekickdb/* packages are older than this
 CLI" when a schema's class has the old name (`pushSchema.ts`, permanent, like
