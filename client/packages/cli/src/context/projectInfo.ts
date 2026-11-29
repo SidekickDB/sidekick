@@ -17,7 +17,7 @@ export class ProjectInfo extends Context.Tag(
   ProjectInfo,
   {
     pkgDir: string;
-    projectType: 'node' | 'deno' | 'python';
+    projectType: 'node' | 'deno';
     instantModuleName: string;
   }
 >() {}
@@ -53,11 +53,12 @@ const getProjectInfo = (
     if (!projectDir) {
       return yield* new ProjectInfoError({
         message:
-          "Couldn't find a project directory. Is there a package.json, deno.json, or pyproject.toml file?",
+          // SidekickDB: no Python projects, the Python SDK is removed.
+          "Couldn't find a project directory. Is there a package.json or deno.json file?",
       });
     }
 
-    if (projectDir.type === 'deno' || projectDir.type === 'python') {
+    if (projectDir.type === 'deno') {
       return {
         pkgDir: projectDir.dir,
         projectType: projectDir.type,

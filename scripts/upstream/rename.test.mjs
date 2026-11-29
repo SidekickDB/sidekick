@@ -439,7 +439,7 @@ test("environment variables: INSTANT_* and prefixed forms, also in excluded path
   }
   for (const f of [
     "server/resources/migrations/1_up.sql",
-    "client/packages/python/src/instantdb/admin.py",
+    "server/resources/migrations/42_add_app_config.down.sql",
     "UPSTREAM.md",
     "scripts/upstream/rename.mjs",
     "scripts/brand/old-name-allowlist.txt",
@@ -454,7 +454,6 @@ test("excluded paths are never touched", () => {
     "server/flags-config/package.json",
     "self-hosting/README.md",
     ".github/workflows/js.yml",
-    "client/packages/python/README.md",
     "client/pnpm-lock.yaml",
     "examples/a/bun.lock",
     "LICENSE.md",

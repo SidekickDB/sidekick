@@ -1,15 +1,10 @@
-export type BackendConfigFile =
-  | {
-      type: 'typescript';
-      path: string;
-      initializer: string;
-      websocket: boolean;
-      injectDevtoolConfig: boolean;
-    }
-  | {
-      type: 'python';
-      path: string;
-    };
+export type BackendConfigFile = {
+  type: 'typescript';
+  path: string;
+  initializer: string;
+  websocket: boolean;
+  injectDevtoolConfig: boolean;
+};
 
 type ProjectBaseConfig = {
   appIdEnvName: string;
@@ -101,26 +96,17 @@ export const projectBaseConfig = {
     // SidekickDB: bundled, so that no starter is downloaded at run time.
     bundled: true,
   },
-  'python-script': {
-    appIdEnvName: 'SIDEKICK_APP_ID',
-    backendConfigFiles: [{ type: 'python', path: 'main.py' }],
-    bundled: true,
-  },
 } satisfies Record<string, ProjectBaseConfig>;
 
 export type ProjectBase = keyof typeof projectBaseConfig;
 
 // SidekickDB: starters that are not offered and not bundled. Their entries
 // above stay, so the code that handles them merges cleanly with upstream.
-// - python-script installs Instant's `instantdb` package from PyPI, and
-//   SidekickDB releases no Python SDK.
 // - vercel-ai-sdk is built on Instant's hosted services: without a model key
 //   it sends the prompt to api.instantdb.com, and its preview creates apps
 //   through the platform API with no server URL.
-const unavailableProjectBases: ProjectBase[] = [
-  'python-script',
-  'vercel-ai-sdk',
-];
+// The Python starter is deleted with the Python SDK.
+const unavailableProjectBases: ProjectBase[] = ['vercel-ai-sdk'];
 
 export const projectBases = (
   Object.keys(projectBaseConfig) as ProjectBase[]

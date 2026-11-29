@@ -79,8 +79,9 @@
   (and (dev?) (not (self-hosted?))))
 
 ;; SidekickDB: how long `instant.core/stop` spreads the closing of WebSockets
-;; over. SIDEKICK_SHUTDOWN_DRAIN_SECONDS sets it in any mode. Unset, a self-hosted server drains for 20 s, and nil
-;; leaves upstream's drain (1 s in :dev, 4 minutes otherwise) to the caller.
+;; over. SIDEKICK_SHUTDOWN_DRAIN_SECONDS sets it in any mode. Unset, a
+;; self-hosted server drains for 20 s, and nil leaves upstream's drain (1 s in
+;; :dev, 4 minutes otherwise) to the caller.
 ;; `init` checks the value, so an invalid one stops the server at startup.
 (def default-self-hosted-drain-seconds 20)
 

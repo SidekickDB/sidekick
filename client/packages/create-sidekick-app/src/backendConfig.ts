@@ -73,18 +73,6 @@ const injectInitConfig = ({
   return contents.replace(initStart, `${initStart}\n${config}`);
 };
 
-const injectPythonConfig = (contents: string, apiURI: string) => {
-  const initStart = 'db = Instant()';
-  if (!contents.includes(initStart)) {
-    throw new Error(`Could not find ${initStart} in scaffolded database file`);
-  }
-
-  return contents.replace(
-    initStart,
-    `db = Instant(api_uri=${JSON.stringify(apiURI)})`,
-  );
-};
-
 const injectBackendConfig = (
   file: BackendConfigFile,
   contents: string,
@@ -92,10 +80,6 @@ const injectBackendConfig = (
   websocketURI: string,
   dashURI?: string,
 ) => {
-  if (file.type === 'python') {
-    return injectPythonConfig(contents, apiURI);
-  }
-
   return injectInitConfig({
     contents,
     initializer: file.initializer,

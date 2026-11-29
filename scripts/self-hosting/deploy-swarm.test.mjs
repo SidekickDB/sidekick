@@ -1,8 +1,8 @@
 // Runs self-hosting/deploy-swarm.sh with stand-ins for `docker` and `ssh`, so
 // nothing is rendered by Docker and nothing leaves this machine. Checks that
 // the script passes every variable swarm.yml reads, that the names from
-// before the rename are not read, and that it deploys only when the server_config secret exists and never
-// creates or replaces it. Run with: node --test scripts/self-hosting/
+// before the rename are not read, and that it deploys only when the
+// server_config secret exists and never creates or replaces it. Run with: node --test scripts/self-hosting/
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

@@ -145,30 +145,15 @@ describe('applyBackendConfig', () => {
     expect(fs.readFileSync(clientPath, 'utf8')).toBe(clientContents);
     expect(fs.pathExistsSync(path.join(dir, 'instant.config.ts'))).toBe(false);
   });
-
-  it('configures the Python client', () => {
-    const dir = createTempDir();
-    const filePath = path.join(dir, 'main.py');
-    fs.outputFileSync(filePath, 'db = Instant()\n');
-
-    applyBackendConfig('python-script', dir, 'https://instant.example/');
-
-    expect(fs.readFileSync(filePath, 'utf8')).toBe(
-      'db = Instant(api_uri="https://instant.example")\n',
-    );
-  });
 });
 
 describe('project base backend config', () => {
-  // SidekickDB: these starters depend on Instant's package or services.
-  it.each(['python-script', 'vercel-ai-sdk'] as const)(
-    'does not offer or bundle %s',
-    (base) => {
-      expect(projectBases).not.toContain(base);
-      expect(bundledProjectBases).not.toContain(base);
-      expect(projectBaseConfig[base]).toBeDefined();
-    },
-  );
+  // SidekickDB: these starters depend on Instant's services.
+  it.each(['vercel-ai-sdk'] as const)('does not offer or bundle %s', (base) => {
+    expect(projectBases).not.toContain(base);
+    expect(bundledProjectBases).not.toContain(base);
+    expect(projectBaseConfig[base]).toBeDefined();
+  });
 
   // SidekickDB: a base that is offered but not bundled would be downloaded
   // at run time. This fails when an upstream merge adds one.
@@ -182,10 +167,7 @@ describe('project base backend config', () => {
         path.join(examplesDir, base, file.path),
         'utf8',
       );
-      const initializer =
-        file.type === 'python' ? 'db = Instant()' : `${file.initializer}({`;
-
-      expect(contents).toContain(initializer);
+      expect(contents).toContain(`${file.initializer}({`);
     }
   });
 });

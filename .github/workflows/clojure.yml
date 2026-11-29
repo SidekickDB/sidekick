@@ -265,7 +265,8 @@ jobs:
         DATABASE_URL: "jdbc:postgresql://localhost:5432/test_db?user=test_user&password=test_password"
         TEST: "true"
         # SidekickDB: no secrets in CI and no test-timing writes to api.instantdb.com.
-        # Upstream values: secrets.STRIPE_TEST_KEY, secrets.SIDEKICK_TIMINGS_ADMIN_TOKEN,
+        # Upstream values: secrets.STRIPE_TEST_KEY, the admin token of upstream's
+        # timings app (a secret of upstream's repository),
         # and SAVE_TIMINGS = github.ref == 'refs/heads/main'.
         STRIPE_API_KEY: ''
         SIDEKICK_TIMINGS_ADMIN_TOKEN: ''

@@ -66,7 +66,6 @@ export const EXCLUDED_DIRS = [
   "server/", // includes server/flags-config
   "self-hosting/",
   ".github/",
-  "client/packages/python/",
   "scripts/upstream/", // this tooling names the old identifiers on purpose
 ];
 
@@ -219,8 +218,8 @@ export const PATH_REF_RULES = PATH_RENAMES.flatMap((r) =>
 // (NEXT_PUBLIC_INSTANT_APP_ID, VITE_INSTANT_APP_ID, ...) become SIDEKICK_*.
 // The old names are not read anywhere any more. This rule also runs in the
 // excluded directories (server/, self-hosting/, .github/), where it is the
-// only rule besides the path references; not in UNTOUCHED files, applied
-// migrations or the Python SDK.
+// only rule besides the path references; not in UNTOUCHED files or applied
+// migrations.
 
 export const ENV_RULE = {
   id: "env-var",
@@ -228,13 +227,11 @@ export const ENV_RULE = {
   to: "SIDEKICK_",
 };
 
-const ENV_RULE_SKIPPED_DIRS = [
-  "server/resources/migrations/", // applied migrations are history
-  "client/packages/python/",
-];
+// Applied migrations are history.
+const MIGRATIONS_DIR = "server/resources/migrations/";
 
 function envRuleApplies(file) {
-  return !ENV_RULE_SKIPPED_DIRS.some((d) => file.startsWith(d));
+  return !file.startsWith(MIGRATIONS_DIR);
 }
 
 // ---------------------------------------------------------------------------
@@ -588,7 +585,7 @@ const PACKAGE_JSON_RULES = [
     re: /https:\/\/github\.com\/instantdb\/instant(?=[.\/"#])/g,
     to: "https://github.com/SidekickDB/sidekick",
     only: (file) =>
-      /^client\/packages\/(?!python\/)[^/]+\/package\.json$/.test(file),
+      /^client\/packages\/[^/]+\/package\.json$/.test(file),
   },
 ];
 
@@ -596,7 +593,7 @@ const PACKAGE_JSON_RULES = [
 // the workspace: it is not published under the new name yet. A registry
 // range would make pnpm look for an unpublished @sidekickdb/* package.
 const WORKSPACE_PACKAGE_JSON =
-  /^client\/(package\.json|packages\/(?!python\/)[^/]+\/package\.json|sandbox\/[^/]+\/package\.json|www\/package\.json)$/;
+  /^client\/(package\.json|packages\/[^/]+\/package\.json|sandbox\/[^/]+\/package\.json|www\/package\.json)$/;
 
 export function isWorkspacePackageJson(file) {
   return WORKSPACE_PACKAGE_JSON.test(toPosix(file));
@@ -853,7 +850,7 @@ const LEFTOVER_CHECKS = [
     id: "repo-url",
     re: /github\.com\/instantdb\/instant(?![\w-])/g,
     test: (_m, file) =>
-      /^client\/packages\/(?!python\/)[^/]+\/package\.json$/.test(file),
+      /^client\/packages\/[^/]+\/package\.json$/.test(file),
     hint: () => "package metadata should point at SidekickDB/sidekick",
   },
   {
@@ -873,7 +870,7 @@ export function scanLeftovers(file, text) {
   if (isExcluded(file)) return [];
   const found = [];
   if (
-    /^client\/packages\/(?!python\/)[^/]+\/package\.json$/.test(file) &&
+    /^client\/packages\/[^/]+\/package\.json$/.test(file) &&
     /"name":\s*"(@sidekickdb\/|create-sidekick-app)/.test(text) &&
     !text.includes("https://github.com/SidekickDB/sidekick/issues")
   ) {
