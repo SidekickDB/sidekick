@@ -15,11 +15,11 @@
     "@ai-sdk/openai": "latest",
     "@ai-sdk/react": "latest",
     "@babel/standalone": "^7.29.1",
+    "@monaco-editor/react": "^4.7.0",
     "@sidekickdb/admin": "latest",
     "@sidekickdb/core": "latest",
     "@sidekickdb/platform": "latest",
     "@sidekickdb/react": "latest",
-    "@monaco-editor/react": "^4.7.0",
     "ai": "latest",
     "next": "latest",
     "prism-react-renderer": "^2.4.1",
@@ -29,7 +29,6 @@
     "tldts": "^7.0.23"
   },
   "devDependencies": {
-    "@ai-sdk/provider": "^3.0.8",
     "@tailwindcss/postcss": "latest",
     "@types/babel__standalone": "^7.1.9",
     "@types/node": "latest",

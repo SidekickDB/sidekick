@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
     if (auth.error) return auth.error;
     const userId = auth.user.id;
 
-    // Get user from InstantDB
+    // Get user from SidekickDB
     const { $users } = await adminDb.query({
       $users: { $: { where: { id: userId } } },
     });

@@ -20,7 +20,7 @@ function Page() {
   return (
     <div>
       <Head>
-        <title>Instant Example App: Hazelcast</title>
+        <title>SidekickDB Example App: Hazelcast</title>
         <meta
           name="description"
           content="Relational Database, on the client."

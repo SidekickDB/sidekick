@@ -32,5 +32,7 @@ export default {
     "starter has no pre-generated responses. Deleted and kept deleted (a modify/delete conflict: git rm it): " +
     "client/www/lib/getGithubStars.ts, examples/vercel-ai-sdk/src/lib/mockModel.ts, and the landing page's " +
     "components/new-landing/{SocialProof,StartupShowcase,FirebaseTestimonial}.tsx with their images; a star-count " +
-    "caller upstream adds uses SidekickDB/sidekick with no fallback number and hides the count when it is unavailable.",
+    "caller upstream adds uses SidekickDB/sidekick with no fallback number and hides the count when it is unavailable. " +
+    "Sandbox and examples prose says SidekickDB and what a deployment needs (local backend, SIDEKICK_CLI_API_URI, " +
+    "apiURI, the deployment's email provider); take upstream's edit to such a sentence and say SidekickDB again.",
 };

@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Instant Task Tracker',
-  description: 'Instant DB Starter App',
+  title: 'SidekickDB Task Tracker',
+  description: 'SidekickDB Starter App',
   icons: {
     icon: '/favicon.svg',
   },
