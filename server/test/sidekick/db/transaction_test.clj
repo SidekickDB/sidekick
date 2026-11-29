@@ -945,7 +945,7 @@
                    [stopa-eid
                     email-attr-id
                     "test@example.com"]
-                   :md5 "66c461730d99ab77911770a07fcce6bf"
+                   :md5 "a42d87defaef79a18d878f6fbbcf48c9"
                    :index #{:ave :ea :av}}]
                  (triple-model/fetch
                   (aurora/conn-pool :read)
@@ -960,7 +960,7 @@
            [[:add-triple stopa-eid email-attr-id "test2@example.com"]])
           (is (= [{:triple
                    [stopa-eid email-attr-id "test2@example.com"]
-                   :md5 "3f073721c34987c8f438e1bad08f48cc"
+                   :md5 "364d91973cbf7e82d83065c4822bad38"
                    :index #{:ave :ea :av}}]
                  (triple-model/fetch
                   (aurora/conn-pool :read)
