@@ -213,7 +213,7 @@
 ;; Transfers
 
 ;; SidekickDB: the sender and the link come from this server's configuration
-;; (upstream: teams@pm.example.com and instantdb.com/dash), and the letter
+;; (upstream: its own sender and dashboard host), and the letter
 ;; is structured for email-router. The subject and the link text say
 ;; SidekickDB (upstream: its product name).
 (defn transfer-app-invite-email [inviter-user app invitee-email]

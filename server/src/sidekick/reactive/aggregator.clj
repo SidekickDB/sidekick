@@ -190,7 +190,7 @@
           columns))
 
 (defn update-triple
-  "Updates the date to an Instant and removes the checked-data-type if
+  "Updates the date to a java.time.Instant and removes the checked-data-type if
    the value was too large to parse.
    Requires the identity-data to get created-at or checked-data-type if
    those values weren't updated."

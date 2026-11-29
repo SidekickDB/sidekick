@@ -53,6 +53,6 @@
     (generateTraceId [_] (generate-trace-id))))
 
 (defn trace-id->time
-  "Decode the epoch-second suffix of a trace ID into an Instant."
+  "Decode the epoch-second suffix of a trace ID into a java.time.Instant."
   ^Instant [^String trace-id]
   (Instant/ofEpochSecond (Long/parseLong (subs trace-id 24) 16)))

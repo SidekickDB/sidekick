@@ -65,7 +65,7 @@
     (is (= wal-record (history/unpack-wal-record (history/pack-wal-record tagged))))))
 
 (defn- time-for-bucket
-  "Returns an Instant whose bucket (days-since-epoch / 30 mod 13) equals b."
+  "Returns a java.time.Instant whose bucket (days-since-epoch / 30 mod 13) equals b."
   ^Instant [b]
   (Instant/ofEpochSecond (* b 30 86400)))
 

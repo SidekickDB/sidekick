@@ -59,7 +59,7 @@ test+:
 retest:
 	TEST=true clojure -M:retest
 
-# SidekickDB: upstream's targets for Instant's production and staging
+# SidekickDB: upstream's targets for its own production and staging
 # (deploy, restart, prod-*, staging-*, Elastic Beanstalk, Aurora) are removed
 # with the scripts they ran.
 

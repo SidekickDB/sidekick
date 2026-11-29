@@ -32,7 +32,10 @@
 // project, that
 // the row counts are the same under the new names, that the new server
 // returns the app's data and that both probe files, with their tags, are in
-// the new buckets. Steps 4 and 5 then run against the upgraded stack.
+// the new buckets, that the seeded users have their sidekick.invalid
+// addresses (migration 128) with dashboard login disabled, and that a
+// temporary app belongs to the seeded creator. Steps 4 and 5 then run
+// against the upgraded stack.
 //
 // Writes <out>/result.json, and <out>/logs.txt with every container's log.
 // On failure it also prints the last lines of each server node's log.
@@ -419,6 +422,61 @@ function getProbe(bucket) {
   };
 }
 
+// The users the migrations seed, by id, with the addresses migration 128
+// gives them (on the reserved domain sidekick.invalid). The node runs as
+// :dev, so its temporary apps belong to the first ephemeral-apps user.
+const SEEDED_USERS = {
+  "e1111111-1111-1111-1111-111111111ca7": "system-catalog-user@sidekick.invalid",
+  "f487bef2-59f7-4176-9ad2-9f05c0c5db26": "testuser@sidekick.invalid",
+  "dda67f26-6962-479e-b476-60e4b6963b74": "ephemeral-apps-dev@sidekick.invalid",
+  "ee25bd4e-b968-4c1c-bde4-df046ef0dade": "ephemeral-apps@sidekick.invalid",
+  "6f0f64c9-207f-4b35-aec7-82739dcde58e": "homepage-app@sidekick.invalid",
+  "9bacaf3d-0c7d-46e6-bb1b-4b9fdb9c5b61": "getadb-apps@sidekick.invalid",
+};
+const TEMPORARY_APP_CREATOR = "dda67f26-6962-479e-b476-60e4b6963b74";
+
+// id -> email of the seeded users, and the ids whose dashboard login is
+// disabled.
+function seededUsers() {
+  const ids = Object.keys(SEEDED_USERS)
+    .map((id) => `'${id}'`)
+    .join(", ");
+  const rows = psql(
+    `select id || ' ' || email from sidekick_users where id in (${ids}) order by id;`,
+  );
+  const disabled = psql(
+    `select user_id from user_flags where flag_name = 'dashboard-login-disabled' and user_id in (${ids}) order by user_id;`,
+  );
+  return {
+    emails: Object.fromEntries(
+      rows
+        .split("\n")
+        .filter(Boolean)
+        .map((l) => l.split(" ")),
+    ),
+    login_disabled: disabled.split("\n").filter(Boolean),
+  };
+}
+
+// A temporary app made on `node`: its creator in the database, and whether
+// the node finds it as a temporary app again (GET /dash/apps/ephemeral/:id
+// compares the creator with the user the sweeper also deletes by).
+async function temporaryApp(node) {
+  const res = await fetch(`${node.url}/dash/apps/ephemeral`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ title: "upgrade-temporary-app" }),
+  });
+  if (!res.ok) return { ok: false, error: `${res.status} ${await res.text()}` };
+  const { app } = await res.json();
+  const again = await fetch(`${node.url}/dash/apps/ephemeral/${app.id}`);
+  return {
+    ok: true,
+    creator: psql(`select creator_id from apps where id = '${app.id}';`),
+    found_again: again.status,
+  };
+}
+
 // The upgrade steps, as self-hosting/README.md gives them in
 // "Renaming the database, user and buckets". Keep the two the same.
 function renameDatabase() {
@@ -493,6 +551,15 @@ async function upgradeFrom(oldImage) {
   res.rows_before = tableCounts(OLD);
   if (!Object.keys(res.rows_before).length)
     res.rows_before = tableCounts("sidekick");
+  const usersTable =
+    psql(`select to_regclass('${OLD}_users') is not null;`) === "t"
+      ? `${OLD}_users`
+      : "sidekick_users";
+  res.seeded_before = psql(
+    `select count(*) from ${usersTable} where id in (${Object.keys(SEEDED_USERS)
+      .map((id) => `'${id}'`)
+      .join(", ")}) and email like '%@${OLD}db.com';`,
+  );
 
   log("stopping the server, renaming the database, user and buckets");
   dc("stop", "server");
@@ -518,6 +585,11 @@ async function upgradeFrom(oldImage) {
   res.rows_after = tableCounts("sidekick");
   res.read = dataStep("read", ns[1], dataFile);
   res.read_other_node = dataStep("read", ns[0], dataFile);
+  res.seeded_after = seededUsers();
+  res.left_with_old_address = psql(
+    `select count(*) from sidekick_users where email like '%${OLD}db.com';`,
+  );
+  res.temporary_app = await temporaryApp(ns[1]);
   res.probes = Object.fromEntries(
     [NEW_NAMES.S3_BUCKET, NEW_NAMES.S3_APP_BACKUPS_BUCKET].map((b) => [
       b,
@@ -542,6 +614,21 @@ async function upgradeFrom(oldImage) {
   )
     problems.push("row counts differ");
   if (!res.read.ok) problems.push(`reading the data: ${res.read.error}`);
+  if (res.seeded_before !== "6")
+    problems.push(`seeded users with the old addresses before: ${res.seeded_before}, not 6`);
+  const sorted = (o) => JSON.stringify(Object.entries(o).sort());
+  if (sorted(res.seeded_after.emails) !== sorted(SEEDED_USERS))
+    problems.push(`seeded users: ${JSON.stringify(res.seeded_after.emails)}`);
+  if (res.seeded_after.login_disabled.length !== 6)
+    problems.push(`dashboard login disabled for ${res.seeded_after.login_disabled.length} of the 6 seeded users`);
+  if (res.left_with_old_address !== "0")
+    problems.push(`${res.left_with_old_address} users still have an address at the old domain`);
+  if (
+    !res.temporary_app.ok ||
+    res.temporary_app.creator !== TEMPORARY_APP_CREATOR ||
+    res.temporary_app.found_again !== 200
+  )
+    problems.push(`temporary app: ${JSON.stringify(res.temporary_app)}`);
   if (!res.read_other_node.ok)
     problems.push(`reading the data on the other node: ${res.read_other_node.error}`);
   for (const [b, p] of Object.entries(res.probes)) {

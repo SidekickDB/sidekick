@@ -3,7 +3,7 @@
    run long-lived, snapshot-holding reads (e.g. the nightly backup) against a
    throwaway cluster instead of the primary.
 
-   A clone is a separate cluster with copy-on-write storage: near-instant to
+   A clone is a separate cluster with copy-on-write storage: quick to
    create, cheap while it lives, and torn down when we're done. Use `with-clone`
    so teardown is guaranteed even on failure."
   (:require
@@ -259,7 +259,7 @@
 
      {:cluster-id   <clone cluster id>
       :instance-id  <clone instance id>
-      :snapshot-time  <Instant the clone was restored to>}
+      :snapshot-time  <java.time.Instant the clone was restored to>}
 
    The clone gets its own managed Secrets Manager secret; it never shares the
    primary's password.

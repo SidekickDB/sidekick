@@ -478,7 +478,7 @@
 ;; Stripe
 (defn stripe-secret []
   ;; Add an override from the environment because we need
-  ;; it for the tests (populated at https://github.com/jsventures/instant/settings/secrets/actions)
+  ;; it for the tests
   (let [env-secret (System/getenv "STRIPE_API_KEY")]
     (or (when-not (string/blank? env-secret) env-secret)
         (some-> @config-map :stripe-secret crypt-util/secret-value))))

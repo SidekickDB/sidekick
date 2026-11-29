@@ -197,7 +197,7 @@
                                   :subject "{code} is your code"
                                   :body "Your code is {code}"}))
 
-(deftest magic-code-custom-sender-requires-instant-verification
+(deftest magic-code-custom-sender-requires-server-verification
   (with-empty-app
     (fn [app]
       (let [custom-email (random-email)
@@ -609,7 +609,7 @@
       ;; At this point we'll have _2_ separate users.
 
       ;; Now
-      ;; (3) The user signs in with Apple, private relay off: stopa@instantdb.com.
+      ;; (3) The user signs in with Apple, private relay off: stopa@example.com.
 
       ;; Which user should we link this 3rd sign up too? It matches _both_ the
       ;; existing email user, and the existing Apple Oauth link.

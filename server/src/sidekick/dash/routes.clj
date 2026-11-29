@@ -271,7 +271,7 @@
     (response/ok {:sent true})))
 
 (comment
-  (send-magic-code-post {:body {:email "stopainstantdb.com"}})
+  (send-magic-code-post {:body {:email "stopaexample.com"}})
   (send-magic-code-post {:body {:email "stopa@example.com"}})
   (send-magic-code-post {:body {:email "stopa+magic-code@example.com"}})
   (sidekick-user-model/delete-by-email!
@@ -300,7 +300,7 @@
 (comment
   (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (def m (sidekick-user-magic-code-model/create! {:id (UUID/randomUUID) :user-id (:id u) :code (sidekick-user-magic-code-model/rand-code)}))
-  (verify-magic-code-post {:body {:email "stopainstantdb" :code (:code m)}})
+  (verify-magic-code-post {:body {:email "stopaexample" :code (:code m)}})
   (verify-magic-code-post {:body {:email "stopa@example.com" :code "0"}})
   (verify-magic-code-post {:body {:email "stopa@example.com" :code (:code m)}}))
 
@@ -579,7 +579,7 @@
 
 (defn apps-track-import
   "Track when a user imports/links an existing app to their project.
-   Used by create-instant-app and instant-cli when linking to existing apps
+   Used by create-sidekick-app and sidekick-cli when linking to existing apps
    rather than creating new ones."
   [req]
   (let [app-id (ex/get-param! req [:params :app_id] uuid-util/coerce)]
