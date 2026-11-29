@@ -561,6 +561,36 @@ test("client packages: names one file holds", () => {
     assert.equal(norm(f, t), t, t);
 });
 
+test("brand text: upstream's tagline and people", () => {
+  for (const [f, from, to] of [
+    ["client/www/lib/intern/sidekick-rules.md", "Instant is a client-side database (Modern Firebase) with built-in queries, transactions, auth, permissions, storage, real-time, and offline support.", "Instant is a client-side database with built-in queries, transactions, auth, permissions, storage, real-time, and offline support."],
+    ["client/dev-llm-rules.md", "SidekickDB is a client-side database (Modern Firebase) with built-in queries,", "SidekickDB is a client-side database with built-in queries,"],
+    ["client/packages/core/src/Reactor.js", "      message: msg.message || 'Uh-oh, something went wrong. Ping Joe & Stopa.',", "      message: msg.message || 'Uh-oh, something went wrong. Please try again.',"],
+    ["client/packages/core/src/SyncTable.ts", "      message: msg.message || 'Uh-oh, something went wrong. Ping Joe & Stopa.',", "      message: msg.message || 'Uh-oh, something went wrong. Please try again.',"],
+    ["client/www/app/docs/users/page.md", "  extraFields: { nickname: 'nezaj' },", "  extraFields: { nickname: 'ava' },"],
+    ["client/www/app/docs/auth/magic-codes/[[...tab]]/page.md", "  extraFields: { nickname: 'nezaj' },", "  extraFields: { nickname: 'ava' },"],
+    ["client/www/components/product/database/CLIPushCard.tsx", "  { text: 'nezaj', color: green },", "  { text: 'ava', color: green },"],
+    // Upstream's address, after fixture-email.
+    ["client/packages/admin/src/index.ts", '   *  await db.asUser({email: "stopa@instantdb.com"}).query({ goals: {} })', '   *  await db.asUser({email: "ava@example.com"}).query({ goals: {} })'],
+  ])
+    assert.equal(norm(f, `${from}\n`), `${to}\n`, from);
+  // Only the phrases and files listed: the handles in test data, posts'
+  // authors, links and other words stay.
+  for (const [f, t] of [
+    ["server/dev-llm-rules.md", "Instant is a client-side database (Modern Firebase) with built-in queries,\n"],
+    ["client/www/app/docs/page.md", "    title: Instant - The Modern Firebase.\n"],
+    ["client/www/lib/posts.ts", "  nezaj: {\n"],
+    ["client/www/_posts/conj.md", "authors: nezaj\n"],
+    ["client/www/components/a.tsx", "  { text: 'nezaj', color: green },\n"],
+    ["client/www/app/docs/a/page.md", "  extraFields: { nickname: 'nezajx' },\n"],
+    ["client/www/app/docs/a/page.md", "[nezaj](https://github.com/nezaj)\n"],
+    ["client/www/components/a.tsx", "      message: msg.message || 'Uh-oh, something went wrong. Ping Joe & Stopa.',\n"],
+    ["client/packages/core/__tests__/src/a.test.ts", "    instatx.lookup('email', 'stopa@example.com')\n"],
+    ["client/packages/admin/src/index.ts", "    email: 'stopa@example.com',\n"],
+  ])
+    assert.equal(norm(f, t), t, t);
+});
+
 test("test data: addresses at Instant's domain use example.com", () => {
   assert.equal(
     norm(

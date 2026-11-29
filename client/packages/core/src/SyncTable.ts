@@ -887,7 +887,7 @@ export class SyncTable {
   }) {
     const hash = weakHash(msg['original-event']['q']);
     const error = {
-      message: msg.message || 'Uh-oh, something went wrong. Ping Joe & Stopa.',
+      message: msg.message || 'Uh-oh, something went wrong. Please try again.',
       status: msg.status,
       type: msg.type,
       hint: msg.hint,

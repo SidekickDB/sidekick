@@ -456,7 +456,7 @@ Pass `extraFields` to `signInWithMagicCode` to set custom `$users` properties wh
 const { user, created } = await db.auth.signInWithMagicCode({
   email: sentEmail,
   code,
-  extraFields: { nickname: 'nezaj' },
+  extraFields: { nickname: 'ava' },
 });
 
 if (created) {

@@ -182,8 +182,9 @@ must stay, add it to `ALLOWLIST` in `scripts/upstream/rename.mjs` in the same PR
 1. Update [Last synced upstream commit](#last-synced-upstream-commit) in a
    commit after the merge commit.
 2. Build and test, offline where possible:
-   - Clojure: run the server tests against a throwaway Postgres matching the
-     service in `.github/workflows/clojure.yml`. CI runs them too.
+   - Clojure: run the server tests with `scripts/server-tests.sh`, which uses a
+     throwaway Postgres matching the service in
+     `.github/workflows/clojure.yml` and that job's steps. CI runs them too.
    - JS: `pnpm build-packages`, `pnpm build-sandbox`, `pnpm check-format` and
      `pnpm run test` in `client/`. Since PR #9 `pnpm run test` runs the offline
      suites through `scripts/with-network-guard.mjs`, which blocks every
@@ -732,7 +733,10 @@ The self-hosted stack works without Instant infrastructure.
   memory flags upstream set in `server/docker-compose.yml`).
 - `server/src/sidekick/`: `config.clj` (no defaults in Instant's AWS account
   outside tests; blank values count as unset), `backup.clj`,
-  `db/app_backup_jobs.clj`, `core.clj`, `dash/routes.clj`, `email_router.clj`,
+  `db/app_backup_jobs.clj` (an app too large to back up from the dashboard
+  is sent to the server's administrator, not to upstream's Discord; the
+  docstring of `on-demand-backup-max-triples` in `flags.clj` says the same),
+  `core.clj`, `dash/routes.clj`, `email_router.clj`,
   `postmark.clj`, `sendgrid.clj` (no `instantdb.com` sender or reply-to
   defaults), and their tests.
 - `server/src/sidekick/dash/ephemeral_app.clj`: temporary apps are off by
@@ -1270,6 +1274,11 @@ and take its other changes in the file.
   its cost estimate crossed `jit_above_cost` (9,556 functions compiled); that
   it passes 30 s once `jit_optimize_above_cost` is crossed is inferred, not
   measured. Keep the setting if upstream rewrites the "Prepare database" step.
+- PR #188: `.github/workflows/clojure.yml`: a comment on `clj-check` says that
+  `scripts/server-tests.sh` (SidekickDB's own) reads the job to run the
+  server tests locally in containers. If upstream changes the service, the
+  Java version, the "Prepare database" step or the test step's env, run the
+  script once and update it if it stops with an error.
 - PR #177: `client/packages/core/src/infiniteQuery.ts`: when
   `subscribeInfiniteQuery` has shown a full first page from optimistic data
   and the starter query's first answer with a start cursor already holds
@@ -1601,7 +1610,12 @@ project as SidekickDB:
   the root `Makefile` comment, `self-hosting/UPGRADE_DB.md`, the runtime mode
   lines of `self-hosting/README.md` and `.env.example`: "SidekickDB" where the
   product is meant, "upstream" where Instant's hosted service is. Table,
-  database, stack and variable names are upstream's.
+  database, stack and variable names are upstream's. The sentence that
+  describes the product carries no tagline: upstream's "(Modern Firebase)" is
+  removed there and in the agent rules (`client/www/lib/intern/sidekick-rules.md`
+  and its copies) by the `upstream-tagline` rule in
+  `scripts/upstream/rename.mjs`, and by hand in `server/dev-llm-rules.md`
+  (`server/` is outside the rules).
 - `client/README.md`: title and first lines, and each line that named Instant
   (the `www/` description, the homepage, the client logs, the publishing steps
   with `SidekickDB/sidekick` and `sidekick-release-npm.yml`, the feedback app,
@@ -2496,7 +2510,15 @@ not run. Deleted, with nothing that stays using them:
   and dropped from the admin token toast in
   `client/www/components/admin/AdminPage.tsx`. At a sync, keep the personas
   and avatars and take upstream's other changes; a new upstream demo persona
-  with a photo gets the same treatment.
+  with a photo gets the same treatment. Upstream's people are left out of
+  shipped text too, by the `upstream-people*` rules in
+  `scripts/upstream/rename.mjs`: the SDK's fallback error text in
+  `client/packages/core/src/Reactor.js` and `SyncTable.ts` reads "Uh-oh,
+  something went wrong. Please try again.", and the example user in the docs
+  (`nickname: 'ava'`), in the terminal prompt of
+  `client/www/components/product/database/CLIPushCard.tsx` and in the
+  `asUser` example of `client/packages/admin/src/index.ts` is Ava. Test data
+  and server comments keep upstream's handles.
 - `client/www/public/img/peeps/` (eight photos of people), `img/startups/`,
   `img/yc_logo.png`, `img/x-logo.svg`, `img/github-logo.svg`,
   `img/npm-logo.svg`, `img/pnpm-logo.svg`, `img/bun-logo.svg`,
@@ -2513,6 +2535,57 @@ read the operator's own server.
 upstream changed: delete it again (`git rm`). In the edited files take
 upstream's other changes and keep the links, demos and cards out. The server
 side of getadb (`server/src/sidekick/dash/get_a_db.clj`) is not part of this.
+
+### SideQL rename
+
+Decided 2026-11-30. Upstream's names for the query and transaction languages
+and for the example app are renamed, in every spelling and inside longer
+identifiers (kebab, snake and camel case):
+
+| Upstream | SidekickDB |
+|---|---|
+| `InstaQL`, `instaql`, `Instaql` (`InstaQLEntity`, `instaql-query`, `instaql_topic`, `instaqlResult`, `opToInstaqlOp`) | `SideQL`, `sideql`, `Sideql` (`SideQLEntity`, `sideql-query`, `sideql_topic`, `sideqlResult`, `opToSideqlOp`) |
+| `InstaML`, `instaml` | `SideML`, `sideml` |
+| `instatx` | `sidetx` |
+| `InstaReddit` | `SideReddit` |
+
+Not renamed: the Clojure library `instaparse`, and ordinary words such as
+`install`, `instance` and `instantiate`. There are no aliases or fallbacks:
+the old names stop working in the release that renames them, which ships the
+server, the dashboard and the client packages together and follows
+SidekickDB's first release. The docs pages move from `/docs/instaql` and
+`/docs/instaml` to `/docs/sideql` and `/docs/sideml` with no redirect: the
+old URLs return 404. Nothing is stored under these names (the server's
+`:instaql-query/*` attributes live in the in-memory reactive store), so no
+data migration is needed.
+
+The rename lands in five steps:
+
+1. The derived-name check (below), with nothing renamed yet.
+2. The wire fields of query results (`instaql-query`, `instaql-result`),
+   server and clients together.
+3. The server: namespaces, files, span names and error text.
+4. The client packages, the exported SDK types, the CLI, the starters and the
+   sandbox.
+5. The docs pages and their URLs, the docs links, and the check's last
+   allowances.
+
+Upstream keeps these names, so each of steps 2 to 5 adds its rules to
+`scripts/upstream/rename.mjs` (and its file moves to `PATH_RENAMES`) in the
+same pull request as the rename, and the normalizer renames upstream's side
+of a sync.
+
+The derived-name check: `scripts/brand/check-old-name.mjs` also fails when one
+of these names, in any letter case, appears in a tracked path or line that
+`scripts/brand/derived-name-allowlist.txt` does not cover. The list holds
+globs only (it never spells a name), one heading per step; each step deletes
+its entries once they cover nothing, until only `UPSTREAM.md` and
+`scripts/upstream/` (history and the sync tooling) are left.
+
+**Resolving:** names need nothing once their step is done: the normalizer
+renames upstream's side. A spelling the rules do not cover (a new identifier
+upstream adds) is reported by the check after the merge: add a rule to
+`rename.mjs` and normalize again; do not add an entry to the allowlist.
 
 ### Upstream sync tooling
 
@@ -2665,3 +2738,7 @@ instructions.
   the name into a place the list no longer covers, add a rename rule so the
   normalizer rewrites upstream's side; do not add an entry. A name that has to
   stay for good is proposed to the planner first.
+- The derived-name check: the same script fails on upstream's names for the
+  query and transaction languages and the example app (see "SideQL rename")
+  outside `scripts/brand/derived-name-allowlist.txt`. That list holds globs
+  only, so it never spells a name, and follows the same rules.
