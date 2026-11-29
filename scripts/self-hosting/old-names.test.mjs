@@ -1,8 +1,8 @@
 // Runs the check for old variable names from self-hosting/UPGRADE.md
 // ("Upgrading an existing deployment") exactly as written, in each shell
 // installed here (sh, bash, zsh, dash), on several .env shapes: it prints the
-// names still to rename, never a value, and leaves .env as it was. Temporary,
-// deleted with that text.
+// names still to rename, never a value, and leaves .env as it was. The check
+// is part of the permanent upgrade steps; this test lives as long as it does.
 // Run with: node --test scripts/self-hosting/old-names.test.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

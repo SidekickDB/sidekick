@@ -817,18 +817,19 @@ benchmark's check that `/docs/create-instant-app` stays gone
 guards that refuse upstream's host (`client/packages/core/vitest.config.ts`,
 `client/scripts/network-guard.cjs`) and the webhook tests that refuse the
 old header and host; the upgrade notes for deployments of earlier releases
-(`self-hosting/UPGRADE.md`); and the guards that stop an upgraded stack
-from starting on empty data: `self-hosting/deploy-swarm.sh` while the old
-stack or its unmoved volumes exist, and `createbuckets` in the compose
+(`self-hosting/UPGRADE.md`) with the tests of its old-variable check and
+that the shipped stack never reads the old names (`scripts/self-hosting/`);
+and the guards that stop an upgraded stack from starting on empty data:
+`self-hosting/deploy-swarm.sh` while the old stack or its unmoved volumes
+exist, and `createbuckets` in the compose
 files and `swarm.yml` while only a bucket with the old default name exists
 (the entry under the `SQL` heading).
 
 One-time (heading `migrations`), removed with the one-time upgrade code:
 the warning about variables with the old prefix and its tests (in
-`client/packages/`, the dashboard's start script in `client/Dockerfile.www`
-and the self-hosting tests in `scripts/self-hosting/`), and the one-time
-migration lines that read the storage names of earlier
-releases to move their data (see "Storage names" below and
+`client/packages/` and the dashboard's start script in
+`client/Dockerfile.www`), and the one-time migration lines that read the
+storage names of earlier releases to move their data (see "Storage names" below and
 `client/packages/core/src/storeMove.ts`).
 
 The `done-text` and `done-path` entries are names already gone; they stay so
@@ -1124,8 +1125,9 @@ from `loadEnv.ts`, after `.env` is loaded). Compose does not pass an old name
 to the containers, so `self-hosting/UPGRADE.md` ("Upgrading an existing
 deployment") has a command that prints the old names left in `.env`, tested by
 `scripts/self-hosting/old-names.test.mjs`. Each spells the old prefix so that
-the rename rule leaves it alone. All of it is removed once deployments run with
-only `SIDEKICK_*` names.
+the rename rule leaves it alone. The warnings are removed once deployments run
+with only `SIDEKICK_*` names; the command in `self-hosting/UPGRADE.md` and its
+test stay with the upgrade steps.
 
 The CLI's and create-sidekick-app's config files are `sidekick.config`,
 `sidekick.schema`, `sidekick.perms` and `sidekick.email`; they read and write
