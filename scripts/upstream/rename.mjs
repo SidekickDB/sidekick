@@ -764,6 +764,19 @@ const COMMON_RULES = [
     only: inIdentifierScope,
   },
   {
+    id: "umd-global",
+    // The global of the script-tag (UMD) builds: `instant` becomes
+    // `sidekick` in the packages' vite configs (name: 'instant') and where a
+    // page uses it (instant.init(...), const { init } = instant;,
+    // window.instant).
+    re: /(?<=\bname:\s*(['"]))instant(?=\1)|(?<![\w$.'"-])instant(?=\.init\(|;\s*$)|(?<=\bwindow\.)instant(?![\w$.])/g,
+    to: "sidekick",
+    only: (file) =>
+      inIdentifierScope(file) &&
+      (!/vite\.config\.[cm]?[jt]s$/.test(file) ||
+        file.startsWith("client/packages/")),
+  },
+  {
     id: "starter-route",
     // The starters' route handler: /api/instant (firstPartyPath, the route
     // file and TanStack's generated route tree), /api/instant-webhook in
@@ -979,6 +992,8 @@ const TRIGGER = new RegExp(
     "// Instant app",
     "[Ii]nstant[A-Z]",
     "ToInstant",
+    String.raw`name:\s*['"]instant['"]`,
+    String.raw`window\.instant`,
     "api/instant",
     "INSTANT_",
     String.raw`instant[.;/\\\s]`,

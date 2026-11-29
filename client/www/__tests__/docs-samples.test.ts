@@ -10,10 +10,10 @@ const docsDir = path.join(__dirname, '../app/docs');
 
 // core, react, react-native, solidjs, svelte, vue and admin `init`, the
 // platform clients, webhooks, resumable-stream and the components <Explorer>.
-// A method called `init` on another object is skipped, except on `instant`
+// A method called `init` on another object is skipped, except on `sidekick`
 // (the global of a script-tag build).
 const ENTRY_POINT =
-  /(?<![\w$]|(?<!\binstant)\.|function\s)(?:new\s+(?:PlatformApi|OAuthHandler|Webhooks)|init|exchangeCodeForToken|exchangeRefreshToken|createResumableStreamContext)\s*(?:<[^()]*?>)?\s*\(|<Explorer\b/g;
+  /(?<![\w$]|(?<!\bsidekick)\.|function\s)(?:new\s+(?:PlatformApi|OAuthHandler|Webhooks)|init|exchangeCodeForToken|exchangeRefreshToken|createResumableStreamContext)\s*(?:<[^()]*?>)?\s*\(|<Explorer\b/g;
 
 function markdownFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

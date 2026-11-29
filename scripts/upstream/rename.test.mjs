@@ -889,7 +889,7 @@ test("SDK identifiers: renamed in client/ and examples/", () => {
 test("SDK identifiers: what stays", () => {
   for (const t of [
     // The word, in English and for a point in time.
-    "Instant sync, instantly. instant.init(); const instant = 1;",
+    "Instant sync, instantly. const instant = 1;",
     "return dateStrToInstant(s) ?? zonedDateTimeStrToInstant(s);",
     // The product name on its own.
     "Built on InstantDB's engine; type InstantDB = any;",
@@ -933,6 +933,19 @@ test("SDK identifiers: the source files named after them move", () => {
     "server/src/sidekick/InstantThing.clj",
   ])
     assert.equal(renamePath(f), f, f);
+});
+
+test("the script-tag (UMD) global is sidekick", () => {
+  for (const [f, from, to] of [
+    ["client/packages/core/vite.config.ts", "      name: 'instant',", "      name: 'sidekick',"],
+    ["client/packages/core/__example__/standalone.umd.html", "      const db = instant.init({", "      const db = sidekick.init({"],
+    ["client/www/app/docs/patterns/page.md", "  const { init, id } = instant;", "  const { init, id } = sidekick;"],
+    ["client/www/app/getadb/a.md", "`@sidekickdb/core`, `window.instant`,", "`@sidekickdb/core`, `window.sidekick`,"],
+    // Not the word, a variable, or another package's config.
+    ["client/www/a.md", "const instant = 1; instant.foo; 'instant';", "const instant = 1; instant.foo; 'instant';"],
+    ["examples/x/vite.config.ts", "      name: 'instant',", "      name: 'instant',"],
+  ])
+    assert.equal(norm(f, `${from}\n`), `${to}\n`, f);
 });
 
 test("starter routes: /api/instant becomes /api/sidekick", () => {
@@ -1530,7 +1543,7 @@ test("server namespaces: outside server/ only by directory or entry point", () =
   // A JavaScript variable, a host, a member and a client directory (a config
   // file name is the config-file rule's).
   for (const l of [
-    "      const db = instant.init({",
+    "      const db = instant.connect({",
     "    expect(() => websocketURIFromAPIURI('instant.example')).toThrow(",
     "const x = instant.config;",
     "examples/app/src/instant/db.ts",
