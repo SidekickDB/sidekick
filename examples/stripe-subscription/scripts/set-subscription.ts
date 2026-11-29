@@ -1,14 +1,14 @@
 /**
  * Manually set a user's subscription status for testing.
  *
- * Usage:
- *   pnpm tsx scripts/set-subscription.ts <email> <status>
+ * Usage (SidekickDB: tsx loads no env file by itself):
+ *   npx tsx --env-file=.env.local scripts/set-subscription.ts <email> <status>
  *
  * Examples:
- *   pnpm tsx scripts/set-subscription.ts test@example.com active
- *   pnpm tsx scripts/set-subscription.ts test@example.com canceling
- *   pnpm tsx scripts/set-subscription.ts test@example.com canceled
- *   pnpm tsx scripts/set-subscription.ts test@example.com none
+ *   npx tsx --env-file=.env.local scripts/set-subscription.ts test@example.com active
+ *   npx tsx --env-file=.env.local scripts/set-subscription.ts test@example.com canceling
+ *   npx tsx --env-file=.env.local scripts/set-subscription.ts test@example.com canceled
+ *   npx tsx --env-file=.env.local scripts/set-subscription.ts test@example.com none
  */
 
 import { init } from "@sidekickdb/admin";
@@ -16,6 +16,8 @@ import schema from "../src/sidekick.schema";
 
 const adminDb = init({
   appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
+  // SidekickDB: your server's URL; there is no default server.
+  apiURI: process.env.NEXT_PUBLIC_SIDEKICK_API_URI,
   adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN!,
   schema,
 });
@@ -24,7 +26,7 @@ async function main() {
   const [email, status] = process.argv.slice(2);
 
   if (!email || !status) {
-    console.log("Usage: pnpm tsx scripts/set-subscription.ts <email> <status>");
+    console.log("Usage: npx tsx --env-file=.env.local scripts/set-subscription.ts <email> <status>");
     console.log("Status options: active, canceling, canceled, none");
     process.exit(1);
   }

@@ -5,6 +5,8 @@ export { id, tx };
 
 export const db = init({
   appId: import.meta.env.VITE_SIDEKICK_APP_ID!,
+  // SidekickDB: your server's URL; there is no default server.
+  apiURI: import.meta.env.VITE_SIDEKICK_API_URI,
   schema,
   useDateObjects: true,
 });
