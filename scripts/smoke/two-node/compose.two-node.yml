@@ -17,8 +17,9 @@ services:
       # as a TCP/IP member on port 5701.
       SWARM_SERVICE_NAME: server
       # The smoke test creates temporary apps, which are off by default in the
-      # self-hosted mode.
+      # self-hosted mode; the rate leaves room for reruns from one address.
       SIDEKICK_TEMPORARY_APPS_ENABLED: "true"
+      SIDEKICK_TEMPORARY_APPS_RATE_LIMIT: "1000"
     networks:
       default:
         # Swarm answers tasks.server with every replica's address. Docker's

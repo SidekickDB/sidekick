@@ -10,7 +10,6 @@ const refusal = {
 beforeEach(() => {
   vi.resetModules();
   vi.stubEnv('SIDEKICK_CLI_API_URI', 'http://127.0.0.1:1');
-  vi.stubEnv('SIDEKICK_CLI_FORCE_EPHEMERAL', '1');
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => new Response(JSON.stringify(refusal), { status: 400 })),
@@ -22,22 +21,36 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const project = (temporary: boolean) => ({
+  base: 'next-js-app-dir' as const,
+  ruleFiles: null,
+  appName: 'my-app',
+  prompt: null,
+  createRepo: false,
+  app: null,
+  token: null,
+  yes: true,
+  temporary,
+});
+
 it('shows the server message and suggests logging in when a temporary app is refused', async () => {
+  vi.stubEnv('SIDEKICK_CLI_FORCE_EPHEMERAL', '1');
   const { tryConnectApp, temporaryAppLoginHint } = await import(
     '../src/login.js'
   );
-  const run = tryConnectApp('my-app', {
-    base: 'next-js-app-dir',
-    ruleFiles: null,
-    appName: 'my-app',
-    prompt: null,
-    createRepo: false,
-    app: null,
-    token: null,
-    yes: true,
-    temporary: false,
-  });
+  const run = tryConnectApp('my-app', project(false));
   await expect(run).rejects.toThrow(
     `${refusal.message}\n${temporaryAppLoginHint}`,
+  );
+});
+
+it('suggests a regular app, not logging in, to a logged-in user', async () => {
+  vi.stubEnv('SIDEKICK_CLI_AUTH_TOKEN', 'made-up-token');
+  const { tryConnectApp, temporaryAppRegularAppHint } = await import(
+    '../src/login.js'
+  );
+  const run = tryConnectApp('my-app', project(true));
+  await expect(run).rejects.toThrow(
+    `${refusal.message}\n${temporaryAppRegularAppHint}`,
   );
 });

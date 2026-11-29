@@ -198,6 +198,7 @@ function AppPage<
         }
       } else {
         console.log(res);
+        // SidekickDB: show the server's reason when it refuses a temporary app.
         setError(res.message ?? 'Could not create app.');
       }
     } catch (e) {

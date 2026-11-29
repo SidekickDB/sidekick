@@ -12,6 +12,7 @@ import { useDashFetch } from '@/lib/hooks/useDashFetch';
 import { useIsHydrated } from '@/lib/hooks/useIsHydrated';
 import { errorToast, successToast } from '@/lib/toast';
 import { InstantApp } from '@/lib/types';
+import { temporaryAppsEnabled } from '@/lib/temporaryApps';
 import { ChevronRightIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { id, init } from '@sidekickdb/react';
 import Head from 'next/head';
@@ -330,14 +331,11 @@ function InstantConfigSettingsContent({
     ? (storedMode as SignupMode)
     : 'open';
   const allowedEmails = stringListValue(dashboardSignupsValue.allowedEmails);
-  // SidekickDB: with no stored flag, the server's default applies (off on a
-  // self-hosted server unless SIDEKICK_TEMPORARY_APPS_ENABLED is true).
-  const storedEphemeralAppsEnabled = flagBySetting.get(
-    flagSettings.ephemeralAppsEnabled.setting,
+  // SidekickDB: the server's default applies unless true or false is stored.
+  const ephemeralAppsEnabled = temporaryAppsEnabled(
+    flagBySetting.get(flagSettings.ephemeralAppsEnabled.setting)?.value,
+    temporaryAppsDefault,
   );
-  const ephemeralAppsEnabled = storedEphemeralAppsEnabled
-    ? storedEphemeralAppsEnabled.value !== false
-    : temporaryAppsDefault;
   const magicCodeRateLimit = integerValue(
     flagBySetting.get(flagSettings.magicCodeRateLimit.setting)?.value,
     defaults.magicCodeRateLimit,

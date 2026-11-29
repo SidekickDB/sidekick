@@ -23,9 +23,10 @@
    [next.jdbc :as next-jdbc]
    [clojure.walk :as w])
   (:import
-   (java.time Period ZonedDateTime)
+   (java.time Instant Period ZonedDateTime)
    (java.time.temporal ChronoUnit)
-   (java.util Date)))
+   (java.util Date)
+   (org.postgresql.util PSQLException)))
 
 (def ephemeral-creator-email (if (= (config/get-env) :dev)
                                "hello+ephemeralappsdev@instantdb.com"
@@ -102,7 +103,7 @@
         (ex/throw-rate-limited-until!
          (str "Too many temporary apps were created from your address. The limit is "
               capacity " every " window-minutes (if (= 1 window-minutes) " minute" " minutes")
-              " (flag ephemeral-app-ip-rate-limit)."
+              " (flag ephemeral-app-ip-rate-limit or SIDEKICK_TEMPORARY_APPS_RATE_LIMIT)."
               " Try again in " (max 1 (ex/retry-after-seconds retry-at)) " seconds.")
          retry-at)))))
 
@@ -117,25 +118,58 @@
                                AND deletion_marked_at IS NULL"
                            (:id @ephemeral-creator)])))
 
+(defn- throw-cap-reached! [max-count]
+  (ex/throw+ {::ex/type ::ex/validation-failed
+              ::ex/message (str "This server already has its maximum of " max-count
+                                " temporary apps (flag ephemeral-apps-max-count or"
+                                " SIDEKICK_TEMPORARY_APPS_MAX_COUNT)."
+                                " Try again after older temporary apps expire.")
+              ::ex/hint {:data-type :ephemeral-app
+                         :max-count max-count}}))
+
+(def lock-timeout-ms
+  "How long a request waits for the cap lock before it is asked to retry."
+  3000)
+
+(defn- lock-timeout? [e]
+  (some #(and (instance? PSQLException %)
+              (= "55P03" (PSQLException/.getSQLState %)))
+        (take-while some? (iterate ex-cause e))))
+
+(defn lock-cap!
+  "Takes the transaction-level advisory lock that serialises the cap's count
+   and insert across requests and server nodes, waiting at most
+   `lock-timeout-ms`."
+  [conn]
+  (sql/do-execute! ::lock-cap-timeout conn
+                   [(str "SET LOCAL lock_timeout = " (long lock-timeout-ms))])
+  (try
+    (sql/execute-one! ::lock-cap
+                      conn
+                      ["SELECT pg_advisory_xact_lock(hashtext(?))"
+                       "sidekick-ephemeral-apps-max-count"])
+    (catch Exception e
+      (if (lock-timeout? e)
+        (ex/throw-rate-limited-until!
+         "The server is busy creating temporary apps. Try again in a few seconds."
+         (.plusMillis (Instant/now) (long lock-timeout-ms)))
+        (throw e)))))
+
 (defn create-within-cap!
   "Like `create!`, but throws a validation error that names the limit when
-   `ephemeral-apps-max-count` temporary apps already exist. A transaction-level
-   advisory lock makes the count and the insert one step across concurrent
-   requests and server nodes."
+   `ephemeral-apps-max-count` temporary apps already exist. A full cap is
+   refused from a count without the lock, so refused requests hold no write
+   connection; below the cap, the count is repeated under `lock-cap!` and the
+   insert happens in the same transaction, so concurrent requests cannot go
+   over it."
   [{:keys [title]}]
   (let [max-count (flags/ephemeral-apps-max-count)]
+    (when (>= (count-live (aurora/conn-pool :read)) max-count)
+      (throw-cap-reached! max-count))
     (next-jdbc/with-transaction [conn (aurora/conn-pool :write)]
-      (sql/execute-one! ::create-within-cap-lock
-                        conn
-                        ["SELECT pg_advisory_xact_lock(hashtext(?))"
-                         "sidekick-ephemeral-apps-max-count"])
+      (lock-cap! conn)
       (when (>= (count-live conn) max-count)
-        (ex/throw+ {::ex/type ::ex/validation-failed
-                    ::ex/message (str "This server already has its maximum of " max-count
-                                      " temporary apps (flag ephemeral-apps-max-count)."
-                                      " Try again after older temporary apps expire.")
-                    ::ex/hint {:data-type :ephemeral-app
-                               :max-count max-count}}))
+        (throw-cap-reached! max-count))
       (app-model/create! conn {:id (random-uuid)
                                :title title
                                :creator-id (:id @ephemeral-creator)

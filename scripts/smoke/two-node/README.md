@@ -90,7 +90,8 @@ file publishes Postgres on `127.0.0.1:8890`; those ports must be free.
   `server_config` secret. The shared `server_config` volume of the compose
   file is not used;
 - one loopback port per node, so each client talks to one node;
-- `SIDEKICK_TEMPORARY_APPS_ENABLED=true`: the smoke test creates temporary
+- `SIDEKICK_TEMPORARY_APPS_ENABLED=true` and
+  `SIDEKICK_TEMPORARY_APPS_RATE_LIMIT=1000`: the smoke test creates temporary
   apps, which are off by default in the self-hosted mode.
 
 So discovery, membership and presence run the same code path as in a swarm

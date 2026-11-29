@@ -1,6 +1,7 @@
 (ns sidekick.flags-test
   (:require
    [clojure.test :refer [deftest is testing]]
+   [sidekick.config :as config]
    [sidekick.flags :as flags]))
 
 (deftest dashboard-signup-settings
@@ -61,13 +62,45 @@
         (is (= 20 (flags/magic-code-rate-limit-per-hour)))))))
 
 (deftest ephemeral-apps-enabled
-  (testing "temporary apps are enabled by default"
-    (with-redefs [flags/flag (fn [_key not-found] not-found)]
-      (is (true? (flags/ephemeral-apps-enabled?)))))
+  (testing "with no stored flag the server's default applies"
+    (doseq [default [true false]]
+      (with-redefs [flags/flag (constantly nil)
+                    config/temporary-apps-enabled-default (constantly default)]
+        (is (= default (flags/ephemeral-apps-enabled?))))))
 
-  (testing "temporary apps can be disabled"
-    (with-redefs [flags/flag (constantly false)]
-      (is (false? (flags/ephemeral-apps-enabled?))))))
+  (testing "a stored true or false decides"
+    (doseq [stored [true false]]
+      (with-redefs [flags/flag (constantly stored)
+                    config/temporary-apps-enabled-default (constantly (not stored))]
+        (is (= stored (flags/ephemeral-apps-enabled?))))))
+
+  (testing "a stored value that is not a boolean falls back to the default"
+    (doseq [stored ["false" "true" 0 1 {}]
+            default [true false]]
+      (with-redefs [flags/flag (constantly stored)
+                    config/temporary-apps-enabled-default (constantly default)]
+        (is (= default (flags/ephemeral-apps-enabled?)) (pr-str stored))))))
+
+(deftest ephemeral-app-limits
+  (testing "defaults"
+    (with-redefs [flags/flag (constantly nil)
+                  config/temporary-apps-rate-limit (constantly nil)
+                  config/temporary-apps-max-count (constantly nil)]
+      (is (= {:capacity 30 :window-minutes 60} (flags/ephemeral-app-ip-rate-limit)))
+      (is (= 1000 (flags/ephemeral-apps-max-count)))))
+  (testing "the variables come next"
+    (with-redefs [flags/flag (constantly nil)
+                  config/temporary-apps-rate-limit (constantly 500)
+                  config/temporary-apps-max-count (constantly 50)]
+      (is (= {:capacity 500 :window-minutes 60} (flags/ephemeral-app-ip-rate-limit)))
+      (is (= 50 (flags/ephemeral-apps-max-count)))))
+  (testing "a stored flag wins"
+    (with-redefs [config/temporary-apps-rate-limit (constantly 500)
+                  config/temporary-apps-max-count (constantly 50)]
+      (with-redefs [flags/flag (constantly {"capacity" 3 "windowMinutes" 1})]
+        (is (= {:capacity 3 :window-minutes 1} (flags/ephemeral-app-ip-rate-limit))))
+      (with-redefs [flags/flag (constantly 7)]
+        (is (= 7 (flags/ephemeral-apps-max-count)))))))
 
 (deftest scoped-write-plans-require-explicit-opt-in
   (let [app-id #uuid "1c436238-c543-44d0-9a6b-51f7e5b840e3"

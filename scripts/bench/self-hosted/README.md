@@ -59,7 +59,8 @@ Playwright image for the browser check, at the playwright version in
    otherwise resolve to Docker Hub).
 4. Per sample (at least 3 per mode; with several `--modes` the samples
    alternate, each with `SIDEKICK_RUNTIME_MODE` set in its env file, and
-   `SIDEKICK_TEMPORARY_APPS_ENABLED=true`, since the workload creates
+   `SIDEKICK_TEMPORARY_APPS_ENABLED=true` and
+   `SIDEKICK_TEMPORARY_APPS_RATE_LIMIT=1000`, since the workload creates
    temporary apps):
    - `down -v`, then `up -d` on fresh volumes, and polls every 250 ms:
      server `GET /` (the compose healthcheck target), `/health/system` WAL ok,

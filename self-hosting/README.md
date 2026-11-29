@@ -345,8 +345,15 @@ To switch it off, set `SIDEKICK_RUNTIME_MODE=default` in `.env` (or pass
 
 Temporary apps are apps created without signing in, for example by
 `create-sidekick-app` and `@sidekickdb/cli` without a login, and by
-`PlatformApi.createTemporaryApp`. They expire after 14 days. In the self-hosted mode they are off by default, and a request for
-one gets a message saying that they are turned off on this server.
+`PlatformApi.createTemporaryApp`. In the self-hosted mode they are off by
+default, and a request for one gets a message saying that they are turned off
+on this server.
+
+Whoever creates a temporary app gets its admin token: they can store data and
+files and send sign-in emails through this server's email provider until the
+app expires. Clients are told it expires after 14 days; the daily sweep (5:00,
+US Eastern time) deletes it once it is more than 15 days old, so it is removed
+15 to 16 days after it was created.
 
 To turn them on, open **Deployment Settings** in the dashboard and switch on
 **Allow temporary app creation** under **Temporary apps**, or set
@@ -355,20 +362,29 @@ value saved in Deployment Settings always wins over the variable, in both
 directions. Any value other than `true`, `false` or empty stops the server at
 startup.
 
-While they are on, two limits apply. Both can be changed in the config app's
-`flags` (Deployment Settings, **Advanced settings**) without a restart:
+While they are on, two limits apply. A flag saved in the config app's `flags`
+(Deployment Settings, **Advanced settings**) takes effect without a restart
+and wins over the variable; the variable wins over the default. A variable
+that is not a whole number above 0 stops the server at startup.
 
-| Limit | Default | Flag (`setting`) and `value` |
-|---|---|---|
-| Temporary apps created per client address | 200 per 60 minutes | `ephemeral-app-ip-rate-limit`, `{"capacity": 200, "windowMinutes": 60}` |
-| Temporary apps that exist at once | 1000 | `ephemeral-apps-max-count`, a positive integer |
+| Limit | Default | Variable | Flag (`setting`) and `value` |
+|---|---|---|---|
+| Temporary apps created per client address | 30 per 60 minutes | `SIDEKICK_TEMPORARY_APPS_RATE_LIMIT` (per hour) | `ephemeral-app-ip-rate-limit`, `{"capacity": 30, "windowMinutes": 60}` |
+| Temporary apps that exist at once | 1000 | `SIDEKICK_TEMPORARY_APPS_MAX_COUNT` | `ephemeral-apps-max-count`, a positive integer |
 
-A request over the first limit gets HTTP 429 with the time to wait; one over
-the second gets HTTP 400 until older temporary apps expire. The client address
-is the `X-Forwarded-For` header, which the Caddy setup
-(`docker-compose.with-caddy.yml`) sets to the caller's address. Behind another
-proxy, make sure it sets that header itself rather than passing on the
-caller's.
+A request over the first limit gets HTTP 429 with the time to wait. Once the
+second is reached, every request gets HTTP 400 until the count drops: each
+temporary app counts until the sweep deletes it, 15 to 16 days after it was
+created. To make room sooner, raise the flag or the variable, turn temporary
+apps off, or delete temporary apps.
+
+The client address is the `X-Forwarded-For` header. The Caddy setup
+(`docker-compose.with-caddy.yml`) replaces it with the caller's address. Do
+not publish the server's port without a proxy in front that sets the header
+itself; a proxy that appends to the header the caller sent (nginx's
+`$proxy_add_x_forwarded_for`) does not count. In `swarm.yml`, Caddy's ports
+use ingress-mode publishing, so clients may reach Caddy from one address and
+share one limit.
 
 Upgrading: a deployment that saved the setting in Deployment Settings keeps
 that value. One that never changed it has temporary apps off after the

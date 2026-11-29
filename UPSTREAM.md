@@ -734,10 +734,14 @@ The self-hosted stack works without Instant infrastructure.
   default in the self-hosted mode. `flags.clj` takes the default of
   `ephemeral-apps-enabled` from `config/temporary-apps-enabled-default`
   (`SIDEKICK_TEMPORARY_APPS_ENABLED`, else off when self-hosted, else on);
-  a stored flag wins. While on, `POST /dash/apps/ephemeral` has a per-IP
-  bucket4j limit (`ephemeral-app-ip-rate-limit`) and a cap on live temporary
-  apps (`ephemeral-apps-max-count`, counted under an advisory lock), and the
-  refusal names the setting. `dash/routes.clj` sends
+  only a stored `true` or `false` wins. While on, `POST /dash/apps/ephemeral`
+  has a per-IP bucket4j limit (`ephemeral-app-ip-rate-limit`, else
+  `SIDEKICK_TEMPORARY_APPS_RATE_LIMIT`, else 30 per hour) and a cap on live
+  temporary apps (`ephemeral-apps-max-count`, else
+  `SIDEKICK_TEMPORARY_APPS_MAX_COUNT`, else 1000; a full cap is refused
+  without the lock, below it the count is repeated under an advisory lock
+  with a lock timeout), and the refusal names the setting. The Deployment
+  Settings value comes from `client/www/lib/temporaryApps.ts`. `dash/routes.clj` sends
   `temporary_apps_default` to the superuser for
   `client/www/pages/intern/deployment-settings.tsx`. `create-sidekick-app`
   (`src/login.ts`), the CLI's `init-without-files --temp` and the sandboxes

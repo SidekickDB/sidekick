@@ -46,7 +46,7 @@ If you want to quickly spin up a temporary app (for experiments or testing), you
 npx @sidekickdb/cli@latest init --temp
 ```
 
-This will create an ephemeral app that automatically deletes itself after 24 hours. You can later transfer a temporary app to your account with `npx @sidekickdb/cli claim`.
+This will create an ephemeral app that expires after 14 days and is deleted 15 to 16 days after it was created. You can later transfer a temporary app to your account with `npx @sidekickdb/cli claim`. A self-hosted server has temporary apps off by default (see [Temporary Apps](/docs/self-hosting#temporary-apps)).
 
 To learn how to change `sidekick.schema.ts`, check out our [Modeling Data](/docs/modeling-data). For `sidekick.perms.ts`, check out the [permissions](/docs/permissions) page.
 
@@ -208,8 +208,7 @@ The app's ID and admin token are outputted to stdout as JSON:
 }
 ```
 
-You can also make ephemeral apps that will clean themselves up after more than 24 hours
-via the `--temp` flag:
+You can also make ephemeral apps that expire after 14 days via the `--temp` flag. A self-hosted server has temporary apps off by default (see [Temporary Apps](/docs/self-hosting#temporary-apps)):
 
 ```shell {% showCopy=true %}
 npx @sidekickdb/cli@latest init-without-files --title "Hello World" --temp

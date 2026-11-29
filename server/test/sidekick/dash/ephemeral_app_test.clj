@@ -4,10 +4,12 @@
    [sidekick.dash.ephemeral-app :as ephemeral-app]
    [sidekick.flags :as flags]
    [sidekick.jdbc.aurora :as aurora]
+   [sidekick.jdbc.sql :as sql]
    [sidekick.model.app :as app-model]
    [sidekick.reactive.ephemeral :as eph]
    [sidekick.util.env :as env]
-   [sidekick.util.exception :as ex])
+   [sidekick.util.exception :as ex]
+   [next.jdbc :as next-jdbc])
   (:import
    (io.github.bucket4j Bandwidth Bucket BucketConfiguration)
    (io.github.bucket4j.local LocalBucketBuilder)))
@@ -22,7 +24,10 @@
         {:type (::ex/type data)
          :message (::ex/message data)}))))
 
-(def setting-vars #{"SIDEKICK_RUNTIME_MODE" "SIDEKICK_TEMPORARY_APPS_ENABLED"})
+(def setting-vars #{"SIDEKICK_RUNTIME_MODE"
+                    "SIDEKICK_TEMPORARY_APPS_ENABLED"
+                    "SIDEKICK_TEMPORARY_APPS_RATE_LIMIT"
+                    "SIDEKICK_TEMPORARY_APPS_MAX_COUNT"})
 
 (def getenv env/getenv)
 
@@ -118,3 +123,78 @@
           (is (= {:status 200} (post! {:body {:title "t"}}))))
         (finally
           (app-model/delete-immediately-by-id! {:id (:id app)}))))))
+
+(defn- holding-cap-lock
+  "Runs `f` while another connection holds the cap lock."
+  [f]
+  (let [locked (promise)
+        release (promise)
+        holder (future
+                 (next-jdbc/with-transaction [conn (aurora/conn-pool :write)]
+                   (sql/execute-one! conn ["SELECT pg_advisory_xact_lock(hashtext(?))"
+                                           "sidekick-ephemeral-apps-max-count"])
+                   (deliver locked true)
+                   @release))]
+    (try
+      (is (deref locked 10000 false) "the other connection took the lock")
+      (f)
+      (finally
+        (deliver release true)
+        @holder))))
+
+(defn- elapsed-ms [f]
+  (let [start (System/nanoTime)]
+    (f)
+    (/ (- (System/nanoTime) start) 1e6)))
+
+(deftest full-cap-refuses-without-the-lock
+  (with-settings {} nil
+    (let [existing (ephemeral-app/count-live (aurora/conn-pool :read))
+          lock-calls (atom 0)
+          real-lock-cap! ephemeral-app/lock-cap!]
+      (binding [flags/*flag-overrides* {:ephemeral-apps-max-count (max 1 existing)}]
+        (with-redefs [ephemeral-app/lock-cap! (fn [conn]
+                                                (swap! lock-calls inc)
+                                                (real-lock-cap! conn))]
+          (let [app (when (zero? existing) (ephemeral-app/create! {:title "fills-the-cap"}))]
+            (try
+              (testing "concurrent refusals never take the lock"
+                (let [results (doall (pmap (fn [_] (post! {:body {:title "t"}})) (range 8)))]
+                  (is (every? #(= ::ex/validation-failed (:type %)) results))
+                  (is (zero? @lock-calls))))
+              (testing "and do not wait for a lock another connection holds"
+                (holding-cap-lock
+                 (fn []
+                   (is (< (elapsed-ms #(is (= ::ex/validation-failed
+                                              (:type (post! {:body {:title "t"}})))))
+                          (double ephemeral-app/lock-timeout-ms))))))
+              (finally
+                (some-> app :id (#(app-model/delete-immediately-by-id! {:id %})))))))))))
+
+(deftest busy-cap-lock-asks-to-retry
+  (with-settings {} nil
+    (with-redefs [ephemeral-app/lock-timeout-ms 200]
+      (holding-cap-lock
+       (fn []
+         (let [{:keys [type message]} (post! {:body {:title "t"}})]
+           (is (= ::ex/rate-limited type))
+           (is (re-find #"Try again" message))))))))
+
+(deftest concurrent-creates-stop-at-the-cap
+  (with-settings {} nil
+    (let [existing (ephemeral-app/count-live (aurora/conn-pool :read))
+          created (atom [])]
+      (binding [flags/*flag-overrides* {:ephemeral-apps-max-count (+ existing 3)}]
+        (try
+          (let [results (doall (pmap (fn [_]
+                                       (try
+                                         (let [res (ephemeral-app/http-post-handler {:body {:title "t"}})]
+                                           (swap! created conj (-> res :body :app :id))
+                                           :created)
+                                         (catch clojure.lang.ExceptionInfo _ :refused)))
+                                     (range 20)))]
+            (is (= 3 (count (filter #{:created} results))))
+            (is (= (+ existing 3) (ephemeral-app/count-live (aurora/conn-pool :read)))))
+          (finally
+            (doseq [id @created]
+              (app-model/delete-immediately-by-id! {:id id}))))))))

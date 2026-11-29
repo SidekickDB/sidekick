@@ -157,6 +157,8 @@ Existing dashboard users can always sign in.
 
 SidekickDB supports spinning up temporary apps without authentication, for example with `create-sidekick-app` or the CLI before you log in. Because these apps do not require a dashboard account, the signup restrictions above do not apply to them.
 
+Whoever creates a temporary app gets its admin token: they can store data and files and send sign-in emails through this server's email provider until the app expires. Temporary apps are deleted by a daily sweep 15 to 16 days after they are created.
+
 Temporary apps are off by default on a self-hosted server. To enable them, open **Deployment Settings** and turn on **Allow temporary app creation** under **Temporary apps**. You can also set this in your `.env`:
 
 ```shell
@@ -167,10 +169,14 @@ A value saved in **Deployment Settings** always takes precedence over the variab
 
 When temporary apps are enabled, SidekickDB limits how many can be created:
 
-- **Per client address**: 200 every 60 minutes. Change it with the `ephemeral-app-ip-rate-limit` flag, for example `{"capacity": 200, "windowMinutes": 60}`.
-- **In total**: at most 1000 temporary apps at once. Change it with the `ephemeral-apps-max-count` flag.
+- **Per client address**: 30 every 60 minutes. Set `SIDEKICK_TEMPORARY_APPS_RATE_LIMIT` (per hour), or the `ephemeral-app-ip-rate-limit` flag, for example `{"capacity": 30, "windowMinutes": 60}`.
+- **In total**: at most 1000 temporary apps at once. Set `SIDEKICK_TEMPORARY_APPS_MAX_COUNT`, or the `ephemeral-apps-max-count` flag.
 
-You can edit both flags in the config app from **Deployment Settings**, under **Advanced settings**.
+You can edit both flags in the config app from **Deployment Settings**, under **Advanced settings**. A flag takes precedence over the variable.
+
+When the total is reached, new temporary apps are refused until older ones are swept. To make room sooner, raise the limit, turn temporary apps off, or delete temporary apps.
+
+The per-address limit reads the client address from the `X-Forwarded-For` header. Don't publish the backend's port without a proxy in front that sets this header itself. A proxy that appends to the header the caller sent (such as nginx's `$proxy_add_x_forwarded_for`) doesn't count. With Docker Swarm's ingress-mode publishing, clients may share one address and so one limit.
 
 ### Configure the SidekickDB CLI
 

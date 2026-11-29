@@ -172,12 +172,15 @@ export type AppTokenResponse = {
 };
 
 // SidekickDB: a server can refuse temporary apps (turned off, or a limit
-// reached). Its message says why; logging in creates a regular app instead.
+// reached). Its message says why; a regular app is the way around it.
 export const temporaryAppLoginHint =
   "To create a regular app instead, run 'npx @sidekickdb/cli login' and try again.";
+export const temporaryAppRegularAppHint =
+  'To use a regular app instead, run create-sidekick-app again without --temp and create a new app.';
 
 const createPermissiveEphemeralApp = async (
   title: string,
+  loggedIn: boolean,
   metadata?: ScaffoldMetadata,
 ) => {
   const response = await fetchJson<{
@@ -204,7 +207,8 @@ const createPermissiveEphemeralApp = async (
     },
     metadata,
   }).catch((e: Error) => {
-    throw new Error(`${e.message}\n${temporaryAppLoginHint}`);
+    const hint = loggedIn ? temporaryAppRegularAppHint : temporaryAppLoginHint;
+    throw new Error(`${e.message}\n${hint}`);
   });
   return { appId: response.app.id, adminToken: response.app['admin-token'] };
 };
@@ -229,6 +233,7 @@ export const tryConnectApp = async (
     } else {
       const { appId, adminToken } = await createPermissiveEphemeralApp(
         toTitleCase(scopedAppName),
+        Boolean(authToken),
         metadata,
       );
       return { appId, adminToken, approach: 'ephemeral' };
@@ -245,7 +250,11 @@ export const tryConnectApp = async (
         modifyOutput: UI.ciaModifier(),
       }),
     );
-    const app = await createPermissiveEphemeralApp(name, metadata);
+    const app = await createPermissiveEphemeralApp(
+      name,
+      Boolean(authToken),
+      metadata,
+    );
     return { ...app, approach: 'ephemeral' };
   }
 
@@ -357,7 +366,7 @@ export const tryConnectApp = async (
           modifyOutput: UI.ciaModifier(),
         }),
       );
-      const app = await createPermissiveEphemeralApp(name, metadata);
+      const app = await createPermissiveEphemeralApp(name, false, metadata);
       return { ...app, approach: 'ephemeral' };
     }
   }
@@ -381,7 +390,7 @@ export const tryConnectApp = async (
         },
 
         createEphemeralApp(title) {
-          return createPermissiveEphemeralApp(title, metadata);
+          return createPermissiveEphemeralApp(title, true, metadata);
         },
 
         getAppsForOrg: async (orgId: string) => {
