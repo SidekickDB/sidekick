@@ -1262,7 +1262,7 @@ export function runChecks({
   review.hosts = hosts;
   for (const l of hosts.accounts) {
     failures.push(
-      `${l}\n      -> a third-party test account in a sandbox app or an example: read the value from the app's .env (an empty entry in .env.example) instead of upstream's`,
+      `${l}\n      -> a third-party test account in a sandbox app or an example: read the value from the app's .env (an empty entry in .env.example) instead of upstream's; a placeholder must not look like a key (write pk_test_..., not pk_test_xxx)`,
     );
   }
   for (const l of hosts.sdk) {

@@ -1036,6 +1036,40 @@ test("runChecks fails on a raised server minimum and names it", () => {
   }
 });
 
+test("runChecks fails on a third-party test account added to a sandbox app", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sk-accounts-run-"));
+  const write = (rel, text) => {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), text);
+  };
+  const run = (...args) =>
+    assert.equal(spawnSync("git", args, { cwd: root }).status, 0, `git ${args.join(" ")}`);
+  try {
+    write("client/packages/version/src/version.ts", "const version = 'v2.0.0';\n");
+    write(
+      "server/src/sidekick/reactive/session.clj",
+      '(def ^:private batch-messages-min-version\n  (semver/parse "0.22.75"))\n',
+    );
+    write("server/src/sidekick/dash/routes.clj", '(def cli-min-version (semver/parse "v0.19.0"))\n');
+    write("client/sandbox/app/.env.example", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=\n");
+    run("init", "-q");
+    run("add", "-A");
+    run("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-qm", "base");
+    assert.deepEqual(runChecks({ root, base: "HEAD" }).failures, []);
+
+    write(
+      "client/sandbox/app/.env.example",
+      "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=\nNEXT_PUBLIC_CLERK_KEY_SAMPLE=pk_test_xxx\n",
+    );
+    const r = runChecks({ root, base: "HEAD" });
+    assert.equal(r.failures.length, 1, r.failures.join("\n"));
+    assert.match(r.failures[0], /^client\/sandbox\/app\/\.env\.example:2: /);
+    assert.match(r.failures[0], /read the value from the app's \.env/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("the turbo cache prune job keeps actions: write only while it is main-only and uses no action", () => {
   const guard =
     "    if: github.ref == 'refs/heads/main' && needs.build.result == 'success'\n";

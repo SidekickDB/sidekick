@@ -1563,11 +1563,15 @@ project as SidekickDB:
   server and asks for the key of the chosen model's provider before it saves
   the chat. `lib/getGithubStars.ts` and `instantRepo` were unused and are
   deleted. `SidekickDB:` comments name upstream as "upstream", not by name.
-  Resolving: prose is edited by hand, not by a rule: when upstream edits one
-  of these sentences, take its change and say "SidekickDB" again; a new
-  sentence naming Instant gets the same treatment, and a new testimonial,
-  press link or third-party tutorial about Instant is left out. Identifiers,
-  storage keys, environment variables and headers stay upstream's here.
+  The typings the dashboard's sandbox editor shows
+  (`components/dash/Sandbox.tsx`) name the db type `SidekickDB`, the AWS
+  guide's config directory is `sidekick-config`, and the platform OAuth docs
+  link to `/docs/modeling-data#sidekick-schema-ts`. Resolving: prose is edited
+  by hand, not by a rule: when upstream edits one of these sentences, take its
+  change and say "SidekickDB" again; a new sentence naming Instant gets the
+  same treatment, and a new testimonial, press link or third-party tutorial
+  about Instant is left out. Identifiers, storage keys, environment variables
+  and headers stay upstream's here.
 - `CONTRIBUTING.md`: SidekickDB's own; upstream has none. It names upstream
   only as "upstream", like `SECURITY.md`.
 - PR #61: what `sidekick-cli` and `create-sidekick-app` print.
