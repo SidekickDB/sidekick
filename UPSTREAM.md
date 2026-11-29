@@ -817,7 +817,7 @@ a directory prefix or one file):
 | `client/packages/create-instant-app/__tests__/e2e/create-instant-app.e2e.test.ts` | `client/packages/create-sidekick-app/__tests__/e2e/create-sidekick-app.e2e.test.ts` |
 | `client/www/app/docs/create-instant-app/` (route `/docs/create-instant-app`) | `client/www/app/docs/create-sidekick-app/` (route `/docs/create-sidekick-app`) |
 | `client/www/lib/intern/instant-rules.md` (the agent rules) | `client/www/lib/intern/sidekick-rules.md` |
-| `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md` |
+| `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md`, which is deleted (`REMOVED_SITE_PATHS`): an upstream change to it is moved there and then fails the removed-paths check; `git rm` it |
 | `client/www/data/tutorial-snippets/todos-update-delete-instant.tsx` | `client/www/data/tutorial-snippets/todos-update-delete-sidekick.tsx` |
 | `client/sandbox/react-nextjs/app/api/{chat-instant,chat-instant-stream,instant}/` | `client/sandbox/react-nextjs/app/api/{chat-sidekick,chat-sidekick-stream,sidekick}/` (the routes are renamed only inside the sandbox app, `refsIn`) |
 | `server/src/instant/`, `server/test/instant/`, `server/src/java/instant/` | `server/src/sidekick/`, `server/test/sidekick/`, `server/src/java/sidekick/` (see "Server namespaces: `sidekick.*`") |
@@ -1480,9 +1480,9 @@ project as SidekickDB:
   only of upstream's hosted service say what a SidekickDB deployment needs:
   the sandbox READMEs create the app on the local backend,
   `client/sandbox/cli-nodejs/README.md` names `SIDEKICK_CLI_API_URI` for
-  `pull`, the Stripe READMEs name the CLI's server variables, and magic
-  codes go through the deployment's email provider. The auth pages
-  (`guest.tsx`, `googleloginbutton.tsx`, `oauth-extra-fields-google.tsx`,
+  `pull`, the Stripe READMEs name the CLI's server variables, and magic codes
+  go through the deployment's email provider. The auth pages (`guest.tsx`,
+  `googleloginbutton.tsx`, `oauth-extra-fields-google.tsx`,
   `sign-in-with-apple.tsx`, `firebase.tsx`) and
   `client/sandbox/vanilla-js-vite/src/main.ts` read their third-party test
   accounts from `NEXT_PUBLIC_*` and `VITE_*` variables (empty in
@@ -1490,15 +1490,17 @@ project as SidekickDB:
   provider's script or calling it; the Expo sandbox's name, slug and scheme
   are `expo-sidekick`; the Stripe examples' metadata key is `sidekickUserId`.
   The `ai-echo.tsx` page's names, labels and storage keys, the AI SDK
-  preview's `sidekickAppId` global and the chat routes' Redis key prefixes
-  are SidekickDB's; the react-nextjs API routes are moved (see "Moved
-  paths"), and the IndexedDB name stays upstream's here. Resolving: prose is
-  edited by hand; take upstream's change to such a sentence and say
-  SidekickDB again. Keep the env reads and never take upstream's client IDs,
-  keys or project IDs. `scripts/upstream/check.mjs` fails on an added line
-  under `client/sandbox/` or `examples/` that holds such an identifier (a
-  Google or Apple client ID, a Clerk or Firebase key, upstream's Firebase
-  project).
+  preview's `sidekickAppId` global and the chat routes' Redis key prefixes are
+  SidekickDB's; the react-nextjs API routes are moved (see "Moved paths"), and
+  the IndexedDB name stays upstream's here.
+  `client/sandbox/task-tracker/sidekick-rules.md`, an old hand-written copy of
+  the agent rules that nothing read, is deleted and kept deleted (a
+  modify/delete conflict: `git rm` it). Resolving: prose is edited by hand;
+  take upstream's change to such a sentence and say SidekickDB again. Keep the
+  env reads and never take upstream's client IDs, keys or project IDs.
+  `scripts/upstream/check.mjs` fails on an added line under `client/sandbox/`
+  or `examples/` that holds such an identifier (a Google or Apple client ID, a
+  Clerk or Firebase key, upstream's Firebase project).
 - `README.md`: the body is SidekickDB's own text. It links to the docs pages
   in `client/www/app/docs` as served at sidekickdb.co/docs and names
   self-hosting as the way to get started. InstantDB is named only in the

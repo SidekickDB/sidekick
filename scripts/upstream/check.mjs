@@ -113,6 +113,8 @@ export const REMOVED_PATHS = [
 export const REMOVED_SITE_PATHS = [
   "client/sandbox/react-nextjs/pages/play/hazelcast-broadcast.tsx",
   "client/sandbox/react-nextjs/pages/play/hazelcast.tsx",
+  // An old hand-written copy of the agent rules that nothing reads.
+  "client/sandbox/task-tracker/sidekick-rules.md",
   "client/www/app/about/",
   "client/www/app/api/webhooks/config/",
   "client/www/app/getadb/",
