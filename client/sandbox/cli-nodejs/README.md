@@ -1,7 +1,5 @@
+<!-- SidekickDB: no Instant logo; questions go to this repository's issues. -->
 <p align="center">
-  <a href="#">
-    <img alt="Shows the Instant logo" src="https://instantdb.com/img/icon/android-chrome-512x512.png" width="10%">
-  </a>
   <h1 align="center">sandbox/cli-nodejs</h1>
 </p>
 
@@ -35,4 +33,4 @@ SIDEKICK_CLI_DEV=1 pnpm exec sidekick-cli pull
 
 # Questions?
 
-If you have any questions, feel free to drop us a line on our [Discord](https://discord.com/invite/VU53p7uQcE)!
+If you have any questions, open an issue on [GitHub](https://github.com/SidekickDB/sidekick/issues).

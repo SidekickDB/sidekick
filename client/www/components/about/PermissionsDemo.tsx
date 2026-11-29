@@ -126,7 +126,8 @@ async function evaluateCEL(
       modifiedFields: [],
       time: new Date(),
       ip: '127.0.0.1',
-      origin: 'www.instantdb.com',
+      // SidekickDB: a sample origin on SidekickDB's domain.
+      origin: 'sidekickdb.co',
     },
     newData: {},
     linkedData: {},
