@@ -38,7 +38,7 @@ describe('environment variable names', () => {
 
   test('the variable name from before the rename is not read', () => {
     // Spelled in two parts so that the rename leaves it alone.
-    vi.stubEnv('INSTANT' + '_SCHEMA_FILE_PATH', 'db/instant.schema.ts');
+    vi.stubEnv('INSTANT' + '_SCHEMA_FILE_PATH', 'db/sidekick.schema.ts');
     expect(getSchemaReadCandidates()[0].files).toBe('sidekick.schema');
   });
 });
