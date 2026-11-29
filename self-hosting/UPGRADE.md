@@ -79,6 +79,11 @@ need them: start with [README.md](README.md).
   publishes port 8890 on `127.0.0.1` only, and `swarm.yml` does not publish it.
   See [Postgres port](README.md#postgres-port) if a tool on another machine
   connects to it.
+- Query updates are sent under new field names (`sideql-query`,
+  `sideql-result`). Upgrade the server and your apps' SidekickDB packages
+  together: an app on packages from an earlier release still gets the first
+  result of each query from the new server, but no updates after it, and an
+  app on the new packages gets no updates from an earlier server either.
 - Postgres now runs with JIT off; see [Postgres JIT](README.md#postgres-jit).
   The setting is a flag in the container's command, so it applies when the
   Postgres container restarts with the new file: `docker compose up -d`

@@ -1041,6 +1041,7 @@ those; upstream's names are not read anywhere:
 | error `Instant Signature did not validate` | `Sidekick Signature did not validate` | `@sidekickdb/webhooks` (`validate`, also compared in the same file) | receivers that match on the message |
 | `/dash` response key `instant_config_app_id` | `sidekick_config_app_id` | `server/src/sidekick/dash/routes.clj` (`dash-get`) | dashboard (`client/www/lib/configApp.ts`, deployment settings page) |
 | sender-verification response key `instant` (this server's own verification of a custom sender) | `server` | `server/src/sidekick/dash/routes.clj` (`sender-verification-get`) | dashboard (`client/www/lib/senderVerification.ts`, `components/dash/auth/Email.tsx`), CLI (`src/lib/email.ts`, `auth email status`, `auth email verify`) |
+| `refresh-ok` computation keys `instaql-query`, `instaql-query-hash`, `instaql-result`, `instaql-topic?` | `sideql-query`, `sideql-query-hash`, `sideql-result`, `sideql-topic?` | `server/src/sidekick/reactive/session.clj` (`recompute-instaql-query!`) | core (`Reactor.js`), admin (`subscribe.ts`), `server/src/sidekick/flags_impl.clj` (the server's own client of its config app) |
 
 `@sidekickdb/webhooks` pins no signing key for upstream's hosted server
 (`knownKeys` keeps only the `http://localhost:8888` development key); every
@@ -1052,6 +1053,15 @@ docstring of `util/posthog.clj` and, in `.clj` files under `server/src/` and
 `server/test/`, the session keys, and the two response keys above
 (`config-app-key`, `sender-verification-key`; `sender-verification-schema`
 renames the CLI's schema field in `client/packages/cli/src/lib/email.ts`).
+The `sideql-wire-*` rules rename the computation keys only where they are
+message keys: in `session.clj` (the map sent and the spam trace that reads
+it), `flags_impl.clj`, `session_test.clj` and the clients. The same keywords
+elsewhere in `server/` (the reactive store's `:instaql-query/*` attributes,
+the result of `instaql-query-reactive!`, trace attribute names) are internal
+and belong to step 3 of "SideQL rename". Nothing reads the old keys: a
+client of an earlier release against this server, or a client of this release
+against an earlier server, gets the first result of each query (`add-query-ok`
+is unchanged) but no updates after it.
 `check.mjs` fails on a client session key under upstream's name and on one
 that disappears. `sidekick-cli auth email status --json` prints the
 sender-verification response as it is, so a script that read
@@ -2542,7 +2552,9 @@ The rename lands in five steps:
 
 1. The derived-name check (below), with nothing renamed yet.
 2. The wire fields of query results (`instaql-query`, `instaql-result`),
-   server and clients together.
+   server and clients together. Done: the `sideql-wire-*` rules in
+   `scripts/upstream/rename.mjs` (see "Wire identifiers" under "JS package
+   rename").
 3. The server: namespaces, files, span names and error text.
 4. The client packages, the exported SDK types, the CLI, the starters and the
    sandbox.
