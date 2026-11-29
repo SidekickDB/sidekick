@@ -104,15 +104,47 @@ export const REMOVED_PATHS = [
   "server/vector.yaml",
 ];
 
+// The same for upstream's own site services and company pages.
+export const REMOVED_SITE_PATHS = [
+  "client/sandbox/react-nextjs/pages/play/hazelcast-broadcast.tsx",
+  "client/sandbox/react-nextjs/pages/play/hazelcast.tsx",
+  "client/www/app/about/",
+  "client/www/app/api/webhooks/config/",
+  "client/www/app/getadb/",
+  "client/www/app/hiring/",
+  "client/www/app/privacy/",
+  "client/www/app/recipes/",
+  "client/www/app/terms/",
+  "client/www/components/about/",
+  "client/www/components/new-landing/LiveStreamDemo.tsx",
+  "client/www/lib/intern/docs-feedback/",
+  "client/www/lib/intern/skills-frontmatter.md",
+  "client/www/lib/recipes/",
+  "client/www/middleware.ts",
+  "client/www/pages/intern/investor_updates.tsx",
+  "client/www/pages/intern/overview.tsx",
+  "client/www/pages/intern/top.jsx",
+  "client/www/public/img/about/",
+  "client/www/public/img/getadb-ghostty.png",
+  "client/www/public/img/hiring/",
+  "client/www/public/img/icon/figma-make.svg",
+  "client/www/public/img/landing/dog-post.jpg",
+  "client/www/public/img/landing/stream-clip.mp4",
+  "client/www/recipes.ts",
+];
+
 /** Tracked files under a REMOVED_PATHS entry, as failures. */
-export function removedPathFindings(files, removed = REMOVED_PATHS) {
+export function removedPathFindings(
+  files,
+  removed = [...REMOVED_PATHS, ...REMOVED_SITE_PATHS],
+) {
   return files
     .filter((f) =>
       removed.some((r) => (r.endsWith("/") ? f.startsWith(r) : f === r)),
     )
     .map(
       (f) =>
-        `${f}: deleted from SidekickDB (upstream's own deploys and hosting); delete it again`,
+        `${f}: deleted from SidekickDB (upstream's own deploys, hosting, site services or company pages); delete it again`,
     );
 }
 

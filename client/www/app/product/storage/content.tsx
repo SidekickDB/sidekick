@@ -308,12 +308,12 @@ const appDemos = [
 
 const cardStyles = [
   'rotate-[-2.5deg] translate-y-2 justify-self-start',
-  'rotate-[1.5deg] translate-y-4 justify-self-end',
+  'z-10 rotate-[1.5deg] translate-y-4 justify-self-end',
 ];
 
 function AppGallery() {
   return (
-    <div className="mx-auto grid max-w-[740px] items-end">
+    <div className="mx-auto grid max-w-[460px] items-end">
       {appDemos.map((demo, i) => {
         const Demo = demo.component;
         return (
@@ -368,7 +368,7 @@ export default function Storage() {
               </p>
               <p className="mt-2 text-base">
                 When you've got storage with your database you can easily build
-                apps like Instagram, Spotify, Goodreads and more!
+                apps like Spotify, Goodreads and more!
               </p>
             </div>
             <div className="min-w-0 grow lg:bg-radial lg:from-white lg:to-[#FFF9F4] lg:px-[66px] lg:py-[37px]">

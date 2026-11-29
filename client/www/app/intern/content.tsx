@@ -25,6 +25,12 @@ type ToolCard = {
 
 const tools: ToolCard[] = [
   {
+    title: 'Paid Subscriptions',
+    href: '/intern/paid',
+    description: 'Shows data about our paid apps.',
+    category: 'Analytics',
+  },
+  {
     title: 'User Signup',
     href: '/intern/signup',
     description:
@@ -65,7 +71,7 @@ const tools: ToolCard[] = [
   },
 ];
 
-const categories = ['All', 'KPIs', 'Analytics', 'Comms', 'Other'];
+const categories = ['All', 'Analytics', 'Other'];
 
 const ToolCard = ({ title, href, description, category }: ToolCard) => (
   <Link href={href} className="no-underline">

@@ -1404,7 +1404,8 @@ project as SidekickDB:
   `.env.example`) and show `MissingEnv` or a message instead of loading a
   provider's script or calling it; the Expo sandbox's name, slug and scheme
   are `expo-sidekick`; the Stripe examples' metadata key is `sidekickUserId`.
-  Identifiers, routes and storage keys stay upstream's here. Resolving: prose
+  Identifiers, routes and storage keys stay upstream's here (the react-nextjs
+  API routes are moved, see "Moved paths"). Resolving: prose
   is edited by hand; take upstream's change to such a sentence and say
   SidekickDB again. Keep the env reads and never take upstream's client IDs,
   keys or project IDs.
@@ -1854,6 +1855,45 @@ back. In `server/Makefile` keep the production
 targets out; in `clone_app.sh`, `backtest.clj` and `test_core.clj` keep the
 production database and the timings upload out.
 
+### Server namespaces: `sidekick.*`
+
+The server's Clojure namespaces are `sidekick.*` where upstream has
+`instant.*`, and its Java package is `sidekick` (upstream: `instant`). The
+files are in `server/src/sidekick/`, `server/test/sidekick/` and
+`server/src/java/sidekick/` ("Moved paths" under "JS package rename"). With
+them changed: the entry points `sidekick.core` (`server/deps.edn`,
+`server/build.clj`, `server/Dockerfile.self-hosted`) and `sidekick.test-core`
+(`server/deps.edn`, `server/Makefile`), the JVM property `sidekick.env`
+(`-Dsidekick.env=test`, read in `config.clj`), the metric paths
+(`sidekick.server.*`, `sidekick.jdb.wal.*`, ...), class names in strings
+(`"sidekick.SocketWrapper"`, `"sidekick.jdbc.Tls12SocketFactory"`), the
+`clj-kondo` hooks, `data_readers.clj`, and the names logs and traces take
+from a namespace (`:sidekick.util.exception/type`, span names written as
+`::name`).
+
+`SERVER_NS_RULES` in `scripts/upstream/rename.mjs` rename them in every file
+under `server/` except `server/resources/migrations/` (an excluded path, where
+otherwise only the environment-variable, wire and path rules run).
+`SERVER_NS_REF` renames a namespace elsewhere only when it is named by one of
+the namespace directories (`SERVER_NS_DIRS`), as an entry point or as the JVM
+property, since `instant.` is also a JavaScript variable in client code. Not
+renamed: the JDK class `java.time.Instant`; the Postgres settings
+`instant.wal_msg_*` and `instant.allow_system_catalog_*` (they go with the SQL
+objects); `instant-*` segments inside a namespace, such as
+`sidekick.model.instant-user` (named after its SQL table); the CLI's
+`instant.schema`, `instant.perms`, `instant.email` and `instant.config.ts`
+file names. Hazelcast sends a task's var name between nodes, so all nodes of a
+cluster run the same release.
+
+**Resolving:** a namespace needs nothing: the normalizer renames upstream's
+side and moves a file upstream adds under an old path. Every upstream server
+commit lands on the old paths; git follows most moves, and `sync.mjs` merges
+the rest into the file at the new path (see "Moved paths"). A conflict there
+is resolved in the file at the new path; then `git rm` the old path. When
+upstream adds a namespace directory, add it to `SERVER_NS_DIRS`. A namespace
+name built at run time (`(str "instant." x)`) is not seen by the rules: look
+for one with `git grep -n '"instant'` in `server/` after a sync.
+
 ### Removed: upstream's own site services and company pages
 
 Upstream's site hosts services and pages of its company that SidekickDB does
@@ -1894,10 +1934,12 @@ not run. Deleted, with nothing that stays using them:
   `client/turbo.json`, and the example in `client/README.md`.
 - `client/www/lib/intern/skills-frontmatter.md` (input of the deleted skills
   workflow).
-- `client/www/pages/intern/investor_updates.tsx`, `overview.tsx`, `paid.tsx`,
-  `top.jsx` and `lib/hooks/useCurrentDate.tsx` (upstream's metrics and
-  investor tools), with their cards and the hosted-only text in
-  `client/www/app/intern/content.tsx`.
+- `client/www/pages/intern/investor_updates.tsx`, `overview.tsx`, `top.jsx`
+  and `lib/hooks/useCurrentDate.tsx` (upstream's metrics and investor tools),
+  with their cards, the categories left empty and the hosted-only text in
+  `client/www/app/intern/content.tsx`. `pages/intern/paid.tsx` stays: it
+  reads the operator's own server (`/dash/paid`), and the owner plans a paid
+  hosted SidekickDB.
 - `client/www/public/img/icon/figma-make.svg`,
   `client/www/public/img/landing/dog-post.jpg` and
   `client/www/public/img/landing/stream-clip.mp4`: images only the deleted
@@ -1908,45 +1950,6 @@ not run. Deleted, with nothing that stays using them:
 upstream changed: delete it again (`git rm`). In the edited files take
 upstream's other changes and keep the links, demos and cards out. The server
 side of getadb (`server/src/sidekick/dash/get_a_db.clj`) is not part of this.
-
-### Server namespaces: `sidekick.*`
-
-The server's Clojure namespaces are `sidekick.*` where upstream has
-`instant.*`, and its Java package is `sidekick` (upstream: `instant`). The
-files are in `server/src/sidekick/`, `server/test/sidekick/` and
-`server/src/java/sidekick/` ("Moved paths" under "JS package rename"). With
-them changed: the entry points `sidekick.core` (`server/deps.edn`,
-`server/build.clj`, `server/Dockerfile.self-hosted`) and `sidekick.test-core`
-(`server/deps.edn`, `server/Makefile`), the JVM property `sidekick.env`
-(`-Dsidekick.env=test`, read in `config.clj`), the metric paths
-(`sidekick.server.*`, `sidekick.jdb.wal.*`, ...), class names in strings
-(`"sidekick.SocketWrapper"`, `"sidekick.jdbc.Tls12SocketFactory"`), the
-`clj-kondo` hooks, `data_readers.clj`, and the names logs and traces take
-from a namespace (`:sidekick.util.exception/type`, span names written as
-`::name`).
-
-`SERVER_NS_RULES` in `scripts/upstream/rename.mjs` rename them in every file
-under `server/` except `server/resources/migrations/` (an excluded path, where
-otherwise only the environment-variable, wire and path rules run).
-`SERVER_NS_REF` renames a namespace elsewhere only when it is named by one of
-the namespace directories (`SERVER_NS_DIRS`), as an entry point or as the JVM
-property, since `instant.` is also a JavaScript variable in client code. Not
-renamed: the JDK class `java.time.Instant`; the Postgres settings
-`instant.wal_msg_*` and `instant.allow_system_catalog_*` (they go with the SQL
-objects); `instant-*` segments inside a namespace, such as
-`sidekick.model.instant-user` (named after its SQL table); the CLI's
-`instant.schema`, `instant.perms`, `instant.email` and `instant.config.ts`
-file names. Hazelcast sends a task's var name between nodes, so all nodes of a
-cluster run the same release.
-
-**Resolving:** a namespace needs nothing: the normalizer renames upstream's
-side and moves a file upstream adds under an old path. Every upstream server
-commit lands on the old paths; git follows most moves, and `sync.mjs` merges
-the rest into the file at the new path (see "Moved paths"). A conflict there
-is resolved in the file at the new path; then `git rm` the old path. When
-upstream adds a namespace directory, add it to `SERVER_NS_DIRS`. A namespace
-name built at run time (`(str "instant." x)`) is not seen by the rules: look
-for one with `git grep -n '"instant'` in `server/` after a sync.
 
 ### Upstream sync tooling
 
