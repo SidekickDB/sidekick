@@ -18,7 +18,7 @@ export function getSenderVerification({
   appId: string;
 }): Promise<{
   verification: SenderVerificationInfo | null;
-  instant?: { 'verified?': boolean };
+  server?: { 'verified?': boolean };
 }> {
   return jsonFetch(`${config.apiURI}/dash/apps/${appId}/sender-verification`, {
     method: 'GET',
@@ -123,7 +123,7 @@ export const useCustomSenderVerification = (app: InstantApp) => {
 
   return {
     raw: resp,
-    instantVerified: resp.data?.instant?.['verified?'] ?? true,
+    instantVerified: resp.data?.server?.['verified?'] ?? true,
     postmarkVerified: resp.data?.verification?.Confirmed ?? false,
     loading: resp.isValidating,
     refetch: resp.mutate,

@@ -67,7 +67,7 @@ export const submitVerification = Effect.fn(function* (code: string) {
 });
 
 const VerificationSchema = Schema.Struct({
-  instant: Schema.Struct({
+  server: Schema.Struct({
     'verified?': Schema.Boolean.pipe(Schema.NullishOr),
   }),
   verification: Schema.Struct({

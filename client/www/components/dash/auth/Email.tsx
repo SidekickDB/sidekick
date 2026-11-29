@@ -121,7 +121,7 @@ export function Email({
           successToast('Email template saved!');
           if (values.senderEmail) {
             const res = await verification.refetch();
-            if (!res?.instant?.['verified?']) {
+            if (!res?.server?.['verified?']) {
               verification
                 .sendCode()
                 .then(() => {

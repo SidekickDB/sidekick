@@ -130,13 +130,13 @@ export const emailStatusCmd = Effect.fn(function* (
       '\n' +
         boxen(
           [
-            `Server verified: ${formatVerified(verification.instant['verified?'])}`,
+            `Server verified: ${formatVerified(verification.server['verified?'])}`,
             `Postmark verified: ${formatVerified(verification.verification?.Confirmed)}`,
           ].join('\n'),
           {
             title: 'Custom Sender Verification',
             borderColor:
-              verification.instant['verified?'] &&
+              verification.server['verified?'] &&
               verification.verification?.Confirmed
                 ? 'green'
                 : 'yellow',

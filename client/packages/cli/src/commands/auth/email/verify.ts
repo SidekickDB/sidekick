@@ -12,7 +12,7 @@ export const verifyCmd = Effect.fn(function* (
   const verificationInfo = yield* getVerification;
 
   if (
-    verificationInfo.instant['verified?'] &&
+    verificationInfo.server['verified?'] &&
     verificationInfo.verification?.Confirmed
   ) {
     yield* Effect.log(

@@ -1468,7 +1468,7 @@
         ;; SidekickDB: a clear error instead of a Postmark call that cannot work.
         _ (when postmark-id
             (app-email-sender-model/assert-custom-sender-available! sender-email))]
-    (response/ok {:instant {:verified? instant-verified?}
+    (response/ok {:server {:verified? instant-verified?}
                   :verification (when postmark-id
                                   (-> (postmark/get-sender! {:id postmark-id})
                                       :body
