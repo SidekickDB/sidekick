@@ -25,7 +25,7 @@ FROM amazoncorretto:26
 
 WORKDIR /app
 
-COPY --from=builder /app/target/instant-standalone.jar ./target/instant-standalone.jar
+COPY --from=builder /app/target/sidekick-standalone.jar ./target/sidekick-standalone.jar
 
 EXPOSE 5000
 EXPOSE 6005

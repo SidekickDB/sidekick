@@ -1908,7 +1908,7 @@
               :method :get
               :bucket-name (backup/backups-bucket-name!)
               :key object-key
-              :signing-instant (Instant/now)
+              :signing-time (Instant/now)
               :duration (Duration/ofHours 1)})]
     (response/ok {:url (str url)})))
 
@@ -1952,7 +1952,7 @@
                                :method :get
                                :bucket-name config/s3-bucket-name
                                :key (storage-s3/->object-key app-id location-id)
-                               :signing-instant (Instant/now)
+                               :signing-time (Instant/now)
                                :duration (Duration/ofHours 12)})]
                      (.write writer ^String (json/->json {:locationId location-id
                                                           :path (get entity "path")

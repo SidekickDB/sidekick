@@ -186,8 +186,8 @@
 
    Rules:
     YYYYMMDD/region/service/aws4_request"
-  [{:keys [signing-instant region service] :as _sig-request}]
-  (str (instant->amz-short-date signing-instant) "/" region "/" service "/aws4_request"))
+  [{:keys [signing-time region service] :as _sig-request}]
+  (str (instant->amz-short-date signing-time) "/" region "/" service "/aws4_request"))
 
 (defn ->string-to-sign
   "Generates the StringToSign.
@@ -197,10 +197,10 @@
    RequestDateTime \n
    CredentialScope  \n
    HashedCanonicalRequest"
-  [{:keys [signing-instant] :as sig-request}]
+  [{:keys [signing-time] :as sig-request}]
   (str
    sig-algorithm \newline
-   (instant->amz-date signing-instant) \newline
+   (instant->amz-date signing-time) \newline
    (->credential-scope-str sig-request) \newline
    (-> (->canonical-request-str sig-request)
        crypt-util/str->utf-8-bytes
@@ -215,11 +215,11 @@
 
    We do this by performing a succession of keyed hash operations
    on the request date, region, and service"
-  [{:keys [secret-key signing-instant region service] :as _sig-request}]
+  [{:keys [secret-key signing-time region service] :as _sig-request}]
   (let [start-key (crypt-util/str->utf-8-bytes (str "AWS4" secret-key))
         date-key (crypt-util/hmac-256 start-key
                                       (crypt-util/str->utf-8-bytes
-                                       (instant->amz-short-date signing-instant)))
+                                       (instant->amz-short-date signing-time)))
 
         date-region-key (crypt-util/hmac-256 date-key (crypt-util/str->utf-8-bytes region))
         date-region-service-key (crypt-util/hmac-256 date-region-key (crypt-util/str->utf-8-bytes service))
@@ -281,14 +281,14 @@
     (str (.getHost uri) ":" port)
     (.getHost uri)))
 
-(defn amz-credential [{:keys [access-key signing-instant region service]}]
+(defn amz-credential [{:keys [access-key signing-time region service]}]
   (str access-key "/"
-       (instant->amz-short-date signing-instant) "/" region "/" service "/aws4_request"))
+       (instant->amz-short-date signing-time) "/" region "/" service "/aws4_request"))
 
 (defn presign-s3-url [{:keys [access-key
                               secret-key
 
-                              ^Instant signing-instant
+                              ^Instant signing-time
                               ^Duration expires-duration
 
                               method
@@ -298,7 +298,7 @@
                               bucket
                               ^String path]}]
 
-  (let [signing-instant (or signing-instant (Instant/now))
+  (let [signing-time (or signing-time (Instant/now))
         path-with-slash (if (.startsWith path "/")
                           path
                           (str "/" path))
@@ -311,10 +311,10 @@
         amz-expires (str (.getSeconds expires-duration))
         query {"X-Amz-Algorithm" sig-algorithm
                "X-Amz-Credential" (amz-credential {:access-key access-key
-                                                   :signing-instant signing-instant
+                                                   :signing-time signing-time
                                                    :region region
                                                    :service "s3"})
-               "X-Amz-Date" (instant->amz-date signing-instant)
+               "X-Amz-Date" (instant->amz-date signing-time)
                "X-Amz-Expires" amz-expires
                "X-Amz-SignedHeaders" "host"
                ;; Cache for 24 hours, we don't allow modifications so use
@@ -328,7 +328,7 @@
                                          :service "s3"
                                          :path url-path
 
-                                         :signing-instant signing-instant
+                                         :signing-time signing-time
                                          :query query
                                          :headers {"host" host}
                                          :payload unsigned-payload})
