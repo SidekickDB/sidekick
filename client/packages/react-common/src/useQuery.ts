@@ -111,9 +111,7 @@ export function useQueryInternal<
     [queryHash],
   );
 
-  const state = useSyncExternalStore<
-    SideQLLifecycleState<Schema, Q, UseDates>
-  >(
+  const state = useSyncExternalStore<SideQLLifecycleState<Schema, Q, UseDates>>(
     subscribe,
     () => resultCacheRef.current,
     () => {

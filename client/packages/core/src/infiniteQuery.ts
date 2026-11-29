@@ -4,12 +4,7 @@ import {
   type SidekickCoreDatabase,
   type ValidQuery,
 } from './index.ts';
-import {
-  SideQLResponse,
-  SideQLOptions,
-  Cursor,
-  Order,
-} from './queryTypes.ts';
+import { SideQLResponse, SideQLOptions, Cursor, Order } from './queryTypes.ts';
 import { SidekickSchemaDef } from './schemaTypes.ts';
 import { assert } from './utils/error.ts';
 

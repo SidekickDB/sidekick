@@ -1072,10 +1072,7 @@ test('arbitrary ordering with dates', () => {
   const newCtx = transact(
     store,
     zenecaAttrsStore,
-    sideml.transform(
-      { attrsStore: zenecaAttrsStore, schema: schema },
-      txSteps,
-    ),
+    sideml.transform({ attrsStore: zenecaAttrsStore, schema: schema }, txSteps),
   );
 
   const descRes = query(newCtx, {
@@ -1158,10 +1155,7 @@ test('arbitrary ordering with strings', () => {
   const newCtx = transact(
     store,
     zenecaAttrsStore,
-    sideml.transform(
-      { attrsStore: zenecaAttrsStore, schema: schema },
-      txSteps,
-    ),
+    sideml.transform({ attrsStore: zenecaAttrsStore, schema: schema }, txSteps),
   );
 
   const ascRes = query(newCtx, {
@@ -1290,10 +1284,7 @@ test('comparators', () => {
   const newCtx = transact(
     store,
     zenecaAttrsStore,
-    sideml.transform(
-      { attrsStore: zenecaAttrsStore, schema: schema },
-      txSteps,
-    ),
+    sideml.transform({ attrsStore: zenecaAttrsStore, schema: schema }, txSteps),
   );
 
   function runQuery(dataType, op, value) {

@@ -146,9 +146,7 @@ test('lookup resolves attr ids', () => {
 });
 
 test('lookup creates unique attrs for custom lookups', () => {
-  const ops = sidetx.tx.users[
-    sidetx.lookup('newAttr', 'newAttrValue')
-  ].update({
+  const ops = sidetx.tx.users[sidetx.lookup('newAttr', 'newAttrValue')].update({
     handle: 'stopa',
   });
 
@@ -684,9 +682,7 @@ test('lookups create entities from links', () => {
 test('lookups create entities from unlinks', () => {
   const bookshelfId = uuid();
 
-  const ops = sidetx.tx.users[
-    sidetx.lookup('handle', 'bobby_newuser')
-  ].unlink({
+  const ops = sidetx.tx.users[sidetx.lookup('handle', 'bobby_newuser')].unlink({
     bookshelves: bookshelfId,
   });
 
@@ -1064,11 +1060,9 @@ test('Schema: lookup creates unique attrs for custom lookups', () => {
     },
   });
 
-  const ops = sidetx.tx.users[sidetx.lookup('nickname', 'stopanator')].update(
-    {
-      handle: 'stopa',
-    },
-  );
+  const ops = sidetx.tx.users[sidetx.lookup('nickname', 'stopanator')].update({
+    handle: 'stopa',
+  });
 
   const lookup = [
     // The attr is going to be created, so we don't know its value yet

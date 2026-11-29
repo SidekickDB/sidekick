@@ -119,22 +119,14 @@ function queryToFilters({
         if (attr.checkedDataType === 'number') {
           try {
             return [
-              [
-                part.field,
-                opToSideqlOp(part.operator),
-                JSON.parse(part.value),
-              ],
+              [part.field, opToSideqlOp(part.operator), JSON.parse(part.value)],
             ];
           } catch (e) {}
         }
         if (attr.checkedDataType === 'date') {
           try {
             return [
-              [
-                part.field,
-                opToSideqlOp(part.operator),
-                JSON.parse(part.value),
-              ],
+              [part.field, opToSideqlOp(part.operator), JSON.parse(part.value)],
             ];
           } catch (e) {
             // Might be a string date
