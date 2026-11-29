@@ -1234,7 +1234,7 @@ and take its other changes in the file.
   its cost estimate crossed `jit_above_cost` (9,556 functions compiled); that
   it passes 30 s once `jit_optimize_above_cost` is crossed is inferred, not
   measured. Keep the setting if upstream rewrites the "Prepare database" step.
-- `.github/workflows/clojure.yml`: a comment on `clj-check` says that
+- PR #188: `.github/workflows/clojure.yml`: a comment on `clj-check` says that
   `scripts/server-tests.sh` (SidekickDB's own) reads the job to run the
   server tests locally in containers. If upstream changes the service, the
   Java version, the "Prepare database" step or the test step's env, run the
