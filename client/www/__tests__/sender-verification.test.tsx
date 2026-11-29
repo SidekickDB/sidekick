@@ -64,12 +64,8 @@ describe('useCustomSenderVerification', () => {
     return result!;
   }
 
-  // The result's field is renamed by the identifier rules; read whichever
-  // name it has, so the test follows the rename.
-  const verified = (r: object) =>
-    Object.entries(r).find(
-      ([k]) => k.endsWith('Verified') && !k.startsWith('postmark'),
-    )?.[1];
+  const verified = (r: Awaited<ReturnType<typeof hookResult>>) =>
+    r.sidekickVerified;
 
   test('the server key decides', async () => {
     expect(
