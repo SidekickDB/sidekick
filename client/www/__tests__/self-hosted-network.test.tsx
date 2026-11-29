@@ -49,11 +49,7 @@ const cdnHosts =
 const analyticsId = /\bG-[A-Z0-9]{10}\b/;
 
 // Text that names a CDN without loading from it.
-const cdnTextAllowed: Record<string, string> = {
-  // Instructions shown to an LLM on a marketing page (redirected when
-  // self-hosted).
-  'app/getadb/generateMarkdown.ts': 'unpkg.com',
-};
+const cdnTextAllowed: Record<string, string> = {};
 
 test('no source file loads from a CDN or carries an analytics id', () => {
   const found: string[] = [];

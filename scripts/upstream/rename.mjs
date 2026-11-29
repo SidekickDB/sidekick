@@ -181,6 +181,41 @@ export const PATH_RENAMES = [
       to: `server/${f.replace(/^(src|test)\//, "$1/sidekick/model/sidekick_")}`,
     },
   ]),
+  {
+    // The agent rules; every copy is generated from it (gen-llm-rules.ts).
+    from: "client/www/lib/intern/instant-rules.md",
+    to: "client/www/lib/intern/sidekick-rules.md",
+    // The file name alone also names the task tracker's copy, moved below.
+    refs: [["instant-rules.md", "sidekick-rules.md"]],
+  },
+  {
+    from: "client/sandbox/task-tracker/instant-rules.md",
+    to: "client/sandbox/task-tracker/sidekick-rules.md",
+  },
+  {
+    from: "client/www/data/tutorial-snippets/todos-update-delete-instant.tsx",
+    to: "client/www/data/tutorial-snippets/todos-update-delete-sidekick.tsx",
+  },
+  // The sandbox's own route handlers. The routes are renamed only inside the
+  // sandbox app (refsIn): the examples and the docs keep their /api/instant.
+  {
+    from: "client/sandbox/react-nextjs/app/api/chat-instant-stream/",
+    to: "client/sandbox/react-nextjs/app/api/chat-sidekick-stream/",
+    refs: [["/api/chat-instant-stream", "/api/chat-sidekick-stream"]],
+    refsIn: "client/sandbox/react-nextjs/",
+  },
+  {
+    from: "client/sandbox/react-nextjs/app/api/chat-instant/",
+    to: "client/sandbox/react-nextjs/app/api/chat-sidekick/",
+    refs: [["/api/chat-instant", "/api/chat-sidekick"]],
+    refsIn: "client/sandbox/react-nextjs/",
+  },
+  {
+    from: "client/sandbox/react-nextjs/app/api/instant/",
+    to: "client/sandbox/react-nextjs/app/api/sidekick/",
+    refs: [["/api/instant", "/api/sidekick"]],
+    refsIn: "client/sandbox/react-nextjs/",
+  },
   // The server's source, tests and Java package (SERVER_NS_RULES rename the
   // namespaces in them).
   { from: "server/src/instant/", to: "server/src/sidekick/" },
@@ -265,6 +300,9 @@ export const PATH_REF_RULES = PATH_RENAMES.flatMap((r) =>
       ),
       to: outsideInstantLinks(to),
       from,
+      only: r.refsIn
+        ? (file) => toPosix(file).startsWith(r.refsIn)
+        : undefined,
     }),
   ),
 );
@@ -979,15 +1017,7 @@ export const DOCS_HOST_PATHS = [
 
 // Inside DOCS_HOST_PATHS but left alone until the card that deletes or
 // renames them has landed (each holds Instant's own links on purpose).
-export const DOCS_HOST_PENDING = [
-  // Card "Remove Instant: paths, Instant-only infrastructure and leftovers".
-  "client/sandbox/task-tracker/instant-rules.md",
-  "client/www/app/getadb/",
-  "client/www/app/privacy/",
-  "client/www/app/recipes/",
-  "client/www/lib/intern/docs-feedback/",
-  "client/www/recipes.ts",
-];
+export const DOCS_HOST_PENDING = [];
 
 const inList = (list, f) =>
   list.some((p) => (p.endsWith("/") ? f.startsWith(p) : f === p));
@@ -1073,7 +1103,11 @@ function rulesFor(file) {
     for (const r of PACKAGE_JSON_RULES)
       if (!r.only || r.only(file)) rules.push(r);
   }
-  return [...rules, SERVER_NS_REF, ...PATH_RULES];
+  return [
+    ...rules,
+    SERVER_NS_REF,
+    ...PATH_RULES.filter((r) => !r.only || r.only(file)),
+  ];
 }
 
 // ---------------------------------------------------------------------------
@@ -1172,7 +1206,7 @@ export function normalizeText(file, text) {
         ...(inWireDir(file) ? wireRulesFor(file) : []),
         ...serverNsRulesFor(file),
         ...sqlRulesFor(file),
-        ...PATH_REF_RULES,
+        ...PATH_REF_RULES.filter((r) => !r.only || r.only(file)),
       ]
     : rulesFor(file);
   const lines = splitLines(text);

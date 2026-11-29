@@ -17,6 +17,7 @@ import {
   compareVersionsKeys,
   LLM_RULES,
   REMOVED_PATHS,
+  REMOVED_SITE_PATHS,
   removedPathFindings,
   runChecks,
   scanAddedLines,
@@ -382,8 +383,12 @@ test("files of upstream's deleted hosting fail if a sync brings them back", () =
     .stdout.split("\n")
     .filter(Boolean);
   assert.deepEqual(removedPathFindings(tracked), []);
-  for (const r of REMOVED_PATHS)
+  for (const r of [...REMOVED_PATHS, ...REMOVED_SITE_PATHS])
     assert.ok(!fs.existsSync(path.join(repo, r)), r);
+  assert.match(
+    removedPathFindings(["client/www/app/getadb/new/page.tsx"])[0],
+    /deleted from SidekickDB/,
+  );
 });
 
 test("schedule triggers fail anywhere", () => {

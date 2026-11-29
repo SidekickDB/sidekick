@@ -548,7 +548,7 @@ export function Main() {
         <LogoIcon size="normal" />
         <h3 className="flex items-center space-x-4 text-lg">
           <span>
-            <span className="font-bold">instant</span> metrics
+            <span className="font-bold">SidekickDB</span> metrics
           </span>
           <span>/</span>
           <span>{format(dateAnalyzed, 'MMMM d, yyyy')}</span>
@@ -575,8 +575,8 @@ export default function Page() {
   return (
     <div className="flex h-full w-full flex-col overflow-hidden md:flex-row">
       <Head>
-        <title>Instant Overview</title>
-        <meta name="description" content="Welcome to Instant." />
+        <title>SidekickDB Overview</title>
+        <meta name="description" content="Welcome to SidekickDB." />
       </Head>
       <div className="flex flex-1 flex-col overflow-hidden">
         {isHydrated ? <Main /> : null}

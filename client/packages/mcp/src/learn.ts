@@ -1,5 +1,5 @@
 // SidekickDB: the `learn` tool returns the agent rules that ship with this
-// package (rules/AGENTS.md, a copy of client/www/lib/intern/instant-rules.md
+// package (rules/AGENTS.md, a copy of client/www/lib/intern/sidekick-rules.md
 // written by client/www/scripts/gen-llm-rules.ts). Nothing is fetched.
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
