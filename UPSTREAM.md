@@ -373,11 +373,11 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
   also on the server side, so each app has one value. The AI SDK preview page
   wraps the `init` it hands to the generated code to add the same URL, so
   `src/prompts/system.txt` is unchanged. Each `.env.example` and README names
-  the variable, and the Stripe READMEs and the usage lines in
-  `scripts/` run the scripts with `tsx --env-file=.env.local`. The Solid one's README also says how to push
-  the schema and sign in, and names Vite's port, 5173. Resolving: each edit is a marked
-  `SidekickDB:` line next to upstream's; on a conflict keep upstream's change
-  and the `apiURI` line. A new `init` or `PlatformApi` call upstream adds
+  the variable, and the Stripe READMEs and the usage lines in `scripts/` run
+  the scripts with `tsx --env-file=.env.local`. The Solid one's README also
+  says how to push the schema and sign in, and names Vite's port, 5173.
+  Resolving: each edit is a marked `SidekickDB:` line next to upstream's; on
+  a conflict keep upstream's change and the `apiURI` line. A new `init` or `PlatformApi` call upstream adds
   there gets the same variable.
 
 **Resolving:** keep SidekickDB's side of every endpoint default. If upstream adds
