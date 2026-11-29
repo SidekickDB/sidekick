@@ -38,6 +38,20 @@ and both stream checks failed. The singleton invalidator, which holds one shared
 slot and forwards WAL records to the other nodes over gRPC (port 5801), has
 no effect a client can see, so this test does not check it.
 
+With `--upgrade-from <image>` (the workflow passes the last release,
+`ghcr.io/sidekickdb/server:latest`, unless its `upgrade_from` input is
+`none`), both nodes first run that released image with the database, user
+and bucket names of a deployment from before the SQL rename. `upgrade-data.mjs`
+writes an app's data through node A, a tagged probe file goes into each
+bucket, and the rows of every renamed table are counted. The test then stops
+both nodes, runs the owner's steps from "Renaming the database, user and
+buckets" in `self-hosting/README.md`, and starts the built image. It fails
+unless the migrations ran to the latest one and are not dirty, nothing in the
+database is still named for the old project, the server connects as
+`sidekick` to `sidekick`, the row counts are unchanged, node B returns the
+app's data, and both probe files and their tags are in the new buckets. The
+checks above then run on the upgraded stack.
+
 It runs on GitHub Actions in `.github/workflows/sidekick-two-node-smoke.yml`.
 
 It builds an image, starts and deletes containers and volumes. Run it on a

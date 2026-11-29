@@ -3,7 +3,10 @@
 # on one node reaches a subscriber on the other, that a stream written on one
 # node can be read on the other and that presence is shared
 # (scripts/smoke/two-node). See the README there for what is and is not the
-# same as a swarm deployment.
+# same as a swarm deployment. The nodes first run the last released image
+# (tag latest), and the test upgrades them to the built one with the owner's
+# upgrade steps, then checks the data and runs the checks on the upgraded
+# stack.
 #
 # Read-only: no secrets, no write permissions, nothing is pushed or published.
 # The image is built and loaded locally; the GitHub Actions cache keeps its
@@ -19,6 +22,10 @@ on:
         description: Also restart node A and run the checks again
         type: boolean
         default: false
+      upgrade_from:
+        description: Released server image to upgrade from, or none to start from the built image
+        type: string
+        default: ghcr.io/sidekickdb/server:latest
   pull_request:
     paths:
       - 'self-hosting/**'
@@ -34,6 +41,7 @@ on:
       - 'server/src/sidekick/system_catalog_migration.clj'
       - 'server/src/sidekick/core.clj'
       - 'server/src/sidekick/jdbc/**'
+      - 'server/resources/migrations/**'
       - 'scripts/smoke/two-node/**'
       - 'scripts/bench/self-hosted/client.mjs'
       - '.github/workflows/sidekick-two-node-smoke.yml'
@@ -110,9 +118,12 @@ jobs:
       - name: Run the two-node smoke test
         env:
           RESTART: ${{ inputs.restart && '--restart' || '' }}
+          UPGRADE_FROM: ${{ inputs.upgrade_from || 'ghcr.io/sidekickdb/server:latest' }}
         run: |
+          upgrade=()
+          if [ "$UPGRADE_FROM" != none ]; then upgrade=(--upgrade-from "$UPGRADE_FROM"); fi
           node scripts/smoke/two-node/run.mjs --skip-build \
-            --out "$RUNNER_TEMP/two-node-out" $RESTART
+            --out "$RUNNER_TEMP/two-node-out" $RESTART "${upgrade[@]}"
 
       - name: Summary
         if: always()
