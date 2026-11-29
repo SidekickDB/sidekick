@@ -5,10 +5,11 @@ import { produce } from 'immer';
 import { MotionValue, motion, useSpring, useTransform } from 'motion/react';
 import { ChatBubbleOvalLeftIcon } from '@heroicons/react/24/solid';
 
+// SidekickDB: made-up demo personas with initials avatars, not upstream's people.
 const fixedMessages = [
-  { id: 1, user: 'Daniel', emoji: '🚀', text: 'Just shipped!' },
-  { id: 2, user: 'Joe', emoji: '🔥', text: 'Perf is looking great' },
-  { id: 3, user: 'Drew', emoji: '❤️', text: 'Deploys are green' },
+  { id: 1, user: 'Mia', emoji: '🚀', text: 'Just shipped!' },
+  { id: 2, user: 'Ben', emoji: '🔥', text: 'Perf is looking great' },
+  { id: 3, user: 'Leo', emoji: '❤️', text: 'Deploys are green' },
 ];
 
 type Like = { msgId: number };
@@ -279,15 +280,15 @@ export function OfflineDemoReactions() {
       {/* Two device cards */}
       <div className="flex gap-3 md:gap-6">
         <LikeDeviceCard
-          name="Joe"
-          img="/img/landing/joe.jpg"
+          name="Ben"
+          img="/img/landing/avatar-ben.svg"
           synced={state.synced}
           queued={state.queue1}
           onLike={(msgId) => onLike('queue1', msgId)}
         />
         <LikeDeviceCard
-          name="Drew"
-          img="/img/landing/drew.jpg"
+          name="Leo"
+          img="/img/landing/avatar-leo.svg"
           synced={state.synced}
           queued={state.queue2}
           onLike={(msgId) => onLike('queue2', msgId)}

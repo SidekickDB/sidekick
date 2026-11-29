@@ -109,11 +109,12 @@ function MusicApp() {
             Favorite classical
           </p>
           <div className="mt-0.5 flex items-center gap-1">
+            {/* SidekickDB: made-up demo personas with initials avatars, not upstream's people. */}
             <img
-              src="/img/landing/stopa.jpg"
+              src="/img/landing/avatar-ava.svg"
               className="h-4 w-4 rounded-full object-cover"
             />
-            <span className="text-[10px] text-gray-500">Stopa</span>
+            <span className="text-[10px] text-gray-500">Ava</span>
           </div>
         </div>
       </div>
