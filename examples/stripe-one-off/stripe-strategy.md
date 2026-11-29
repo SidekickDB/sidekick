@@ -1,6 +1,6 @@
 # Stripe Strategy for Buy-Once Products
 
-A simple pattern for adding Stripe payments to InstantDB apps.
+A simple pattern for adding Stripe payments to SidekickDB apps.
 
 ## The Pattern
 
@@ -40,7 +40,7 @@ await createPurchase({ token, email, stripeSessionId });
 
 ## Access Control
 
-Use InstantDB field-level permissions to protect content:
+Use SidekickDB field-level permissions to protect content:
 
 ```ts
 // instant.perms.ts
@@ -61,13 +61,15 @@ Valid token → `fullResUrl` returned. Invalid token → omitted.
 
 ## Recovery
 
+<!-- SidekickDB: magic codes need the deployment's email provider. -->
+
 Users can recover purchases via email:
 
-1. User enters email → InstantDB sends magic code
+1. User enters email → the SidekickDB server sends a magic code
 2. User verifies → query purchases by email
 3. Save token to localStorage → done
 
-No external email service needed — InstantDB handles it.
+The server sends the email through the provider your deployment configures (Postmark, SendGrid or Resend); see the email settings in `self-hosting/.env.example`.
 
 ## That's It
 

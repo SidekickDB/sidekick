@@ -194,7 +194,7 @@ Return to /account
                           │   Sync from Stripe  │
                           │                     │
                           │  1. Fetch sub data  │
-                          │  2. Update InstantDB│
+                          │  2. Update database │
                           └─────────────────────┘
 ```
 

@@ -123,7 +123,7 @@ function GoogleLoginPopup() {
             nonce={nonce}
             locale="en"
             onSuccess={(credentialResponse) => {
-              // Log in to instant with the id_token
+              // Log in to SidekickDB with the id_token
               const idToken = credentialResponse.credential;
               if (!idToken) {
                 setError('Missing id_token.');
@@ -360,7 +360,7 @@ function ClerkLoginInternal() {
             onClick={signInWithClerk}
             className="inline-block rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700"
           >
-            Connect Clerk to Instant
+            Connect Clerk to SidekickDB
           </button>
         </ClerkSignedIn>
       </div>

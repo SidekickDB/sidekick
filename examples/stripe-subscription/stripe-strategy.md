@@ -1,13 +1,13 @@
 # Stripe Strategy for Subscriptions
 
-A simple pattern for adding Stripe subscriptions to InstantDB apps.
+A simple pattern for adding Stripe subscriptions to SidekickDB apps.
 
 ## The Pattern
 
 ```
 1. User signs in (required — subscriptions are tied to accounts)
 2. User clicks "Subscribe"
-3. Create/fetch Stripe customer, link to InstantDB user
+3. Create/fetch Stripe customer, link to SidekickDB user
 4. Redirect to Stripe checkout
 5. User pays → webhook updates subscriptionStatus
 6. Success page syncs eagerly (beats webhook race)
@@ -76,7 +76,7 @@ useEffect(() => {
 
 ## Access Control
 
-Use InstantDB permissions with `auth`
+Use SidekickDB permissions with `auth`
 
 ```ts
 // instant.perms.ts

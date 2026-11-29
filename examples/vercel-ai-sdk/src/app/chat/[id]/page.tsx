@@ -116,7 +116,7 @@ export default function ChatPage({
               href="/"
               className="font-mono text-[10px] font-bold tracking-[0.3em] text-[var(--muted)]/70 uppercase hover:text-[var(--ink)]"
             >
-              Instant Mini-App Builder
+              SidekickDB Mini-App Builder
             </Link>
             <h1
               className="mt-2 truncate text-3xl font-bold tracking-tight md:text-4xl"

@@ -74,7 +74,7 @@ export default function App() {
 
   return (
     <div className="space-y-8 p-6 font-sans">
-      <h1 className="text-2xl font-bold">InstantDB Hot-Reload Playground</h1>
+      <h1 className="text-2xl font-bold">SidekickDB Hot-Reload Playground</h1>
 
       {/* Two-column layout */}
       <div className="gap-10 space-y-8 md:grid md:grid-cols-2 md:space-y-0">
