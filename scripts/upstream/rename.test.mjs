@@ -428,7 +428,7 @@ test("examples keep registry specs (they are outside the workspace)", () => {
 
 test("excluded paths are never touched", () => {
   for (const f of [
-    "server/flags-config/package.json",
+    "server/deps.edn",
     "self-hosting/README.md",
     ".github/workflows/js.yml",
     "client/pnpm-lock.yaml",

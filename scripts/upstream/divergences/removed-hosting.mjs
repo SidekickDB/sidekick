@@ -1,7 +1,9 @@
 export default {
   title: "Upstream's own deploys and hosting removed",
   resolve:
-    "Delete again (git rm) whatever upstream changes among the deleted files: publish-self-hosted-images.yml, " +
+    "For server/docker-compose.yml first read upstream's change to the JVM flags and port it into the " +
+    "default JAVA_OPTS (the self-hosting compose and swarm files, .env.example, self-hosting/README.md, the " +
+    "AWS docs page). Then delete again (git rm) whatever upstream changes among the deleted files: publish-self-hosted-images.yml, " +
     "sync-instant-skills.yml, .github/actions/elastic-beanstalk, client/fly.toml, client/Dockerfile.mcp, " +
     "server/.ebextensions, .elasticbeanstalk, .platform, infra, athena, refinery, config/ecr, vector.yaml, " +
     "docker-compose.yml and the production scripts under server/scripts. In clojure.yml and js.yml drop " +

@@ -68,7 +68,6 @@ text | examples/** | - | visible text | examples
 path | client/www/** | - | paths | rules files, snippets and routes
 path | client/sandbox/** | - | paths | sandbox routes
 text | .github/** | - | paths | Instant-only workflows, action and image names
-text | **/pnpm-lock.yaml | - | paths | stale lockfiles, regenerated
 text | self-hosting/** | - | paths | other self-hosting text
 text | scripts/** | - | paths | bench, smoke and self-hosting scripts
 text | client/* | - | paths | client build and deploy files

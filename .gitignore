@@ -147,7 +147,6 @@ client/sandbox/**/.env
 .env.production.local
 .env.local
 
-!server/flags-config/.env
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache

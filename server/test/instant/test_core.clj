@@ -3,7 +3,6 @@
    [circleci.test]
    [circleci.test.report :as report]
    [circleci.test.report.junit :as junit]
-   [clj-http.client :as clj-http]
    [clj-reload.core :as reload]
    [clojure+.error]
    [clojure+.print]
@@ -23,12 +22,11 @@
    [instant.stripe :as stripe]
    [instant.system-catalog-migration :as system-catalog-migration]
    [instant.util.crypt :as crypt-util]
-   [instant.util.json :refer [->json <-json]]
+   [instant.util.json :refer [<-json]]
    [instant.util.tracer :as tracer]
    [next.jdbc :as next-jdbc])
   (:import
-   (java.io File FileNotFoundException)
-   (java.time Instant)))
+   (java.io File FileNotFoundException)))
 
 (defn setup-teardown
   "One-time setup before running our test suite and one-time teardown
@@ -112,41 +110,9 @@
                          files)]
     (->ActionsTestReporter (atom {}) file-map)))
 
-(deftype TimingsReporter [state]
-  report/TestReporter
-  (default [_this _m])
-  (pass [_this _m])
-  (summary [_this _m])
-  (begin-test-ns [_this _m])
-  (end-test-ns [_this _m])
-  (begin-test-var [_this _m])
-  (end-test-var [_this m]
-    (swap! state assoc (:var m) (:elapsed m)))
-  (fail [_this _m])
-  (error [_this _m]))
-
-(defn timings-reporter [{:keys [timing-state]}]
-  (->TimingsReporter timing-state))
-
-(defn record-test-timings [timings-app-id timings-admin-token timings]
-  (tracer/with-span! {:name "upload-test-timings"}
-    (let [updated-at (.toString (Instant/now))]
-      (clj-http.client/post "https://api.instantdb.com/admin/transact"
-                            {:headers {"app-id" timings-app-id
-                                       "Authorization" (str "Bearer " timings-admin-token)
-                                       "Content-Type" "application/json"}
-                             :as :json
-                             :body (->json {:steps (for [[var elapsed] timings
-                                                         :let [var-name (str (symbol var))
-                                                               ns (str (:ns (meta var)))
-                                                               name (str (:name (meta var)))]]
-                                                     ["update"
-                                                      "timings"
-                                                      ["var" var-name]
-                                                      {"namespace" ns
-                                                       "name" name
-                                                       "elapsed" elapsed
-                                                       "updated-at" updated-at}])})}))))
+;; SidekickDB: upstream's TimingsReporter and record-test-timings, which
+;; uploaded test timings to its timings app, are removed. get-timings still
+;; reads a local timings/timings.json if one exists.
 
 (defn get-timings []
   (try
@@ -281,17 +247,12 @@
                         (filter-vars-by-metadata options)
                         (select-vars))
           counters (ref clojure.test/*initial-report-counters*)
-          timing-state (atom {})
           config {:global-fixture setup-teardown
-                  :timing-state timing-state
                   :reporters [circleci.test.report/clojure-test-reporter
                               actions-reporter
-                              timings-reporter
                               junit/reporter]
                   :test-results-dir "target/test-results"}
           global-fixture-fn (circleci.test/make-global-fixture config)
-          timings-app-id (System/getenv "INSTANT_TIMINGS_APP_ID")
-          timings-admin-token (System/getenv "INSTANT_TIMINGS_ADMIN_TOKEN")
           ns-groups (group-by (comp :ns meta) test-vars)]
 
       (when (empty? test-vars)
@@ -313,14 +274,6 @@
         (let [summary (assoc @counters :type :summary)
               exit-code (+ (:fail summary) (:error summary))]
           (clojure.test/do-report summary)
-          (when (and (zero? exit-code)
-                     timings-app-id
-                     timings-admin-token
-                     (= "true" (System/getenv "SAVE_TIMINGS")))
-            (try
-              (record-test-timings timings-app-id timings-admin-token @timing-state)
-              (catch Throwable t
-                (println "Error saving test timings" t))))
           (System/exit exit-code))))))
 
 (defn -main+ [_]

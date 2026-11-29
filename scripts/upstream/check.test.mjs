@@ -14,6 +14,8 @@ import {
   isFalse,
   compareVersionsKeys,
   LLM_RULES,
+  REMOVED_PATHS,
+  removedPathFindings,
   runChecks,
   scanAddedLines,
   versionsKeys,
@@ -26,7 +28,7 @@ const repo = path.resolve(
 );
 const realDir = path.join(repo, ".github/workflows");
 
-function withWorkflows(mutate, mutateRoot) {
+function withWorkflows(mutate, mutateRoot, learned) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "sk-check-"));
   const dir = path.join(root, ".github/workflows");
   fs.mkdirSync(dir, { recursive: true });
@@ -35,10 +37,25 @@ function withWorkflows(mutate, mutateRoot) {
   mutate?.(dir);
   mutateRoot?.(root);
   try {
-    return checkWorkflows(root);
+    return checkWorkflows(root, learned);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+}
+
+// A publish job gated at the base (learned from it), appended to js.yml with
+// the given condition.
+const GATED_LEARNED = { jobs: { "js.yml": ["publish-x"] }, steps: {} };
+function withGatedJob(cond) {
+  return withWorkflows(
+    (d) =>
+      fs.appendFileSync(
+        path.join(d, "js.yml"),
+        `\n  publish-x:\n    runs-on: ubuntu-latest\n    if: ${cond}\n    steps:\n      - run: npm publish\n`,
+      ),
+    undefined,
+    GATED_LEARNED,
+  );
 }
 
 function edit(dir, file, from, to) {
@@ -54,16 +71,13 @@ test("current workflows pass", () => {
 });
 
 test("re-enabling a disabled publish job fails", () => {
-  const r = withWorkflows((d) =>
-    edit(
-      d,
-      "js.yml",
-      "    if: false && (github.ref == 'refs/heads/main' && needs.detect_changes.outputs.version_did_change == 'true')",
-      "    if: github.ref == 'refs/heads/main' && needs.detect_changes.outputs.version_did_change == 'true'",
-    ),
+  assert.deepEqual(
+    withGatedJob("false && (github.ref == 'refs/heads/main')").failures,
+    [],
   );
+  const r = withGatedJob("github.ref == 'refs/heads/main'");
   assert.ok(
-    r.failures.some((f) => f.includes('"publish-packages" must stay disabled')),
+    r.failures.some((f) => f.includes('"publish-x" must stay disabled')),
     r.failures.join("\n"),
   );
 });
@@ -147,16 +161,9 @@ test("workflow-level secrets, secrets: inherit and `false ||` are caught", () =>
     b.failures.some((f) => f.includes("secrets: inherit")),
     b.failures.join("\n"),
   );
-  const c = withWorkflows((d) =>
-    edit(
-      d,
-      "js.yml",
-      "    if: false && (github.ref == 'refs/heads/main' && needs.detect_changes.outputs.version_did_change == 'true')",
-      "    if: false || (github.ref == 'refs/heads/main' && needs.detect_changes.outputs.version_did_change == 'true')",
-    ),
-  );
+  const c = withGatedJob("false || (github.ref == 'refs/heads/main')");
   assert.ok(
-    c.failures.some((f) => f.includes('"publish-packages" must stay disabled')),
+    c.failures.some((f) => f.includes('"publish-x" must stay disabled')),
     c.failures.join("\n"),
   );
 });
@@ -332,6 +339,36 @@ test("Instant's deleted workflows, jobs, steps and action fail if a sync brings 
     );
 });
 
+test("files of upstream's deleted hosting fail if a sync brings them back", () => {
+  assert.deepEqual(
+    removedPathFindings([
+      "server/.platform/hooks/new.sh",
+      "server/infra/new.yaml",
+      "server/refinery/new.yaml",
+      "client/fly.toml",
+      "server/Dockerfile",
+      "server/Dockerfile.self-hosted",
+      "server/infrastructure.md",
+      "client/fly.toml.example",
+      "server/src/instant/core.clj",
+    ]).map((f) => f.split(":")[0]),
+    [
+      "server/.platform/hooks/new.sh",
+      "server/infra/new.yaml",
+      "server/refinery/new.yaml",
+      "client/fly.toml",
+      "server/Dockerfile",
+    ],
+  );
+  // None of them is in the tree now.
+  const tracked = spawnSync("git", ["ls-files"], { cwd: repo, encoding: "utf8" })
+    .stdout.split("\n")
+    .filter(Boolean);
+  assert.deepEqual(removedPathFindings(tracked), []);
+  for (const r of REMOVED_PATHS)
+    assert.ok(!fs.existsSync(path.join(repo, r)), r);
+});
+
 test("schedule triggers fail anywhere", () => {
   const r = withWorkflows((d) =>
     edit(
@@ -410,15 +447,10 @@ test("isFalse accepts only conditions that are always false", () => {
 });
 
 test("a publish job re-enabled with `(false) ||` or `${{ false }} ||` fails", () => {
-  const before =
-    "    if: false && (github.ref == 'refs/heads/main' && needs.detect_changes.outputs.version_did_change == 'true')";
-  for (const after of [
-    "    if: (false) || always()",
-    "    if: ${{ false }} || true",
-  ]) {
-    const r = withWorkflows((d) => edit(d, "js.yml", before, after));
+  for (const after of ["(false) || always()", "${{ false }} || true"]) {
+    const r = withGatedJob(after);
     assert.ok(
-      r.failures.some((f) => f.includes('"publish-packages" must stay disabled')),
+      r.failures.some((f) => f.includes('"publish-x" must stay disabled')),
       `${after}\n${r.failures.join("\n")}`,
     );
   }

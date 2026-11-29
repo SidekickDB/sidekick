@@ -5,7 +5,7 @@ set -euo pipefail
 # clone_app.sh
 #
 #  Required flags
-#   --env        prod | dev
+#   --env        dev
 #   --app-id     <UUID of the app to clone>
 #   --temporary-email  <when the cloning is in progress, the app will show up under this owner>
 #   --dest-email       <creator e-mail for the final clone>
@@ -14,15 +14,15 @@ set -euo pipefail
 #   --batch-size       <batch size per worker>
 #
 # NOTES
-#   • When --env prod   → connection string comes from prod_connection_string.sh
-#   • When --env dev    → connects to the local database
-#                         named “instant”.
+#   • --env dev → connects to the local database named “instant”.
+#   SidekickDB: upstream's --env prod (its production database, through
+#   prod_connection_string.sh) is removed with upstream's hosting.
 # ------------------------------------------------------------
 
 usage() {
   cat <<USAGE >&2
 USAGE:
-  $0 --env {prod|dev} --app-id APP_UUID --temporary-email EMAIL --dest-email EMAIL \\
+  $0 --env dev --app-id APP_UUID --temporary-email EMAIL --dest-email EMAIL \\
      --dest-title TITLE --max-workers N --batch-size N
 USAGE
   exit 1
@@ -49,9 +49,8 @@ done
 [[ -z "$env" || -z "$app_id" || -z "$temporary_email" || -z "$dest_email" || -z "$dest_title" || -z "$max_workers" || -z "$batch_size" ]] && usage
 
 case "$env" in
-  prod) dest_db_url=$($script_dir/prod_connection_string.sh) ;;
   dev)  dest_db_url="$dev_default_url" ;;
-  *)    echo "--env must be 'prod' or 'dev'." >&2; exit 1 ;;
+  *)    echo "--env must be 'dev'." >&2; exit 1 ;;
 esac
 
 server_dir="$(dirname "$script_dir")"

@@ -44,13 +44,7 @@ import { isUntouched, movedFrom, renamePath } from "./rename.mjs";
 // Workflow lockdown
 
 // Jobs that must stay disabled (job-level `if:` starting with `false`).
-export const DISABLED_JOBS = {
-  "js.yml": [
-    "publish-docs",
-    "publish-experimental-package",
-    "publish-packages",
-  ],
-};
+export const DISABLED_JOBS = {};
 
 // Steps inside enabled jobs that must stay disabled.
 export const DISABLED_STEPS = {};
@@ -63,14 +57,67 @@ export const REMOVED_WORKFLOWS = [
 ];
 export const REMOVED_ACTIONS = [".github/actions/elastic-beanstalk"];
 export const REMOVED_JOBS = {
-  "clojure.yml": ["vector-test", "publish-image", "publish-eb"],
+  // vector-test stays, as a placeholder that never runs: the ruleset on
+  // main requires that check.
+  "clojure.yml": ["publish-image", "publish-eb"],
   "js.yml": [
     "deploy-remote-mcp",
+    "publish-docs",
+    "publish-experimental-package",
+    "publish-packages",
     "vercel-preview",
     "vercel-prod-deploy",
     "vercel-staging-deploy",
   ],
 };
+// Files and directories (trailing slash) of upstream's own deploys and
+// hosting, deleted from SidekickDB. A tracked file there fails, also one
+// upstream adds after the deletion.
+export const REMOVED_PATHS = [
+  "client/Dockerfile.mcp",
+  "client/fly.toml",
+  "client/packages/cli/pnpm-lock.yaml",
+  "server/.ebextensions/",
+  "server/.elasticbeanstalk/",
+  "server/.platform/",
+  "server/Dockerfile",
+  "server/athena/",
+  "server/config/ecr/",
+  "server/docker-compose.yml",
+  "server/flags-config/",
+  "server/infra/",
+  "server/refinery/",
+  "server/scripts/aws_tunnel.sh",
+  "server/scripts/deploy_jvm_autoscaling.clj",
+  "server/scripts/eb_deploy.clj",
+  "server/scripts/export.sh",
+  "server/scripts/export/",
+  "server/scripts/host-diagnostics.md",
+  "server/scripts/host_diagnostics.py",
+  "server/scripts/install_host_diagnostics.sh",
+  "server/scripts/jmc_tunnel.sh",
+  "server/scripts/manual_deploy.sh",
+  "server/scripts/mirror_vector.sh",
+  "server/scripts/prod_connection_string.sh",
+  "server/scripts/prod_ssh.sh",
+  "server/scripts/prod_tunnel.sh",
+  "server/scripts/tail_web.sh",
+  "server/scripts/tests/",
+  "server/vector.yaml",
+];
+
+/** Tracked files under a REMOVED_PATHS entry, as failures. */
+export function removedPathFindings(files, removed = REMOVED_PATHS) {
+  return files
+    .filter((f) =>
+      removed.some((r) => (r.endsWith("/") ? f.startsWith(r) : f === r)),
+    )
+    .map(
+      (f) =>
+        `${f}: deleted from SidekickDB (upstream's own deploys and hosting); delete it again`,
+    );
+}
+
 export const REMOVED_STEPS = {
   "clojure.yml": [
     ["detect_changes", "Fetch timings"],
@@ -714,6 +761,7 @@ export function checkWorkflows(
     }
     for (const name of union(DISABLED_JOBS[f], learned.jobs[f])) {
       const j = jobs.find((x) => x.name === name);
+      if (!j && (REMOVED_JOBS[f] || []).includes(name)) continue;
       if (!j)
         warnings.push(
           `${rel}: expected disabled job "${name}" not found (renamed upstream?)`,
@@ -729,6 +777,13 @@ export function checkWorkflows(
     )) {
       const j = jobs.find((x) => x.name === jobName);
       const s = j?.steps.find((x) => x.name === stepName);
+      if (
+        !s &&
+        (REMOVED_STEPS[f] || []).some(
+          ([a, b]) => a === jobName && b === stepName,
+        )
+      )
+        continue;
       if (!s)
         warnings.push(
           `${rel}: expected disabled step "${stepName}" in job "${jobName}" not found`,
@@ -1087,6 +1142,11 @@ export function runChecks({
   }
 
   failures.push(...checkLlmRules(root));
+  failures.push(
+    ...removedPathFindings(
+      lines(git(["ls-files", "-z"], { cwd: root }).replace(/\0/g, "\n")),
+    ),
+  );
   failures.push(...[...new Set(checkOldPaths(root))]);
 
   const vk = compareVersionsKeys(

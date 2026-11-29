@@ -62,7 +62,7 @@ function vendoredHint(name) {
 
 // Directory prefixes, relative to the repository root, with trailing slash.
 export const EXCLUDED_DIRS = [
-  "server/", // includes server/flags-config
+  "server/",
   "self-hosting/",
   ".github/",
   "scripts/upstream/", // this tooling names the old identifiers on purpose
