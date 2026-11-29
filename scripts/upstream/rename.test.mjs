@@ -261,13 +261,20 @@ test("server User-Agents, the signature error and the source docstring", () => {
   );
   const doc =
     '   e.g: instant-cli, create-instant-app, platform-sdk, dashboard, etc."\n';
-  assert.equal(
-    norm("server/src/instant/util/posthog.clj", doc),
-    '   e.g: sidekick-cli, create-sidekick-app, platform-sdk, dashboard, etc."\n',
-  );
+  // Upstream's path and SidekickDB's after the move (PATH_RENAMES).
+  for (const f of [
+    "server/src/instant/util/posthog.clj",
+    "server/src/sidekick/util/posthog.clj",
+  ])
+    assert.equal(
+      norm(f, doc),
+      '   e.g: sidekick-cli, create-sidekick-app, platform-sdk, dashboard, etc."\n',
+      f,
+    );
   // The docstring rule is for that file only; prose elsewhere in server/
   // is not the wire rules' business.
   assert.equal(norm("server/src/instant/other.clj", doc), doc);
+  assert.equal(norm("server/src/sidekick/other.clj", doc), doc);
 });
 
 test("recorded benchmark results are never touched", () => {

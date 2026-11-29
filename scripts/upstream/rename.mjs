@@ -549,7 +549,8 @@ const WIRE_RULES = [
     // The X-Sidekick-Source values listed in the server's docstring.
     re: /\be\.g: instant-cli, create-instant-app\b/g,
     to: "e.g: sidekick-cli, create-sidekick-app",
-    only: (file) => file === "server/src/instant/util/posthog.clj",
+    // Upstream's path or SidekickDB's (PATH_RENAMES): a sync normalizes both.
+    only: (file) => renamePath(file) === "server/src/sidekick/util/posthog.clj",
   },
   {
     id: "wire-source-cli",
@@ -919,7 +920,8 @@ export function normalizeText(file, text) {
   file = toPosix(file);
   if (isUntouched(file)) return { text, changes: [] };
   // Excluded paths get only the environment variables and path references,
-  // and in WIRE_DIRS also the wire identifiers.
+  // in WIRE_DIRS also the wire identifiers, and in server/ the server
+  // namespaces (serverNsRulesFor).
   const excluded = isExcluded(file);
   const rules = excluded
     ? [
