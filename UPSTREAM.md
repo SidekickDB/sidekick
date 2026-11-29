@@ -679,6 +679,16 @@ The self-hosted stack works without Instant infrastructure.
   sync, keep the variable, `provider` as the single provider decision, the
   check at the top of `sync-sender!` and the provider condition in `send!`
   and `send-test!`.
+- PR #161: `server/Dockerfile.self-hosted` runs `clojure -P`,
+  `clojure -X:deps tree` and `clojure -T:build uber` through a helper
+  (`/usr/local/bin/retry`, a heredoc `COPY` in the builder stage before
+  `COPY deps.edn .`): up to three attempts 30 seconds apart, each logged, the
+  last failure ending the build with the command's own exit status. Maven
+  Central sometimes answers `429 Too Many Requests`. Upstream runs the three
+  commands once. `scripts/self-hosting/dockerfile-retry.test.mjs` (run by
+  `sidekick-self-hosting-check.yml`) tests the helper. At a sync, keep
+  `retry` in front of these commands and take upstream's changes to the
+  commands themselves.
 - PR #36: the step 1 `pg_dump` in `UPGRADE_DB.md` reads `POSTGRES_USER` and
   `POSTGRES_DB` from the container, like steps 3 and 4. Upstream hard-codes
   `-U instant` and the database `instant`. The intro paragraph says nothing

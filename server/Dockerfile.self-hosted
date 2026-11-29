@@ -11,15 +11,40 @@ RUN echo '0c41063a2fefb53a31bc1bc236899955f759c5103dc0495489cdd74bf8f114bb  linu
 RUN chmod +x linux-install.sh
 RUN ./linux-install.sh
 
+# SidekickDB: Maven Central sometimes answers 429 Too Many Requests. The three
+# dependency steps below run up to three times, 30 seconds apart; the last
+# failure fails the build with the command's own exit status. Builder stage
+# only, so the image does not contain it. Tested by
+# scripts/self-hosting/dockerfile-retry.test.mjs.
+COPY --chmod=0755 <<'EOF' /usr/local/bin/retry
+#!/bin/sh
+n=1
+while :; do
+    echo "retry: attempt $n of 3: $*" >&2
+    "$@"
+    status=$?
+    if [ "$status" -eq 0 ]; then
+        exit 0
+    fi
+    if [ "$n" -ge 3 ]; then
+        echo "retry: $* failed with exit status $status after 3 attempts" >&2
+        exit "$status"
+    fi
+    echo "retry: $* failed with exit status $status, next attempt in 30 seconds" >&2
+    sleep 30
+    n=$((n + 1))
+done
+EOF
+
 COPY deps.edn .
 
-RUN clojure -P
+RUN retry clojure -P
 
 COPY . .
 
-RUN clojure -X:deps tree
+RUN retry clojure -X:deps tree
 
-RUN clojure -T:build uber
+RUN retry clojure -T:build uber
 
 FROM amazoncorretto:26
 
