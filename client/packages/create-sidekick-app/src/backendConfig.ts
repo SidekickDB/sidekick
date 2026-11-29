@@ -14,15 +14,33 @@ const normalizeAPIURI = (apiURI: string) => apiURI.replace(/\/+$/, '');
 const apiURIEnvName = (contents: string) =>
   contents.match(/apiURI: process\.env\.(\w+)/)?.[1];
 
-const sidekickConfigContents = (apiURI: string, dashURI?: string) => {
+// SidekickDB: written lines use the quote style of the starter's own file, so
+// a starter whose Prettier config has `singleQuote` still passes its check.
+type Quote = "'" | '"';
+
+const quoteStyle = (contents: string): Quote =>
+  contents.match(/^import [^;]*? from (['"])/m)?.[1] === "'" ? "'" : '"';
+
+const stringLiteral = (value: string, quote: Quote) =>
+  quote === '"'
+    ? JSON.stringify(value)
+    : `'${JSON.stringify(value).slice(1, -1).replace(/\\"/g, '"').replace(/'/g, "\\'")}'`;
+
+// SidekickDB: a named default export, which `import/no-anonymous-default-export`
+// (in eslint-config-next) accepts.
+const sidekickConfigContents = (
+  apiURI: string,
+  quote: Quote,
+  dashURI?: string,
+) => {
   const entries = [
-    `  apiURI: ${JSON.stringify(apiURI)},`,
-    dashURI ? `  dashURI: ${JSON.stringify(dashURI)},` : null,
+    `  apiURI: ${stringLiteral(apiURI, quote)},`,
+    dashURI ? `  dashURI: ${stringLiteral(dashURI, quote)},` : null,
   ]
     .filter(Boolean)
     .join('\n');
 
-  return `export default {\n${entries}\n};\n`;
+  return `const config = {\n${entries}\n};\n\nexport default config;\n`;
 };
 
 export const websocketURIFromAPIURI = (apiURI: string) => {
@@ -66,11 +84,14 @@ const injectInitConfig = ({
     throw new Error(`Could not find ${initStart} in scaffolded database file`);
   }
 
+  const quote = quoteStyle(contents);
   const config = [
-    apiURI ? `  apiURI: ${JSON.stringify(apiURI)},` : null,
-    websocketURI ? `  websocketURI: ${JSON.stringify(websocketURI)},` : null,
+    apiURI ? `  apiURI: ${stringLiteral(apiURI, quote)},` : null,
+    websocketURI
+      ? `  websocketURI: ${stringLiteral(websocketURI, quote)},`
+      : null,
     dashURI
-      ? `  devtool: {\n    dashURI: ${JSON.stringify(dashURI)},\n  },`
+      ? `  devtool: {\n    dashURI: ${stringLiteral(dashURI, quote)},\n  },`
       : null,
   ]
     .filter(Boolean)
@@ -117,6 +138,7 @@ export const applyBackendConfig = (
     const contents = fs.readFileSync(filePath, 'utf8');
     return {
       filePath,
+      quote: quoteStyle(contents),
       envName: apiURIEnvName(contents),
       contents: injectBackendConfig(
         file,
@@ -142,6 +164,6 @@ export const applyBackendConfig = (
 
   fs.writeFileSync(
     path.join(projectDir, 'sidekick.config.ts'),
-    sidekickConfigContents(normalizedAPIURI, dashURI),
+    sidekickConfigContents(normalizedAPIURI, updates[0]?.quote ?? '"', dashURI),
   );
 };

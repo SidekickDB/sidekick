@@ -11,16 +11,16 @@
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\""
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "latest",
-    "@ai-sdk/openai": "latest",
-    "@ai-sdk/react": "latest",
+    "@ai-sdk/anthropic": "^4.0.111",
+    "@ai-sdk/openai": "^4.0.125",
+    "@ai-sdk/react": "^4.0.189",
     "@babel/standalone": "^7.29.1",
     "@monaco-editor/react": "^4.7.0",
     "@sidekickdb/admin": "latest",
     "@sidekickdb/core": "latest",
     "@sidekickdb/platform": "latest",
     "@sidekickdb/react": "latest",
-    "ai": "latest",
+    "ai": "^7.0.184",
     "next": "latest",
     "prism-react-renderer": "^2.4.1",
     "react": "latest",
@@ -36,11 +36,11 @@
     "@types/react-dom": "latest",
     "eslint": "^9.39.3",
     "eslint-config-next": "^16.1.6",
-    "prettier": "^3.8.1",
+    "prettier": "3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "raw-loader": "^4.0.2",
     "tailwindcss": "latest",
-    "typescript": "latest"
+    "typescript": "~6.0.3"
   },
   "packageManager": "pnpm@10.2.0"
 }

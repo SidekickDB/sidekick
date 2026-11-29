@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useEffect, useRef, useState } from 'react';
+import { use, useEffect, useMemo, useRef, useState } from 'react';
 import * as Babel from '@babel/standalone';
 import React from 'react';
 import { id as sidekickId, i, init } from '@sidekickdb/react';
@@ -20,7 +20,6 @@ export default function PreviewSubdomainPage({
 }) {
   const { subdomain: chatId } = use(params);
   const [error, setError] = useState<string | null>(null);
-  const [Component, setComponent] = useState<React.ComponentType | null>(null);
   const [tailwindLoaded, setTailwindLoaded] = useState(false);
 
   const { data } = db.useSuspenseQuery({
@@ -80,13 +79,19 @@ export default function PreviewSubdomainPage({
     };
   }, []);
 
-  useEffect(() => {
-    if (!codeMessage || !tailwindLoaded) return;
+  // SidekickDB: the component is derived from the code during render, not
+  // set from an effect (react-hooks/set-state-in-effect). An evaluation error
+  // replaces the refresh error, and a component that evaluates hides it.
+  const preview = useMemo((): {
+    Component?: React.ComponentType;
+    error?: string;
+  } | null => {
+    if (!codeMessage || !tailwindLoaded) return null;
 
     const appId = app?.appId;
 
     if (!appId) {
-      return;
+      return null;
     }
 
     try {
@@ -140,22 +145,27 @@ export default function PreviewSubdomainPage({
         throw new Error('Code did not export a valid React component');
       }
 
-      setComponent(() => AppComponent);
-      setError(null);
+      return { Component: AppComponent };
     } catch (err) {
       console.error('Preview evaluation error:', err);
-      setError(
-        err instanceof Error ? err.message : 'Failed to evaluate application.',
-      );
+      return {
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Failed to evaluate application.',
+      };
     }
   }, [app?.appId, codeMessage, tailwindLoaded]);
 
-  if (error) {
+  const Component = preview?.Component;
+  const shownError = preview?.error ?? (Component ? null : error);
+
+  if (shownError) {
     return (
       <div className="relative z-[1000] h-screen overflow-auto bg-white p-8 font-sans">
         <h1 className="mb-2 text-xl font-bold text-red-600">Preview Error</h1>
         <pre className="overflow-auto rounded border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          {error}
+          {shownError}
         </pre>
       </div>
     );
