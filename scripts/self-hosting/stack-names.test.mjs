@@ -103,6 +103,13 @@ test('createbuckets stops when only the old default bucket exists', () => {
       const r = run(file, { EXISTING: existing });
       assert.equal(r.status, 1, `${file}, ${existing}`);
       assert.match(r.stderr, /Renaming the database, user and buckets/);
+      // By URL: an operator may have only the compose file.
+      assert.ok(
+        r.stderr.includes(
+          'https://github.com/SidekickDB/sidekick/blob/main/self-hosting/UPGRADE.md#renaming-the-database-user-and-buckets,',
+        ),
+        file,
+      );
       assert.deepEqual(r.created, [], `${file}: created ${r.created}`);
     }
   }
