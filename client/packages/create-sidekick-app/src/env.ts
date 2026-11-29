@@ -10,7 +10,7 @@ export const applyEnvFile = (
 ) => {
   const envPath = path.join(projectDir, '.env');
   const envVarName = projectBaseConfig[base].appIdEnvName;
-  const envContent = `${envVarName}=${appId}\nINSTANT_APP_ADMIN_TOKEN=${adminToken}`;
+  const envContent = `${envVarName}=${appId}\nSIDEKICK_APP_ADMIN_TOKEN=${adminToken}`;
 
   fs.writeFileSync(envPath, envContent);
 };

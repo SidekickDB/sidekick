@@ -94,10 +94,10 @@ describe('requireApiURI', () => {
     expect(() =>
       requireApiURI(undefined, {
         target: 'createResumableStreamContext()',
-        envVar: 'INSTANT_API_URI',
+        envVar: 'SIDEKICK_API_URI',
       }),
     ).toThrow(
-      'Pass `apiURI` to createResumableStreamContext() or set the INSTANT_API_URI environment variable',
+      'Pass `apiURI` to createResumableStreamContext() or set the SIDEKICK_API_URI environment variable',
     );
   });
 });

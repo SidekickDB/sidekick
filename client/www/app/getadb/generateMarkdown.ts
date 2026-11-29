@@ -13,9 +13,9 @@ A new Instant app has just been provisioned for you!
 Here's the info:
 
 \`\`\`
-VITE_INSTANT_APP_ID=${app.id}
-NEXT_PUBLIC_INSTANT_APP_ID=${app.id}
-INSTANT_ADMIN_TOKEN=${app.adminToken}
+VITE_SIDEKICK_APP_ID=${app.id}
+NEXT_PUBLIC_SIDEKICK_APP_ID=${app.id}
+SIDEKICK_ADMIN_TOKEN=${app.adminToken}
 \`\`\`
 
 Now you can use this to build a full-stack app.

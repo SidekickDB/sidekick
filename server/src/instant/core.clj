@@ -331,7 +331,7 @@
     (Server/.shutdownGracefully server))
 
   ;; SidekickDB: config/shutdown-drain-opts is set in the self-hosted mode or
-  ;; by INSTANT_SHUTDOWN_DRAIN_SECONDS; otherwise upstream's drain applies.
+  ;; by SIDEKICK_SHUTDOWN_DRAIN_SECONDS; otherwise upstream's drain applies.
   (let [drain-opts (or (config/shutdown-drain-opts)
                        {:total-ms (if (config/dev?)
                                     1000

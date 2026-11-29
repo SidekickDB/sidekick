@@ -19,8 +19,8 @@ function App() {
         useShadowDOM={false}
         darkMode={false}
         apiURI="__API_URI__"
-        appId={import.meta.env.VITE_INSTANT_APP_ID}
-        adminToken={import.meta.env.VITE_INSTANT_ADMIN_TOKEN}
+        appId={import.meta.env.VITE_SIDEKICK_APP_ID}
+        adminToken={import.meta.env.VITE_SIDEKICK_ADMIN_TOKEN}
       />
       <Toaster position="top-right" />
     </>
@@ -79,8 +79,8 @@ function App() {
         className="h-full"
         useShadowDOM // this prop automatically applies styles
         apiURI="__API_URI__"
-        appId={import.meta.env.VITE_INSTANT_APP_ID}
-        adminToken={import.meta.env.VITE_INSTANT_ADMIN_TOKEN}
+        appId={import.meta.env.VITE_SIDEKICK_APP_ID}
+        adminToken={import.meta.env.VITE_SIDEKICK_ADMIN_TOKEN}
       />
       <Toaster position="top-right" />
     </>

@@ -110,7 +110,7 @@ const run = (flags: Record<string, any>, { yes }: { yes: boolean }) =>
   );
 
 beforeEach(() => {
-  vi.stubEnv('INSTANT_CLI_API_URI', 'https://api.sidekick.test');
+  vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.sidekick.test');
   prompts = [];
   updatedClients = [];
   logs = [];

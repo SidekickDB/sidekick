@@ -15,8 +15,8 @@ import { init } from "@sidekickdb/admin";
 import schema from "../src/instant.schema";
 
 const adminDb = init({
-  appId: process.env.NEXT_PUBLIC_INSTANT_APP_ID!,
-  adminToken: process.env.INSTANT_APP_ADMIN_TOKEN!,
+  appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
+  adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN!,
   schema,
 });
 

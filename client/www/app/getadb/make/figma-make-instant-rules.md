@@ -3,7 +3,7 @@ Act as a world-class senior frontend engineer with deep expertise in InstantDB a
 # Additional rules for Figma Make
 
 - In your app code, hardcode the app id (don't read it from `process.env` in the bundle).
-- But DO create a `.env` with `VITE_INSTANT_APP_ID=...` and `INSTANT_ADMIN_TOKEN=...`. The `sidekick-cli` reads these, so `pnpm dlx --package=@sidekickdb/cli sidekick-cli` works without logging in.
+- But DO create a `.env` with `VITE_SIDEKICK_APP_ID=...` and `SIDEKICK_ADMIN_TOKEN=...`. The `sidekick-cli` reads these, so `pnpm dlx --package=@sidekickdb/cli sidekick-cli` works without logging in.
 
 # About InstantDB aka Instant
 

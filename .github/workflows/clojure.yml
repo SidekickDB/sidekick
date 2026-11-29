@@ -1,7 +1,7 @@
 name: Clojure CI
 
 env:
-  INSTANT_TIMINGS_APP_ID: 'b6003065-8152-4b15-8bcd-09a70e322854'
+  SIDEKICK_TIMINGS_APP_ID: 'b6003065-8152-4b15-8bcd-09a70e322854'
 
 on:
   # SidekickDB: run on main and on pull requests. Upstream ran on every push,
@@ -122,14 +122,14 @@ jobs:
       # SidekickDB: disabled. Reads upstream's timings from api.instantdb.com with an admin-token secret.
       if: ${{ false && fromJSON(steps.detect_changes.outputs.result) }}
       env:
-        INSTANT_TIMINGS_ADMIN_TOKEN: ${{ secrets.INSTANT_TIMINGS_ADMIN_TOKEN }}
+        SIDEKICK_TIMINGS_ADMIN_TOKEN: ${{ secrets.SIDEKICK_TIMINGS_ADMIN_TOKEN }}
       continue-on-error: true
       run: |
-        if [ -n "$INSTANT_TIMINGS_ADMIN_TOKEN" ]; then
+        if [ -n "$SIDEKICK_TIMINGS_ADMIN_TOKEN" ]; then
           curl 'https://api.instantdb.com/admin/query' \
             -v \
-            -H "app-id: $INSTANT_TIMINGS_APP_ID" \
-            -H "Authorization: Bearer $INSTANT_TIMINGS_ADMIN_TOKEN" \
+            -H "app-id: $SIDEKICK_TIMINGS_APP_ID" \
+            -H "Authorization: Bearer $SIDEKICK_TIMINGS_ADMIN_TOKEN" \
             -H "Content-Type: application/json" \
             --data-raw '{"query": {"timings": {}}}' \
             -o timings.json || echo "curl failed to fetch timings"
@@ -265,10 +265,11 @@ jobs:
         DATABASE_URL: "jdbc:postgresql://localhost:5432/test_db?user=test_user&password=test_password"
         TEST: "true"
         # SidekickDB: no secrets in CI and no test-timing writes to api.instantdb.com.
-        # Upstream values: secrets.STRIPE_TEST_KEY, secrets.INSTANT_TIMINGS_ADMIN_TOKEN,
+        # Upstream values: secrets.STRIPE_TEST_KEY, the admin token of upstream's
+        # timings app (a secret of upstream's repository),
         # and SAVE_TIMINGS = github.ref == 'refs/heads/main'.
         STRIPE_API_KEY: ''
-        INSTANT_TIMINGS_ADMIN_TOKEN: ''
+        SIDEKICK_TIMINGS_ADMIN_TOKEN: ''
         SAVE_TIMINGS: 'false'
         NODE_INDEX: ${{ matrix.node_index }}
         # Make sure this matches the length of the matrix

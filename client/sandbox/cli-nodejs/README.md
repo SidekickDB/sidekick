@@ -28,7 +28,7 @@ Now you can run and test the cli tool!
 pnpm exec sidekick-cli pull
 
 # Push the schema and permissions to your Instant app on the local backend
-INSTANT_CLI_DEV=1 pnpm exec sidekick-cli pull
+SIDEKICK_CLI_DEV=1 pnpm exec sidekick-cli pull
 ```
 
 # Questions?
