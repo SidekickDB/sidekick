@@ -335,11 +335,12 @@ function scopedReplacer(_m, escaped, name) {
   return `@sidekickdb${escaped}${name}`;
 }
 
-// Wire identifiers: header names, the CLI's User-Agent, the cross-tab channel
-// and the session `versions` keys. The server reads and sends only the
-// SidekickDB names and the clients send and verify only those, so both sides
-// must be renamed. These rules also run in WIRE_DIRS, which are otherwise
-// excluded; no other rule runs there.
+// Wire identifiers: header names, the CLI's and the server's User-Agents, the
+// cross-tab channel, the session `versions` keys, the webhook signature error
+// and the X-Sidekick-Source values in the server's docstring. The server reads
+// and sends only the SidekickDB names and the clients send and verify only
+// those, so both sides must be renamed. These rules also run in WIRE_DIRS,
+// which are otherwise excluded; no other rule runs there.
 
 // Header suffixes after `X-Instant-` and after `Instant-`.
 const WIRE_X_HEADERS = [

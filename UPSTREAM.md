@@ -841,7 +841,9 @@ those; upstream's names are not read anywhere:
 (`knownKeys` keeps only the `http://localhost:8888` development key); every
 other server's key comes from its JWKS endpoint. The wire rules also run in
 `server/`, an excluded path (not in `server/resources/migrations/`): there
-they rename the header names and, in `.clj` files under `server/src/` and
+they rename the header names, the two server User-Agents
+(`webhook_sender.clj`, `auth/oauth.clj`), the source values in the
+docstring of `util/posthog.clj` and, in `.clj` files under `server/src/` and
 `server/test/`, the session keys, and nothing else. `check.mjs` fails on a
 client session key under upstream's name and on one that disappears.
 

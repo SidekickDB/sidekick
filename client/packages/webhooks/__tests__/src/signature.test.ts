@@ -193,3 +193,41 @@ describe('pinned keys', () => {
     expect(jsonFetch).not.toHaveBeenCalled();
   });
 });
+
+describe('processNodeRequest with a parsed body', () => {
+  test('explains a failed signature when the body was re-serialized', async () => {
+    const { wh, signer } = await setup();
+    // The server signed these bytes; JSON.stringify of the parsed object
+    // drops the spaces, so the signature no longer matches.
+    const signed = BODY.replace(/":"/g, '": "');
+    const header = `t=${T},kid=7,v1=${await signer.sign(T, signed)}`;
+
+    await expect(
+      wh.processNodeRequest(
+        {},
+        {
+          headers: { 'sidekick-signature': header },
+          body: JSON.parse(signed),
+        },
+        { receivedAt: RECEIVED_AT },
+      ),
+    ).rejects.toThrow(
+      'Webhook signature did not validate. The request body was re-serialized',
+    );
+  });
+
+  test('a raw body that does not verify keeps the plain error', async () => {
+    const { wh, header } = await setup();
+
+    await expect(
+      wh.processNodeRequest(
+        {},
+        {
+          headers: { 'sidekick-signature': header },
+          body: BODY.replace('A"', 'B"'),
+        },
+        { receivedAt: RECEIVED_AT },
+      ),
+    ).rejects.toThrow('Sidekick Signature did not validate');
+  });
+});
