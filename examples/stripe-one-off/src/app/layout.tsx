@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Create SidekickDB App',
+  title: 'Stripe one-off purchase example',
   description: 'SidekickDB Starter App',
 };
 

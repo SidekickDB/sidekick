@@ -12,7 +12,7 @@ services:
     ports:
       - "127.0.0.1:8881-8882:8888"
     environment:
-      # Turns on the swarm branch of instant.reactive.ephemeral/init-hz: it
+      # Turns on the swarm branch of sidekick.reactive.ephemeral/init-hz: it
       # resolves tasks.<SWARM_SERVICE_NAME> and gives Hazelcast every address
       # as a TCP/IP member on port 5701.
       SWARM_SERVICE_NAME: server

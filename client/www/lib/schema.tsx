@@ -137,7 +137,7 @@ function nameComparator(a: { name: string }, b: { name: string }) {
 
 // attrsToSchema
 // Converts attrs to the server's API schema format
-// Make sure any changes here match changes to instant.model.schema in Clojure
+// Make sure any changes here match changes to sidekick.model.schema in Clojure
 
 // Helpers
 
@@ -214,7 +214,7 @@ function getFwdLabel(attr: DBAttr) {
   return attr['forward-identity'][2];
 }
 
-// Make sure any changes here match changes to instant.model.schema in Clojure
+// Make sure any changes here match changes to sidekick.model.schema in Clojure
 // Converts attrs to the server's API schema format
 export function attrsToSchema(attrs: DBAttr[]): InstantAPIPlatformSchema {
   const filteredAttrs = removeHidden(attrs).map(transformFilesUrlAttr);

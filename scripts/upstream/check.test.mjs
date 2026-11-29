@@ -192,7 +192,7 @@ test("a local action used by an enabled job is scanned", () => {
 
 test("added lines: hosts by class, Instant emails outside docs and tests, SDK hosts", () => {
   const diff = [
-    "+++ b/server/src/instant/postmark.clj",
+    "+++ b/server/src/sidekick/postmark.clj",
     "@@ -1,0 +10,2 @@",
     '+(def default-from "teams@pm.instantdb.com")',
     "+(def x 1)",
@@ -208,7 +208,7 @@ test("added lines: hosts by class, Instant emails outside docs and tests, SDK ho
   ].join("\n");
   const r = scanAddedLines(diff);
   assert.deepEqual(r.emails, [
-    'server/src/instant/postmark.clj:10: (def default-from "teams@pm.instantdb.com")',
+    'server/src/sidekick/postmark.clj:10: (def default-from "teams@pm.instantdb.com")',
   ]);
   assert.equal(r.runtime.length, 1);
   assert.match(r.sdk[0], /endpoints\.ts:5/);
@@ -787,8 +787,8 @@ function withServerMinimums({ version, session, routes }) {
     fs.writeFileSync(path.join(root, rel), text);
   };
   write("client/packages/version/src/version.ts", `const version = '${version}';\n`);
-  write("server/src/instant/reactive/session.clj", session);
-  write("server/src/instant/dash/routes.clj", routes);
+  write("server/src/sidekick/reactive/session.clj", session);
+  write("server/src/sidekick/dash/routes.clj", routes);
   try {
     return checkServerMinimums(root);
   } catch (e) {
@@ -812,11 +812,11 @@ test("the version must be above every server version minimum", () => {
   });
   assert.equal(raised.length, 2, raised.join("\n"));
   assert.ok(
-    raised[0].startsWith('server/src/instant/reactive/session.clj:4 batch-messages-min-version "2.0.0": '),
+    raised[0].startsWith('server/src/sidekick/reactive/session.clj:4 batch-messages-min-version "2.0.0": '),
     raised[0],
   );
   assert.ok(raised[0].includes("version.ts (v2.0.0) must be above every server version minimum"), raised[0]);
-  assert.ok(raised[1].startsWith('server/src/instant/dash/routes.clj:1 cli-min-version "v2.1.3": '), raised[1]);
+  assert.ok(raised[1].startsWith('server/src/sidekick/dash/routes.clj:1 cli-min-version "v2.1.3": '), raised[1]);
   // Equal is not above, also for a -dev minimum (the server ranks -dev higher).
   assert.equal(
     withServerMinimums({ version: "v2.0.0", session: session.replace('"0.22.75"', '"2.0.0-dev"'), routes }).length,
@@ -854,7 +854,7 @@ test("every version literal counts as a minimum, whatever its form or name", () 
     const named = name ? ` ${name}` : "";
     assert.match(
       r[0],
-      new RegExp(`^server/src/instant/reactive/session\\.clj:\\d+${named} "v?99?\\.0\\.0": `),
+      new RegExp(`^server/src/sidekick/reactive/session\\.clj:\\d+${named} "v?99?\\.0\\.0": `),
       r[0],
     );
   }
@@ -875,7 +875,7 @@ test("every version literal counts as a minimum, whatever its form or name", () 
   );
 
   const none = withServerMinimums({ version: "v2.0.0", session: "(ns x)\n", routes });
-  assert.match(none[0], /^server\/src\/instant\/reactive\/session\.clj: no version string literal found/);
+  assert.match(none[0], /^server\/src\/sidekick\/reactive\/session\.clj: no version string literal found/);
 });
 
 test("the repository's version is above its server minimums", () => {
@@ -893,24 +893,24 @@ test("runChecks fails on a raised server minimum and names it", () => {
   try {
     write("client/packages/version/src/version.ts", "const version = 'v2.0.0';\n");
     write(
-      "server/src/instant/reactive/session.clj",
+      "server/src/sidekick/reactive/session.clj",
       '(def ^:private batch-messages-min-version\n  (semver/parse "0.22.75"))\n',
     );
-    write("server/src/instant/dash/routes.clj", '(def cli-min-version (semver/parse "v0.19.0"))\n');
+    write("server/src/sidekick/dash/routes.clj", '(def cli-min-version (semver/parse "v0.19.0"))\n');
     run("init", "-q");
     run("add", "-A");
     run("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-qm", "base");
     assert.deepEqual(runChecks({ root, base: "HEAD" }).failures, []);
 
     write(
-      "server/src/instant/reactive/session.clj",
+      "server/src/sidekick/reactive/session.clj",
       '(def ^:private batch-messages-min-version\n  (semver/parse "9.0.0"))\n',
     );
     const r = runChecks({ root, base: "HEAD" });
     assert.equal(r.failures.length, 1, r.failures.join("\n"));
     assert.match(
       r.failures[0],
-      /^server\/src\/instant\/reactive\/session\.clj:2 batch-messages-min-version "9\.0\.0": the SidekickDB version .* \(v2\.0\.0\) must be above/,
+      /^server\/src\/sidekick\/reactive\/session\.clj:2 batch-messages-min-version "9\.0\.0": the SidekickDB version .* \(v2\.0\.0\) must be above/,
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
