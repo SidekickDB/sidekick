@@ -14,6 +14,13 @@ cp .env.example .env
 # fill in the variables in .env
 ```
 
+<!-- SidekickDB: the app's URL scheme is expo-sidekick. -->
+
+The app's URL scheme is `expo-sidekick` (`app.json`). It feeds `makeRedirectUri()`
+in `app/play/expo-auth-session.tsx`, so a development build's OAuth redirect is
+`expo-sidekick://...`. If the OAuth client on your local server has a redirect URI
+registered for the sandbox's earlier scheme, change it to `expo-sidekick://`.
+
 With that, you can start expo:
 
 ```bash
