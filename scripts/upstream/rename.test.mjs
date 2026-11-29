@@ -509,7 +509,6 @@ test("excluded paths are never touched", () => {
     "server/flags-config/package.json",
     "self-hosting/README.md",
     ".github/workflows/js.yml",
-    "client/packages/python/README.md",
     "client/pnpm-lock.yaml",
     "examples/a/bun.lock",
     "LICENSE.md",

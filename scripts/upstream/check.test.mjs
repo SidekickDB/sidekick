@@ -126,7 +126,7 @@ test("workflow-level secrets, secrets: inherit and `false ||` are caught", () =>
   const a = withWorkflows((d) =>
     edit(
       d,
-      "python.yml",
+      "sidekick-checks.yml",
       "jobs:\n",
       "env:\n  NPM_TOKEN: ${{ secrets.NPM_TOKEN }}\n\njobs:\n",
     ),
@@ -300,7 +300,7 @@ test("schedule triggers fail anywhere", () => {
   const r = withWorkflows((d) =>
     edit(
       d,
-      "python.yml",
+      "sidekick-checks.yml",
       "on:\n",
       "on:\n  schedule:\n    - cron: '0 3 * * *'\n",
     ),
@@ -312,17 +312,17 @@ test("schedule triggers fail anywhere", () => {
 });
 
 test("jobs disabled at the base must stay disabled", () => {
-  const learned = { jobs: { "python.yml": ["check"] }, steps: {} };
+  const learned = { jobs: { "sidekick-checks.yml": ["checks"] }, steps: {} };
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "sk-check-"));
   try {
     fs.mkdirSync(path.join(root, ".github/workflows"), { recursive: true });
     fs.copyFileSync(
-      path.join(realDir, "python.yml"),
-      path.join(root, ".github/workflows/python.yml"),
+      path.join(realDir, "sidekick-checks.yml"),
+      path.join(root, ".github/workflows/sidekick-checks.yml"),
     );
     const r = checkWorkflows(root, learned);
     assert.ok(
-      r.failures.some((f) => f.includes('job "check" must stay disabled')),
+      r.failures.some((f) => f.includes('job "checks" must stay disabled')),
       r.failures.join("\n"),
     );
   } finally {
@@ -400,7 +400,7 @@ test("any write permission or write-all in an enabled job or at workflow level f
   for (const scope of ["actions", "pull-requests", "deployments", "pages", "attestations", "statuses", "issues"]) {
     const r = withWorkflows((d) =>
       fs.appendFileSync(
-        path.join(d, "python.yml"),
+        path.join(d, "sidekick-checks.yml"),
         `\n  cache-warm:\n    runs-on: ubuntu-latest\n    permissions:\n      ${scope}: write\n    steps:\n      - run: echo hi\n`,
       ),
     );
@@ -411,7 +411,7 @@ test("any write permission or write-all in an enabled job or at workflow level f
   }
   const quoted = withWorkflows((d) =>
     fs.appendFileSync(
-      path.join(d, "python.yml"),
+      path.join(d, "sidekick-checks.yml"),
       "\n  q:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: 'write'\n    steps:\n      - run: echo hi\n",
     ),
   );
@@ -573,7 +573,7 @@ test("a release workflow still may not use secrets or other write rights", () =>
 test("the npm release script may run only from its release workflow", () => {
   const r = withWorkflows((d) =>
     fs.appendFileSync(
-      path.join(d, "python.yml"),
+      path.join(d, "sidekick-checks.yml"),
       `
   sneaky:
     runs-on: ubuntu-latest
@@ -585,7 +585,7 @@ test("the npm release script may run only from its release workflow", () => {
   failsWith(r, 'enabled job "sneaky" runs the SidekickDB npm release script');
   const plan = withWorkflows((d) =>
     fs.appendFileSync(
-      path.join(d, "python.yml"),
+      path.join(d, "sidekick-checks.yml"),
       `
   plan:
     runs-on: ubuntu-latest
@@ -613,7 +613,7 @@ test("hasReleaseGuard needs both guards as top-level && terms", () => {
 test("push: ${{ ... }} counts as an image push outside the release workflow", () => {
   const r = withWorkflows((d) =>
     fs.appendFileSync(
-      path.join(d, "python.yml"),
+      path.join(d, "sidekick-checks.yml"),
       `
   images:
     runs-on: ubuntu-latest

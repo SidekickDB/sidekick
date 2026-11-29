@@ -110,8 +110,7 @@ export const runCli = async (): Promise<Project> => {
     .addOption(
       new Option('--vue', 'Use the Vue + Vite starter template').default(false),
     )
-    // SidekickDB: no --python option, see unavailableProjectBases in
-    // projectBase.ts.
+    // SidekickDB: no --python option, the Python SDK is removed.
     .addOption(
       new Option('--no-git', "Don't create a git repo in the new project"),
     )
