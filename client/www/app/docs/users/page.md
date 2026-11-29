@@ -184,7 +184,7 @@ The fields you pass must be defined in your schema as optional attributes on `$u
 
 ```javascript
 db.auth.signInAsGuest({
-  extraFields: { nickname: 'nezaj' },
+  extraFields: { nickname: 'ava' },
 });
 ```
 
@@ -194,7 +194,7 @@ db.auth.signInAsGuest({
 db.auth.signInWithMagicCode({
   email: sentEmail,
   code,
-  extraFields: { nickname: 'nezaj' },
+  extraFields: { nickname: 'ava' },
 });
 ```
 
@@ -205,7 +205,7 @@ db.auth.signInWithIdToken({
   clientName: 'google',
   idToken,
   nonce,
-  extraFields: { nickname: 'nezaj' },
+  extraFields: { nickname: 'ava' },
 });
 ```
 
@@ -217,7 +217,7 @@ For the redirect flow, pass `extraFields` when creating the authorization URL. S
 const url = db.auth.createAuthorizationURL({
   clientName: 'google',
   redirectURL: window.location.href,
-  extraFields: { nickname: 'nezaj' },
+  extraFields: { nickname: 'ava' },
 });
 ```
 
@@ -227,7 +227,7 @@ const url = db.auth.createAuthorizationURL({
 db.auth.exchangeOAuthCode({
   code: res.params.code,
   codeVerifier: request.codeVerifier,
-  extraFields: { nickname: 'nezaj' },
+  extraFields: { nickname: 'ava' },
 });
 ```
 

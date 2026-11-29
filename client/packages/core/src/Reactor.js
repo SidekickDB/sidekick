@@ -1000,7 +1000,7 @@ export default class Reactor {
     this._inFlightMutationEventIds.delete(eventId);
     const prevMutation = this._pendingMutations().get(eventId);
     const errorMessage = {
-      message: msg.message || 'Uh-oh, something went wrong. Ping Joe & Stopa.',
+      message: msg.message || 'Uh-oh, something went wrong. Please try again.',
     };
 
     if (msg.hint) {
