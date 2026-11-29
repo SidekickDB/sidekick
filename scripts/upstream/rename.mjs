@@ -129,6 +129,15 @@ function toPosix(file) {
 // (a rule in PATH_RULES rewrites the references). It is applied after the
 // prefix rule that matches the same path, if any.
 
+// Where the SDK identifiers are renamed: the client workspace and the
+// examples, not the site's public data files.
+export function inIdentifierScope(file) {
+  return /^(client|examples)\//.test(file) && !file.startsWith("client/www/public/");
+}
+
+const SDK_FILE_RE =
+  /^((?:client\/(?!www\/public\/)|examples\/)(?:.*\/)?)([^/]*?)([Ii])nstant(?=[A-Z][^/]*$)/;
+
 export const PATH_RENAMES = [
   {
     // The CLI's config files, read and written only under the new names.
@@ -136,6 +145,21 @@ export const PATH_RENAMES = [
     match:
       /^((?:client|examples)\/(?:.*\/)?)instant\.(schema|perms|config|email)(?=\.[^/]+$)/,
     to: "$1sidekick.$2",
+    refs: [],
+  },
+  {
+    // Source files named after an identifier (InstantError.ts,
+    // getUserFromInstantCookie.ts, instantConfig.ts, InstantProvider.tsx):
+    // the identifier rule renames the name, and with it the imports.
+    match: SDK_FILE_RE,
+    to: (_m, dir, pre, i) => `${dir}${pre}${i === "I" ? "S" : "s"}idekick`,
+    refs: [],
+  },
+  {
+    // The starters' route handler (app/api/instant/route.ts,
+    // routes/api/instant.ts); "starter-route" renames the route.
+    match: /^((?:client|examples)\/(?:.*\/)?api\/)instant(?=\/|\.[cm]?[jt]sx?$)/,
+    to: "$1sidekick",
     refs: [],
   },
   // The first prefix rule that matches decides: a file before its directory.
@@ -385,8 +409,14 @@ function serverNsRulesFor(file) {
 // reported. The wire identifiers are renamed (WIRE_RULES), not guarded.
 
 export const GUARDS = [
-  // Effect service tags such as 'instant-cli/new/context/authToken'.
-  { re: /(['"`])instant-cli\/new\/[^'"`]*\1/g, why: "internal Effect tag" },
+  // The MCP server's own app stores these entity, attribute and link names
+  // (client/packages/mcp/src/db/sidekick.schema.ts): renaming them needs a
+  // data migration, so they keep their names for now.
+  {
+    re: /(?<![\w$])(?:instantTokens?(?:Client)?|instantCode|exchangedForInstantCode|mcp(?:Refresh)?TokensInstantToken)(?![\w$])/g,
+    why: "stored MCP entity, attribute and link names",
+    skip: (file) => !file.startsWith("client/packages/mcp/"),
+  },
 ];
 
 const MASK_RE = /\u0000(\d+)\u0000/g;
@@ -713,6 +743,37 @@ const COMMON_RULES = [
     to: (_m, name) => (name === "www" ? "sidekick-www" : "sidekick-monorepo"),
   },
   {
+    id: "cli-effect-tag",
+    // The CLI's Effect Context.Tag ids, 'instant-cli/new/...'.
+    re: /(?<=['"`])instant-cli\/new\//g,
+    to: "sidekick-cli/new/",
+  },
+  {
+    id: "sdk-identifier",
+    // Identifiers with the name in them: InstantSchemaDef, IInstantDatabase,
+    // createInstantRouteHandler, instantModuleName. Not the word on its own
+    // or in English (instantly, dateStrToInstant: no capital follows),
+    // InstantDB, the __instant* globals and storage keys (the storage
+    // card's), or the guarded MCP names.
+    re: /(?<![\w$])(?!__)[\w$]*?[Ii]nstant(?=[A-Z])[\w$]*/g,
+    to: (m) =>
+      m === "InstantDB"
+        ? m
+        : m.replace(/([Ii])nstant(?=[A-Z])/g, (_w, i) =>
+            i === "I" ? "Sidekick" : "sidekick",
+          ),
+    only: inIdentifierScope,
+  },
+  {
+    id: "starter-route",
+    // The starters' route handler: /api/instant (firstPartyPath, the route
+    // file and TanStack's generated route tree), /api/instant-webhook in
+    // samples.
+    re: /(?<![\w-])api\/instant(?=-webhook\b|(?![\w-]))/g,
+    to: "api/sidekick",
+    only: inIdentifierScope,
+  },
+  {
     id: "backup-file",
     // The name of the zip file `backup download` writes by default.
     re: /(?<![\w-])instant-backup-(?=\$\{|<|\d)/g,
@@ -917,6 +978,8 @@ const TRIGGER = new RegExp(
     "instant-www",
     "instant-local-monorepo",
     "// Instant app",
+    "[Ii]nstant[A-Z]",
+    "api/instant",
     "INSTANT_",
     String.raw`instant[.;/\\\s]`,
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),

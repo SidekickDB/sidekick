@@ -257,7 +257,7 @@ test("server User-Agents, the signature error and the source docstring", () => {
       "client/packages/webhooks/src/index.ts",
       "throw new InstantError('Instant Signature did not validate', {\n",
     ),
-    "throw new InstantError('Sidekick Signature did not validate', {\n",
+    "throw new SidekickError('Sidekick Signature did not validate', {\n",
   );
   const doc =
     '   e.g: instant-cli, create-instant-app, platform-sdk, dashboard, etc."\n';
@@ -846,22 +846,122 @@ test("path forms: our packages renamed, vendored kept and reported, unknown repo
   }
 });
 
-test("guards protect only the internal token, not the rest of the line", () => {
-  const f = "client/packages/x/src/a.ts";
+test("guards protect only the stored token, not the rest of the line", () => {
+  const f = "client/packages/mcp/src/a.ts";
   assert.equal(
     norm(
       f,
-      "Context.Tag('instant-cli/new/context/a'); import('@instantdb/core');\n",
+      "db.tx.instantTokens[instantTokenEnt.id]; exchangedForInstantCode: InstantError;\n",
     ),
-    "Context.Tag('instant-cli/new/context/a'); import('@sidekickdb/core');\n",
+    "db.tx.instantTokens[sidekickTokenEnt.id]; exchangedForInstantCode: SidekickError;\n",
+  );
+  // The stored names are the MCP server's only.
+  assert.equal(
+    norm("client/packages/x/src/a.ts", "instantTokens\n"),
+    "sidekickTokens\n",
   );
   // A leftover on a guarded line is still reported.
-  const t = "Context.Tag('instant-cli/new/x'); // Use instant-cli here\n";
+  const t = "instantCode; // Use instant-cli here\n";
   assert.equal(norm(f, t), t);
   assert.deepEqual(
     scanLeftovers(f, t).map((l) => l.id),
     ["cli-name"],
   );
+});
+
+test("the CLI's Effect tag ids", () => {
+  assert.equal(
+    norm(
+      "client/packages/cli/src/lib/http.ts",
+      "  'instant-cli/new/lib/http/InstantHttp',\n",
+    ),
+    "  'sidekick-cli/new/lib/http/SidekickHttp',\n",
+  );
+});
+
+test("SDK identifiers: renamed in client/ and examples/", () => {
+  const cases = [
+    ["import { InstantSchemaDef } from '@sidekickdb/core';", "import { SidekickSchemaDef } from '@sidekickdb/core';"],
+    ["type D = IInstantDatabase<AppSchema>;", "type D = ISidekickDatabase<AppSchema>;"],
+    ["export const GET = createInstantRouteHandler({ appId });", "export const GET = createSidekickRouteHandler({ appId });"],
+    ["await getUnverifiedUserFromInstantCookie(appId)", "await getUnverifiedUserFromSidekickCookie(appId)"],
+    ["const { instantModuleName } = info;", "const { sidekickModuleName } = info;"],
+    ["import { InstantError } from './InstantError.ts';", "import { SidekickError } from './SidekickError.ts';"],
+    ["this.name = 'InstantAPIError';", "this.name = 'SidekickAPIError';"],
+    ["name: 'instantReact',", "name: 'sidekickReact',"],
+    ["`InstantQuery` is deprecated", "`SidekickQuery` is deprecated"],
+    ["dbAttrToInstantDBAttr(a)", "dbAttrToSidekickDBAttr(a)"],
+    ["const _instantStream = 1;", "const _sidekickStream = 1;"],
+  ];
+  for (const [from, to] of cases)
+    for (const f of ["client/packages/core/src/a.ts", "examples/x/src/a.tsx", "client/www/app/docs/a/page.md"])
+      assert.equal(norm(f, `${from}\n`), `${to}\n`, `${f}: ${from}`);
+});
+
+test("SDK identifiers: what stays", () => {
+  for (const t of [
+    // The word, in English and for a point in time.
+    "Instant sync, instantly. instant.init(); const instant = 1;",
+    "return dateStrToInstant(s) ?? zonedDateTimeStrToInstant(s);",
+    // The product name on its own.
+    "Built on InstantDB's engine; type InstantDB = any;",
+    // Globals and storage keys (the storage card's).
+    "globalThis.__instantDbStore; localStorage.getItem('__instantLogging');",
+    // Upper case and environment variables are other rules'.
+    "INSTANTLY",
+  ])
+    assert.equal(normalizeText("client/packages/core/src/a.ts", `${t}\n`).text, `${t}\n`, t);
+  // Outside the client workspace and the examples, and in the site's public
+  // data files.
+  for (const f of [
+    "client/www/public/data.json",
+    ".github/workflows/x.yml",
+    "self-hosting/README.md",
+    "UPSTREAM.md",
+  ])
+    assert.equal(
+      normalizeText(f, "InstantSchemaDef\n").text,
+      "InstantSchemaDef\n",
+      f,
+    );
+});
+
+test("SDK identifiers: the source files named after them move", () => {
+  for (const [from, to] of [
+    ["client/packages/core/src/InstantError.ts", "client/packages/core/src/SidekickError.ts"],
+    ["client/packages/svelte/src/lib/InstantSvelteDatabase.svelte.ts", "client/packages/svelte/src/lib/SidekickSvelteDatabase.svelte.ts"],
+    ["client/packages/react/src/next-ssr/getUserFromInstantCookie.ts", "client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts"],
+    ["client/packages/cli/src/util/instantConfig.ts", "client/packages/cli/src/util/sidekickConfig.ts"],
+    ["examples/ai-chat/src/components/InstantProvider.tsx", "examples/ai-chat/src/components/SidekickProvider.tsx"],
+    ["examples/x/src/lib/instantQuery.ts", "examples/x/src/lib/sidekickQuery.ts"],
+  ]) {
+    assert.equal(renamePath(from), to, from);
+    assert.ok(movedFrom(from), from);
+    assert.equal(movedFrom(to), null, to);
+  }
+  for (const f of [
+    "client/www/public/img/InstantLogo.png",
+    "client/packages/core/src/instant.ts",
+    "server/src/sidekick/InstantThing.clj",
+  ])
+    assert.equal(renamePath(f), f, f);
+});
+
+test("starter routes: /api/instant becomes /api/sidekick", () => {
+  for (const [from, to] of [
+    ["  firstPartyPath: '/api/instant',", "  firstPartyPath: '/api/sidekick',"],
+    ["import { Route as ApiInstantRouteImport } from './routes/api/instant'", "import { Route as ApiSidekickRouteImport } from './routes/api/sidekick'"],
+    ["// src/app/api/instant/route.ts", "// src/app/api/sidekick/route.ts"],
+    ["// app/api/instant-webhook/route.ts", "// app/api/sidekick-webhook/route.ts"],
+    ["fetch('/api/instantly')", "fetch('/api/instantly')"],
+    ["/api/instant_x", "/api/instant_x"],
+  ])
+    assert.equal(norm("examples/x/src/a.ts", `${from}\n`), `${to}\n`, from);
+  for (const [from, to] of [
+    ["examples/ai-chat/src/app/api/instant/route.ts", "examples/ai-chat/src/app/api/sidekick/route.ts"],
+    ["examples/tanstack-start/src/routes/api/instant.ts", "examples/tanstack-start/src/routes/api/sidekick.ts"],
+  ])
+    assert.equal(renamePath(from), to, from);
 });
 
 test("session versions keys are renamed for several value shapes", () => {
