@@ -13,5 +13,8 @@ export default {
     "In marketingUi.tsx, new-landing/Footer.tsx, next-sitemap.config.js and intern/og-preview/page.tsx take " +
     "upstream's other changes and keep the hiring, status, privacy and terms links out. Keep pages/debug-uri " +
     "deleted and out of the self-hosted allow-list in next.config.js, and the unreferenced images listed in " +
-    "REMOVED_SITE_PATHS deleted.",
+    "REMOVED_SITE_PATHS deleted. Delete again public/img/landing/{stopa.jpg,joe.jpg,daniel.png,drew.jpg}; " +
+    "in the new-landing demos and product/storage/content.tsx keep the personas Ava, Ben, Mia and Leo with " +
+    "the avatar-*.svg initials avatars and take upstream's other changes; a new upstream demo persona with a " +
+    "photo gets the same treatment.",
 };

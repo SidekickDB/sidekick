@@ -2439,6 +2439,18 @@ not run. Deleted, with nothing that stays using them:
   `client/www/public/img/landing/stream-clip.mp4`: images only the deleted
   getadb page and demos used (the hiring and about images and
   `getadb-ghostty.png` are listed with their pages).
+- `client/www/public/img/landing/{stopa.jpg,joe.jpg,daniel.png,drew.jpg}`:
+  photos of upstream's people used as demo personas. The new-landing demos
+  (`RealtimeChecklistDemo.tsx`, `OfflineDemoReactions.tsx`,
+  `SyncRelationsDemo.tsx`, `StreamsDemoJoin.tsx`) and
+  `client/www/app/product/storage/content.tsx` show the made-up personas Ava,
+  Ben, Mia and Leo with the initials avatars `img/landing/avatar-*.svg`; the
+  lowercase internal keys in `StreamsDemoJoin.tsx` stay. The same names are
+  replaced in the example addresses of `client/www/app/docs/permissions/page.md`
+  and dropped from the admin token toast in
+  `client/www/components/admin/AdminPage.tsx`. At a sync, keep the personas
+  and avatars and take upstream's other changes; a new upstream demo persona
+  with a photo gets the same treatment.
 - `client/www/public/img/peeps/` (eight photos of people), `img/startups/`,
   `img/yc_logo.png`, `img/x-logo.svg`, `img/github-logo.svg`,
   `img/npm-logo.svg`, `img/pnpm-logo.svg`, `img/bun-logo.svg`,

@@ -214,7 +214,7 @@ class StreamsDemo {
   private isDrawing = false;
   private currentStroke: Point[] = [];
 
-  // Daniel joined (local mirror for imperative logic)
+  // Mia joined (local mirror for imperative logic)
   private danielJoined = false;
 
   // Pellet counter
@@ -670,15 +670,16 @@ export function StreamsDemoJoin() {
   return (
     <div ref={containerRef} className="relative">
       <div className="flex items-center justify-center gap-6 md:gap-12">
-        {/* ─── Stopa (publisher) ─── */}
+        {/* SidekickDB: made-up demo personas with initials avatars, not upstream's people. */}
+        {/* ─── Ava (publisher) ─── */}
         <div className="w-[130px] md:w-[200px]">
           <div className="mb-1.5 flex items-center gap-2 px-1">
             <img
-              src="/img/landing/stopa.jpg"
-              alt="Stopa"
+              src="/img/landing/avatar-ava.svg"
+              alt="Ava"
               className="h-5 w-5 rounded-full object-cover"
             />
-            <span className="text-xs font-medium">Stopa</span>
+            <span className="text-xs font-medium">Ava</span>
           </div>
           <div
             ref={stopaWrapperRef}
@@ -740,18 +741,18 @@ export function StreamsDemoJoin() {
 
         {/* ─── Subscribers column ─── */}
         <div className="flex flex-col gap-3">
-          {/* Drew */}
+          {/* Leo */}
           <div
             className="w-[100px] md:w-[130px]"
             style={{ transform: 'translateY(12px) rotate(2deg)' }}
           >
             <div className="mb-1.5 flex items-center gap-2 px-1">
               <img
-                src="/img/landing/drew.jpg"
-                alt="Drew"
+                src="/img/landing/avatar-leo.svg"
+                alt="Leo"
                 className="h-5 w-5 rounded-full object-cover"
               />
-              <span className="text-xs font-medium">Drew</span>
+              <span className="text-xs font-medium">Leo</span>
             </div>
             <div
               ref={drewWrapperRef}
@@ -769,21 +770,21 @@ export function StreamsDemoJoin() {
             </div>
           </div>
 
-          {/* Daniel — always rendered, with Join overlay when not joined */}
+          {/* Mia — always rendered, with Join overlay when not joined */}
           <div
             className="w-[100px] md:w-[130px]"
             style={{ transform: 'translateY(4px) rotate(-3deg)' }}
           >
             <div className="mb-1.5 flex items-center gap-2 px-1">
               <img
-                src="/img/landing/daniel.png"
-                alt="Daniel"
+                src="/img/landing/avatar-mia.svg"
+                alt="Mia"
                 className={`h-5 w-5 rounded-full object-cover transition-opacity ${danielJoined ? '' : 'opacity-40'}`}
               />
               <span
                 className={`text-xs font-medium transition-opacity ${danielJoined ? '' : 'opacity-40'}`}
               >
-                Daniel
+                Mia
               </span>
             </div>
             <div

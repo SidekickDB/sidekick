@@ -107,8 +107,9 @@ export function RealtimeChecklistDemo() {
       ref={containerRef}
       className="relative flex items-start gap-3 md:gap-6"
     >
-      <TaskCard name="Daniel" img="/img/landing/daniel.png" source="left" />
-      <TaskCard name="Joe" img="/img/landing/joe.jpg" source="right" />
+      {/* SidekickDB: made-up demo personas with initials avatars, not upstream's people. */}
+      <TaskCard name="Mia" img="/img/landing/avatar-mia.svg" source="left" />
+      <TaskCard name="Ben" img="/img/landing/avatar-ben.svg" source="right" />
 
       {/* Green sync dot that shoots through the gap between cards */}
       {dots.map((dot) => (
