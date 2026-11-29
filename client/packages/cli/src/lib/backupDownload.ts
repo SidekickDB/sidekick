@@ -16,7 +16,7 @@ import type {
 import version from '../version.js';
 
 // Set a user-agent or else cloudfront might block the request
-const userAgent = `instant-cli/${version}`;
+const userAgent = `sidekick-cli/${version}`;
 
 export type {
   BackupDownloadProgress,

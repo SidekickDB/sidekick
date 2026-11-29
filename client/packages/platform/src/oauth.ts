@@ -88,8 +88,8 @@ async function exchangeCodeForToken({
     method: 'POST',
     headers: {
       'Content-type': 'application/json',
-      'Instant-Platform-Version': version,
-      'Instant-Core-Version': coreVersion,
+      'Sidekick-Platform-Version': version,
+      'Sidekick-Core-Version': coreVersion,
     },
     body: JSON.stringify({
       grant_type: 'authorization_code',

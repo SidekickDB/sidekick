@@ -1034,7 +1034,7 @@ function init<
     },
     Store || IndexedDBStorage,
     NetworkListener || WindowNetworkListener,
-    { ...(versions || {}), '@instantdb/core': version },
+    { ...(versions || {}), '@sidekickdb/core': version },
     EventSourceImpl,
   );
 
