@@ -2,7 +2,7 @@ import { id, init } from '@sidekickdb/react';
 import schema from '../instant.schema.v2';
 
 const db = init({
-  appId: import.meta.env.VITE_INSTANT_APP_ID,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID,
   schema,
   apiURI: 'http://localhost:8888',
   websocketURI: 'ws://localhost:8888/runtime/session',

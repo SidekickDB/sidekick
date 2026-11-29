@@ -111,7 +111,7 @@ import { init } from '@sidekickdb/react';
 import schema from '../instant.schema';
 
 export const db = init({
-  appId: process.env.NEXT_PUBLIC_INSTANT_APP_ID!, // connect to your Instant app
+  appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!, // connect to your Instant app
   schema, // our schema from earlier, pass it here to enable type-safety
 });
 ```

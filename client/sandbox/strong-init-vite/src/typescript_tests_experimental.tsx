@@ -34,7 +34,7 @@ type Rooms = {
 // Core
 
 const coreDB = core_init({
-  appId: import.meta.env.VITE_INSTANT_APP_ID,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID,
   schema: graph.withRoomSchema<Rooms>(),
 });
 type CoreSchema = InstantSchema<typeof coreDB>;
@@ -113,7 +113,7 @@ fromSchemaDBWorks;
 // // React
 
 const reactDB = react_init({
-  appId: import.meta.env.VITE_INSTANT_APP_ID,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID,
   schema: graph.withRoomSchema<Rooms>(),
 });
 
@@ -187,7 +187,7 @@ reactSchema;
 // React-Native
 
 const reactNativeDB = react_native_init({
-  appId: import.meta.env.VITE_INSTANT_APP_ID,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID,
   schema: graph.withRoomSchema<Rooms>(),
 });
 
@@ -259,8 +259,8 @@ rnSchema;
 // Admin
 
 const adminDB = admin_init({
-  appId: import.meta.env.VITE_INSTANT_APP_ID!,
-  adminToken: import.meta.env.VITE_INSTANT_ADMIN_TOKEN!,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID!,
+  adminToken: import.meta.env.VITE_SIDEKICK_ADMIN_TOKEN!,
   schema: graph,
 });
 

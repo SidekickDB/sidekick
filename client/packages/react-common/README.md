@@ -17,7 +17,7 @@ import { init, id } from '@sidekickdb/react';
 
 const db = init({
   appId: process.env.NEXT_PUBLIC_APP_ID,
-  apiURI: process.env.NEXT_PUBLIC_INSTANT_API_URI,
+  apiURI: process.env.NEXT_PUBLIC_SIDEKICK_API_URI,
 });
 
 function Chat() {

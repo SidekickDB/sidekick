@@ -18,23 +18,11 @@ covers one app and is stored in the same storage service.
 
 ## Variable names
 
-Settings are named `SIDEKICK_*`, for example `SIDEKICK_BACKEND_URL`. Each one
-can also be set under its older `INSTANT_*` name (`INSTANT_BACKEND_URL`), so an
-existing `.env` keeps working. When both are set, the `SIDEKICK_*` value wins;
-an empty `SIDEKICK_*` value counts as unset.
-
-- `docker-compose.yml`, `docker-compose.with-caddy.yml` and
-  `docker-compose.local.yml` accept both names from `.env`, with any server
-  image.
-- `deploy-swarm.sh` accepts both names from the environment. `swarm.yml` itself
-  reads only the `INSTANT_*` names, because `docker stack` cannot fall back from
-  one variable to another; deploy with the script, or set the `INSTANT_*` names
-  when you run `docker stack deploy` yourself.
-- A server started without these files reads both names too, including
-  `SIDEKICK_CONFIG_*` for the `INSTANT_CONFIG_*` overrides of the config file.
-
-Variables without the prefix (`POSTGRES_PASSWORD`, `STORAGE_*`, `S3_*`,
-`JAVA_OPTS` and the others) have one name.
+Settings are named `SIDEKICK_*`, for example `SIDEKICK_BACKEND_URL`, and the
+config file's overrides `SIDEKICK_CONFIG_*`. The server, the dashboard and the
+files here read only these names. Variables without the prefix
+(`POSTGRES_PASSWORD`, `STORAGE_*`, `S3_*`, `JAVA_OPTS` and the others) keep
+their names.
 
 ## Required secrets
 
@@ -297,7 +285,7 @@ if the server runs out of heap with many active apps.
 ## Runtime mode
 
 The server runs in the **self-hosted** runtime mode, set by
-`SIDEKICK_RUNTIME_MODE` (or `INSTANT_RUNTIME_MODE`). The compose files and the
+`SIDEKICK_RUNTIME_MODE`. The compose files and the
 server image default to `self-hosted`; `default` gives upstream's development
 behaviour, which a server started outside these files also gets. Any other
 value, or `self-hosted` together with `PRODUCTION=true` or `STAGING=true`,
@@ -329,7 +317,7 @@ In the self-hosted mode:
   each exit.
 
 To switch it off, set `SIDEKICK_RUNTIME_MODE=default` in `.env` (or pass
-`-e INSTANT_RUNTIME_MODE=default` to `docker run`) and recreate the server.
+`-e SIDEKICK_RUNTIME_MODE=default` to `docker run`) and recreate the server.
 
 ## Restarts and rolling updates
 
@@ -340,8 +328,7 @@ second apart. Clients reconnect on their own and send again any changes that
 were not yet acknowledged, so a restart reaches them as reconnects spread over
 that time instead of all at once.
 
-Set `SIDEKICK_SHUTDOWN_DRAIN_SECONDS` (or `INSTANT_SHUTDOWN_DRAIN_SECONDS`) to
-a whole number of seconds from 0 to 3600 to change it; `0` closes every
+Set `SIDEKICK_SHUTDOWN_DRAIN_SECONDS` to a whole number of seconds from 0 to 3600 to change it; `0` closes every
 connection at once. Any other value stops the server at startup with a message
 naming the variable (earlier versions logged a warning and used 20 seconds).
 The compose files and

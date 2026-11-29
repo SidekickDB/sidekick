@@ -29,7 +29,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const user = await getUnverifiedUserFromInstantCookie(
-    process.env.NEXT_PUBLIC_INSTANT_APP_ID!,
+    process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
   );
 
   return (

@@ -18,8 +18,7 @@
 //
 // Rule for the compose files: a required variable is a plain ${VAR:?message}
 // and a ":?" never appears inside a default (Compose 2.38 evaluates it even
-// when the outer variable is set). Nested ":-" defaults, used by the
-// SIDEKICK_* aliases, are fine and asserted here.
+// when the outer variable is set).
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -382,10 +381,11 @@ for (const cmd of composes) {
     );
   }
 
-  // The SIDEKICK_* aliases (#19) use nested ":-" defaults,
-  // ${SIDEKICK_X:-${INSTANT_X:-default}}, in every compose file, so this is
-  // asserted, not just shown: the new name wins, the old name still works,
-  // and the default applies when neither is set.
+  // The settings reach the containers under their SIDEKICK_* names, a default
+  // applies when one is unset, and the names from before the rename are not
+  // read. The old prefix is spelled in two parts so that the rename leaves it
+  // alone.
+  const OLD = 'INSTANT' + '_';
   for (const file of [
     'docker-compose.yml',
     'docker-compose.with-caddy.yml',
@@ -396,30 +396,65 @@ for (const cmd of composes) {
       STORAGE_ACCESS_KEY: AK,
       STORAGE_SECRET_KEY: SK,
     };
-    for (const [name, values, want] of [
+    for (const [name, values, services, variable, want] of [
       [
-        'alias: only SIDEKICK_BACKEND_URL',
-        { SIDEKICK_BACKEND_URL: 'http://new.example', INSTANT_BACKEND_URL: '' },
+        'backend URL: set',
+        { SIDEKICK_BACKEND_URL: 'http://new.example' },
+        ['server', 'www'],
+        'SIDEKICK_BACKEND_URL',
         'http://new.example',
       ],
       [
-        'alias: only INSTANT_BACKEND_URL',
-        { SIDEKICK_BACKEND_URL: '', INSTANT_BACKEND_URL: 'http://old.example' },
-        'http://old.example',
-      ],
-      [
-        'alias: both set, SIDEKICK wins',
-        {
-          SIDEKICK_BACKEND_URL: 'http://new.example',
-          INSTANT_BACKEND_URL: 'http://old.example',
-        },
-        'http://new.example',
-      ],
-      [
-        'alias: neither set, default',
-        { SIDEKICK_BACKEND_URL: '', INSTANT_BACKEND_URL: '' },
+        'backend URL: unset, default',
+        { SIDEKICK_BACKEND_URL: '' },
+        ['server', 'www'],
+        'SIDEKICK_BACKEND_URL',
         'http://localhost:8888',
       ],
+      [
+        'backend URL: old name not read',
+        { SIDEKICK_BACKEND_URL: '', [`${OLD}BACKEND_URL`]: 'http://old.example' },
+        ['server', 'www'],
+        'SIDEKICK_BACKEND_URL',
+        'http://localhost:8888',
+      ],
+      [
+        'runtime mode: unset, self-hosted',
+        { SIDEKICK_RUNTIME_MODE: '' },
+        ['server'],
+        'SIDEKICK_RUNTIME_MODE',
+        'self-hosted',
+      ],
+      [
+        'runtime mode: set',
+        { SIDEKICK_RUNTIME_MODE: 'default' },
+        ['server'],
+        'SIDEKICK_RUNTIME_MODE',
+        'default',
+      ],
+      [
+        'runtime mode: old name not read',
+        { SIDEKICK_RUNTIME_MODE: '', [`${OLD}RUNTIME_MODE`]: 'default' },
+        ['server'],
+        'SIDEKICK_RUNTIME_MODE',
+        'self-hosted',
+      ],
+      // Unset leaves nREPL off in the self-hosted mode.
+      ['nrepl: unset', { SIDEKICK_NREPL: '' }, ['server'], 'SIDEKICK_NREPL', ''],
+      [
+        'nrepl: set',
+        { SIDEKICK_NREPL: 'true' },
+        ['server'],
+        'SIDEKICK_NREPL',
+        'true',
+      ],
+      [
+        'nrepl: old name not read',
+        { SIDEKICK_NREPL: '', [`${OLD}NREPL`]: 'true' },
+        ['server'],
+        'SIDEKICK_NREPL',
+        '',
+      ],
     ]) {
       const r = renderCompose(
         cmd,
@@ -433,131 +468,16 @@ for (const cmd of composes) {
       if (!r.ok)
         problems.push(`did not render: ${r.stderr.trim().split('\n').at(-1)}`);
       else {
-        for (const svc of ['server', 'www']) {
-          const got = envOf(r.config, svc).INSTANT_BACKEND_URL;
+        for (const svc of services) {
+          const env = envOf(r.config, svc);
+          const got = env[variable];
           if (got !== want)
             problems.push(
-              `${svc} INSTANT_BACKEND_URL is ${JSON.stringify(got)}, expected "${want}"`,
+              `${svc} ${variable} is ${JSON.stringify(got)}, expected "${want}"`,
             );
+          const old = Object.keys(env).filter((k) => k.includes(OLD));
+          if (old.length) problems.push(`${svc} gets ${old.join(', ')}`);
         }
-      }
-      record(
-        label,
-        file,
-        name,
-        problems,
-        r.ok ? 'rendered' : r.stderr.trim().split('\n').at(-1),
-      );
-    }
-  }
-
-  // The runtime mode defaults to self-hosted in every compose file, and both
-  // names work.
-  for (const file of [
-    'docker-compose.yml',
-    'docker-compose.with-caddy.yml',
-    'docker-compose.local.yml',
-  ]) {
-    const secrets = {
-      POSTGRES_PASSWORD: PG,
-      STORAGE_ACCESS_KEY: AK,
-      STORAGE_SECRET_KEY: SK,
-    };
-    for (const [name, values, want] of [
-      [
-        'runtime mode: neither set',
-        { SIDEKICK_RUNTIME_MODE: '', INSTANT_RUNTIME_MODE: '' },
-        'self-hosted',
-      ],
-      [
-        'runtime mode: only SIDEKICK_RUNTIME_MODE',
-        { SIDEKICK_RUNTIME_MODE: 'default', INSTANT_RUNTIME_MODE: '' },
-        'default',
-      ],
-      [
-        'runtime mode: only INSTANT_RUNTIME_MODE',
-        { SIDEKICK_RUNTIME_MODE: '', INSTANT_RUNTIME_MODE: 'default' },
-        'default',
-      ],
-      [
-        'runtime mode: both set, SIDEKICK wins',
-        {
-          SIDEKICK_RUNTIME_MODE: 'self-hosted',
-          INSTANT_RUNTIME_MODE: 'default',
-        },
-        'self-hosted',
-      ],
-    ]) {
-      const r = renderCompose(
-        cmd,
-        file,
-        envFile(`${file}-${name.replace(/\W+/g, '_')}`, {
-          ...secrets,
-          ...values,
-        }),
-      );
-      const problems = [];
-      if (!r.ok)
-        problems.push(`did not render: ${r.stderr.trim().split('\n').at(-1)}`);
-      else {
-        const got = envOf(r.config, 'server').INSTANT_RUNTIME_MODE;
-        if (got !== want)
-          problems.push(
-            `server INSTANT_RUNTIME_MODE is ${JSON.stringify(got)}, expected "${want}"`,
-          );
-      }
-      record(
-        label,
-        file,
-        name,
-        problems,
-        r.ok ? 'rendered' : r.stderr.trim().split('\n').at(-1),
-      );
-    }
-  }
-
-  // SIDEKICK_NREPL (or INSTANT_NREPL) from .env reaches the server; unset
-  // leaves it empty, which keeps nREPL off in the self-hosted mode.
-  for (const file of [
-    'docker-compose.yml',
-    'docker-compose.with-caddy.yml',
-    'docker-compose.local.yml',
-  ]) {
-    const secrets = {
-      POSTGRES_PASSWORD: PG,
-      STORAGE_ACCESS_KEY: AK,
-      STORAGE_SECRET_KEY: SK,
-    };
-    for (const [name, values, want] of [
-      ['nrepl: neither set', { SIDEKICK_NREPL: '', INSTANT_NREPL: '' }, ''],
-      [
-        'nrepl: only SIDEKICK_NREPL',
-        { SIDEKICK_NREPL: 'true', INSTANT_NREPL: '' },
-        'true',
-      ],
-      [
-        'nrepl: only INSTANT_NREPL',
-        { SIDEKICK_NREPL: '', INSTANT_NREPL: 'true' },
-        'true',
-      ],
-    ]) {
-      const r = renderCompose(
-        cmd,
-        file,
-        envFile(`${file}-${name.replace(/\W+/g, '_')}`, {
-          ...secrets,
-          ...values,
-        }),
-      );
-      const problems = [];
-      if (!r.ok)
-        problems.push(`did not render: ${r.stderr.trim().split('\n').at(-1)}`);
-      else {
-        const got = envOf(r.config, 'server').INSTANT_NREPL;
-        if (got !== want)
-          problems.push(
-            `server INSTANT_NREPL is ${JSON.stringify(got)}, expected "${want}"`,
-          );
       }
       record(
         label,
@@ -737,26 +657,6 @@ for (const cmd of composes) {
       r.ok ? 'rendered' : r.stderr.trim().split('\n').at(-1),
     );
   }
-
-  // Informational: the bare nested ":-" form. The compose files rely on it
-  // for the SIDEKICK_* aliases, which the cases above assert. What Compose
-  // 2.38 rejects is a required ":?" inside a default, which no file uses.
-  {
-    const probe = path.join(tmp, 'nested.yml');
-    fs.writeFileSync(
-      probe,
-      'services:\n  probe:\n    image: busybox\n    environment:\n      X: ${A:-${B:-fallback}}\n',
-    );
-    const out = (env) => {
-      const r = exec(cmd, ['-f', probe, 'config', '--format', 'json'], env);
-      return r.ok
-        ? JSON.stringify(JSON.parse(r.stdout).services.probe.environment.X)
-        : `error: ${r.stderr.trim().split('\n').at(-1)}`;
-    };
-    console.log(
-      `info ${label}: X: \${A:-\${B:-fallback}} renders as A=a -> ${out({ A: 'a' })}; A unset, B=b -> ${out({ B: 'b' })}; both unset -> ${out({})}`,
-    );
-  }
 }
 
 // swarm.yml goes through `docker stack config`, which reads the process
@@ -782,7 +682,7 @@ for (const cmd of composes) {
     p1.push(`did not render: ${set.stderr.trim().split('\n').at(-1)}`);
   else {
     for (const want of [
-      'INSTANT_RUNTIME_MODE: self-hosted',
+      'SIDEKICK_RUNTIME_MODE: self-hosted',
       `RUSTFS_ACCESS_KEY: ${AK}`,
       `AWS_SECRET_ACCESS_KEY: ${SK}`,
       `:${PG}@`,
@@ -849,20 +749,19 @@ for (const cmd of composes) {
     'createbuckets: backups lifecycle rule',
     pLifecycle,
   );
-  // INSTANT_NREPL in the environment reaches the server. (deploy-swarm.sh
-  // maps SIDEKICK_NREPL to it; deploy-swarm.test.mjs covers that.)
+  // SIDEKICK_NREPL in the environment reaches the server.
   const nrepl = stack({
     POSTGRES_PASSWORD: PG,
     STORAGE_ACCESS_KEY: AK,
     STORAGE_SECRET_KEY: SK,
-    INSTANT_NREPL: 'true',
+    SIDEKICK_NREPL: 'true',
   });
   const p5 = !nrepl.ok
     ? [`did not render: ${nrepl.stderr.trim().split('\n').at(-1)}`]
-    : /^ {6}INSTANT_NREPL: "?true"?$/m.test(nrepl.stdout)
+    : /^ {6}SIDEKICK_NREPL: "?true"?$/m.test(nrepl.stdout)
       ? []
-      : ['server environment lacks INSTANT_NREPL: "true"'];
-  record('docker stack config', 'swarm.yml', 'nrepl: INSTANT_NREPL=true', p5);
+      : ['server environment lacks SIDEKICK_NREPL: "true"'];
+  record('docker stack config', 'swarm.yml', 'nrepl: SIDEKICK_NREPL=true', p5);
   // POSTMARK_ACCOUNT_TOKEN in the environment reaches the server.
   const postmark = stack({
     POSTGRES_PASSWORD: PG,

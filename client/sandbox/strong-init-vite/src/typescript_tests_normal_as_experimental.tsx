@@ -48,7 +48,7 @@ type SchemaDef = BackwardsCompatibleSchema<Schema, Rooms>;
 // Core
 
 const coreDB = core_init<SchemaDef>({
-  appId: import.meta.env.VITE_INSTANT_APP_ID,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID,
 });
 
 // rooms
@@ -78,7 +78,7 @@ coreDB.tx.messages[id()]
 // React
 
 const reactDB = react_init<SchemaDef>({
-  appId: import.meta.env.VITE_INSTANT_APP_ID,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID,
 });
 
 function ReactNormalApp() {
@@ -131,7 +131,7 @@ function ReactNormalApp() {
 // React-Native
 
 const reactNativeDB = react_native_init<SchemaDef>({
-  appId: import.meta.env.VITE_INSTANT_APP_ID,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID,
 });
 
 function ReactNativeNormalApp() {
@@ -179,8 +179,8 @@ function ReactNativeNormalApp() {
 // Admin
 
 const adminDB = admin_init<SchemaDef>({
-  appId: import.meta.env.VITE_INSTANT_APP_ID!,
-  adminToken: import.meta.env.VITE_INSTANT_ADMIN_TOKEN!,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID!,
+  adminToken: import.meta.env.VITE_SIDEKICK_ADMIN_TOKEN!,
 });
 
 // queries

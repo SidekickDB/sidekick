@@ -5,7 +5,7 @@ import type { ProvisionedApp } from '../createGDBApp';
 export default async function generateMetaMarkdown(
   app: ProvisionedApp,
 ): Promise<string> {
-  const rules = (await loadRules()).replaceAll('__INSTANT_APP_ID__', app.id);
+  const rules = (await loadRules()).replaceAll('__SIDEKICK_APP_ID__', app.id);
 
   return `
 A new Instant app has just been provisioned for you!
@@ -13,9 +13,9 @@ A new Instant app has just been provisioned for you!
 Here's the info:
 
 \`\`\`
-VITE_INSTANT_APP_ID=${app.id}
-NEXT_PUBLIC_INSTANT_APP_ID=${app.id}
-INSTANT_ADMIN_TOKEN=${app.adminToken}
+VITE_SIDEKICK_APP_ID=${app.id}
+NEXT_PUBLIC_SIDEKICK_APP_ID=${app.id}
+SIDEKICK_ADMIN_TOKEN=${app.adminToken}
 \`\`\`
 
 Now you can use this to build a full-stack app.

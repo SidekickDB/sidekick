@@ -1,8 +1,8 @@
 import { init } from "@sidekickdb/admin";
 import schema from "../instant.schema";
 
-const appId = process.env.VITE_INSTANT_APP_ID!;
-const adminToken = process.env.INSTANT_APP_ADMIN_TOKEN;
+const appId = process.env.VITE_SIDEKICK_APP_ID!;
+const adminToken = process.env.SIDEKICK_APP_ADMIN_TOKEN;
 
 export const adminDb = init({
   appId,

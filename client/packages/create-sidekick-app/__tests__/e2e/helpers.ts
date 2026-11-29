@@ -46,10 +46,10 @@ export function runCreateInstantApp(
       {
         env: {
           ...process.env,
-          INSTANT_CLI_API_URI: apiUrl ?? '',
+          SIDEKICK_CLI_API_URI: apiUrl ?? '',
           // Prevent reading real auth / dotenv
           DOTENV_CONFIG_PATH: '/dev/null',
-          INSTANT_CLI_AUTH_TOKEN: '',
+          SIDEKICK_CLI_AUTH_TOKEN: '',
           HOME: sandboxHomeDir,
           XDG_CONFIG_HOME: join(sandboxHomeDir, '.config'),
           XDG_DATA_HOME: join(sandboxHomeDir, '.local', 'share'),

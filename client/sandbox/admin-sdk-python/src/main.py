@@ -311,7 +311,7 @@ async def test_rooms_get_presence_returns_dict(db: AsyncInstant) -> None:
 
 
 async def test_invalid_app_id_raises_parsed_error(db: AsyncInstant) -> None:
-    api_uri = os.environ.get("INSTANT_API_URI", "http://localhost:8888")
+    api_uri = os.environ.get("SIDEKICK_API_URI", "http://localhost:8888")
     async with AsyncInstant(
         app_id="00000000-0000-0000-0000-000000000000",
         admin_token="bogus",
@@ -370,7 +370,7 @@ async def test_subscribe_query_emits_live_update(db: AsyncInstant) -> None:
 
 
 async def test_subscribe_query_emits_error_on_bad_creds(db: AsyncInstant) -> None:
-    api_uri = os.environ.get("INSTANT_API_URI", "http://localhost:8888")
+    api_uri = os.environ.get("SIDEKICK_API_URI", "http://localhost:8888")
     async with AsyncInstant(
         app_id="00000000-0000-0000-0000-000000000000",
         admin_token="bogus",
@@ -725,10 +725,10 @@ async def test_webhooks_validate_rejects_tampered(db: AsyncInstant) -> None:
 
 
 async def main() -> None:
-    # app_id and admin_token fall back to INSTANT_APP_ID / INSTANT_APP_ADMIN_TOKEN.
-    # Default to a local Instant server; set INSTANT_API_URI in .env to point
+    # app_id and admin_token fall back to SIDEKICK_APP_ID / SIDEKICK_APP_ADMIN_TOKEN.
+    # Default to a local Instant server; set SIDEKICK_API_URI in .env to point
     # elsewhere (e.g. https://api.instantdb.com).
-    api_uri = os.environ.get("INSTANT_API_URI", "http://localhost:8888")
+    api_uri = os.environ.get("SIDEKICK_API_URI", "http://localhost:8888")
 
     async with AsyncInstant(api_uri=api_uri) as db:
         # Uncomment a call to run it.

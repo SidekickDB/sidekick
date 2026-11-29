@@ -7,7 +7,7 @@ behavior against a real Instant server.
 
 ```bash
 cp .env.example .env
-# Fill in INSTANT_APP_ID and INSTANT_APP_ADMIN_TOKEN
+# Fill in SIDEKICK_APP_ID and SIDEKICK_APP_ADMIN_TOKEN
 uv sync
 ```
 
@@ -31,4 +31,4 @@ because of the editable install.
   `main()` function calls them but every call is commented out by
   default. Uncomment what you want to run.
 - Defaults to a local Instant server (`http://localhost:8888`). Set
-  `INSTANT_API_URI` in `.env` to point elsewhere.
+  `SIDEKICK_API_URI` in `.env` to point elsewhere.

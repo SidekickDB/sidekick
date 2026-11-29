@@ -34,7 +34,7 @@ text | examples/python-script/** | - | Python SDK | deleted
 text | .github/workflows/python*.yml | - | Python SDK | deleted
 
 ## environment variables: card "Remove Instant: INSTANT_* environment variables to SIDEKICK_*"
-text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
+done-text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
 
 ## wire: card "Remove Instant: wire identifiers (headers, session keys, channel, User-Agent)"
 text | ** | [Xx]-[Ii]nstant-[A-Za-z-]+ | wire | request and response headers

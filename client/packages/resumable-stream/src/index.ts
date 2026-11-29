@@ -10,19 +10,16 @@ export interface CreateResumableStreamContextOptions {
    */
   waitUntil: ((promise: Promise<unknown>) => void) | null;
   /**
-   * The appId for your app. It may also be provided with the SIDEKICK_APP_ID or NEXT_PUBLIC_SIDEKICK_APP_ID environment variable
-   * (or their older names, INSTANT_APP_ID and NEXT_PUBLIC_INSTANT_APP_ID).
+   * The appId for your app. It may also be provided with the SIDEKICK_APP_ID or NEXT_PUBLIC_SIDEKICK_APP_ID environment variable.
    */
   appId?: string;
   /**
-   * The admin token for your app. It may also be provided with the SIDEKICK_APP_ADMIN_TOKEN environment variable
-   * (or its older name, INSTANT_APP_ADMIN_TOKEN).
+   * The admin token for your app. It may also be provided with the SIDEKICK_APP_ADMIN_TOKEN environment variable.
    */
   adminToken?: string;
   /**
    * URL of your SidekickDB server. Falls back to the SIDEKICK_API_URI
-   * environment variable (or its older name, INSTANT_API_URI); one of the two
-   * is required.
+   * environment variable; one of the two is required.
    */
   apiURI?: string;
   /**
@@ -102,16 +99,10 @@ function skipCharactersTransformer(skipCharacters: number) {
   });
 }
 
-/**
- * Reads an environment variable that can be set under its SidekickDB name
- * (`SIDEKICK_APP_ID`) or its older name (`INSTANT_APP_ID`). The SidekickDB name
- * wins; a blank value counts as unset.
- */
-function readEnv(sidekickName: string): string | undefined {
-  return [
-    process.env[sidekickName],
-    process.env[sidekickName.replace('SIDEKICK_', 'INSTANT_')],
-  ].find((v) => v?.trim());
+/** SidekickDB: an environment variable, with a blank value counting as unset. */
+function readEnv(name: string): string | undefined {
+  const value = process.env[name];
+  return value?.trim() ? value : undefined;
 }
 
 export function createResumableStreamContext(

@@ -318,8 +318,8 @@ dotenv.config();
 // Be sure to keep this token secret and never use the adminDB on the client
 // since it allows full access to your database
 export const adminDb = init({
-  appId: process.env.NEXT_PUBLIC_INSTANT_APP_ID!,
-  adminToken: process.env.INSTANT_APP_ADMIN_TOKEN!,
+  appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
+  adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN!,
   schema,
 });
 ```
