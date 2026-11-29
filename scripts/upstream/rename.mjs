@@ -768,8 +768,8 @@ const COMMON_RULES = [
     // The global of the script-tag (UMD) builds: `instant` becomes
     // `sidekick` in the packages' vite configs (name: 'instant') and where a
     // page uses it (instant.init(...), const { init } = instant;,
-    // window.instant).
-    re: /(?<=\bname:\s*(['"]))instant(?=\1)|(?<![\w$.'"-])instant(?=\.init\(|;\s*$)|(?<=\bwindow\.)instant(?![\w$.])/g,
+    // window.instant). Not a variable (return instant;) or SQL.
+    re: /(?<=\bname:\s*(['"]))instant(?=\1)|(?<![\w$.'"-])instant(?=\.init\()|(?<=\}\s*=\s*)instant(?=;)|(?<=\bwindow\.)instant(?![\w$.])/g,
     to: "sidekick",
     only: (file) =>
       inIdentifierScope(file) &&

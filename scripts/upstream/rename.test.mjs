@@ -943,6 +943,8 @@ test("the script-tag (UMD) global is sidekick", () => {
     ["client/www/app/getadb/a.md", "`@sidekickdb/core`, `window.instant`,", "`@sidekickdb/core`, `window.sidekick`,"],
     // Not the word, a variable, or another package's config.
     ["client/www/a.md", "const instant = 1; instant.foo; 'instant';", "const instant = 1; instant.foo; 'instant';"],
+    ["client/packages/core/src/utils/dates.ts", "      return instant;", "      return instant;"],
+    ["client/www/app/docs/a/page.md", "GRANT rds_replication TO instant;", "GRANT rds_replication TO instant;"],
     ["examples/x/vite.config.ts", "      name: 'instant',", "      name: 'instant',"],
   ])
     assert.equal(norm(f, `${from}\n`), `${to}\n`, f);
