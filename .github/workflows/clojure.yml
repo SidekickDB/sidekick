@@ -159,7 +159,7 @@ jobs:
         distribution: 'corretto'
         java-version: '26'
 
-    - name: Prepare database
+    - name: Set up database
       env:
         DATABASE_URL: "postgres://test_user:test_password@localhost:5432/test_db?sslmode=disable"
       timeout-minutes: 1
