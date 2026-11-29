@@ -1,7 +1,12 @@
 import { init, tx, id, User } from '@sidekickdb/react';
 import config from '../../config';
 import Link from 'next/link';
+import { MissingEnv } from '../../components/MissingEnv';
+
 import { useEffect, useState } from 'react';
+
+// SidekickDB: test accounts come from .env, not upstream's.
+const appleClientId = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID ?? '';
 
 const db = init(config);
 
@@ -79,20 +84,26 @@ function Login() {
   );
 
   useEffect(() => {
+    // SidekickDB: nothing is loaded from Apple without a client id.
+    if (!appleClientId) return;
     const scriptUrl =
       'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js';
     loadScript(scriptUrl, 'appleid_auth', () => {
       let AppleID = (window as any).AppleID;
-      if (AppleID) {
+      if (AppleID && appleClientId) {
         AppleID.auth.renderButton();
         AppleID.auth.init({
-          clientId: 'com.instantdb.signin.test',
+          clientId: appleClientId,
           scope: 'name email',
           redirectURI: window.location.href,
         });
       }
     });
   });
+
+  if (!appleClientId) {
+    return <MissingEnv names={['NEXT_PUBLIC_APPLE_CLIENT_ID']} />;
+  }
 
   return (
     <div className="flex h-screen w-lvw flex-col items-center justify-center gap-4">

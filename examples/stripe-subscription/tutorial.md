@@ -136,7 +136,7 @@ export async function POST(request: NextRequest) {
   if (!customerId) {
     const customer = await stripe.customers.create({
       email: user.email,
-      metadata: { instantUserId: userId },
+      metadata: { sidekickUserId: userId },
     });
     customerId = customer.id;
     await saveStripeCustomerId(userId, customerId);
@@ -159,7 +159,7 @@ export async function POST(request: NextRequest) {
     line_items: [{ price: getPriceId(), quantity: 1 }],
     success_url: `${origin}/account?success=true`,
     cancel_url: `${origin}/account?canceled=true`,
-    metadata: { instantUserId: userId },
+    metadata: { sidekickUserId: userId },
   });
 
   return NextResponse.json({ url: session.url });
@@ -185,7 +185,7 @@ export async function POST(request: NextRequest) {
   switch (event.type) {
     case "checkout.session.completed": {
       const session = event.data.object;
-      const userId = session.metadata?.instantUserId;
+      const userId = session.metadata?.sidekickUserId;
       await adminDb.transact(
         adminDb.tx.$users[userId].update({
           subscriptionStatus: "active",

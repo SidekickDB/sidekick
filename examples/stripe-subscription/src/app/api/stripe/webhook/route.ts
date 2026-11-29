@@ -22,7 +22,8 @@ export async function POST(request: NextRequest) {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
-        const userId = session.metadata?.instantUserId;
+        // SidekickDB: the Stripe metadata key is sidekickUserId.
+        const userId = session.metadata?.sidekickUserId;
         if (userId) {
           await adminDb.transact(
             adminDb.tx.$users[userId].update({

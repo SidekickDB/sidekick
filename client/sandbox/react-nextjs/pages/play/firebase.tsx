@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { initializeApp } from 'firebase/app';
 import {
+  type Auth,
   getAuth,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -15,14 +16,21 @@ import {
 
 import { init, InstantReactWebDatabase } from '@sidekickdb/react';
 import config from '../../config';
+import { MissingEnv } from '../../components/MissingEnv';
 
+// SidekickDB: test accounts come from .env, not upstream's.
 const firebaseConfig = {
-  projectId: 'instant-auth-test',
-  apiKey: 'AIzaSyBc5cpDTMYUFjeKSpWIfupYCZXBdFLvVvw',
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? '',
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? '',
 };
+const firebaseConfigured = Boolean(
+  firebaseConfig.projectId && firebaseConfig.apiKey,
+);
 
-const firebaseApp = initializeApp(firebaseConfig);
-const auth = getAuth(firebaseApp);
+// Only used when firebaseConfigured; Wrapper renders nothing else otherwise.
+const auth = (
+  firebaseConfigured ? getAuth(initializeApp(firebaseConfig)) : null
+) as Auth;
 
 function App({ db }: { db: InstantReactWebDatabase<any> }) {
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
@@ -361,7 +369,7 @@ function AuthForm({ db }: { db: InstantReactWebDatabase<any> }) {
           </li>
           <li>
             Add Firebase as an auth provider with project ID:{' '}
-            <code className="bg-gray-200 px-1">instant-auth-test</code>
+            <code className="bg-gray-200 px-1">{firebaseConfig.projectId}</code>
           </li>
         </ol>
       </div>
@@ -370,6 +378,22 @@ function AuthForm({ db }: { db: InstantReactWebDatabase<any> }) {
 }
 
 function Wrapper() {
+  if (!firebaseConfigured) {
+    return (
+      <div style={{ margin: 40 }}>
+        <MissingEnv
+          names={[
+            'NEXT_PUBLIC_FIREBASE_PROJECT_ID',
+            'NEXT_PUBLIC_FIREBASE_API_KEY',
+          ]}
+        />
+      </div>
+    );
+  }
+  return <ConfiguredWrapper />;
+}
+
+function ConfiguredWrapper() {
   const db = init(config);
 
   return (

@@ -1391,10 +1391,18 @@ project as SidekickDB:
   `client/sandbox/cli-nodejs/README.md` names `SIDEKICK_CLI_API_URI` for
   `pull`, the Stripe READMEs name the CLI's server variables and the `apiURI`
   the SDKs need, magic codes go through the deployment's email provider, and
-  the AI SDK README says its preview does not run yet. Identifiers, routes,
-  storage keys, Stripe metadata keys and test project IDs stay upstream's
-  here. Resolving: prose is edited by hand; take upstream's change to such a
-  sentence and say SidekickDB again.
+  the AI SDK README says the starter does not run yet. The auth pages
+  (`guest.tsx`, `googleloginbutton.tsx`, `oauth-extra-fields-google.tsx`,
+  `sign-in-with-apple.tsx`, `firebase.tsx`) and
+  `client/sandbox/vanilla-js-vite/src/main.ts` read their third-party test
+  accounts from `NEXT_PUBLIC_*` and `VITE_*` variables (empty in
+  `.env.example`) and show `MissingEnv` or a message instead of loading a
+  provider's script or calling it; the Expo sandbox's name, slug and scheme
+  are `expo-sidekick`; the Stripe examples' metadata key is `sidekickUserId`.
+  Identifiers, routes and storage keys stay upstream's here. Resolving: prose
+  is edited by hand; take upstream's change to such a sentence and say
+  SidekickDB again. Keep the env reads and never take upstream's client IDs,
+  keys or project IDs.
 - `README.md`: the body is SidekickDB's own text. It links to the docs pages
   in `client/www/app/docs` as served at sidekickdb.co/docs and names
   self-hosting as the way to get started. InstantDB is named only in the
