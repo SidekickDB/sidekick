@@ -9,10 +9,7 @@ import { SQLiteStorage } from 'expo-sqlite/kv-store';
 function asMoveSource(store: SQLiteStorage) {
   return {
     getAllKeys: () => store.getAllKeysAsync(),
-    async getItem(k: string) {
-      const item = await store.getItemAsync(k);
-      return item === null ? null : JSON.parse(item);
-    },
+    getRaw: (k: string) => store.getItemAsync(k),
   };
 }
 
@@ -34,9 +31,10 @@ async function moveOldStore(
       multiSet: (pairs) =>
         store.multiSet(pairs.map(([k, v]) => [k, JSON.stringify(v)])),
     },
+    // Deleted only after every key was read and copied, or was unparseable
+    // JSON (moveStore). Emptied first, so a file whose delete fails holds
+    // nothing to merge again.
     async () => {
-      // Emptied first, so a file whose delete fails holds nothing to merge
-      // again.
       await old.clearAsync();
       await old.closeAsync();
       await deleteDatabaseAsync(oldName);

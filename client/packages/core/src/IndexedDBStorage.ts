@@ -5,7 +5,7 @@ import {
   StoreInterface,
   StoreInterfaceStoreName,
 } from './utils/PersistedObject.ts';
-import { entriesToMove } from './storeMove.ts';
+import { entriesToMove, NEW_VALUES_USED } from './storeMove.ts';
 
 // Any time these are updates to the data format or new stores are added,
 // the version must be updated.
@@ -30,135 +30,6 @@ function logErrorCb(source: string) {
   return function logError(event) {
     console.error('Error in IndexedDB event', { source, event });
   };
-}
-
-async function upgradeQuerySubs5To6(
-  hash: string,
-  value: any,
-  querySubStore: IDBObjectStore,
-): Promise<void> {
-  const subs =
-    // Backwards compatibility for older versions where we JSON.stringified before storing
-    typeof value === 'string' ? JSON.parse(value) : value;
-  if (!subs) {
-    return;
-  }
-  const putReqs: Set<IDBRequest<IDBValidKey>> = new Set();
-  return new Promise((resolve, reject) => {
-    const objects = {};
-    for (const [hash, v] of Object.entries(subs)) {
-      const value = typeof v === 'string' ? JSON.parse(v) : v;
-      if (value.lastAccessed) {
-        const objectMeta: ObjectMeta = {
-          createdAt: value.lastAccessed,
-          updatedAt: value.lastAccessed,
-          size: value.result?.store?.triples?.length ?? 0,
-        };
-        objects[hash] = objectMeta;
-      }
-      const putReq = querySubStore.put(value, hash);
-      putReqs.add(putReq);
-    }
-    const meta: Meta<string> = { objects };
-    const metaPutReq = querySubStore.put(meta, META_KEY);
-    putReqs.add(metaPutReq);
-    for (const r of putReqs) {
-      r.onsuccess = () => {
-        putReqs.delete(r);
-        if (putReqs.size === 0) {
-          resolve();
-        }
-      };
-      r.onerror = (event) => {
-        logErrorCb(`Move ${hash} to querySubs store failed`);
-        reject(event);
-      };
-    }
-  });
-}
-
-async function moveKvEntry5To6(
-  k: string,
-  value: any,
-  kvStore: IDBObjectStore,
-): Promise<void> {
-  const request = kvStore.put(value, k);
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve();
-    request.onerror = (event) => reject(event);
-  });
-}
-
-// SidekickDB: resolves whether there was a version 5 database to upgrade.
-// It reads it with openIfExists (rejects when it cannot be opened).
-async function upgrade5To6(appId: string, v6Db: IDBDatabase): Promise<boolean> {
-  const v5db = await openIfExists(oldDbName(appId, 5));
-  if (!v5db) {
-    return false;
-  }
-
-  const data: Array<[string, any]> = await new Promise((resolve, reject) => {
-    const v5Tx = v5db.transaction(['kv'], 'readonly');
-    const objectStore = v5Tx.objectStore('kv');
-    const cursorReq = objectStore.openCursor();
-    cursorReq.onerror = (event) => {
-      reject(event);
-    };
-    const data: Array<[string, any]> = [];
-    cursorReq.onsuccess = () => {
-      const cursor = cursorReq.result;
-      if (cursor) {
-        const key = cursor.key as string;
-        const value = cursor.value;
-        data.push([key, value]);
-        cursor.continue();
-      } else {
-        resolve(data);
-      }
-    };
-    cursorReq.onerror = (event) => {
-      reject(event);
-    };
-  });
-
-  const v6Tx = v6Db.transaction(['kv', 'querySubs'], 'readwrite');
-
-  const kvStore = v6Tx.objectStore('kv');
-  const querySubStore = v6Tx.objectStore('querySubs');
-
-  const promises: Promise<any>[] = [];
-  const kvMeta: Meta<string> = { objects: {} };
-  for (const [key, value] of data) {
-    switch (key) {
-      case 'querySubs': {
-        const p = upgradeQuerySubs5To6(key, value, querySubStore);
-        promises.push(p);
-        break;
-      }
-      default: {
-        const p = moveKvEntry5To6(key as string, value, kvStore);
-        promises.push(p);
-        const objectMeta: ObjectMeta = {
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-          size: 0,
-        };
-        kvMeta.objects[key] = objectMeta;
-        break;
-      }
-    }
-  }
-  const p = moveKvEntry5To6(META_KEY, kvMeta, kvStore);
-  promises.push(p);
-  await Promise.all(promises);
-  await new Promise((resolve, reject) => {
-    v6Tx.oncomplete = (e) => resolve(e);
-    v6Tx.onerror = (e) => reject(e);
-    v6Tx.onabort = (e) => reject(e);
-  });
-  // SidekickDB: closed so that moveOldDbs can delete it.
-  v5db.close();
-  return true;
 }
 
 // SidekickDB: the database names of clients from before the rename. Each page
@@ -270,14 +141,21 @@ function deleteDb(name: string): Promise<void> {
   return withTimeout(deleted, `delete ${name}`).catch(() => {});
 }
 
-// The next CHUNK_SIZE entries of an old store, and its meta record.
+// The next CHUNK_SIZE entries of an old store, its meta record and (kv) its
+// currentUser entry (`[]` when it has none).
 async function readChunk(
   oldDb: IDBDatabase,
   storeName: StoreInterfaceStoreName,
-): Promise<{ entries: Array<[string, any]>; meta: any; more: boolean }> {
+): Promise<{
+  entries: Array<[string, any]>;
+  meta: any;
+  user: [any?];
+  more: boolean;
+}> {
   const tx = oldDb.transaction(storeName, 'readonly');
   const store = tx.objectStore(storeName);
   const metaReq = store.get(META_KEY);
+  const userReq = store.get('currentUser');
   const cursorReq = store.openCursor();
   const entries: Array<[string, any]> = [];
   let more = false;
@@ -294,7 +172,8 @@ async function readChunk(
     }
   };
   await done(tx);
-  return { entries, meta: metaReq.result, more };
+  const user: [any?] = userReq.result === undefined ? [] : [userReq.result];
+  return { entries, meta: metaReq.result, user, more };
 }
 
 // Merges entries into the new store in one transaction.
@@ -302,23 +181,21 @@ async function mergeChunk(
   db: IDBDatabase,
   storeName: StoreInterfaceStoreName,
   oldEntries: Array<[string, any]>,
+  oldUser?: [any?],
 ): Promise<void> {
   const tx = db.transaction(storeName, 'readwrite');
   const store = tx.objectStore(storeName);
   const keysReq = store.getAllKeys();
-  const metaReq = store.get(META_KEY);
-  const pendingReq = store.get('pendingMutations');
+  const valueReqs = NEW_VALUES_USED.map((k) => [k, store.get(k)] as const);
   // Requests in a transaction complete in order.
-  pendingReq.onsuccess = () => {
-    const values = {
-      [META_KEY]: metaReq.result,
-      pendingMutations: pendingReq.result,
-    };
+  valueReqs[valueReqs.length - 1][1].onsuccess = () => {
+    const values = Object.fromEntries(valueReqs.map(([k, r]) => [k, r.result]));
     const writes = entriesToMove(
       storeName,
       oldEntries,
       new Set(keysReq.result as string[]),
       (k) => values[k],
+      oldUser,
     );
     for (const [k, v] of writes) {
       store.put(v, k);
@@ -342,21 +219,21 @@ async function removeKeys(
 // `db` in one transaction and only then removed from the old database. A
 // move that stops (closed tab, error, quota) goes on from there on the next
 // load, and what was moved is no longer in the old database, so it cannot
-// be merged a second time. Resolves false when the old database does not
-// exist; rejects when it cannot be read.
-async function moveOldDb(name: string, db: IDBDatabase): Promise<boolean> {
+// be merged a second time. Resolves the old database's version once all of
+// it was moved, 0 when it does not exist; rejects when it cannot be read.
+async function moveOldDb(name: string, db: IDBDatabase): Promise<number> {
   const oldDb = await openIfExists(name);
-  if (!oldDb) return false;
+  if (!oldDb) return 0;
   try {
     for (const storeName of moveOrder) {
       if (!oldDb.objectStoreNames.contains(storeName)) continue;
       // Bounded in case another tab keeps writing the same keys.
       for (let i = 0; i < 1000; i++) {
-        const { entries, meta, more } = await readChunk(oldDb, storeName);
+        const { entries, meta, user, more } = await readChunk(oldDb, storeName);
         if (!entries.length) break;
         const withMeta: Array<[string, any]> =
           meta === undefined ? entries : [[META_KEY, meta], ...entries];
-        await mergeChunk(db, storeName, withMeta);
+        await mergeChunk(db, storeName, withMeta, user);
         await removeKeys(
           oldDb,
           storeName,
@@ -365,33 +242,129 @@ async function moveOldDb(name: string, db: IDBDatabase): Promise<boolean> {
         if (!more) break;
       }
     }
+    return oldDb.version;
   } finally {
     oldDb.close();
+  }
+}
+
+// Deletes the old database only if nothing was written to it since the move.
+// Opening it at a higher version waits until every other tab has closed it;
+// the upgrade then finds only meta records and the database is deleted, or
+// finds data (a tab of an earlier release wrote it after the move) and is
+// aborted, leaving that data for a later load. Not waited for: if this page
+// closes first, the request goes with it and nothing is deleted.
+function deleteIfUnused(name: string, version: number): void {
+  let unused = false;
+  const request = indexedDB.open(name, version + 1);
+  request.onupgradeneeded = () => {
+    const tx = request.transaction!;
+    const names = [...request.result.objectStoreNames];
+    let left = names.length;
+    if (!left) unused = true;
+    for (const n of names) {
+      const keysReq = tx.objectStore(n).getAllKeys();
+      keysReq.onsuccess = () => {
+        if (keysReq.result.some((k) => k !== META_KEY)) {
+          tx.abort();
+          request.result.close();
+        } else if (--left === 0) {
+          unused = true;
+        }
+      };
+    }
+  };
+  request.onsuccess = () => {
+    request.result.close();
+    if (unused) indexedDB.deleteDatabase(name);
+  };
+  request.onerror = () => {};
+}
+
+// Version 5 kept everything in its kv store, the query cache as one
+// `querySubs` value. Merged like the others (copied where missing), so it can
+// run again on a later load.
+async function moveV5(name: string, db: IDBDatabase): Promise<boolean> {
+  const oldDb = await openIfExists(name);
+  if (!oldDb) return false;
+  let entries: Array<[string, any]> = [];
+  try {
+    if (oldDb.objectStoreNames.contains('kv')) {
+      const tx = oldDb.transaction('kv', 'readonly');
+      const keysReq = tx.objectStore('kv').getAllKeys();
+      const valuesReq = tx.objectStore('kv').getAll();
+      await done(tx);
+      entries = keysReq.result.map((k, i) => [
+        k as string,
+        valuesReq.result[i],
+      ]);
+    }
+  } finally {
+    oldDb.close();
+  }
+  const kv = entries.filter(([k]) => k !== 'querySubs');
+  const blob = entries.find(([k]) => k === 'querySubs')?.[1];
+  const subs = (typeof blob === 'string' ? JSON.parse(blob) : blob) ?? {};
+  const querySubs: Array<[string, any]> = [];
+  const objects: Record<string, ObjectMeta> = {};
+  for (const [hash, v] of Object.entries(subs)) {
+    const value = typeof v === 'string' ? JSON.parse(v) : v;
+    querySubs.push([hash, value]);
+    if (value?.lastAccessed) {
+      objects[hash] = {
+        createdAt: value.lastAccessed,
+        updatedAt: value.lastAccessed,
+        size: value.result?.store?.triples?.length ?? 0,
+      };
+    }
+  }
+  if (kv.length) await mergeChunk(db, 'kv', kv);
+  if (querySubs.length) {
+    await mergeChunk(db, 'querySubs', [[META_KEY, { objects }], ...querySubs]);
   }
   return true;
 }
 
-// Deletes an old database only after its entries were moved (moveOldDb or
-// upgrade5To6 resolved true). A database that could not be opened or read is
-// kept for the next load.
-async function moveOldDbs(
-  appId: string,
-  db: IDBDatabase,
-  created: boolean,
-): Promise<void> {
+// In the new kv store once version 5 needs no more looking for.
+const V5_DONE = 'oldVersion5Done';
+
+async function markV5Done(db: IDBDatabase): Promise<void> {
+  const tx = db.transaction('kv', 'readwrite');
+  tx.objectStore('kv').put(true, V5_DONE);
+  await done(tx);
+}
+
+async function isV5Done(db: IDBDatabase): Promise<boolean> {
+  const tx = db.transaction('kv', 'readonly');
+  const req = tx.objectStore('kv').get(V5_DONE);
+  await done(tx);
+  return !!req.result;
+}
+
+// An old database is deleted only after every entry of it was moved
+// (moveOldDb resolved its version, moveV5 resolved true). One that could not
+// be opened or read is kept for the next load.
+async function moveOldDbs(appId: string, db: IDBDatabase): Promise<void> {
   const v6 = oldDbName(appId, 6);
   const v5 = oldDbName(appId, 5);
   if (await dbExists(v6)) {
-    if (await moveOldDb(v6, db)) {
-      await deleteDb(v6);
+    const moved = await moveOldDb(v6, db);
+    if (moved) {
       // The old client moved version 5 into version 6 when it created it.
-      // Not waited for: a tab of the old client may still hold it open.
-      void dbExists(v5)
-        .then((exists) => (exists ? deleteDb(v5) : undefined))
-        .catch(() => {});
+      // Issued first, and not waited for: a tab of the old client may still
+      // hold it open.
+      await markV5Done(db);
+      indexedDB.deleteDatabase(v5);
+      // Deleted only after every entry was read and copied.
+      deleteIfUnused(v6, moved);
     }
-  } else if (created && (await dbExists(v5))) {
-    if (await upgrade5To6(appId, db)) await deleteDb(v5);
+  } else if (!(await isV5Done(db))) {
+    if (await dbExists(v5)) {
+      if (!(await moveV5(v5, db))) return;
+      // Deleted only after every entry was read and copied.
+      indexedDB.deleteDatabase(v5);
+    }
+    await markV5Done(db);
   }
 }
 
@@ -400,9 +373,6 @@ async function moveOldDbs(
 // the upgrade promises so that we wait until upgrade finishes before
 // we start writing.
 const upgradePromises = new Map();
-// SidekickDB: databases created on this page. The connection that created one
-// is not always the first to open, so this is not per connection.
-const createdDbs = new Set<string>();
 
 export default class IndexedDBStorage extends StoreInterface {
   dbName: string;
@@ -460,8 +430,7 @@ export default class IndexedDBStorage extends StoreInterface {
         // databases (moveOldDbs); every connection waits for it.
         let p = upgradePromises.get(this.dbName);
         if (!p) {
-          const created = createdDbs.has(this.dbName);
-          p = moveOldDbs(this._appId, db, created).catch((e) => {
+          p = moveOldDbs(this._appId, db).catch((e) => {
             logErrorCb(
               'Could not move the data from the old database. It is kept and moved on the next page load.',
             )(e);
@@ -472,7 +441,6 @@ export default class IndexedDBStorage extends StoreInterface {
       };
 
       request.onupgradeneeded = (event) => {
-        createdDbs.add(this.dbName);
         if (!this._upgradeStore(event)) {
           upgradeFailed = true;
           const target = event.target as IDBOpenDBRequest | null;

@@ -18,9 +18,8 @@ function asMoveSource(store: MMKV) {
     async getAllKeys() {
       return store.getAllKeys();
     },
-    async getItem(k: string) {
-      const item = store.getString(k);
-      return item ? JSON.parse(item) : null;
+    async getRaw(k: string) {
+      return store.getString(k) ?? null;
     },
   };
 }
@@ -44,6 +43,8 @@ export default class Store extends StoreInterface {
           for (const [k, v] of pairs) this._store.set(k, JSON.stringify(v));
         },
       },
+      // Deleted only after every key was read and copied, or was unparseable
+      // JSON (moveStore).
       async () => {
         old?.clearAll();
         deleteMMKV(oldId);

@@ -28,8 +28,12 @@ class PrefixedKeys {
     return this.prefix + k;
   }
 
+  getRaw(k: string): Promise<string | null> {
+    return AsyncStorage.getItem(this.makeKey(k));
+  }
+
   async getItem(k: string) {
-    const res = await AsyncStorage.getItem(this.makeKey(k));
+    const res = await this.getRaw(k);
     if (res === null) return res;
     return JSON.parse(res);
   }
@@ -59,8 +63,9 @@ class PrefixedKeys {
     );
   }
 
-  // The pending transactions first, so that a removal that stops halfway
-  // cannot leave them to be merged again.
+  // Deleted only after every key was read and copied, or was unparseable
+  // JSON (moveStore). The pending transactions first, so that a removal that
+  // stops halfway cannot leave them to be merged again.
   async removeAll(): Promise<void> {
     await AsyncStorage.removeItem(this.makeKey('pendingMutations'));
     const keys = await this.getAllKeys();

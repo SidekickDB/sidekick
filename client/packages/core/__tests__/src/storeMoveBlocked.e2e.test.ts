@@ -72,7 +72,7 @@ test('a tab holding the version 5 database open does not hold up later loads', a
   expect(await first.stores.kv.getItem('currentUser')).toEqual({ id: 'u1' });
   const cached = await first.stores.querySubs.getAllKeys();
   expect(cached.filter((k: string) => k !== '__meta')).toHaveLength(250);
-  expect(await oldDbs(appId)).toEqual([`${OLD}_${appId}_5`]);
+  await expect.poll(() => oldDbs(appId)).toEqual([`${OLD}_${appId}_5`]);
 
   const second = await load(appId);
   expect(second.ms).toBeLessThan(1000);
@@ -100,4 +100,32 @@ test('an old database whose open never answers is left alone after the bound', a
   expect(ms).toBeLessThan(4000);
   expect(await stores.kv.getItem('currentUser')).toBeNull();
   holder.close();
+}, 30_000);
+
+test('a tab that never lets go and writes after the move keeps its write', async () => {
+  const appId = crypto.randomUUID();
+  const name = `${OLD}_${appId}_6`;
+  const pending = [['ev1', { op: 'transact', order: 1 }]];
+  const holder = await writeDb(
+    name,
+    { kv: { pendingMutations: pending }, querySubs: {}, syncSubs: {} },
+    true,
+  );
+
+  await load(appId);
+  // After the move the old tab writes an offline transaction, then closes.
+  const later = [['ev2', { op: 'transact', order: 2 }]];
+  const tx = holder.transaction('kv', 'readwrite');
+  tx.objectStore('kv').put(later, 'pendingMutations');
+  await new Promise((resolve) => (tx.oncomplete = resolve));
+  holder.close();
+
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(await oldDbs(appId)).toEqual([name]);
+  const next = await load(appId);
+  expect(await next.stores.kv.getItem('pendingMutations')).toEqual([
+    ...pending,
+    ...later,
+  ]);
+  await expect.poll(() => oldDbs(appId)).toEqual([]);
 }, 30_000);

@@ -910,13 +910,17 @@ users' devices.
 Each store moves what an earlier release stored under the old name when it
 opens (`client/packages/core/src/storeMove.ts`): it copies the keys the new
 store lacks and joins the queues of pending transactions. An old store is
-deleted only after its entries were copied (and, on devices, read back) or
-when it holds nothing; one that cannot be opened or read is kept for the next
-start. In the browser the move runs on every page load, `kv` first, in
+deleted only after every key was read and copied (on devices also read back),
+or was invalid JSON; one that cannot be opened or read is kept for the next
+start. Pending transactions of another user than the one now signed in are
+left out. In the browser the move runs on every page load, `kv` first, in
 chunks of 100 entries that are removed from the old database once copied;
-each open, listing or delete it waits for is bounded at 2 s, after which it
-stops for that load without deleting. AsyncStorage, MMKV and Expo SQLite look
-for the old store on every start. An old store that a client of an earlier
+each open or listing it waits for is bounded at 2 s, after which it stops for
+that load without deleting. The old database is then deleted through an
+upgrade that waits for other tabs to close it and aborts if one wrote to it
+since. Version 5 is looked for until a marker in the new `kv` store says it
+was moved or absent. AsyncStorage, MMKV and Expo SQLite look for the old
+store on every start. An old store that a client of an earlier
 release writes again (another tab, a downgrade) is merged the same way. The
 route handler expires the old cookie, the SSR helper moves it where cookies
 can be set, and `getUserFromRequest` reads it while it is the only one. The

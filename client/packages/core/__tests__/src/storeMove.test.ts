@@ -39,6 +39,10 @@ async function writeDb(name: string, contents: Contents) {
   db.close();
 }
 
+async function gone(name: string) {
+  await vi.waitFor(async () => expect(await dbNames()).not.toContain(name));
+}
+
 async function dbNames(): Promise<string[]> {
   return (await indexedDB.databases()).map((d) => d.name!).sort();
 }
@@ -129,7 +133,7 @@ describe('moving the old IndexedDB database', () => {
       oldContents().kv.__meta.objects,
     );
     expect((await s.syncSubs.getItem('__meta')).objects).toHaveProperty('s1');
-    expect(await dbNames()).not.toContain(oldName(appId));
+    await gone(oldName(appId));
     expect(await dbNames()).toContain(newName(appId));
   });
 
@@ -195,7 +199,7 @@ describe('moving the old IndexedDB database', () => {
 
     expect(after._pendingMutations().has(eventId)).toBe(true);
     expect(sent).toHaveBeenCalledWith(eventId, expect.anything());
-    expect(await dbNames()).not.toContain(oldName(appId));
+    await gone(oldName(appId));
   });
 
   test('a move that fails (for example over quota) keeps the old database', async () => {
@@ -226,7 +230,7 @@ describe('moving the old IndexedDB database', () => {
     expect(await next.kv.getItem('pendingMutations')).toEqual([
       ['ev1', mutation(1)],
     ]);
-    expect(await dbNames()).not.toContain(oldName(appId));
+    await gone(oldName(appId));
   });
 
   test('a move interrupted before the delete is finished on the next load', async () => {
@@ -252,7 +256,7 @@ describe('moving the old IndexedDB database', () => {
     expect(await next.kv.getItem('pendingMutations')).toEqual([
       ['ev1', mutation(1)],
     ]);
-    expect(await dbNames()).not.toContain(oldName(appId));
+    await gone(oldName(appId));
   });
 
   test('two tabs moving at once copy the data once', async () => {
@@ -269,13 +273,14 @@ describe('moving the old IndexedDB database', () => {
         ['ev1', mutation(1)],
       ]);
     }
-    expect(await dbNames()).not.toContain(oldName(appId));
+    await gone(oldName(appId));
   });
 
   test('an old database written again by an older tab, or after a downgrade, is merged', async () => {
     const appId = randomUUID();
     await writeDb(oldName(appId), oldContents());
     await openAll(appId);
+    await gone(oldName(appId));
 
     // An older client opens the old name again and writes to it.
     await writeDb(oldName(appId), {
@@ -284,7 +289,7 @@ describe('moving the old IndexedDB database', () => {
           ['ev1', mutation(1)],
           ['ev2', mutation(2)],
         ],
-        currentUser: { id: 'from-older-tab' },
+        currentUser: { id: 'u1', refresh_token: 't2' },
       },
       querySubs: { h2: { q: { goals: {} } } },
       syncSubs: {},
@@ -302,7 +307,7 @@ describe('moving the old IndexedDB database', () => {
     expect(await s.querySubs.getItem('h1')).toBeTruthy();
     expect(await s.querySubs.getItem('h2')).toEqual({ q: { goals: {} } });
     expect((await s.querySubs.getItem('__meta')).objects).toHaveProperty('h2');
-    expect(await dbNames()).not.toContain(oldName(appId));
+    await gone(oldName(appId));
   });
 
   test('moves a version 5 database and deletes it', async () => {
@@ -314,7 +319,7 @@ describe('moving the old IndexedDB database', () => {
     const s = await openAll(appId);
 
     expect(await s.kv.getItem('currentUser')).toEqual({ id: 'u5' });
-    expect(await dbNames()).not.toContain(oldName(appId, 5));
+    await gone(oldName(appId, 5));
   });
 
   test('deletes a version 5 database next to version 6, which was moved from it', async () => {
@@ -344,7 +349,7 @@ describe('moving the old IndexedDB database', () => {
     vi.mocked(indexedDB.databases).mockRestore();
 
     expect(await s.syncSubs.getItem('s1')).toEqual({ id: 's1' });
-    expect(await dbNames()).not.toContain(oldName(appId));
+    await gone(oldName(appId));
   });
 
   test('creates nothing under the old name when there is none', async () => {
@@ -396,7 +401,7 @@ describe('moving the old IndexedDB database: failures and bounds', () => {
       id: 'u1',
       refresh_token: 't1',
     });
-    expect(await dbNames()).not.toContain(oldName(appId));
+    await gone(oldName(appId));
   });
 
   test('an open with no answer gives up after the bound and keeps the old database', async () => {
@@ -444,8 +449,88 @@ describe('moving the old IndexedDB database: failures and bounds', () => {
     vi.mocked(indexedDB.deleteDatabase).mockRestore();
     const next = await openAll(appId);
     expect(await next.kv.getItem('pendingMutations')).toEqual([]);
-    expect(await dbNames()).not.toContain(oldName(appId));
+    await gone(oldName(appId));
   }, 15_000);
+
+  test('a tab that keeps the old database open and writes after the move keeps its write', async () => {
+    const appId = randomUUID();
+    await writeDb(oldName(appId), oldContents());
+    // An older SDK's tab: no onversionchange handler, so it never lets go.
+    const holder = await request(indexedDB.open(oldName(appId)));
+
+    await openAll(appId);
+    // After the move, that tab writes an offline transaction.
+    const tx = holder.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put([['ev2', mutation(2)]], 'pendingMutations');
+    await new Promise((resolve) => (tx.oncomplete = resolve));
+    holder.close();
+
+    // The delete waited for the tab, found its write and left the database.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(await dbNames()).toContain(oldName(appId));
+    const next = await openAll(appId);
+    expect(await next.kv.getItem('pendingMutations')).toEqual([
+      ['ev1', mutation(1)],
+      ['ev2', mutation(2)],
+    ]);
+    await gone(oldName(appId));
+  });
+
+  test('a version 5 database that could not be opened is moved on a later load', async () => {
+    const appId = randomUUID();
+    await writeDb(oldName(appId, 5), { kv: { currentUser: { id: 'u5' } } });
+    failFirstOpen(oldName(appId, 5), 'error');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const s = await openAll(appId);
+    expect(await s.kv.getItem('currentUser')).toBeNull();
+    await s.kv.multiSet([['lastSeen', 1]]);
+
+    vi.mocked(indexedDB.open).mockRestore();
+    const next = await openAll(appId);
+    expect(await next.kv.getItem('currentUser')).toEqual({ id: 'u5' });
+    expect(await next.kv.getItem('lastSeen')).toBe(1);
+    await gone(oldName(appId, 5));
+  });
+
+  test('version 5 is not looked for again once version 6 was moved', async () => {
+    const appId = randomUUID();
+    await writeDb(oldName(appId), oldContents());
+    await openAll(appId);
+    await gone(oldName(appId));
+    // A stale version 5 that appears later is left alone.
+    await writeDb(oldName(appId, 5), { kv: { currentUser: { id: 'u5' } } });
+
+    const next = await openAll(appId);
+    expect(await next.kv.getItem('currentUser')).toEqual({
+      id: 'u1',
+      refresh_token: 't1',
+    });
+  });
+
+  test("after a skipped move, another user's pending transactions are not joined", async () => {
+    const appId = randomUUID();
+    await writeDb(oldName(appId), oldContents());
+    failFirstOpen(oldName(appId), 'error');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    // The first load could not move: the app signs in as someone else.
+    const s = await openAll(appId);
+    await s.kv.multiSet([
+      ['currentUser', { id: 'guest' }],
+      ['pendingMutations', [['ev9', mutation(9)]]],
+    ]);
+
+    vi.mocked(indexedDB.open).mockRestore();
+    const next = await openAll(appId);
+    expect(await next.kv.getItem('currentUser')).toEqual({ id: 'guest' });
+    expect(await next.kv.getItem('pendingMutations')).toEqual([
+      ['ev9', mutation(9)],
+    ]);
+    expect(warn).toHaveBeenCalled();
+    await gone(oldName(appId));
+  });
 
   test('a large cache moves in chunks, and a move that stops goes on next load', async () => {
     const appId = randomUUID();
@@ -492,23 +577,28 @@ describe('moving the old IndexedDB database: failures and bounds', () => {
     expect(
       Object.keys((await next.querySubs.getItem('__meta')).objects),
     ).toHaveLength(250);
-    expect(await dbNames()).not.toContain(oldName(appId));
+    await gone(oldName(appId));
   });
 });
 
 describe('entriesToMove', () => {
+  const values =
+    (v: Record<string, any>) =>
+    (k: string): any =>
+      v[k];
+
   test('keeps the new value of a key both stores have', () => {
     expect(
       entriesToMove(
         'kv',
-        [['currentUser', 'old']],
+        [['currentUser', { id: 'u1', v: 'old' }]],
         new Set(['currentUser']),
-        () => 'new',
+        values({ currentUser: { id: 'u1', v: 'new' } }),
       ),
     ).toEqual([]);
   });
 
-  test('joins pending transactions, the new entry winning', () => {
+  test('joins pending transactions, the new entry winning, and records the moved ids', () => {
     const writes = entriesToMove(
       'kv',
       [
@@ -521,7 +611,7 @@ describe('entriesToMove', () => {
         ],
       ],
       new Set(['pendingMutations']),
-      () => [['a', 'new a']],
+      values({ pendingMutations: [['a', 'new a']] }),
     );
     expect(writes).toEqual([
       [
@@ -531,7 +621,37 @@ describe('entriesToMove', () => {
           ['b', 'old b'],
         ],
       ],
+      ['movedPendingIds', ['b']],
     ]);
+  });
+
+  test('does not join a pending transaction that was moved before', () => {
+    expect(
+      entriesToMove(
+        'kv',
+        [['pendingMutations', [['b', 'old b']]]],
+        new Set(['pendingMutations', 'movedPendingIds']),
+        values({ pendingMutations: [], movedPendingIds: ['b'] }),
+      ),
+    ).toEqual([]);
+  });
+
+  test("leaves out another user's pending transactions", () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    for (const newUser of [{ id: 'guest' }, null]) {
+      expect(
+        entriesToMove(
+          'kv',
+          [
+            ['currentUser', { id: 'u1' }],
+            ['pendingMutations', [['b', 'old b']]],
+          ],
+          new Set(['currentUser', 'pendingMutations']),
+          values({ currentUser: newUser, pendingMutations: [['a', 'new']] }),
+        ),
+      ).toEqual([]);
+    }
+    expect(warn).toHaveBeenCalled();
   });
 
   test('pending transactions are only a kv key', () => {
@@ -547,33 +667,74 @@ describe('entriesToMove', () => {
 });
 
 describe('moveStore', () => {
+  // Stores JSON text, like the device stores.
   const memoryStore = (entries: Record<string, any>) => ({
-    entries,
+    raw: Object.fromEntries(
+      Object.entries(entries).map(([k, v]) => [k, JSON.stringify(v)]),
+    ) as Record<string, string>,
     async getAllKeys() {
-      return Object.keys(this.entries);
+      return Object.keys(this.raw);
     },
-    async getItem(k: string) {
-      return this.entries[k] ?? null;
+    async getRaw(k: string): Promise<string | null> {
+      return this.raw[k] ?? null;
     },
     async multiSet(pairs: Array<[string, any]>) {
-      for (const [k, v] of pairs) this.entries[k] = v;
+      for (const [k, v] of pairs) this.raw[k] = JSON.stringify(v);
     },
   });
 
   test('copies, then removes the old store', async () => {
-    const from = memoryStore({ currentUser: 'u1' });
+    const from = memoryStore({ currentUser: { id: 'u1' } });
     const to = memoryStore({});
     const removeFrom = vi.fn(async () => {});
     await moveStore('kv', from, to, removeFrom);
-    expect(to.entries.currentUser).toBe('u1');
+    expect(JSON.parse(to.raw.currentUser)).toEqual({ id: 'u1' });
     expect(removeFrom).toHaveBeenCalled();
   });
 
   test('keeps the old store when the copy fails, and does not throw', async () => {
-    const from = memoryStore({ currentUser: 'u1' });
+    const from = memoryStore({ currentUser: { id: 'u1' } });
     const to = memoryStore({});
     to.multiSet = async () => {
       throw new Error('quota');
+    };
+    const removeFrom = vi.fn(async () => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await moveStore('kv', from, to, removeFrom);
+    expect(removeFrom).not.toHaveBeenCalled();
+  });
+
+  test('keeps the old store when a read fails', async () => {
+    const from = memoryStore({ pendingMutations: [['ev1', {}]] });
+    from.getRaw = async () => {
+      throw new Error('storage unavailable');
+    };
+    const to = memoryStore({});
+    const removeFrom = vi.fn(async () => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await moveStore('kv', from, to, removeFrom);
+    expect(removeFrom).not.toHaveBeenCalled();
+    expect(to.raw).toEqual({});
+  });
+
+  test('leaves out invalid JSON and moves the rest', async () => {
+    const from = memoryStore({ currentUser: { id: 'u1' } });
+    from.raw.broken = '{not json';
+    const to = memoryStore({});
+    const removeFrom = vi.fn(async () => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await moveStore('kv', from, to, removeFrom);
+    expect(Object.keys(to.raw)).not.toContain('broken');
+    expect(removeFrom).toHaveBeenCalled();
+  });
+
+  test('keeps the old store when the copy does not read back', async () => {
+    const from = memoryStore({ pendingMutations: [['ev1', { order: 1 }]] });
+    const to = memoryStore({});
+    // A store that drops part of what it is given.
+    to.multiSet = async (pairs) => {
+      for (const [k, v] of pairs)
+        to.raw[k] = JSON.stringify(k === 'pendingMutations' ? [] : v);
     };
     const removeFrom = vi.fn(async () => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});

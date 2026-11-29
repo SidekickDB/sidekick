@@ -112,3 +112,24 @@ test('keeps the old keys when they cannot be listed', async () => {
   await new Store('a', 'kv').getItem('currentUser');
   expect(data.has(oldKey('a', 'currentUser'))).toBe(true);
 });
+
+test('keeps the old keys when one of them cannot be read', async () => {
+  const Store = await loadStore();
+  const pending = JSON.stringify([['ev1', { op: 'transact' }]]);
+  data.set(oldKey('a', 'pendingMutations'), pending);
+  const getItem = AsyncStorage.getItem.bind(AsyncStorage);
+  vi.spyOn(AsyncStorage, 'getItem').mockImplementation(async (k: string) => {
+    if (k === oldKey('a', 'pendingMutations')) throw new Error('read failed');
+    return getItem(k);
+  });
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+
+  await new Store('a', 'kv').getItem('pendingMutations');
+  expect(data.get(oldKey('a', 'pendingMutations'))).toBe(pending);
+
+  vi.mocked(AsyncStorage.getItem).mockRestore();
+  const next = new (await loadStore())('a', 'kv');
+  expect(await next.getItem('pendingMutations')).toEqual([
+    ['ev1', { op: 'transact' }],
+  ]);
+});

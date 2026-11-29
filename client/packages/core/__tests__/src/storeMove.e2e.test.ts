@@ -135,7 +135,7 @@ test('cached data and a pending transaction survive the upgrade', async ({
     'pending',
     'synced',
   ]);
-  expect(await appDbs()).toEqual([`sidekick_${app.id}_6`]);
+  await expect.poll(appDbs).toEqual([`sidekick_${app.id}_6`]);
   offline.shutdown();
 
   // Back online: the pending transaction reaches the server.
