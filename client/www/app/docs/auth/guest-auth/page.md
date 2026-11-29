@@ -15,7 +15,7 @@ You can set custom `$users` properties when creating the guest by passing `extra
 
 ```javascript
 db.auth.signInAsGuest({
-  extraFields: { nickname: 'nezaj' },
+  extraFields: { nickname: 'ava' },
 });
 ```
 
