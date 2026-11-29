@@ -1,7 +1,9 @@
 (ns tasks
-  (:require [clojure.java.io :as io]
+  (:require [tool]
+            [clojure.java.io :as io]
             [clojure.java.process :as process]
             [sidekick.util.crypt :as crypt-util]
+            [sidekick.config-edn :as config-edn]
             [sidekick.config :as config]
             [sidekick.config-app :as config-app]
             [sidekick.data.constants :refer [test-user-id]]
@@ -11,7 +13,44 @@
             [sidekick.util.tracer :as tracer]
             [lambdaisland.uri :as uri]
             [next.jdbc :as next-jdbc]
-            [next.jdbc.connection :refer [jdbc-url]]))
+            [next.jdbc.connection :refer [jdbc-url]])
+  (:import (java.io BufferedReader InputStreamReader)
+           (sun.misc Signal SignalHandler)))
+
+(defn read-input ^String []
+  (let [reader (BufferedReader. (InputStreamReader. System/in))]
+    (.readLine reader)))
+
+(defn setup-signal-handler []
+  (Signal/handle (Signal. "INT")
+                 (proxy [SignalHandler] []
+                   (handle [_] (System/exit 0)))))
+
+(defn println-err
+  "Use println-err for system messages to allow piping in the shell."
+  [& more]
+  (binding [*out* *err*]
+    (apply println more)))
+
+(defn encrypt-config-secret
+  "Encrypts secret with the public key. Used for encrypting
+   config secrets."
+  [{:keys [env]}]
+  (setup-signal-handler)
+  (println-err "Paste in your secret (enter to continue):")
+  (crypt-util/register-hybrid)
+  (let [secret (.getBytes (read-input))
+        config (config-edn/read-config env)
+        hybrid (crypt-util/get-hybrid-encrypt-primitive (:hybrid-keyset config))
+        ciphertext (crypt-util/hybrid-encrypt
+                    hybrid
+                    {:plaintext secret
+                     :associated-data config-edn/associated-data})
+        cipherhex (crypt-util/bytes->hex-string ciphertext)]
+
+    (println-err "Your encrypted secret (also copied to your clipboard):")
+    (tool/copy cipherhex)
+    (println cipherhex)))
 
 ;; OSS bootstrap
 

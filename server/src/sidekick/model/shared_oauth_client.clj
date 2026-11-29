@@ -18,8 +18,10 @@
    Keys are snake_case so they line up with the oauth-client row we
    read from Postgres, letting callers mix the two without renaming.
 
-   To add a provider, put its entry in `override.edn`; `:client_secret`
-   may be a plain string."
+   To add a provider, put its entry in `override.edn`. `:client_secret`
+   may be a plain string, or, when the override has a `:hybrid-keyset`,
+   an encrypted value: run `make encrypt-secret-dev`, paste the
+   plaintext, and use the resulting `{:enc \"...\"}`."
   (:require
    [sidekick.config :as config]
    [sidekick.model.app-user :as app-user-model]

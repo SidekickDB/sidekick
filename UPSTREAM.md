@@ -1942,11 +1942,12 @@ these files.
   `server/src/sidekick/config_edn.clj` stops at start for `:prod` and
   `:staging`, and for `:dev` without `override.edn` asks for
   `make bootstrap-oss`; `config-smoketest` checks `test.edn` and a freshly
-  generated override (`tasks/oss-override-config`). The make targets for
-  secrets and CloudFront keys (dev, staging and prod; they read the deleted
-  files' `:hybrid-keyset`) are removed, with the `:encrypt-secret` and
-  `:generate-cloudfront-key` aliases in `server/deps.edn` and
-  `tasks/encrypt-config-secret` and `tasks/generate-cloudfront-key`.
+  generated override (`tasks/oss-override-config`). The prod and staging
+  make targets for secrets and CloudFront keys are removed;
+  `encrypt-secret-dev` stays (it encrypts with a `:hybrid-keyset` in
+  `override.edn`). `generate-cloudfront-key-dev` is removed with its
+  `server/deps.edn` alias and `tasks/generate-cloudfront-key`: a generated
+  key could never be used, as `cloudfront-s3-url` is `{}`.
 - `server/scripts/clone_app.sh`: no `--env prod`.
 - `server/src/sidekick/config.clj`: the four Discord channel ids are the
   settings `SIDEKICK_DISCORD_{SIGNUPS,TEAMS,DEBUG,ERRORS}_CHANNEL_ID`, with no
