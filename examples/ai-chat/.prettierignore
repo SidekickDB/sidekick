@@ -1,2 +1,4 @@
 .next
 node_modules
+# SidekickDB: pnpm writes its lockfile in a style that Prettier reformats.
+pnpm-lock.yaml

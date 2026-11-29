@@ -128,7 +128,9 @@ export default function Page() {
                 </button>
                 <div className="font-mono text-[10px] font-medium tracking-wider text-[var(--muted)]/60">
                   Powered by{' '}
-                  <span className="font-bold text-[var(--ink)]">SidekickDB</span>
+                  <span className="font-bold text-[var(--ink)]">
+                    SidekickDB
+                  </span>
                 </div>
               </div>
             </div>

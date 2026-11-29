@@ -20,12 +20,12 @@ pnpm dev
 
 ## Environment variables
 
-| Variable                     | Required | Description                                                      |
-| ---------------------------- | -------- | ---------------------------------------------------------------- |
-| `NEXT_PUBLIC_SIDEKICK_APP_ID` | yes      | SidekickDB app ID                                                 |
-| `SIDEKICK_APP_ADMIN_TOKEN`    | yes      | SidekickDB admin token for server-side operations                 |
-| `ANTHROPIC_API_KEY`          | no       | Anthropic API key (preferred). Falls back to mock model if unset |
-| `OPENAI_API_KEY`             | no       | OpenAI API key. Falls back to mock model if unset                |
+| Variable                      | Required | Description                                                      |
+| ----------------------------- | -------- | ---------------------------------------------------------------- |
+| `NEXT_PUBLIC_SIDEKICK_APP_ID` | yes      | SidekickDB app ID                                                |
+| `SIDEKICK_APP_ADMIN_TOKEN`    | yes      | SidekickDB admin token for server-side operations                |
+| `ANTHROPIC_API_KEY`           | no       | Anthropic API key (preferred). Falls back to mock model if unset |
+| `OPENAI_API_KEY`              | no       | OpenAI API key. Falls back to mock model if unset                |
 
 ## Scripts
 

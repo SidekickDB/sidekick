@@ -39,8 +39,8 @@ pnpm dev
 | `NEXT_PUBLIC_SIDEKICK_APP_ID`  | yes      | SidekickDB app ID for chat history + guest auth                  |
 | `SIDEKICK_APP_ADMIN_TOKEN`     | yes      | SidekickDB admin token for server-side operations                |
 | `NEXT_PUBLIC_SIDEKICK_API_URI` | yes      | URL of your SidekickDB server, e.g. `http://localhost:8888`      |
-| `OPENAI_API_KEY`               | yes*     | OpenAI API key, required unless `AI_MODEL` is a `claude-…` model |
-| `ANTHROPIC_API_KEY`            | yes*     | Anthropic API key, required with `AI_MODEL=claude-…`             |
+| `OPENAI_API_KEY`               | yes\*    | OpenAI API key, required unless `AI_MODEL` is a `claude-…` model |
+| `ANTHROPIC_API_KEY`            | yes\*    | Anthropic API key, required with `AI_MODEL=claude-…`             |
 | `AI_MODEL`                     | no       | Model ID, defaults to `gpt-5-codex`                              |
 
 \* Set the key of the model's provider: `OPENAI_API_KEY` for the default

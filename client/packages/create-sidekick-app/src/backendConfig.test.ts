@@ -73,9 +73,11 @@ describe('applyBackendConfig', () => {
         '});\n',
     );
     expect(fs.readFileSync(path.join(dir, 'sidekick.config.ts'), 'utf8')).toBe(
-      `export default {
+      `const config = {
   apiURI: "http://localhost:8888",
 };
+
+export default config;
 `,
     );
   });
@@ -102,10 +104,51 @@ describe('applyBackendConfig', () => {
         '});\n',
     );
     expect(fs.readFileSync(path.join(dir, 'sidekick.config.ts'), 'utf8')).toBe(
-      `export default {
+      `const config = {
   apiURI: "https://api.sidekick.example",
   dashURI: "https://dash.sidekick.example",
 };
+
+export default config;
+`,
+    );
+  });
+
+  // SidekickDB: see quoteStyle in backendConfig.ts.
+  it('uses single quotes in a file whose imports use them', () => {
+    const dir = createTempDir();
+    const filePath = path.join(dir, 'src/lib/db.ts');
+    fs.outputFileSync(
+      filePath,
+      "import { init } from '@sidekickdb/react';\n\n" +
+        "export const db = init({\n  appId: 'app-id',\n});\n",
+    );
+
+    applyBackendConfig(
+      'next-js-app-dir',
+      dir,
+      "https://api.sidekick.example/it's",
+      'https://dash.sidekick.example',
+    );
+
+    expect(fs.readFileSync(filePath, 'utf8')).toBe(
+      "import { init } from '@sidekickdb/react';\n\n" +
+        'export const db = init({\n' +
+        "  apiURI: 'https://api.sidekick.example/it\\'s',\n" +
+        "  websocketURI: 'wss://api.sidekick.example/it\\'s/runtime/session',\n" +
+        '  devtool: {\n' +
+        "    dashURI: 'https://dash.sidekick.example',\n" +
+        '  },\n' +
+        "  appId: 'app-id',\n" +
+        '});\n',
+    );
+    expect(fs.readFileSync(path.join(dir, 'sidekick.config.ts'), 'utf8')).toBe(
+      `const config = {
+  apiURI: 'https://api.sidekick.example/it\\'s',
+  dashURI: 'https://dash.sidekick.example',
+};
+
+export default config;
 `,
     );
   });
@@ -187,7 +230,16 @@ describe('project base backend config', () => {
       );
       expect(contents).not.toContain('websocketURI');
     }
-    expect(clientContents).toContain('dashURI: "http://localhost:3000"');
+    expect(clientContents).toContain("dashURI: 'http://localhost:3000'");
+    expect(fs.readFileSync(path.join(dir, 'sidekick.config.ts'), 'utf8')).toBe(
+      `const config = {
+  apiURI: 'http://localhost:8888',
+  dashURI: 'http://localhost:3000',
+};
+
+export default config;
+`,
+    );
     expect(fs.readFileSync(path.join(dir, '.env'), 'utf8')).toBe(
       'NEXT_PUBLIC_SIDEKICK_API_URI=http://localhost:8888\n' +
         'NEXT_PUBLIC_SIDEKICK_APP_ID=app-id\n' +
