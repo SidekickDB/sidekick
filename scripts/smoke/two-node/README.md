@@ -49,7 +49,12 @@ buckets" in `self-hosting/UPGRADE.md`, and starts the built image. It fails
 unless the migrations ran to the latest one and are not dirty, nothing in the
 database is still named for the old project, the server connects as
 `sidekick` to `sidekick`, the row counts are unchanged, node B returns the
-app's data, and both probe files and their tags are in the new buckets. The
+app's data, and both probe files and their tags are in the new buckets. It
+also fails unless the six users the migrations seed had their old addresses
+before and have their `sidekick.invalid` addresses (migration
+`128_sidekick_seed_user_emails`) and a disabled dashboard login after, no
+user has an address at the old domain, and a temporary app made on node B
+belongs to the seeded creator and is found again as a temporary app. The
 checks above then run on the upgraded stack. Each data check records what
 its session received from the server (`trace` in `result.json`).
 
@@ -58,9 +63,10 @@ afterwards through new sessions on both nodes.
 
 Two limits. `renameDatabase` and `copyBuckets` in `run.mjs` repeat the
 commands of `self-hosting/UPGRADE.md` rather than reading them, so a change
-to one must be made to the other by hand. And once a server image with migration
-`127_sidekick_names` is released as `latest`, upgrading from `latest` no
-longer runs that migration; pass `upgrade_from` with an older image (such as
+to one must be made to the other by hand. And once a server image with
+migrations `127_sidekick_names` and `128_sidekick_seed_user_emails` is
+released as `latest`, upgrading from `latest` no longer runs them; pass
+`upgrade_from` with an older image (such as
 `ghcr.io/sidekickdb/server:v2.0.3`) to test it again.
 
 It runs on GitHub Actions in `.github/workflows/sidekick-two-node-smoke.yml`.

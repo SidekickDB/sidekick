@@ -56,9 +56,9 @@ jobs:
           echo "Runner Compose: $(docker compose version --short)"
           echo "Pinned Compose: $("$COMPOSE_PINNED" version --short)"
 
-      # Runs the storage-key rename command from self-hosting/README.md as
+      # Runs the storage-key rename command from self-hosting/UPGRADE.md as
       # written, under sh, bash, zsh and dash. zsh is not on the runner image.
-      - name: Test the README rename command
+      - name: Test the UPGRADE.md rename command
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends zsh > /dev/null

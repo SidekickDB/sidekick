@@ -1075,17 +1075,17 @@
 (def ilike-match?
   (partial make-like-match? true))
 
-(defn instant-gt [^Instant a ^Instant b]
+(defn time-gt [^Instant a ^Instant b]
   (.isAfter a b))
 
-(defn instant-gte [^Instant a ^Instant b]
+(defn time-gte [^Instant a ^Instant b]
   (or (.equals a b)
       (.isAfter a b)))
 
-(defn instant-lt [^Instant a ^Instant b]
+(defn time-lt [^Instant a ^Instant b]
   (.isBefore a b))
 
-(defn instant-lte [^Instant a ^Instant b]
+(defn time-lte [^Instant a ^Instant b]
   (or (.equals a b)
       (.isBefore a b)))
 
@@ -1156,10 +1156,10 @@
                           :$like like-match?
                           :$ilike ilike-match?)
                 :date (case op
-                        :$gt instant-gt
-                        :$gte instant-gte
-                        :$lt instant-lt
-                        :$lte instant-lte))]
+                        :$gt time-gt
+                        :$gte time-gte
+                        :$lt time-lt
+                        :$lte time-lte))]
         (ucoll/exists? (fn [v]
                          (if (nil? v)
                            (match-nil op)

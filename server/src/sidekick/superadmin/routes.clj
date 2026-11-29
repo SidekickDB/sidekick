@@ -213,7 +213,7 @@
 ;; Transfers
 
 ;; SidekickDB: the sender and the link come from this server's configuration
-;; (upstream: teams@pm.instantdb.com and instantdb.com/dash), and the letter
+;; (upstream: its own sender and dashboard host), and the letter
 ;; is structured for email-router. The subject and the link text say
 ;; SidekickDB (upstream: its product name).
 (defn transfer-app-invite-email [inviter-user app invitee-email]
@@ -335,10 +335,10 @@
   (app-update-post {:headers headers :params {:app_id app-id} :body {:title "Updated Demo App"}})
   (app-transfer-send-invite-post {:headers headers
                                   :params {:app_id app-id}
-                                  :body {:dest_email "stopa@instantdb.com"}})
+                                  :body {:dest_email "stopa@example.com"}})
   (app-transfer-revoke-post {:headers headers
                              :params {:app_id app-id}
-                             :body {:dest_email "stopa@instantdb.com"}})
+                             :body {:dest_email "stopa@example.com"}})
   (app-delete {:headers headers :params {:app_id app-id}}))
 
 (defroutes routes

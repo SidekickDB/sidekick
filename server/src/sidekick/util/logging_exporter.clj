@@ -351,4 +351,4 @@
         (when-not (.compareAndSet shutdown? false true)
           (log/info "Calling shutdown() multiple times."))
         (CompletableResultCode/ofSuccess))
-      (toString [_this] "InstantLoggingExporter"))))
+      (toString [_this] "SidekickLoggingExporter"))))

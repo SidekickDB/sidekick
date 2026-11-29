@@ -93,10 +93,10 @@
                 (is (= (:id user) (:creator_id app)))))
 
             (testing "querying users returns all of the restored emails"
-              (is (= #{"stopa@instantdb.com"
-                       "joe@instantdb.com"
-                       "alex@instantdb.com"
-                       "nicole@instantdb.com"}
+              (is (= #{"stopa@example.com"
+                       "joe@example.com"
+                       "alex@example.com"
+                       "nicole@example.com"}
                      (->> (get (query-app ctx {:users {}}) "users")
                           (map #(get % "email"))
                           set))))

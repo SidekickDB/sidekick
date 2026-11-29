@@ -64,29 +64,29 @@
     (is (identical? pre-packed (history/pack-wal-record tagged)))
     (is (= wal-record (history/unpack-wal-record (history/pack-wal-record tagged))))))
 
-(defn- instant-for-bucket
-  "Returns an Instant whose bucket (days-since-epoch / 30 mod 13) equals b."
+(defn- time-for-bucket
+  "Returns a java.time.Instant whose bucket (days-since-epoch / 30 mod 13) equals b."
   ^Instant [b]
   (Instant/ofEpochSecond (* b 30 86400)))
 
 (deftest partitions-to-truncate-specific-buckets
   ;; current=0: keep {0,12,11,10}, truncate {1..9}
   (is (= #{1 2 3 4 5 6 7 8 9}
-         (set (history/partitions-to-truncate (instant-for-bucket 0)))))
+         (set (history/partitions-to-truncate (time-for-bucket 0)))))
 
   ;; current=5: keep {5,4,3,2}, truncate the rest modulo 13
   (is (= #{6 7 8 9 10 11 12 0 1}
-         (set (history/partitions-to-truncate (instant-for-bucket 5)))))
+         (set (history/partitions-to-truncate (time-for-bucket 5)))))
 
   ;; current=12: keep {12,11,10,9}, truncate {0..8}
   (is (= #{0 1 2 3 4 5 6 7 8}
-         (set (history/partitions-to-truncate (instant-for-bucket 12))))))
+         (set (history/partitions-to-truncate (time-for-bucket 12))))))
 
 (deftest partitions-to-truncate-keeps-90-days-for-all-buckets
   ;; For every possible current bucket, we always truncate 9 partitions and
   ;; never touch the current bucket or the 3 previous (90-day retention floor).
   (doseq [current (range 13)]
-    (let [truncate (set (history/partitions-to-truncate (instant-for-bucket current)))
+    (let [truncate (set (history/partitions-to-truncate (time-for-bucket current)))
           keep (into #{} (map #(mod (+ current %) 13)) [0 -1 -2 -3])]
       (is (= 9 (count truncate))
           (str "truncate count must be 9 for current=" current))

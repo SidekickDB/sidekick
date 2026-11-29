@@ -353,7 +353,7 @@
 
 (defn consume-user-rate-limit-retry-at
   "Like `consume-user-rate-limit`, but instead of throwing on exhaustion it
-   returns nil when the tokens were consumed, or the `Instant` at which the
+   returns nil when the tokens were consumed, or the `java.time.Instant` at which the
    caller may retry when the bucket is empty. Lets the caller craft its own
    rate-limit message."
   [store args]
@@ -363,7 +363,7 @@
 
 (defn peek-user-rate-limit-retry-at
   "Checks whether the user's bucket has enough tokens *without consuming any*.
-   Returns nil when the tokens are available, or the `Instant` at which the
+   Returns nil when the tokens are available, or the `java.time.Instant` at which the
    caller may retry when the bucket is empty. Lets a caller probe several
    buckets before deciding to consume from any of them."
   [{:keys [get-bucket-with-config]}

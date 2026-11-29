@@ -43,12 +43,12 @@
      m)))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (def m (create! {:id (UUID/randomUUID)
                    :code (rand-code)
                    :user-id (:id u)}))
 
   (expired? (.plus (Instant/now) 1 ChronoUnit/MINUTES) m)
   (expired? (.plus (Instant/now) 25 ChronoUnit/MINUTES) m)
-  (consume! {:email "stopa@instantdb.com"
+  (consume! {:email "stopa@example.com"
              :code (:code m)}))

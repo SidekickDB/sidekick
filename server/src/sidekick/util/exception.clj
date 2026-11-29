@@ -474,7 +474,7 @@
                    :remaining-tokens remaining-tokens}}))
 
 (defn throw-rate-limited-until!
-  "Rate-limited error with a caller-supplied message and a retry-at instant so
+  "Rate-limited error with a caller-supplied message and a retry-at time so
    the client knows when it can try again (both as a human-readable retry time
    in the message and a machine-readable `retry-after` in the hint)."
   [message retry-at]

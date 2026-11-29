@@ -359,7 +359,7 @@
   (with-empty-app
     (fn [{app-id :id admin-token :admin-token :as _app}]
       (testing "can create refresh token with email"
-        (let [email "stopa1@instantdb.com"
+        (let [email "stopa1@example.com"
               ret (refresh-tokens-post
                    {:body {:email email}
                     :headers {"app-id" app-id
@@ -384,7 +384,7 @@
   (with-empty-app
     (fn [{app-id :id admin-token :admin-token :as _app}]
       (let [user-id (random-uuid)
-            email "stopa@instantdb.com"
+            email "stopa@example.com"
             _ (app-user-model/create! {:id user-id
                                        :app-id app-id
                                        :email email})
@@ -434,7 +434,7 @@
 
 (deftest app-users-get-test
   (with-empty-app
-    (let [email "stopa@instantdb.com"]
+    (let [email "stopa@example.com"]
       (fn [{app-id :id admin-token :admin-token :as _app}]
         (testing "responds with nil if no user exists"
           (let [get-user-ret (app-users-get
@@ -514,7 +514,7 @@
 
 (deftest app-users-delete-test
   (with-empty-app
-    (let [email "stopa@instantdb.com"]
+    (let [email "stopa@example.com"]
       (fn [{app-id :id admin-token :admin-token :as _app}]
         (testing "responds with nil if no user exists"
           (let [delete-user-ret (app-users-delete
@@ -1013,7 +1013,7 @@
             {louis-id :id
              louis-email :email
              louis-created-at :created_at}
-            (app-user-model/create! {:id (random-uuid) :app-id app-id :email "lous_reasoner@instantdb.com"})]
+            (app-user-model/create! {:id (random-uuid) :app-id app-id :email "lous_reasoner@example.com"})]
         (with-redefs
          [eph/get-room-data
           (fn [app-id room-id]
@@ -1304,7 +1304,7 @@
 (deftest optional-admin-token-test
   (with-empty-app
     (fn [{app-id :id admin-token :admin-token :as _app}]
-      (let [email "alyssa_p_hacker@instantdb.com"
+      (let [email "alyssa_p_hacker@example.com"
             refresh-ret (refresh-tokens-post
                          {:body {:email email}
                           :headers {"app-id" app-id

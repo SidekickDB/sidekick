@@ -295,7 +295,7 @@
                    (str primary-user-id)]])))))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (def a (first (app-model/get-all-for-user {:user-id (:id u)})))
   (create! {:id (UUID/randomUUID) :email "testinguser@gmail.com" :app-id (:id a)})
   (delete-by-email! {:email "testinguser@gmail.com"

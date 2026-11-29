@@ -1874,7 +1874,7 @@
           (testing "linking the next entity"
             (is (refreshed-by? store sess q [alex user-shelves [[:add-triple alex user-shelves shelf]]])))
           (testing "a field that the rule doesn't read"
-            (is (not (refreshed-by? store sess q (set-value r "eid-alex" :users/email "alex@example.com"))))))))))
+            (is (not (refreshed-by? store sess q (set-value r "eid-alex" :users/email "alex@example.net"))))))))))
 
 (defn- read-msg-until
   "Reads messages until one satisfies `pred`, or returns nil after `timeout-ms`."
@@ -1903,7 +1903,7 @@
               (recur (conj msgs ret)))))))))
 
 (deftest timed-out-refresh-keeps-subscriptions-and-redelivers
-  ;; instantdb/instant#2932: a refresh that hits the receive timeout used to
+  ;; upstream issue #2932: a refresh that hits the receive timeout used to
   ;; remove every query whose recompute it interrupted, and to count queries
   ;; that finished inside it as delivered, although refresh-ok was never sent.
   (with-session
@@ -2123,13 +2123,13 @@
       (let [q {:users {:$ {:fields ["fullName"]}}}
             refreshed? (partial refreshed-by? store sess q)]
         (testing "a field that the query doesn't fetch and the rule doesn't read"
-          (is (not (refreshed? (set-value r "eid-alex" :users/email "alex@example.com")))))
+          (is (not (refreshed? (set-value r "eid-alex" :users/email "alex@example.net")))))
         (testing "a field that the rule reads"
           (is (refreshed? (set-value r "eid-alex" :users/handle "alex2"))))
         (testing "a field that the query fetches"
           (is (refreshed? (set-value r "eid-alex" :users/fullName "Alex 2"))))
         (testing "an unread field of a row that the rule hides"
-          (is (not (refreshed? (set-value r "eid-joe-averbukh" :users/email "joe@example.com")))))
+          (is (not (refreshed? (set-value r "eid-joe-averbukh" :users/email "joe@example.net")))))
         (testing "a rule field of a hidden row, so the row can appear"
           (is (refreshed? (set-value r "eid-joe-averbukh" :users/handle "joe2"))))))))
 
@@ -2139,7 +2139,7 @@
     (fn [store sess r]
       (testing "a query without :fields still refreshes on any field"
         (is (refreshed-by? store sess {:users {}}
-                           (set-value r "eid-alex" :users/email "alex@example.com")))))))
+                           (set-value r "eid-alex" :users/email "alex@example.net")))))))
 
 (deftest field-rule-fields-refresh-queries-with-fields
   (with-permissioned-session
@@ -2169,7 +2169,7 @@
           (is (refreshed? (set-value r "eid-alex" :users/handle "alex2")))
           (is (refreshed? (set-value r "eid-alex" :users/handle "alex"))))
         (testing "another field of a linked entity"
-          (is (not (refreshed? (set-value r "eid-alex" :users/email "alex@example.com")))))
+          (is (not (refreshed? (set-value r "eid-alex" :users/email "alex@example.net")))))
         (testing "linking an entity on the ref path"
           (is (refreshed? [stopa user-shelves [[:add-triple stopa user-shelves shelf]]])))
         (testing "unlinking an entity on the ref path"

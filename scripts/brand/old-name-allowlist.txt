@@ -22,13 +22,16 @@ text | UPSTREAM.md | - | permanent | names upstream while syncing continues
 text | scripts/upstream/** | - | permanent | the sync tooling names upstream
 text | .claude/** | - | permanent | the upstream write guard and the agent rules name upstream
 text | .git-blame-ignore-revs | - | permanent | history: link to the upstream pull request that reformatted the tree
-path | server/resources/migrations/** | - | permanent | applied migrations are history
 text | server/resources/migrations/** | - | permanent | applied migrations are history
 text | scripts/bench/self-hosted/results/** | - | permanent | recorded benchmark results
 text | self-hosting/UPGRADE.md | - | permanent | upgrade steps from releases that used the old names
 text | self-hosting/deploy-swarm.sh | deployed as `instant`|grep -qx instant;|a stack named instant,|"instant_\$v"|the volume instant_\$v | permanent | refuses to deploy while the old stack or its unmoved volumes exist (planner, 2026-11-29)
 text | scripts/self-hosting/*.mjs | 'INSTANT' | permanent | permanent: tests of the old-variable check in UPGRADE.md and that the shipped stack never reads the old names (planner, 2026-11-29)
 text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b | permanent | the JDK class java.time.Instant
+text | server/** | \bInstant/\.[a-zA-Z]+|/ofInstant\b|\{:tag Instant\}|(?:print-method|add-encoder) Instant\b|"timestamptz" Instant\b|^\s*Instant$ | permanent | the JDK class java.time.Instant (method and type forms) (planner, 2026-11-29)
+text | server/test/sidekick/config_test.clj | #"(?:@\[\\w\.-\]\*)?instantdb\\\.com" | permanent | tests that fail if upstream's host comes back (planner, 2026-11-29)
+text | server/test/sidekick/superadmin/routes_test.clj | #"instantdb\\\.com" | permanent | tests that fail if upstream's host comes back (planner, 2026-11-29)
+text | server/test/sidekick/scripts/mail_daemons_test.clj | #"instantdb\\\.com" | permanent | tests that fail if upstream's host comes back (planner, 2026-11-29)
 text | client/www/app/docs/self-hosting/migrate/page.md | Instant Cloud | permanent | the migration guide names the service users move from (planner, 2026-11-29)
 text | client/www/app/docs/self-hosting/page.md | Instant Cloud | permanent | links the migration guide (planner, 2026-11-29)
 text | client/www/data/docsNavigation.js | Instant Cloud | permanent | the migration guide's navigation title (planner, 2026-11-29)
@@ -60,6 +63,7 @@ text | client/packages/react-native/src/Storage.native.ts | `instant_\$\{appId\}
 text | client/packages/react-native-mmkv/src/index.ts | `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the MMKV instance of earlier releases; removed with the one-time upgrade code
 text | client/packages/expo-sqlite/src/index.ts | oldStoreName = `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the Expo SQLite database of earlier releases; removed with the one-time upgrade code
 text | client/www/lib/config.ts | \^__instant\(\?=__\|:\) | migrations | one-time migration: the dashboard's localStorage keys of earlier releases; removed with the one-time upgrade code
+text | server/*/sidekick/*.clj | "INSTANT" | migrations | one-time: the old-variable warning and its tests; removed with the warning (planner, 2026-11-29)
 
 ## browser storage: card "Remove Instant: browser and device storage names, with migration"
 done-text | client/packages/** | instant[_-](\$\{|user_)|'instant_user_'|__instant[A-Za-z_:]* | browser storage | store, cookie and flag names
@@ -75,11 +79,9 @@ done-text | ** | instant\.(schema|perms|config|email) | SDK types and config fil
 done-text | client/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
 done-text | examples/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
 done-path | client/packages/** | [Ii]nstant(?!-app/) | SDK types and config files | source file names
-text | client/packages/core/src/Reactor.js | _instant_(oauth_redirect|extra_fields_id) | SDK types and config files | the OAuth URL parameters; renamed together with the server (card "server namespaces")
+done-text | client/packages/core/src/Reactor.js | _instant_(oauth_redirect|extra_fields_id) | SDK types and config files | the OAuth URL parameters; renamed together with the server (card "server namespaces")
 
 ## visible text: card "Remove Instant: visible text and links (dashboard, docs, examples, sandbox)"
-text | ** | [a-z0-9.-]*instantdb\.com | visible text | hosts
-text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to upstream repositories
+done-text | ** | [a-z0-9.-]*instantdb\.com | visible text | hosts
+done-text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to upstream repositories
 
-## server namespaces: card "Remove Instant: server namespaces instant.* and Java package to sidekick.*"
-text | server/** | - | server namespaces | namespaces, entry points, config and prose

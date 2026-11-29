@@ -19,6 +19,12 @@ finds the server through `NEXT_PUBLIC_SIDEKICK_API_URI` in `.env.local`: set
 it to the same URL as `SIDEKICK_CLI_API_URI`, together with the variables
 below.
 
+A project made with `create-sidekick-app` already has the SidekickDB
+variables in `.env`: add `OPENAI_API_KEY` (or `ANTHROPIC_API_KEY`, see below)
+there and run `pnpm dev`. A new app gets the schema and permissions when it
+is created; for an existing app linked with `--app`, run
+`npx @sidekickdb/cli push` first.
+
 ```bash
 pnpm install
 cp .env.example .env.local  # Fill in the variables below
@@ -40,6 +46,17 @@ pnpm dev
 \* Set the key of the model's provider: `OPENAI_API_KEY` for the default
 `gpt-5-codex`, or `AI_MODEL=claude-…` together with `ANTHROPIC_API_KEY`. Without
 it the chat route answers with an error that names the missing key.
+
+## Temporary apps
+
+<!-- SidekickDB: the preview depends on a server setting. -->
+
+The preview runs each generated app against a temporary SidekickDB app, one
+per chat, which `/api/refresh-app` creates on your server. Temporary apps are
+off by default on self-hosted servers; operators can enable them in
+Deployment Settings. A server started from `self-hosting/` also enables them
+with `SIDEKICK_TEMPORARY_APPS_ENABLED=true` in its `.env`. While they are off,
+or when the server's limit is reached, the preview shows the server's message.
 
 ## Scripts
 

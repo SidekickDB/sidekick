@@ -414,7 +414,7 @@
      (sql/execute-one! ::create-app conn (hsql/format q)))))
 
 (defn update-app!
-  "Updates app, uses the app-id (an Instant app id) as the check that the user
+  "Updates app, uses the app-id (an app id) as the check that the user
    has access to the OAuth app."
   ([params]
    (update-app! (aurora/conn-pool :write) params))
@@ -458,7 +458,7 @@
                                                 :oauth-app-id oauth-app-id-unverified}]})))))
 
 (defn update-client!
-  "Updates app, uses the app-id (an Instant app id) as the check that the user
+  "Updates app, uses the app-id (an app id) as the check that the user
    has access to the OAuth client."
   ([params]
    (update-client! (aurora/conn-pool :write) params))
@@ -556,8 +556,7 @@
       (ex/throw-expiration-err! record-type {:expired_at expires}))))
 
 (defn claim-redirect!
-  "The client makes an http post to claim the redirect from
-   instantdb.com "
+  "The client makes an http post to claim the redirect."
   ([params]
    (claim-redirect! (aurora/conn-pool :write) params))
   ([conn {:keys [redirect-id

@@ -28,13 +28,15 @@
    (java.util Date)
    (org.postgresql.util PSQLException)))
 
-(def ephemeral-creator-email (if (= (config/get-env) :dev)
-                               "hello+ephemeralappsdev@instantdb.com"
-                               "hello+ephemeralapps@instantdb.com"))
+;; SidekickDB: the creator is found by the id migration 62 seeds it with
+;; (upstream: by its address, which migration 128 changes).
+(def ephemeral-creator-id (if (= (config/get-env) :dev)
+                            #uuid "dda67f26-6962-479e-b476-60e4b6963b74"
+                            #uuid "ee25bd4e-b968-4c1c-bde4-df046ef0dade"))
 
 (def ephemeral-creator
   (delay
-    (sidekick-user-model/get-by-email {:email ephemeral-creator-email})))
+    (sidekick-user-model/get-by-id {:id ephemeral-creator-id})))
 
 (defn create-with-id!
   [{:keys [id title]}]

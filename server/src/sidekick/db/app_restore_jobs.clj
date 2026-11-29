@@ -19,7 +19,7 @@
 ;; Where uploaded zips are staged on disk until the restore reads them. The same
 ;; machine that received the upload runs the restore, so local disk is fine.
 (def ^{:tag File} upload-dir
-  (io/file (System/getProperty "java.io.tmpdir") "instant-restore-uploads"))
+  (io/file (System/getProperty "java.io.tmpdir") "sidekick-restore-uploads"))
 
 (defn store-zip!
   "Streams the uploaded zip to `<upload-dir>/<job-id>.zip` and returns the File."

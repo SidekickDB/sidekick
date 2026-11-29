@@ -41,7 +41,7 @@
                       id user-id])))
 
 (comment
-  (def user (sidekick-user-model/get-by-email {:email "alex@instantdb.com"}))
+  (def user (sidekick-user-model/get-by-email {:email "alex@example.com"}))
   (def record (create! {:user-id (:id user) :name "Default Token"}))
   (list-by-user-id! {:user-id (:id user)})
   (delete-by-id! {:id (:id record) :user-id (:id user)}))

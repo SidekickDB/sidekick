@@ -167,7 +167,7 @@
       (let [ctx {:db {:conn-pool (aurora/conn-pool :read)}
                  :app-id (:id app)
                  :attrs (attr-model/get-by-app-id (:id app))}
-            shapes [{:users {:$ {:where {:handle "alex" :email "alex@instantdb.com"}}
+            shapes [{:users {:$ {:where {:handle "alex" :email "alex@example.com"}}
                               :bookshelves {:$ {:where {:name "Nonfiction" :order 1}}
                                             :books {:$ {:where {:title {:$like "%"}}}
                                                     :bookshelves {}}}}}

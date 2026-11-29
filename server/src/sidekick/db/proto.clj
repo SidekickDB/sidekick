@@ -43,13 +43,13 @@
                                                                     [(TimestampProto/getDescriptor)]))]
     (.findMessageTypeByName file-desc "request")))
 
-(defn instant->timestamp ^Timestamp [^Instant time]
+(defn time->timestamp ^Timestamp [^Instant time]
   (.. (Timestamp/newBuilder)
       (setSeconds (.getEpochSecond time))
       (setNanos (.getNano time))
       (build)))
 
-(defn timestamp->instant ^Instant [^Timestamp time]
+(defn timestamp->time ^Instant [^Timestamp time]
   (Instant/ofEpochSecond (.getSeconds time)
                          (.getNanos time)))
 
@@ -69,7 +69,7 @@
         builder (DynamicMessage/newBuilder request-descriptor)]
     (doseq [field-name modified-fields]
       (.addRepeatedField builder modified-fields-desc field-name))
-    (.setField builder time-desc (instant->timestamp time))
+    (.setField builder time-desc (time->timestamp time))
     (when ip
       (.setField builder ip-desc ip))
     (when origin
