@@ -20,7 +20,7 @@
       (some-> res :body :app :id (#(app-model/delete-immediately-by-id! {:id %})))
       {:status (:status res)})
     (catch clojure.lang.ExceptionInfo e
-      (let [data (ex-data (or (ex/find-instant-exception e) e))]
+      (let [data (ex-data (or (ex/find-sidekick-exception e) e))]
         {:type (::ex/type data)
          :message (::ex/message data)}))))
 
