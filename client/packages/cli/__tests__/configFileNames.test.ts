@@ -95,7 +95,8 @@ describe('sidekick.config', () => {
       join(dir, `${OLD}config.json`),
       JSON.stringify({ apiURI: 'https://old.example' }),
     );
-    expect(await readInstantConfigFile()).toBeUndefined();
+    // It stops with a message instead (oldConfigFiles.test.ts).
+    await expect(readInstantConfigFile()).rejects.toThrow('Rename it to');
   });
 });
 
