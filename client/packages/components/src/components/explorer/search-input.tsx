@@ -65,7 +65,7 @@ function parseSearchQuery(s: string): ParsedQueryPart[] {
 function opToSideqlOp(op: ':' | '<' | '>'): '=' | '$gt' | '$lt' {
   switch (op) {
     case ':':
-      // Not really an sideql op, but we have special handling in
+      // Not really a sideql op, but we have special handling in
       // explorer.tsx to turn `=` into {k: v}
       return '=';
     case '<':

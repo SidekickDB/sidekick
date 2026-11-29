@@ -56,7 +56,7 @@ const ConvertPage: React.FC = () => {
         <div>
           <p className="my-2">Intended usage:</p>
           <code>
-            <li>1. Copy an `sideql_query` from a honeycomb trace</li>
+            <li>1. Copy a `sideql_query` from a honeycomb trace</li>
             <li>2. Paste it into this tool and click `Convert`</li>
             <li>3. Paste the output into the dashboard query inspector</li>
           </code>
