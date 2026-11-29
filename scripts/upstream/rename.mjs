@@ -294,6 +294,12 @@ export const ALLOWLIST = [
     /^\s*"instant-cli": "bin\/index\.js"/,
     "instant-cli binary alias",
   ],
+  // A code comment citing the upstream pull request that explains the hack.
+  [
+    "client/packages/cli/src/index.ts",
+    /^\s*\/\/ https:\/\/github\.com\/instantdb\/instant\/pull\/505\b/,
+    "upstream pull request cited in a comment",
+  ],
 ];
 
 const ALLOW_BY_PATH = new Map();
@@ -528,8 +534,6 @@ export const DOCS_HOST_PENDING = [
   "client/www/app/recipes/",
   "client/www/lib/intern/docs-feedback/",
   "client/www/recipes.ts",
-  // Card "Remove Instant: delete the Python SDK and its workflows".
-  "examples/python-script/",
 ];
 
 const inList = (list, f) =>
@@ -838,6 +842,17 @@ const LEFTOVER_CHECKS = [
     hint: () => "package metadata should point at SidekickDB/sidekick",
   },
   {
+    id: "upstream-repo-link",
+    // A link to upstream's GitHub organization that "repo-link" does not
+    // rewrite (a pull request, an issue, a commit list, .git, http://, a
+    // bare or differently cased host, another repository).
+    re: /(?:https?:\/\/)?(?:www\.)?github\.com\/instantdb\/[^\s)"'`<>\]]*/gi,
+    unmasked: true,
+    test: (_m, file) => isDocsHostPath(file),
+    hint: () =>
+      "link to upstream's GitHub: point it at https://github.com/SidekickDB/sidekick (repository, tree/main, blob/main) or remove it; a link that must stay goes in ALLOWLIST with a reason",
+  },
+  {
     id: "instant-site-link",
     // An instantdb.com link "docs-host" does not rewrite (essays, pricing,
     // Discord, the hosted dashboard, a docs link without a scheme).
@@ -866,7 +881,8 @@ export function scanLeftovers(file, text) {
     });
   }
   splitLines(text).forEach((line, i) => {
-    if (!/instantdb|instant-cli|instant-app/.test(line)) return;
+    if (!/instantdb|instant-cli|instant-app|github\.com\/instantdb/i.test(line))
+      return;
     if (lineIsProtected(file, line)) return;
     const scan = mask(file, line).masked;
     for (const c of LEFTOVER_CHECKS) {

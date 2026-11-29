@@ -1,7 +1,9 @@
 // Run with: node --test scripts/upstream/
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 import {
+  DOCS_HOST_PENDING,
   isExcluded,
   isMoveTarget,
   isUntouched,
@@ -596,7 +598,7 @@ test("docs links get SidekickDB's host only in the listed paths", () => {
     ["self-hosting/README.md", "https://www.instantdb.com/docs/x\n"],
     // Files another card deletes or renames keep their links until then.
     ["client/www/app/getadb/README.md", "https://www.instantdb.com/docs/x\n"],
-    ["examples/python-script/README.md", "https://www.instantdb.com/docs/x\n"],
+    ["client/www/recipes.ts", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/mcp/README.md", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/react/src/a.ts", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/platform/src/other.ts", "https://instantdb.com/docs\n"],
@@ -661,6 +663,64 @@ test("host rules run before the path rules: one pass, stable", () => {
     const once = norm(f, t);
     assert.equal(once, want, t);
     assert.equal(norm(f, once), once, t);
+  }
+});
+
+test("upstream GitHub links repo-link leaves alone are leftovers", () => {
+  const f = "client/www/components/x.tsx";
+  for (const t of [
+    "https://github.com/instantdb/instant/\n",
+    "https://github.com/instantdb/instant.git\n",
+    "http://github.com/instantdb/instant\n",
+    "see github.com/instantdb/instant\n",
+    "https://www.github.com/instantdb/instant\n",
+    "https://github.com/InstantDB/instant\n",
+    "https://github.com/instantdb/instant/commits/main\n",
+    "https://github.com/instantdb/instant/issues\n",
+    "https://github.com/instantdb/instant/pull/12\n",
+    "git clone https://github.com/instantdb/instant-examples\n",
+  ]) {
+    const out = norm(f, t);
+    assert.deepEqual(
+      scanLeftovers(f, out).map((l) => l.id),
+      ["upstream-repo-link"],
+      t,
+    );
+  }
+  // Rewritten links and links outside the docs-host paths are not reported.
+  assert.deepEqual(
+    scanLeftovers(f, norm(f, "https://github.com/instantdb/instant\n")),
+    [],
+  );
+  assert.deepEqual(
+    scanLeftovers(
+      "client/packages/react/src/a.ts",
+      "// https://github.com/instantdb/instant/pull/1\n",
+    ),
+    [],
+  );
+  // The one allowlisted citation of an upstream pull request.
+  assert.deepEqual(
+    scanLeftovers(
+      "client/packages/cli/src/index.ts",
+      "  // https://github.com/instantdb/instant/pull/505\n",
+    ),
+    [],
+  );
+});
+
+test("every DOCS_HOST_PENDING entry still names a tracked file", () => {
+  const tracked = execFileSync("git", ["ls-files"], {
+    cwd: new URL("../..", import.meta.url),
+    encoding: "utf8",
+  })
+    .split("\n")
+    .filter(Boolean);
+  for (const p of DOCS_HOST_PENDING) {
+    assert.ok(
+      tracked.some((f) => (p.endsWith("/") ? f.startsWith(p) : f === p)),
+      `${p} is gone: remove it from DOCS_HOST_PENDING`,
+    );
   }
 });
 

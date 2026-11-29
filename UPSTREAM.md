@@ -1210,6 +1210,12 @@ Instant-owned host; keep the `User-Agent` edit in `ai-chat`.
 What a visitor of the repository or of a package's npm page reads presents the
 project as SidekickDB:
 
+- `client/README.md`: title and first lines, and each line that named Instant
+  (the `www/` description, the homepage, the client logs, the publishing steps
+  with `SidekickDB/sidekick` and `sidekick-release-npm.yml`, the feedback app,
+  the questions line pointing at this repository's issues), each with a
+  `SidekickDB:` comment. The `api.instantdb.com` default it describes is not
+  changed yet.
 - `client/packages/*/README.md` of the 17 published packages: a plain-text
   header (package name, one line on the relation to InstantDB) instead of
   Instant's logo, badges and link row; docs links to
@@ -1334,21 +1340,23 @@ project as SidekickDB:
   mention the Python SDK.
 - Docs links in what the CLI and `create-sidekick-app` print and write, the
   headers `platform/src/perms.ts` and `schema.ts` generate (and their tests),
-  the MCP server, everything under `client/www/` (essays and archived emails
-  aside), `client/sandbox/` and `examples/` point at
+  the MCP server, everything under `client/www/`, `client/sandbox/` and
+  `examples/` except the files in `DOCS_HOST_PENDING` point at
   `https://sidekickdb.co/docs/...` with upstream's path, anchor and `.md`
   suffix. Other instantdb.com links there are removed: "get started for free
   at https://instantdb.com" in `examples/vercel-ai-sdk/src/prompts/system.txt`.
   The `docs-host` rule in `scripts/upstream/rename.mjs` (paths in
   `DOCS_HOST_PATHS`) rewrites such links, so `sync.mjs` applies it to every
   side of a conflict and `check.mjs` to upstream's new lines; any other
-  instantdb.com link in those paths is an `instant-site-link` leftover.
+  instantdb.com link in those paths is an `instant-site-link` leftover, and
+  any `github.com/instantdb/` link `repo-link` does not rewrite an
+  `upstream-repo-link` leftover (the rename tool's `ALLOWLIST` keeps the one
+  upstream pull request cited in `client/packages/cli/src/index.ts`).
   `api.instantdb.com` is a different host and is not touched here. To
   resolve such a leftover, remove the link or name the user's SidekickDB
   dashboard in words; never invent a URL. A new starter under `examples/` is
   covered already.
-- `self-hosting/README.md`, `client/README.md`, `server/README.md`: title and
-  first lines.
+- `self-hosting/README.md`, `server/README.md`: title and first lines.
 
 **Resolving:** keep SidekickDB's text. When upstream changes what a README
 says (a new API, a new SDK, a changed command), write that change into
@@ -1743,8 +1751,7 @@ instructions.
   `scripts/upstream/check.mjs`.
 - After changing the rules, run `node --test scripts/upstream/*.test.mjs` and
   `node scripts/upstream/normalize-rename.mjs --all --check`. On `main` the
-  second must report no leftovers and no files to change (apart from
-  `client/www/recipes.ts` until its fix merges). CI runs the tests
+  second must report no leftovers and no files to change. CI runs the tests
   (`sidekick-checks.yml`) but not the normalizer check; run that by hand.
 - The old-name check: `scripts/brand/check-old-name.mjs` (run by
   `sidekick-checks.yml`) fails when "instant", in any letter case, appears in a

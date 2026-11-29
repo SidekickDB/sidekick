@@ -5,6 +5,7 @@
 This houses SidekickDB's javascript monorepo! Here's the lay of the land:
 
 1. [`www/`](./www/)
+   <!-- SidekickDB: SidekickDB's frontend, not instantdb.com. -->
    1. This is a nextjs app. It’s SidekickDB's frontend: the dashboard, the site and the docs.
 2. [`packages/`](./packages/)
    1. These are where our client libraries live:
@@ -56,6 +57,8 @@ cd packages/create-sidekick-app && pnpm run dev
 
 ## Dashboard & Docs
 
+<!-- SidekickDB: the homepage, not Instant's. -->
+
 Visit [localhost:3000](http://localhost:3000), and you'll see the homepage. You can make changes to the marketing pages, dashboard, or docs here.
 
 If you press `cmd + shift + 9`, you'll also see a devtool window pop up. This can be useful if you want to enable feature flags.
@@ -71,6 +74,8 @@ localStorage.setItem('devBackend', true);
 Now all requests will go to your local backend at [localhost:8888](http://localhost:8888). If you haven't set up a local backend, follow the [server README](../server/README.md)
 
 ### Show client logs
+
+<!-- SidekickDB: names the SidekickDB client. -->
 
 The SidekickDB client can show development logs. You can turn this on by writing:
 
@@ -119,6 +124,8 @@ Check out the sandbox READMEs to see how to run them.
 
 We publish our packages through GitHub actions with [https://docs.npmjs.com/trusted-publishers](https://docs.npmjs.com/trusted-publishers).
 
+<!-- SidekickDB: SidekickDB's repository and release workflow. -->
+
 To publish a new package:
 
 1. Create the package on npm
@@ -136,6 +143,8 @@ complex pages or apps we separate logic across
 - `www/components` for React components
 - `www/pages` for Next.js pages
 
+<!-- SidekickDB: names a SidekickDB app. -->
+
 To illustrate a concrete example, providing feedback for the docs is powered by its own SidekickDB
 app! We also have an internal dashboard to view feedback. Some notes on how this
 is structured:
@@ -147,4 +156,6 @@ is structured:
 
 # Questions?
 
-If you have any questions, feel free to drop us a line on our [Discord](https://discord.com/invite/VU53p7uQcE)!
+<!-- SidekickDB: questions go to this repository's issues, not Instant's Discord. -->
+
+If you have any questions, open an issue on [GitHub](https://github.com/SidekickDB/sidekick/issues).
