@@ -37,6 +37,7 @@ export async function POST(request: NextRequest) {
           break;
         }
 
+        // SidekickDB: the Stripe metadata key is sidekickUserId.
         const userId = session.metadata?.sidekickUserId;
         if (!userId) break;
 

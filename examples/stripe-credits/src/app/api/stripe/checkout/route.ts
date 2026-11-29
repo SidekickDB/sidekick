@@ -26,6 +26,7 @@ export async function POST(request: NextRequest) {
     if (!customerId) {
       const customer = await stripe.customers.create({
         email: user.email || undefined,
+        // SidekickDB: the Stripe metadata key is sidekickUserId.
         metadata: { sidekickUserId: userId },
       });
       customerId = customer.id;

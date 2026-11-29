@@ -34,5 +34,8 @@ export default {
     "components/new-landing/{SocialProof,StartupShowcase,FirebaseTestimonial}.tsx with their images; a star-count " +
     "caller upstream adds uses SidekickDB/sidekick with no fallback number and hides the count when it is unavailable. " +
     "Sandbox and examples prose says SidekickDB and what a deployment needs (local backend, SIDEKICK_CLI_API_URI, " +
-    "apiURI, the deployment's email provider); take upstream's edit to such a sentence and say SidekickDB again.",
+    "apiURI, the deployment's email provider); take upstream's edit to such a sentence and say SidekickDB again. " +
+    "Sandbox auth pages and vanilla-js-vite read their test accounts from NEXT_PUBLIC_*/VITE_* variables and load " +
+    "no provider script without one; the Expo sandbox scheme is expo-sidekick; the Stripe metadata key is " +
+    "sidekickUserId. Keep the env reads and never take upstream's client IDs, keys or project IDs.",
 };

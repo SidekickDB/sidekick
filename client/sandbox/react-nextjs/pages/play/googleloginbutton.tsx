@@ -5,12 +5,13 @@ import { init, tx, id, User } from '@sidekickdb/react';
 import config from '../../config';
 import { MissingEnv } from '../../components/MissingEnv';
 
-// SidekickDB: test accounts come from .env, not upstream's.
-const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 import Link from 'next/link';
 // 2. Import Google login button
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 import { useState } from 'react';
+
+// SidekickDB: test accounts come from .env, not upstream's.
+const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 
 // 3. Get your app id
 const db = init(config);

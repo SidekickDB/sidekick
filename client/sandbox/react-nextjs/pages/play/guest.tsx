@@ -3,10 +3,6 @@ import { init, id } from '@sidekickdb/react';
 import config from '../../config';
 import { MissingEnv } from '../../components/MissingEnv';
 
-// SidekickDB: test accounts come from .env, not upstream's.
-const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
-const appleClientId = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID ?? '';
-const clerkPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? '';
 // Import Google OAuth components
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 // Import Clerk components
@@ -17,6 +13,11 @@ import {
   SignedOut as ClerkSignedOut,
   SignInButton,
 } from '@clerk/nextjs';
+
+// SidekickDB: test accounts come from .env, not upstream's.
+const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
+const appleClientId = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID ?? '';
+const clerkPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? '';
 
 const db = init(config);
 const { useAuth, auth } = db;
@@ -267,6 +268,8 @@ async function signInApplePopup() {
 
 function AppleLoginPopup() {
   useEffect(() => {
+    // SidekickDB: nothing is loaded from Apple without a client id.
+    if (!appleClientId) return;
     const scriptUrl =
       'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js';
     loadScript(scriptUrl, 'appleid_auth', () => {

@@ -3,9 +3,10 @@ import config from '../../config';
 import Link from 'next/link';
 import { MissingEnv } from '../../components/MissingEnv';
 
+import { useEffect, useState } from 'react';
+
 // SidekickDB: test accounts come from .env, not upstream's.
 const appleClientId = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID ?? '';
-import { useEffect, useState } from 'react';
 
 const db = init(config);
 
@@ -83,6 +84,8 @@ function Login() {
   );
 
   useEffect(() => {
+    // SidekickDB: nothing is loaded from Apple without a client id.
+    if (!appleClientId) return;
     const scriptUrl =
       'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js';
     loadScript(scriptUrl, 'appleid_auth', () => {

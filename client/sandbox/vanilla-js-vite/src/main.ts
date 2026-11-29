@@ -85,6 +85,18 @@ function renderSignInPage() {
       "Set VITE_GOOGLE_CLIENT_ID in this sandbox's .env to try Google sign-in.";
     return;
   }
+  // SidekickDB: Google's script loads only once a client id is set.
+  const gsi = document.createElement('script');
+  gsi.src = 'https://accounts.google.com/gsi/client';
+  gsi.onload = () => renderGoogleButton(googleClientId, nonce, googleButton);
+  document.head.appendChild(gsi);
+}
+
+function renderGoogleButton(
+  googleClientId: string,
+  nonce: string,
+  googleButton: HTMLElement,
+) {
   window.google.accounts.id.initialize({
     client_id: googleClientId,
     callback: (response: any) => {
@@ -96,15 +108,12 @@ function renderSignInPage() {
     },
     nonce: nonce,
   });
-  window.google.accounts.id.renderButton(
-    document.getElementById('google-one-tap')!,
-    {
-      theme: 'outline',
-      size: 'large',
-      type: 'standard',
-      width: 300,
-    },
-  );
+  window.google.accounts.id.renderButton(googleButton, {
+    theme: 'outline',
+    size: 'large',
+    type: 'standard',
+    width: 300,
+  });
 }
 
 function renderMagicCodePage(email: string) {
