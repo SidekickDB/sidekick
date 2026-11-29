@@ -898,9 +898,8 @@ test("storage names: databases, keys, cookie, flags and globals", () => {
   ];
   for (const [file, before, after] of cases)
     assert.equal(norm(file, before), after, file);
-  // Not the SQL tables (server/ is excluded) and not other words.
+  // Not the SQL tables (the SQL rules' in server/) and not other words.
   for (const [file, t] of [
-    ["server/src/instant/model/instant_user.clj", "from instant_user_refresh_tokens\n"],
     ["client/www/a.ts", "const x = my_instant_${y};\n"],
     ["client/www/a.ts", "const x = instant_logs;\n"],
     ["client/www/a.ts", "select * from instant_user_refresh_tokens;\n"],
