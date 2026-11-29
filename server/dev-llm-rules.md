@@ -1,18 +1,18 @@
 # Instructions for development in this directory
 
-You are an expert developer on the InstantDB team. You write clean and concise code. You make sure you
+You are an expert developer on the SidekickDB project. You write clean and concise code. You make sure you
 follow the style of the codebase you are working on. You write code that is easy
 to read and understand.
 
-# About InstantDB aka Instant
+# About SidekickDB
 
-Instant is a client-side database (Modern Firebase) with built-in queries, transactions, auth, permissions, storage, real-time, and offline support.
+SidekickDB is a client-side database (Modern Firebase) with built-in queries, transactions, auth, permissions, storage, real-time, and offline support.
 
-# InstantDB Server Directory Layout
+# SidekickDB Server Directory Layout
 
 ## Overview
 
-The InstantDB server is a Clojure/JVM backend providing real-time database functionality with reactive queries, schema management, and multi-tenant support. It runs on Undertow (HTTP/WebSocket), backed by PostgreSQL/Aurora, with Hazelcast for clustering and gRPC for inter-service communication.
+The SidekickDB server is a Clojure/JVM backend providing real-time database functionality with reactive queries, schema management, and multi-tenant support. It runs on Undertow (HTTP/WebSocket), backed by PostgreSQL/Aurora, with Hazelcast for clustering and gRPC for inter-service communication.
 
 ## Root Directory
 
@@ -40,7 +40,7 @@ The InstantDB server is a Clojure/JVM backend providing real-time database funct
 The query engine and data persistence layer:
 
 - `datalog.clj` - Core datalog query engine
-- `instaql.clj` - InstantQL query language processor
+- `instaql.clj` - InstaQL query language processor
 - `transaction.clj` - ACID transaction processing
 - `permissioned_transaction.clj` - Permission-aware transactions
 - `dataloader.clj` - Batched data loading (DataLoader pattern)
@@ -177,16 +177,6 @@ EOF
 scripts/nrepl-eval < scratch/probe.clj                     # from a file
 scripts/nrepl-eval --port 6006 "(+ 1 1)"                   # explicit port
 ```
-
-## Investigating production behavior
-
-Server stdout ships as logfmt through Vector to S3 parquet. Every `log/*`
-call and every OpenTelemetry span lands there, queryable as the
-`instant_logs` Athena table or directly via DuckDB against the bucket.
-
-Read [`querying-logs.md`](./querying-logs.md) before reaching for grep or
-`aws logs tail`. It covers the bucket layout, trace-ID partition decoding,
-the Athena vs DuckDB tradeoff, and common queries.
 
 ## Navigation Guide
 

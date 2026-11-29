@@ -5,7 +5,7 @@
 #   - the image release version tag check tests (scripts/release/*.test.mjs,
 #     with a stand-in registry);
 #   - scripts/upstream/check.mjs, which fails when a publishing job is
-#     re-enabled or an added line points at an Instant-owned host;
+#     re-enabled or an added line points at a host upstream owns;
 #   - on pull requests, scripts/upstream/divergence-entry.mjs, which fails
 #     when an inherited file changes without
 #     scripts/upstream/divergence-prs/<PR number>;

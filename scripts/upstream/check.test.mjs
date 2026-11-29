@@ -270,15 +270,66 @@ test("a new enabled job that publishes fails; gated it passes", () => {
 });
 
 test("a publish-only workflow regaining a push trigger fails", () => {
-  const r = withWorkflows((d) =>
-    edit(d, "sync-instant-skills.yml", "  # push:\n", "  push:\n"),
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sk-check-"));
+  try {
+    const dir = path.join(root, ".github/workflows");
+    fs.mkdirSync(dir, { recursive: true });
+    const wf = (on) =>
+      `name: x\non:\n${on}\njobs:\n  build:\n    if: false\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n`;
+    const opts = { dispatchOnly: ["publish-x.yml"] };
+    fs.writeFileSync(path.join(dir, "publish-x.yml"), wf("  workflow_dispatch:"));
+    assert.deepEqual(checkWorkflows(root, undefined, opts).failures, []);
+    fs.writeFileSync(
+      path.join(dir, "publish-x.yml"),
+      wf("  workflow_dispatch:\n  push:\n    branches: [main]"),
+    );
+    const r = checkWorkflows(root, undefined, opts);
+    assert.ok(
+      r.failures.some((f) =>
+        f.includes("triggers besides workflow_dispatch: push"),
+      ),
+      r.failures.join("\n"),
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("Instant's deleted workflows, jobs, steps and action fail if a sync brings them back", () => {
+  const job = (name) =>
+    `\n  ${name}:\n    if: false\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n`;
+  const r = withWorkflows(
+    (d) => {
+      fs.writeFileSync(
+        path.join(d, "sync-instant-skills.yml"),
+        "name: s\non:\n  workflow_dispatch:\njobs:\n  sync:\n    if: false\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n",
+      );
+      fs.appendFileSync(path.join(d, "js.yml"), job("vercel-preview"));
+      fs.appendFileSync(path.join(d, "clojure.yml"), job("publish-eb"));
+      edit(
+        d,
+        "clojure.yml",
+        "    - name: Install Clojure dependencies\n      working-directory: server\n      run: clojure -P\n",
+        "    - name: Get timings\n      run: echo hi\n\n    - name: Install Clojure dependencies\n      working-directory: server\n      run: clojure -P\n",
+      );
+    },
+    (root) => {
+      const a = path.join(root, ".github/actions/elastic-beanstalk");
+      fs.mkdirSync(a, { recursive: true });
+      fs.writeFileSync(path.join(a, "action.yml"), "name: eb\n");
+    },
   );
-  assert.ok(
-    r.failures.some((f) =>
-      f.includes("triggers besides workflow_dispatch: push"),
-    ),
-    r.failures.join("\n"),
-  );
+  for (const want of [
+    ".github/workflows/sync-instant-skills.yml: deleted from SidekickDB",
+    'job "vercel-preview" is deleted from SidekickDB',
+    'job "publish-eb" is deleted from SidekickDB',
+    'step "Get timings" in job "clj-check" is deleted from SidekickDB',
+    ".github/actions/elastic-beanstalk: deleted from SidekickDB",
+  ])
+    assert.ok(
+      r.failures.some((f) => f.includes(want)),
+      `${want}\n${r.failures.join("\n")}`,
+    );
 });
 
 test("schedule triggers fail anywhere", () => {

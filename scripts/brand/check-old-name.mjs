@@ -9,8 +9,8 @@
 //
 // What counts as the old name: the seven letters below in any letter case,
 // except inside "instantiate"-like and "instantaneous"-like words, which never
-// mean the name. Everything else is a match, "instantly" and the plain English
-// word included.
+// mean the name. Everything else is a match, the adverb ending in "ly" and
+// the plain English word included.
 //
 // Entries of old-name-allowlist.txt, read in order; the first entry that
 // covers a match decides:
