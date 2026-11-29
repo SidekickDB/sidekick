@@ -27,12 +27,12 @@
    (java.time Duration Instant)
    (java.util UUID)))
 
-(defmacro instant-ex-data [& body]
+(defmacro sidekick-ex-data [& body]
   `(try
      ~@body
      (catch Exception e#
-       (let [instant-ex# (ex/find-instant-exception e#)]
-         (ex-data instant-ex#)))))
+       (let [sidekick-ex# (ex/find-sidekick-exception e#)]
+         (ex-data sidekick-ex#)))))
 
 (defn pretty-perm-q [{:keys [app-id current-user]} q]
   (let [attrs (attr-model/get-by-app-id app-id)]
@@ -237,9 +237,9 @@
      ~@body
      false
      (catch Exception e#
-       (let [instant-ex# (ex/find-instant-exception e#)]
-         (if (= ::ex/permission-denied (::ex/type (ex-data instant-ex#)))
-           instant-ex#
+       (let [sidekick-ex# (ex/find-sidekick-exception e#)]
+         (if (= ::ex/permission-denied (::ex/type (ex-data sidekick-ex#)))
+           sidekick-ex#
            (throw e#))))))
 
 (defmacro perm-pass? [& body]
@@ -250,9 +250,9 @@
      ~@body
      false
      (catch Exception e#
-       (let [instant-ex# (ex/find-instant-exception e#)]
-         (if (= ::ex/validation-failed (::ex/type (ex-data instant-ex#)))
-           instant-ex#
+       (let [sidekick-ex# (ex/find-sidekick-exception e#)]
+         (if (= ::ex/validation-failed (::ex/type (ex-data sidekick-ex#)))
+           sidekick-ex#
            (throw e#))))))
 
 (defmacro timeout-err? [& body]
@@ -260,9 +260,9 @@
      ~@body
      false
      (catch Exception e#
-       (let [instant-ex# (ex/find-instant-exception e#)]
-         (if (= ::ex/timeout (::ex/type (ex-data instant-ex#)))
-           instant-ex#
+       (let [sidekick-ex# (ex/find-sidekick-exception e#)]
+         (if (= ::ex/timeout (::ex/type (ex-data sidekick-ex#)))
+           sidekick-ex#
            (throw e#))))))
 
 (defn in-memory-sketches-for-app [app-id]

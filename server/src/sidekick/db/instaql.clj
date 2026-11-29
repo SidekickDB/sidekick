@@ -28,7 +28,7 @@
    [sidekick.util.uuid :as uuid-util]
    [sidekick.system-catalog :as system-catalog]
    [medley.core :refer [update-existing-in assoc-some]]
-   [sidekick.storage.s3 :as instant-s3]
+   [sidekick.storage.s3 :as sidekick-s3]
    [sidekick.comment :as c])
   (:import
    (sidekick.db.cel RateLimitBucket)
@@ -1061,7 +1061,7 @@
       (conj join-rows
             [[eid
               $file-url-attr-id
-              (instant-s3/create-signed-download-url! app-id location-id)
+              (sidekick-s3/create-signed-download-url! app-id location-id)
               t]]))))
 
 (defn remove-location-id-from-join-rows  [join-rows]

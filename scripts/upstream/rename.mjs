@@ -443,6 +443,55 @@ export const SERVER_TEXT_RULES = [
     re: /\b(?:([Aa])n )?Instant ([Ss]equence [Nn]umber)\b/g,
     to: (_m, a, rest) => `${a ? `${a} ` : ""}${rest}`,
   },
+  {
+    id: "config-app-name",
+    // config/instant-config-app-id and the local instant-config-app.
+    re: /(?<![\w-])instant-config-app(?![\w])/g,
+    to: "sidekick-config-app",
+  },
+  {
+    id: "internal-ex",
+    // instant-ex, instant-ex-data, find-instant-exception,
+    // handle-instant-exception, ::instant-exception, instant-error. Not the
+    // log prefix "[instant-exception]" or span names such as
+    // "instant-ex/bad-request", which log searches use.
+    // Only these names: an optional find-/handle- prefix, then ex, ex-data,
+    // ex->..., exception or error. "[instant-exception]" (also escaped in a
+    // regex) is the log prefix and stays.
+    re: /(?<![\w-])(find-|handle-)?instant-(ex-data|ex|exception|error)(?![\w/]|-(?!>))/g,
+    to: (m, prefix, word, at, str) =>
+      word === "exception" && !prefix && /\[$/.test(str.slice(0, at))
+        ? m
+        : `${prefix || ""}sidekick-${word}`,
+  },
+  {
+    id: "verified-names",
+    // The server's own verification of a custom sender: instant-verified?
+    // (dash/routes.clj) and instant-verified-sender? (magic_code_auth.clj).
+    re: /(?<![\w-])instant-verified(-sender)?\?/g,
+    to: "server-verified$1?",
+  },
+  {
+    id: "internal-alias",
+    // [sidekick.storage.s3 :as instant-s3], [... app-members :as
+    // instant-app-members], [... org-members :as instant-org-members].
+    re: /(?<![\w-])instant-(s3|app-members|org-members)(?![\w-])/g,
+    to: "sidekick-$1",
+  },
+  {
+    id: "cel-names",
+    // Server-built CEL names, never written by a user or stored: the
+    // DataKey field (instant-attr, .instant_attr) and the date function of
+    // the InstaQL topic compiler (instant_date_eq, _instant_date_eq_dyn_int,
+    // instant-date-eq-fn-decl).
+    re: /\binstant([-_])attr\b|(?<![\w-])instant([-_])date([-_])eq(?=$|[^\w-]|-fn-(?:decl|binding)\b)|(?<=\b_)instant(_date_eq_dyn_int)\b/g,
+    to: (_m, a, b, c, d) =>
+      a
+        ? `checked${a}attr`
+        : d
+          ? `sidekick${d}`
+          : `sidekick${b}date${c}eq`,
+  },
 ];
 
 // The namespace directories under server/src/instant and server/test/instant.
@@ -820,6 +869,28 @@ const WIRE_RULES = [
     // Cross-tab runtime channel name.
     re: /(BroadcastChannel\(\s*)(['"`])@instantdb\2(\s*\))/g,
     to: "$1$2@sidekickdb$2$3",
+  },
+  {
+    id: "config-app-key",
+    // The key of the config app's id in the /dash response, read by the
+    // dashboard's deployment settings page.
+    re: /\binstant_config_app_id\b/g,
+    to: "sidekick_config_app_id",
+  },
+  {
+    id: "sender-verification-key",
+    // The server's own verification of a custom sender in the
+    // sender-verification response, {:instant {:verified? ...}}, is under
+    // "server" (the provider's is under "verification"), for the server, the
+    // dashboard and the CLI.
+    re: /:instant(?= \{:verified\?)|(?<=\?\.|\.)instant(?=\??\.?\[['"]verified\?['"]\])|\binstant(?=\??: \{ ?['"]verified\?['"])/g,
+    to: (m) => (m.startsWith(":") ? ":server" : "server"),
+  },
+  {
+    id: "sender-verification-schema",
+    re: /^(\s*)instant(: Schema\.Struct\(\{)/,
+    to: "$1server$2",
+    only: (file) => file === "client/packages/cli/src/lib/email.ts",
   },
   {
     id: "session-key",
@@ -1430,6 +1501,8 @@ const TRIGGER = new RegExp(
     "-instant",
     "instant-standalone",
     "Instant [Ss]equence",
+    "instant[-_]",
+    String.raw`instant\??[.:\[]`,
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
   ].join("|"),
 );

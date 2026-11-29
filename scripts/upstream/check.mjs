@@ -108,6 +108,9 @@ export const REMOVED_PATHS = [
   "server/scripts/prod_tunnel.sh",
   "server/scripts/tail_web.sh",
   "server/scripts/tests/",
+  // upstream's getadb.com service (its server code; the sync moves upstream's
+  // server/src/instant/ copy here).
+  "server/src/sidekick/dash/get_a_db.clj",
   "server/vector.yaml",
 ];
 

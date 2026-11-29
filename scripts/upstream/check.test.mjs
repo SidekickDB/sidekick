@@ -411,6 +411,8 @@ test("files of upstream's deleted hosting fail if a sync brings them back", () =
       "server/infrastructure.md",
       "client/fly.toml.example",
       "server/src/instant/core.clj",
+      "server/src/sidekick/dash/get_a_db.clj",
+      "server/src/sidekick/dash/routes.clj",
     ]).map((f) => f.split(":")[0]),
     [
       "server/.platform/hooks/new.sh",
@@ -418,6 +420,7 @@ test("files of upstream's deleted hosting fail if a sync brings them back", () =
       "server/refinery/new.yaml",
       "client/fly.toml",
       "server/Dockerfile",
+      "server/src/sidekick/dash/get_a_db.clj",
     ],
   );
   // None of them is in the tree now.

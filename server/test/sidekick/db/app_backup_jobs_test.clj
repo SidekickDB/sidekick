@@ -7,7 +7,7 @@
    [sidekick.db.app-backup-jobs :as app-backup-jobs]
    [sidekick.model.app :as app-model]
    [sidekick.util.async :as ua]
-   [sidekick.util.test :refer [instant-ex-data wait-for]]))
+   [sidekick.util.test :refer [sidekick-ex-data wait-for]]))
 
 (def ^:private wait-timeout 10000)
 
@@ -112,7 +112,7 @@
         (fn [[app]]
           (try
             (app-backup-jobs/enqueue! {:app-id (:id app)})
-            (let [err (instant-ex-data
+            (let [err (sidekick-ex-data
                        (app-backup-jobs/enqueue! {:app-id (:id app)}))]
               (is (= :sidekick.util.exception/validation-failed
                      (:sidekick.util.exception/type err)))
@@ -182,7 +182,7 @@
     (testing "enqueuing a backup fails with a clear message and creates no job"
       (with-apps 1
         (fn [[app]]
-          (let [err (instant-ex-data
+          (let [err (sidekick-ex-data
                      (app-backup-jobs/enqueue! {:app-id (:id app)}))]
             (is (= :sidekick.util.exception/validation-failed
                    (:sidekick.util.exception/type err)))
@@ -191,7 +191,7 @@
           (is (empty? (app-backup-jobs/get-active-for-client (:id app)))))))
 
     (testing "reading a backup's bucket fails with the same message"
-      (let [err (instant-ex-data (backup/backups-bucket-name!))]
+      (let [err (sidekick-ex-data (backup/backups-bucket-name!))]
         (is (= :sidekick.util.exception/validation-failed
                (:sidekick.util.exception/type err)))
         (is (re-find #"S3_APP_BACKUPS_BUCKET"

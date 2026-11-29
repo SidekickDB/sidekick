@@ -9,14 +9,14 @@
             [sidekick.db.indexing-jobs :as indexing-jobs]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.model.app :as app-model]
-            [sidekick.model.app-members :as instant-app-members]
-            [sidekick.model.sidekick-stripe-customer :as sidekick-stripe-customer-model]
-            [sidekick.model.sidekick-subscription :as sidekick-subscription-model]
-            [sidekick.model.sidekick-user :as sidekick-user-model]
-            [sidekick.model.sidekick-user-refresh-token :as sidekick-user-refresh-token-model]
+            [sidekick.model.app-members :as sidekick-app-members]
+            [sidekick.model.instant-stripe-customer :as instant-stripe-customer-model]
+            [sidekick.model.instant-subscription :as instant-subscription-model]
+            [sidekick.model.instant-user :as instant-user-model]
+            [sidekick.model.instant-user-refresh-token :as instant-user-refresh-token-model]
             [sidekick.model.member-invites :as member-invites]
             [sidekick.model.org :as org-model]
-            [sidekick.model.org-members :as instant-org-members]
+            [sidekick.model.org-members :as sidekick-org-members]
             [sidekick.model.rule :as rule-model]
             [sidekick.plans :as plans]
             [sidekick.stripe :as stripe]
@@ -261,7 +261,7 @@
                    :inviter-id (:creator_id app)
                    :role role
                    :email (:email invitee)})
-          member (instant-app-members/create!
+          member (sidekick-app-members/create!
                   {:app-id app-id
                    :user-id (:id invitee)
                    :role role})
@@ -286,7 +286,7 @@
             :invitee-req invitee-req})
         (finally
           (app-model/delete-immediately-by-id! {:id app-id})
-          (instant-app-members/delete! {:id (:id member)
+          (sidekick-app-members/delete! {:id (:id member)
                                         :app-id app-id})
           (member-invites/delete-by-id! {:id (:id invite)}))))))
 
@@ -323,10 +323,10 @@
                               (sql/do-execute! (aurora/conn-pool :write) ["update orgs set subscription_id = ?::uuid where id = ?::uuid"
                                                                           (:id subscription)
                                                                           (:id org)])
-                              (instant-org-members/create! {:org-id (:id org)
+                              (sidekick-org-members/create! {:org-id (:id org)
                                                             :user-id (:id collaborator)
                                                             :role "collaborator"})
-                              (instant-org-members/create! {:org-id (:id org)
+                              (sidekick-org-members/create! {:org-id (:id org)
                                                             :user-id (:id admin)
                                                             :role "admin"}))
                             (f {:app app

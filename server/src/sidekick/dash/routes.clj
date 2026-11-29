@@ -33,7 +33,7 @@
             [sidekick.model.app-email-verification :as app-email-verification]
             [sidekick.model.app-email-verification-code :as app-email-verification-code]
             [sidekick.model.app-file :as app-file-model]
-            [sidekick.model.app-members :as instant-app-members]
+            [sidekick.model.app-members :as sidekick-app-members]
             [sidekick.model.app-oauth-client :as app-oauth-client-model]
             [sidekick.model.app-oauth-service-provider :as app-oauth-service-provider-model]
             [sidekick.model.app-user-magic-code :as app-user-magic-code-model]
@@ -50,7 +50,7 @@
             [sidekick.model.member-invites :as member-invites-model]
             [sidekick.model.oauth-app :as oauth-app-model]
             [sidekick.model.org :as org-model]
-            [sidekick.model.org-members :as instant-org-members]
+            [sidekick.model.org-members :as sidekick-org-members]
             [sidekick.model.outreach :as outreach-model]
             [sidekick.model.rule :as rule-model]
             [sidekick.model.schema :as schema-model]
@@ -243,7 +243,7 @@
   (let [email (ex/get-param! req [:body :email] email/coerce)
         ;; Use the config app for the rate limit so that we can share the
         ;; same rate-limiting infra as the app's magic codes
-        _ (check-send-rate-limit! {:app-id config/instant-config-app-id
+        _ (check-send-rate-limit! {:app-id config/sidekick-config-app-id
                                    :email email})
         existing-user (sidekick-user-model/get-by-email {:email email})
         _ (when-not existing-user
@@ -281,7 +281,7 @@
   (let [email (ex/get-param! req [:body :email] email/coerce)
         ;; Use the config app for the rate limit so that we can share the
         ;; same rate-limiting infra as the app's magic codes
-        _ (check-verify-rate-limit! {:app-id config/instant-config-app-id
+        _ (check-verify-rate-limit! {:app-id config/sidekick-config-app-id
                                      :email email})
         code (ex/get-param! req [:body :code] string-util/safe-trim)
         {user-id :user_id} (sidekick-user-magic-code-model/consume!
@@ -457,12 +457,12 @@
 (defn dash-get [req]
   (let [{:keys [id email]} (req->auth-user! req)
         apps (app-model/get-all-for-user {:user-id id})
-        instant-config-app-id config/instant-config-app-id
-        instant-config-app (app-model/get-by-id
-                            {:id instant-config-app-id})
+        sidekick-config-app-id config/sidekick-config-app-id
+        sidekick-config-app (app-model/get-by-id
+                            {:id sidekick-config-app-id})
         superuser (boolean
-                   (and instant-config-app
-                        (= id (:creator_id instant-config-app))))
+                   (and sidekick-config-app
+                        (= id (:creator_id sidekick-config-app))))
         orgs (org-model/get-all-for-user {:user-id id})
         profile (sidekick-profile-model/get-by-user-id {:user-id id})
         invites (member-invites-model/get-pending-for-invitee {:email email})]
@@ -473,7 +473,7 @@
               :profile profile
               :invites invites
               :user {:id id :email email}}
-       superuser (assoc :instant_config_app_id instant-config-app-id)))))
+       superuser (assoc :sidekick_config_app_id sidekick-config-app-id)))))
 
 (defn me-get [req]
   (let [user (req->auth-user! req)]
@@ -1267,11 +1267,11 @@
              tx-conn
              {:id app_id
               :new-creator-id user-id})
-            (instant-app-members/create! tx-conn {:user-id user-id
+            (sidekick-app-members/create! tx-conn {:user-id user-id
                                                   :app-id app_id
                                                   :role invitee_role}))
 
-          :org (instant-org-members/create! tx-conn {:user-id user-id
+          :org (sidekick-org-members/create! tx-conn {:user-id user-id
                                                      :org-id org_id
                                                      :role invitee_role}))))
     (response/ok {})))
@@ -1336,7 +1336,7 @@
         {:keys [type member-id member-role user-role foreign-key]}
         (cond (get-in req [:params :app_id])
               (let [{:keys [app role]} (req->app-and-user! :collaborator req)
-                    member (-> (instant-app-members/get-by-id {:app-id (:id app)
+                    member (-> (sidekick-app-members/get-by-id {:app-id (:id app)
                                                                :id member-id-param})
                                (ex/assert-record! :app-member {:params {:id member-id-param}}))]
                 {:type :app
@@ -1347,7 +1347,7 @@
 
               (get-in req [:params :org_id])
               (let [{:keys [org role]} (req->org-and-user! :collaborator req)
-                    member (-> (instant-org-members/get-by-id {:org-id (:id org)
+                    member (-> (sidekick-org-members/get-by-id {:org-id (:id org)
                                                                :id member-id-param})
                                (ex/assert-record! :org-member {:params {:id member-id-param}}))]
                 {:type :org
@@ -1360,8 +1360,8 @@
 
     (assert-least-privilege! (keyword member-role) (keyword user-role))
     (case type
-      :app (instant-app-members/delete! {:id member-id :app-id foreign-key})
-      :org (instant-org-members/delete! {:id member-id :org-id foreign-key}))
+      :app (sidekick-app-members/delete! {:id member-id :app-id foreign-key})
+      :org (sidekick-org-members/delete! {:id member-id :org-id foreign-key}))
     (response/ok {})))
 
 (comment
@@ -1378,7 +1378,7 @@
     (let [{:keys [type foreign-key member-id member-role user-role]}
           (cond (get-in req [:params :app_id])
                 (let [{:keys [app role]} (req->app-and-user! :admin req)
-                      member (-> (instant-app-members/get-by-id {:app-id (:id app)
+                      member (-> (sidekick-app-members/get-by-id {:app-id (:id app)
                                                                  :id member-id-param})
                                  (ex/assert-record! :app-member {:params {:id member-id-param}}))]
                   {:type :app
@@ -1389,7 +1389,7 @@
 
                 (get-in req [:params :org_id])
                 (let [{:keys [org role]} (req->org-and-user! :admin req)
-                      member (-> (instant-org-members/get-by-id {:org-id (:id org)
+                      member (-> (sidekick-org-members/get-by-id {:org-id (:id org)
                                                                  :id member-id-param})
                                  (ex/assert-record! :org-member {:params {:id member-id-param}}))]
                   {:type :org
@@ -1402,10 +1402,10 @@
       (assert-least-privilege! (keyword role-param) (keyword user-role))
       (assert-least-privilege! (keyword member-role) (keyword user-role))
       (case type
-        :app (instant-app-members/update-role {:id member-id
+        :app (sidekick-app-members/update-role {:id member-id
                                                :role role-param
                                                :app-id foreign-key})
-        :org (instant-org-members/update-role {:id member-id
+        :org (sidekick-org-members/update-role {:id member-id
                                                :role role-param
                                                :org-id foreign-key}))
       (response/ok {}))))
@@ -1462,13 +1462,13 @@
 
 (defn sender-verification-get [req]
   (let [{{app-id :id} :app} (req->app-accepting-superadmin-or-ref-token! :admin :apps/read req)
-        {postmark-id :postmark_id sender-email :email instant-verified? :verification_verified}
+        {postmark-id :postmark_id sender-email :email server-verified? :verification_verified}
         (app-email-verification/get-by-app-id-and-email-type-with-template
          {:app-id app-id :email-type "magic-code"})
         ;; SidekickDB: a clear error instead of a Postmark call that cannot work.
         _ (when postmark-id
             (app-email-sender-model/assert-custom-sender-available! sender-email))]
-    (response/ok {:instant {:verified? instant-verified?}
+    (response/ok {:server {:verified? server-verified?}
                   :verification (when postmark-id
                                   (-> (postmark/get-sender! {:id postmark-id})
                                       :body

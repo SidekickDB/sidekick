@@ -41,9 +41,9 @@
      ::bootstrap-config-app-lock
      conn
      ["SELECT pg_advisory_xact_lock(hashtext(?))"
-      "sidekick-config-bootstrap"])
-    (when-not (app-model/get-by-id conn {:id config/instant-config-app-id})
-      (config-app/create! conn {:id config/instant-config-app-id
+      "instant-config-bootstrap"])
+    (when-not (app-model/get-by-id conn {:id config/sidekick-config-app-id})
+      (config-app/create! conn {:id config/sidekick-config-app-id
                                 :creator-id test-user-id})))
   (core/start)
   (system-catalog-migration/ensure-attrs-on-system-catalog-app)

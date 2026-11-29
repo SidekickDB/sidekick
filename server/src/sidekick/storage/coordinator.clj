@@ -1,6 +1,6 @@
 (ns sidekick.storage.coordinator
   (:require [sidekick.flags :as flags]
-            [sidekick.storage.s3 :as instant-s3]
+            [sidekick.storage.s3 :as sidekick-s3]
             [sidekick.model.app-file :as app-file-model]
             [sidekick.model.rule :as rule-model]
             [sidekick.storage.beta :as storage-beta]
@@ -49,10 +49,10 @@
                                           :path path
                                           :current-user current-user}))
   (let [location-id (str (random-uuid))
-        _ (instant-s3/upload-file-to-s3 (assoc ctx :location-id location-id) file)
+        _ (sidekick-s3/upload-file-to-s3 (assoc ctx :location-id location-id) file)
         _ (when-let [copy-bucket (flags/copy-file-bucket app-id)]
             (try
-              (instant-s3/copy-file {:destination-bucket copy-bucket
+              (sidekick-s3/copy-file {:destination-bucket copy-bucket
                                      :app-id app-id
                                      :location-id location-id
                                      :access-key (config/s3-storage-access-key)
@@ -62,10 +62,10 @@
                 ;; file record, so delete it (best-effort) to avoid orphaning
                 ;; it in S3, then surface the original copy error.
                 (try
-                  (instant-s3/delete-file! app-id location-id)
+                  (sidekick-s3/delete-file! app-id location-id)
                   (catch Throwable _ nil))
                 (throw e))))
-        metadata (instant-s3/get-object-metadata app-id location-id)]
+        metadata (sidekick-s3/get-object-metadata app-id location-id)]
     (try
       (app-file-model/create!
        {:app-id app-id
@@ -143,7 +143,7 @@
                                         :path path
                                         :current-user current-user}))
   (let [{:keys [location-id]} (app-file-model/get-by-path {:app-id app-id :path path})]
-    (instant-s3/create-signed-download-url! app-id location-id)))
+    (sidekick-s3/create-signed-download-url! app-id location-id)))
 
 (defn coerce-content-type [s]
   (let [coerced (string-util/coerce-non-blank-str s)]

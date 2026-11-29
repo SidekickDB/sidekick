@@ -227,7 +227,7 @@
 
 (defn db-read-level [app-id]
   (if (and (flags/toggled? :refresh-from-replica)
-           (not= app-id config/instant-config-app-id))
+           (not= app-id config/sidekick-config-app-id))
     :read-replica
     :read))
 
@@ -1166,11 +1166,11 @@
 
 (declare on-close)
 
-(defn- handle-instant-exception [store session app-id original-event instant-ex debug-info]
+(defn- handle-sidekick-exception [store session app-id original-event sidekick-ex debug-info]
   (let [sess-id (:session/id session)
         q (:receive-q (:session/socket session))
         {:keys [client-event-id]} original-event
-        {:keys [::ex/type ::ex/message ::ex/hint] :as err-data} (ex-data instant-ex)]
+        {:keys [::ex/type ::ex/message ::ex/hint] :as err-data} (ex-data sidekick-ex)]
     (tracer/add-data! {:attributes {:err-data (pr-str err-data)}})
     (if (= :error (:op original-event))
       ;; Don't send an error if we failed to send the error or we'll get into an
@@ -1211,18 +1211,18 @@
         (::ex/socket-missing
          ::ex/connection-closed)
         (do
-          (tracer/record-exception-span! instant-ex
+          (tracer/record-exception-span! sidekick-ex
                                          {:name "receive-worker/socket-unreachable"})
           (when-let [socket (:session/socket session)]
             (on-close store socket)))
 
         (::ex/session-missing
          ::ex/socket-error)
-        (tracer/record-exception-span! instant-ex
+        (tracer/record-exception-span! sidekick-ex
                                        {:name "receive-worker/socket-unreachable"})
 
         (do
-          (tracer/add-exception! instant-ex {:escaping? false})
+          (tracer/add-exception! sidekick-ex {:escaping? false})
           (receive-queue/put! q
                               {:op :error
                                :app-id app-id
@@ -1325,18 +1325,18 @@
             (catch Throwable e
               (tracer/record-info! {:name "caught-throwable"})
               (let [original-event event
-                    instant-ex (ex/find-instant-exception e)
+                    sidekick-ex (ex/find-sidekick-exception e)
                     root-err (root-cause e)
                     app-id (some-> (rs/session store (:session/id session))
                                    :session/auth
                                    :app
                                    :id)]
                 (cond
-                  instant-ex (handle-instant-exception store
+                  sidekick-ex (handle-sidekick-exception store
                                                        session
                                                        app-id
                                                        original-event
-                                                       instant-ex
+                                                       sidekick-ex
                                                        @debug-info)
                   :else (handle-uncaught-err session
                                              app-id

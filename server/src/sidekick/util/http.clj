@@ -145,8 +145,8 @@
           (tracer/add-data! {:attributes {:status status}})
           response)))))
 
-(defn- instant-ex->bad-request [instant-ex]
-  (let [{:keys [::ex/type ::ex/message ::ex/hint ::ex/trace-id]} (ex-data instant-ex)]
+(defn- sidekick-ex->bad-request [sidekick-ex]
+  (let [{:keys [::ex/type ::ex/message ::ex/hint ::ex/trace-id]} (ex-data sidekick-ex)]
     (condp contains? type
       ex/bad-request-types
       (cond-> {:type (keyword (name type))
@@ -171,16 +171,16 @@
     1. Log the exception 
     2. Return an appropriate HTTP response 
 
-   Some `instant-ex` exceptions are converted to bad-requests."
+   Some `sidekick-ex` exceptions are converted to bad-requests."
   [handler]
   (fn [request]
     (try
       (handler request)
       (catch Exception e
-        (let [instant-ex (ex/find-instant-exception e)
-              {::ex/keys [type message hint trace-id]} (ex-data instant-ex)
-              bad-request (when instant-ex
-                            (instant-ex->bad-request instant-ex))]
+        (let [sidekick-ex (ex/find-sidekick-exception e)
+              {::ex/keys [type message hint trace-id]} (ex-data sidekick-ex)
+              bad-request (when sidekick-ex
+                            (sidekick-ex->bad-request sidekick-ex))]
           (tracer/add-data! {:attributes {::ex/type type
                                           ::ex/message message
                                           ::ex/hint hint}})
@@ -205,7 +205,7 @@
                                   (response/bad-request bad-request)))
 
             ;; SidekickDB: no :debug-uri in the hint (upstream links to its debug page).
-            instant-ex (do (tracer/add-exception! instant-ex {:escaping? false})
+            sidekick-ex (do (tracer/add-exception! sidekick-ex {:escaping? false})
                            (response/internal-server-error
                             (cond-> {:type (keyword (name type))
                                      :message message

@@ -41,7 +41,7 @@
    [sidekick.model.schema :as schema-model]
    [clojure.string :as string]
    [sidekick.storage.coordinator :as storage-coordinator]
-   [sidekick.storage.s3 :as instant-s3]
+   [sidekick.storage.s3 :as sidekick-s3]
    [clojure.walk :as w]
    [sidekick.reactive.ephemeral :as eph]
    [medley.core :as medley]
@@ -732,7 +732,7 @@
 ;; Legacy StorageFile format that was only used by the list() endpoint
 (defn legacy-storage-file-format
   [app-id file]
-  (let [object-key (instant-s3/->object-key app-id (:location-id file))]
+  (let [object-key (sidekick-s3/->object-key app-id (:location-id file))]
     {:key object-key
      :name (:path file)
      :size (:size file)

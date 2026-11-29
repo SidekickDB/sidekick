@@ -2061,3 +2061,161 @@ test("server text: signing-instant, the uberjar and the ISN expansion", () => {
     isn,
   );
 });
+
+test("server internal names: config app, exceptions, aliases, CEL names", () => {
+  // Lines from server/.
+  const cases = [
+    ["(def instant-config-app-id", "(def sidekick-config-app-id"],
+    [
+      "       superuser (assoc :instant_config_app_id instant-config-app-id)))))",
+      "       superuser (assoc :sidekick_config_app_id sidekick-config-app-id)))))",
+    ],
+    [
+      "        instant-config-app (app-model/get-by-id",
+      "        sidekick-config-app (app-model/get-by-id",
+    ],
+    [
+      "(defn- instant-ex->bad-request [instant-ex]",
+      "(defn- sidekick-ex->bad-request [sidekick-ex]",
+    ],
+    [
+      "        (let [instant-ex (ex/find-instant-exception e)",
+      "        (let [sidekick-ex (ex/find-sidekick-exception e)",
+    ],
+    [
+      "        (is (= x (test-util/instant-ex-data (f))))",
+      "        (is (= x (test-util/sidekick-ex-data (f))))",
+    ],
+    [
+      "(s/def ::instant-exception (s/keys))",
+      "(s/def ::sidekick-exception (s/keys))",
+    ],
+    [
+      "        instant-error (deref (IExecutorService/.submitToMember executor",
+      "        sidekick-error (deref (IExecutorService/.submitToMember executor",
+    ],
+    [
+      "   [sidekick.storage.s3 :as instant-s3]",
+      "   [sidekick.storage.s3 :as sidekick-s3]",
+    ],
+    [
+      "      (instant-org-members/create! {:org-id (:id org)",
+      "      (sidekick-org-members/create! {:org-id (:id org)",
+    ],
+    [
+      "(deftype DataKey [data-key instant-attr]",
+      "(deftype DataKey [data-key checked-attr]",
+    ],
+    ["      attr (.instant_attr x)]", "      attr (.checked_attr x)]"],
+    [
+      '           (b/call "instant_date_eq" left (normalize-date-literal! v-data))',
+      '           (b/call "sidekick_date_eq" left (normalize-date-literal! v-data))',
+    ],
+    ['      "_instant_date_eq_dyn_int"', '      "_sidekick_date_eq_dyn_int"'],
+    [
+      "(def ^:private ^CelFunctionDecl instant-date-eq-fn-decl",
+      "(def ^:private ^CelFunctionDecl sidekick-date-eq-fn-decl",
+    ],
+  ];
+  for (const [from, to] of cases)
+    assert.equal(
+      norm("server/src/sidekick/a.clj", `${from}\n`),
+      `${to}\n`,
+      from,
+    );
+  // The log prefix and span names stay (log searches use them), and so do
+  // the names this pull request leaves for later.
+  for (const l of [
+    '     (throw (ex-info (str "[instant-exception] " message)',
+    '               "[instant-exception] Record not found: app-user-magic-code",',
+    '  (tracer/record-exception-span! e {:name "instant-ex/bad-request"})',
+    '  (.setFullMethodName "InstantStreams/Subscribe")',
+    '  :or {instance-name "instant-hz-v3"',
+    "(def instant-on-instant-app-id",
+    '(def cookie-value-prefix "instantdb_")',
+  ])
+    assert.equal(norm("server/src/sidekick/a.clj", `${l}\n`), `${l}\n`, l);
+  // The dashboard reads the same key.
+  assert.equal(
+    norm(
+      "client/www/pages/intern/deployment-settings.tsx",
+      "    (app) => app.id === data.instant_config_app_id,\n",
+    ),
+    "    (app) => app.id === data.sidekick_config_app_id,\n",
+  );
+  assert.equal(
+    norm("client/www/lib/types.ts", "  instant_config_app_id?: string;\n"),
+    "  sidekick_config_app_id?: string;\n",
+  );
+});
+
+test("the server's own sender verification is under server, on every side", () => {
+  const cases = [
+    [
+      "server/src/sidekick/dash/routes.clj",
+      "    (response/ok {:instant {:verified? instant-verified?}",
+      "    (response/ok {:server {:verified? server-verified?}",
+    ],
+    [
+      "client/www/lib/hooks/useCustomSenderVerification.ts",
+      "  instant?: { 'verified?': boolean };",
+      "  server?: { 'verified?': boolean };",
+    ],
+    [
+      "client/www/components/dash/auth/Email.tsx",
+      "            if (!res?.instant?.['verified?']) {",
+      "            if (!res?.server?.['verified?']) {",
+    ],
+    [
+      "client/packages/cli/src/commands/auth/email/verify.ts",
+      "    verificationInfo.instant['verified?'] &&",
+      "    verificationInfo.server['verified?'] &&",
+    ],
+    [
+      "client/packages/cli/src/lib/email.ts",
+      "  instant: Schema.Struct({",
+      "  server: Schema.Struct({",
+    ],
+  ];
+  for (const [f, from, to] of cases)
+    assert.equal(norm(f, `${from}\n`), `${to}\n`, f);
+  // Other properties named instant stay.
+  for (const l of [
+    "const x = { instant: 1 }; obj.instant.foo",
+    "  instant: Schema.Struct({",
+  ])
+    assert.equal(norm("client/packages/core/src/a.ts", `${l}\n`), `${l}\n`, l);
+});
+
+test("server internal names: exact names only, the log prefix and time words stay", () => {
+  const f = "server/src/sidekick/a.clj";
+  for (const [from, to] of [
+    ["(defn- instant-ex->bad-request [instant-ex]", "(defn- sidekick-ex->bad-request [sidekick-ex]"],
+    ["(defn handle-instant-exception [e]", "(defn handle-sidekick-exception [e]"],
+    [
+      "{postmark-id :postmark_id sender-email :email instant-verified? :verification_verified}",
+      "{postmark-id :postmark_id sender-email :email server-verified? :verification_verified}",
+    ],
+    ["(defn instant-verified-sender?", "(defn server-verified-sender?"],
+    ['      "_instant_date_eq_dyn_int"', '      "_sidekick_date_eq_dyn_int"'],
+    ["(def instant-date-eq-fn-binding", "(def sidekick-date-eq-fn-binding"],
+  ])
+    assert.equal(norm(f, `${from}\n`), `${to}\n`, from);
+  for (const l of [
+    // The log prefix, wherever [ comes right before it.
+    '     (throw (ex-info (str "[instant-exception] " message)',
+    '  (is (re-find #"\\[instant-exception\\] Record not found" msg))',
+    '  "Socket error [instant-exception] for session"',
+    // Other names that only contain the words.
+    "  :foo-instant-error",
+    "  instant-errors instant-exceptions",
+    "  instant-date-equal foo_instant_date_eq x_instant_date_eq_dyn_int_y",
+    // Point-in-time words and the JDK class.
+    "(defn date-str->instant [s]",
+    "  ([^Instant now {:keys [expires_at]}]",
+    '  (.write w (str "#instant \\"" o "\\"")))',
+    "                    :value-type :instant",
+    '(def ^{:tag Instant} pg-epoch-instant (Instant/parse "2000-01-01T00:00:00Z"))',
+  ])
+    assert.equal(norm(f, `${l}\n`), `${l}\n`, l);
+});

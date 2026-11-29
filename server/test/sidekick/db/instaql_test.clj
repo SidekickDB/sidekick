@@ -26,7 +26,7 @@
    [sidekick.util.coll :as ucoll]
    [sidekick.util.exception :as ex]
    [sidekick.util.instaql :refer [instaql-nodes->object-tree]]
-   [sidekick.util.test :refer [instant-ex-data pretty-perm-q with-sketches stuid]]
+   [sidekick.util.test :refer [sidekick-ex-data pretty-perm-q with-sketches stuid]]
    [sidekick.reactive.ephemeral :as eph]
    [sidekick.reactive.store :as rs]
    [next.jdbc :as next-jdbc]
@@ -4322,7 +4322,7 @@
 
            (is
             (= ::ex/permission-evaluation-failed
-               (::ex/type (instant-ex-data
+               (::ex/type (sidekick-ex-data
                            (pretty-perm-q
                             {:app-id app-id :current-user {:handle "stopa"}}
                             {:users {}})))))))))))
@@ -5288,7 +5288,7 @@
         (is (= #{"alex"} all-handles))))))
 
 (defn rate-limit-err? [e]
-  (= ::ex/rate-limited (::ex/type (ex-data (ex/find-instant-exception e)))))
+  (= ::ex/rate-limited (::ex/type (ex-data (ex/find-sidekick-exception e)))))
 
 (defn run-query-rate-limit-test [use-rule-wheres?]
   (with-zeneca-app
@@ -5332,7 +5332,7 @@
                          (catch Exception e e))]
                 (is (some? ex) "Expected a rate limit exception")
                 (is (rate-limit-err? ex))
-                (let [hint (::ex/hint (ex-data (ex/find-instant-exception ex)))]
+                (let [hint (::ex/hint (ex-data (ex/find-sidekick-exception ex)))]
                   (is (int? (:retry-after hint)))
                   (is (>= (:retry-after hint) 0)))))
 
