@@ -3,7 +3,7 @@
 import { use, useEffect, useState } from 'react';
 import * as Babel from '@babel/standalone';
 import React from 'react';
-import { id as instantId, i, init } from '@sidekickdb/react';
+import { id as sidekickId, i, init } from '@sidekickdb/react';
 import { db } from '@/lib/db';
 import { UIMessage } from 'ai';
 import {
@@ -107,13 +107,13 @@ export default function PreviewSubdomainPage({
 
       const evalFunc = new Function(
         'React',
-        'instantAppId',
+        'sidekickAppId',
         'id',
         'i',
         'init',
         evalBody,
       );
-      const AppComponent = evalFunc(React, appId || '', instantId, i, init);
+      const AppComponent = evalFunc(React, appId || '', sidekickId, i, init);
 
       if (typeof AppComponent !== 'function') {
         throw new Error('Code did not export a valid React component');
