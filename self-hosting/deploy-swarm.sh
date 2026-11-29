@@ -98,7 +98,7 @@ if printf '%s\n' "$stacks" | grep -qx instant; then
 The swarm on $SSH_HOST runs a stack named instant, the name this script used
 before. Deploying would start a second stack, sidekick, on new and empty
 volumes. Move the data first: see "Swarm stack name and volumes" in
-self-hosting/README.md. Then run this script again.
+self-hosting/UPGRADE.md. Then run this script again.
 EOF
   exit 1
 fi
@@ -113,7 +113,7 @@ for v in backend-db storage_data; do
     cat >&2 <<EOF
 $SSH_HOST has the volume instant_$v and no sidekick_$v. The stack sidekick
 would start on a new, empty $v. Copy the volume first: see "Swarm stack name
-and volumes" in self-hosting/README.md. Then run this script again.
+and volumes" in self-hosting/UPGRADE.md. Then run this script again.
 EOF
     exit 1
   fi

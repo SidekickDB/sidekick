@@ -799,17 +799,55 @@ the change into that form.
 Runner forms: `npx @sidekickdb/cli`, `pnpm dlx --package=@sidekickdb/cli sidekick-cli`,
 `pnpx --package=@sidekickdb/cli sidekick-cli`, `bunx --package=@sidekickdb/cli sidekick-cli`.
 
-Old names that stay on purpose: the lines in the `ALLOWLIST` of
+Old names that stay on purpose are the entries of
+`scripts/brand/old-name-allowlist.txt`, each with its reason.
+
+For good (heading `permanent`): the Apache-2.0 attribution in `NOTICE`, and
+the one attribution line of `README.md` and of each published package's
+README; `UPSTREAM.md`, `scripts/upstream/` and `.claude/` (the sync tooling,
+the upstream write guard and the agent rules) while syncing continues;
+`.git-blame-ignore-revs` (history); the applied migrations in
+`server/resources/migrations/`, `127_sidekick_names` included; the recorded
+benchmark results in `scripts/bench/self-hosted/results/`; the JDK class
+`java.time.Instant` in `server/` and in the Java sample of
+`client/www/app/docs/webhooks/page.md`; "Instant Cloud" in the migration
+guide (`client/www/app/docs/self-hosting/migrate/page.md`,
+`client/www/app/docs/self-hosting/page.md`,
+`client/www/data/docsNavigation.js`); the
+benchmark's check that `/docs/create-instant-app` stays gone
+(`.github/workflows/sidekick-self-hosted-bench.yml`); the test network
+guards that refuse upstream's host (`client/packages/core/vitest.config.ts`,
+`client/scripts/network-guard.cjs`), the server tests that fail if
+upstream's host comes back (`config_test.clj`, `superadmin/routes_test.clj`
+and `scripts/mail_daemons_test.clj` in `server/test/sidekick/`) and the
+webhook tests that refuse the old header and host; the upgrade notes for deployments of earlier releases
+(`self-hosting/UPGRADE.md`) with the tests of its old-variable check and
+that the shipped stack never reads the old names (`scripts/self-hosting/`);
+and the guards that stop an upgraded stack from starting on empty data:
+`self-hosting/deploy-swarm.sh` while the old stack or its unmoved volumes
+exist, and `createbuckets` in the compose
+files and `swarm.yml` while only a bucket with the old default name exists
+(the entry under the `SQL` heading).
+
+One-time (heading `migrations`), removed with the one-time upgrade code:
+the warning about variables with the old prefix and its tests (in
+`client/packages/`, the dashboard's start script in `client/Dockerfile.www`
+and the server's `"INSTANT"`), and the one-time migration lines that read the
+storage names of earlier releases to move their data (see "Storage names" below and
+`client/packages/core/src/storeMove.ts`).
+
+The `done-text` and `done-path` entries are names already gone; they stay so
+the broader entries after them cannot allow those names again.
+
+The rename tool keeps the same lines: the `ALLOWLIST` of
 `scripts/upstream/rename.mjs` (the benchmark's check that an old route is
 gone, the self-hosting upgrade steps and stale-bucket checks, the one-time
-migration lines that read the storage names of earlier releases to move their
-data, see "Storage names" below and `client/packages/core/src/storeMove.ts`),
-the dashboard's move of its localStorage keys (`moveOldLocalStorageKeys` in
-`client/www/lib/config.ts`, which no rule touches), and what the identifier
-rules leave by design (see "SDK identifiers" below: the English word,
-`InstantDB` on its own). `GUARDS` is empty. An `ALLOWLIST` entry protects its
-file also after `PATH_RENAMES` moves it (the entry may name the old or the new
-path).
+migration lines), the dashboard's move of its localStorage keys
+(`moveOldLocalStorageKeys` in `client/www/lib/config.ts`, which no rule
+touches), and what the identifier rules leave by design (see "SDK
+identifiers" below: the English word, `InstantDB` on its own). `GUARDS` is
+empty. An `ALLOWLIST` entry protects its file also after `PATH_RENAMES` moves
+it (the entry may name the old or the new path).
 
 The CLI has no legacy-project support: it does not detect, alias or rewrite
 `@instantdb/*` packages, and it ships no `instant-cli` binary (the
@@ -954,10 +992,8 @@ for localhost, upstream's own cloud). After upgrading, a user logs in once with
 `sidekick-cli login`. The names that stay in `client/packages/` are listed in
 `scripts/brand/old-name-allowlist.txt`: the attribution line of each
 package README, the test network guard and the webhook tests that refuse
-upstream's host and header, the old-variable warning's `'INSTANT'`, the
-one-time storage migration lines (see "Storage names") and, until the
-server renames them in the same release, the two OAuth URL parameters in
-`core/src/Reactor.js`.
+upstream's host and header, the old-variable warning's `'INSTANT'` and the
+one-time storage migration lines (see "Storage names").
 
 The CLI stops with "Your project's @sidekickdb/* packages are older than this
 CLI" when a schema's class has the old name (`pushSchema.ts`, permanent, like
@@ -1089,11 +1125,12 @@ at startup (`server/src/sidekick/old_env_names.clj`, called from `-main` in
 `core.clj` before `config/init`), by the dashboard's start script in
 `client/Dockerfile.www`, and by the CLI (`src/util/oldEnvNames.ts`, called
 from `loadEnv.ts`, after `.env` is loaded). Compose does not pass an old name
-to the containers, so `self-hosting/README.md` ("Upgrading an existing
+to the containers, so `self-hosting/UPGRADE.md` ("Upgrading an existing
 deployment") has a command that prints the old names left in `.env`, tested by
 `scripts/self-hosting/old-names.test.mjs`. Each spells the old prefix so that
-the rename rule leaves it alone. All of it is removed once deployments run with
-only `SIDEKICK_*` names.
+the rename rule leaves it alone. The warnings are removed once deployments run
+with only `SIDEKICK_*` names; the command in `self-hosting/UPGRADE.md` and its
+test stay with the upgrade steps.
 
 The CLI's and create-sidekick-app's config files are `sidekick.config`,
 `sidekick.schema`, `sidekick.perms` and `sidekick.email`; they read and write
@@ -2354,8 +2391,9 @@ the development database `sidekick` (`config.clj`, `docker-compose-dev.yml`,
 `Makefile`, `scripts/clone_app.sh`). In
 `self-hosting/`: the defaults `POSTGRES_USER`, `POSTGRES_DB`, `S3_BUCKET` and
 `S3_APP_BACKUPS_BUCKET` are `sidekick`, `sidekick`, `sidekick-bucket` and
-`sidekick-backups`, and the swarm stack is `sidekick`. `self-hosting/README.md`
-("Renaming the database, user and buckets") has the upgrade steps, and
+`sidekick-backups`, and the swarm stack is `sidekick`. `self-hosting/UPGRADE.md`
+("Renaming the database, user and buckets"), linked from
+`self-hosting/README.md`, has the upgrade steps, and
 `scripts/smoke/two-node/run.mjs --upgrade-from` runs them.
 
 `SQL_RULES` in `scripts/upstream/rename.mjs` rename these names in every file

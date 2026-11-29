@@ -903,7 +903,7 @@ test("the benchmark's check of the old docs route keeps the route", () => {
 
 test("allowlisted lines keep old names", () => {
   const t = "rc bucket remove --force local/instant-bucket\n";
-  assert.equal(norm("self-hosting/README.md", t), t);
+  assert.equal(norm("self-hosting/UPGRADE.md", t), t);
   assert.equal(
     norm("self-hosting/other.md", t),
     "rc bucket remove --force local/sidekick-bucket\n",

@@ -1,5 +1,5 @@
 // Runs the storage-key rename command exactly as written in
-// self-hosting/README.md ("Renaming the storage keys"), as if typed into each
+// self-hosting/UPGRADE.md ("Renaming the storage keys"), as if typed into each
 // shell installed here (sh, bash, zsh, dash), on several .env shapes, twice
 // each. Run with: node --test scripts/self-hosting/*.test.mjs
 import assert from 'node:assert/strict';
@@ -15,13 +15,13 @@ const root = path.resolve(
   '../..',
 );
 const readme = fs.readFileSync(
-  path.join(root, 'self-hosting/README.md'),
+  path.join(root, 'self-hosting/UPGRADE.md'),
   'utf8',
 );
 
 // The first ```sh block after the "Renaming the storage keys" heading.
 function readmeCommand() {
-  const section = readme.slice(readme.indexOf('### Renaming the storage keys'));
+  const section = readme.slice(readme.indexOf('## Renaming the storage keys'));
   const m = section.match(/```sh\n([\s\S]*?)\n```/);
   assert.ok(m, 'no ```sh block under "Renaming the storage keys"');
   return m[1];
