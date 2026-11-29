@@ -1,5 +1,5 @@
-// SidekickDB: tests for check-old-name.mjs. The old name is never spelled out
-// here, so this file passes the check it tests.
+// SidekickDB: tests for check-old-name.mjs. Neither the old name nor a derived
+// name is spelled out here, so this file passes the check it tests.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -8,7 +8,9 @@ import path from "node:path";
 import { test } from "node:test";
 import {
   ALLOWLIST_FILE,
+  DERIVED_ALLOWLIST_FILE,
   OLD_NAME,
+  TERMS,
   check,
   compareWithBase,
   globToRegExp,
@@ -18,6 +20,18 @@ import {
 
 const N = OLD_NAME;
 const Cap = N[0].toUpperCase() + N.slice(1);
+const DERIVED = TERMS[1];
+// The derived names in parts: the prefix and each spelling of an ending.
+const D = "Ins" + "ta";
+const derived = [
+  `${D}QL`,
+  `${D}ql`,
+  `${D.toLowerCase()}ql`,
+  `${D}ML`,
+  `${D.toLowerCase()}ml`,
+  `${D.toLowerCase()}tx`,
+  `${D}Reddit`,
+];
 
 const entriesOf = (rows) => {
   const { entries, errors } = parseAllowlist(
@@ -260,4 +274,150 @@ test("in a repository: passes when allowed, fails on a new file", (t) => {
   const unknown = run(root, { base: "no-such-commit" });
   assert.equal(unknown.ok, false);
   assert.match(unknown.output, /--base no-such-commit: no such commit here/);
+});
+
+test("derived names: every spelling matches, inside identifiers too", () => {
+  const texts = [
+    ...derived,
+    `import { ${derived[0]}Entity } from "x";`,
+    `:${derived[2]}-query`,
+    `${derived[2]}_topic`,
+    `opTo${derived[1]}Op`,
+    `${derived[0].toUpperCase()}_X`,
+  ];
+  const { findings } = check({
+    files: [],
+    lines: texts.map((t, i) => ({ file: "client/www/a.ts", line: i + 1, text: t })),
+    entries: [],
+    term: DERIVED,
+  });
+  assert.equal(findings.length, texts.length);
+  assert.equal(findings[0], "client/www/a.ts:1: not in the allowlist");
+});
+
+test("derived names: the library, ordinary words and the old name do not match", () => {
+  const words = [
+    `${D.toLowerCase()}parse`,
+    "install",
+    "instance",
+    "instantiate",
+    "instability",
+    "painstakingly",
+    "Instagram",
+    N,
+    `${Cap}DB`,
+  ];
+  const { findings } = check({
+    files: words.map((w) => `src/${w}.ts`),
+    lines: words.map((t) => line("a.ts", t)),
+    entries: [],
+    term: DERIVED,
+  });
+  assert.deepEqual(findings, []);
+});
+
+test("derived names: in every area, in a path, outside the allowlist", () => {
+  const entries = parseAllowlist(
+    [
+      "## permanent: for good",
+      "text | UPSTREAM.md | - | permanent | history",
+      "## server: card 3",
+      "text | server/** | - | server | code",
+    ].join("\n"),
+    DERIVED_ALLOWLIST_FILE,
+  ).entries;
+  const files = [
+    "server/src/a.clj",
+    "client/packages/core/src/a.ts",
+    "client/www/app/docs/a/page.md",
+    "examples/a/b.ts",
+    `client/packages/core/src/${derived[2]}2.ts`,
+  ];
+  const lines = derived.flatMap((t) =>
+    files.map((file, i) => ({ file, line: i + 1, text: `x ${t} y` })),
+  );
+  lines.push({ file: "UPSTREAM.md", line: 9, text: derived[0] });
+  const { findings, stale } = check({ files, lines, entries, term: DERIVED });
+  assert.deepEqual(stale, []);
+  assert.ok(findings.includes(`client/packages/core/src/${derived[2]}2.ts (path): not in the allowlist`));
+  for (const f of files.slice(1))
+    assert.ok(findings.some((x) => x.startsWith(`${f}:`)), f);
+  assert.ok(!findings.some((x) => x.startsWith("server/src/a.clj")));
+  assert.equal(findings.length, 1 + derived.length * (files.length - 1));
+});
+
+test("in a repository: the derived names have their own allowlist", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "derived-name-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = (...a) => execFileSync("git", a, { cwd: root, stdio: "pipe" });
+  const commit = (m) =>
+    git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", m);
+  const write = (f, s) => {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.writeFileSync(path.join(root, f), s);
+  };
+  const list = (rows) =>
+    write(DERIVED_ALLOWLIST_FILE, ["## server: card 3", ...rows, ""].join("\n"));
+  git("init", "-q");
+  write(ALLOWLIST_FILE, "# nothing\n");
+  list(["path | server/** | - | server | files", "text | server/** | - | server | code"]);
+  write(`server/src/${derived[2]}.clj`, `(ns a.${derived[2]}) ; ${derived[0]}\n`);
+  write("server/deps.edn", `{${D.toLowerCase()}parse/${D.toLowerCase()}parse {}}\n`);
+  git("add", "-A");
+  const first = run(root);
+  assert.equal(first.ok, true, first.output);
+  assert.match(
+    first.output,
+    /Derived names: 3 allowed match\(es\) on 1 line\(s\) and 1 path\(s\), none outside/,
+  );
+  commit("base");
+
+  // A new file under the dashboard: fails, naming file and line.
+  write("client/www/a.ts", `\n// ${derived[0]}Entity\n`);
+  git("add", "-A");
+  const second = run(root);
+  assert.equal(second.ok, false);
+  assert.match(second.output, /client\/www\/a\.ts:2: not in the allowlist/);
+  assert.match(second.output, /being renamed to SideQL/);
+  fs.rmSync(path.join(root, "client/www/a.ts"));
+
+  // An entry that still covers a match is needed; one that covers nothing fails.
+  list(["text | server/** | - | server | code"]);
+  git("add", "-A");
+  assert.match(run(root).output, /\.clj \(path\): not in the allowlist/);
+  list([
+    "path | server/** | - | server | files",
+    "text | server/** | - | server | code",
+    "text | client/** | - | server | gone",
+  ]);
+  git("add", "-A");
+  const stale = run(root, { base: "HEAD" });
+  assert.equal(stale.ok, false);
+  assert.match(
+    stale.output,
+    new RegExp(`${DERIVED_ALLOWLIST_FILE}:4: covers nothing any more, delete the entry`),
+  );
+  assert.match(stale.output, /:4: entry is not in the base's list/);
+
+  // Against the base: entries keep their order in this list too.
+  list(["text | server/** | - | server | code", "path | server/** | - | server | files"]);
+  git("add", "-A");
+  const moved = run(root, { base: "HEAD" });
+  assert.equal(moved.ok, false);
+  assert.match(
+    moved.output,
+    new RegExp(`${DERIVED_ALLOWLIST_FILE}:2: entries are not in the order of the base`),
+  );
+});
+
+test("a missing allowlist allows nothing", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "derived-name-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = (...a) => execFileSync("git", a, { cwd: root, stdio: "pipe" });
+  fs.writeFileSync(path.join(root, "a.md"), `${derived[3]}\n`);
+  git("init", "-q");
+  git("add", "-A");
+  const r = run(root);
+  assert.equal(r.ok, false);
+  assert.match(r.output, /a\.md:1: not in the allowlist/);
 });

@@ -13,7 +13,8 @@
 #     with-network-guard.mjs) still blocks outbound requests.
 #   - scripts/brand/check-old-name.mjs, which fails when the old project name
 #     appears in a tracked path or line outside
-#     scripts/brand/old-name-allowlist.txt, when an entry of that list covers
+#     scripts/brand/old-name-allowlist.txt (or a name derived from it outside
+#     scripts/brand/derived-name-allowlist.txt), when an entry of a list covers
 #     nothing any more, or when a regex entry of the base's list is gone.
 #
 # The benchmark and the two-node smoke test also call it (workflow_call) as
@@ -76,7 +77,7 @@ jobs:
       # HEAD^1 is main for a pull request's merge commit and the previous main
       # after a merge: a regex entry of that allowlist may become done, never
       # disappear.
-      - name: Old name outside the allowlist
+      - name: Old and derived names outside the allowlists
         run: node scripts/brand/check-old-name.mjs --base HEAD^1
 
       - name: Post-sync checks
