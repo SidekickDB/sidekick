@@ -14,6 +14,8 @@ import {
   isFalse,
   compareVersionsKeys,
   LLM_RULES,
+  REMOVED_PATHS,
+  removedPathFindings,
   runChecks,
   scanAddedLines,
   versionsKeys,
@@ -26,7 +28,7 @@ const repo = path.resolve(
 );
 const realDir = path.join(repo, ".github/workflows");
 
-function withWorkflows(mutate, mutateRoot) {
+function withWorkflows(mutate, mutateRoot, learned) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "sk-check-"));
   const dir = path.join(root, ".github/workflows");
   fs.mkdirSync(dir, { recursive: true });
@@ -35,10 +37,25 @@ function withWorkflows(mutate, mutateRoot) {
   mutate?.(dir);
   mutateRoot?.(root);
   try {
-    return checkWorkflows(root);
+    return checkWorkflows(root, learned);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+}
+
+// A publish job gated at the base (learned from it), appended to js.yml with
+// the given condition.
+const GATED_LEARNED = { jobs: { "js.yml": ["publish-x"] }, steps: {} };
+function withGatedJob(cond) {
+  return withWorkflows(
+    (d) =>
+      fs.appendFileSync(
+        path.join(d, "js.yml"),
+        `\n  publish-x:\n    runs-on: ubuntu-latest\n    if: ${cond}\n    steps:\n      - run: npm publish\n`,
+      ),
+    undefined,
+    GATED_LEARNED,
+  );
 }
 
 function edit(dir, file, from, to) {
@@ -54,16 +71,13 @@ test("current workflows pass", () => {
 });
 
 test("re-enabling a disabled publish job fails", () => {
-  const r = withWorkflows((d) =>
-    edit(
-      d,
-      "js.yml",
-      "    if: false && (github.ref == 'refs/heads/main' && needs.detect_changes.outputs.version_did_change == 'true')",
-      "    if: github.ref == 'refs/heads/main' && needs.detect_changes.outputs.version_did_change == 'true'",
-    ),
+  assert.deepEqual(
+    withGatedJob("false && (github.ref == 'refs/heads/main')").failures,
+    [],
   );
+  const r = withGatedJob("github.ref == 'refs/heads/main'");
   assert.ok(
-    r.failures.some((f) => f.includes('"publish-packages" must stay disabled')),
+    r.failures.some((f) => f.includes('"publish-x" must stay disabled')),
     r.failures.join("\n"),
   );
 });
@@ -147,16 +161,9 @@ test("workflow-level secrets, secrets: inherit and `false ||` are caught", () =>
     b.failures.some((f) => f.includes("secrets: inherit")),
     b.failures.join("\n"),
   );
-  const c = withWorkflows((d) =>
-    edit(
-      d,
-      "js.yml",
-      "    if: false && (github.ref == 'refs/heads/main' && needs.detect_changes.outputs.version_did_change == 'true')",
-      "    if: false || (github.ref == 'refs/heads/main' && needs.detect_changes.outputs.version_did_change == 'true')",
-    ),
-  );
+  const c = withGatedJob("false || (github.ref == 'refs/heads/main')");
   assert.ok(
-    c.failures.some((f) => f.includes('"publish-packages" must stay disabled')),
+    c.failures.some((f) => f.includes('"publish-x" must stay disabled')),
     c.failures.join("\n"),
   );
 });
@@ -192,7 +199,7 @@ test("a local action used by an enabled job is scanned", () => {
 
 test("added lines: hosts by class, Instant emails outside docs and tests, SDK hosts", () => {
   const diff = [
-    "+++ b/server/src/instant/postmark.clj",
+    "+++ b/server/src/sidekick/postmark.clj",
     "@@ -1,0 +10,2 @@",
     '+(def default-from "teams@pm.instantdb.com")',
     "+(def x 1)",
@@ -208,7 +215,7 @@ test("added lines: hosts by class, Instant emails outside docs and tests, SDK ho
   ].join("\n");
   const r = scanAddedLines(diff);
   assert.deepEqual(r.emails, [
-    'server/src/instant/postmark.clj:10: (def default-from "teams@pm.instantdb.com")',
+    'server/src/sidekick/postmark.clj:10: (def default-from "teams@pm.instantdb.com")',
   ]);
   assert.equal(r.runtime.length, 1);
   assert.match(r.sdk[0], /endpoints\.ts:5/);
@@ -285,15 +292,96 @@ test("a new enabled job that publishes fails; gated it passes", () => {
 });
 
 test("a publish-only workflow regaining a push trigger fails", () => {
-  const r = withWorkflows((d) =>
-    edit(d, "sync-instant-skills.yml", "  # push:\n", "  push:\n"),
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sk-check-"));
+  try {
+    const dir = path.join(root, ".github/workflows");
+    fs.mkdirSync(dir, { recursive: true });
+    const wf = (on) =>
+      `name: x\non:\n${on}\njobs:\n  build:\n    if: false\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n`;
+    const opts = { dispatchOnly: ["publish-x.yml"] };
+    fs.writeFileSync(path.join(dir, "publish-x.yml"), wf("  workflow_dispatch:"));
+    assert.deepEqual(checkWorkflows(root, undefined, opts).failures, []);
+    fs.writeFileSync(
+      path.join(dir, "publish-x.yml"),
+      wf("  workflow_dispatch:\n  push:\n    branches: [main]"),
+    );
+    const r = checkWorkflows(root, undefined, opts);
+    assert.ok(
+      r.failures.some((f) =>
+        f.includes("triggers besides workflow_dispatch: push"),
+      ),
+      r.failures.join("\n"),
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("Instant's deleted workflows, jobs, steps and action fail if a sync brings them back", () => {
+  const job = (name) =>
+    `\n  ${name}:\n    if: false\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n`;
+  const r = withWorkflows(
+    (d) => {
+      fs.writeFileSync(
+        path.join(d, "sync-instant-skills.yml"),
+        "name: s\non:\n  workflow_dispatch:\njobs:\n  sync:\n    if: false\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n",
+      );
+      fs.appendFileSync(path.join(d, "js.yml"), job("vercel-preview"));
+      fs.appendFileSync(path.join(d, "clojure.yml"), job("publish-eb"));
+      edit(
+        d,
+        "clojure.yml",
+        "    - name: Install Clojure dependencies\n      working-directory: server\n      run: clojure -P\n",
+        "    - name: Get timings\n      run: echo hi\n\n    - name: Install Clojure dependencies\n      working-directory: server\n      run: clojure -P\n",
+      );
+    },
+    (root) => {
+      const a = path.join(root, ".github/actions/elastic-beanstalk");
+      fs.mkdirSync(a, { recursive: true });
+      fs.writeFileSync(path.join(a, "action.yml"), "name: eb\n");
+    },
   );
-  assert.ok(
-    r.failures.some((f) =>
-      f.includes("triggers besides workflow_dispatch: push"),
-    ),
-    r.failures.join("\n"),
+  for (const want of [
+    ".github/workflows/sync-instant-skills.yml: deleted from SidekickDB",
+    'job "vercel-preview" is deleted from SidekickDB',
+    'job "publish-eb" is deleted from SidekickDB',
+    'step "Get timings" in job "clj-check" is deleted from SidekickDB',
+    ".github/actions/elastic-beanstalk: deleted from SidekickDB",
+  ])
+    assert.ok(
+      r.failures.some((f) => f.includes(want)),
+      `${want}\n${r.failures.join("\n")}`,
+    );
+});
+
+test("files of upstream's deleted hosting fail if a sync brings them back", () => {
+  assert.deepEqual(
+    removedPathFindings([
+      "server/.platform/hooks/new.sh",
+      "server/infra/new.yaml",
+      "server/refinery/new.yaml",
+      "client/fly.toml",
+      "server/Dockerfile",
+      "server/Dockerfile.self-hosted",
+      "server/infrastructure.md",
+      "client/fly.toml.example",
+      "server/src/instant/core.clj",
+    ]).map((f) => f.split(":")[0]),
+    [
+      "server/.platform/hooks/new.sh",
+      "server/infra/new.yaml",
+      "server/refinery/new.yaml",
+      "client/fly.toml",
+      "server/Dockerfile",
+    ],
   );
+  // None of them is in the tree now.
+  const tracked = spawnSync("git", ["ls-files"], { cwd: repo, encoding: "utf8" })
+    .stdout.split("\n")
+    .filter(Boolean);
+  assert.deepEqual(removedPathFindings(tracked), []);
+  for (const r of REMOVED_PATHS)
+    assert.ok(!fs.existsSync(path.join(repo, r)), r);
 });
 
 test("schedule triggers fail anywhere", () => {
@@ -374,15 +462,10 @@ test("isFalse accepts only conditions that are always false", () => {
 });
 
 test("a publish job re-enabled with `(false) ||` or `${{ false }} ||` fails", () => {
-  const before =
-    "    if: false && (github.ref == 'refs/heads/main' && needs.detect_changes.outputs.version_did_change == 'true')";
-  for (const after of [
-    "    if: (false) || always()",
-    "    if: ${{ false }} || true",
-  ]) {
-    const r = withWorkflows((d) => edit(d, "js.yml", before, after));
+  for (const after of ["(false) || always()", "${{ false }} || true"]) {
+    const r = withGatedJob(after);
     assert.ok(
-      r.failures.some((f) => f.includes('"publish-packages" must stay disabled')),
+      r.failures.some((f) => f.includes('"publish-x" must stay disabled')),
       `${after}\n${r.failures.join("\n")}`,
     );
   }
@@ -787,8 +870,8 @@ function withServerMinimums({ version, session, routes }) {
     fs.writeFileSync(path.join(root, rel), text);
   };
   write("client/packages/version/src/version.ts", `const version = '${version}';\n`);
-  write("server/src/instant/reactive/session.clj", session);
-  write("server/src/instant/dash/routes.clj", routes);
+  write("server/src/sidekick/reactive/session.clj", session);
+  write("server/src/sidekick/dash/routes.clj", routes);
   try {
     return checkServerMinimums(root);
   } catch (e) {
@@ -812,11 +895,11 @@ test("the version must be above every server version minimum", () => {
   });
   assert.equal(raised.length, 2, raised.join("\n"));
   assert.ok(
-    raised[0].startsWith('server/src/instant/reactive/session.clj:4 batch-messages-min-version "2.0.0": '),
+    raised[0].startsWith('server/src/sidekick/reactive/session.clj:4 batch-messages-min-version "2.0.0": '),
     raised[0],
   );
   assert.ok(raised[0].includes("version.ts (v2.0.0) must be above every server version minimum"), raised[0]);
-  assert.ok(raised[1].startsWith('server/src/instant/dash/routes.clj:1 cli-min-version "v2.1.3": '), raised[1]);
+  assert.ok(raised[1].startsWith('server/src/sidekick/dash/routes.clj:1 cli-min-version "v2.1.3": '), raised[1]);
   // Equal is not above, also for a -dev minimum (the server ranks -dev higher).
   assert.equal(
     withServerMinimums({ version: "v2.0.0", session: session.replace('"0.22.75"', '"2.0.0-dev"'), routes }).length,
@@ -854,7 +937,7 @@ test("every version literal counts as a minimum, whatever its form or name", () 
     const named = name ? ` ${name}` : "";
     assert.match(
       r[0],
-      new RegExp(`^server/src/instant/reactive/session\\.clj:\\d+${named} "v?99?\\.0\\.0": `),
+      new RegExp(`^server/src/sidekick/reactive/session\\.clj:\\d+${named} "v?99?\\.0\\.0": `),
       r[0],
     );
   }
@@ -875,7 +958,7 @@ test("every version literal counts as a minimum, whatever its form or name", () 
   );
 
   const none = withServerMinimums({ version: "v2.0.0", session: "(ns x)\n", routes });
-  assert.match(none[0], /^server\/src\/instant\/reactive\/session\.clj: no version string literal found/);
+  assert.match(none[0], /^server\/src\/sidekick\/reactive\/session\.clj: no version string literal found/);
 });
 
 test("the repository's version is above its server minimums", () => {
@@ -893,24 +976,24 @@ test("runChecks fails on a raised server minimum and names it", () => {
   try {
     write("client/packages/version/src/version.ts", "const version = 'v2.0.0';\n");
     write(
-      "server/src/instant/reactive/session.clj",
+      "server/src/sidekick/reactive/session.clj",
       '(def ^:private batch-messages-min-version\n  (semver/parse "0.22.75"))\n',
     );
-    write("server/src/instant/dash/routes.clj", '(def cli-min-version (semver/parse "v0.19.0"))\n');
+    write("server/src/sidekick/dash/routes.clj", '(def cli-min-version (semver/parse "v0.19.0"))\n');
     run("init", "-q");
     run("add", "-A");
     run("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-qm", "base");
     assert.deepEqual(runChecks({ root, base: "HEAD" }).failures, []);
 
     write(
-      "server/src/instant/reactive/session.clj",
+      "server/src/sidekick/reactive/session.clj",
       '(def ^:private batch-messages-min-version\n  (semver/parse "9.0.0"))\n',
     );
     const r = runChecks({ root, base: "HEAD" });
     assert.equal(r.failures.length, 1, r.failures.join("\n"));
     assert.match(
       r.failures[0],
-      /^server\/src\/instant\/reactive\/session\.clj:2 batch-messages-min-version "9\.0\.0": the SidekickDB version .* \(v2\.0\.0\) must be above/,
+      /^server\/src\/sidekick\/reactive\/session\.clj:2 batch-messages-min-version "9\.0\.0": the SidekickDB version .* \(v2\.0\.0\) must be above/,
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

@@ -43,7 +43,7 @@ function Page() {
   return (
     <div>
       <Head>
-        <title>Instant Example App: Cursors</title>
+        <title>SidekickDB Example App: Cursors</title>
         <meta
           name="description"
           content="Relational Database, on the client."

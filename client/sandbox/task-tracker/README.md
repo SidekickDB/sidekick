@@ -1,4 +1,4 @@
-# Welcome to your InstantDB NextJS app 👋
+# Welcome to your SidekickDB NextJS app 👋
 
 This is a NextJS project scaffolded with create-sidekick-app.
 
@@ -11,6 +11,6 @@ To push schema changes:
 To pull schema changes:
 `npx @sidekickdb/cli pull`
 
-<!-- SidekickDB: questions go to this repository's issues, not Instant's Discord. -->
+<!-- SidekickDB: questions go to this repository's issues, not upstream's Discord. -->
 
 Got any feedback or questions? Open an issue on [GitHub](https://github.com/SidekickDB/sidekick/issues)

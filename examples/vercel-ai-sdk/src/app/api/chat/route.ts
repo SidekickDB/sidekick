@@ -4,7 +4,6 @@ import { convertToModelMessages, streamText, type UIMessage } from 'ai';
 import { adminDb } from '@/lib/adminDb';
 import systemPrompt from '@/prompts/system.txt';
 import { id as createId, User } from '@sidekickdb/core';
-import { createMockModel } from '@/lib/mockModel';
 import { after } from 'next/server';
 import { notFound } from 'next/navigation';
 
@@ -17,21 +16,18 @@ type ChatRequest = {
   ownerId?: string;
 };
 
+// SidekickDB: no pre-generated responses; they came from upstream's hosted
+// servers. The chosen provider's key must be set.
 function getModel() {
-  const hasApiKey = !!(
-    process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY
-  );
-
   const modelId = process.env.AI_MODEL?.trim() || 'gpt-5-codex';
-
-  if (!hasApiKey || modelId === 'pre-generated') {
-    return createMockModel();
-  }
-
   if (modelId.startsWith('claude')) {
-    return { model: anthropic(modelId), matchedPrompt: null };
+    return process.env.ANTHROPIC_API_KEY
+      ? { model: anthropic(modelId) }
+      : { missingKey: 'ANTHROPIC_API_KEY', modelId };
   }
-  return { model: openai(modelId), matchedPrompt: null };
+  return process.env.OPENAI_API_KEY
+    ? { model: openai(modelId) }
+    : { missingKey: 'OPENAI_API_KEY', modelId };
 }
 
 async function saveChat(chatId: string, user: User, messages: UIMessage[]) {
@@ -93,9 +89,16 @@ export async function POST(request: Request) {
     );
   }
 
-  await saveChat(chatId, user, messages);
+  const picked = getModel();
+  if (!picked.model) {
+    return Response.json(
+      { error: `Set ${picked.missingKey} to use the model ${picked.modelId}.` },
+      { status: 500 },
+    );
+  }
+  const { model } = picked;
 
-  const { model, matchedPrompt } = getModel();
+  await saveChat(chatId, user, messages);
 
   await adminDb.transact(
     adminDb.tx.chats[chatId].update({ modelId: model.modelId }),
@@ -106,15 +109,6 @@ export async function POST(request: Request) {
     system: systemPrompt,
     messages: await convertToModelMessages(messages),
   });
-
-  // Write the matched prompt before returning the response so
-  // the client has it immediately when loading the chat page.
-  if (matchedPrompt) {
-    const prompt = await matchedPrompt;
-    await adminDb.transact(
-      adminDb.tx.chats[chatId].update({ matchedPrompt: prompt }),
-    );
-  }
 
   return result.toUIMessageStreamResponse({
     originalMessages: messages,

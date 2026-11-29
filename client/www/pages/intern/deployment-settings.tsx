@@ -64,7 +64,7 @@ const flagSettings = {
   },
 } as const;
 
-// Keep these in sync with the fallback values in server/src/instant/flags.clj.
+// Keep these in sync with the fallback values in server/src/sidekick/flags.clj.
 const defaults = {
   magicCodeRateLimit: 20,
   magicCodeExpiry: 1440,
@@ -863,7 +863,7 @@ function InstantConfigSettings({ app }: { app: InstantApp }) {
       appId: app.id,
       apiURI: config.apiURI,
       websocketURI: config.websocketURI,
-      // @ts-expect-error Instant's dashboard uses the app admin token.
+      // @ts-expect-error The dashboard uses the app admin token.
       __adminToken: app.admin_token,
       disableValidation: true,
     });

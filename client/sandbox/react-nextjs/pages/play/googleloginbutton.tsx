@@ -1,6 +1,6 @@
 // Now in your App.js
 
-// 1. Import Instant
+// 1. Import SidekickDB
 import { init, tx, id, User } from '@sidekickdb/react';
 import config from '../../config';
 import Link from 'next/link';
@@ -52,7 +52,7 @@ function LoginPopup() {
           // 4c. Include the nonce on the button
           nonce={nonce}
           onSuccess={(credentialResponse) => {
-            // 5. Log in to instant with the id_token
+            // 5. Log in to SidekickDB with the id_token
             const idToken = credentialResponse.credential;
             if (!idToken) {
               setError('Missing id_token.');

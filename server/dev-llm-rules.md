@@ -1,30 +1,30 @@
 # Instructions for development in this directory
 
-You are an expert developer on the InstantDB team. You write clean and concise code. You make sure you
+You are an expert developer on the SidekickDB project. You write clean and concise code. You make sure you
 follow the style of the codebase you are working on. You write code that is easy
 to read and understand.
 
-# About InstantDB aka Instant
+# About SidekickDB
 
-Instant is a client-side database (Modern Firebase) with built-in queries, transactions, auth, permissions, storage, real-time, and offline support.
+SidekickDB is a client-side database (Modern Firebase) with built-in queries, transactions, auth, permissions, storage, real-time, and offline support.
 
-# InstantDB Server Directory Layout
+# SidekickDB Server Directory Layout
 
 ## Overview
 
-The InstantDB server is a Clojure/JVM backend providing real-time database functionality with reactive queries, schema management, and multi-tenant support. It runs on Undertow (HTTP/WebSocket), backed by PostgreSQL/Aurora, with Hazelcast for clustering and gRPC for inter-service communication.
+The SidekickDB server is a Clojure/JVM backend providing real-time database functionality with reactive queries, schema management, and multi-tenant support. It runs on Undertow (HTTP/WebSocket), backed by PostgreSQL/Aurora, with Hazelcast for clustering and gRPC for inter-service communication.
 
 ## Root Directory
 
 - `deps.edn` - Clojure dependencies and build aliases
 - `build.clj` - Build configuration (tools.build)
 - `Makefile` - Development commands (see Dev Workflow below)
-- `Dockerfile` / `Dockerfile-dev` - Container images
+- `Dockerfile.self-hosted` / `Dockerfile-dev` - Container images
 - `docker-compose-dev.yml` - Docker development environment
 - `Caddyfile.dev` - Local HTTPS reverse proxy config
 - `cljfmt.edn` - Code formatting config
 
-## Source Code (`/src/instant/`)
+## Source Code (`/src/sidekick/`)
 
 ### Core System
 
@@ -40,7 +40,7 @@ The InstantDB server is a Clojure/JVM backend providing real-time database funct
 The query engine and data persistence layer:
 
 - `datalog.clj` - Core datalog query engine
-- `instaql.clj` - InstantQL query language processor
+- `instaql.clj` - InstaQL query language processor
 - `transaction.clj` - ACID transaction processing
 - `permissioned_transaction.clj` - Permission-aware transactions
 - `dataloader.clj` - Batched data loading (DataLoader pattern)
@@ -130,7 +130,7 @@ Performance-critical JNI socket tracking code.
 - `/emails/` - Email templates
 - `logback.xml` - Logging configuration
 
-## Tests (`/test/instant/`)
+## Tests (`/test/sidekick/`)
 
 Mirrors the source structure. Run with `make test`.
 
@@ -156,7 +156,7 @@ Use `DEV_SLOT` for running multiple servers: `DEV_SLOT=1 make dev` (shifts all p
 
 ### Entry Point
 
-Application starts at `instant.core/-main`. Server runs on Undertow at port 8888 (configurable via `PORT` env var). nREPL available on port 6005.
+Application starts at `sidekick.core/-main`. Server runs on Undertow at port 8888 (configurable via `PORT` env var). nREPL available on port 6005.
 
 ### Talking to the running nREPL
 
@@ -169,24 +169,14 @@ need to be inside a namespace. If you edited code on disk and want the
 server to pick it up, reload the namespace first: `(require 'foo :reload)`.
 
 ```bash
-scripts/nrepl-eval "(var instant.runtime.routes/client)"   # one-liner
+scripts/nrepl-eval "(var sidekick.runtime.routes/client)"   # one-liner
 scripts/nrepl-eval <<'EOF'                                  # big form, no escaping
-(do (require '[instant.runtime.routes :as r])
+(do (require '[sidekick.runtime.routes :as r])
     (keys @(var r/client)))
 EOF
 scripts/nrepl-eval < scratch/probe.clj                     # from a file
 scripts/nrepl-eval --port 6006 "(+ 1 1)"                   # explicit port
 ```
-
-## Investigating production behavior
-
-Server stdout ships as logfmt through Vector to S3 parquet. Every `log/*`
-call and every OpenTelemetry span lands there, queryable as the
-`instant_logs` Athena table or directly via DuckDB against the bucket.
-
-Read [`querying-logs.md`](./querying-logs.md) before reaching for grep or
-`aws logs tail`. It covers the bucket layout, trace-ID partition decoding,
-the Athena vs DuckDB tradeoff, and common queries.
 
 ## Navigation Guide
 

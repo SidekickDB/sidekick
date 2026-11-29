@@ -261,13 +261,20 @@ test("server User-Agents, the signature error and the source docstring", () => {
   );
   const doc =
     '   e.g: instant-cli, create-instant-app, platform-sdk, dashboard, etc."\n';
-  assert.equal(
-    norm("server/src/instant/util/posthog.clj", doc),
-    '   e.g: sidekick-cli, create-sidekick-app, platform-sdk, dashboard, etc."\n',
-  );
+  // Upstream's path and SidekickDB's after the move (PATH_RENAMES).
+  for (const f of [
+    "server/src/instant/util/posthog.clj",
+    "server/src/sidekick/util/posthog.clj",
+  ])
+    assert.equal(
+      norm(f, doc),
+      '   e.g: sidekick-cli, create-sidekick-app, platform-sdk, dashboard, etc."\n',
+      f,
+    );
   // The docstring rule is for that file only; prose elsewhere in server/
   // is not the wire rules' business.
   assert.equal(norm("server/src/instant/other.clj", doc), doc);
+  assert.equal(norm("server/src/sidekick/other.clj", doc), doc);
 });
 
 test("recorded benchmark results are never touched", () => {
@@ -292,7 +299,7 @@ test("recorded benchmark results are never touched", () => {
   );
 });
 
-test("wire identifiers are renamed in server/, where no other rule runs", () => {
+test("wire identifiers are renamed in server/, where only the excluded-path rules run", () => {
   const clj =
     [
       '(def core-version-key (keyword "@instantdb/core"))',
@@ -311,7 +318,7 @@ test("wire identifiers are renamed in server/, where no other rule runs", () => 
       '  (get headers "sidekick-cli-version") (get headers "x-sidekick-source")',
       '  {"X-Sidekick-Server-Hostname" h "Access-Control-Expose-Headers" "X-Sidekick-Server-Hostname, X-Sidekick-Server-Port"}',
       '  (header "Sidekick-Signature" sig)',
-      // The other rules do not run in server/.
+      // Only the env, wire, namespace and path rules run in server/.
       "  ;; e.g: instant-cli, create-instant-app, @instantdb/newpkg",
       '  (keyword "@instantdb/eventsource")',
     ].join("\n") + "\n",
@@ -554,6 +561,27 @@ test("path rules: the agent rules file and its sandbox copy", () => {
   assert.equal(norm("client/www/a.md", t), t);
 });
 
+test("the client workspace's own package names", () => {
+  assert.equal(
+    norm("client/www/package.json", '{\n  "name": "instant-www",\n}\n'),
+    '{\n  "name": "sidekick-www",\n}\n',
+  );
+  assert.equal(
+    norm("client/package.json", '{\n  "name": "instant-local-monorepo",\n}\n'),
+    '{\n  "name": "sidekick-monorepo",\n}\n',
+  );
+  assert.equal(
+    norm(
+      "client/Dockerfile.www",
+      "RUN pnpm turbo prune instant-www --docker\n",
+    ),
+    "RUN pnpm turbo prune sidekick-www --docker\n",
+  );
+  // Not part of a longer name or a path.
+  for (const t of ["my-instant-www\n", "assets/instant-www.png\n"])
+    assert.equal(norm("client/www/a.md", t), t);
+});
+
 test("package.json: names, deps, scripts, metadata; bin alias kept", () => {
   const pkg = `{
   "name": "instant-cli",
@@ -666,7 +694,7 @@ test("environment variables: INSTANT_* and prefixed forms, also in excluded path
 
 test("excluded paths are never touched", () => {
   for (const f of [
-    "server/flags-config/package.json",
+    "server/deps.edn",
     "self-hosting/README.md",
     ".github/workflows/js.yml",
     "client/pnpm-lock.yaml",
@@ -678,6 +706,17 @@ test("excluded paths are never touched", () => {
     const t = "npx instant-cli push @instantdb/react\n";
     assert.equal(normalizeText(f, t).text, t, f);
   }
+});
+
+test("the benchmark's check of the old docs route keeps the route", () => {
+  const f = ".github/workflows/sidekick-self-hosted-bench.yml";
+  const t = "            /docs/create-instant-app /essays \\\n";
+  assert.equal(norm(f, t), t);
+  // Elsewhere in the workflow the route is renamed.
+  assert.equal(
+    norm(f, "            /docs/create-instant-app \\\n"),
+    "            /docs/create-sidekick-app \\\n",
+  );
 });
 
 test("allowlisted lines keep old names", () => {
@@ -903,6 +942,23 @@ test("links to upstream's repository get SidekickDB's in the docs-host paths", (
   assert.equal(norm("client/packages/react/src/a.ts", t), t);
 });
 
+test("the docs sample marker is SidekickDB's in the docs pages and Fence.jsx", () => {
+  for (const f of [
+    "client/www/app/docs/init/page.md",
+    "client/www/components/docs/Fence.jsx",
+  ]) {
+    assert.equal(norm(f, "// Instant app\n"), "// SidekickDB app\n", f);
+  }
+  assert.equal(
+    norm("client/www/components/x.tsx", "// Instant app\n"),
+    "// Instant app\n",
+  );
+  // Only the marker itself, not a longer word.
+  for (const t of ["// Instant apps\n", "// Instant app-wide\n"]) {
+    assert.equal(norm("client/www/app/docs/a/page.md", t), t, t);
+  }
+});
+
 test("host rules run before the path rules: one pass, stable", () => {
   const f = "client/www/components/x.tsx";
   for (const [t, want] of [
@@ -942,6 +998,8 @@ test("upstream GitHub links repo-link leaves alone are leftovers", () => {
     "https://github.com/instantdb/instant/issues\n",
     "https://github.com/instantdb/instant/pull/12\n",
     "git clone https://github.com/instantdb/instant-examples\n",
+    "https://github.com/instantdb\n",
+    "[org](https://github.com/InstantDB)\n",
   ]) {
     const out = norm(f, t);
     assert.deepEqual(
@@ -1014,4 +1072,320 @@ test("other instantdb.com links in the docs-host paths are leftovers", () => {
     scanLeftovers("client/packages/react/README.md", "https://instantdb.com\n"),
     [],
   );
+});
+
+test("server namespaces: the source directories move", () => {
+  for (const [from, to] of [
+    ["server/src/instant/core.clj", "server/src/sidekick/core.clj"],
+    [
+      "server/src/instant/model/instant_user.clj",
+      "server/src/sidekick/model/instant_user.clj",
+    ],
+    ["server/test/instant/test_core.clj", "server/test/sidekick/test_core.clj"],
+    [
+      "server/src/java/instant/jdbc/WalEntry.java",
+      "server/src/java/sidekick/jdbc/WalEntry.java",
+    ],
+  ]) {
+    assert.equal(renamePath(from), to);
+    assert.ok(isMoveTarget(to), to);
+  }
+  // Not moved: the rest of server/, and the migrations.
+  for (const f of [
+    "server/src/tool.clj",
+    "server/src/instantdb/a.clj",
+    "server/resources/migrations/01_bootstrap.up.sql",
+  ])
+    assert.equal(renamePath(f), f);
+});
+
+test("server namespaces: ns forms, requires, symbols, keywords, imports", () => {
+  // Lines from server/src and server/test, before the move. The rules give
+  // the same result under the old and the new path (a sync normalizes both).
+  const lines = [
+    // Split so that `git grep "(ns instant\."` finds no namespace left.
+    ["(ns " + "instant.core", "(ns sidekick.core"],
+    [
+      "   [instant.model.instant-user :as instant-user-model]",
+      "   [sidekick.model.instant-user :as instant-user-model]",
+    ],
+    [
+      "   (instant.grpc InvalidatorSubscribe PackedWalRecord SlotDisconnect)",
+      "   (sidekick.grpc InvalidatorSubscribe PackedWalRecord SlotDisconnect)",
+    ],
+    ["   (instant SocketWrapper)", "   (sidekick SocketWrapper)"],
+    ["   (instant.work_queue WorkQueue)", "   (sidekick.work_queue WorkQueue)"],
+    [
+      "  (instant.isn/->ISN (.readInt data-input)",
+      "  (sidekick.isn/->ISN (.readInt data-input)",
+    ],
+    [
+      "              (is (= :instant.util.exception/validation-failed",
+      "              (is (= :sidekick.util.exception/validation-failed",
+    ],
+    [
+      "  (tap> @instant.reactive.store/store)",
+      "  (tap> @sidekick.reactive.store/store)",
+    ],
+    [
+      "      (@(resolve 'instant.core/shutdown-hook))))))",
+      "      (@(resolve 'sidekick.core/shutdown-hook))))))",
+    ],
+    [
+      "  (delay (requiring-resolve 'instant.jdbc.sql/isn->composite-str)))",
+      "  (delay (requiring-resolve 'sidekick.jdbc.sql/isn->composite-str)))",
+    ],
+    [
+      '(def send-messages (delay (resolve (symbol "instant.reactive.sse/send-messages-callable"))))',
+      '(def send-messages (delay (resolve (symbol "sidekick.reactive.sse/send-messages-callable"))))',
+    ],
+    [
+      '                        :socketFactory "instant.SocketWrapper")',
+      '                        :socketFactory "sidekick.SocketWrapper")',
+    ],
+    [
+      '       (= "instant.webhook_sender.WebhookAttempt" (.getName ^Class (class v)))))',
+      '       (= "sidekick.webhook_sender.WebhookAttempt" (.getName ^Class (class v)))))',
+    ],
+    [
+      "   :methods [^{:static true} [addsocket [instant.socketutil.CountingSocket] void]]))",
+      "   :methods [^{:static true} [addsocket [sidekick.socketutil.CountingSocket] void]]))",
+    ],
+    [
+      '                   [{:path "instant.jdb.wal.replication-latency-bytes"',
+      '                   [{:path "sidekick.jdb.wal.replication-latency-bytes"',
+    ],
+    [
+      '    (= "test" (System/getProperty "instant.env")) :test',
+      '    (= "test" (System/getProperty "sidekick.env")) :test',
+    ],
+    [
+      '  (reload/reload {:only #"instant\\..*-test"})',
+      '  (reload/reload {:only #"sidekick\\..*-test"})',
+    ],
+    [
+      '                      (slurp (io/resource "instant/config.clj"))))))',
+      '                      (slurp (io/resource "sidekick/config.clj"))))))',
+    ],
+    [
+      '  (let [names (->> (slurp "src/instant/core.clj")',
+      '  (let [names (->> (slurp "src/sidekick/core.clj")',
+    ],
+    [
+      ";; ISN is a Clojure deftype in instant.isn; we can't :import it here because",
+      ";; ISN is a Clojure deftype in sidekick.isn; we can't :import it here because",
+    ],
+  ];
+  for (const f of [
+    "server/src/instant/a.clj",
+    "server/src/sidekick/a.clj",
+    "server/test/instant/a_test.clj",
+    "server/src/tool.clj",
+  ])
+    for (const [from, to] of lines)
+      assert.equal(norm(f, `${from}\n`), `${to}\n`, f);
+});
+
+test("server namespaces: a link to upstream's file keeps upstream's path", () => {
+  const keep = [
+    ";; https://github.com/instantdb/instant/blob/main/server/src/instant/core.clj",
+    ";; see github.com/instantdb/instant/tree/main/server/test/instant/db",
+  ];
+  for (const l of keep)
+    assert.equal(norm("server/src/instant/a.clj", `${l}\n`), `${l}\n`, l);
+  // Outside a link the same path is SidekickDB's.
+  assert.equal(
+    norm(
+      "server/README.md",
+      "see src/instant/core.clj and (ns " + "instant.core)\n",
+    ),
+    "see src/sidekick/core.clj and (ns sidekick.core)\n",
+  );
+});
+
+test("server namespaces: entry points and tool configuration", () => {
+  const cases = [
+    [
+      "server/deps.edn",
+      '                  :main-opts ["-m" "instant.test-core"]',
+      '                  :main-opts ["-m" "sidekick.test-core"]',
+    ],
+    [
+      "server/deps.edn",
+      '                  :jvm-opts ["-Dinstant.env=test"',
+      '                  :jvm-opts ["-Dsidekick.env=test"',
+    ],
+    [
+      "server/deps.edn",
+      ' :main-opts ["-m" "instant.core"]}',
+      ' :main-opts ["-m" "sidekick.core"]}',
+    ],
+    [
+      "server/build.clj",
+      "           :main 'instant.core",
+      "           :main 'sidekick.core",
+    ],
+    [
+      "server/build.clj",
+      '  (b/javac {:src-dirs ["src/java/instant/socketutil"]',
+      '  (b/javac {:src-dirs ["src/java/sidekick/socketutil"]',
+    ],
+    ["server/Dockerfile.self-hosted", "    instant.core", "    sidekick.core"],
+    [
+      "server/Makefile",
+      "\tTEST=true clojure -X:test instant.test-core/-main+",
+      "\tTEST=true clojure -X:test sidekick.test-core/-main+",
+    ],
+    [
+      "server/scripts/clone_app.sh",
+      "  -M -m instant.scripts.clone-app",
+      "  -M -m sidekick.scripts.clone-app",
+    ],
+    [
+      "server/.clj-kondo/config.edn",
+      " :hooks {:analyze-call {instant.jdbc.sql/defsql hooks.defsql/defsql",
+      " :hooks {:analyze-call {sidekick.jdbc.sql/defsql hooks.defsql/defsql",
+    ],
+    [
+      "server/resources/data_readers.clj",
+      "{instant instant.util.date/parse-instant}",
+      "{instant sidekick.util.date/parse-instant}",
+    ],
+    [
+      "server/src/java/instant/Logfmt.java",
+      "package instant;",
+      "package sidekick;",
+    ],
+    [
+      "server/src/java/instant/jdbc/WalEntry.java",
+      "package instant.jdbc;",
+      "package sidekick.jdbc;",
+    ],
+    [
+      "server/src/java/instant/SocketWrapper.java",
+      "import instant.socketutil.CountingSocket;",
+      "import sidekick.socketutil.CountingSocket;",
+    ],
+    [
+      "server/README.md",
+      "In `src/instant/config.clj`, change `server-origin` to",
+      "In `src/sidekick/config.clj`, change `server-origin` to",
+    ],
+    [
+      "server/dev-llm-rules.md",
+      "## Tests (`/test/instant/`)",
+      "## Tests (`/test/sidekick/`)",
+    ],
+  ];
+  for (const [f, from, to] of cases)
+    assert.equal(norm(f, `${from}\n`), `${to}\n`, f);
+});
+
+test("server namespaces: java.time.Instant is never touched", () => {
+  // Lines from server/src and server/test.
+  const keep = [
+    "        (.withIssuedAt (java.time.Instant/now))",
+    "   (java.time Instant)",
+    "   (java.time Duration Instant)",
+    "            start (Instant/now)",
+    "  ([^Instant now {:keys [expires_at]}]",
+    "  (.toInstant (.parse rfc822-format s)))",
+    "   (not (.isAfter (Timestamp/.toInstant expires_at) now))))",
+    "      :date (if (instance? Instant x)",
+    '(def ^{:tag Instant} pg-epoch-instant (Instant/parse "2000-01-01T00:00:00Z"))',
+    '      "epoch" (Instant/ofEpochMilli 0)',
+    ';; {"google.com/.well-known/..." {:data {...}, :date #obj[java.time.Instant...]}',
+    '  (.write w (str "#instant \\"" o "\\"")))',
+    "              :signing-instant (Instant/now)",
+    "      (if-let [instant (try-parse-date-string parser s)]",
+  ];
+  for (const f of [
+    "server/src/instant/a.clj",
+    "server/test/sidekick/a_test.clj",
+  ])
+    for (const l of keep) assert.equal(norm(f, `${l}\n`), `${l}\n`, l);
+});
+
+test("server namespaces: names that only look like namespaces stay", () => {
+  const keep = [
+    // Postgres settings (renamed with the SQL objects).
+    "                                 select set_config('instant.wal_msg_app_id', ?::text, true) as app_id_config,",
+    '               {:select [[[:set_config "instant.allow_system_catalog_app_attr_update" "true" true]]]}))',
+    '      (doseq [setting ["instant.allow_system_catalog_app_attr_delete"',
+    // The same settings in the other spellings a Clojure file can use.
+    "  (set-config :instant.wal_msg_app_id app-id)",
+    "  (pg-setting 'instant.allow_system_catalog_app_ident_update)",
+    "  select current_setting(instant.wal_msg_log_to_table)",
+    '  "instant.wal_msg_new_setting"',
+    // SQL identifiers, hosts, emails, other names.
+    "  select id from instant_users where email = ?",
+    '    :prod {"instant-storage" "https://files.instantdb.com"}',
+    '  (str "instant-clone-" (subs (str (random-uuid)) 0 12)))',
+    '  "/etc/sysctl.d/99-instant.conf":',
+    "  - image: ghcr.io/instantdb/server",
+    '      DATABASE_URL: "postgresql://instant:pass@postgres:5432/instant"',
+    // The CLI's config files.
+    "Copy instant.schema.ts and instant.perms.ts, or instant.config.ts.",
+  ];
+  for (const l of keep)
+    assert.equal(norm("server/src/instant/a.clj", `${l}\n`), `${l}\n`, l);
+  // Applied migrations are history.
+  for (const l of [
+    "select current_setting('instant.wal_msg_app_id', true)",
+    "-- see instant.core",
+  ])
+    assert.equal(
+      normalizeText("server/resources/migrations/110_x.up.sql", `${l}\n`).text,
+      `${l}\n`,
+    );
+});
+
+test("server namespaces: outside server/ only by directory or entry point", () => {
+  const cases = [
+    [
+      "client/www/lib/schema.tsx",
+      "// Make sure any changes here match changes to instant.model.schema in Clojure",
+      "// Make sure any changes here match changes to sidekick.model.schema in Clojure",
+    ],
+    [
+      "client/scripts/sidekick-release-npm.mjs",
+      "// literal in these files (what instant.util.semver accepts: x.y.z, optional",
+      "// literal in these files (what sidekick.util.semver accepts: x.y.z, optional",
+    ],
+    [
+      "client/scripts/sidekick-release-npm.mjs",
+      '    "server/src/instant/reactive/session.clj",',
+      '    "server/src/sidekick/reactive/session.clj",',
+    ],
+    [
+      "scripts/smoke/two-node/compose.two-node.yml",
+      "      # Turns on the swarm branch of instant.reactive.ephemeral/init-hz: it",
+      "      # Turns on the swarm branch of sidekick.reactive.ephemeral/init-hz: it",
+    ],
+    [
+      "self-hosting/docker-compose.yml",
+      "    command: java -Dinstant.env=prod -cp app.jar instant.core",
+      "    command: java -Dsidekick.env=prod -cp app.jar sidekick.core",
+    ],
+    [
+      ".github/workflows/sidekick-two-node-smoke.yml",
+      "      - 'server/src/instant/jdbc/**'",
+      "      - 'server/src/sidekick/jdbc/**'",
+    ],
+  ];
+  for (const [f, from, to] of cases)
+    assert.equal(norm(f, `${from}\n`), `${to}\n`, f);
+  // A JavaScript variable, a host, a config file and a client directory.
+  for (const l of [
+    "      const db = instant.init({",
+    "    expect(() => websocketURIFromAPIURI('instant.example')).toThrow(",
+    "import schema from '../src/instant.schema';",
+    "const x = instant.config;",
+    "examples/app/src/instant/db.ts",
+  ])
+    assert.equal(norm("client/packages/core/src/a.ts", `${l}\n`), `${l}\n`, l);
+  // Untouched files keep upstream's names.
+  const t = "(ns " + "instant.core)\nserver/src/instant/core.clj\n";
+  for (const f of ["UPSTREAM.md", "scripts/upstream/check.mjs"])
+    assert.equal(normalizeText(f, t).text, t, f);
 });

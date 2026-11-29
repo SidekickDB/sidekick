@@ -100,7 +100,7 @@ purchases                          wallpapers
 Enter email
    │
    ▼
-Receive magic code (via InstantDB)
+Receive magic code (via SidekickDB)
    │
    ▼
 Enter code → Authenticated

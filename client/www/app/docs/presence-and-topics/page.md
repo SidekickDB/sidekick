@@ -21,7 +21,7 @@ A room represents a temporary context for realtime events. Users in the same roo
 
 **Presence**
 
-Presence is an object that each peer shares with every other peer. When a user updates their presence, it's instantly replicated to all users in that room. Presence persists throughout the remainder of a user's connection and is automatically cleaned up when a user leaves the room.
+Presence is an object that each peer shares with every other peer. When a user updates their presence, it's replicated right away to all users in that room. Presence persists throughout the remainder of a user's connection and is automatically cleaned up when a user leaves the room.
 
 You can use presence to build features like "who's online." SidekickDB's cursor and typing indicator are both built on top of the presence API.
 
@@ -47,7 +47,7 @@ To obtain a room reference, call `db.room(roomType, roomId)`:
 ```typescript
 import { init } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 
 // db will export all the presence hooks you need!
@@ -68,7 +68,7 @@ By default rooms accept any kind of data. However, you can enforce typesafety wi
 import { init } from '@sidekickdb/react';
 import schema from '../instant.schema.ts';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 
 const db = init({ apiURI: '__API_URI__', appId: APP_ID, schema });
@@ -127,7 +127,7 @@ SidekickDB's `usePresence` is similar in feel to `useState`. It returns an objec
 ```tsx
 import { init } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });
 
@@ -213,7 +213,7 @@ Here's a live reaction feature using topics.
 import { init } from '@sidekickdb/react';
 import { RefObject, createRef, useRef } from 'react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 
 // Set up room schema
@@ -369,7 +369,7 @@ Adding multiplayer cursors to your app is as simple as importing our `<Cursors>`
 
 import { init, Cursors } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });
@@ -421,7 +421,7 @@ You can render multiple cursor spaces. For instance, imagine you're building a s
 
 import { init } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });

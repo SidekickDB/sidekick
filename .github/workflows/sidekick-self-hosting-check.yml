@@ -13,6 +13,7 @@ on:
     paths:
       - 'self-hosting/**'
       - 'scripts/self-hosting/**'
+      - 'server/Dockerfile.self-hosted'
       - '.github/workflows/sidekick-self-hosting-check.yml'
 
 permissions:
@@ -64,6 +65,12 @@ jobs:
           for s in sh bash zsh dash; do printf '%s: %s\n' "$s" "$(command -v $s)"; done
           node --test scripts/self-hosting/rename-keys.test.mjs
 
+      # Runs the README check for variable names from before the rename to
+      # SIDEKICK_* as written, under the same shells. Temporary, removed with
+      # that README text.
+      - name: Test the README old-names check
+        run: node --test scripts/self-hosting/old-names.test.mjs
+
       # Runs deploy-swarm.sh with stand-ins for docker and ssh: every variable
       # swarm.yml reads is passed, and the server_config secret is never
       # created or replaced.
@@ -71,6 +78,12 @@ jobs:
         run: |
           shellcheck self-hosting/deploy-swarm.sh
           node --test scripts/self-hosting/deploy-swarm.test.mjs
+
+      # Runs the dependency-fetch retry helper of server/Dockerfile.self-hosted
+      # under sh, bash and dash with a command that fails: three attempts, then
+      # the command's own exit status. Nothing is fetched.
+      - name: Test the image build's retry helper
+        run: node --test scripts/self-hosting/dockerfile-retry.test.mjs
 
       - name: Render the compose files
         run: |

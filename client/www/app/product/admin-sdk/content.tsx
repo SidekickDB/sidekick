@@ -39,13 +39,13 @@ export default function AdminSdk() {
       {/* Features */}
       <Section className="pb-0 sm:pb-0">
         <div className="space-y-24">
-          {/* Use Instant on the backend */}
+          {/* Use SidekickDB on the backend */}
           <div className="flex flex-col items-stretch gap-8 md:flex-row md:items-center">
             <div className="space-y-4 md:max-w-[400px]">
-              <Subheading>Use Instant on the backend</Subheading>
+              <Subheading>Use SidekickDB on the backend</Subheading>
               <p className="mt-2 text-base text-gray-600">
                 When you need to interact with your database from a secure
-                environment you can use the Instant Admin SDK.
+                environment you can use the SidekickDB Admin SDK.
               </p>
               <p className="mt-2 text-base text-gray-600">
                 It has the same API as the client SDK but with elevated
@@ -82,12 +82,17 @@ export default function AdminSdk() {
                 <Subheading>HTTP API for non-JS backends</Subheading>
                 <p className="mt-2 text-base text-gray-600">
                   The Admin SDK is built on top of our HTTP API. If you're using
-                  a non-JS backend you can use Instant by hitting the API
+                  a non-JS backend you can use SidekickDB by hitting the API
                   directly.
                 </p>
                 <p className="mt-2 text-base text-gray-600">
                   Everything you can do with the Admin SDK you can do with the
                   HTTP API!
+                </p>
+                {/* SidekickDB: the samples call the user's own server. */}
+                <p className="mt-2 text-base text-gray-600">
+                  In the samples, <code>$API_URI</code> is the URL of your
+                  SidekickDB server.
                 </p>
               </div>
             </div>
@@ -104,10 +109,10 @@ export default function AdminSdk() {
             <div className="text-center">
               <SectionTitle>
                 <span className="text-orange-600">Build full-stack apps</span>
-                <br className="hidden md:block" /> with Instant.
+                <br className="hidden md:block" /> with SidekickDB.
               </SectionTitle>
               <SectionSubtitle>
-                Instant has you covered on both the frontend and the backend.
+                SidekickDB has you covered on both the frontend and the backend.
               </SectionSubtitle>
             </div>
           </AnimateIn>

@@ -24,5 +24,20 @@ export default {
     "there at SidekickDB/sidekick. Sandbox READMEs and the site show no Instant logo, contact address, Discord " +
     "or X link; drop a path from DOCS_HOST_PENDING once its file is gone. The examples gallery stays deleted: " +
     "client/www/app/examples, lib/examples, _examples, public/img/showcase and __tests__/examples.test.ts " +
-    "(a modify/delete conflict: git rm it); no /examples link in the nav, footer or og-preview.",
+    "(a modify/delete conflict: git rm it); no /examples link in the nav, footer or og-preview. Site and " +
+    "dashboard prose (product pages, new-landing, tutorial, labs, marketingUi wordmark, footer, ogImage brand) " +
+    "says SidekickDB: take upstream's edit to such a sentence and say SidekickDB again; leave out a new " +
+    "testimonial, press link or third-party tutorial about Instant. Non-self-hosted dashboard builds, the " +
+    "sandbox configs and Backups.tsx use the local or configured server, never api.instantdb.com; the AI SDK " +
+    "starter has no pre-generated responses. Deleted and kept deleted (a modify/delete conflict: git rm it): " +
+    "client/www/lib/getGithubStars.ts, examples/vercel-ai-sdk/src/lib/mockModel.ts, and the landing page's " +
+    "components/new-landing/{SocialProof,StartupShowcase,FirebaseTestimonial}.tsx with their images; a star-count " +
+    "caller upstream adds uses SidekickDB/sidekick with no fallback number and hides the count when it is unavailable. " +
+    "Sandbox and examples prose says SidekickDB and what a deployment needs (local backend, SIDEKICK_CLI_API_URI, " +
+    "apiURI, the deployment's email provider); take upstream's edit to such a sentence and say SidekickDB again. " +
+    "Square mark: keep SidekickDB's (brand/mark*.svg) in core/src/devtool.ts, www/public/img/icon, lib/ogImage.tsx, " +
+    "the react-nextjs sandbox, components/product/database/ArchDiagramAnimated.tsx and public/readmes/compression.svg; rerun scripts/brand/render-icons.sh for a PNG, keep " +
+    "img/icon/logo_with_text.svg, public/readmes/logo_with_text_*.svg and public/img/og_preview.png deleted (a " +
+    "modify/delete conflict: git rm it), keep the icon links in app/layout.tsx and FavIconMeta " +
+    "and the inline wordmark in components/docs/DocsHeaderNav.jsx.",
 };

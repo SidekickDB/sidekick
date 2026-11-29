@@ -4,7 +4,7 @@ export default {
   resolve:
     'Keep every line marked "# SidekickDB:" / "// SidekickDB:". Take upstream\'s other changes. ' +
     "A new or changed publish/deploy job gets `if: false && (<upstream condition>)`; a new publish-only " +
-    'workflow gets its triggers commented out (workflow_dispatch only). Never re-enable "Fetch timings". ' +
+    'workflow gets its triggers commented out (workflow_dispatch only). Keep "Fetch timings" deleted (removed-hosting). ' +
     "Keep the clj-check-result job in clojure.yml (the ruleset on main requires it); if upstream renames " +
     "clj-check, update its `needs`. In js.yml keep the turbo restore/save split, the main-only saves, " +
     "the pnpm save skipped on a cache hit and the prune-turbo-cache job (no checkout, no action; " +

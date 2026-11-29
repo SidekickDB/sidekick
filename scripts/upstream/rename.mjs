@@ -66,7 +66,7 @@ function vendoredHint(name) {
 
 // Directory prefixes, relative to the repository root, with trailing slash.
 export const EXCLUDED_DIRS = [
-  "server/", // includes server/flags-config
+  "server/",
   "self-hosting/",
   ".github/",
   "scripts/upstream/", // this tooling names the old identifiers on purpose
@@ -176,6 +176,11 @@ export const PATH_RENAMES = [
     refs: [["/api/instant", "/api/sidekick"]],
     refsIn: "client/sandbox/react-nextjs/",
   },
+  // The server's source, tests and Java package (SERVER_NS_RULES rename the
+  // namespaces in them).
+  { from: "server/src/instant/", to: "server/src/sidekick/" },
+  { from: "server/test/instant/", to: "server/test/sidekick/" },
+  { from: "server/src/java/instant/", to: "server/src/java/sidekick/" },
 ];
 
 // Never rewritten at all, not even path references: the files that name the
@@ -278,6 +283,121 @@ function envRuleApplies(file) {
 }
 
 // ---------------------------------------------------------------------------
+// Server namespaces: upstream's Clojure namespaces instant.* are sidekick.*
+// and its Java package instant is sidekick (the files moved with
+// PATH_RENAMES). SERVER_NS_RULES rename every spelling in server/, which is
+// otherwise excluded: ns forms, requires, imports, fully qualified symbols
+// and keywords, class names in strings, -m main options, tool configuration,
+// the instant.env JVM property, metric paths, classpath resources and paths
+// relative to server/. Applied migrations are not touched. Elsewhere,
+// SERVER_NS_REF names a server namespace only by its directory, its entry
+// point or the JVM property, since `instant.` is also a JavaScript variable
+// there (`instant.init(...)`).
+//
+// Left alone: the JDK class java.time.Instant (`Instant/now`, `^Instant`,
+// `.toInstant`: the rules match the lower-case word only); Postgres settings
+// such as 'instant.wal_msg_app_id' (a quoted snake_case name, renamed with the
+// SQL objects); `instant-*` and `instant_*` names inside a namespace
+// (`sidekick.model.instant-user`, named after its SQL table); the CLI's
+// config files (instant.schema, instant.perms, instant.email,
+// instant.config.ts).
+
+const NS_START = String.raw`(?<=^|[^\w.$/-]|-D)instant`;
+// The Postgres settings the migrations' triggers read (current_setting) and
+// the server sets: renamed with the SQL objects, in any spelling.
+export const PG_SETTINGS = ["wal_msg_", "allow_system_catalog_"];
+const PG_SETTING = new RegExp(
+  String.raw`^instant\.(?:${PG_SETTINGS.join("|")})`,
+);
+const CONFIG_FILE =
+  /^instant\.(?:(?:schema|perms|email)(?![\w-])|config\.(?:[cm]?[jt]sx?|json)\b)/;
+
+export const SERVER_NS_RULES = [
+  {
+    id: "server-ns",
+    // instant.core, instant.util.exception/type, "instant.SocketWrapper",
+    // -Dinstant.env, and #"instant\..*-test" in a regex.
+    re: new RegExp(String.raw`${NS_START}(?=\.[A-Za-z]|\\\.)`, "g"),
+    to: (m, at, str) => {
+      const rest = str.slice(at);
+      return PG_SETTING.test(rest) || CONFIG_FILE.test(rest) ? m : "sidekick";
+    },
+  },
+  {
+    id: "server-ns-import",
+    // A class in the package's root: (:import (instant SocketWrapper)).
+    re: /(?<=\(\s*)instant(?=\s+[A-Z]\w*[\s)])/g,
+    to: "sidekick",
+  },
+  {
+    id: "java-package",
+    re: /(?<=^\s*package\s+)instant(?=;)/g,
+    to: "sidekick",
+  },
+  {
+    id: "server-ns-resource",
+    // (io/resource "instant/config.clj")
+    re: /(?<=["'])instant(?=\/[\w/.-]*\.(?:clj[cs]?|edn|java)["'])/g,
+    to: "sidekick",
+  },
+  {
+    id: "server-ns-path",
+    // Paths relative to server/: src/instant/config.clj,
+    // "src/java/instant/socketutil", /test/instant/.
+    // A link to upstream's file keeps upstream's path.
+    re: /(?<![\w-])((?:src|test|java)\/)instant(?=\/|["'`])/g,
+    to: (m, dir, at, str) =>
+      inInstantLink(str.slice(0, at)) ? m : `${dir}sidekick`,
+  },
+];
+
+// The namespace directories under server/src/instant and server/test/instant.
+export const SERVER_NS_DIRS = [
+  "admin",
+  "auth",
+  "dash",
+  "data",
+  "db",
+  "intern",
+  "jdbc",
+  "lib",
+  "model",
+  "oauth-apps",
+  "reactive",
+  "runtime",
+  "scratch",
+  "scripts",
+  "storage",
+  "superadmin",
+  "util",
+];
+
+export const SERVER_NS_REF = {
+  id: "server-ns-ref",
+  // instant.util.semver, instant.reactive.ephemeral/init-hz, instant.core,
+  // -Dinstant.env.
+  re: new RegExp(
+    String.raw`(?<![\w.$/@-])instant(?=\.(?:${SERVER_NS_DIRS.join("|")})[./][a-z]|\.(?:core|test-core)(?![\w.-]))|(?<=-D)instant(?=\.env\b)`,
+    "g",
+  ),
+  to: "sidekick",
+};
+
+export function inServerNsDir(file) {
+  const f = toPosix(file);
+  return (
+    f.startsWith("server/") && !f.startsWith("server/resources/migrations/")
+  );
+}
+
+// The namespace rules for an excluded file: all of them in server/, none in
+// applied migrations, SERVER_NS_REF in the other excluded directories.
+function serverNsRulesFor(file) {
+  if (inServerNsDir(file)) return SERVER_NS_RULES;
+  return toPosix(file).startsWith("server/") ? [] : [SERVER_NS_REF];
+}
+
+// ---------------------------------------------------------------------------
 // Guards: internal keys that keep an old name wherever they appear, including
 // in new upstream files. Only the matched text is protected (masked while the
 // rules run), so other old names on the same line are still renamed or
@@ -334,6 +454,12 @@ export const ALLOWLIST = [
     "client/packages/cli/package.json",
     /^\s*"instant-cli": "bin\/index\.js"/,
     "instant-cli binary alias",
+  ],
+  // The benchmark checks that the old docs route is gone.
+  [
+    ".github/workflows/sidekick-self-hosted-bench.yml",
+    /^\s+\/docs\/create-instant-app \/essays \\\s*$/,
+    "old route expected to 404",
   ],
   // A code comment citing the upstream pull request that explains the hack.
   [
@@ -400,7 +526,8 @@ function scopedReplacer(_m, escaped, name) {
 // and the X-Sidekick-Source values in the server's docstring. The server reads
 // and sends only the SidekickDB names and the clients send and verify only
 // those, so both sides must be renamed. These rules also run in WIRE_DIRS,
-// which are otherwise excluded; no other rule runs there.
+// which are otherwise excluded; there they run with the environment-variable
+// rule, the server namespace rules and the path references, nothing else.
 
 // Header suffixes after `X-Instant-` and after `Instant-`.
 const WIRE_X_HEADERS = [
@@ -473,7 +600,8 @@ const WIRE_RULES = [
     // The X-Sidekick-Source values listed in the server's docstring.
     re: /\be\.g: instant-cli, create-instant-app\b/g,
     to: "e.g: sidekick-cli, create-sidekick-app",
-    only: (file) => file === "server/src/instant/util/posthog.clj",
+    // Upstream's path or SidekickDB's (PATH_RENAMES): a sync normalizes both.
+    only: (file) => renamePath(file) === "server/src/sidekick/util/posthog.clj",
   },
   {
     id: "wire-source-cli",
@@ -618,7 +746,13 @@ const COMMON_RULES = [
     re: /\b(npm|pnpm|yarn|bun) (create|init) instant-app\b/g,
     to: "$1 $2 sidekick-app",
   },
-
+  {
+    id: "workspace-name",
+    // The client workspace's own, unpublished package names: the dashboard
+    // and site (client/www) and the workspace root (client/package.json).
+    re: /(?<![\w@/.-])instant-(www|local-monorepo)(?![\w-])/g,
+    to: (_m, name) => (name === "www" ? "sidekick-www" : "sidekick-monorepo"),
+  },
   {
     id: "docs-host",
     // Docs links in what the CLI and create-sidekick-app print and write, the
@@ -627,6 +761,16 @@ const COMMON_RULES = [
     re: /https?:\/\/(?:www\.)?instantdb\.com(?=\/docs(?![\w-]))/g,
     to: "https://sidekickdb.co",
     only: isDocsHostPath,
+  },
+  {
+    id: "docs-app-marker",
+    // The marker in docs code samples that Fence.jsx replaces with the app's
+    // ID line.
+    re: /\/\/ Instant app(?![\w-])/g,
+    to: "// SidekickDB app",
+    only: (file) =>
+      file.startsWith("client/www/app/docs/") ||
+      file === "client/www/components/docs/Fence.jsx",
   },
   {
     id: "repo-link",
@@ -756,7 +900,11 @@ function rulesFor(file) {
     for (const r of PACKAGE_JSON_RULES)
       if (!r.only || r.only(file)) rules.push(r);
   }
-  return [...rules, ...PATH_RULES.filter((r) => !r.only || r.only(file))];
+  return [
+    ...rules,
+    SERVER_NS_REF,
+    ...PATH_RULES.filter((r) => !r.only || r.only(file)),
+  ];
 }
 
 // ---------------------------------------------------------------------------
@@ -768,7 +916,11 @@ const TRIGGER = new RegExp(
     "instantdb",
     "instant-cli",
     "instant-app",
+    "instant-www",
+    "instant-local-monorepo",
+    "// Instant app",
     "INSTANT_",
+    String.raw`instant[.;/\\\s]`,
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
   ].join("|"),
 );
@@ -834,12 +986,14 @@ export function normalizeText(file, text) {
   file = toPosix(file);
   if (isUntouched(file)) return { text, changes: [] };
   // Excluded paths get only the environment variables and path references,
-  // and in WIRE_DIRS also the wire identifiers.
+  // in WIRE_DIRS also the wire identifiers, and in server/ the server
+  // namespaces (serverNsRulesFor).
   const excluded = isExcluded(file);
   const rules = excluded
     ? [
         ...(envRuleApplies(file) ? [ENV_RULE] : []),
         ...(inWireDir(file) ? wireRulesFor(file) : []),
+        ...serverNsRulesFor(file),
         ...PATH_REF_RULES.filter((r) => !r.only || r.only(file)),
       ]
     : rulesFor(file);
@@ -1009,7 +1163,7 @@ const LEFTOVER_CHECKS = [
     // A link to upstream's GitHub organization that "repo-link" does not
     // rewrite (a pull request, an issue, a commit list, .git, http://, a
     // bare or differently cased host, another repository).
-    re: /(?:https?:\/\/)?(?:www\.)?github\.com\/instantdb\/[^\s)"'`<>\]]*/gi,
+    re: /(?:https?:\/\/)?(?:www\.)?github\.com\/instantdb(?![\w-])[^\s)"'`<>\]]*/gi,
     unmasked: true,
     test: (_m, file) => isDocsHostPath(file),
     hint: () =>
@@ -1045,7 +1199,7 @@ export function scanLeftovers(file, text) {
   }
   splitLines(text).forEach((line, i) => {
     if (
-      !/instantdb|instant-cli|instant-app|github\.com\/instantdb/i.test(line) &&
+      !/instantdb|instant-cli|instant-app/i.test(line) &&
       !WIRE_TRIGGER.test(line)
     )
       return;

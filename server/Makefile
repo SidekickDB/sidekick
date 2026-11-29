@@ -54,114 +54,18 @@ test:
 	TEST=true clojure -M:test
 
 test+:
-	TEST=true clojure -X:test instant.test-core/-main+
+	TEST=true clojure -X:test sidekick.test-core/-main+
 
 retest:
 	TEST=true clojure -M:retest
 
-deploy:
-	./scripts/eb_deploy.clj
-
-manual-deploy:
-	./scripts/manual_deploy.sh
-
-restart:
-	@echo "Restarting beanstalk..."
-	aws elasticbeanstalk restart-app-server --environment-name Instant-prod-env
-
-prod-ssh:
-	./scripts/prod_ssh.sh
-
-prod-tunnel:
-	./scripts/prod_tunnel.sh
-
-prod-connect:
-	clj -M:repl-connect
-
-define migration_source
-	if [ -n "$$GITHUB_USER" ] && [ -n "$$GITHUB_TOKEN" ]; then \
-		echo "github://$${GITHUB_USER}:$${GITHUB_TOKEN}@instantdb/instant/server/resources/migrations#main"; \
-	else \
-		echo "github://instantdb/instant/server/resources/migrations#main"; \
-	fi
-endef
-
-prod-version:
-	@DATABASE_URL=$$(./scripts/prod_connection_string.sh); \
-	SOURCE_URL=$$($(migration_source)); \
-	migrate -verbose -database "$${DATABASE_URL}" -source "$${SOURCE_URL}" version
-
-prod-up:
-	@DATABASE_URL=$$(./scripts/prod_connection_string.sh); \
-	SOURCE_URL=$$($(migration_source)); \
-	echo "[IMPORTANT] Migrating prod up to latest -- are you sure you want to do this? [y/N]" && \
-		read ans && [ $$ans = y ] && \
-		migrate -verbose -database "$${DATABASE_URL}" -source "$${SOURCE_URL}" up
-
-prod-up-one:
-	@DATABASE_URL=$$(./scripts/prod_connection_string.sh); \
-	SOURCE_URL=$$($(migration_source)); \
-	echo "[IMPORTANT] Migrating prod up 1 -- are you sure you want to do this? [y/N]" && \
-		read ans && [ $$ans = y ] && \
-		migrate -verbose -database "$${DATABASE_URL}" -source "$${SOURCE_URL}" up 1
-
-prod-down:
-	@DATABASE_URL=$$(./scripts/prod_connection_string.sh); \
-	SOURCE_URL=$$($(migration_source)); \
-	echo "[IMPORTANT] Migrating prod db down by 1 -- are you sure you want to do this? [y/N]" && \
-		read ans && [ $$ans = y ] && \
-		migrate -verbose -database "$${DATABASE_URL}" -source "$${SOURCE_URL}" down 1
-
-staging-version:
-	@DATABASE_URL=$$(./scripts/prod_connection_string.sh --cluster-id "instant-aurora-staging"); \
-	SOURCE_URL=$$($(migration_source)); \
-	migrate -verbose -database "$${DATABASE_URL}" -source "$${SOURCE_URL}" version
-
-staging-up:
-	@DATABASE_URL=$$(./scripts/prod_connection_string.sh --cluster-id "instant-aurora-staging"); \
-	SOURCE_URL=$$($(migration_source)); \
-	echo "[IMPORTANT] Migrating staging up to latest -- are you sure you want to do this? [y/N]" && \
-		read ans && [ $$ans = y ] && \
-		migrate -verbose -database "$${DATABASE_URL}" -source "$${SOURCE_URL}" up
-
-staging-down:
-	@DATABASE_URL=$$(./scripts/prod_connection_string.sh --cluster-id "instant-aurora-staging"); \
-	SOURCE_URL=$$($(migration_source)); \
-	echo "[IMPORTANT] Migrating staging db down by 1 -- are you sure you want to do this? [y/N]" && \
-		read ans && [ $$ans = y ] && \
-		migrate -verbose -database "$${DATABASE_URL}" -source "$${SOURCE_URL}" down 1
+# SidekickDB: upstream's targets for Instant's production and staging
+# (deploy, restart, prod-*, staging-*, Elastic Beanstalk, Aurora) are removed
+# with the scripts they ran.
 
 psql:
 	@echo "Connecting to local db..."
 	psql -h localhost -d instant
-
-prod-psql:
-	@DATABASE_URL=$$(./scripts/prod_connection_string.sh); \
-	echo "[IMPORTANT] Connecting to prod db -- are you sure you want to do this? [y/N]" && \
-		read ans && [ $$ans = y ] && \
-		psql "$${DATABASE_URL}"
-
-psql-dump:
-	@DATABASE_URL=$$(./scripts/prod_connection_string.sh); \
-	echo "Exporting prod db..." && \
-	pg_dump "$${DATABASE_URL}" -f dump.sql
-
-psql-dump-dir:
-	@DATABASE_URL=$$(./scripts/prod_connection_string.sh); \
-	echo "Exporting prod db..." && \
-	pg_dump "$${DATABASE_URL}" -F d -j 8 --compress=zstd:3 -f dump-dir && \
-	echo "Import with \`pg_restore -d LOCAL_DB -j 8 dump-dir\`"
-
-psql-dump-schema:
-	@DATABASE_URL=$$(./scripts/prod_connection_string.sh); \
-	echo "Exporting prod db..." && \
-	pg_dump "$${DATABASE_URL}" --schema-only -f dump.schema.sql
-
-tail-web:
-	./scripts/tail_web.sh
-
-tail-pg:
-	aws logs tail /aws/rds/cluster/instant-aurora-1/postgresql  --follow
 
 encrypt-secret-dev:
 	clj -X:encrypt-secret :env :dev

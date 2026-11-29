@@ -1,23 +1,24 @@
 # Instructions for development in this directory
 
-You are an expert developer on the InstantDB team. You write clean and concise code. You make sure you
+You are an expert developer on the SidekickDB project. You write clean and concise code. You make sure you
 follow the style of the codebase you are working on. You write code that is easy
 to read and understand.
 
-# About InstantDB
+# About SidekickDB
 
-Instant is the Modern Firebase. With Instant you can easily build realtime and
-collaborative apps. You can get started for free at https://instantdb.com
+SidekickDB is a realtime database with a sync engine that you can host
+yourself. With SidekickDB you can build realtime and collaborative apps. Its
+docs are at https://sidekickdb.co/docs
 
-# InstantDB Monorepo
+# SidekickDB Monorepo
 
-This monorepo contains the source code for the InstantDB platform, including:
+This monorepo contains the source code for SidekickDB, including:
 
-* client - The InstantDB client libraries for JavaScript, React, and React
+* client - The SidekickDB client libraries for JavaScript, React, and React
   Native.
-* server - The InstantDB server implementation in clojure that powers the
+* server - The SidekickDB server implementation in clojure that powers the
   backend.
-* examples - Starter apps and example codebases demonstrating how to use InstantDB
+* examples - Starter apps and example codebases demonstrating how to use SidekickDB
   in various frameworks and environments.
 
 # Writing Prose
@@ -71,8 +72,8 @@ doing `pnpm exec tsc --noEmit 2>&1`
 Whenever working with the agent rules (./client/www/lib/intern/sidekick-rules.md) keep the following in mind:
 
 ## Be concise but helpful
-Instant rules are meant to give context to LLM agents about how to correctly use
-Instant. They are not exhaustive documentation. We should write enough to be
+The agent rules are meant to give context to LLM agents about how to correctly use
+SidekickDB. They are not exhaustive documentation. We should write enough to be
 complete but not waste tokens. Keep in the style of the existing document.
 
 ## Copying rules
@@ -98,6 +99,6 @@ etc. put them in their own directory. This is especially useful when I'm
 asking you to make multiple screenshots.
 Save them in ./dev-llm-docs/screenshots
 
-# Querying InstantDB tables (e.g. for debugging the system)
+# Querying SidekickDB tables (e.g. for debugging the system)
 
-Read ./dev-llm-docs/prompts/query-local-postgres.md for context on how to query the local Postgres instance that InstantDB uses for storage. This is useful for debugging and verifying the state of the system.
+Read ./dev-llm-docs/prompts/query-local-postgres.md for context on how to query the local Postgres instance that SidekickDB uses for storage. This is useful for debugging and verifying the state of the system.

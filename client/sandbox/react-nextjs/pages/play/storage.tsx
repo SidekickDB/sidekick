@@ -170,7 +170,7 @@ function Page() {
   return (
     <div>
       <Head>
-        <title>Instant Example App: Storage</title>
+        <title>SidekickDB Example App: Storage</title>
         <meta
           name="description"
           content="Relational Database, on the client."

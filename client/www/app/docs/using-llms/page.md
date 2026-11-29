@@ -69,7 +69,7 @@ the following configuration to your MCP settings:
 ```json {% showCopy="true" %}
 {
   "mcpServers": {
-    "instant": {
+    "sidekickdb": {
       "command": "node",
       "args": [
         "/path/to/sidekick/client/packages/mcp/dist/index.js",
@@ -93,7 +93,7 @@ Open your Zed settings and add the following:
 ```json {% showCopy="true" %}
 {
   "context_servers": {
-    "instant": {
+    "sidekickdb": {
       "command": {
         "path": "node",
         "args": [
@@ -125,7 +125,7 @@ steps:
 ```json {% showCopy="true" %}
 {
   "mcpServers": {
-    "instant": {
+    "sidekickdb": {
       "command": "node",
       "args": [
         "/path/to/sidekick/client/packages/mcp/dist/index.js",

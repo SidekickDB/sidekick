@@ -27,17 +27,27 @@ export async function loadFonts() {
   ];
 }
 
-export function Logo({ size = 64 }: { size?: number }) {
+// SidekickDB: SidekickDB's mark (brand/mark-on-dark.svg and
+// brand/mark-on-light.svg) instead of upstream's.
+export function Logo({
+  size = 64,
+  color = '#3fd0b2',
+}: {
+  size?: number;
+  color?: string;
+}) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 512 512"
+      viewBox="0 0 64 64"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <rect width="512" height="512" fill="white" />
-      <rect x="97.0973" y="91.3297" width="140" height="330" fill="black" />
+      <g transform="translate(3.07 9.32) scale(1.87)">
+        <circle cx="12" cy="14" r="11.5" fill={color} />
+        <circle cx="26.5" cy="2.8" r="4" fill={color} />
+      </g>
     </svg>
   );
 }
@@ -45,7 +55,7 @@ export function Logo({ size = 64 }: { size?: number }) {
 export async function generateOgImage({
   title,
   section,
-  brand = 'instant',
+  brand = 'sidekickdb',
   layout = 'default',
 }: {
   title?: React.ReactNode;
@@ -73,22 +83,7 @@ export async function generateOgImage({
             alignItems: 'center',
           }}
         >
-          <svg
-            width="40"
-            height="40"
-            viewBox="0 0 512 512"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <rect width="512" height="512" fill="black" />
-            <rect
-              x="97.0973"
-              y="91.3297"
-              width="140"
-              height="330"
-              fill="white"
-            />
-          </svg>
+          <Logo size={40} color="#0b8a74" />
           <div
             style={{
               fontSize: 36,

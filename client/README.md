@@ -5,7 +5,7 @@
 This houses SidekickDB's javascript monorepo! Here's the lay of the land:
 
 1. [`www/`](./www/)
-   <!-- SidekickDB: SidekickDB's frontend, not instantdb.com. -->
+   <!-- SidekickDB: SidekickDB's frontend, not upstream's site. -->
    1. This is a nextjs app. It’s SidekickDB's frontend: the dashboard, the site and the docs.
 2. [`packages/`](./packages/)
    1. These are where our client libraries live:
@@ -57,7 +57,7 @@ cd packages/create-sidekick-app && pnpm run dev
 
 ## Dashboard & Docs
 
-<!-- SidekickDB: the homepage, not Instant's. -->
+<!-- SidekickDB: the homepage, not upstream's. -->
 
 Visit [localhost:3000](http://localhost:3000), and you'll see the homepage. You can make changes to the marketing pages, dashboard, or docs here.
 
@@ -65,7 +65,9 @@ If you press `cmd + shift + 9`, you'll also see a devtool window pop up. This ca
 
 ### Connect to a local backend
 
-Right now all backend requests will go to api.instantdb.com. If you want to develop against your local backend, load [localhost:3000](http://localhost:3000), and set the `devBackend` flag:
+<!-- SidekickDB: the dashboard has no hosted backend; it talks to the local one. -->
+
+Unless the build is self-hosted, all backend requests go to your local backend at [localhost:8888](http://localhost:8888) (`NEXT_PUBLIC_LOCAL_SERVER_PORT` changes the port). With the `devBackend` flag set, a self-hosted build uses the local backend too, and a `?port=` parameter overrides the port:
 
 ```javascript
 localStorage.setItem('devBackend', true);
@@ -147,6 +149,6 @@ complex pages or apps we separate logic across
 
 # Questions?
 
-<!-- SidekickDB: questions go to this repository's issues, not Instant's Discord. -->
+<!-- SidekickDB: questions go to this repository's issues, not upstream's Discord. -->
 
 If you have any questions, open an issue on [GitHub](https://github.com/SidekickDB/sidekick/issues).

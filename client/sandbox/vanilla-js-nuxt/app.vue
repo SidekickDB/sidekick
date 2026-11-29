@@ -12,10 +12,10 @@ const response = ref(null)
 
 async function triggerTest() {
   console.log('client-side v4:', v4)
-  console.log('client-side instantdb id:', id)
+  console.log('client-side sidekickdb id:', id)
 
   console.log('client-side uuid v4():', v4())
-  console.log('client-side instantdb id():', id())
+  console.log('client-side sidekickdb id():', id())
 
   response.value = await $fetch('/api/createId')
   console.log('server endpoint response:', response.value)
