@@ -26,5 +26,9 @@ export default {
     "DoH lookup. In server/Dockerfile.self-hosted keep `retry` in front of clojure -P, clojure -X:deps tree " +
     "and clojure -T:build uber (the helper heredoc in the builder stage) and take upstream's changes to the " +
     "commands themselves. Keep the SIDEKICK_DISCORD_*_CHANNEL_ID pass-throughs in the compose and Swarm files and " +
-    "deploy-swarm.sh.",
+    "deploy-swarm.sh. Keep temporary apps off by default in the self-hosted mode " +
+    "(flags.clj ephemeral-apps-enabled? with config/temporary-apps-enabled-default and " +
+    "SIDEKICK_TEMPORARY_APPS_ENABLED; only a stored true or false wins) and the per-IP limit, cap and " +
+    "message in dash/ephemeral_app.clj (SIDEKICK_TEMPORARY_APPS_RATE_LIMIT and SIDEKICK_TEMPORARY_APPS_MAX_COUNT " +
+    "below the flags; a full cap refused before the advisory lock, the recount under it with a lock timeout).",
 };

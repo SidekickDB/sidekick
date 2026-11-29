@@ -18,8 +18,8 @@
 (defn- delete-catalog-attr! [attr-id]
   (with-open [new-conn (next.jdbc/get-connection (config/get-aurora-config))]
     (next.jdbc/with-transaction [conn new-conn]
-      (doseq [setting ["instant.allow_system_catalog_app_attr_delete"
-                       "instant.allow_system_catalog_app_ident_delete"]]
+      (doseq [setting ["sidekick.allow_system_catalog_app_attr_delete"
+                       "sidekick.allow_system_catalog_app_ident_delete"]]
         (sql/execute! conn (hsql/format {:select [[[:set_config setting "true" true]]]})))
       (sql/execute! conn (hsql/format {:delete-from :attrs
                                        :where [:= :id attr-id]}))))

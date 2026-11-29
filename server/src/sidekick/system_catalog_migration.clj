@@ -54,7 +54,7 @@
              (sql/execute-one! ::ensure-attrs-lock
                                conn
                                ["SELECT pg_advisory_xact_lock(hashtext(?))"
-                                "instant-system-catalog-migration"])
+                                "sidekick-system-catalog-migration"])
              (let [existing-attrs (attr-model/get-by-app-id conn app-id)
                    new-attrs (missing-attrs existing-attrs)]
                {:existing-attrs existing-attrs
@@ -89,7 +89,7 @@
              (sql/execute!
               conn
               (hsql/format
-               {:select [[[:set_config "instant.allow_system_catalog_app_attr_update" "true" true]]]}))
+               {:select [[[:set_config "sidekick.allow_system_catalog_app_attr_update" "true" true]]]}))
              (sql/execute!
               conn
               (hsql/format {:update :attrs
@@ -104,7 +104,7 @@
              (sql/execute!
               conn
               (hsql/format
-               {:select [[[:set_config "instant.allow_system_catalog_app_attr_update" "true" true]]]}))
+               {:select [[[:set_config "sidekick.allow_system_catalog_app_attr_update" "true" true]]]}))
              (sql/execute!
               conn
               (hsql/format {:update :attrs

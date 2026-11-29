@@ -4,7 +4,7 @@
    [sidekick.db.model.transaction :as tx-model]
    [sidekick.model.app :as app-model]
    [sidekick.model.app-stream :as app-stream-model]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.model.rule :as rule-model]
    [sidekick.model.webhook :as webhook-model]
    [sidekick.reactive.store :as rs]
@@ -94,9 +94,9 @@
       "rules" (rule-model/evict-app-id-from-cache (get-app-id wal-record))
       "apps" (let [app-id (get-id wal-record)]
                (app-model/evict-app-id-from-cache app-id)
-               (instant-user-model/evict-app-id-from-cache app-id)
+               (sidekick-user-model/evict-app-id-from-cache app-id)
                (notify-app-status-changed wal-record app-id))
-      "instant_users" (instant-user-model/evict-user-id-from-cache (get-id wal-record))
+      "sidekick_users" (sidekick-user-model/evict-user-id-from-cache (get-id wal-record))
       "transactions" (when (= :insert (:action wal-record))
                        (tx-model/set-max-seen-tx-id (get-column (:columns wal-record) "id")))
       "triples" (when (and (= :update (:action wal-record))

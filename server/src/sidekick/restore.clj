@@ -11,7 +11,7 @@
    [sidekick.model.app :as app-model]
    [sidekick.model.app-authorized-redirect-origin :as redirect-origin-model]
    [sidekick.model.app-email-template :as app-email-template-model]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.model.org :as org-model]
    [sidekick.model.rule :as rule-model]
    [sidekick.model.schema :as schema-model]
@@ -392,7 +392,7 @@
      (not (or creator-id org-id))
      [{:message "Provide a creator-id or an org-id for the restored app."}]))
   (when creator-id
-    (instant-user-model/get-by-id! {:id creator-id}))
+    (sidekick-user-model/get-by-id! {:id creator-id}))
   (when org-id
     (org-model/get-by-id! {:id org-id}))
   (when (and app-id (app-model/get-by-id {:id app-id}))

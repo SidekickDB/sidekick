@@ -211,3 +211,42 @@
       (is (= (min (quot (Runtime/.maxMemory (Runtime/getRuntime)) 4)
                   (* 500 1024 1024))
              (config/query-cache-max-bytes))))))
+
+(deftest temporary-apps-enabled-default-test
+  (testing "unset: off in the self-hosted mode, on otherwise"
+    (with-redefs [env/getenv (partial get {"SIDEKICK_RUNTIME_MODE" "self-hosted"})]
+      (is (false? (config/temporary-apps-enabled-default))))
+    (with-redefs [env/getenv (constantly nil)]
+      (is (true? (config/temporary-apps-enabled-default)))))
+  (testing "the variable wins in either mode"
+    (with-redefs [env/getenv (partial get {"SIDEKICK_RUNTIME_MODE" "self-hosted"
+                                           "SIDEKICK_TEMPORARY_APPS_ENABLED" " True "})]
+      (is (true? (config/temporary-apps-enabled-default))))
+    (with-redefs [env/getenv (partial get {"SIDEKICK_TEMPORARY_APPS_ENABLED" "false"})]
+      (is (false? (config/temporary-apps-enabled-default)))))
+  (testing "blank is unset, anything else is rejected"
+    (is (nil? (config/parse-temporary-apps-enabled " ")))
+    (doseq [v ["yes" "1" "on"]]
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo
+                            #"SIDEKICK_TEMPORARY_APPS_ENABLED"
+                            (config/parse-temporary-apps-enabled v))
+          v))))
+
+(deftest temporary-apps-limits-test
+  (testing "unset or blank is nil"
+    (with-redefs [env/getenv (constantly nil)]
+      (is (nil? (config/temporary-apps-rate-limit)))
+      (is (nil? (config/temporary-apps-max-count))))
+    (is (nil? (config/parse-temporary-apps-limit "X" " "))))
+  (testing "a whole number above 0"
+    (with-redefs [env/getenv (partial get {"SIDEKICK_TEMPORARY_APPS_RATE_LIMIT" " 500 "
+                                           "SIDEKICK_TEMPORARY_APPS_MAX_COUNT" "50"})]
+      (is (= 500 (config/temporary-apps-rate-limit)))
+      (is (= 50 (config/temporary-apps-max-count)))))
+  (testing "anything else is rejected, naming the variable"
+    (doseq [v ["0" "-1" "1.5" "lots" "9999999999"]]
+      (with-redefs [env/getenv (partial get {"SIDEKICK_TEMPORARY_APPS_MAX_COUNT" v})]
+        (is (thrown-with-msg? clojure.lang.ExceptionInfo
+                              #"SIDEKICK_TEMPORARY_APPS_MAX_COUNT"
+                              (config/temporary-apps-max-count))
+            v)))))

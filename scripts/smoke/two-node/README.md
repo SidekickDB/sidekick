@@ -38,6 +38,31 @@ and both stream checks failed. The singleton invalidator, which holds one shared
 slot and forwards WAL records to the other nodes over gRPC (port 5801), has
 no effect a client can see, so this test does not check it.
 
+With `--upgrade-from <image>` (the workflow passes the last release,
+`ghcr.io/sidekickdb/server:latest`, unless its `upgrade_from` input is
+`none`), both nodes first run that released image with the database, user
+and bucket names of a deployment from before the SQL rename. `upgrade-data.mjs`
+writes an app's data through node A, a tagged probe file goes into each
+bucket, and the rows of every renamed table are counted. The test then stops
+both nodes, runs the README's upgrade steps from "Renaming the database, user and
+buckets" in `self-hosting/README.md`, and starts the built image. It fails
+unless the migrations ran to the latest one and are not dirty, nothing in the
+database is still named for the old project, the server connects as
+`sidekick` to `sidekick`, the row counts are unchanged, node B returns the
+app's data, and both probe files and their tags are in the new buckets. The
+checks above then run on the upgraded stack. Each data check records what
+its session received from the server (`trace` in `result.json`).
+
+With `--restart`, it also writes data before node A restarts and reads it
+afterwards through new sessions on both nodes.
+
+Two limits. `renameDatabase` and `copyBuckets` in `run.mjs` repeat the
+README's commands rather than reading them, so a change to one must be made
+to the other by hand. And once a server image with migration
+`127_sidekick_names` is released as `latest`, upgrading from `latest` no
+longer runs that migration; pass `upgrade_from` with an older image (such as
+`ghcr.io/sidekickdb/server:v2.0.3`) to test it again.
+
 It runs on GitHub Actions in `.github/workflows/sidekick-two-node-smoke.yml`.
 
 It builds an image, starts and deletes containers and volumes. Run it on a
@@ -89,7 +114,10 @@ file publishes Postgres on `127.0.0.1:8890`; those ports must be free.
   and mounted read-only into both nodes, where `swarm.yml` mounts the
   `server_config` secret. The shared `server_config` volume of the compose
   file is not used;
-- one loopback port per node, so each client talks to one node.
+- one loopback port per node, so each client talks to one node;
+- `SIDEKICK_TEMPORARY_APPS_ENABLED=true` and
+  `SIDEKICK_TEMPORARY_APPS_RATE_LIMIT=1000`: the smoke test creates temporary
+  apps, which are off by default in the self-hosted mode.
 
 So discovery, membership and presence run the same code path as in a swarm
 deployment: the same server image, environment, startup script and ports.

@@ -9,14 +9,14 @@ services:
       - '127.0.0.1:8890:5432'
     environment:
       POSTGRES_PASSWORD: pass
-      POSTGRES_USER: instant
-      POSTGRES_DB: instant
+      POSTGRES_USER: sidekick
+      POSTGRES_DB: sidekick
     volumes:
       - 'backend-db:/var/lib/postgresql/data'
     networks:
       - application
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "instant"]
+      test: ["CMD", "pg_isready", "-U", "sidekick"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -40,7 +40,7 @@ services:
       context: ./
       dockerfile: Dockerfile-dev
     environment:
-      DATABASE_URL: "postgresql://instant:pass@postgres:5432/instant"
+      DATABASE_URL: "postgresql://sidekick:pass@postgres:5432/sidekick"
       # SidekickDB: nREPL listens on all container interfaces so the published
       # port reaches it; the port is published on 127.0.0.1 below.
       NREPL_BIND_ADDRESS: "0.0.0.0"

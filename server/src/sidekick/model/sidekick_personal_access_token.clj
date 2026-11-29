@@ -1,7 +1,7 @@
-(ns sidekick.model.instant-personal-access-token
+(ns sidekick.model.sidekick-personal-access-token
   (:require [sidekick.jdbc.aurora :as aurora]
             [sidekick.jdbc.sql :as sql]
-            [sidekick.model.instant-user :as instant-user-model]
+            [sidekick.model.sidekick-user :as sidekick-user-model]
             [sidekick.util.crypt :as crypt-util]
             [sidekick.util.token :as token-util]))
 
@@ -15,7 +15,7 @@
          token (token-util/generate-personal-access-token)
          res (sql/execute-one!
               conn
-              ["INSERT INTO instant_personal_access_tokens (id, user_id, name, lookup_key)
+              ["INSERT INTO sidekick_personal_access_tokens (id, user_id, name, lookup_key)
                      VALUES (?::uuid, ?::uuid, ?::text, ?::bytea)"
                id
                user-id
@@ -28,7 +28,7 @@
   ([conn {:keys [user-id]}]
    (sql/select conn
                ["select *
-                 from instant_personal_access_tokens
+                 from sidekick_personal_access_tokens
                  where user_id = ?::uuid"
                 user-id])))
 
@@ -36,12 +36,12 @@
   ([params] (delete-by-id! (aurora/conn-pool :write) params))
   ([conn {:keys [id user-id]}]
    (sql/execute-one! conn
-                     ["DELETE FROM instant_personal_access_tokens
+                     ["DELETE FROM sidekick_personal_access_tokens
                        WHERE id = ?::uuid AND user_id = ?::uuid"
                       id user-id])))
 
 (comment
-  (def user (instant-user-model/get-by-email {:email "alex@instantdb.com"}))
+  (def user (sidekick-user-model/get-by-email {:email "alex@instantdb.com"}))
   (def record (create! {:user-id (:id user) :name "Default Token"}))
   (list-by-user-id! {:user-id (:id user)})
   (delete-by-id! {:id (:id record) :user-id (:id user)}))

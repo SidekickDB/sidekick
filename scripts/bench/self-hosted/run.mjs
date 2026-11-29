@@ -331,12 +331,18 @@ function writeEnvFile() {
 
 // The base file plus SIDEKICK_RUNTIME_MODE, one per mode. The compose files
 // default to self-hosted; setting it explicitly records what each sample ran.
+// The workload creates temporary apps, which are off by default in the
+// self-hosted mode, so every mode turns them on, with a rate limit that leaves
+// room for every sample from one address.
 function writeModeEnvFiles(result) {
   const base = fs.readFileSync(baseEnvFile, 'utf8');
   for (const mode of modes) {
     fs.writeFileSync(
       envFileFor(mode),
-      base + `SIDEKICK_RUNTIME_MODE=${mode}\n`,
+      base +
+        `SIDEKICK_RUNTIME_MODE=${mode}\n` +
+        'SIDEKICK_TEMPORARY_APPS_ENABLED=true\n' +
+        'SIDEKICK_TEMPORARY_APPS_RATE_LIMIT=1000\n',
       {
         mode: 0o600,
       },

@@ -27,6 +27,7 @@
 //   - files still need the rename normalizer, or rename leftovers remain
 //     (unless --allow-leftovers);
 //   - a tracked file sits at a path SidekickDB moved (PATH_RENAMES);
+//   - two migrations share a version number;
 //   - the two copies of the LLM rules differ;
 //   - conflict markers remain in changed files.
 // Lists for review (does not fail): added lines that mention Instant-owned
@@ -1222,6 +1223,32 @@ export function checkOldPaths(root) {
     );
 }
 
+// Two up (or two down) migrations with one version: golang-migrate refuses
+// to run. An up and a down file of one version may differ in name
+// (71_add_required_file_size.up.sql, 71_required_file_size.down.sql).
+// SidekickDB's own migrations take version numbers upstream will also use
+// (127_sidekick_names), so a sync can bring an upstream migration with the
+// same number; it is renumbered after SidekickDB's (UPSTREAM.md, "SQL
+// objects, Postgres settings and stack defaults").
+export function checkMigrationVersions(files) {
+  const names = new Map();
+  for (const f of files) {
+    const m = f.match(
+      /^server\/resources\/migrations\/(\d+)_(.+)\.(up|down)\.sql$/,
+    );
+    if (!m) continue;
+    const key = `${Number(m[1])} ${m[3]}`;
+    if (!names.has(key)) names.set(key, new Set());
+    names.get(key).add(m[2]);
+  }
+  return [...names]
+    .filter(([, n]) => n.size > 1)
+    .map(
+      ([key, n]) =>
+        `server/resources/migrations: version ${key} is used by ${[...n].sort().join(", ")}; renumber the one upstream added after the highest version (UPSTREAM.md, "SQL objects, Postgres settings and stack defaults")`,
+    );
+}
+
 // Postgres settings under upstream's prefix that the server namespace rules
 // do not know (PG_SETTINGS in rename.mjs): a sync would rename the name in
 // Clojure while the migrations' triggers keep the old one. `texts` maps a
@@ -1309,6 +1336,11 @@ export function runChecks({
     ),
   );
   failures.push(...[...new Set(checkOldPaths(root))]);
+  failures.push(
+    ...checkMigrationVersions(
+      lines(git(["ls-files", "-z"], { cwd: root }).replace(/\0/g, "\n")),
+    ),
+  );
   failures.push(...checkPgSettings(root));
 
   const vk = compareVersionsKeys(

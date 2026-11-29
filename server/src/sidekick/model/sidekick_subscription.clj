@@ -1,4 +1,4 @@
-(ns sidekick.model.instant-subscription
+(ns sidekick.model.sidekick-subscription
   (:require
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
@@ -9,7 +9,7 @@
 
 (def create-q
   (uhsql/preformat
-   {:with [[:subscription {:insert-into :instant-subscriptions
+   {:with [[:subscription {:insert-into :sidekick-subscriptions
                            :values [{:id :?id
                                      :user-id [:cast :?user-id :uuid]
                                      :app-id [:cast :?app-id :uuid]
@@ -57,7 +57,7 @@
   ([conn {:keys [event-id]}]
    (sql/select-one ::get-by-event-id
                    conn
-                   ["SELECT * FROM instant_subscriptions WHERE stripe_event_id = ?"
+                   ["SELECT * FROM sidekick_subscriptions WHERE stripe_event_id = ?"
                     event-id])))
 
 (defn get-by-app-id
@@ -66,8 +66,8 @@
    (sql/select-one ::get-by-app-id
                    conn
                    ["SELECT s.id, s.app_id, s.stripe_subscription_id, s.source, t.name, s.subscription_type_id
-                    FROM instant_subscriptions s
-                    JOIN instant_subscription_types t on s.subscription_type_id = t.id
+                    FROM sidekick_subscriptions s
+                    JOIN sidekick_subscription_types t on s.subscription_type_id = t.id
                     WHERE s.app_id = ?::uuid
                     ORDER BY s.created_at DESC
                     LIMIT 1"
@@ -81,8 +81,8 @@
                              :t.name
                              :s.subscription_type_id]
                     :from :orgs
-                    :join [[:instant_subscriptions :s] [:= :s.id :orgs.subscription_id]
-                           [:instant_subscription_types :t] [:= :s.subscription_type_id :t.id]]
+                    :join [[:sidekick_subscriptions :s] [:= :s.id :orgs.subscription_id]
+                           [:sidekick_subscription_types :t] [:= :s.subscription_type_id :t.id]]
                     :where [:= :orgs.id :?org-id]}))
 
 (defn get-by-org-id

@@ -3,7 +3,7 @@
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.model.app :as app-model]
    [sidekick.model.app-user :as app-user-model]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.system-catalog-ops :refer [update-op]]
    [sidekick.util.crypt :as crypt-util]
    [sidekick.util.exception :as ex]
@@ -65,9 +65,9 @@
           code))))))
 
 (comment
-  (def instant-user (instant-user-model/get-by-email
+  (def sidekick-user (sidekick-user-model/get-by-email
                      {:email "stopa@instantdb.com"}))
-  (def app (first (app-model/get-all-for-user {:user-id (:id instant-user)})))
+  (def app (first (app-model/get-all-for-user {:user-id (:id sidekick-user)})))
   (def runtime-user (app-user-model/get-by-email {:app-id (:id app)
                                                   :email "stopa@instantdb.com"}))
 

@@ -5,7 +5,7 @@
 // builds an image, starts and deletes containers and volumes.
 //
 //   node scripts/smoke/two-node/run.mjs [--out two-node-out] [--skip-build]
-//     [--restart]
+//     [--restart] [--upgrade-from <image>] [--project <name>]
 //
 // 1. Builds the server image (server/Dockerfile.self-hosted) as
 //    sidekick-smoke/server:local, unless --skip-build.
@@ -20,6 +20,19 @@
 //    createbuckets sets (read back with `rc`, and applied to a tagged probe
 //    file), then runs smoke.mjs with one node as A and the other as B.
 // 5. With --restart, restarts node A, waits for it, and runs smoke.mjs again.
+//
+// With --upgrade-from <image>, step 3 first starts both nodes from <image>
+// (a released server) with the database, user and bucket names a deployment
+// from before the SQL rename has, writes an app's data (upgrade-data.mjs),
+// puts a probe file in each bucket and counts the rows of every table named
+// for the old project. It then stops the server, runs the README's upgrade
+// steps of self-hosting/README.md ("Renaming the database, user and
+// buckets"), and starts the built image with the new names. It checks that
+// the migrations ran to the latest one and left nothing named for the old
+// project, that
+// the row counts are the same under the new names, that the new server
+// returns the app's data and that both probe files, with their tags, are in
+// the new buckets. Steps 4 and 5 then run against the upgraded stack.
 //
 // Writes <out>/result.json, and <out>/logs.txt with every container's log.
 // On failure it also prints the last lines of each server node's log.
@@ -41,11 +54,14 @@ const { values: args } = parseArgs({
     "skip-build": { type: "boolean", default: false },
     restart: { type: "boolean", default: false },
     "ready-timeout-s": { type: "string", default: "420" },
+    "upgrade-from": { type: "string" },
+    project: { type: "string", default: "sidekicktwonode" },
+    "server-image": { type: "string", default: "sidekick-smoke/server:local" },
   },
 });
 
-const project = "sidekicktwonode";
-const serverImage = "sidekick-smoke/server:local";
+const project = args.project;
+const serverImage = args["server-image"];
 const registryServices = ["postgres", "storage", "createbuckets"];
 const composeFiles = [
   path.join(root, "self-hosting/docker-compose.yml"),
@@ -116,6 +132,17 @@ function writeEnvFile() {
       return line;
     });
   lines.push(`SERVER_IMAGE=${serverImage}`, `SMOKE_CONFIG_DIR=${configDir}`);
+  fs.writeFileSync(envFile, lines.join("\n") + "\n", { mode: 0o600 });
+}
+
+// Sets each NAME=value in the env file, replacing the line that sets it.
+function setEnv(values) {
+  const lines = fs
+    .readFileSync(envFile, "utf8")
+    .split("\n")
+    .filter((l) => !Object.keys(values).some((k) => l.startsWith(`${k}=`)));
+  while (lines.at(-1) === "") lines.pop();
+  for (const [k, v] of Object.entries(values)) lines.push(`${k}=${v}`);
   fs.writeFileSync(envFile, lines.join("\n") + "\n", { mode: 0o600 });
 }
 
@@ -273,6 +300,260 @@ function backupsLifecycle() {
   return res;
 }
 
+// ---------------------------------------------------------------------------
+// --upgrade-from
+
+// The names a deployment from before the SQL rename has. The old project's
+// name is spelled in two parts, as in scripts/brand/check-old-name.mjs: this
+// test is about moving away from it.
+const OLD = "ins" + "tant";
+const OLD_NAMES = {
+  POSTGRES_USER: OLD,
+  POSTGRES_DB: OLD,
+  S3_BUCKET: `${OLD}-bucket`,
+  S3_APP_BACKUPS_BUCKET: `${OLD}-backups`,
+};
+const NEW_NAMES = {
+  POSTGRES_USER: "sidekick",
+  POSTGRES_DB: "sidekick",
+  S3_BUCKET: "sidekick-bucket",
+  S3_APP_BACKUPS_BUCKET: "sidekick-backups",
+};
+
+// psql in the postgres container, as the user and database the container
+// was started with unless `as` names others. SQL on standard input.
+function psql(sql, as = '-U "$POSTGRES_USER" -d "$POSTGRES_DB"') {
+  const r = tryRun(
+    "docker",
+    [
+      ...dcArgs,
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-c",
+      `psql -X -q -v ON_ERROR_STOP=1 -tA ${as}`,
+    ],
+    { input: sql, timeout: 120_000 },
+  );
+  if (!r.ok) throw new Error(`psql: ${r.stderr.trim()}`);
+  return r.stdout.trim();
+}
+
+// Rows of every table named for the old project, or of the same tables
+// under their new names.
+function tableCounts(prefix) {
+  const tables = psql(
+    `select relname from pg_class where relkind = 'r' and relname like '${prefix}\\_%' order by 1;`,
+  )
+    .split("\n")
+    .filter(Boolean);
+  const counts = {};
+  for (const t of tables)
+    counts[t.slice(prefix.length + 1)] = Number(
+      psql(`select count(*) from ${t};`),
+    );
+  return counts;
+}
+
+function dataStep(mode, node, file) {
+  const r = tryRun(
+    process.execPath,
+    [
+      path.join(here, "upgrade-data.mjs"),
+      mode,
+      "--url",
+      node.url,
+      "--file",
+      file,
+    ],
+    { timeout: 120_000 },
+  );
+  try {
+    return JSON.parse(r.stdout.trim().split("\n").at(-1));
+  } catch {
+    return { ok: false, error: r.stderr.trim().slice(-2000) };
+  }
+}
+
+// An S3 request from inside the storage container, signed with its keys.
+function storage(script, env) {
+  return tryRun(
+    "docker",
+    [
+      ...dcArgs,
+      "exec",
+      "-T",
+      ...Object.entries(env).flatMap(([k, v]) => ["-e", `${k}=${v}`]),
+      "storage",
+      "sh",
+      "-c",
+      `set -e; a="aws:amz:us-east-1:s3"; k="$RUSTFS_ACCESS_KEY:$RUSTFS_SECRET_KEY"; ${script}`,
+    ],
+    { timeout: 60_000 },
+  );
+}
+
+const PROBE = "upgrade-probe/probe.txt";
+
+function putProbe(bucket) {
+  const r = storage(
+    'curl -fsS -o /dev/null -X PUT --aws-sigv4 "$a" --user "$k" -H "x-amz-tagging: expire=true" -H "content-type: text/plain" --data-binary "probe in $BUCKET" "http://127.0.0.1:9000/$BUCKET/$KEY"',
+    { BUCKET: bucket, KEY: PROBE },
+  );
+  if (!r.ok) throw new Error(`put ${bucket}/${PROBE}: ${r.stderr.trim()}`);
+}
+
+// The probe file's body and tags in `bucket`.
+function getProbe(bucket) {
+  const r = storage(
+    'curl -fsS --aws-sigv4 "$a" --user "$k" "http://127.0.0.1:9000/$BUCKET/$KEY"; echo; curl -fsS --aws-sigv4 "$a" --user "$k" "http://127.0.0.1:9000/$BUCKET/$KEY?tagging="',
+    { BUCKET: bucket, KEY: PROBE },
+  );
+  if (!r.ok) return { ok: false, error: r.stderr.trim() };
+  const [body, ...rest] = r.stdout.split("\n");
+  const tags = rest.join("\n");
+  return {
+    body,
+    tagged: /<Key>expire<\/Key>\s*<Value>true<\/Value>/.test(tags),
+  };
+}
+
+// The upgrade steps, as self-hosting/README.md gives them in
+// "Renaming the database, user and buckets". Keep the two the same.
+function renameDatabase() {
+  psql(
+    `select 'create role sidekick_rename login superuser' where not exists (select from pg_roles where rolname = 'sidekick_rename') \\gexec\n`,
+    '-U "$POSTGRES_USER" -d postgres',
+  );
+  const kept = psql(
+    [
+      `select 'alter database ${OLD} rename to sidekick' where exists (select from pg_database where datname = '${OLD}') \\gexec`,
+      `select 'alter role ${OLD} rename to sidekick' where exists (select from pg_roles where rolname = '${OLD}') \\gexec`,
+      "select case when rolpassword like 'SCRAM-SHA-256$%' then 'password kept' else 'set the password again' end from pg_authid where rolname = 'sidekick';",
+      "",
+    ].join("\n"),
+    "-U sidekick_rename -d postgres",
+  );
+  if (kept !== "password kept") throw new Error(`renamed user: ${kept}`);
+  psql("drop role sidekick_rename;\n", "-U sidekick -d sidekick");
+  const left = psql(
+    "select rolname from pg_roles where rolname = 'sidekick_rename';\n",
+    "-U sidekick -d sidekick",
+  );
+  if (left) throw new Error("the temporary user sidekick_rename is still there");
+}
+
+function copyBuckets() {
+  const r = tryRun(
+    "docker",
+    [
+      ...dcArgs,
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "--entrypoint",
+      "/bin/sh",
+      "createbuckets",
+      "-c",
+      [
+        "set -e",
+        'rc alias set local http://storage:9000 "$ACCESS_KEY" "$SECRET_KEY"',
+        "for b in bucket backups; do",
+        `  rc bucket create --ignore-existing "local/sidekick-$b"`,
+        `  rc object copy -r "local/${OLD}-$b/" "local/sidekick-$b/"`,
+        `  rc diff -r "local/${OLD}-$b" "local/sidekick-$b"`,
+        "done",
+      ].join("\n"),
+    ],
+    { timeout: 300_000 },
+  );
+  if (!r.ok) throw new Error(`copying the buckets: ${r.stderr.trim()}`);
+  return r.stdout.trim();
+}
+
+async function upgradeFrom(oldImage) {
+  const res = { from: oldImage, ok: false };
+  const dataFile = path.join(tmp, "upgrade-data.json");
+  log("pulling", oldImage);
+  run("docker", ["pull", "--quiet", oldImage]);
+  setEnv({ ...OLD_NAMES, SERVER_IMAGE: oldImage });
+  log(`starting two server nodes from ${oldImage}`);
+  dc("up", "-d", "--pull", "never", "server");
+  let ns = nodes();
+  await Promise.all(ns.map(waitReady));
+  res.write = dataStep("write", ns[0], dataFile);
+  log("data written before the upgrade", JSON.stringify(res.write));
+  if (!res.write.ok)
+    throw new Error("writing the data before the upgrade failed");
+  for (const b of [OLD_NAMES.S3_BUCKET, OLD_NAMES.S3_APP_BACKUPS_BUCKET])
+    putProbe(b);
+  // A release from after the rename already has the new table names.
+  res.rows_before = tableCounts(OLD);
+  if (!Object.keys(res.rows_before).length)
+    res.rows_before = tableCounts("sidekick");
+
+  log("stopping the server, renaming the database, user and buckets");
+  dc("stop", "server");
+  renameDatabase();
+  res.bucket_copy = copyBuckets();
+  setEnv({ ...NEW_NAMES, SERVER_IMAGE: serverImage });
+
+  log("starting two server nodes from the built image");
+  dc("up", "-d", "--pull", "never", "server");
+  ns = nodes();
+  await Promise.all(ns.map(waitReady));
+
+  res.migrations = psql("select version, dirty from schema_migrations;");
+  res.left_with_old_name = psql(
+    [
+      `select relname from pg_class where relname like '${OLD}%'`,
+      `union all select typname from pg_type where typname like '${OLD}%'`,
+      `union all select conname from pg_constraint where conname like '%${OLD}%'`,
+      `union all select proname from pg_proc where prosrc like '%${OLD}.%';`,
+    ].join(" "),
+  );
+  res.database = psql("select current_user || ' ' || current_database();");
+  res.rows_after = tableCounts("sidekick");
+  res.read = dataStep("read", ns[1], dataFile);
+  res.read_other_node = dataStep("read", ns[0], dataFile);
+  res.probes = Object.fromEntries(
+    [NEW_NAMES.S3_BUCKET, NEW_NAMES.S3_APP_BACKUPS_BUCKET].map((b) => [
+      b,
+      getProbe(b),
+    ]),
+  );
+  const latest = Math.max(
+    ...fs
+      .readdirSync(path.join(root, "server/resources/migrations"))
+      .map((f) => Number(f.match(/^(\d+)_/)?.[1] ?? 0)),
+  );
+  const problems = [];
+  if (res.migrations !== `${latest}|f`)
+    problems.push(`schema_migrations is ${res.migrations}, not ${latest}|f`);
+  if (res.left_with_old_name)
+    problems.push(`still named ${OLD}: ${res.left_with_old_name}`);
+  if (res.database !== "sidekick sidekick")
+    problems.push(`connected as ${res.database}`);
+  if (
+    !Object.keys(res.rows_before).length ||
+    JSON.stringify(res.rows_after) !== JSON.stringify(res.rows_before)
+  )
+    problems.push("row counts differ");
+  if (!res.read.ok) problems.push(`reading the data: ${res.read.error}`);
+  if (!res.read_other_node.ok)
+    problems.push(`reading the data on the other node: ${res.read_other_node.error}`);
+  for (const [b, p] of Object.entries(res.probes)) {
+    const want = `probe in ${b.replace("sidekick", OLD)}`;
+    if (p.body !== want || !p.tagged)
+      problems.push(`${b}/${PROBE}: ${JSON.stringify(p)}`);
+  }
+  res.problems = problems;
+  res.ok = problems.length === 0;
+  return res;
+}
+
 function printLogTails(ns) {
   for (const n of ns ?? []) {
     const r = tryRun("docker", ["logs", "--tail", "80", n.id]);
@@ -329,10 +610,19 @@ try {
   dc("pull", "--quiet", ...registryServices);
   tryDc("down", "-v", "--remove-orphans");
 
-  log("starting two server nodes");
   const t0 = Date.now();
-  // --pull never: the local tag must not resolve to a registry image.
-  dc("up", "-d", "--pull", "never", "server");
+  if (args["upgrade-from"]) {
+    result.upgrade = await upgradeFrom(args["upgrade-from"]);
+    log(
+      `upgrade ${result.upgrade.ok ? "ok" : "FAILED"}`,
+      JSON.stringify(result.upgrade),
+    );
+    if (!result.upgrade.ok) failed = true;
+  } else {
+    log("starting two server nodes");
+    // --pull never: the local tag must not resolve to a registry image.
+    dc("up", "-d", "--pull", "never", "server");
+  }
   ns = nodes();
   result.nodes = ns;
   for (const n of ns) {
@@ -388,6 +678,11 @@ try {
   if (!result.smoke.ok) failed = true;
 
   if (args.restart) {
+    // Data written before the restart, read after it from the restarted
+    // node and from the other one, each by a new session.
+    const restartFile = path.join(tmp, "restart-data.json");
+    result.restart_write = dataStep("write", ns[0], restartFile);
+    if (!result.restart_write.ok) failed = true;
     log(`restarting node A (${ns[0].container})`);
     const r0 = Date.now();
     run("docker", ["restart", ns[0].id]);
@@ -395,6 +690,11 @@ try {
     result.nodes_after_restart = ns;
     result.steps.restart_ready_ms = await waitReady(ns[0]);
     log(`node A back after ${Math.round((Date.now() - r0) / 1000)} s`);
+    if (result.restart_write.ok) {
+      result.restart_read = ns.map((n) => dataStep("read", n, restartFile));
+      log("data written before the restart", JSON.stringify(result.restart_read));
+      if (result.restart_read.some((r) => !r.ok)) failed = true;
+    }
     result.smoke_after_restart = smoke(ns);
     log(
       `smoke after restart ${result.smoke_after_restart.ok ? "ok" : "FAILED"}`,

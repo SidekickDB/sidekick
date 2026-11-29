@@ -2,12 +2,12 @@
 
 When I ask questions about app data, users, or schema usage, generate a
 copy-pasteable PostgreSQL query I can run against my local dev database
-at `localhost:5432/instant`.
+at `localhost:5432/sidekick`.
 
 ## Key Tables
 
 - `apps` (id uuid, title text, creator_id uuid, created_at timestamp)
-- `instant_users` (id uuid, email text) — platform users (people with accounts on the server)
+- `sidekick_users` (id uuid, email text) — platform users (people with accounts on the server)
 - `app_users` (id uuid, app_id uuid, email text) — end users within an app
 - `attrs` (id uuid, app_id uuid, etype text, label text, value_type text, cardinality text, is_unique boolean, is_indexed boolean, checked_data_type text) — defines schema attributes per app
 - `idents` (id uuid, app_id uuid, attr_id uuid, etype text, label text)

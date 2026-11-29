@@ -8,12 +8,12 @@ services:
     # firewalls such as ufw. See README.md to publish it anyway.
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the environment; see .env.example}
-      POSTGRES_USER: ${POSTGRES_USER:-instant}
-      POSTGRES_DB: ${POSTGRES_DB:-instant}
+      POSTGRES_USER: ${POSTGRES_USER:-sidekick}
+      POSTGRES_DB: ${POSTGRES_DB:-sidekick}
     volumes:
       - "backend-db:/var/lib/postgresql/data"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-instant}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-sidekick}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -90,6 +90,10 @@ services:
     # RustFS sends no CORS headers unless a bucket has CORS rules (MinIO allowed
     # every origin by default), so GET/HEAD from any origin is allowed on both
     # buckets. Access still needs a presigned URL.
+    # SidekickDB: before it creates the buckets, it stops with an error when a
+    # bucket with the old default name exists and the configured one does not
+    # (a deployment from before the rename that has not set or copied them;
+    # README.md, "Renaming the database, user and buckets").
     # SidekickDB: the server tags every app backup file expire=true and never
     # deletes it; it only stops offering a backup after its expiry (at most 30
     # days). A lifecycle rule on the backups bucket removes those files 32 days
@@ -102,12 +106,14 @@ services:
     environment:
       ACCESS_KEY: ${STORAGE_ACCESS_KEY:?set STORAGE_ACCESS_KEY in the environment; see .env.example (formerly MINIO_ROOT_USER)}
       SECRET_KEY: ${STORAGE_SECRET_KEY:?set STORAGE_SECRET_KEY in the environment; see .env.example (formerly MINIO_ROOT_PASSWORD)}
-      S3_BUCKET: ${S3_BUCKET:-instant-bucket}
-      S3_APP_BACKUPS_BUCKET: ${S3_APP_BACKUPS_BUCKET:-instant-backups}
+      S3_BUCKET: ${S3_BUCKET:-sidekick-bucket}
+      S3_APP_BACKUPS_BUCKET: ${S3_APP_BACKUPS_BUCKET:-sidekick-backups}
     entrypoint: >
       /bin/sh -c "
       set -e;
       until rc alias set local http://storage:9000 $$$$ACCESS_KEY $$$$SECRET_KEY; do sleep 2; done;
+      stale() { rc object list local/$$$$2 >/dev/null 2>&1 && ! rc object list local/$$$$1 >/dev/null 2>&1; };
+      if stale $$$$S3_BUCKET instant-bucket || stale $$$$S3_APP_BACKUPS_BUCKET instant-backups; then echo 'createbuckets: a bucket with the old default name exists and the configured one does not, so the files are still in the old bucket. Set S3_BUCKET and S3_APP_BACKUPS_BUCKET in .env to the names that hold your files, or copy the buckets first: see self-hosting/README.md, Renaming the database, user and buckets.' >&2; exit 1; fi;
       rc bucket create --ignore-existing local/$$$$S3_BUCKET;
       rc bucket create --ignore-existing local/$$$$S3_APP_BACKUPS_BUCKET;
       printf '%s' '<CORSConfiguration><CORSRule><AllowedOrigin>*</AllowedOrigin><AllowedMethod>GET</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>*</AllowedHeader><ExposeHeader>ETag</ExposeHeader><ExposeHeader>Content-Length</ExposeHeader><ExposeHeader>Content-Type</ExposeHeader><ExposeHeader>Content-Disposition</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds></CORSRule></CORSConfiguration>' > /tmp/cors.xml;
@@ -148,7 +154,7 @@ services:
       SIDEKICK_NREPL: ${SIDEKICK_NREPL:-}
       SWARM_SERVICE_NAME: server
       WAL_HISTORY_STORAGE: pg
-      DATABASE_URL: "postgresql://${POSTGRES_USER:-instant}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the environment; see .env.example}@postgres:5432/${POSTGRES_DB:-instant}?sslmode=disable"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-sidekick}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the environment; see .env.example}@postgres:5432/${POSTGRES_DB:-sidekick}?sslmode=disable"
       CONNECTION_POOL_SIZE: ${CONNECTION_POOL_SIZE:-20}
       SIDEKICK_BACKEND_URL: ${SERVER_URL:? example http://server.localhost}
       SIDEKICK_DASHBOARD_URL: ${DASHBOARD_URL:? example http://dash.localhost}
@@ -168,6 +174,13 @@ services:
       # Weight limit of each app's query cache, in bytes or with a k, m or g
       # suffix. Unset means a quarter of the server's maximum heap.
       SIDEKICK_QUERY_CACHE_MAX_BYTES: ${SIDEKICK_QUERY_CACHE_MAX_BYTES:-}
+      # SidekickDB: "true" allows temporary apps when Deployment Settings has
+      # never set them; a value saved there wins. Unset means off in the
+      # self-hosted mode. The two limits apply while they are on; flags saved
+      # in the config app win over them. See README.md, "Temporary apps".
+      SIDEKICK_TEMPORARY_APPS_ENABLED: ${SIDEKICK_TEMPORARY_APPS_ENABLED:-}
+      SIDEKICK_TEMPORARY_APPS_RATE_LIMIT: ${SIDEKICK_TEMPORARY_APPS_RATE_LIMIT:-}
+      SIDEKICK_TEMPORARY_APPS_MAX_COUNT: ${SIDEKICK_TEMPORARY_APPS_MAX_COUNT:-}
       STRIPE_API_KEY: ${STRIPE_API_KEY:-}
       POSTMARK_TOKEN: ${POSTMARK_TOKEN:-}
       POSTMARK_ACCOUNT_TOKEN: ${POSTMARK_ACCOUNT_TOKEN:-}
@@ -187,8 +200,8 @@ services:
       AWS_REGION: ${AWS_REGION:-us-east-1}
       S3_ENDPOINT: ${S3_ENDPOINT:-http://storage:9000}
       S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:? example http://storage.localhost}
-      S3_BUCKET: ${S3_BUCKET:-instant-bucket}
-      S3_APP_BACKUPS_BUCKET: ${S3_APP_BACKUPS_BUCKET:-instant-backups}
+      S3_BUCKET: ${S3_BUCKET:-sidekick-bucket}
+      S3_APP_BACKUPS_BUCKET: ${S3_APP_BACKUPS_BUCKET:-sidekick-backups}
       # RustFS 1.0.6 rejects uploads that carry Content-Encoding twice ("duplicate
       # header: content-encoding"). Backups set Content-Encoding: zstd, and the AWS
       # SDK's default checksum mode adds aws-chunked. when_required avoids that.

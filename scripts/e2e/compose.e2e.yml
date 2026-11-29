@@ -1,7 +1,13 @@
 # Applied on top of self-hosting/docker-compose.yml by
 # .github/workflows/sidekick-e2e.yml: publishes the server on loopback so the
-# e2e suites can reach it at http://localhost:8888. Nothing else changes.
+# e2e suites can reach it at http://localhost:8888, and turns on temporary
+# apps, which the suites create (off by default in the self-hosted mode), with
+# room for about 100 per run from one address plus reruns. Nothing else
+# changes.
 services:
   server:
     ports:
       - "127.0.0.1:8888:8888"
+    environment:
+      SIDEKICK_TEMPORARY_APPS_ENABLED: "true"
+      SIDEKICK_TEMPORARY_APPS_RATE_LIMIT: "1000"
