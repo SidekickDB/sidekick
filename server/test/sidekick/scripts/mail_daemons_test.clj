@@ -86,7 +86,7 @@
 (deftest no-upstream-addresses
   (doseq [f ["src/sidekick/scripts/analytics.clj" "src/sidekick/scripts/welcome_email.clj"
              "src/sidekick/stripe_webhook.clj"]]
-    (is (not (string/includes? (slurp f) (str "instantdb" ".com"))) f)))
+    (is (not (re-find #"instantdb\.com" (slurp f))) f)))
 
 (deftest welcome-bodies-name-no-one
   (doseq [body [welcome-email/html-body-personal welcome-email/text-body-personal

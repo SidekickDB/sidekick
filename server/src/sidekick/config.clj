@@ -773,7 +773,7 @@
   (temporary-apps-enabled-default)
   (temporary-apps-rate-limit)
   (temporary-apps-max-count)
-  ;; instantiate the config-map so we can fail early if it's not
+  ;; load the config-map so we can fail early if it's not
   ;; valid
   (let [config @config-map]
     (get-google-oauth-client)
