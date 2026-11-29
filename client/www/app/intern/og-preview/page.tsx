@@ -95,7 +95,6 @@ function getDocEntries(): PageEntry[] {
 const staticPaths = [
   '/',
   '/about',
-  '/examples',
   '/hiring',
   '/hiring/backend-engineer',
   '/product/admin-sdk',
@@ -251,7 +250,8 @@ function OgPanel({
               marginBottom: 4,
             }}
           >
-            instantdb.com
+            {/* SidekickDB: the site's own domain. */}
+            sidekickdb.co
           </div>
           <div
             style={{

@@ -1,8 +1,7 @@
 # Contributing to SidekickDB
 
-SidekickDB is an independent continuation of the Apache-2.0 InstantDB code. It
-is not affiliated with or endorsed by Instant. Please do not report SidekickDB
-problems to Instant, and do not ask Instant's team for support with it.
+SidekickDB is an independent project. The [README](./README.md) says where its
+code comes from. Report SidekickDB problems here, in this repository.
 
 ## Questions and bugs
 
@@ -35,7 +34,7 @@ The server (Clojure) tests run in CI.
 
 ## Staying close to upstream
 
-Most of this code comes from InstantDB, and SidekickDB merges upstream's
+Most of this code comes from upstream, and SidekickDB merges upstream's
 changes regularly. To keep those merges cheap:
 
 - Do not reformat, move or rename inherited code unless the change needs it.

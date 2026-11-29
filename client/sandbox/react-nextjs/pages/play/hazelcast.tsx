@@ -49,7 +49,7 @@ function Page() {
             <div>
               1. Comment out{' '}
               <a
-                href="https://github.com/instantdb/instant/blob/main/server/deps.edn#L97"
+                href="https://github.com/SidekickDB/sidekick/blob/main/server/deps.edn#L97"
                 className="underline"
               >
                 -Dclojure.server.repl

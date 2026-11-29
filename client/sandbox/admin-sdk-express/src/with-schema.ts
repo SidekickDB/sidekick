@@ -131,20 +131,21 @@ async function testTransactWithLookup() {
 }
 
 async function testCreateToken() {
-  const token = await auth.createToken('stopa@instantdb.com');
+  // SidekickDB: sample addresses at example.com.
+  const token = await auth.createToken('alice@example.com');
   console.log('custom token!', token);
   const user = await auth.verifyToken(token);
   console.log('user', user);
 }
 
 async function testScoped() {
-  const scoped = db.asUser({ email: 'stopa@instantdb.com' });
+  const scoped = db.asUser({ email: 'alice@example.com' });
   const res = await scoped.query({ goals: { todos: {} } });
   console.log('scoped', JSON.stringify(res, null, 2));
 }
 
 async function testSignOut() {
-  const email = 'stopa@instantdb.com';
+  const email = 'alice@example.com';
   const token = await auth.createToken(email);
 
   // Token should exist
@@ -168,7 +169,7 @@ async function testSignOut() {
 }
 
 async function testFetchUser() {
-  const email = 'stopa+123@instantdb.com';
+  const email = 'alice+123@example.com';
   const user = await db.auth.getUser({ email });
   console.log('user', user);
 }

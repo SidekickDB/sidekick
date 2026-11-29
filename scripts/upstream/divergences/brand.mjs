@@ -17,8 +17,12 @@ export default {
     "editing the rules file copy it to create-instant-app/template/rules/AGENTS.md and mcp/rules/AGENTS.md (check.mjs compares them). " +
     "Starter READMEs keep the feedback line pointing at github.com/SidekickDB/sidekick/issues; drop the " +
     "Discord invite constants from components/src/config.ts again if upstream changes them. " +
-    "Docs links in those paths and in the platform perms/schema headers point at https://sidekickdb.co/docs/ " +
-    "with upstream's path (the docs-host rule in rename.mjs rewrites them); for an instant-site-link leftover " +
-    "remove the link or name the user's SidekickDB dashboard in words, never a new URL. Add a newly offered " +
-    "starter to DOCS_HOST_PATHS.",
+    "Docs links in those paths, in client/www, client/sandbox and examples, and in the platform perms/schema " +
+    "headers point at https://sidekickdb.co/docs/ with upstream's path (the docs-host rule in rename.mjs " +
+    "rewrites them); for an instant-site-link leftover remove the link or name the user's SidekickDB dashboard " +
+    "in words, never a new URL; the repo-link rule points upstream's repository, tree/main and blob/main links " +
+    "there at SidekickDB/sidekick. Sandbox READMEs and the site show no Instant logo, contact address, Discord " +
+    "or X link; drop a path from DOCS_HOST_PENDING once its file is gone. The examples gallery stays deleted: " +
+    "client/www/app/examples, lib/examples, _examples, public/img/showcase and __tests__/examples.test.ts " +
+    "(a modify/delete conflict: git rm it); no /examples link in the nav, footer or og-preview.",
 };

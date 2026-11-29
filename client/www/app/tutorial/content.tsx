@@ -11,7 +11,6 @@ import {
 } from '@/components/new-landing/typography';
 import { Footer } from '@/components/new-landing/Footer';
 import { TopWash } from '@/components/new-landing/TopWash';
-import { XIcon } from '@/components/new-landing/icons';
 import { AnimateIn } from '@/components/new-landing/AnimateIn';
 import useLocalStorage from '@/lib/hooks/useLocalStorage';
 import clsx from 'clsx';
@@ -90,15 +89,16 @@ const debuggingItems: {
           you that you can just copy and paste to your agent to fix.
         </p>
         <p>
+          {/* SidekickDB: issues on GitHub instead of Instant's Discord. */}
           If you encounter an issue not listed below please feel free to let us
-          know via the feedback tool at the bottom of this page or via our{' '}
+          know via the feedback tool at the bottom of this page or with an{' '}
           <a
-            href="https://discord.com/invite/VU53p7uQcE"
+            href="https://github.com/SidekickDB/sidekick/issues"
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 underline hover:text-blue-800"
           >
-            Discord
+            issue on GitHub
           </a>
           .
         </p>
@@ -729,31 +729,14 @@ export default function Tutorial() {
                   Instant dashboard
                 </a>{' '}
                 and see your data in the Explorer tab as you interact with your
-                app. And tag us on{' '}
-                <a
-                  href="https://twitter.com/instant_db"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-orange-600 hover:text-orange-800"
-                >
-                  @instant_db
-                </a>
-                , we'd love to see what you built!
+                app.
+                {/* SidekickDB: no links to Instant's X account. */}
               </SectionSubtitle>
             </AnimateIn>
 
             <AnimateIn delay={100}>
               <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
                 <LandingButton href="/dash">Go to Dashboard</LandingButton>
-                <a
-                  href="https://twitter.com/intent/tweet?text=%0A%0ABuilt%20with%20@instant_db%20%F0%9F%9A%80%20Tutorial:%20https://instantdb.com/labs/mcp-tutorial"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-6 py-3 text-base font-medium text-gray-700 transition-colors hover:bg-gray-50 sm:text-lg"
-                >
-                  <XIcon className="h-4 w-4" />
-                  Share on X
-                </a>
               </div>
             </AnimateIn>
           </div>

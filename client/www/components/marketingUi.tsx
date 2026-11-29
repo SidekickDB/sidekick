@@ -344,7 +344,7 @@ function NavItems() {
       <ProductDropdownDesktop />
       <ProductAccordionMobile />
       <NavLink href="/tutorial">Tutorial</NavLink>
-      <NavLink href="/examples">Examples</NavLink>
+      {/* SidekickDB: no examples gallery. */}
       <NavLink href="/recipes">Recipes</NavLink>
       <NavLink href="/docs">Docs</NavLink>
       <NavLink href="/about">About</NavLink>
@@ -356,7 +356,7 @@ function NavItems() {
 function OtherNavItems() {
   return (
     <>
-      <NavLink href="https://github.com/instantdb/instant">
+      <NavLink href="https://github.com/SidekickDB/sidekick">
         <span className="bg-secondary-fill border-secondary-border flex items-center gap-1 rounded-[5px] border p-1 px-3 transition-shadow hover:text-black hover:shadow">
           <img
             src={'/img/github-icon.svg'}
@@ -505,10 +505,8 @@ export function LandingFooter() {
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             <NavLink href="/hiring">Hiring</NavLink>
-            <NavLink href="https://discord.com/invite/VU53p7uQcE">
-              Discord
-            </NavLink>
-            <NavLink href="https://github.com/instantdb/instant">
+            {/* SidekickDB: no link to Instant's Discord. */}
+            <NavLink href="https://github.com/SidekickDB/sidekick">
               GitHub
             </NavLink>
             <NavLink href="/status">Status</NavLink>

@@ -7,6 +7,8 @@
 //   create-instant-app  -> create-sidekick-app
 // and, in the files listed in DOCS_HOST_PATHS only,
 //   https://(www.)instantdb.com/docs/... -> https://sidekickdb.co/docs/...
+//   https://github.com/instantdb/instant[/tree|blob/main...]
+//                                       -> https://github.com/SidekickDB/sidekick...
 // and the paths SidekickDB moved (PATH_RENAMES: files and references to them),
 // and the wire identifiers (WIRE_RULES: headers, the CLI's User-Agent, the
 // cross-tab channel, the session `versions` keys, also in server/),
@@ -272,6 +274,12 @@ export const ALLOWLIST = [
     "client/packages/cli/package.json",
     /^\s*"instant-cli": "bin\/index\.js"/,
     "instant-cli binary alias",
+  ],
+  // A code comment citing the upstream pull request that explains the hack.
+  [
+    "client/packages/cli/src/index.ts",
+    /^\s*\/\/ https:\/\/github\.com\/instantdb\/instant\/pull\/505\b/,
+    "upstream pull request cited in a comment",
   ],
 ];
 
@@ -553,17 +561,26 @@ const COMMON_RULES = [
   {
     id: "docs-host",
     // Docs links in what the CLI and create-sidekick-app print and write, the
-    // agent rules, the MCP server, the offered starters and the docs pages
+    // MCP server, the dashboard, site and docs, the sandbox and the examples
     // point at SidekickDB's docs site; the path stays.
     re: /https?:\/\/(?:www\.)?instantdb\.com(?=\/docs(?![\w-]))/g,
     to: "https://sidekickdb.co",
+    only: isDocsHostPath,
+  },
+  {
+    id: "repo-link",
+    // Links to upstream's repository, its tree and its files point at
+    // SidekickDB's, in the same paths as "docs-host". Links to upstream's
+    // pull requests, issues or other repositories are not rewritten.
+    re: /https:\/\/github\.com\/instantdb\/instant(?=\/(?:tree|blob)\/main(?![\w.-])|(?![\w/.-]))/g,
+    to: "https://github.com/SidekickDB/sidekick",
     only: isDocsHostPath,
   },
 ];
 
 // Rules that rewrite a path or the create-app name, also inside a link. They
 // run after every other rule (rulesFor), so after every rule that moves a
-// link's host to SidekickDB's ("docs-host", "pkg-repo-url", and any rule added
+// link's host to SidekickDB's ("docs-host", "repo-link", "pkg-repo-url", and any rule added
 // later that does the same: put it in COMMON_RULES or PACKAGE_JSON_RULES, never
 // here or after these). A link is then either rewritten whole or left whole on
 // upstream's host, where these rules skip it and the leftover check reports it.
@@ -589,34 +606,31 @@ export const DOCS_HOST_PATHS = [
   "client/packages/platform/src/schema.ts",
   "client/packages/platform/__tests__/src/perms.test.ts",
   "client/packages/platform/__tests__/src/schema.test.ts",
-  "client/www/lib/intern/instant-rules.md",
-  // The docs pages and their chrome.
-  "client/www/app/docs/",
-  "client/www/components/docs/",
-  "client/www/components/DocsPage.jsx",
-  "client/www/data/docsNavigation.js",
-  // The starters create-sidekick-app offers.
-  ...[
-    "next-js-app-dir",
-    "vite-react",
-    "vite-vanilla",
-    "expo",
-    "tanstack-start",
-    "tanstack-start-with-tanstack-query",
-    "bun-react",
-    "solidjs-vite",
-    "sveltekit",
-    "vue-vite",
-    "vercel-ai-sdk",
-    "ai-chat",
-  ].map((s) => `examples/${s}/`),
+  // The dashboard, the site, the docs pages and the agent rules.
+  "client/www/",
+  "client/sandbox/",
+  // The examples, including the starters create-sidekick-app offers.
+  "examples/",
 ];
+
+// Inside DOCS_HOST_PATHS but left alone until the card that deletes or
+// renames them has landed (each holds Instant's own links on purpose).
+export const DOCS_HOST_PENDING = [
+  // Card "Remove Instant: paths, Instant-only infrastructure and leftovers".
+  "client/sandbox/task-tracker/instant-rules.md",
+  "client/www/app/getadb/",
+  "client/www/app/privacy/",
+  "client/www/app/recipes/",
+  "client/www/lib/intern/docs-feedback/",
+  "client/www/recipes.ts",
+];
+
+const inList = (list, f) =>
+  list.some((p) => (p.endsWith("/") ? f.startsWith(p) : f === p));
 
 export function isDocsHostPath(file) {
   const f = toPosix(file);
-  return DOCS_HOST_PATHS.some((p) =>
-    p.endsWith("/") ? f.startsWith(p) : f === p,
-  );
+  return inList(DOCS_HOST_PATHS, f) && !inList(DOCS_HOST_PENDING, f);
 }
 
 // Extra rules for package.json files only.
@@ -932,6 +946,17 @@ const LEFTOVER_CHECKS = [
     hint: () => "package metadata should point at SidekickDB/sidekick",
   },
   {
+    id: "upstream-repo-link",
+    // A link to upstream's GitHub organization that "repo-link" does not
+    // rewrite (a pull request, an issue, a commit list, .git, http://, a
+    // bare or differently cased host, another repository).
+    re: /(?:https?:\/\/)?(?:www\.)?github\.com\/instantdb\/[^\s)"'`<>\]]*/gi,
+    unmasked: true,
+    test: (_m, file) => isDocsHostPath(file),
+    hint: () =>
+      "link to upstream's GitHub: point it at https://github.com/SidekickDB/sidekick (repository, tree/main, blob/main) or remove it; a link that must stay goes in ALLOWLIST with a reason",
+  },
+  {
     id: "instant-site-link",
     // An instantdb.com link "docs-host" does not rewrite (essays, pricing,
     // Discord, the hosted dashboard, a docs link without a scheme).
@@ -961,7 +986,7 @@ export function scanLeftovers(file, text) {
   }
   splitLines(text).forEach((line, i) => {
     if (
-      !/instantdb|instant-cli|instant-app/.test(line) &&
+      !/instantdb|instant-cli|instant-app|github\.com\/instantdb/i.test(line) &&
       !WIRE_TRIGGER.test(line)
     )
       return;

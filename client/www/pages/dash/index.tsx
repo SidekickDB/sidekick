@@ -817,25 +817,7 @@ function Home({ app, token }: { app: InstantApp; token: string }) {
             Jump into our docs to start learning how to use SidekickDB.
           </HomeButton>
         </div>
-        {/* SidekickDB: no link to Instant's Discord when self-hosted. */}
-        {isSelfHosted ? null : (
-          <div className="md:w-[calc(50%-0.5rem)]">
-            <HomeButton
-              href="https://discord.com/invite/VU53p7uQcE"
-              title="Join the community"
-              target="_blank"
-              onClick={() =>
-                posthog.capture('getting_started_click', {
-                  action: 'join_discord',
-                  app_id: appId,
-                })
-              }
-            >
-              Join our Discord to meet like-minded hackers, and to give us
-              feedback too!
-            </HomeButton>
-          </div>
-        )}
+        {/* SidekickDB: no link to Instant's Discord. */}
       </div>
 
       {/* Your Public App ID Section */}

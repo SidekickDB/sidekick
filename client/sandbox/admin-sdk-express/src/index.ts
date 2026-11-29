@@ -87,34 +87,35 @@ async function testTransact() {
 }
 
 async function testCreateTokenDepr() {
-  const token = await auth.createToken('stopa@instantdb.com');
+  // SidekickDB: sample addresses at example.com.
+  const token = await auth.createToken('alice@example.com');
   console.log('custom token!', token);
   const user = await auth.verifyToken(token);
   console.log('user', user);
 }
 
 async function testCreateTokenEmail() {
-  const token = await auth.createToken({ email: 'stopa@instantdb.com' });
+  const token = await auth.createToken({ email: 'alice@example.com' });
   console.log('custom token!', token);
   const user = await auth.verifyToken(token);
   console.log('user', user);
 }
 
 async function testCreateTokenId() {
-  await auth.createToken({ email: 'stopa@instantdb.com' });
-  const user = await auth.getUser({ email: 'stopa@instantdb.com' });
+  await auth.createToken({ email: 'alice@example.com' });
+  const user = await auth.getUser({ email: 'alice@example.com' });
   const token = await auth.createToken({ id: user.id });
   console.log('Re-fetched from token', await auth.verifyToken(token));
 }
 
 async function testScoped() {
-  const scoped = db.asUser({ email: 'stopa@instantdb.com' });
+  const scoped = db.asUser({ email: 'alice@example.com' });
   const res = await scoped.query({ goals: { todos: {} } });
   console.log('scoped', JSON.stringify(res, null, 2));
 }
 
 async function testSignOut() {
-  const email = 'stopa@instantdb.com';
+  const email = 'alice@example.com';
   const token = await auth.createToken(email);
   const user = await auth.verifyToken(token);
 
@@ -140,7 +141,7 @@ async function testSignOut() {
 }
 
 async function testFetchUser() {
-  const email = 'stopa@instantdb.com';
+  const email = 'alice@example.com';
   const user = await db.auth.getUser({ email });
   console.log('user', user);
 }
@@ -423,17 +424,17 @@ async function testSuperadminAppsFlow() {
 }
 
 async function testGenerateMagicCode() {
-  const r = await db.auth.generateMagicCode('stopa@instantdb.com');
+  const r = await db.auth.generateMagicCode('alice@example.com');
   console.log(r);
 }
 
 async function testSendMagicCode() {
-  const r = await db.auth.sendMagicCode('stopa@instantdb.com');
+  const r = await db.auth.sendMagicCode('alice@example.com');
   console.log(r);
 }
 
 async function testVerifyMagicCode() {
-  const r = await db.auth.verifyMagicCode('stopa@instantdb.com', '123456');
+  const r = await db.auth.verifyMagicCode('alice@example.com', '123456');
   console.log(r);
 }
 
