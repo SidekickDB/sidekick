@@ -396,9 +396,10 @@ test("upstream's AWS account and KMS key URLs in added server lines fail", () =>
   const diff = [
     "diff --git a/server/src/sidekick/config.clj b/server/src/sidekick/config.clj",
     "+++ b/server/src/sidekick/config.clj",
-    "@@ -10,0 +11,2 @@",
+    "@@ -10,0 +11,3 @@",
     '+(def bucket "eb-logs-597134865416")',
     "+(def ok 1)",
+    `+(def ping "<@${"149718000281" + "452545"}>")`,
     "diff --git a/server/resources/config/x.edn b/server/resources/config/x.edn",
     "+++ b/server/resources/config/x.edn",
     "@@ -0,0 +1 @@",
@@ -410,7 +411,11 @@ test("upstream's AWS account and KMS key URLs in added server lines fail", () =>
   ].join("\n");
   assert.deepEqual(
     upstreamAccountFindings(diff).map((f) => f.split(":").slice(0, 2).join(":")),
-    ["server/src/sidekick/config.clj:11", "server/resources/config/x.edn:1"],
+    [
+      "server/src/sidekick/config.clj:11",
+      "server/src/sidekick/config.clj:13",
+      "server/resources/config/x.edn:1",
+    ],
   );
   assert.deepEqual(
     removedPathFindings(["server/resources/config/prod.edn"]).length,

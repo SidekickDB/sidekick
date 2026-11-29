@@ -299,8 +299,7 @@
       (when (= :prod (config/get-env))
         (discord/send-error-async!
          (str
-          (:instateam discord/mention-constants)
-          ", we attempted to create a system catalog attribute that had a conflict. \n"
+          "We attempted to create a system catalog attribute that had a conflict. \n"
           "Conflicting attribute: " etype "." label " (id: " attr_id ") \n"
           "This means that new machines can't start. \n"
           "Fix the conflict and re-deploy.")))

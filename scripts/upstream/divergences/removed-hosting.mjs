@@ -13,6 +13,7 @@ export default {
     "(and their deps.edn aliases and tasks.clj functions). server/resources/config/{dev,prod,staging}.edn " +
     "and server/querying-logs.md stay deleted (REMOVED_CONFIG_PATHS, REMOVED_PATHS); read-config keeps stopping for " +
     ":prod and :staging and for :dev without override.edn; keep with-prod-conn and its callers out of tool.clj and the " +
-    "REPL snippets; keep the Discord channel ids as SIDEKICK_DISCORD_*_CHANNEL_ID settings with no defaults, and never " +
+    "REPL snippets; keep the Discord channel ids as SIDEKICK_DISCORD_*_CHANNEL_ID settings with no defaults, keep " +
+    "mention-constants and the mentions at the start of messages out, and never " +
     "take upstream's ids or KMS key URLs back (check.mjs upstreamAccountFindings).",
 };

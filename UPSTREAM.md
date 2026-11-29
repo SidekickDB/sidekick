@@ -1942,7 +1942,8 @@ these files.
   defaults; `server/src/sidekick/discord.clj` sends only when the token and
   the channel's id are both set. Errors (`send-error-async!` and the
   Honeycomb webhook) go to the errors channel, else the debug channel
-  (`discord/errors-channel-id`).
+  (`discord/errors-channel-id`). Upstream's Discord user and role mentions
+  (`mention-constants`) are deleted, and no message starts with one.
 - `server/src/sidekick/scratch/backtest.clj`: `prod-conn-str` throws instead of
   running the deleted `prod_connection_string.sh`.
 - `server/src/tool.clj`: the REPL macro `with-prod-conn` (opened upstream's
@@ -1950,8 +1951,9 @@ these files.
   that called it and `import!` in `server/src/sidekick/scratch/export.clj`.
   `server/src/sidekick/loadbalancer.clj` no longer links upstream's AWS
   console. `check.mjs` fails on added `server/` lines naming upstream's AWS
-  account or an `aws-kms://` URL (`upstreamAccountFindings`) and on the
-  deleted config files coming back (`REMOVED_CONFIG_PATHS`).
+  account, an `aws-kms://` URL or upstream's Discord user and role ids
+  (`upstreamAccountFindings`) and on the deleted config files coming back
+  (`REMOVED_CONFIG_PATHS`).
 - `server/test/sidekick/test_core.clj`: no `TimingsReporter` and no upload of
   test timings to upstream's timings app (`record-test-timings`).
 - `check.mjs` (`REMOVED_WORKFLOWS`, `REMOVED_ACTIONS`, `REMOVED_JOBS`,

@@ -1011,8 +1011,10 @@ export function scanAddedLines(diff) {
   return out;
 }
 
-// Upstream's AWS account and KMS key URLs must not come back to the server.
-const UPSTREAM_ACCOUNT_RE = /597134865416|aws-kms:\/\//;
+// Upstream's AWS account, KMS key URLs and Discord user and role ids (the
+// ids split so this file does not contain them) must not come back.
+const UPSTREAM_ACCOUNT_RE =
+  /597134865416|aws-kms:\/\/|(?:235826349607|149718000281|150691007019|1031959593066)\d{6}/;
 
 /** Added lines under server/ in a unified diff (-U0) naming them, as failures. */
 export function upstreamAccountFindings(diff) {
@@ -1033,7 +1035,7 @@ export function upstreamAccountFindings(diff) {
     if (l.startsWith("+") && !l.startsWith("+++")) {
       if (file?.startsWith("server/") && UPSTREAM_ACCOUNT_RE.test(l))
         out.push(
-          `${file}:${line}: names upstream's AWS account or a KMS key URL (aws-kms://); SidekickDB's server has no default in upstream's account`,
+          `${file}:${line}: names upstream's AWS account, a KMS key URL (aws-kms://) or one of upstream's Discord user or role ids; SidekickDB's server has none of them`,
         );
       line++;
     }
