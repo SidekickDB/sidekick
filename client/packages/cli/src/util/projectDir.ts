@@ -2,19 +2,19 @@ import { packageDirectory } from 'package-directory';
 import { findUp } from 'find-up-simple';
 import path from 'node:path';
 
-export type ProjectType = 'node' | 'deno' | 'python';
+export type ProjectType = 'node' | 'deno';
 
 export interface ProjectInfo {
   dir: string;
   type: ProjectType;
 }
 
-// Same-directory tie-breaker: Deno > Python > Node. Deno may coexist
-// with package.json for npm interop; pyproject.toml signals Python.
+// Same-directory tie-breaker: Deno > Node. Deno may coexist with
+// package.json for npm interop.
+// SidekickDB: no Python project type, the Python SDK is removed.
 const TYPE_PRIORITY: Record<ProjectType, number> = {
   deno: 0,
-  python: 1,
-  node: 2,
+  node: 1,
 };
 
 const depth = (filepath: string) => filepath.split(path.sep).length;
@@ -22,10 +22,9 @@ const depth = (filepath: string) => filepath.split(path.sep).length;
 export async function findProjectDir(
   cwd?: string,
 ): Promise<ProjectInfo | null> {
-  const [denoJson, denoJsonc, pyproject, nodeDir] = await Promise.all([
+  const [denoJson, denoJsonc, nodeDir] = await Promise.all([
     findUp('deno.json', { cwd }),
     findUp('deno.jsonc', { cwd }),
-    findUp('pyproject.toml', { cwd }),
     packageDirectory({ cwd }),
   ]);
 
@@ -34,14 +33,13 @@ export async function findProjectDir(
   const candidates: { file: string; type: ProjectType }[] = [];
   if (denoJson) candidates.push({ file: denoJson, type: 'deno' });
   if (denoJsonc) candidates.push({ file: denoJsonc, type: 'deno' });
-  if (pyproject) candidates.push({ file: pyproject, type: 'python' });
   if (nodeDir) {
     candidates.push({ file: path.join(nodeDir, 'package.json'), type: 'node' });
   }
 
   if (candidates.length === 0) return null;
 
-  // Nearest marker wins (deepest path), so a Python project nested in a
+  // Nearest marker wins (deepest path), so a Deno project nested in a
   // Node monorepo isn't misclassified by a parent's package.json.
   candidates.sort((a, b) => {
     const depthDiff = depth(b.file) - depth(a.file);

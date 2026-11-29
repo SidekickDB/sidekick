@@ -50,7 +50,6 @@ export const DISABLED_JOBS = {
     "publish-experimental-package",
     "publish-packages",
   ],
-  "python-publish.yml": ["build", "publish"],
 };
 
 // Steps inside enabled jobs that must stay disabled.
@@ -107,7 +106,7 @@ export const GUARDED_SCRIPTS = [
 ];
 
 // Workflows whose only trigger may be workflow_dispatch.
-export const DISPATCH_ONLY = ["python-publish.yml"];
+export const DISPATCH_ONLY = [];
 
 // Only image names or a quoted variable may follow, so `|| true` and the like
 // cannot turn the check off.
@@ -209,7 +208,6 @@ export const JOB_RIGHTS = {
 export const KNOWN_WORKFLOWS = [
   "clojure.yml",
   "js.yml",
-  "python.yml",
   // SidekickDB's own checks (tooling tests, this script, the network guard).
   "sidekick-checks.yml",
   ...DISPATCH_ONLY,
@@ -853,7 +851,7 @@ function classify(file) {
 
 // SDK, CLI and MCP sources (not tests). Since PR #11 they have no default
 // server; an Instant host added here fails the checks.
-const SDK_SOURCE = /^client\/packages\/(?!python\/)[^/]+\/(src|bin)\//;
+const SDK_SOURCE = /^client\/packages\/[^/]+\/(src|bin)\//;
 
 /**
  * Classify the added lines of a unified diff (git diff -U0).
@@ -912,7 +910,7 @@ export function checkInstantHosts(base, root) {
 const VERSIONS_KEY_RE =
   /(['"])@(instantdb|sidekickdb)\/([a-z0-9-]+)\1\s*:\s*[^,}\n]*version/gi;
 const VERSIONS_SCOPE =
-  /^client\/packages\/(?!python\/)[^/]+\/src\/.*\.(?:[cm]?[jt]sx?|svelte|vue)$/;
+  /^client\/packages\/[^/]+\/src\/.*\.(?:[cm]?[jt]sx?|svelte|vue)$/;
 
 export function versionsKeys(texts) {
   const keys = new Set();
