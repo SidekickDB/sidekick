@@ -75,5 +75,4 @@ text | dev-llm-rules.md | - | paths | inherited agent rules file
 text | dev-llm-docs/** | - | paths | agent prompt
 
 ## server namespaces: card "Remove Instant: server namespaces instant.* and Java package to sidekick.*"
-path | server/** | - | server namespaces | source directories and the Java package
 text | server/** | - | server namespaces | namespaces, entry points, config and prose

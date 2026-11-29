@@ -56,7 +56,7 @@ Business logic and domain models (~35 files). Key groups:
 - `schema.clj` - Core schema operations, migrations, validation
 - `rule.clj` - Permission rule definitions and enforcement
 - `app.clj` and `app_*.clj` - Application-level models (users, OAuth, email, files, streams, etc.)
-- `sidekick_user.clj` and `instant_*.clj` - Platform user models (profiles, tokens, CLI login, etc.)
+- `sidekick_user.clj` and `sidekick_*.clj` - Platform user models (profiles, tokens, CLI login, etc.)
 - `org.clj` / `org_members.clj` / `member_invites.clj` - Organization and team management
 
 ### JDBC Layer (`/jdbc/`)

@@ -115,6 +115,10 @@ encrypted, so never regenerate or replace the secret of a running deployment.
 
   Rename each one it prints by giving it the `SIDEKICK_` prefix in its place
   (keep a framework prefix such as `NEXT_PUBLIC_` in front), then run it again.
+- The database objects, the defaults of the database, its user and the
+  buckets, and the swarm stack name no longer use the old project's name.
+  Stop every server before the new one starts, and follow
+  [Renaming the database, user and buckets](#renaming-the-database-user-and-buckets).
 - The server now runs in the self-hosted runtime mode by default. See
   [Runtime mode](#runtime-mode) for what changes and how to switch it off.
 - The server container now has a memory limit (`SERVER_MEMORY_LIMIT`, default
@@ -173,6 +177,166 @@ The compose files used to fall back to the old names with a nested default,
 `${STORAGE_ACCESS_KEY:-${MINIO_ROOT_USER:?...}}`. Compose 2.38 evaluates the
 inner `:?` even when `STORAGE_ACCESS_KEY` is set, so those files did not start
 on it at all. Each key is now read with a plain `${STORAGE_ACCESS_KEY:?...}`.
+
+### Renaming the database, user and buckets
+
+The server's tables, indexes, constraints, enum type and Postgres settings
+were named `instant_*` and `instant.*`. The migration
+`127_sidekick_names` renames them to `sidekick_*` and `sidekick.*` in place
+when the new server starts: every row stays, nothing is copied or dropped.
+The defaults of the database, its user and the two buckets changed too, from
+`instant`, `instant`, `instant-bucket` and `instant-backups` to `sidekick`,
+`sidekick`, `sidekick-bucket` and `sidekick-backups`. A deployment created
+before keeps the old ones until you rename them with the steps below.
+
+The migration is a plain rename. A server of the old release cannot work on
+the renamed tables, so no server of the old release may run while or after
+the new one starts: stop every server first. With `swarm.yml`, that means
+every replica (see [Swarm](#swarm-stack-name-and-volumes) below).
+
+Run these in the directory with your compose files and `.env`, with the
+user, database and bucket names as your `.env` has them (the defaults below).
+If you use `docker-compose.with-caddy.yml` or a project name, add the same
+`-f` and `-p` options to every `docker compose` command. Stop at the first
+command that fails.
+
+1. Back up: run `backup.sh` from [BACKUP.md](BACKUP.md). It restarts the
+   server when it is done.
+2. Stop the dashboard and the server. Postgres and storage keep running.
+
+   ```sh
+   docker compose stop www server
+   ```
+
+3. Rename the database and its user. Postgres cannot rename the user it is
+   connected as, so the first command creates a temporary superuser,
+   `sidekick_rename`, the second renames the database and the user and sets
+   the user's password again (a renamed user loses an MD5 password), and the
+   third removes the temporary user.
+
+   ```sh
+   docker compose exec -T postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres' <<'SQL'
+   select 'create role sidekick_rename login superuser' where not exists (select from pg_roles where rolname = 'sidekick_rename') \gexec
+   SQL
+   docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U sidekick_rename -d postgres <<'SQL'
+   select 'alter database instant rename to sidekick' where exists (select from pg_database where datname = 'instant') \gexec
+   select 'alter role instant rename to sidekick' where exists (select from pg_roles where rolname = 'instant') \gexec
+   \getenv password POSTGRES_PASSWORD
+   alter role sidekick password :'password';
+   SQL
+   docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U sidekick -d sidekick -c 'drop role sidekick_rename'
+   ```
+
+   Each command skips what is already done, so after an interruption run
+   them again from the first. When the first one says
+   `role "instant" does not exist`, the user is already renamed: go on with
+   the second. Run `alter database` while the server is stopped: Postgres
+   refuses it while anything is connected to the database.
+4. Copy the files to the new buckets. Buckets cannot be renamed, so each one
+   is copied with `rc mirror`; `rc diff` prints nothing when both hold the
+   same files. The old buckets are kept.
+
+   ```sh
+   docker compose run --rm --no-deps -T --entrypoint /bin/sh createbuckets -c '
+   set -e
+   rc alias set local http://storage:9000 "$ACCESS_KEY" "$SECRET_KEY"
+   for b in bucket backups; do
+     rc bucket create --ignore-existing "local/sidekick-$b"
+     rc mirror "local/instant-$b" "local/sidekick-$b"
+     rc diff "local/instant-$b" "local/sidekick-$b"
+   done'
+   ```
+
+   With an external S3 store (`S3_ENDPOINT` set), copy the buckets with that
+   store's own tools, or keep their names in `.env`.
+5. In `.env`, set the new names (or delete the four lines, the defaults are
+   the same):
+
+   ```
+   POSTGRES_USER=sidekick
+   POSTGRES_DB=sidekick
+   S3_BUCKET=sidekick-bucket
+   S3_APP_BACKUPS_BUCKET=sidekick-backups
+   ```
+
+6. Get the new compose files and images, and start the stack. Compose
+   recreates the Postgres container with the new names on the same data
+   volume, and the server runs the migration as it starts.
+
+   ```sh
+   git pull
+   docker compose pull
+   docker compose up -d
+   ```
+
+7. Check. The first query prints `127|f`, the others nothing:
+
+   ```sh
+   docker compose exec -T postgres sh -c 'psql -X -tA -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+   select version, dirty from schema_migrations;
+   select relname from pg_class where relname like 'instant%';
+   select typname from pg_type where typname like 'instant%';
+   SQL
+   ```
+
+   Then sign in to the dashboard, open an app's explorer, and check that a
+   change made in one browser tab shows up in another.
+8. Once the stack has run for a while, remove the old buckets yourself, for
+   example with `rc bucket remove --force local/instant-bucket` in the same
+   `createbuckets` container as in step 4.
+
+If the server stops at startup with `Dirty database version 127`, the
+migration failed and was rolled back: the database is as it was before. The
+server's log names the cause. Fix it, then mark the migration as not applied
+and start again:
+
+```sh
+docker compose run --rm --no-deps --entrypoint sh server -c 'migrate -database "$DATABASE_URL" -path resources/migrations force 126'
+docker compose up -d
+```
+
+To go back to the previous release, restore the backup from step 1 into a
+fresh stack (BACKUP.md, "Restore") with that release's images and the `env`
+the backup holds. A backup made before the upgrade restores with the old
+names, and the new server renames its tables when it starts on it.
+
+A Stripe customer created by a server with `STRIPE_API_KEY` set carries the
+metadata keys `instant_user_id` or `instant_org_id`. The server now writes and
+reads `sidekick_user_id` and `sidekick_org_id`. Without a Stripe key nothing
+changes.
+
+### Swarm stack name and volumes
+
+`deploy-swarm.sh` now deploys the stack as `sidekick`, not `instant`. Docker
+puts the stack name in front of every service, network and volume, so a
+stack deployed before keeps its data in the volumes `instant_backend-db`,
+`instant_storage_data` and `instant_caddy_data`, and a new stack named
+`sidekick` would start on empty ones. Copy them before the first deploy
+under the new name:
+
+1. Scale the server and dashboard down and wait until
+   `docker service ps instant_server` shows no running task:
+   `docker service scale instant_server=0 instant_www=0`.
+2. Back up (BACKUP.md, "Swarm"), and run steps 3 and 4 above with
+   `docker exec -i $(docker ps -q -f name=instant_postgres)` and the storage
+   client in place of `docker compose exec` and `docker compose run`, on the
+   node that runs each task.
+3. Remove the old stack. Its volumes stay: `docker stack rm instant`.
+4. On each node that holds one of the volumes, copy it into a volume with the
+   new name:
+
+   ```sh
+   for v in backend-db storage_data caddy_data; do
+     docker volume inspect "instant_$v" > /dev/null 2>&1 || continue
+     docker volume create "sidekick_$v"
+     docker run --rm -v "instant_$v:/from:ro" -v "sidekick_$v:/to" alpine:3 cp -a /from/. /to/
+   done
+   ```
+
+5. Deploy with `deploy-swarm.sh` and the new names in its environment
+   (`POSTGRES_USER=sidekick`, `POSTGRES_DB=sidekick`, the two buckets), check
+   as in step 7 with `name=sidekick_postgres`, and remove the `instant_*`
+   volumes yourself once the new stack has run for a while.
 
 ## Images
 

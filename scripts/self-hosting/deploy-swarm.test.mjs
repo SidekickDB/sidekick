@@ -53,7 +53,7 @@ ${renderFails ? 'echo "render failed" >&2; exit 1' : `echo ${RENDERED}`}
 printf '%s\\n' "$*" >> '${dir}/ssh-log'
 case "$*" in
   *"docker secret ls"*) cat '${dir}/secrets' ;;
-  *"docker stack deploy -c - instant"*) cat > '${dir}/deployed' ;;
+  *"docker stack deploy -c - sidekick"*) cat > '${dir}/deployed' ;;
   *) echo "unexpected ssh $*" >&2; exit 2 ;;
 esac
 `,

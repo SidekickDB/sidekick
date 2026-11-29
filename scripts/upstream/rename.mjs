@@ -553,6 +553,13 @@ export const ALLOWLIST = [
     /^\s+\/docs\/create-instant-app \/essays \\\s*$/,
     "old route expected to 404",
   ],
+  // The upgrade steps from before the SQL rename name the old database,
+  // buckets and swarm stack (STACK_RULES would rename them).
+  [
+    "self-hosting/README.md",
+    /^`instant`, `instant`, `instant-bucket` and `instant-backups` to `sidekick`,|rc bucket remove --force local\/instant-bucket|docker service ps instant_server` shows no running task|docker service scale instant_server=0 instant_www=0|docker exec -i \$\(docker ps -q -f name=instant_postgres\)`/,
+    "upgrade steps that name the old names",
+  ],
   // A code comment citing the upstream pull request that explains the hack.
   [
     "client/packages/cli/src/index.ts",
