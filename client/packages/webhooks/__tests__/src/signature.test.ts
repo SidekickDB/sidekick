@@ -1219,6 +1219,14 @@ describe('key set fetches', () => {
 });
 
 describe('cached signing keys', () => {
+  // Lets promise callbacks and crypto work finish, without advancing
+  // timers, until `done` holds or a bound of macrotask turns is reached.
+  const until = async (done: () => boolean) => {
+    for (let i = 0; i < 2000 && !done(); i++) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+  };
+
   let clock = 1_000_000;
   afterEach(() => {
     vi.restoreAllMocks();
@@ -1434,7 +1442,7 @@ describe('cached signing keys', () => {
 
       let settled = false;
       const second = verify().finally(() => (settled = true));
-      await flushAll();
+      await until(() => settled);
       expect(settled).toBe(true);
       await expect(second).resolves.toEqual(JSON.parse(BODY));
       expect(jsonFetch).toHaveBeenCalledTimes(2);
@@ -1445,7 +1453,7 @@ describe('cached signing keys', () => {
       clock += 8_000;
       settled = false;
       const third = verify().finally(() => (settled = true));
-      await flushAll();
+      await until(() => settled);
       expect(settled).toBe(true);
       await expect(third).resolves.toEqual(JSON.parse(BODY));
       expect(jsonFetch).toHaveBeenCalledTimes(3);
@@ -1485,7 +1493,7 @@ describe('cached signing keys', () => {
       let settled = false;
       const second = verify().finally(() => (settled = true));
       second.catch(() => {});
-      await flushAll();
+      await until(() => settled);
       expect(settled).toBe(true);
       await expect(second).rejects.toThrow(
         'Could not confirm the signing key, try again later',
