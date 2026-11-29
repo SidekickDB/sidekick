@@ -6,7 +6,7 @@
             [sidekick.config :as config]
             [sidekick.util.http :as http-util]
             [sidekick.util.tracer :as tracer]
-            [sidekick.model.instant-user :as instant-user-model])
+            [sidekick.model.sidekick-user :as sidekick-user-model])
   (:import [com.posthog.server PostHog PostHogConfig PostHogInterface PostHogCaptureOptions]))
 
 (defonce ^:private client (atom nil))
@@ -61,7 +61,7 @@
   [req]
   (when-let [refresh-token (http-util/req->bearer-token req)]
     (when (and refresh-token (uuid? refresh-token))
-      (instant-user-model/get-by-refresh-token {:refresh-token refresh-token
+      (sidekick-user-model/get-by-refresh-token {:refresh-token refresh-token
                                                 :auth? true}))))
 
 (defn extract-tracking-context

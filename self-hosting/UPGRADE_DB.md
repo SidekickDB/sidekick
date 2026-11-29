@@ -36,10 +36,10 @@ swarm form of step 2 or step 6. On swarm, `docker compose` does not reach the
 services, so `docker compose stop server` does not stop the server. Whatever
 you do instead, the server must stay at zero replicas, with its tasks
 stopped, from before the dump until step 5 is done. Scale it down with
-`docker service scale instant_server=0` (`instant` is the stack name
+`docker service scale sidekick_server=0` (`sidekick` is the stack name
 `deploy-swarm.sh` uses; put yours in its place). The command can return while
 the server's containers are still stopping (`swarm.yml` gives them 60
-seconds), so before the dump wait until `docker service ps instant_server`
+seconds), so before the dump wait until `docker service ps sidekick_server`
 shows no task whose `CURRENT STATE` starts with `Starting` or `Running`. A
 redeploy with `deploy-swarm.sh` or `docker stack deploy`, also one that only
 switches the `postgres` service to the PostgreSQL 17 image, sets the server

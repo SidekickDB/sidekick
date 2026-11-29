@@ -37,7 +37,7 @@
   "Number of users who signed up yesterday"
   []
   (:count (sql/select-one (aurora/conn-pool :read) ["SELECT COUNT(*) as count
-                                            FROM instant_users
+                                            FROM sidekick_users
                                             WHERE created_at::date >= (current_date - 1)"])))
 
 (defn get-num-apps []
@@ -59,7 +59,7 @@
 (defn get-email-app-creators-yday []
   (sql/select
    (aurora/conn-pool :read)
-   ["SELECT distinct(u.email) from apps a join instant_users u on a.creator_id = u.id
+   ["SELECT distinct(u.email) from apps a join sidekick_users u on a.creator_id = u.id
       where a.created_at::date >= current_date - 1;"]))
 
 (defn excluded-emails []
@@ -74,13 +74,13 @@
        FROM triples t
        WHERE to_timestamp(created_at / 1000)::date >= NOW() - INTERVAL '14 days'
        GROUP BY app_id
-     ), instant_users AS (
-       SELECT * FROM instant_users
+     ), sidekick_users AS (
+       SELECT * FROM sidekick_users
        WHERE email NOT IN (SELECT unnest(?::text[]))
      ) SELECT iu.email, a.title, ac.app_count as n
      FROM apps a
      JOIN app_counts ac ON a.id = ac.app_id
-     JOIN instant_users iu ON a.creator_id = iu.id
+     JOIN sidekick_users iu ON a.creator_id = iu.id
      ORDER BY ac.app_count DESC;"
     (with-meta (excluded-emails) {:pgtype "text[]"})]))
 

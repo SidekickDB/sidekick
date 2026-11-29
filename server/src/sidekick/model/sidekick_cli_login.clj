@@ -1,4 +1,4 @@
-(ns sidekick.model.instant-cli-login
+(ns sidekick.model.sidekick-cli-login
   (:require [sidekick.jdbc.aurora :as aurora]
             [sidekick.jdbc.sql :as sql]
             [sidekick.util.crypt :as crypt-util]
@@ -14,7 +14,7 @@
    (sql/execute-one!
     conn
     ["INSERT INTO
-        instant_cli_logins
+        sidekick_cli_logins
         (id, secret)
       VALUES
         (?, ?)"
@@ -26,7 +26,7 @@
    (sql/execute-one!
     conn
     ["UPDATE
-        instant_cli_logins
+        sidekick_cli_logins
       SET
         user_id = ?::uuid
       WHERE
@@ -47,25 +47,25 @@
   ([conn {:keys [secret]}]
    (let [{user-id :user_id id :id :as login}
          (sql/select-one conn
-                         ["SELECT * FROM instant_cli_logins WHERE secret = ?"
+                         ["SELECT * FROM sidekick_cli_logins WHERE secret = ?"
                           (crypt-util/uuid->sha256 secret)])
 
-         _ (ex/assert-record! login :instant-cli-login {})
+         _ (ex/assert-record! login :sidekick-cli-login {})
 
          _ (when (expired? login)
-             (ex/throw-expiration-err! :instant-cli-login {:args [id]}))
+             (ex/throw-expiration-err! :sidekick-cli-login {:args [id]}))
 
          _ (when (voided? login)
-             (ex/throw-validation-err! :instant-cli-login id [{:issue :user-voided-request
+             (ex/throw-validation-err! :sidekick-cli-login id [{:issue :user-voided-request
                                                                :message "This request has been denied"}]))
          _ (when-not user-id
-             (ex/throw-validation-err! :instant-cli-login id [{:issue :waiting-for-user
+             (ex/throw-validation-err! :sidekick-cli-login id [{:issue :waiting-for-user
                                                                :message "Waiting for a user to accept this request"}]))
 
          claimed (sql/execute-one!
                   conn
                   ["UPDATE 
-                     instant_cli_logins 
+                     sidekick_cli_logins 
                     SET 
                       used = true 
                     WHERE 
@@ -76,7 +76,7 @@
                    (crypt-util/uuid->sha256 secret)])
 
          _ (when-not claimed
-             (ex/throw-validation-err! :instant-cli-login
+             (ex/throw-validation-err! :sidekick-cli-login
                                        :id
                                        [{:issue :user-already-claimed
                                          :message "This request has already been claimed"}]))]
@@ -88,7 +88,7 @@
    (sql/execute-one!
     conn
     ["UPDATE
-        instant_cli_logins
+        sidekick_cli_logins
       SET
         used = true
       WHERE

@@ -6,8 +6,8 @@
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
    [sidekick.model.app :as app-model]
-   [sidekick.model.instant-stripe-customer :as instant-stripe-customer-model]
-   [sidekick.model.instant-subscription :as instant-subscription-model]
+   [sidekick.model.sidekick-stripe-customer :as sidekick-stripe-customer-model]
+   [sidekick.model.sidekick-subscription :as sidekick-subscription-model]
    [sidekick.model.org :as org-model]
    [sidekick.util.crypt :as crypt-util]
    [sidekick.util.json :refer [->json <-json <-json-stream]]
@@ -31,7 +31,7 @@
   (when (config/stripe-secret)
     (with-empty-app
       (fn [{app-id :id creator-id :creator_id}]
-        (let [customer (instant-stripe-customer-model/get-or-create-for-user! {:user {:id creator-id}})
+        (let [customer (sidekick-stripe-customer-model/get-or-create-for-user! {:user {:id creator-id}})
               customer-id (:id customer)]
           (f (event-data {:app-id app-id
                           :user-id creator-id
@@ -45,7 +45,7 @@
         (with-org
           (:id u)
           (fn [org]
-            (let [customer (instant-stripe-customer-model/get-or-create-for-org!
+            (let [customer (sidekick-stripe-customer-model/get-or-create-for-org!
                             {:org org
                              :user-email (:email u)})
                   customer-id (:id customer)]
@@ -66,18 +66,18 @@
                              :data data}]
 
         ;; No subscription exists at first
-        (is (nil? (instant-subscription-model/get-by-app-id {:app-id app-id})))
+        (is (nil? (sidekick-subscription-model/get-by-app-id {:app-id app-id})))
 
         ;; Subscription is created
         (stripe-webhook/handle-stripe-webhook-event upgrade-event)
-        (let [sub (instant-subscription-model/get-by-app-id {:app-id app-id})]
+        (let [sub (sidekick-subscription-model/get-by-app-id {:app-id app-id})]
           (is (= "Pro" (:name sub)))
           (is (= (:id sub)
                  (:subscription_id (app-model/get-by-id! {:id app-id})))))
 
         ;; Subscription is downgraded
         (stripe-webhook/handle-stripe-webhook-event downgrade-event)
-        (let [sub (instant-subscription-model/get-by-app-id {:app-id app-id})]
+        (let [sub (sidekick-subscription-model/get-by-app-id {:app-id app-id})]
           (is (= "Free" (:name sub)))
           (is (= (:id sub)
                  (:subscription_id (app-model/get-by-id! {:id app-id})))))
@@ -85,7 +85,7 @@
         ;; Re-processing the upgrade event should not create a new subscription
         (stripe-webhook/handle-stripe-webhook-event upgrade-event)
         (is (= "Free"
-               (:name (instant-subscription-model/get-by-app-id {:app-id app-id}))))))))
+               (:name (sidekick-subscription-model/get-by-app-id {:app-id app-id}))))))))
 
 (deftest handle-stripe-events-for-org
   (with-stripe-org-customer
@@ -99,18 +99,18 @@
                              :data data}]
 
         ;; No subscription exists at first
-        (is (nil? (instant-subscription-model/get-by-org-id {:org-id org-id})))
+        (is (nil? (sidekick-subscription-model/get-by-org-id {:org-id org-id})))
 
         ;; Subscription is created
         (stripe-webhook/handle-stripe-webhook-event upgrade-event)
-        (let [sub (instant-subscription-model/get-by-org-id {:org-id org-id})]
+        (let [sub (sidekick-subscription-model/get-by-org-id {:org-id org-id})]
           (is (= "Startup" (:name sub)))
           (is (= (:id sub)
                  (:subscription_id (org-model/get-by-id! {:id org-id})))))
 
         ;; Subscription is downgraded
         (stripe-webhook/handle-stripe-webhook-event downgrade-event)
-        (let [sub (instant-subscription-model/get-by-org-id {:org-id org-id})]
+        (let [sub (sidekick-subscription-model/get-by-org-id {:org-id org-id})]
           (is (= "Free" (:name sub)))
           (is (= (:id sub)
                  (:subscription_id (org-model/get-by-id! {:id org-id})))))
@@ -118,7 +118,7 @@
         ;; Re-processing the upgrade event should not create a new subscription
         (stripe-webhook/handle-stripe-webhook-event upgrade-event)
         (is (= "Free"
-               (:name (instant-subscription-model/get-by-org-id {:org-id org-id}))))))))
+               (:name (sidekick-subscription-model/get-by-org-id {:org-id org-id}))))))))
 
 (defn with-setup-credits-subscriptions-for-paid-org [f]
   (with-redefs [stripe-webhook/webhook
@@ -158,7 +158,7 @@
   (when (config/stripe-secret)
     (with-setup-credits-subscriptions-for-paid-org
       (fn [{:keys [user org app-1-data app-2-data]}]
-        (let [customer (instant-stripe-customer-model/get-or-create-for-org!
+        (let [customer (sidekick-stripe-customer-model/get-or-create-for-org!
                         {:org org
                          :user-email (:email user)})
               _ (stripe/add-payment-method-for-test-customer (:id customer))

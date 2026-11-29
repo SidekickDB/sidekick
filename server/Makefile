@@ -35,11 +35,11 @@ docker-compose:
 
 dev-up:
 	@echo "Migrating dev db up to latest"
-	migrate -database "postgresql://localhost:5432/instant?sslmode=disable" -path resources/migrations up
+	migrate -database "postgresql://localhost:5432/sidekick?sslmode=disable" -path resources/migrations up
 
 dev-down:
 	@echo "Migrating dev db up down by 1"
-	migrate -database "postgresql://localhost:5432/instant?sslmode=disable" -path resources/migrations down 1
+	migrate -database "postgresql://localhost:5432/sidekick?sslmode=disable" -path resources/migrations down 1
 
 ## Generates the blank up/down files for the migration
 # Update -digits to 4 after we reach migration 999
@@ -65,7 +65,7 @@ retest:
 
 psql:
 	@echo "Connecting to local db..."
-	psql -h localhost -d instant
+	psql -h localhost -d sidekick
 
 encrypt-secret-dev:
 	clj -X:encrypt-secret :env :dev

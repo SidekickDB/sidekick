@@ -17,7 +17,7 @@
    [sidekick.model.app-user-magic-code :as app-user-magic-code-model]
    [sidekick.model.app-user-refresh-token :as app-user-refresh-token-model]
    [sidekick.model.rule :as rule-model]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.rate-limit :as rate-limit]
    [sidekick.reactive.receive-queue :as receive-queue]
    [sidekick.reactive.session :as session]
@@ -181,7 +181,7 @@
                     :query query
                     :versions (ex/get-optional-param! req [:body :versions] identity)
                     :app (app-model/get-by-id {:id app-id})
-                    :creator (instant-user-model/get-by-app-id {:app-id app-id})}
+                    :creator (sidekick-user-model/get-by-app-id {:app-id app-id})}
                    perms)]
     (session/undertow-sse-admin-config rs/store
                                        receive-queue/receive-q
@@ -203,7 +203,7 @@
                     :inference? inference?
                     :versions (ex/get-optional-param! req [:body :versions] identity)
                     :app (app-model/get-by-id {:id app-id})
-                    :creator (instant-user-model/get-by-app-id {:app-id app-id})}
+                    :creator (sidekick-user-model/get-by-app-id {:app-id app-id})}
                    perms)]
     (session/undertow-sse-admin-config rs/store
                                        receive-queue/receive-q

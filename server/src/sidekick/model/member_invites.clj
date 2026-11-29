@@ -85,7 +85,7 @@
                       [:u.email :inviter_email]]
              :from [[:app_member_invites :i]]
              :join [[:apps :a] [:= :a.id :i.app_id]
-                    [:instant_users :u] [:= :i.inviter_id :u.id]]
+                    [:sidekick_users :u] [:= :i.inviter_id :u.id]]
              :where [:and
                      [:= :i.invitee-email :?email]
                      [:= :i.status [:inline "pending"]]
@@ -99,7 +99,7 @@
                       [:u.email :inviter_email]]
              :from [[:org_member_invites :i]]
              :join [[:orgs :o] [:= :o.id :i.org_id]
-                    [:instant_users :u] [:= :i.inviter_id :u.id]]
+                    [:sidekick_users :u] [:= :i.inviter_id :u.id]]
              :where [:and
                      [:= :i.invitee-email :?email]
                      [:= :i.status [:inline "pending"]]

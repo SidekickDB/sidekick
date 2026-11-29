@@ -31,8 +31,8 @@
                      u.created_at as user_created_at,
                      ip.meta,
                      ip.created_at as profile_created_at
-                   FROM instant_users u
-                   LEFT JOIN instant_profiles ip ON u.id = ip.id
+                   FROM sidekick_users u
+                   LEFT JOIN sidekick_profiles ip ON u.id = ip.id
                    ORDER BY u.created_at DESC
                 ) u
                 LEFT JOIN (
@@ -61,14 +61,14 @@
                        cu.email,
                        (SELECT ou.email
                           FROM org_members om
-                          JOIN instant_users ou ON om.user_id = ou.id
+                          JOIN sidekick_users ou ON om.user_id = ou.id
                          WHERE om.org_id = a.org_id
                            AND om.role = 'owner'
                          ORDER BY om.created_at ASC
                          LIMIT 1)
                      ) AS user_email
                    FROM apps a
-                   LEFT JOIN instant_users cu ON a.creator_id = cu.id
+                   LEFT JOIN sidekick_users cu ON a.creator_id = cu.id
                  )
                  SELECT
                    aa.user_email,
@@ -129,7 +129,7 @@
                                               :where [:= :s.app_id :apps.id]}
                                              :triple-count]]
                                    :from :stripe-subs
-                                   :join [[:instant_subscriptions :i_subs] [:=
+                                   :join [[:sidekick_subscriptions :i_subs] [:=
                                                                             :stripe-subs.subscription-id
                                                                             :i_subs.stripe-subscription-id]
                                           :apps [:= :i_subs.app_id :apps.id]]}]
@@ -158,7 +158,7 @@
                                               :where [:in :s.app_id {:select :id :from :apps :where [:= :apps.org_id :orgs.id]}]}
                                              :triple-count]]
                                    :from :stripe-subs
-                                   :join [[:instant_subscriptions :i_subs] [:=
+                                   :join [[:sidekick_subscriptions :i_subs] [:=
                                                                             :stripe-subs.subscription-id
                                                                             :i_subs.stripe-subscription-id]
                                           :orgs [:= :i_subs.org_id :orgs.id]]}]]

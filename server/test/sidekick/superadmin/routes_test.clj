@@ -4,7 +4,7 @@
    [sidekick.config :as config]
    [sidekick.core :as core]
    [sidekick.fixtures :refer [random-email with-empty-app with-user]]
-   [sidekick.model.instant-personal-access-token :as instant-personal-access-token-model]
+   [sidekick.model.sidekick-personal-access-token :as sidekick-personal-access-token-model]
    [sidekick.resend :as resend]
    [sidekick.util.coll :as coll]
    [sidekick.util.json :refer [->json <-json]]
@@ -45,13 +45,13 @@
 
           (testing "personal access token works"
             (let [{pat-id :id pat-token :token}
-                  (instant-personal-access-token-model/create!
+                  (sidekick-personal-access-token-model/create!
                    {:user-id (:id u) :name "test-pat"})]
               (try
                 (let [resp (get-app app pat-token)]
                   (is (= (str (:id app)) (-> resp :body :app :id))))
                 (finally
-                  (instant-personal-access-token-model/delete-by-id!
+                  (sidekick-personal-access-token-model/delete-by-id!
                    {:id pat-id :user-id (:id u)})))))
 
           (testing "admin token works"
@@ -75,7 +75,7 @@
           ;; The transfer endpoints take a personal access token, not a
           ;; refresh token.
           (let [{pat-id :id pat-token :token}
-                (instant-personal-access-token-model/create!
+                (sidekick-personal-access-token-model/create!
                  {:user-id (:id u) :name "test-pat"})
                 send-transfer (fn [dest-email]
                                 (request {:method :post
@@ -106,5 +106,5 @@
                   (is (thrown-with-msg? ExceptionInfo #"status 500"
                                         (send-transfer (random-email))))))
               (finally
-                (instant-personal-access-token-model/delete-by-id!
+                (sidekick-personal-access-token-model/delete-by-id!
                  {:id pat-id :user-id (:id u)})))))))))

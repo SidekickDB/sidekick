@@ -1,7 +1,7 @@
-(ns sidekick.model.instant-user-refresh-token
+(ns sidekick.model.sidekick-user-refresh-token
   (:require [sidekick.jdbc.aurora :as aurora]
             [sidekick.jdbc.sql :as sql]
-            [sidekick.model.instant-user :as instant-user-model]
+            [sidekick.model.sidekick-user :as sidekick-user-model]
             [sidekick.util.exception :as ex])
   (:import
    (java.util UUID)))
@@ -19,17 +19,17 @@
                AND flag_name = 'dashboard-login-disabled'"
             user-id])))
    (sql/execute-one! conn
-                     ["INSERT INTO instant_user_refresh_tokens (id, user_id) VALUES (?::uuid, ?::uuid)"
+                     ["INSERT INTO sidekick_user_refresh_tokens (id, user_id) VALUES (?::uuid, ?::uuid)"
                       id user-id])))
 
 (defn delete-by-id!
   ([params] (delete-by-id! (aurora/conn-pool :write) params))
   ([conn {:keys [id]}]
    (sql/execute-one! conn
-                     ["DELETE FROM instant_user_refresh_tokens WHERE id = ?::uuid"
+                     ["DELETE FROM sidekick_user_refresh_tokens WHERE id = ?::uuid"
                       id])))
 
 (comment
-  (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
   (def r (create! {:id (UUID/randomUUID) :user-id (:id u)}))
   (delete-by-id! {:id (:id r)}))

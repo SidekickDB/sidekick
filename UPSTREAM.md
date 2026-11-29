@@ -791,9 +791,11 @@ The CLI has no legacy-project support: it does not detect, alias or rewrite
 `@instantdb/*` packages, and it ships no `instant-cli` binary (the
 `pkg-bin-cli` rule renames upstream's `bin` entry).
 
-Never renamed (excluded paths; environment variables, moved paths and the
-server namespaces are the exceptions, see "Configuration names", "Moved paths"
-and "Server namespaces: `sidekick.*`"): `server/`, `self-hosting/`, `.github/`,
+Never renamed (excluded paths; environment variables, moved paths, the
+server namespaces and the SQL and stack names are the exceptions, see
+"Configuration names", "Moved paths", "Server namespaces: `sidekick.*`" and
+"SQL objects, Postgres settings and stack defaults"): `server/`,
+`self-hosting/`, `.github/`,
 `LICENSE.md`, `UPSTREAM.md`, `scripts/upstream/`, the recorded benchmark
 results in `scripts/bench/self-hosted/results/` (history), lockfiles (pnpm
 regenerates `client/pnpm-lock.yaml` and the `examples/` lockfiles, which
@@ -2071,12 +2073,11 @@ otherwise only the environment-variable, wire and path rules run).
 `SERVER_NS_REF` renames a namespace elsewhere only when it is named by one of
 the namespace directories (`SERVER_NS_DIRS`), as an entry point or as the JVM
 property, since `instant.` is also a JavaScript variable in client code. Not
-renamed: the JDK class `java.time.Instant`; the Postgres settings
-`instant.wal_msg_*` and `instant.allow_system_catalog_*` (they go with the SQL
-objects); `instant-*` segments inside a namespace, such as
-`sidekick.model.instant-user` (named after its SQL table); the CLI's
-`instant.schema`, `instant.perms`, `instant.email` and `instant.config.ts`
-file names. Hazelcast sends a task's var name between nodes, so all nodes of a
+renamed by these rules: the JDK class `java.time.Instant`; the Postgres
+settings and the namespaces named after a SQL table, such as
+`sidekick.model.sidekick-user` (see "SQL objects, Postgres settings and stack
+defaults"); the CLI's `instant.schema`, `instant.perms`, `instant.email` and
+`instant.config.ts` file names. Hazelcast sends a task's var name between nodes, so all nodes of a
 cluster run the same release.
 
 **Resolving:** a namespace needs nothing: the normalizer renames upstream's
@@ -2170,6 +2171,53 @@ checks this.
 **Resolving those:** keep the removed code removed (a modify/delete conflict:
 `git rm`); `server/test/sidekick/dash/removed_routes_test.clj` must pass. In a
 prose conflict keep SidekickDB's wording and take upstream's other changes.
+
+### SQL objects, Postgres settings and stack defaults
+
+The migration `server/resources/migrations/127_sidekick_names.up.sql` renames
+upstream's 19 `instant_*` tables to `sidekick_*` (`sidekick_users`,
+`sidekick_subscriptions`, `sidekick_oauth_apps`, ...), with their 49 indexes,
+the primary key and unique constraints those back, 27 foreign keys
+(`fk_instant_user_id` is `fk_sidekick_user_id`) and the enum type
+`sidekick_oauth_app_redirect_status`. It redefines the seven trigger functions
+that read a setting so they read `sidekick.wal_msg_app_id`,
+`sidekick.wal_msg_log_to_table` and `sidekick.allow_system_catalog_*`, which
+the server sets (`db/model/transaction.clj`, `system_catalog_migration.clj`).
+It ends with a check that fails it, and rolls it back whole, while anything in
+`public` is still named `instant_`. The down migration reverses it. Applied
+migrations up to 126 keep the old names: they are history.
+
+With it, in `server/`: every table name in SQL and in honeysql keywords, the
+model namespaces and files named after a table (`sidekick.model.sidekick-user`
+in `model/sidekick_user.clj`, upstream: `instant.model.instant-user` in
+`model/instant_user.clj`) and their aliases (`sidekick-user-model`), the record
+types in error hints (`:sidekick-user`), the WAL consumers' table names
+(`jdbc/wal.clj`, `jdbc/cache_evict.clj`, `jdbc/failover.clj`), the Stripe
+metadata keys `sidekick_user_id` and `sidekick_org_id`, the advisory lock
+names `sidekick-config-bootstrap` and `sidekick-system-catalog-migration`, and
+the development database `sidekick` (`config.clj`, `docker-compose-dev.yml`,
+`Makefile`, `scripts/clone_app.sh`). In
+`self-hosting/`: the defaults `POSTGRES_USER`, `POSTGRES_DB`, `S3_BUCKET` and
+`S3_APP_BACKUPS_BUCKET` are `sidekick`, `sidekick`, `sidekick-bucket` and
+`sidekick-backups`, and the swarm stack is `sidekick`. `self-hosting/README.md`
+("Renaming the database, user and buckets") has the upgrade steps, and
+`scripts/smoke/two-node/run.mjs --upgrade-from` runs them.
+
+`SQL_RULES` in `scripts/upstream/rename.mjs` rename these names in every file
+under `server/` except the migrations up to 126 and `127_sidekick_names`
+itself, and in every migration from 127 on, so a migration upstream adds uses
+the new names. `STACK_RULES` rename the defaults and the stack name in
+`self-hosting/`. `PATH_RENAMES` move the model files. Not renamed (another
+card): the URL parameter `_instant_oauth_redirect`.
+
+**Resolving:** names need nothing: the normalizer renames upstream's side. An
+upstream migration from 127 on gets a version number SidekickDB already uses
+(`check.mjs` fails on two `up` or two `down` files with one version):
+renumber upstream's migration, and every one after it, to follow the highest
+version on `main`, keeping its name, before merging. A table upstream adds
+with a name `SQL_TABLE_WORDS` does not cover (`instant_<something new>`) keeps
+it: add its word there, and a rename of it to the next migration. Look for one
+with `git grep -n 'instant_' server/src server/test` after a sync.
 
 ### Removed: upstream's own site services and company pages
 

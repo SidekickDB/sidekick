@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   checkLlmRules,
+  checkMigrationVersions,
   checkPgSettings,
   checkWorkflows,
   hasReleaseGuard,
@@ -1263,6 +1264,26 @@ test("every agent rules copy must equal the canonical file", () => {
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("two migrations with one version number fail", () => {
+  const dir = "server/resources/migrations/";
+  const ok = [
+    `${dir}71_add_required_file_size.up.sql`,
+    `${dir}71_required_file_size.down.sql`,
+    `${dir}127_sidekick_names.up.sql`,
+    `${dir}127_sidekick_names.down.sql`,
+    "server/src/sidekick/core.clj",
+  ];
+  assert.deepEqual(checkMigrationVersions(ok), []);
+  const found = checkMigrationVersions([
+    ...ok,
+    `${dir}127_upstream_change.up.sql`,
+    `${dir}127_upstream_change.down.sql`,
+  ]);
+  assert.equal(found.length, 2);
+  assert.match(found[0], /version 127 up is used by sidekick_names, upstream_change/);
+  assert.match(found[1], /version 127 down is used by sidekick_names, upstream_change/);
 });
 
 test("checkPgSettings reports a Postgres setting PG_SETTINGS does not know", () => {

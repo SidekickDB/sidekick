@@ -29,7 +29,7 @@ USAGE
 }
 
 script_dir="$(dirname "${BASH_SOURCE[0]}")"
-dev_default_url="jdbc:postgresql://localhost:5432/instant"
+dev_default_url="jdbc:postgresql://localhost:5432/sidekick"
 
 env="" ; app_id="" ; temporary_email="" ; dest_email="" ; dest_title="" ; max_workers="" ; batch_size=""
 

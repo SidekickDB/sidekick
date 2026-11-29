@@ -197,17 +197,17 @@
                                                  "createdAt" :s.created-at]]
                                                [:inline "[]"]]]]
                                             :from [[{:select :*
-                                                     :from :instant-oauth-app-client-secrets
+                                                     :from :sidekick-oauth-app-client-secrets
                                                      :where [:= :client-id :client.client-id]
                                                      :order-by [[:created-at :desc]]} :s]]}]]
                                          [:inline "[]"]]]]
                                       :from [[{:select :*
-                                               :from :instant-oauth-app-clients
+                                               :from :sidekick-oauth-app-clients
                                                :where [:= :oauth-app-id :oauth-app.id]
                                                :order-by [[:created-at :desc]]} :client]]}]]
                                    [:inline "[]"]]]]
                         :from [[{:select :*
-                                 :from :instant-oauth-apps
+                                 :from :sidekick-oauth-apps
                                  :where [:= :app-id app-id]
                                  :order-by [[:created-at :desc]]}
                                 :oauth-app]]}]]]}]
@@ -220,7 +220,7 @@
   ([conn {:keys [app-id
                  oauth-app-id-unverified]}]
    (let [q {:select :*
-            :from :instant-oauth-apps
+            :from :sidekick-oauth-apps
             :where [:and
                     [:= :app-id app-id]
                     [:= :id oauth-app-id-unverified]]}]
@@ -238,8 +238,8 @@
   ([conn {:keys [app-id
                  client-id-unverified]}]
    (let [q {:select :oauth-app.*
-            :from [[:instant-oauth-apps :oauth-app]]
-            :join [[:instant-oauth-app-clients :client]
+            :from [[:sidekick-oauth-apps :oauth-app]]
+            :join [[:sidekick-oauth-app-clients :client]
                    [:= :client.oauth-app-id :oauth-app.id]]
             :where [:and
                     [:= :app-id app-id]
@@ -256,8 +256,8 @@
    (get-client-and-app-by-client-id (aurora/conn-pool :read) params))
   ([conn {:keys [client-id]}]
    (let [q {:select :*
-            :from [[:instant-oauth-app-clients :client]]
-            :join [[:instant-oauth-apps :app] [:= :app.id :client.oauth-app-id]]
+            :from [[:sidekick-oauth-app-clients :client]]
+            :join [[:sidekick-oauth-apps :app] [:= :app.id :client.oauth-app-id]]
             :where [:= :client.client-id client-id]}]
      (some-> (sql/select-qualified ::get-client-and-app-by-client-id
                                    conn
@@ -282,8 +282,8 @@
                  client-secret]}]
    (let [hashed-secret (hash-client-secret client-secret)
          q {:select :client.*
-            :from [[:instant-oauth-app-clients :client]]
-            :join [[:instant-oauth-app-client-secrets :secret]
+            :from [[:sidekick-oauth-app-clients :client]]
+            :join [[:sidekick-oauth-app-client-secrets :secret]
                    [:= :secret.client-id :client.client-id]]
             :where [:= :secret.hashed-secret hashed-secret]}
          record (sql/select-one ::get-client-by-client-id-and-secret!
@@ -294,7 +294,7 @@
                         {:args [{:client-id client-id}]}))))
 
 (defn create-client-secret
-  "Stores the hashed secret in the instant-oauth-app-client-secrets table.
+  "Stores the hashed secret in the sidekick-oauth-app-client-secrets table.
    We use a separate table so that you can have multiple active at the same
    time, which makes it easier to gracefully rotate the secrets."
   ([params]
@@ -302,7 +302,7 @@
   ([conn {:keys [client-id client-secret]}]
    (sql/execute-one! ::create-client-secret
                      conn
-                     (hsql/format {:insert-into :instant-oauth-app-client-secrets
+                     (hsql/format {:insert-into :sidekick-oauth-app-client-secrets
                                    :values [{:id (random-uuid)
                                              :client-id client-id
                                              :hashed-secret (hash-client-secret client-secret)
@@ -318,13 +318,13 @@
   ([conn {:keys [app-id
                  client-id]}]
    (let [client-secret (gen-client-secret)
-         q {:insert-into :instant-oauth-app-client-secrets
+         q {:insert-into :sidekick-oauth-app-client-secrets
             :values [{:id (random-uuid)
                       :hashed-secret (hash-client-secret client-secret)
                       :first-four (subs client-secret 0 4)
                       :client-id {:select :client.client-id
-                                  :from [[:instant-oauth-app-clients :client]]
-                                  :join [[:instant-oauth-apps :oauth-app]
+                                  :from [[:sidekick-oauth-app-clients :client]]
+                                  :join [[:sidekick-oauth-apps :oauth-app]
                                          [:= :oauth-app.id :client.oauth-app-id]]
                                   :where [:and
                                           [:= :client.client-id client-id]
@@ -344,13 +344,13 @@
    (delete-client-secret-by-id-and-app-id! (aurora/conn-pool :write) params))
   ([conn {:keys [app-id
                  client-secret-id]}]
-   (let [q {:delete-from :instant-oauth-app-client-secrets
+   (let [q {:delete-from :sidekick-oauth-app-client-secrets
             :where [:= :id {:select :secret.id
-                            :from [[:instant-oauth-app-client-secrets :secret]]
-                            :join [[:instant-oauth-app-clients :client]
+                            :from [[:sidekick-oauth-app-client-secrets :secret]]
+                            :join [[:sidekick-oauth-app-clients :client]
                                    [:= :client.client-id :secret.client-id]
 
-                                   [:instant-oauth-apps :oauth-app]
+                                   [:sidekick-oauth-apps :oauth-app]
                                    [:= :oauth-app.id :client.oauth-app-id]]
                             :where [:and
                                     [:= :secret.id client-secret-id]
@@ -373,7 +373,7 @@
    (next-jdbc/with-transaction [tx-conn conn]
      (let [client-id (random-uuid)
            client-secret (gen-client-secret)
-           q {:insert-into :instant-oauth-app-clients
+           q {:insert-into :sidekick-oauth-app-clients
               :values [{:client-id client-id
                         :oauth-app-id oauth-app-id
                         :client-name client-name
@@ -399,7 +399,7 @@
                  app-privacy-policy-link
                  app-tos-link
                  app-logo]}]
-   (let [q {:insert-into :instant-oauth-apps
+   (let [q {:insert-into :sidekick-oauth-apps
             :values [{:id (random-uuid)
                       :app-id app-id
                       :app-name app-name
@@ -426,7 +426,7 @@
                  app-privacy-policy-link
                  app-tos-link
                  app-logo]}]
-   (let [q {:update :instant-oauth-apps
+   (let [q {:update :sidekick-oauth-apps
             :set (cond-> {}
                    app-name (assoc :app-name app-name)
                    support-email (assoc :support-email support-email)
@@ -447,7 +447,7 @@
    (delete-app! (aurora/conn-pool :write) params))
   ([conn {:keys [app-id
                  oauth-app-id-unverified]}]
-   (let [q {:delete-from :instant-oauth-apps
+   (let [q {:delete-from :sidekick-oauth-apps
             :where [:and
                     [:= :app-id app-id]
                     ;; We check the app id as a permission guard
@@ -467,7 +467,7 @@
                  client-name
                  add-redirect-url
                  remove-redirect-url]}]
-   (let [q {:update :instant-oauth-app-clients
+   (let [q {:update :sidekick-oauth-app-clients
             :set (cond-> {}
                    client-name (assoc :client-name client-name)
                    (or add-redirect-url
@@ -486,8 +486,8 @@
                                                                 :x]]
                                                         :order-by :x.ord}]]]})))))
             :where [:= :client-id {:select :client.client-id
-                                   :from [[:instant-oauth-app-clients :client]]
-                                   :join [[:instant-oauth-apps :oauth-app]
+                                   :from [[:sidekick-oauth-app-clients :client]]
+                                   :join [[:sidekick-oauth-apps :oauth-app]
                                           [:= :oauth-app.id :client.oauth-app-id]]
                                    :where [:and
                                            [:= :oauth-app.app-id app-id]
@@ -502,10 +502,10 @@
    (delete-client! (aurora/conn-pool :write) params))
   ([conn {:keys [app-id
                  client-id-unverified]}]
-   (let [q {:delete-from :instant-oauth-app-clients
+   (let [q {:delete-from :sidekick-oauth-app-clients
             :where [:= :client-id {:select :client.client-id
-                                   :from [[:instant-oauth-app-clients :client]]
-                                   :join [[:instant-oauth-apps :oauth-app]
+                                   :from [[:sidekick-oauth-app-clients :client]]
+                                   :join [[:sidekick-oauth-apps :oauth-app]
                                           [:= :oauth-app.id :client.oauth-app-id]]
                                    :where [:and
                                            [:= :oauth-app.app-id app-id]
@@ -532,7 +532,7 @@
                  code-challenge]}]
    (let [lookup-key (crypt-util/uuid->sha256 redirect-id)
          ;; ^^ Hash the lookup key to prevent timing attacks
-         q {:insert-into :instant_oauth_app_redirects
+         q {:insert-into :sidekick_oauth_app_redirects
             :values [{:lookup-key lookup-key
                       :client-id client-id
                       :state state
@@ -542,7 +542,7 @@
                       :code-challenge-method code-challenge-method
                       :code-challenge code-challenge
                       :status [:cast "init"
-                               :instant_oauth_app_redirect_status]
+                               :sidekick_oauth_app_redirect_status]
                       :expires-at default-expires-at}]}]
      (sql/do-execute! ::create-redirect
                       conn
@@ -564,11 +564,11 @@
                  user-id]}]
    (let [lookup-key (crypt-util/uuid->sha256 redirect-id)
          ;; ^^ Hash the lookup key to prevent timing attacks
-         q {:update :instant_oauth_app_redirects
+         q {:update :sidekick_oauth_app_redirects
             :set {:user-id user-id
                   :status [:cast
                            "claimed"
-                           :instant_oauth_app_redirect_status]
+                           :sidekick_oauth_app_redirect_status]
                   ;; Set a grant-token so that the client has information
                   ;; that nobody else could have. This prevents an attacker
                   ;; from accepting the oauth request on their behalf.
@@ -578,7 +578,7 @@
                     [:= :user-id nil]
                     [:= :status [:cast
                                  "init"
-                                 :instant_oauth_app_redirect_status]]]
+                                 :sidekick_oauth_app_redirect_status]]]
             :returning :*}
          record (sql/execute-one! ::claim-redirect
                                   conn
@@ -595,7 +595,7 @@
    (grant-redirect! (aurora/conn-pool :write) params))
   ([conn {:keys [redirect-id grant-token]}]
    (let [lookup-key (crypt-util/uuid->sha256 redirect-id)
-         q {:delete-from :instant_oauth_app_redirects
+         q {:delete-from :sidekick_oauth_app_redirects
             :where [:and
                     [:= :lookup-key lookup-key]]
             :returning :*}
@@ -619,7 +619,7 @@
    (deny-redirect! (aurora/conn-pool :write) params))
   ([conn {:keys [redirect-id]}]
    (let [lookup-key (crypt-util/uuid->sha256 redirect-id)
-         q {:delete-from :instant_oauth_app_redirects
+         q {:delete-from :sidekick_oauth_app_redirects
             :where [:= :lookup-key lookup-key]
             :returning :*}
          record (sql/execute-one! ::deny-redirect conn (hsql/format q))]
@@ -638,7 +638,7 @@
                  code-challenge
                  code-challenge-method]}]
    (let [hashed-code (crypt-util/uuid->sha256 code)
-         q {:insert-into :instant_oauth_app_codes
+         q {:insert-into :sidekick_oauth_app_codes
             :values [{:hashed-code hashed-code
                       :client-id client-id
                       :redirect-uri redirect-uri
@@ -655,7 +655,7 @@
    (claim-code! (aurora/conn-pool :write) params))
   ([conn {:keys [code]}]
    (let [hashed-code (crypt-util/uuid->sha256 code)
-         q {:delete-from :instant_oauth_app_codes
+         q {:delete-from :sidekick_oauth_app_codes
             :where [:= :hashed-code hashed-code]
             :returning :*}
          record (sql/execute-one! ::claim-code! conn (hsql/format q))]
@@ -670,9 +670,9 @@
    (remove-old-refresh-tokens (aurora/conn-pool :write) params))
   ([conn {:keys [client-id
                  user-id]}]
-   (let [q {:delete-from :instant_user_oauth_refresh_tokens
+   (let [q {:delete-from :sidekick_user_oauth_refresh_tokens
             :where [:in :lookup-key {:select :lookup-key
-                                     :from :instant_user_oauth_refresh_tokens
+                                     :from :sidekick_user_oauth_refresh_tokens
                                      :where [:and
                                              [:= :client-id client-id]
                                              [:= :user-id user-id]]
@@ -695,7 +695,7 @@
                  scopes]}]
    (let [token (new-token :refresh)
          hashed-token (crypt-util/str->sha256 token)
-         q {:insert-into :instant_user_oauth_refresh_tokens
+         q {:insert-into :sidekick_user_oauth_refresh_tokens
             :values [{:lookup-key hashed-token
                       :client-id client-id
                       :user-id user-id
@@ -722,7 +722,7 @@
                  refresh-token-lookup-key]}]
    (let [token (new-token :access)
          hashed-token (crypt-util/str->sha256 token)
-         q {:insert-into :instant_user_oauth_access_tokens
+         q {:insert-into :sidekick_user_oauth_access_tokens
             :values [{:lookup-key hashed-token
                       :refresh-token-lookup-key refresh-token-lookup-key
                       :client-id client-id
@@ -762,7 +762,7 @@
                  refresh-token]}]
    (let [hashed-token (crypt-util/str->sha256 refresh-token)
          q {:select :*
-            :from :instant_user_oauth_refresh_tokens
+            :from :sidekick_user_oauth_refresh_tokens
             :where [:and
                     [:= :lookup-key hashed-token]
                     [:= :client-id client-id]]}
@@ -777,7 +777,7 @@
   ([conn {:keys [access-token]}]
    (let [hashed-token (crypt-util/str->sha256 access-token)
          q {:select :*
-            :from :instant_user_oauth_access_tokens
+            :from :sidekick_user_oauth_access_tokens
             :where [:= :lookup-key hashed-token]}
          record (sql/select-one ::access-token-by-token-value
                                 conn
@@ -792,7 +792,7 @@
   ([conn {:keys [token]}]
    (sql/do-execute! ::revoke-refresh-token
                     conn
-                    (hsql/format {:delete-from :instant_user_oauth_refresh_tokens
+                    (hsql/format {:delete-from :sidekick_user_oauth_refresh_tokens
                                   :where [:= :lookup-key (crypt-util/str->sha256 token)]}))))
 
 (defn revoke-access-token
@@ -801,7 +801,7 @@
   ([conn {:keys [token]}]
    (sql/do-execute! ::revoke-access-token
                     conn
-                    (hsql/format {:delete-from :instant_user_oauth_access_tokens
+                    (hsql/format {:delete-from :sidekick_user_oauth_access_tokens
                                   :where [:= :lookup-key (crypt-util/str->sha256 token)]}))))
 
 (defn user-authorized
@@ -811,14 +811,14 @@
    (sql/select ::user-authorized
                conn
                (hsql/format {:select :*
-                             :from :instant_oauth_apps
+                             :from :sidekick_oauth_apps
                              :where [:in :id {:select :oauth_app_id
-                                              :from :instant_oauth_app_clients
+                                              :from :sidekick_oauth_app_clients
                                               :where [:in :client_id {:union-all [{:select :client_id
-                                                                                   :from :instant_user_oauth_access_tokens
+                                                                                   :from :sidekick_user_oauth_access_tokens
                                                                                    :where [:= :user_id user-id]}
                                                                                   {:select :client_id
-                                                                                   :from :instant_user_oauth_refresh_tokens
+                                                                                   :from :sidekick_user_oauth_refresh_tokens
                                                                                    :where [:= :user_id user-id]}]}]}]}))))
 
 (defn revoke-app-for-user
@@ -829,18 +829,18 @@
                  conn
                  (hsql/format {:with [[:client_ids
                                        {:select :client_id
-                                        :from :instant_oauth_app_clients
+                                        :from :sidekick_oauth_app_clients
                                         :where [:= :oauth-app-id oauth-app-id]}]
 
                                       [:refresh_token_ids
-                                       {:delete-from :instant_user_oauth_refresh_tokens
+                                       {:delete-from :sidekick_user_oauth_refresh_tokens
                                         :where [:and
                                                 [:= :user-id user-id]
                                                 [:= :client-id [:any {:select :client_id :from :client_ids}]]]
                                         :returning :lookup-key}]
 
                                       [:access_token_ids
-                                       {:delete-from :instant_user_oauth_access_tokens
+                                       {:delete-from :sidekick_user_oauth_access_tokens
                                         :where [:and
                                                 [:= :user-id user-id]
                                                 [:= :client-id [:any {:select :client_id :from :client_ids}]]]

@@ -21,7 +21,7 @@
 (def set-welcome-users-query
   ["WITH recent_users AS (
       SELECT id, email
-      FROM instant_users u
+      FROM sidekick_users u
       WHERE u.created_at BETWEEN (CURRENT_TIMESTAMP - INTERVAL '2 days')
                           AND (CURRENT_TIMESTAMP - INTERVAL '1 day')
     )
