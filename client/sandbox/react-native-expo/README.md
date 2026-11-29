@@ -20,10 +20,20 @@ The app's URL scheme is `expo-sidekick` (`app.json`). It feeds `makeRedirectUri(
 in `app/play/expo-auth-session.tsx`, so a development build's OAuth redirect is
 `expo-sidekick://...`. The server accepts that redirect only if the app lists it
 as a redirect origin: on the dashboard's Auth tab, under "Redirect origins", add
-`expo-sidekick://` with the type "App scheme", or run
-`sidekick-cli auth origin add --type custom-scheme --scheme expo-sidekick://`.
-If the app still lists the sandbox's earlier scheme, delete that origin there or
-with `sidekick-cli auth origin delete`.
+`expo-sidekick://` with the type "App scheme", or run, from this directory:
+
+```bash
+SIDEKICK_CLI_DEV=1 pnpm exec sidekick-cli auth origin add --type custom-scheme --scheme expo-sidekick://
+```
+
+If the app still lists the sandbox's earlier scheme, delete that origin on the
+dashboard or with:
+
+```bash
+SIDEKICK_CLI_DEV=1 pnpm exec sidekick-cli auth origin delete
+```
+
+`SIDEKICK_CLI_DEV=1` points the CLI at the local backend (localhost:8888).
 
 With that, you can start expo:
 

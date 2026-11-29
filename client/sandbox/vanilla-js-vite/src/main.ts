@@ -85,11 +85,25 @@ function renderSignInPage() {
       "Set VITE_GOOGLE_CLIENT_ID in this sandbox's .env to try Google sign-in.";
     return;
   }
-  // SidekickDB: Google's script loads only once a client id is set.
-  const gsi = document.createElement('script');
-  gsi.src = 'https://accounts.google.com/gsi/client';
-  gsi.onload = () => renderGoogleButton(googleClientId, nonce, googleButton);
-  document.head.appendChild(gsi);
+  // SidekickDB: Google's script loads only once a client id is set, and once.
+  if (window.google?.accounts) {
+    renderGoogleButton(googleClientId, nonce, googleButton);
+    return;
+  }
+  const existing = document.getElementById('google-gsi');
+  const gsi =
+    (existing as HTMLScriptElement | null) ?? document.createElement('script');
+  gsi.addEventListener('load', () =>
+    renderGoogleButton(googleClientId, nonce, googleButton),
+  );
+  gsi.addEventListener('error', () => {
+    googleButton.textContent = "Could not load Google's sign-in script.";
+  });
+  if (!existing) {
+    gsi.id = 'google-gsi';
+    gsi.src = 'https://accounts.google.com/gsi/client';
+    document.head.appendChild(gsi);
+  }
 }
 
 function renderGoogleButton(
