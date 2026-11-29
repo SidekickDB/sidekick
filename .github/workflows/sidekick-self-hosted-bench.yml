@@ -6,6 +6,8 @@
 # kept are committed under scripts/bench/self-hosted/results/.
 #
 # Read-only: no secrets, no write permissions, nothing is pushed or published.
+# On pull requests the server build writes its layers to the GitHub Actions
+# cache (scope server-ci), shared with the two-node smoke and e2e builds.
 # It runs on demand, and on pull requests that change the harness, this
 # file, server/Dockerfile.self-hosted, or anything the dashboard image is
 # built from: client/www, the client packages it bundles, and the client's
