@@ -115,6 +115,11 @@ jobs:
 
 
   clj-check:
+    # SidekickDB: scripts/server-tests.sh runs this job locally and reads it:
+    # the service image and POSTGRES_* values, java-version, the "Prepare
+    # database" run block (its migrate download lines are matched exactly),
+    # and the "Run Clojure tests" env with NODE_COUNT. Check the script after
+    # changing any of them.
     # SidekickDB: job timeout so a hung run cannot bill up to the 6h default.
     timeout-minutes: 20
     runs-on: ubuntu-latest

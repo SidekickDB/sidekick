@@ -182,8 +182,9 @@ must stay, add it to `ALLOWLIST` in `scripts/upstream/rename.mjs` in the same PR
 1. Update [Last synced upstream commit](#last-synced-upstream-commit) in a
    commit after the merge commit.
 2. Build and test, offline where possible:
-   - Clojure: run the server tests against a throwaway Postgres matching the
-     service in `.github/workflows/clojure.yml`. CI runs them too.
+   - Clojure: run the server tests with `scripts/server-tests.sh`, which uses a
+     throwaway Postgres matching the service in
+     `.github/workflows/clojure.yml` and that job's steps. CI runs them too.
    - JS: `pnpm build-packages`, `pnpm build-sandbox`, `pnpm check-format` and
      `pnpm run test` in `client/`. Since PR #9 `pnpm run test` runs the offline
      suites through `scripts/with-network-guard.mjs`, which blocks every
@@ -1232,6 +1233,11 @@ and take its other changes in the file.
   its cost estimate crossed `jit_above_cost` (9,556 functions compiled); that
   it passes 30 s once `jit_optimize_above_cost` is crossed is inferred, not
   measured. Keep the setting if upstream rewrites the "Prepare database" step.
+- `.github/workflows/clojure.yml`: a comment on `clj-check` says that
+  `scripts/server-tests.sh` (SidekickDB's own) reads the job to run the
+  server tests locally in containers. If upstream changes the service, the
+  Java version, the "Prepare database" step or the test step's env, run the
+  script once and update it if it stops with an error.
 - PR #177: `client/packages/core/src/infiniteQuery.ts`: when
   `subscribeInfiniteQuery` has shown a full first page from optimistic data
   and the starter query's first answer with a start cursor already holds
