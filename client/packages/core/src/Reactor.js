@@ -767,8 +767,8 @@ export default class Reactor {
         const mutations = sortedMutationEntries(rewrittenMutations.entries());
 
         const updates = computations.map((x) => {
-          const q = x['instaql-query'];
-          const result = x['instaql-result'];
+          const q = x['sideql-query'];
+          const result = x['sideql-result'];
           const hash = weakHash(q);
           const triples = extractTriples(result);
           const attrsStore = this.ensureAttrs();

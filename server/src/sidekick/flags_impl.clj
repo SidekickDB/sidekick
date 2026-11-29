@@ -32,13 +32,13 @@
                     (or processed-tx-id 0)))
 
     :refresh-ok
-    (doseq [{:keys [instaql-query
-                    instaql-result]}
+    (doseq [{:keys [sideql-query
+                    sideql-result]}
             (:computations msg)]
       (swap-result! query-results-atom
-                    instaql-query
-                    (query->transform instaql-query)
-                    instaql-result
+                    sideql-query
+                    (query->transform sideql-query)
+                    sideql-result
                     (:processed-tx-id msg)))
 
     (tracer/record-info! {:name "flags-impl/unexpected-op"

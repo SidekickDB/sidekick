@@ -676,13 +676,13 @@
                 (is (= :refresh-ok (:op message)))
                 (is (= 1 (count (:computations message))))
                 (is (true? (:result-changed? computation)))
-                (is (some? (:instaql-result computation)))
-                (is (not= (:result initial) (:instaql-result computation)))
+                (is (some? (:sideql-result computation)))
+                (is (not= (:result initial) (:sideql-result computation)))
                 (is (if (= :tree return-type)
                       (some #(= title (get % "title"))
-                            (get (:instaql-result computation) "movie"))
+                            (get (:sideql-result computation) "movie"))
                       (some #(= title (nth % 2))
-                            (-> computation :instaql-result first :data :datalog-result :join-rows first))))
+                            (-> computation :sideql-result first :data :datalog-result :join-rows first))))
                 (is (= (:result-meta initial) (:result-meta computation))))
             (blocking-send-msg :remove-query-ok socket {:op :remove-query :q q}))))))))
 
@@ -1955,7 +1955,7 @@
                               (into {}
                                     (comp (filter #(= :refresh-ok (:op %)))
                                           (mapcat :computations)
-                                          (map (juxt :instaql-query identity)))
+                                          (map (juxt :sideql-query identity)))
                                     msgs))
                   msgs (read-msgs-until socket
                                         #(= #{q-slow q-fast} (set (keys (delivered %))))
@@ -1965,7 +1965,7 @@
                   "the timed-out refresh was not redelivered")
               (is (some #(= title (nth % 2))
                         (-> (get computations q-slow)
-                            :instaql-result first :data :datalog-result :join-rows first)))))
+                            :sideql-result first :data :datalog-result :join-rows first)))))
 
           (testing "neither query was removed from the session"
             (is (query-exists? q-slow))
@@ -1986,7 +1986,7 @@
             (send-msg socket {:op :refresh :session-id sess-id})
             (is (some? (read-msg-until socket
                                        #(and (= :refresh-ok (:op %))
-                                             (some (comp #{q-slow} :instaql-query)
+                                             (some (comp #{q-slow} :sideql-query)
                                                    (:computations %)))
                                        5000)))))))))
 
@@ -2028,7 +2028,7 @@
             refresh-ok-with (fn [q]
                               (fn [msg]
                                 (and (= :refresh-ok (:op msg))
-                                     (some (comp #{q} :instaql-query)
+                                     (some (comp #{q} :sideql-query)
                                            (:computations msg)))))
             permissioned-query iq/permissioned-query]
         (blocking-send-msg :init-ok socket {:op :init :app-id movies-app-id})
@@ -2065,12 +2065,12 @@
               (is (<= 3 (count (filter refresh-error? msgs)))))
             (testing "the other query is delivered, with the write"
               (let [refresh-ok (first (filter (refresh-ok-with q-fast) msgs))
-                    computation (first (filter (comp #{q-fast} :instaql-query)
+                    computation (first (filter (comp #{q-fast} :sideql-query)
                                                (:computations refresh-ok)))]
                 (is (some? refresh-ok) "no refresh-ok for the other query")
                 (is (some #(= "RoboCop (1987)" (nth % 2))
                           (-> computation
-                              :instaql-result first :data :datalog-result :join-rows first)))))
+                              :sideql-result first :data :datalog-result :join-rows first)))))
             (testing "the slow query was never delivered"
               (is (not-any? (refresh-ok-with q-slow) msgs))))
 
@@ -2089,11 +2089,11 @@
                                    (filter (refresh-ok-with q-fast))
                                    first
                                    :computations
-                                   (filter (comp #{q-fast} :instaql-query))
+                                   (filter (comp #{q-fast} :sideql-query))
                                    first)]
               (is (some #(= "RoboCop (again)" (nth % 2))
                         (-> computation
-                            :instaql-result first :data :datalog-result :join-rows first)))
+                            :sideql-result first :data :datalog-result :join-rows first)))
               (is (query-exists? q-fast)))))))))
 
 (deftest combine-refresh-presence

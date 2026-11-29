@@ -305,8 +305,8 @@ test('optimisticTx is not overwritten by refresh-ok', async () => {
     attrs: zenecaAttrs,
     computations: [
       {
-        'instaql-query': q,
-        'instaql-result': [
+        'sideql-query': q,
+        'sideql-result': [
           {
             data: {
               'datalog-result': {

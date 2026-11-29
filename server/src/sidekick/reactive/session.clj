@@ -461,13 +461,13 @@
         _ (when on-recomputed
             (on-recomputed query))
         end-ms (System/currentTimeMillis)]
-    {:instaql-query query
-     :instaql-query-hash forms-hash
-     :instaql-result instaql-result
+    {:sideql-query query
+     :sideql-query-hash forms-hash
+     :sideql-result instaql-result
      :result-meta result-meta
      :result-changed? result-changed?
      :duration-ms (- end-ms start-ms)
-     :instaql-topic? instaql-topic?}))
+     :sideql-topic? instaql-topic?}))
 
 (def ^:private default-refresh-retry-delays-ms [500 1000 2000])
 
@@ -637,7 +637,7 @@
             can-skip-attrs? (supports-skip-attrs? features)
             attrs-hash      (hash attrs)
             attrs-changed?  (not= prev-attrs-hash attrs-hash)]
-        (doseq [{:keys [instaql-query instaql-query-hash duration-ms instaql-topic?]} spam]
+        (doseq [{:keys [duration-ms] instaql-query :sideql-query instaql-query-hash :sideql-query-hash instaql-topic? :sideql-topic?} spam]
           (tracer/record-info! {:name "handle-refresh/spam"
                                 :attributes {:app-id app-id
                                              :wal-log-enabled (flags/enable-wal-entity-log? app-id)
