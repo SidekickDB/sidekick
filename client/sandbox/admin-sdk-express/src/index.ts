@@ -15,11 +15,11 @@ const __dirname = dirname(__filename);
 
 const config = {
   apiURI: 'http://localhost:8888',
-  appId: process.env.INSTANT_APP_ID!,
-  adminToken: process.env.INSTANT_ADMIN_TOKEN!,
+  appId: process.env.SIDEKICK_APP_ID!,
+  adminToken: process.env.SIDEKICK_ADMIN_TOKEN!,
 };
 
-const PERSONAL_ACCESS_TOKEN = process.env.INSTANT_PERSONAL_ACCESS_TOKEN!;
+const PERSONAL_ACCESS_TOKEN = process.env.SIDEKICK_PERSONAL_ACCESS_TOKEN!;
 
 const db = init(config);
 

@@ -292,10 +292,10 @@ async function startStdio() {
     },
   });
 
-  const accessToken = token || process.env.INSTANT_ACCESS_TOKEN;
+  const accessToken = token || process.env.SIDEKICK_ACCESS_TOKEN;
   if (!accessToken) {
     console.error(
-      'Provide an access token using --token or set INSTANT_ACCESS_TOKEN environment variable',
+      'Provide an access token using --token or set SIDEKICK_ACCESS_TOKEN environment variable',
     );
     process.exit(1);
   }
@@ -338,24 +338,24 @@ async function startSse() {
 
   const tracer = trace.getTracer('mcp-server');
 
-  const apiURI = ensureEnv('INSTANT_API_URL');
+  const apiURI = ensureEnv('SIDEKICK_API_URL');
 
   const db = init({
-    adminToken: ensureEnv('INSTANT_ADMIN_TOKEN'),
-    appId: ensureEnv('INSTANT_APP_ID'),
+    adminToken: ensureEnv('SIDEKICK_ADMIN_TOKEN'),
+    appId: ensureEnv('SIDEKICK_APP_ID'),
     apiURI,
     schema,
     disableValidation: true,
   });
 
   const oauthConfig: OAuthConfig = {
-    clientId: ensureEnv('INSTANT_OAUTH_CLIENT_ID'),
-    clientSecret: ensureEnv('INSTANT_OAUTH_CLIENT_SECRET'),
+    clientId: ensureEnv('SIDEKICK_OAUTH_CLIENT_ID'),
+    clientSecret: ensureEnv('SIDEKICK_OAUTH_CLIENT_SECRET'),
     serverOrigin: ensureEnv('SERVER_ORIGIN'),
     apiURI,
   };
 
-  const keyConfig: KeyConfig = JSON.parse(ensureEnv('INSTANT_AES_KEY'));
+  const keyConfig: KeyConfig = JSON.parse(ensureEnv('SIDEKICK_AES_KEY'));
 
   const app = express();
   const logger = pino({ level: 'info' });

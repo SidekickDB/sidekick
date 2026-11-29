@@ -36,7 +36,7 @@ type Rooms = {
 // Core
 
 const db = init<BackwardsCompatibleSchema<Schema, Rooms>>({
-  appId: import.meta.env.VITE_INSTANT_APP_ID,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID,
 });
 
 const res = db.useQuery({ messages: { creator: {} } });

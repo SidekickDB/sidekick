@@ -19,10 +19,10 @@ function App() {
         className="h-full"
         useShadowDOM
         darkMode={false}
-        appId={import.meta.env.VITE_INSTANT_APP_ID}
-        adminToken={import.meta.env.VITE_INSTANT_ADMIN_TOKEN}
+        appId={import.meta.env.VITE_SIDEKICK_APP_ID}
+        adminToken={import.meta.env.VITE_SIDEKICK_ADMIN_TOKEN}
         // URL of your SidekickDB server. Required: there is no default.
-        apiURI={import.meta.env.VITE_INSTANT_API_URI}
+        apiURI={import.meta.env.VITE_SIDEKICK_API_URI}
       />
       <Toaster position="top-right" />
     </>
@@ -81,8 +81,8 @@ Runs on port 5173
 Create a `.env` file in client/packages/components/.env
 
 ```
-VITE_INSTANT_APP_ID=<your app id>
-VITE_INSTANT_ADMIN_TOKEN=<your app id>
+VITE_SIDEKICK_APP_ID=<your app id>
+VITE_SIDEKICK_ADMIN_TOKEN=<your app id>
 ```
 
 # Build System Notes

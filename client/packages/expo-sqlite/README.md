@@ -40,8 +40,8 @@ import { init, id } from '@sidekickdb/react-native';
 import SQLiteStore from '@sidekickdb/expo-sqlite';
 
 const db = init({
-  appId: process.env.EXPO_PUBLIC_INSTANT_APP_ID,
-  apiURI: process.env.EXPO_PUBLIC_INSTANT_API_URI,
+  appId: process.env.EXPO_PUBLIC_SIDEKICK_APP_ID,
+  apiURI: process.env.EXPO_PUBLIC_SIDEKICK_API_URI,
   Store: SQLiteStore,
 });
 

@@ -10,7 +10,7 @@ import { renderUnwrap, UI } from '@sidekickdb/cli/ui';
 import slugify from 'slugify';
 import ignore from 'ignore';
 
-// dev: Set INSTANT_REPO_FOLDER and copy from the examples dir directly (local dev)
+// dev: Set SIDEKICK_REPO_FOLDER and copy from the examples dir directly (local dev)
 // bundled-template: use files bundled with the package from npm
 // tiged: use tiged (maintained degit fork) to get a subfolder of the repo from github
 type ScaffoldMethod = 'dev' | 'bundled-template' | 'tiged';
@@ -181,8 +181,8 @@ const scaffoldBaseCode = async ({
 }) => {
   const srcDir = path.join(PKG_ROOT, `template/base/${baseTemplateName}`);
   const useDevRepo =
-    Boolean(process.env.INSTANT_CLI_DEV) &&
-    Boolean(process.env.INSTANT_REPO_FOLDER);
+    Boolean(process.env.SIDEKICK_CLI_DEV) &&
+    Boolean(process.env.SIDEKICK_REPO_FOLDER);
   const bundledTemplateExists = fs.pathExistsSync(srcDir);
   const method: ScaffoldMethod = useDevRepo
     ? 'dev'
@@ -204,10 +204,10 @@ const scaffoldBaseCode = async ({
   }
 
   if (method === 'dev') {
-    const repoFolder = process.env.INSTANT_REPO_FOLDER;
+    const repoFolder = process.env.SIDEKICK_REPO_FOLDER;
     if (!repoFolder) {
       throw new Error(
-        'INSTANT_REPO_FOLDER is required when using repo-examples scaffolding.',
+        'SIDEKICK_REPO_FOLDER is required when using repo-examples scaffolding.',
       );
     }
 
@@ -216,10 +216,10 @@ const scaffoldBaseCode = async ({
     return;
   }
 
-  if (process.env.INSTANT_CLI_DEV && !process.env.INSTANT_REPO_FOLDER) {
+  if (process.env.SIDEKICK_CLI_DEV && !process.env.SIDEKICK_REPO_FOLDER) {
     UI.log(
       chalk.bold.yellowBright(
-        'WARNING: INSTANT_CLI_DEV is TRUE but no INSTANT_REPO_FOLDER is set. \nUsing git to clone from main...',
+        'WARNING: SIDEKICK_CLI_DEV is TRUE but no SIDEKICK_REPO_FOLDER is set. \nUsing git to clone from main...',
       ),
       UI.ciaModifier(null),
     );

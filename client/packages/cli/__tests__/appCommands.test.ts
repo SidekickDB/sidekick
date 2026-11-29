@@ -107,18 +107,18 @@ const runFail = <A, E, R>(
   );
 
 beforeEach(() => {
-  vi.stubEnv('INSTANT_CLI_API_URI', 'https://api.sidekick.test');
+  vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.sidekick.test');
   logs = [];
   prompts = [];
   requests = [];
   dashApps = apps;
   appInfo = { id: 'app-1', title: 'Alpha' };
   mockPromptReturn = undefined;
-  delete process.env.INSTANT_APP_ID;
+  delete process.env.SIDEKICK_APP_ID;
 });
 
 afterEach(() => {
-  delete process.env.INSTANT_APP_ID;
+  delete process.env.SIDEKICK_APP_ID;
 });
 
 describe('app list', () => {
@@ -164,8 +164,8 @@ describe('app delete', () => {
     expect(logs.join('\n')).toContain('Deleted app "Beta" (app-2).');
   });
 
-  test('defaults to INSTANT_APP_ID when --app is omitted', async () => {
-    process.env.INSTANT_APP_ID = 'app-1';
+  test('defaults to SIDEKICK_APP_ID when --app is omitted', async () => {
+    process.env.SIDEKICK_APP_ID = 'app-1';
 
     await run(appDeleteCommand({} as any));
 

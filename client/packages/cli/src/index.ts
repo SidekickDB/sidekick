@@ -74,10 +74,8 @@ program
     'after',
     `
 Names:
-  Every INSTANT_* environment variable can also be set as SIDEKICK_*, for
-  example SIDEKICK_CLI_API_URI or NEXT_PUBLIC_SIDEKICK_APP_ID, and the
-  instant.config, instant.schema, instant.perms and instant.email files can be
-  named sidekick.* instead. The SIDEKICK name wins when both exist.
+  The instant.config, instant.schema, instant.perms and instant.email files
+  can be named sidekick.* instead. The sidekick.* file wins when both exist.
 `,
   );
 
@@ -145,7 +143,7 @@ export const appDeleteDef = app
   .description('Delete an app from your SidekickDB account')
   .option(
     '-a --app <app-id>',
-    'App ID to delete. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to delete. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action(async (opts) => {
     return runCommandEffect(
@@ -175,7 +173,7 @@ export const authClientAddDef = authClient
   )
   .option(
     '-a --app <app-id>',
-    'App ID to modify. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to modify. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .addHelpText(
     'after',
@@ -229,7 +227,7 @@ export const authClientListDef = authClient
   .command('list')
   .option(
     '-a --app <app-id>',
-    'App ID to list clients for. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to list clients for. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .option('--json', 'Enable JSON output')
   .allowUnknownOption(true)
@@ -255,7 +253,7 @@ export const authClientDeleteDef = authClient
   .option('--name <client-name>', 'Client name to delete')
   .option(
     '-a --app <app-id>',
-    'App ID to delete a client from. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to delete a client from. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action((opts) => {
     return runCommandEffect(
@@ -280,7 +278,7 @@ export const authClientUpdateDef = authClient
   .option('--name <client-name>', 'Client name to update')
   .option(
     '-a --app <app-id>',
-    'App ID to update a client in. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to update a client in. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .addHelpText(
     'after',
@@ -335,7 +333,7 @@ export const authOriginListDef = authOrigin
   .command('list')
   .option(
     '-a --app <app-id>',
-    'App ID to list origins for. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to list origins for. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .option('--json', 'Enable JSON output')
   .action((opts) => {
@@ -371,7 +369,7 @@ export const authOriginAddDef = authOrigin
   )
   .option(
     '-a --app <app-id>',
-    'App ID to add an origin to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to add an origin to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .addHelpText(
     'after',
@@ -403,7 +401,7 @@ export const authOriginDeleteDef = authOrigin
   .option('--id <origin-id>', 'Origin ID to delete')
   .option(
     '-a --app <app-id>',
-    'App ID to delete an origin from. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to delete an origin from. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action((opts) => {
     return runCommandEffect(
@@ -428,7 +426,7 @@ export const webhooksListDef = webhooks
   .description('List webhooks for an app')
   .option(
     '-a --app <app-id>',
-    'App ID to list webhooks for. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to list webhooks for. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .option('--json', 'Enable JSON output')
   .action((opts) => {
@@ -460,7 +458,7 @@ export const webhooksAddDef = webhooks
   )
   .option(
     '-a --app <app-id>',
-    'App ID to add a webhook to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to add a webhook to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action((opts) => {
     return runCommandEffect(
@@ -489,7 +487,7 @@ export const webhooksUpdateDef = webhooks
   )
   .option(
     '-a --app <app-id>',
-    'App ID the webhook belongs to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID the webhook belongs to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action((opts) => {
     return runCommandEffect(
@@ -512,7 +510,7 @@ export const webhooksDeleteDef = webhooks
   .option('--id <webhook-id>', 'Webhook ID to delete')
   .option(
     '-a --app <app-id>',
-    'App ID the webhook belongs to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID the webhook belongs to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action((opts) => {
     return runCommandEffect(
@@ -535,7 +533,7 @@ export const webhooksEnableDef = webhooks
   .option('--id <webhook-id>', 'Webhook ID to enable')
   .option(
     '-a --app <app-id>',
-    'App ID the webhook belongs to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID the webhook belongs to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action((opts) => {
     return runCommandEffect(
@@ -559,7 +557,7 @@ export const webhooksDisableDef = webhooks
   .option('--reason <reason>', 'Human-readable reason stored on the webhook')
   .option(
     '-a --app <app-id>',
-    'App ID the webhook belongs to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID the webhook belongs to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action((opts) => {
     return runCommandEffect(
@@ -587,7 +585,7 @@ export const webhooksEventsListDef = webhooksEvents
   .option('--json', 'Enable JSON output')
   .option(
     '-a --app <app-id>',
-    'App ID the webhook belongs to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID the webhook belongs to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action((opts) => {
     return runCommandEffect(
@@ -611,7 +609,7 @@ export const webhooksEventsResendDef = webhooksEvents
   .option('--isn <isn>', 'Event ISN to resend')
   .option(
     '-a --app <app-id>',
-    'App ID the webhook belongs to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID the webhook belongs to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action((opts) => {
     return runCommandEffect(
@@ -635,7 +633,7 @@ export const webhooksEventsPayloadDef = webhooksEvents
   .option('--isn <isn>', 'Event ISN to fetch')
   .option(
     '-a --app <app-id>',
-    'App ID the webhook belongs to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID the webhook belongs to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action((opts) => {
     return runCommandEffect(
@@ -661,7 +659,7 @@ export const backupListDef = backup
   .description('List downloadable backups for an app')
   .option(
     '-a --app <app-id>',
-    'App ID to list backups for. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to list backups for. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .option('--json', 'Output backups as JSON')
   .action((opts) => {
@@ -688,7 +686,7 @@ export const backupDownloadDef = backup
   )
   .option(
     '-a --app <app-id>',
-    'App ID to download a backup of. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to download a backup of. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .option('--latest', 'Download the most recent backup')
   .option(
@@ -719,7 +717,7 @@ export const authEmailStatusDef = authEmail
   .description('Get status for the custom magic code email template')
   .option(
     '-a --app <app-id>',
-    'App ID to push email settings to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to push email settings to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .option('--json', 'Output email status as JSON')
   .action((opts) => {
@@ -741,11 +739,11 @@ export const authEmailPushDef = authEmail
   .description('Push the custom magic code email template.')
   .option(
     '-a --app <app-id>',
-    'App ID to push email settings to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to push email settings to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .option(
     '-f --file <path>',
-    'Path to instant.email.ts. Defaults to INSTANT_EMAIL_FILE_PATH or auto-discovery.',
+    'Path to instant.email.ts. Defaults to SIDEKICK_EMAIL_FILE_PATH or auto-discovery.',
   )
   .action((opts) =>
     runCommandEffect(
@@ -767,11 +765,11 @@ export const authEmailPullDef = authEmail
   .description('Pull the custom magic code email template.')
   .option(
     '-a --app <app-id>',
-    'App ID to pull email settings from. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to pull email settings from. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .option(
     '-f --file <path>',
-    'Path to instant.email.ts. Defaults to INSTANT_EMAIL_FILE_PATH or auto-discovery.',
+    'Path to instant.email.ts. Defaults to SIDEKICK_EMAIL_FILE_PATH or auto-discovery.',
   )
   .action((opts) =>
     runCommandEffect(
@@ -793,7 +791,7 @@ export const authEmailResetDef = authEmail
   .description('Delete the custom magic code email template.')
   .option(
     '-a --app <app-id>',
-    'App ID to reset email settings for. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to reset email settings for. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action((opts) =>
     runCommandEffect(
@@ -815,7 +813,7 @@ export const authEmailResendDef = authEmail
   .description('Resend the verification email')
   .option(
     '-a --app <app-id>',
-    'App ID to reset email settings for. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to reset email settings for. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action(() => {
     runCommandEffect(
@@ -837,7 +835,7 @@ export const authEmailVerifyDef = authEmail
   .argument('<code>', 'The magic code to verify')
   .option(
     '-a --app <app-id>',
-    'App ID to reset email settings for. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to reset email settings for. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action((code, opts) => {
     runCommandEffect(
@@ -925,7 +923,7 @@ export const explorerDef = program
   .description('Opens the Explorer in your browser')
   .option(
     '-a --app <app-id>',
-    'App ID to open the explorer to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to open the explorer to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action(async (opts) => {
     return runCommandEffect(
@@ -946,7 +944,7 @@ export const queryDef = program
   .argument('<query>', 'InstaQL query as JSON/JSON5')
   .option(
     '-a --app <app-id>',
-    'App ID to query. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to query. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .option('--admin', 'Run the query as admin (bypasses permissions)')
   .option('--as-email <email>', 'Run the query as a specific user by email')
@@ -968,7 +966,7 @@ export const pullDef = program
   )
   .option(
     '-a --app <app-id>',
-    'App ID to pull to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to pull to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .option(
     '-p --package <react|react-native|core|admin|solid|svelte>',
@@ -983,8 +981,8 @@ export const pullDef = program
     'after',
     `
 Environment Variables:
-  INSTANT_SCHEMA_FILE_PATH    Override schema file location (default: instant.schema.ts)
-  INSTANT_PERMS_FILE_PATH     Override perms file location (default: instant.perms.ts)
+  SIDEKICK_SCHEMA_FILE_PATH    Override schema file location (default: instant.schema.ts)
+  SIDEKICK_PERMS_FILE_PATH     Override perms file location (default: instant.perms.ts)
 `,
   )
   .action(async function (arg, inputOpts) {
@@ -1014,7 +1012,7 @@ export const pushDef = program
   )
   .option(
     '-a --app <app-id>',
-    'App ID to push to. Defaults to *_INSTANT_APP_ID in .env',
+    'App ID to push to. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .option(
     '--skip-check-types',
@@ -1033,8 +1031,8 @@ export const pushDef = program
     'after',
     `
 Environment Variables:
-  INSTANT_SCHEMA_FILE_PATH    Override schema file location (default: instant.schema.ts)
-  INSTANT_PERMS_FILE_PATH     Override perms file location (default: instant.perms.ts)
+  SIDEKICK_SCHEMA_FILE_PATH    Override schema file location (default: instant.schema.ts)
+  SIDEKICK_PERMS_FILE_PATH     Override perms file location (default: instant.perms.ts)
 `,
   )
   .action(async function (arg, inputOpts) {
@@ -1061,7 +1059,7 @@ export const claimDef = program
   .description('Transfer a temporary app into your SidekickDB account')
   .option(
     '-a --app <app-id>',
-    'App to claim. Defaults to *_INSTANT_APP_ID in .env',
+    'App to claim. Defaults to *_SIDEKICK_APP_ID in .env',
   )
   .action(async function (opts) {
     return runCommandEffect(

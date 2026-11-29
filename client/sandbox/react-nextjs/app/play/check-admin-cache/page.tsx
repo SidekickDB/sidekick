@@ -4,7 +4,7 @@ import config from '../../../config';
 
 const db = init({
   ...config,
-  adminToken: process.env.INSTANT_ADMIN_TOKEN!,
+  adminToken: process.env.SIDEKICK_ADMIN_TOKEN!,
 });
 
 export const dynamic = 'force-dynamic';
