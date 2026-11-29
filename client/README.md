@@ -143,16 +143,7 @@ complex pages or apps we separate logic across
 - `www/components` for React components
 - `www/pages` for Next.js pages
 
-<!-- SidekickDB: names a SidekickDB app. -->
-
-To illustrate a concrete example, providing feedback for the docs is powered by its own SidekickDB
-app! We also have an internal dashboard to view feedback. Some notes on how this
-is structured:
-
-- The feedback app configuration is in `www/lib/intern/docs-feedback/`
-- The public feedback component is in `www/components/docs/`
-- The internal feedback dashboard page is in `www/pages/intern/docs-feedback.tsx`
-- The internal feedback dashboard components are in `www/components/intern/docs-feedback/`
+<!-- SidekickDB: no example of upstream's docs-feedback app, which is removed. -->
 
 # Questions?
 

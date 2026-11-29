@@ -686,7 +686,6 @@ test("docs links get SidekickDB's host only in the listed paths", () => {
   for (const [f, t] of [
     ["self-hosting/README.md", "https://www.instantdb.com/docs/x\n"],
     // Files another card deletes or renames keep their links until then.
-    ["client/www/recipes.ts", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/mcp/README.md", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/react/src/a.ts", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/platform/src/other.ts", "https://instantdb.com/docs\n"],

@@ -344,10 +344,8 @@ function NavItems() {
       <ProductDropdownDesktop />
       <ProductAccordionMobile />
       <NavLink href="/tutorial">Tutorial</NavLink>
-      {/* SidekickDB: no examples gallery. */}
-      <NavLink href="/recipes">Recipes</NavLink>
+      {/* SidekickDB: no examples gallery, recipes or about page. */}
       <NavLink href="/docs">Docs</NavLink>
-      <NavLink href="/about">About</NavLink>
       <OtherNavItems />
     </>
   );

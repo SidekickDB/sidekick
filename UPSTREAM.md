@@ -1630,6 +1630,10 @@ without the Python base (see "No Python starter").
 Upstream's site hosts services and pages of its company that SidekickDB does
 not run. Deleted, with nothing that stays using them:
 
+- `client/www/app/about/` (upstream's company story) with
+  `client/www/components/about/` and its links; no SidekickDB about page.
+- `client/www/app/api/webhooks/config/route.ts` (posted to upstream's Discord)
+  and its variables in `client/www/.env.example`.
 - `client/www/app/getadb/` (the getadb.com micro-site, which provisions apps
   on upstream's hosted service), `client/www/middleware.ts` (only the
   getadb.com host rewrite), `client/www/public/img/getadb-ghostty.png`, the
@@ -1643,11 +1647,26 @@ not run. Deleted, with nothing that stays using them:
   (`client/www/next-sitemap.config.js`) and their og-preview entries
   (`client/www/app/intern/og-preview/page.tsx`). SidekickDB writes no policy
   of its own here.
+- `client/www/app/recipes/`, `client/www/lib/recipes/`, `client/www/recipes.ts`
+  and `demoConfig` in `client/www/lib/config.ts` (they ran against upstream's
+  demo server), with the Recipes link.
+- `client/www/lib/intern/docs-feedback/` (upstream's hosted docs-feedback app)
+  and the marketing demos that used it: `components/new-landing/LiveStreamDemo.tsx`,
+  the Storage and Presence demos of `components/new-landing/BatteriesForAI.tsx`
+  and the Photos card of `app/product/storage/content.tsx`; the feedback
+  variables in `client/www/.env.example`, `client/Makefile` and
+  `client/turbo.json`, and the example in `client/README.md`.
+- `client/www/lib/intern/skills-frontmatter.md` (input of the deleted skills
+  workflow).
+- `client/www/pages/intern/investor_updates.tsx`, `overview.tsx`, `paid.tsx`,
+  `top.jsx` and `lib/hooks/useCurrentDate.tsx` (upstream's metrics and
+  investor tools), with their cards and the hosted-only text in
+  `client/www/app/intern/content.tsx`.
 
 **Resolving:** a sync reports a modify/delete conflict for a deleted file
 upstream changed: delete it again (`git rm`). In the edited files take
-upstream's other changes and keep the links out. The server side of getadb
-(`server/src/instant/dash/get_a_db.clj`) is not part of this.
+upstream's other changes and keep the links, demos and cards out. The server
+side of getadb (`server/src/instant/dash/get_a_db.clj`) is not part of this.
 
 ### Upstream sync tooling
 

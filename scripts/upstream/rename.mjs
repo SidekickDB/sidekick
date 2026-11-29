@@ -586,12 +586,7 @@ export const DOCS_HOST_PATHS = [
 
 // Inside DOCS_HOST_PATHS but left alone until the card that deletes or
 // renames them has landed (each holds Instant's own links on purpose).
-export const DOCS_HOST_PENDING = [
-  // Card "Remove Instant: paths, Instant-only infrastructure and leftovers".
-  "client/www/app/recipes/",
-  "client/www/lib/intern/docs-feedback/",
-  "client/www/recipes.ts",
-];
+export const DOCS_HOST_PENDING = [];
 
 const inList = (list, f) =>
   list.some((p) => (p.endsWith("/") ? f.startsWith(p) : f === p));
