@@ -44,8 +44,8 @@ With `--upgrade-from <image>` (the workflow passes the last release,
 and bucket names of a deployment from before the SQL rename. `upgrade-data.mjs`
 writes an app's data through node A, a tagged probe file goes into each
 bucket, and the rows of every renamed table are counted. The test then stops
-both nodes, runs the README's upgrade steps from "Renaming the database, user and
-buckets" in `self-hosting/README.md`, and starts the built image. It fails
+both nodes, runs the upgrade steps from "Renaming the database, user and
+buckets" in `self-hosting/UPGRADE.md`, and starts the built image. It fails
 unless the migrations ran to the latest one and are not dirty, nothing in the
 database is still named for the old project, the server connects as
 `sidekick` to `sidekick`, the row counts are unchanged, node B returns the
@@ -57,8 +57,8 @@ With `--restart`, it also writes data before node A restarts and reads it
 afterwards through new sessions on both nodes.
 
 Two limits. `renameDatabase` and `copyBuckets` in `run.mjs` repeat the
-README's commands rather than reading them, so a change to one must be made
-to the other by hand. And once a server image with migration
+commands of `self-hosting/UPGRADE.md` rather than reading them, so a change
+to one must be made to the other by hand. And once a server image with migration
 `127_sidekick_names` is released as `latest`, upgrading from `latest` no
 longer runs that migration; pass `upgrade_from` with an older image (such as
 `ghcr.io/sidekickdb/server:v2.0.3`) to test it again.

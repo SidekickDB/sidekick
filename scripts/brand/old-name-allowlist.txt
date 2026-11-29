@@ -25,6 +25,8 @@ text | .git-blame-ignore-revs | - | permanent | history: link to the upstream pu
 path | server/resources/migrations/** | - | permanent | applied migrations are history
 text | server/resources/migrations/** | - | permanent | applied migrations are history
 text | scripts/bench/self-hosted/results/** | - | permanent | recorded benchmark results
+text | self-hosting/UPGRADE.md | - | permanent | upgrade steps from releases that used the old names (planner, 2026-11-29)
+text | self-hosting/deploy-swarm.sh | deployed as `instant`|grep -qx instant;|a stack named instant,|"instant_\$v"|the volume instant_\$v | permanent | refuses to deploy while the old stack or its unmoved volumes exist (planner, 2026-11-29)
 text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b | permanent | the JDK class java.time.Instant
 text | client/www/app/docs/self-hosting/migrate/page.md | Instant Cloud | permanent | the migration guide names the service users move from (planner, 2026-11-29)
 text | client/www/app/docs/self-hosting/page.md | Instant Cloud | permanent | links the migration guide (planner, 2026-11-29)
@@ -44,18 +46,20 @@ done-text | ** | [Ii]nstant-(Signature|[A-Za-z]+-[Vv]ersion) | wire | signature 
 done-text | client/packages/** | @instantdb/[a-z-]+|'@instantdb' | wire | the CLI's legacy-project detection and aliasing
 done-text | server/** | @instantdb/[a-z-]+ | wire | server/flags-config and server/Makefile
 
-## migrations: card "Remove Instant: empty the gate allowlist to the permanent exceptions"
+## migrations: card "Remove Instant: remove the one-time upgrade code after the owner's upgrade"
 text | client/packages/** | 'INSTANT' | migrations | one-time: the old-variable warning and its tests; removed with the warning
-text | client/packages/core/src/IndexedDBStorage.ts | `instant_\$\{appId\}_\$\{v\}` | migrations | one-time migration: the IndexedDB name of earlier releases
-text | client/packages/core/src/createRouteHandler.ts | `instant_user_\$\{appId\}` | migrations | one-time migration: the auth cookie of earlier releases, expired
-text | client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, moved
-text | client/packages/admin/src/index.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, read
-text | client/packages/core/src/utils/flags.ts | '__instantLogging' | migrations | one-time migration: the debug flag of earlier releases
-text | client/packages/components/src/components/explorer/query-inspector.tsx | '__instant:' | migrations | one-time migration: the explorer keys of earlier releases
-text | client/packages/react-native/src/Storage.native.ts | `instant_\$\{appId\}_\$\{version\}_\$\{dbName\}_` | migrations | one-time migration: the AsyncStorage keys of earlier releases
-text | client/packages/react-native-mmkv/src/index.ts | `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the MMKV instance of earlier releases
-text | client/packages/expo-sqlite/src/index.ts | oldStoreName = `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the Expo SQLite database of earlier releases
-text | client/www/lib/config.ts | \^__instant\(\?=__\|:\) | migrations | one-time migration: the dashboard's localStorage keys of earlier releases
+text | scripts/self-hosting/*.mjs | 'INSTANT' | migrations | one-time: tests that the old variable names are not read; removed with the old-variable warning (planner, 2026-11-29)
+text | client/Dockerfile.www | 'INSTANT' | migrations | one-time: the old-variable warning of the dashboard's start script; removed with the warning (planner, 2026-11-29)
+text | client/packages/core/src/IndexedDBStorage.ts | `instant_\$\{appId\}_\$\{v\}` | migrations | one-time migration: the IndexedDB name of earlier releases; removed with the one-time upgrade code
+text | client/packages/core/src/createRouteHandler.ts | `instant_user_\$\{appId\}` | migrations | one-time migration: the auth cookie of earlier releases, expired; removed with the one-time upgrade code
+text | client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, moved; removed with the one-time upgrade code
+text | client/packages/admin/src/index.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, read; removed with the one-time upgrade code
+text | client/packages/core/src/utils/flags.ts | '__instantLogging' | migrations | one-time migration: the debug flag of earlier releases; removed with the one-time upgrade code
+text | client/packages/components/src/components/explorer/query-inspector.tsx | '__instant:' | migrations | one-time migration: the explorer keys of earlier releases; removed with the one-time upgrade code
+text | client/packages/react-native/src/Storage.native.ts | `instant_\$\{appId\}_\$\{version\}_\$\{dbName\}_` | migrations | one-time migration: the AsyncStorage keys of earlier releases; removed with the one-time upgrade code
+text | client/packages/react-native-mmkv/src/index.ts | `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the MMKV instance of earlier releases; removed with the one-time upgrade code
+text | client/packages/expo-sqlite/src/index.ts | oldStoreName = `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the Expo SQLite database of earlier releases; removed with the one-time upgrade code
+text | client/www/lib/config.ts | \^__instant\(\?=__\|:\) | migrations | one-time migration: the dashboard's localStorage keys of earlier releases; removed with the one-time upgrade code
 
 ## browser storage: card "Remove Instant: browser and device storage names, with migration"
 done-text | client/packages/** | instant[_-](\$\{|user_)|'instant_user_'|__instant[A-Za-z_:]* | browser storage | store, cookie and flag names
@@ -63,7 +67,7 @@ done-text | client/www/public/publicSelfHostedVariables.js | __instantConfig | b
 
 ## SQL: card "Remove Instant: SQL objects, Postgres settings and stack defaults, with migration"
 done-text | server/** | \binstant_[a-z_]+ | SQL | tables, indexes, type and constraint
-text | self-hosting/** | :-instant\b|instant-bucket|instant-backups|instant-backup- | SQL | database and bucket defaults
+text | self-hosting/** | :-instant\b|instant-bucket|instant-backups|instant-backup- | SQL | permanent: the createbuckets guard names the old default buckets
 
 ## SDK types and config files: card "Remove Instant: SDK types Instant* and config files instant.* to Sidekick names"
 done-path | ** | instant\.(schema|perms|config|email)\. | SDK types and config files | config file names
@@ -76,11 +80,6 @@ text | client/packages/core/src/Reactor.js | _instant_(oauth_redirect|extra_fiel
 ## visible text: card "Remove Instant: visible text and links (dashboard, docs, examples, sandbox)"
 text | ** | [a-z0-9.-]*instantdb\.com | visible text | hosts
 text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to upstream repositories
-
-## paths: card "Remove Instant: paths, Instant-only infrastructure and leftovers"
-text | self-hosting/** | - | paths | other self-hosting text
-text | scripts/** | - | paths | bench, smoke and self-hosting scripts
-text | client/* | - | paths | client build and deploy files
 
 ## server namespaces: card "Remove Instant: server namespaces instant.* and Java package to sidekick.*"
 text | server/** | - | server namespaces | namespaces, entry points, config and prose

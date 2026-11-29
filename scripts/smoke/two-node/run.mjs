@@ -25,8 +25,8 @@
 // (a released server) with the database, user and bucket names a deployment
 // from before the SQL rename has, writes an app's data (upgrade-data.mjs),
 // puts a probe file in each bucket and counts the rows of every table named
-// for the old project. It then stops the server, runs the README's upgrade
-// steps of self-hosting/README.md ("Renaming the database, user and
+// for the old project. It then stops the server, runs the upgrade
+// steps of self-hosting/UPGRADE.md ("Renaming the database, user and
 // buckets"), and starts the built image with the new names. It checks that
 // the migrations ran to the latest one and left nothing named for the old
 // project, that
@@ -419,7 +419,7 @@ function getProbe(bucket) {
   };
 }
 
-// The upgrade steps, as self-hosting/README.md gives them in
+// The upgrade steps, as self-hosting/UPGRADE.md gives them in
 // "Renaming the database, user and buckets". Keep the two the same.
 function renameDatabase() {
   psql(
