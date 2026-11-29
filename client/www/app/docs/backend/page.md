@@ -27,7 +27,7 @@ const APP_ID = '__APP_ID__';
 const db = init({
   apiURI: '__API_URI__',
   appId: APP_ID,
-  adminToken: process.env.INSTANT_APP_ADMIN_TOKEN,
+  adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN,
 });
 ```
 
@@ -132,7 +132,7 @@ const APP_ID = '__APP_ID__';
 const db = init({
   apiURI: '__API_URI__',
   appId: APP_ID,
-  adminToken: process.env.INSTANT_APP_ADMIN_TOKEN,
+  adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN,
   schema,
 });
 ```
@@ -171,7 +171,7 @@ import { init } from '@sidekickdb/admin';
 // you can _skip_ admin credentials
 const db = init({
   apiURI: '__API_URI__',
-  appId: process.env.INSTANT_APP_ID!
+  appId: process.env.SIDEKICK_APP_ID!
 });
 
 // Pass in a user token to run as a particular user
@@ -471,7 +471,7 @@ To use it in Next.js:
 import { createInstantRouteHandler } from '@sidekickdb/react/nextjs';
 
 export const { POST } = createInstantRouteHandler({
-  appId: process.env.NEXT_PUBLIC_INSTANT_APP_ID!,
+  appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
 });
 ```
 
@@ -484,7 +484,7 @@ import { init } from '@sidekickdb/react';
 
 export const db = init({
   apiURI: '__API_URI__',
-  appId: process.env.NEXT_PUBLIC_INSTANT_APP_ID!,
+  appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
   firstPartyPath: '/api/instant', // the endpoint that you registered the route handler at.
   schema,
   useDateObjects: true,
@@ -503,7 +503,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // Get the SidekickDB user from the cookie
-  const user = await getUnverifiedUserFromInstantCookie(process.env.NEXT_PUBLIC_INSTANT_APP_ID!);
+  const user = await getUnverifiedUserFromInstantCookie(process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!);
 
   return (
     <html lang="en">

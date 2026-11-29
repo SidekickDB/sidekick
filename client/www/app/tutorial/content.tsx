@@ -700,7 +700,7 @@ export default function Tutorial() {
           </div>
           <div className="mt-6">
             <TerminalBlock
-              commandTemplate="vercel env add NEXT_PUBLIC_INSTANT_APP_ID production"
+              commandTemplate="vercel env add NEXT_PUBLIC_SIDEKICK_APP_ID production"
               selectedPmIndex={selectedPmIndex}
             />
           </div>

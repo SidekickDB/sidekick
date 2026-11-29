@@ -24,7 +24,7 @@ export const websocketURIFromAPIURI = (apiURI: string) => {
   try {
     websocketURI = new URL(normalizeAPIURI(apiURI));
   } catch {
-    throw new Error('INSTANT_CLI_API_URI must be a valid HTTP(S) URL');
+    throw new Error('SIDEKICK_CLI_API_URI must be a valid HTTP(S) URL');
   }
 
   if (websocketURI.protocol === 'http:') {
@@ -32,7 +32,7 @@ export const websocketURIFromAPIURI = (apiURI: string) => {
   } else if (websocketURI.protocol === 'https:') {
     websocketURI.protocol = 'wss:';
   } else {
-    throw new Error('INSTANT_CLI_API_URI must be a valid HTTP(S) URL');
+    throw new Error('SIDEKICK_CLI_API_URI must be a valid HTTP(S) URL');
   }
 
   websocketURI.pathname = `${websocketURI.pathname.replace(/\/+$/, '')}/runtime/session`;

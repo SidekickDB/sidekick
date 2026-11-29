@@ -390,9 +390,9 @@ function makeEventSourceWrapper(opts: {
  *  import { init } from "@sidekickdb/admin"
  *
  *  const db = init({
- *    appId: process.env.INSTANT_APP_ID!,
- *    adminToken: process.env.INSTANT_APP_ADMIN_TOKEN,
- *    apiURI: process.env.INSTANT_API_URI!,
+ *    appId: process.env.SIDEKICK_APP_ID!,
+ *    adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN,
+ *    apiURI: process.env.SIDEKICK_API_URI!,
  *  })
  *
  *  // You can also provide a schema for type safety and editor autocomplete!
@@ -401,9 +401,9 @@ function makeEventSourceWrapper(opts: {
  *  import schema from ""../instant.schema.ts";
  *
  *  const db = init({
- *    appId: process.env.INSTANT_APP_ID!,
- *    adminToken: process.env.INSTANT_APP_ADMIN_TOKEN,
- *    apiURI: process.env.INSTANT_API_URI!,
+ *    appId: process.env.SIDEKICK_APP_ID!,
+ *    adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN,
+ *    apiURI: process.env.SIDEKICK_API_URI!,
  *    schema,
  *  })
  *  // To learn more: https://sidekickdb.co/docs/modeling-data

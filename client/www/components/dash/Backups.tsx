@@ -250,7 +250,7 @@ function BackupRow({
   // The equivalent `sidekick-cli backup download` invocation, for scripting or
   // downloading outside the browser. SidekickDB: always prefix the exact apiURI
   // so the CLI hits the same server this dashboard does.
-  const cliDownloadCommand = `INSTANT_CLI_API_URI='${config.apiURI}' npx @sidekickdb/cli@latest backup download ${backup.id} --app ${app.id}`;
+  const cliDownloadCommand = `SIDEKICK_CLI_API_URI='${config.apiURI}' npx @sidekickdb/cli@latest backup download ${backup.id} --app ${app.id}`;
 
   async function copyCliDownloadCommand() {
     try {

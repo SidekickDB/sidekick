@@ -321,7 +321,7 @@
 
 (defn superuser-email?
   "True when `email` is the self-hosted deployment operator (the superuser). On
-   the hosted deployment INSTANT_SUPERUSER_EMAIL is unset, so this is always
+   the hosted deployment SIDEKICK_SUPERUSER_EMAIL is unset, so this is always
    false there."
   [email]
   (when-let [su (config/superuser-email)]

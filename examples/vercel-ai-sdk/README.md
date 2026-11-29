@@ -21,8 +21,8 @@ pnpm dev
 
 | Variable                     | Required | Description                                                    |
 | ---------------------------- | -------- | -------------------------------------------------------------- |
-| `NEXT_PUBLIC_INSTANT_APP_ID` | yes      | InstantDB app ID for chat history + guest auth                 |
-| `INSTANT_APP_ADMIN_TOKEN`    | yes      | InstantDB admin token for server-side operations               |
+| `NEXT_PUBLIC_SIDEKICK_APP_ID` | yes      | InstantDB app ID for chat history + guest auth                 |
+| `SIDEKICK_APP_ADMIN_TOKEN`    | yes      | InstantDB admin token for server-side operations               |
 | `OPENAI_API_KEY`             | one of   | OpenAI API key. One of the two API keys is required            |
 | `ANTHROPIC_API_KEY`          | one of   | Anthropic API key. Used when `AI_MODEL` starts with `claude`   |
 | `AI_MODEL`                   | no       | Model ID, defaults to `gpt-5-codex`                            |

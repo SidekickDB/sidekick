@@ -1,6 +1,6 @@
 import { createInstantRouteHandler } from '@sidekickdb/react';
 
-const appId = process.env.NEXT_PUBLIC_INSTANT_APP_ID!;
+const appId = process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!;
 
 const handler = createInstantRouteHandler({ appId });
 

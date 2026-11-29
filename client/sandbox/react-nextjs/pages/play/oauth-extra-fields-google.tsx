@@ -4,7 +4,7 @@ import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import config from '../../config';
 import Link from 'next/link';
 
-const APP_ID = process.env.NEXT_PUBLIC_INSTANT_APP_ID;
+const APP_ID = process.env.NEXT_PUBLIC_SIDEKICK_APP_ID;
 const GOOGLE_CLIENT_ID =
   '873926401300-t33oit5b8j5n0gl1nkk9fee6lvuiaia0.apps.googleusercontent.com';
 

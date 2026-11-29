@@ -77,7 +77,7 @@ function getSteps(
 ): Step[] {
   const config = frameworkConfig[framework];
   const backendEnv = backend
-    ? `INSTANT_CLI_API_URI=${shellQuote(backend.apiURI)} INSTANT_CLI_DASH_URI=${shellQuote(backend.dashURI)} `
+    ? `SIDEKICK_CLI_API_URI=${shellQuote(backend.apiURI)} SIDEKICK_CLI_DASH_URI=${shellQuote(backend.dashURI)} `
     : '';
   const viewStep: Step =
     config.viewStep.type === 'link'

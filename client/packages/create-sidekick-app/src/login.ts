@@ -11,7 +11,7 @@ import { renderUnwrap, UI } from '@sidekickdb/cli/ui';
 import { readAuthToken, writeAuthToken } from '@sidekickdb/cli/auth';
 import { toTitleCase } from './utils/titleCase.js';
 
-const forceEphemeral = Boolean(process.env.INSTANT_CLI_FORCE_EPHEMERAL);
+const forceEphemeral = Boolean(process.env.SIDEKICK_CLI_FORCE_EPHEMERAL);
 
 export const createApp = async (
   title: string,
@@ -158,8 +158,8 @@ const getAuthToken = async (): Promise<string | null> => {
   if (forceEphemeral) {
     return null;
   }
-  if (process.env.INSTANT_CLI_AUTH_TOKEN) {
-    return process.env.INSTANT_CLI_AUTH_TOKEN;
+  if (process.env.SIDEKICK_CLI_AUTH_TOKEN) {
+    return process.env.SIDEKICK_CLI_AUTH_TOKEN;
   }
 
   return readAuthToken(requireBackendOrigin()).catch(() => null);

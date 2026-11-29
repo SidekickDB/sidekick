@@ -150,7 +150,7 @@ export function AnimatedTerminal() {
                   color: c.keyword,
                 }}
               >
-                NEXT_PUBLIC_INSTANT_APP_ID
+                NEXT_PUBLIC_SIDEKICK_APP_ID
               </span>
               : a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a
             </div>

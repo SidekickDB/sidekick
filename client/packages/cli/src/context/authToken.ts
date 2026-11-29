@@ -39,7 +39,7 @@ export const authTokenGetEffect = (allowAdminToken: boolean = true) =>
       };
     }
 
-    const env = yield* Config.string('INSTANT_CLI_AUTH_TOKEN').pipe(
+    const env = yield* Config.string('SIDEKICK_CLI_AUTH_TOKEN').pipe(
       Config.option,
       Config.map(Option.getOrNull),
     );
@@ -51,8 +51,8 @@ export const authTokenGetEffect = (allowAdminToken: boolean = true) =>
       };
     }
 
-    const secondaryEnv = yield* Config.string('INSTANT_APP_ADMIN_TOKEN').pipe(
-      Config.orElse(() => Config.string('INSTANT_ADMIN_TOKEN')),
+    const secondaryEnv = yield* Config.string('SIDEKICK_APP_ADMIN_TOKEN').pipe(
+      Config.orElse(() => Config.string('SIDEKICK_ADMIN_TOKEN')),
       Config.option,
       Config.map(Option.getOrNull),
     );
