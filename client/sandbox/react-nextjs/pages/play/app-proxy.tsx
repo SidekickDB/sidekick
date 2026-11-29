@@ -27,8 +27,8 @@ function responseError(response: Response, body: string) {
 }
 
 function responseBackend(response: Response) {
-  const hostname = response.headers.get('x-instant-server-hostname');
-  const port = response.headers.get('x-instant-server-port');
+  const hostname = response.headers.get('x-sidekick-server-hostname');
+  const port = response.headers.get('x-sidekick-server-port');
   if (!hostname || !port) {
     throw new Error('response did not identify its backend');
   }

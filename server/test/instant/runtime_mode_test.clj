@@ -152,7 +152,7 @@
     (with-redefs [config/get-env (constantly :dev)]
       (with-env {"INSTANT_RUNTIME_MODE" "self-hosted"}
         (is (not (contains? (:headers ((core/wrap-dev-server-info handler) {}))
-                            "X-Instant-Server-Hostname"))))
+                            "X-Sidekick-Server-Hostname"))))
       (with-env {}
         (is (contains? (:headers ((core/wrap-dev-server-info handler) {}))
-                       "X-Instant-Server-Hostname"))))))
+                       "X-Sidekick-Server-Hostname"))))))

@@ -300,8 +300,8 @@ async function jsonFetch(
   const defaultFetchOpts = getDefaultFetchOpts();
   const headers = {
     ...(init?.headers || {}),
-    'Instant-Admin-Version': version,
-    'Instant-Core-Version': coreVersion,
+    'Sidekick-Admin-Version': version,
+    'Sidekick-Core-Version': coreVersion,
   };
   const res = await fetch(input, { ...defaultFetchOpts, ...init, headers });
   if (res.status === 200) {
@@ -368,8 +368,8 @@ function makeEventSourceWrapper(opts: {
             body: JSON.stringify({
               'inference?': opts.inference,
               versions: {
-                '@instantdb/admin': version,
-                '@instantdb/core': coreVersion,
+                '@sidekickdb/admin': version,
+                '@sidekickdb/core': coreVersion,
               },
             }),
           });

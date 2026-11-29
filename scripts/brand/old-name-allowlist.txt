@@ -37,8 +37,8 @@ text | .github/workflows/python*.yml | - | Python SDK | deleted
 text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
 
 ## wire: card "Remove Instant: wire identifiers (headers, session keys, channel, User-Agent)"
-text | ** | [Xx]-[Ii]nstant-[A-Za-z-]+ | wire | request and response headers
-text | ** | [Ii]nstant-(Signature|[A-Za-z]+-[Vv]ersion) | wire | signature and version headers
+done-text | ** | [Xx]-[Ii]nstant-[A-Za-z-]+ | wire | request and response headers
+done-text | ** | [Ii]nstant-(Signature|[A-Za-z]+-[Vv]ersion) | wire | signature and version headers
 text | client/packages/** | @instantdb/[a-z-]+|'@instantdb' | wire | session version keys, BroadcastChannel name
 text | server/** | @instantdb/[a-z-]+ | wire | session version keys
 

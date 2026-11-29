@@ -62,7 +62,7 @@ describe('validate', () => {
 
     await expect(
       wh.validate(header, BODY, { receivedAt: RECEIVED_AT }),
-    ).rejects.toThrow('Invalid Instant-Signature header.');
+    ).rejects.toThrow('Invalid Sidekick-Signature header.');
   });
 });
 
@@ -72,7 +72,7 @@ describe('validateRequest', () => {
 
     const req = new Request('http://example.com/webhook', {
       method: 'POST',
-      headers: { 'Instant-Signature': SIGNATURE_HEADER },
+      headers: { 'Sidekick-Signature': SIGNATURE_HEADER },
       body: BODY,
     });
 
@@ -83,7 +83,7 @@ describe('validateRequest', () => {
     );
   });
 
-  test('rejects when the Instant-Signature header is missing', async () => {
+  test('rejects when the Sidekick-Signature header is missing', async () => {
     const wh = makeWebhooks();
 
     const req = new Request('http://example.com/webhook', {
@@ -93,6 +93,6 @@ describe('validateRequest', () => {
 
     await expect(
       wh.validateRequest(req, { receivedAt: RECEIVED_AT }),
-    ).rejects.toThrow('Request is missing Instant-Signature header');
+    ).rejects.toThrow('Request is missing Sidekick-Signature header');
   });
 });

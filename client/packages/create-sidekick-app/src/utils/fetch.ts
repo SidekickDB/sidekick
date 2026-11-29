@@ -63,9 +63,9 @@ export async function fetchJson<T>({
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    'X-Instant-Source': 'create-instant-app',
-    'X-Instant-Version': version,
-    'X-Instant-Command': 'create',
+    'X-Sidekick-Source': 'create-sidekick-app',
+    'X-Sidekick-Version': version,
+    'X-Sidekick-Command': 'create',
   };
 
   if (authToken) {
@@ -73,7 +73,7 @@ export async function fetchJson<T>({
   }
 
   if (metadata) {
-    headers['X-Instant-Metadata'] = JSON.stringify(metadata);
+    headers['X-Sidekick-Metadata'] = JSON.stringify(metadata);
   }
 
   const res = await fetch(`${requireBackendOrigin()}${path}`, {

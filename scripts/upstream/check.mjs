@@ -21,7 +21,7 @@
 //     network guard (PR #9);
 //   - an Instant host is added to SDK/CLI/MCP source (PR #11; --accept-hosts
 //     once a person confirmed it is only a link);
-//   - a session `versions` key is renamed or removed;
+//   - a session `versions` key is removed or uses upstream's name;
 //   - the version in client/packages/version/src/version.ts is not above
 //     every server version minimum;
 //   - files still need the rename normalizer, or rename leftovers remain
@@ -871,8 +871,9 @@ export function checkInstantHosts(base, root) {
 }
 
 // ---------------------------------------------------------------------------
-// Session `versions` keys ('@instantdb/<pkg>': version) are part of the wire
-// protocol: the server reads them. The rename must never touch them.
+// Session `versions` keys ('@sidekickdb/<pkg>': version) are part of the wire
+// protocol: the server reads them (reactive/session.clj) and knows only the
+// SidekickDB names. A key under upstream's name, or one that disappears, fails.
 
 const VERSIONS_KEY_RE =
   /(['"])@(instantdb|sidekickdb)\/([a-z0-9-]+)\1\s*:\s*[^,}\n]*version/gi;
@@ -922,21 +923,26 @@ function filesInTree(root) {
 export function compareVersionsKeys(before, after) {
   const failures = [];
   const info = [];
+  // The same key under either scope: `<file> <pkg>`.
+  const unscoped = (keys) =>
+    new Set([...keys].map((k) => k.replace(/ @[a-z]+\//, " ")));
+  const afterKeys = unscoped(after);
+  const beforeKeys = unscoped(before);
   for (const k of after) {
-    if (k.includes(" @sidekickdb/"))
+    if (k.includes(" @instantdb/"))
       failures.push(
-        `${k.replace(" ", ": ")} is a session versions key under the new name; it must stay '@instantdb/...' (wire protocol)`,
+        `${k.replace(" ", ": ")} is a session versions key under upstream's name; the server reads only '@sidekickdb/...' (wire protocol): run the rename normalizer`,
       );
   }
-  for (const k of before) {
-    if (!after.has(k) && k.includes(" @instantdb/"))
+  for (const k of beforeKeys) {
+    if (!afterKeys.has(k))
       failures.push(
-        `${k.replace(" ", ": ")} versions key is gone; if upstream removed it on purpose, say so in the sync PR`,
+        `${k.replace(" ", ": @sidekickdb/")} versions key is gone; if upstream removed it on purpose, say so in the sync PR`,
       );
   }
-  for (const k of after)
-    if (!before.has(k) && k.includes(" @instantdb/"))
-      info.push(`new versions key ${k.replace(" ", ": ")}`);
+  for (const k of afterKeys)
+    if (!beforeKeys.has(k))
+      info.push(`new versions key ${k.replace(" ", ": @sidekickdb/")}`);
   return { failures, info };
 }
 

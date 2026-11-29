@@ -250,8 +250,8 @@ export function subscribe<
             query: query,
             'inference?': opts.inference,
             versions: {
-              '@instantdb/admin': version,
-              '@instantdb/core': coreVersion,
+              '@sidekickdb/admin': version,
+              '@sidekickdb/core': coreVersion,
             },
           }),
         }).then((r) => {

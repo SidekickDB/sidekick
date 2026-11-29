@@ -323,7 +323,7 @@ export default class Reactor {
       config.logger,
     );
 
-    this.versions = { ...(versions || {}), '@instantdb/core': version };
+    this.versions = { ...(versions || {}), '@sidekickdb/core': version };
 
     if (this.config.schema) {
       this._linkIndex = createLinkIndex(this.config.schema);
@@ -346,7 +346,7 @@ export default class Reactor {
     }
 
     if (typeof BroadcastChannel === 'function') {
-      this._broadcastChannel = new BroadcastChannel('@instantdb');
+      this._broadcastChannel = new BroadcastChannel('@sidekickdb');
       this._broadcastChannel.addEventListener('message', async (e) => {
         try {
           if (e.data?.type === 'auth') {

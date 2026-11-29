@@ -153,20 +153,119 @@ test("rewrites inside JS regex literals escape the new slash", () => {
   );
 });
 
-test("wire identifiers are guarded wherever they appear", () => {
+test("wire identifiers are renamed wherever they appear", () => {
+  const f = "client/packages/newpkg/src/a.ts";
   const t =
     [
       "  'X-Instant-Source': 'instant-cli',",
       "  'X-Instant-Source': 'create-instant-app',",
+      "  'X-Instant-Version': version, 'X-Instant-Command': command,",
+      "  headers['X-Instant-Metadata'] = m;",
+      "  'Instant-Core-Version': v, 'Instant-Admin-Version': v, 'Instant-Platform-Version': v,",
+      "  get('x-instant-server-hostname'), get('x-instant-server-port');",
+      "  req.headers.get('instant-signature');",
       "const userAgent = `instant-cli/${version}`;",
-      "export class A extends Context.Tag('instant-cli/new/context/a')<",
-      "  'instant-cli/new/lib/http/X',",
       "new BroadcastChannel('@instantdb');",
-      "  '@instantdb/newframework': version,",
       "    { ...(versions || {}), '@instantdb/core': coreVersion },",
     ].join("\n") + "\n";
-  assert.equal(norm("client/packages/newpkg/src/a.ts", t), t);
-  assert.deepEqual(scanLeftovers("client/packages/newpkg/src/a.ts", t), []);
+  assert.equal(
+    norm(f, t),
+    [
+      "  'X-Sidekick-Source': 'sidekick-cli',",
+      "  'X-Sidekick-Source': 'create-sidekick-app',",
+      "  'X-Sidekick-Version': version, 'X-Sidekick-Command': command,",
+      "  headers['X-Sidekick-Metadata'] = m;",
+      "  'Sidekick-Core-Version': v, 'Sidekick-Admin-Version': v, 'Sidekick-Platform-Version': v,",
+      "  get('x-sidekick-server-hostname'), get('x-sidekick-server-port');",
+      "  req.headers.get('sidekick-signature');",
+      "const userAgent = `sidekick-cli/${version}`;",
+      "new BroadcastChannel('@sidekickdb');",
+      "    { ...(versions || {}), '@sidekickdb/core': coreVersion },",
+    ].join("\n") + "\n",
+  );
+  assert.deepEqual(scanLeftovers(f, norm(f, t)), []);
+});
+
+test("wire headers: letter case is kept, unknown names are reported", () => {
+  const f = "client/packages/x/src/a.ts";
+  assert.equal(
+    norm(f, "X-INSTANT-SOURCE x-instant-source Instant-Signature\n"),
+    "X-SIDEKICK-SOURCE x-sidekick-source Sidekick-Signature\n",
+  );
+  // Not a header SidekickDB renamed: left alone and reported.
+  const t = "h('X-Instant-Region', r); h('Instant-Foo-Version', v);\n";
+  assert.equal(norm(f, t), t);
+  assert.deepEqual(
+    scanLeftovers(f, t).map((l) => [l.id, l.text]),
+    [
+      ["wire-header", t.trim()],
+      ["wire-header", t.trim()],
+    ],
+  );
+  // Longer names are not headers.
+  for (const u of [
+    "my-instant-signature",
+    "x-instant-sourcemap",
+    "instant-signatures",
+  ])
+    assert.equal(norm(f, `${u}\n`), `${u}\n`);
+});
+
+test("wire headers: the article before Sidekick-Signature", () => {
+  assert.equal(
+    norm(
+      "client/www/app/docs/webhooks/page.md",
+      "Each request carries an `Instant-Signature` header. An Instant-Signature header.\n",
+    ),
+    "Each request carries a `Sidekick-Signature` header. A Sidekick-Signature header.\n",
+  );
+});
+
+test("wire identifiers are renamed in server/, where no other rule runs", () => {
+  const clj =
+    [
+      '(def core-version-key (keyword "@instantdb/core"))',
+      '    (assoc "@instantdb/react-native" (get versions k))',
+      '  (get headers "instant-cli-version") (get headers "x-instant-source")',
+      '  {"X-Instant-Server-Hostname" h "Access-Control-Expose-Headers" "X-Instant-Server-Hostname, X-Instant-Server-Port"}',
+      '  (header "Instant-Signature" sig)',
+      "  ;; e.g: instant-cli, create-instant-app, @instantdb/newpkg",
+      '  (keyword "@instantdb/eventsource")',
+    ].join("\n") + "\n";
+  assert.equal(
+    norm("server/src/instant/a.clj", clj),
+    [
+      '(def core-version-key (keyword "@sidekickdb/core"))',
+      '    (assoc "@sidekickdb/react-native" (get versions k))',
+      '  (get headers "sidekick-cli-version") (get headers "x-sidekick-source")',
+      '  {"X-Sidekick-Server-Hostname" h "Access-Control-Expose-Headers" "X-Sidekick-Server-Hostname, X-Sidekick-Server-Port"}',
+      '  (header "Sidekick-Signature" sig)',
+      // The other rules do not run in server/.
+      "  ;; e.g: instant-cli, create-instant-app, @instantdb/newpkg",
+      '  (keyword "@instantdb/eventsource")',
+    ].join("\n") + "\n",
+  );
+  assert.equal(
+    norm("server/test/instant/a_test.clj", '(get h "Instant-Signature")\n'),
+    '(get h "Sidekick-Signature")\n',
+  );
+  // Session keys only in Clojure source and tests.
+  for (const f of [
+    "server/flags-config/instant.schema.ts",
+    "server/flags-config/package.json",
+  ]) {
+    const t = 'import { i } from "@instantdb/core";\n';
+    assert.equal(norm(f, t), t, f);
+  }
+  // Applied migrations and the other excluded directories keep everything.
+  for (const f of [
+    "server/resources/migrations/1_a.up.sql",
+    "self-hosting/README.md",
+    ".github/workflows/a.yml",
+  ]) {
+    const t = "X-Instant-Source Instant-Signature\n";
+    assert.equal(normalizeText(f, t).text, t, f);
+  }
 });
 
 test("create-instant-app: renamed, also as a path or route", () => {
@@ -487,21 +586,17 @@ test("path forms: our packages renamed, vendored kept and reported, unknown repo
   }
 });
 
-test("guards protect only the wire token, not the rest of the line", () => {
+test("guards protect only the internal token, not the rest of the line", () => {
   const f = "client/packages/x/src/a.ts";
   assert.equal(
     norm(
       f,
-      "h({ 'X-Instant-Source': 'instant-cli' }); import('@instantdb/core');\n",
+      "Context.Tag('instant-cli/new/context/a'); import('@instantdb/core');\n",
     ),
-    "h({ 'X-Instant-Source': 'instant-cli' }); import('@sidekickdb/core');\n",
-  );
-  assert.equal(
-    norm(f, "const ua = `instant-cli/${v}`; // see npx instant-cli push\n"),
-    "const ua = `instant-cli/${v}`; // see npx @sidekickdb/cli push\n",
+    "Context.Tag('instant-cli/new/context/a'); import('@sidekickdb/core');\n",
   );
   // A leftover on a guarded line is still reported.
-  const t = "new BroadcastChannel('@instantdb'); // Use instant-cli here\n";
+  const t = "Context.Tag('instant-cli/new/x'); // Use instant-cli here\n";
   assert.equal(norm(f, t), t);
   assert.deepEqual(
     scanLeftovers(f, t).map((l) => l.id),
@@ -509,16 +604,28 @@ test("guards protect only the wire token, not the rest of the line", () => {
   );
 });
 
-test("session versions keys are kept for several value shapes", () => {
+test("session versions keys are renamed for several value shapes", () => {
   const f = "client/packages/newfw/src/a.ts";
-  for (const t of [
-    "  '@instantdb/newfw': version,\n",
-    "  '@instantdb/core': coreVersion,\n",
-    "  '@instantdb/core': pkg.version,\n",
-    "  '@instantdb/core': '1.2.3',\n",
+  for (const [t, want] of [
+    [
+      "  '@instantdb/core': coreVersion,\n",
+      "  '@sidekickdb/core': coreVersion,\n",
+    ],
+    [
+      "  '@instantdb/core': pkg.version,\n",
+      "  '@sidekickdb/core': pkg.version,\n",
+    ],
+    ["  '@instantdb/core': '1.2.3',\n", "  '@sidekickdb/core': '1.2.3',\n"],
   ]) {
-    assert.equal(norm(f, t), t);
+    assert.equal(norm(f, t), want);
   }
+  // A package that is not ours is left alone and reported.
+  const t = "  '@instantdb/newfw': version,\n";
+  assert.equal(norm(f, t), t);
+  assert.deepEqual(
+    scanLeftovers(f, t).map((l) => l.id),
+    ["unknown-scoped-package"],
+  );
 });
 
 test("an exact-version dependency in a package.json is renamed", () => {

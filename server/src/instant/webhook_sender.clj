@@ -178,7 +178,7 @@
           request (.. (Request$Builder.)
                       (url parsed-url)
                       (header "User-Agent" "InstantDB Webhook Sender")
-                      (header "Instant-Signature" (str "t=" (:t sig)
+                      (header "Sidekick-Signature" (str "t=" (:t sig)
                                                        ",kid=" (:kid sig)
                                                        ",v1=" (:signature sig)))
                       (header "Idempotency-Key" (str idempotency-key))
