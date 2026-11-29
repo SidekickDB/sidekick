@@ -17,13 +17,15 @@ const config = fs.readFileSync(path.join(root, 'server/src/sidekick/config.clj')
 const job = workflow.slice(workflow.indexOf('\n  clj-check:'));
 
 // Values the runs must carry, read from clojure.yml. A value missing here
-// leaves it undefined, so the script's own message says what is missing.
+// leaves it undefined: the script's exit status is checked first, so its own
+// message says what is missing, and the dry run then fails on any value the
+// script read but this file did not.
 const read = (re) => job.match(re)?.[1];
 const pgImage = read(/^ +image: *(\S+) *$/m);
-const java = read(/^ +java-version: *'(\d+)'/m);
+const java = read(/^ +java-version: *['"]?(\d+)['"]? *$/m);
 const testDatabaseUrl = read(/- name: Run Clojure tests\n[\s\S]*?DATABASE_URL: "([^"]*)"/);
 const prepDatabaseUrl = read(/- name: Prepare database\n[\s\S]*?DATABASE_URL: "([^"]*)"/);
-const nodeCount = read(/NODE_COUNT: "(\d+)"/);
+const nodeCount = read(/^ +NODE_COUNT: *"?(\d+)"? *$/m);
 const migrateVersion = read(/download\/(v[0-9.]+)\//);
 
 // Records every call in $DOCKER_LOG, with the files given to --env-file, and
@@ -128,6 +130,9 @@ for (const [name, docker] of [['a docker that fails', failingDocker], ['no docke
     assert.equal(res.status, 0, res.stderr);
     assert.equal(res.stderr, '');
     assert.equal(res.calls, '');
+    const expected = { pgImage, java, testDatabaseUrl, prepDatabaseUrl, nodeCount, migrateVersion };
+    for (const [key, value] of Object.entries(expected))
+      assert.ok(value !== undefined, `${key} not found in clojure.yml by this test; update its read()`);
     const lines = res.stdout.split('\n');
     for (const line of [
       `Postgres image: ${pgImage}`,
@@ -182,6 +187,11 @@ for (const [name, edit, message] of [
     '"Prepare database" renamed',
     { wf: sub('- name: Prepare database', '- name: Set up database') },
     /no "Prepare database" step with a run block/,
+  ],
+  [
+    '"Prepare database" without DATABASE_URL',
+    { wf: sub(/(- name: Prepare database\n +env:\n) +DATABASE_URL: .*\n/, '$1') },
+    /no DATABASE_URL in "Prepare database"/,
   ],
   [
     'migrate download changed',

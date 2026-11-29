@@ -204,6 +204,7 @@ case $PREP_TIMEOUT in
     echo "server-tests: \"Prepare database\" has no timeout-minutes; using $PREP_TIMEOUT min" >&2 ;;
 esac
 PREP_ENV=$(step_env "Prepare database")
+printf '%s\n' "$PREP_ENV" | grep -q '^DATABASE_URL=' || die "no DATABASE_URL in \"Prepare database\""
 TEST_ENV=$(step_env "Run Clojure tests" | grep -v '^NODE_')
 printf '%s\n' "$TEST_ENV" | grep -q '^DATABASE_URL=' || die "no DATABASE_URL in \"Run Clojure tests\""
 
