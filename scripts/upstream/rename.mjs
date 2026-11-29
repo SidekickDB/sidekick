@@ -526,8 +526,8 @@ export function allowlistByPath(entries) {
 
 const ALLOW_BY_PATH = allowlistByPath(ALLOWLIST);
 
-function lineIsProtected(file, line) {
-  for (const a of ALLOW_BY_PATH.get(renamePath(file)) || [])
+export function lineIsProtected(file, line, byPath = ALLOW_BY_PATH) {
+  for (const a of byPath.get(renamePath(file)) || [])
     if (a.re.test(line)) return a.why;
   return null;
 }
@@ -705,6 +705,17 @@ const renameSdkIdentifier = (m) =>
 // tsconfig files (@/, @lib/, ~/, $lib, $app) and Node's # imports.
 const LOCAL_MODULE = /^(?:\.|\/|@sidekickdb\/|@\/|@lib\/|~\/|\$|#)/;
 
+// A module specifier is local when it is one of the above, or one of our
+// packages under upstream's names (@instantdb/<ours>, instant-cli), which the
+// package rules rename on the same line: the name context and the leftover
+// scan then agree whether they read the text before or after the rename.
+export function isLocalModule(from) {
+  if (LOCAL_MODULE.test(from)) return true;
+  const scoped = from.match(/^@instantdb\/([a-z0-9]+(?:-[a-z0-9]+)*)/);
+  if (scoped) return SCOPED.has(scoped[1]);
+  return /^instant-cli(?:\/|$)/.test(from);
+}
+
 // The identifiers "sdk-identifier" and "sdk-identifier-end" rename: every
 // one in the tree when the rule was written. A name is also SidekickDB's in
 // a file that defines it or imports it from a local module or @sidekickdb/*.
@@ -798,6 +809,11 @@ export const SDK_IDENTIFIERS = [
   "showInstantLines", "signInToInstantWithClerkToken",
   "startInstantOAuthClientOnlyFlow", "useInstantQuery", "useInstantSender",
   "useInstantSuspenseQuery",
+  // Renamed by hand before this rule (the Stripe examples' metadata key),
+  // and upstream's GitHub star count in the site, deleted in SidekickDB: so
+  // that a sync renames them quietly instead of reporting them.
+  "instantUserId",
+  "instantRepo",
 ];
 const SDK_NAMES = new Set(SDK_IDENTIFIERS);
 
@@ -812,17 +828,31 @@ const DEFINITION =
  * imports from a local module or @sidekickdb/*) and which it binds from
  * another package. Reads the whole text, so a multi-line import counts.
  */
-export function sdkNameContext(text) {
+// The code in a file where a definition counts: code files without their
+// comments, the fenced code blocks of Markdown, nothing in other files.
+function definitionSource(file, text) {
+  if (CODE_EXT.test(file))
+    return text
+      .replace(/\/\*[\s\S]*?\*\//g, " ")
+      .replace(/(^|[^:\\'"`])\/\/[^\n]*/g, "$1");
+  if (/\.mdx?$/.test(file))
+    return [...text.matchAll(/^\s*(```|~~~)[^\n]*\n([\s\S]*?)^\s*\1/gm)]
+      .map((m) => m[2])
+      .join("\n");
+  return "";
+}
+
+export function sdkNameContext(text, file = "a.ts") {
   const ours = new Set();
   const foreign = new Map();
   for (const m of text.matchAll(IMPORT_STATEMENT)) {
     const bindings = m[1] ?? m[4];
     const from = m[3] ?? m[6];
     for (const [t] of bindings.matchAll(NAME_TOKEN))
-      if (LOCAL_MODULE.test(from)) ours.add(t);
+      if (isLocalModule(from)) ours.add(t);
       else foreign.set(t, from);
   }
-  for (const m of text.matchAll(DEFINITION))
+  for (const m of definitionSource(file, text).matchAll(DEFINITION))
     if (/[Ii]nstant/.test(m[1])) ours.add(m[1]);
   return { ours, foreign };
 }
@@ -839,12 +869,14 @@ export function foreignNameContext(file, line, at, rule, token) {
   if (/@(?!sidekickdb\/)[\w-]+\/[\w./-]*$/.test(tail))
     return "another package's scope";
   for (const m of line.matchAll(IMPORT_FROM))
-    if (!LOCAL_MODULE.test(m[2])) return `a line that imports from '${m[2]}'`;
+    if (!isLocalModule(m[2])) return `a line that imports from '${m[2]}'`;
   if (rule === "sdk-identifier" || rule === "sdk-identifier-end") {
     if (NAMES.foreign.has(token))
       return `a name imported from '${NAMES.foreign.get(token)}'`;
     if (line[at - 1] === "-" || line[at + token.length] === "-")
       return "a hyphenated name (a CSS class?)";
+    if (line[at - 1] === "." && !SDK_NAMES.has(token))
+      return "a member of another object";
     if (!SDK_NAMES.has(token) && !NAMES.ours.has(token))
       return "a name that is not one of SidekickDB's identifiers (SDK_IDENTIFIERS in rename.mjs, or defined or imported from a local module in the file)";
   }
@@ -1312,7 +1344,7 @@ export function isBinary(buf) {
 export function normalizeText(file, text) {
   file = toPosix(file);
   if (isUntouched(file)) return { text, changes: [] };
-  NAMES = sdkNameContext(text);
+  NAMES = sdkNameContext(text, file);
   // Excluded paths get only the environment variables and path references,
   // in WIRE_DIRS also the wire identifiers, and in server/ the server
   // namespaces (serverNsRulesFor).
@@ -1524,7 +1556,7 @@ const LEFTOVER_CHECKS = [
 export function scanLeftovers(file, text) {
   file = toPosix(file);
   if (isExcluded(file)) return [];
-  NAMES = sdkNameContext(text);
+  NAMES = sdkNameContext(text, file);
   const found = [];
   if (
     /^client\/packages\/[^/]+\/package\.json$/.test(file) &&
