@@ -21,7 +21,7 @@ COPY --from=dependencies /monorepo/node_modules ./node_modules
 
 COPY . .
 RUN corepack enable pnpm;
-RUN pnpm turbo prune instant-www --docker
+RUN pnpm turbo prune sidekick-www --docker
 
 FROM node:${NODE_VERSION} AS builder
 WORKDIR /monorepo
@@ -59,7 +59,7 @@ COPY --from=builder /monorepo/www/.next/standalone ./
 # Copy static assets and public files
 COPY --from=builder /monorepo/www/.next/static ./www/.next/static
 # SidekickDB: only the public files the dashboard and the docs load. The rest of
-# public/ is Instant's website (marketing images, Instant's icons, the
+# public/ is upstream's website (marketing images, its icons, the
 # sitemap). A new file the dashboard loads must be
 # added here, and its folder to selfHostedStaticDirs in www/next.config.js.
 # docs, docs.md and llm-rules are written by the build (prebuild), llms.txt and

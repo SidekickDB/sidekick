@@ -204,6 +204,7 @@ jobs:
             sleep 1
           done
           for p in /dash /logout /_devtool /docs /docs/instaql /docs/instaql.md \
+            /docs/create-sidekick-app \
             /docs.md /llms.txt /llms-full.txt /docs/auth/magic-codes.md \
             /docs/self-hosting/vps.md /llm-rules/AGENTS.md /intern /intern/storage \
             /intern/restore /intern/deployment-settings \
@@ -218,6 +219,7 @@ jobs:
             [ "$got" = 200 ] || { echo "::error::$p: expected 200, got $got"; fail=1; }
           done
           for p in /pricing /status /discord /intern/emails /intern/emails/feb2026 \
+            /docs/create-instant-app /essays \
             /intern/investor_updates /intern/sunset /intern/overview \
             /posts/heroui/stars.png /audio/habanera.mp3 /api/avatar \
             /img/icon/logo-512.svg /img/icon/figma-make.svg /sitemap.xml /rss.xml; do

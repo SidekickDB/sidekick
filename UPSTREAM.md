@@ -243,18 +243,13 @@ No upstream workflow may publish, deploy, push elsewhere or write to upstream's
 services. SidekickDB releases only through its own two release workflows (PR
 #18, [`RELEASING.md`](RELEASING.md)), which upstream does not have.
 
-- `.github/workflows/clojure.yml`: jobs `publish-image` and `publish-eb` are
-  disabled. The **Fetch timings** step is disabled. `clj-check` passes no secrets
-  and sets `SAVE_TIMINGS: 'false'`.
-- `.github/workflows/js.yml`: jobs `publish-docs`, `deploy-remote-mcp`,
-  `publish-experimental-package`, `publish-packages`, `vercel-preview`,
-  `vercel-prod-deploy` and `vercel-staging-deploy` have
-  `if: false && (<upstream condition>)`. PR #1 also disabled the `build` job's
-  **Run tests** step (`dd309ff5`); PR #9 re-enabled it behind the network guard
-  (next section).
-- `.github/workflows/publish-self-hosted-images.yml`,
-  `sync-instant-skills.yml`: triggers commented out (only `workflow_dispatch`
-  is left) and every job `if: false`.
+- `.github/workflows/clojure.yml`: `clj-check` passes no secrets. Its deploy
+  jobs and the timings steps are deleted (see "Removed: upstream's own deploys
+  and hosting").
+- `.github/workflows/js.yml`: the publish and deploy jobs are deleted (see
+  "Removed: upstream's own deploys and hosting"). PR #1 also disabled the
+  `build` job's **Run tests** step (`dd309ff5`); PR #9 re-enabled it behind
+  the network guard (next section).
 - Job-level `timeout-minutes` on the enabled Clojure and JS jobs (`9819d9de`).
 - PR #5: the `detect_changes` scripts compare against the merge base with `main`
   on a branch's first push.
@@ -292,9 +287,9 @@ Every edit is marked `# SidekickDB:` or `// SidekickDB:`.
 changes. If upstream changes the condition of a disabled job, put the new
 condition inside `false && (...)`. A new job that publishes, deploys, uses
 secrets or write permissions gets the same treatment with a `# SidekickDB:`
-comment. A new publish-only workflow gets its triggers commented out. Never
-re-enable **Fetch timings**. Keep the `on:` and `concurrency:` blocks of
-`clojure.yml` and `js.yml` as they are here; if upstream adds a trigger, add it
+comment. A new publish-only workflow gets its triggers commented out. Keep
+the `on:` and `concurrency:` blocks of `clojure.yml` and `js.yml` as they are
+here; if upstream adds a trigger, add it
 only if it cannot publish or deploy. If upstream changes the `build` job's
 turbo or pnpm cache steps, keep the restore/save split, the `main`-only save
 and `prune-turbo-cache`; if it renames `build`, update that job's `needs`.
@@ -567,13 +562,13 @@ The self-hosted stack works without Instant infrastructure.
   no default server and `PRODUCTION=true` stops the server. No figures for
   upstream's own deployment. The development stack
   `server/docker-compose-dev.yml` uses `ghcr.io/sidekickdb/postgresql` (with
-  the wal2json fix of PR #44); `server/dev-postgres/Makefile` keeps upstream's
-  tag because SidekickDB publishes images only through
-  `sidekick-release-images.yml`.
+  the wal2json fix of PR #44); `server/dev-postgres/Makefile` tags the image
+  `ghcr.io/sidekickdb/postgresql` too, though SidekickDB publishes images only
+  through `sidekick-release-images.yml`.
 - `client/www/app/docs/self-hosting/vps/page.md`.
 - PR #43: the compose files, `swarm.yml` and `.env.example` default to
-  `ghcr.io/sidekickdb/{server,dashboard,postgresql}` instead of
-  `ghcr.io/instantdb/*`, and the Postgres service of
+  `ghcr.io/sidekickdb/{server,dashboard,postgresql}` instead of upstream's
+  images, and the Postgres service of
   `.github/workflows/clojure.yml` uses `ghcr.io/sidekickdb/postgresql`.
 - PR #84: the default weight limit of each app's datalog query cache in
   `reactive/store.clj` is `config/query-cache-max-bytes`, a quarter of the
@@ -734,8 +729,12 @@ Port upstream's new settings into that form.
 When upstream adds a variable to `swarm.yml`, add it to `STACK_VARS` in
 `deploy-swarm.sh` (the test names it), and keep the `server_config` check.
 Keep the required `POSTGRES_PASSWORD` and the memory and `JAVA_OPTS` defaults
-(PR #13); if upstream changes its JVM flags in `server/docker-compose.yml`,
-consider the same change in the default `JAVA_OPTS`. In `jwt.clj` and
+(PR #13). `server/docker-compose.yml` is deleted (see "Removed: upstream's
+own deploys and hosting"); on a modify/delete conflict for it, first read
+upstream's change to the JVM flags and port it into the default `JAVA_OPTS`
+(the four `self-hosting/` compose and swarm files, `.env.example`,
+`self-hosting/README.md`, the AWS docs page), then delete the file again. In
+`jwt.clj` and
 `oauth.clj` keep the `dashboard-google-oauth-configured?` condition around the
 boot prefetch and take upstream's other changes. In `config.clj` and
 `webhook_sender.clj` keep `SIDEKICK_DNS_OVER_HTTPS_URLS` and keep a failed DoH
@@ -749,6 +748,7 @@ the change into that form.
 | `@instantdb/<name>` (admin, components, core, expo-sqlite, mcp, platform, react, react-common, react-native, react-native-mmkv, resumable-stream, solidjs, svelte, version, vue, webhooks) | `@sidekickdb/<name>` |
 | `instant-cli` (package and binary) | package `@sidekickdb/cli`, binaries `sidekick-cli` and `instant-cli` (alias) |
 | `create-instant-app` | `create-sidekick-app`, also its directory and docs route (see "Moved paths" below) |
+| `instant-www`, `instant-local-monorepo` (unpublished workspace names of `client/www` and `client/`) | `sidekick-www`, `sidekick-monorepo` |
 
 Runner forms: `npx @sidekickdb/cli`, `pnpm dlx --package=@sidekickdb/cli sidekick-cli`,
 `pnpx --package=@sidekickdb/cli sidekick-cli`, `bunx --package=@sidekickdb/cli sidekick-cli`.
@@ -763,12 +763,11 @@ Old names that stay on purpose (the allowlist and guards in
 
 Never renamed (excluded paths; environment variables, moved paths and the
 server namespaces are the exceptions, see "Configuration names", "Moved paths"
-and "Server namespaces: `sidekick.*`"): `server/`
-(including `server/flags-config`), `self-hosting/`, `.github/`, `LICENSE.md`,
-`UPSTREAM.md`, `scripts/upstream/`, the recorded benchmark results in
-`scripts/bench/self-hosted/results/` (history), lockfiles (pnpm regenerates
-`client/pnpm-lock.yaml`; the `examples/` lockfiles still resolve the published
-upstream packages and are left alone until `@sidekickdb/*` is published).
+and "Server namespaces: `sidekick.*`"): `server/`, `self-hosting/`, `.github/`,
+`LICENSE.md`, `UPSTREAM.md`, `scripts/upstream/`, the recorded benchmark
+results in `scripts/bench/self-hosted/results/` (history), lockfiles (pnpm
+regenerates `client/pnpm-lock.yaml` and the `examples/` lockfiles, which
+resolve the published `@sidekickdb/*` packages).
 
 Replaying the normalizer over the tree before PR #7 reproduces PR #7 exactly in
 589 of the 630 files it changed besides `client/pnpm-lock.yaml`. The other 41
@@ -1132,14 +1131,15 @@ some other way; check by starting the self-hosting stack.
 - `client/packages/version/src/version.ts` is SidekickDB's: its own version
   line, starting at `v2.0.0` (see `RELEASING.md`, version rules).
 - `client/scripts/sidekick-release-npm.mjs` and its test; `RELEASING.md`.
-- `server/flags-config/package.json`: `"private": true`.
+- `server/flags-config/package.json` had `"private": true`; the directory is
+  deleted (see "Removed: upstream's own deploys and hosting").
 - The released npm tarballs and images carry `LICENSE.md` and `NOTICE`. Both
   are added at release time by SidekickDB's own script and workflow; no
   package directory and no Dockerfile is changed for it.
 
 **Resolving:** upstream has none of these files except
-`server/flags-config/package.json` and `client/packages/mcp/package.json`;
-keep `"private": true` in both and take upstream's other changes. In
+`client/packages/mcp/package.json`; keep `"private": true` there and take
+upstream's other changes. In
 `version.ts` keep SidekickDB's version, not upstream's. `check.mjs` (and
 `node --test client/scripts/sidekick-release-npm.test.mjs`) fails if
 upstream raised a server version minimum above SidekickDB's version; raise
@@ -1267,6 +1267,12 @@ Instant-owned host; keep the `User-Agent` edit in `ai-chat`.
 What a visitor of the repository or of a package's npm page reads presents the
 project as SidekickDB:
 
+- `./dev-llm-rules.md`, `client/dev-llm-rules.md`, `server/dev-llm-rules.md`
+  (the inherited agent rules), `dev-llm-docs/prompts/query-local-postgres.md`,
+  the root `Makefile` comment, `self-hosting/UPGRADE_DB.md`, the runtime mode
+  lines of `self-hosting/README.md` and `.env.example`: "SidekickDB" where the
+  product is meant, "upstream" where Instant's hosted service is. Table,
+  database, stack and variable names are upstream's.
 - `client/README.md`: title and first lines, and each line that named Instant
   (the `www/` description, the homepage, the client logs, the publishing steps
   with `SidekickDB/sidekick` and `sidekick-release-npm.yml`, the feedback app,
@@ -1761,6 +1767,74 @@ again whatever upstream adds under them. Take upstream's other changes to the
 CLI files above without the Python project type, and to `create-sidekick-app`
 without the Python base (see "No Python starter").
 
+### Removed: upstream's own deploys and hosting
+
+Upstream deploys its hosted service from this repository. SidekickDB runs none
+of it, so the files are deleted, not disabled. Nothing SidekickDB builds,
+tests, releases or ships uses them: SidekickDB's images are built from
+`server/Dockerfile.self-hosted`, `client/Dockerfile.www` and
+`server/dev-postgres/Dockerfile` (`sidekick-release-images.yml`, the benchmark,
+the e2e and two-node smoke workflows), SidekickDB publishes npm packages with
+`sidekick-release-npm.yml`, and the stack in `self-hosting/` reads none of
+these files.
+
+- `.github/actions/elastic-beanstalk/`, deleted.
+- `.github/workflows/clojure.yml`: the jobs `publish-image` (Amazon ECR) and
+  `publish-eb` (Elastic Beanstalk), the test timings from upstream's timings
+  app (`SIDEKICK_TIMINGS_APP_ID`, upstream's `INSTANT_TIMINGS_APP_ID`,
+  **Fetch timings**, its artifact upload,
+  **Get timings**, the timings variables of **Run Clojure tests**) and the
+  **Test host diagnostics** step of `lint`, and the job `vector-test` (it
+  tested the deleted `server/vector.yaml`; it was removed from the required
+  checks of `main` on 2026-11-29).
+- `.github/workflows/js.yml`: the jobs `deploy-remote-mcp` (Fly.io),
+  `vercel-preview`, `vercel-prod-deploy`, `vercel-staging-deploy`,
+  `publish-docs` (Algolia), `publish-experimental-package` and
+  `publish-packages`, and the `detect_changes` outputs only they read.
+- `.github/workflows/publish-self-hosted-images.yml` (upstream's images;
+  `sidekick-release-images.yml` publishes SidekickDB's) and
+  `.github/workflows/sync-instant-skills.yml` (pushed the agent rules to
+  upstream's skills repository), deleted.
+- `client/fly.toml` and `client/Dockerfile.mcp` (upstream's hosted MCP server
+  on Fly.io), deleted.
+- `client/packages/cli/pnpm-lock.yaml`: a stray pnpm 8 lockfile inside the
+  workspace, which pnpm never reads (the workspace uses
+  `client/pnpm-lock.yaml`) and cannot regenerate on its own (its `workspace:*`
+  dependencies resolve only in the workspace), deleted.
+- `server/`: `.ebextensions/`, `.elasticbeanstalk/`, `.platform/`, `infra/`,
+  `athena/`, `refinery/`, `config/ecr/`, `flags-config/` (a CLI project for
+  upstream's hosted flags app), `Dockerfile` (the ECR image), `vector.yaml`,
+  `docker-compose.yml` (the Elastic Beanstalk compose file), and in
+  `scripts/`: `aws_tunnel.sh`, `eb_deploy.clj`, `deploy_jvm_autoscaling.clj`,
+  `export.sh` and `export/` (copied an app out of upstream's production
+  database), `manual_deploy.sh`, `mirror_vector.sh`,
+  `prod_connection_string.sh`, `prod_ssh.sh`, `prod_tunnel.sh`, `tail_web.sh`,
+  `jmc_tunnel.sh`, `host_diagnostics.py`, `install_host_diagnostics.sh`,
+  `host-diagnostics.md`, `tests/`, all deleted. `server/Makefile` loses the
+  targets that ran them (deploy, restart, `prod-*`, `staging-*`,
+  `psql-dump*`, `tail-*`) and the migrations source on upstream's repository.
+  `server/dev-llm-rules.md` loses its section on upstream's production logs.
+- `server/scripts/clone_app.sh`: no `--env prod`.
+- `server/src/sidekick/scratch/backtest.clj`: `prod-conn-str` throws instead of
+  running the deleted `prod_connection_string.sh`.
+- `server/test/sidekick/test_core.clj`: no `TimingsReporter` and no upload of
+  test timings to upstream's timings app (`record-test-timings`).
+- `check.mjs` (`REMOVED_WORKFLOWS`, `REMOVED_ACTIONS`, `REMOVED_JOBS`,
+  `REMOVED_STEPS`, `REMOVED_PATHS`) fails when one of these workflows, jobs,
+  steps, the action or a file under a deleted path comes back, also one
+  upstream adds there.
+
+**Resolving:** a sync reports a modify/delete conflict for a deleted file
+upstream changed. For `server/docker-compose.yml`, first read upstream's
+change to the JVM flags and port it into the default `JAVA_OPTS` (the four
+`self-hosting/` compose and swarm files, `.env.example`,
+`self-hosting/README.md`, the AWS docs page). Then delete the file again
+(`git rm`); that goes for every file here. In `clojure.yml` and `js.yml`, drop
+upstream's changes to the deleted jobs and steps; `check.mjs` fails if one is
+back. In `server/Makefile` keep the production
+targets out; in `clone_app.sh`, `backtest.clj` and `test_core.clj` keep the
+production database and the timings upload out.
+
 ### Server namespaces: `sidekick.*`
 
 The server's Clojure namespaces are `sidekick.*` where upstream has
@@ -1862,6 +1936,9 @@ instructions.
   directories: a rule for `server/` moves files there and rewrites references
   to them. Renaming the contents is a rule of its own (`SERVER_NS_RULES` for
   the server's namespaces).
+- A rule that moves a link's host to SidekickDB's goes in `COMMON_RULES` or
+  `PACKAGE_JSON_RULES` in `scripts/upstream/rename.mjs`, never after
+  `PATH_RULES`, so a path in a link follows its host.
 - An old name must stay somewhere new: add an `ALLOWLIST` entry (path, a regex
   for the line, the reason). Prefer a `GUARDS` entry (a regex for just the
   protected token) if it is an internal key that can appear anywhere.
@@ -1881,7 +1958,7 @@ instructions.
   `gh pr create` has returned the number
   (`echo '<key>' > scripts/upstream/divergence-prs/<PR number>`, then
   `git add` that file). A PR with two
-  concerns lists both keys on the one line and needs an entry in `SPLIT` in
+  concerns lists its keys on the one line and needs an entry in `SPLIT` in
   `divergences.mjs` that picks one by path.
 - `sidekick-checks.yml` runs `scripts/upstream/divergence-entry.mjs` on every
   PR. It fails when the PR changes, deletes or renames a path that exists in

@@ -1,5 +1,5 @@
 # setup-dev-llm-rules: 
-# If you are making changes into the Instant codebase, 
+# If you are making changes to the SidekickDB codebase, 
 # This sets you up with our team's AGENTS.md files!
 #
 # Usage: 

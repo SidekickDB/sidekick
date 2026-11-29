@@ -8,12 +8,12 @@ importers:
 
   .:
     dependencies:
-      '@instantdb/admin':
+      '@sidekickdb/admin':
         specifier: latest
-        version: 0.22.119
-      '@instantdb/react':
+        version: 2.0.1
+      '@sidekickdb/react':
         specifier: latest
-        version: 0.22.119(react@19.1.0)
+        version: 2.0.1(react@19.1.0)
       next:
         specifier: 15.4.10
         version: 15.4.10(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
@@ -192,25 +192,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@instantdb/admin@0.22.119':
-    resolution: {integrity: sha512-nilf/bfOCi1iPHrVKth0w8xC2LRn1SYdzMxLBVjuGXB0zVisziykupc0aCNoMCX/ERR7e9MvCHv9+YH//RGeGA==}
-
-  '@instantdb/core@0.22.119':
-    resolution: {integrity: sha512-TQqLN10zYwc2dB6NvQ7i8iZ0KLDZ4+QJ+FJ2U7gGoRlAK/HwIcckpJdFcb6Pvz8kq+vfea9BP77IqeYiRojMEg==}
-
-  '@instantdb/react-common@0.22.119':
-    resolution: {integrity: sha512-DGHK7djljgOYrfq4bIpiGmio3WdCQfXenhUTPdXATBKQxBu9YFJHX+6RVX53cvuoawGwulB63EPEgnM34RXBYg==}
-    peerDependencies:
-      react: '>=16'
-
-  '@instantdb/react@0.22.119':
-    resolution: {integrity: sha512-23Awthu3NUUM7hPNQCVAY4BGjuf6iY70FUm7lFdjH/yBJwk9HmYfcbk9z04xr6pDm2oSXBN4/yWdikZKadrvHg==}
-    peerDependencies:
-      react: '>=16'
-
-  '@instantdb/version@0.22.119':
-    resolution: {integrity: sha512-kQ5sxNP2GcsGAPOrkKl5DUpxtASKG8i7wL9ibKRylcAQE+Q3DWax8qV7wSQtfJqFilprugy6QWzm9f0r71MpvQ==}
-
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
 
@@ -277,6 +258,28 @@ packages:
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
+
+  '@sidekickdb/admin@2.0.1':
+    resolution: {integrity: sha512-IbIucaeL/0npDZE2LmixCPnTHeo2It4TWjK3iv+p28MtW6B5uCJMd5UOkF34NWX1qM4NIsB7rDaRSmhB7BDGCg==}
+
+  '@sidekickdb/core@2.0.1':
+    resolution: {integrity: sha512-F+99hlyRDWZrRdmpl/7F8LePtFE+RcR8el6pIYyX93SMO0BTGtrxRuLf9IqmaTpOuPpxM4Edq7Wm5QcHLq+owg==}
+
+  '@sidekickdb/react-common@2.0.1':
+    resolution: {integrity: sha512-Bi4TogRm982ZGkvLvfWPIJzRj2jreTmdE14A8mEmU9hWTukJmz107Edy6rncqQ6PswIo13GxZftCk6Op9Qwh9A==}
+    peerDependencies:
+      react: '>=16'
+
+  '@sidekickdb/react@2.0.1':
+    resolution: {integrity: sha512-wX86VKsiAH72nKrsHvAo1NW53TTEzZRnT1nfTHm3XV05OW/+WugJ/X0Ag/BgK+o6TXJS9zOSGBD03Y2B1xV3MQ==}
+    peerDependencies:
+      react: '>=16'
+
+  '@sidekickdb/version@2.0.1':
+    resolution: {integrity: sha512-dpAQqGX7X8OgfpsMEPuCnf73SodkCPHiyOKfL7Lt/ImVn95HKSjtkVBZMOqcUx0l8CFjQ1yoBojaJLivu4wCNA==}
+
+  '@sidekickdb/webhooks@2.0.1':
+    resolution: {integrity: sha512-Eumdfi/G0AKiIRi72jY2UJA8E2KJn5tKR0gE/97P4po+O4EsOA6tKmYUV7McXixD2M0+BpP+V2U2UbuCW4rbKg==}
 
   '@swc/helpers@0.5.15':
     resolution: {integrity: sha512-JQ5TuMi45Owi4/BIMAJBoSQoOJu12oOk/gADqlcUL9JEdHB8vyjUSsxqeNXnmXHjYKMi2WcYtezGEEhqUI/E2g==}
@@ -705,35 +708,6 @@ snapshots:
   '@img/sharp-win32-x64@0.34.5':
     optional: true
 
-  '@instantdb/admin@0.22.119':
-    dependencies:
-      '@instantdb/core': 0.22.119
-      '@instantdb/version': 0.22.119
-      cookie: 1.1.1
-      eventsource: 4.1.0
-
-  '@instantdb/core@0.22.119':
-    dependencies:
-      '@instantdb/version': 0.22.119
-      mutative: 1.3.0
-      uuid: 11.1.0
-
-  '@instantdb/react-common@0.22.119(react@19.1.0)':
-    dependencies:
-      '@instantdb/core': 0.22.119
-      '@instantdb/version': 0.22.119
-      react: 19.1.0
-
-  '@instantdb/react@0.22.119(react@19.1.0)':
-    dependencies:
-      '@instantdb/core': 0.22.119
-      '@instantdb/react-common': 0.22.119(react@19.1.0)
-      '@instantdb/version': 0.22.119
-      eventsource: 4.1.0
-      react: 19.1.0
-
-  '@instantdb/version@0.22.119': {}
-
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
       '@jridgewell/sourcemap-codec': 1.5.5
@@ -778,6 +752,41 @@ snapshots:
 
   '@next/swc-win32-x64-msvc@15.4.8':
     optional: true
+
+  '@sidekickdb/admin@2.0.1':
+    dependencies:
+      '@sidekickdb/core': 2.0.1
+      '@sidekickdb/version': 2.0.1
+      '@sidekickdb/webhooks': 2.0.1
+      cookie: 1.1.1
+      eventsource-parser: 3.0.6
+      uuid: 11.1.0
+
+  '@sidekickdb/core@2.0.1':
+    dependencies:
+      '@sidekickdb/version': 2.0.1
+      mutative: 1.3.0
+      uuid: 11.1.0
+
+  '@sidekickdb/react-common@2.0.1(react@19.1.0)':
+    dependencies:
+      '@sidekickdb/core': 2.0.1
+      '@sidekickdb/version': 2.0.1
+      react: 19.1.0
+
+  '@sidekickdb/react@2.0.1(react@19.1.0)':
+    dependencies:
+      '@sidekickdb/core': 2.0.1
+      '@sidekickdb/react-common': 2.0.1(react@19.1.0)
+      '@sidekickdb/version': 2.0.1
+      eventsource: 4.1.0
+      react: 19.1.0
+
+  '@sidekickdb/version@2.0.1': {}
+
+  '@sidekickdb/webhooks@2.0.1':
+    dependencies:
+      '@sidekickdb/core': 2.0.1
 
   '@swc/helpers@0.5.15':
     dependencies:
