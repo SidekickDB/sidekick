@@ -759,9 +759,13 @@ the change into that form.
 Runner forms: `npx @sidekickdb/cli`, `pnpm dlx --package=@sidekickdb/cli sidekick-cli`,
 `pnpx --package=@sidekickdb/cli sidekick-cli`, `bunx --package=@sidekickdb/cli sidekick-cli`.
 
-Old names that stay on purpose are only those in the `ALLOWLIST` of
+Old names that stay on purpose: the lines in the `ALLOWLIST` of
 `scripts/upstream/rename.mjs` (an upstream pull request cited in a comment,
-the benchmark's check that an old route is gone); `GUARDS` is empty.
+the benchmark's check that an old route is gone), and what the identifier
+rules leave by design (see "SDK identifiers" below: the English word,
+`InstantDB` on its own, the `__instant*` globals and storage keys). `GUARDS`
+is empty. An `ALLOWLIST` entry protects its file also after `PATH_RENAMES`
+moves it (the entry may name the old or the new path).
 
 The CLI has no legacy-project support: it does not detect, alias or rewrite
 `@instantdb/*` packages, and it ships no `instant-cli` binary (the
@@ -801,6 +805,8 @@ a directory prefix or one file):
 | `client/www/app/docs/create-instant-app/` (route `/docs/create-instant-app`) | `client/www/app/docs/create-sidekick-app/` (route `/docs/create-sidekick-app`) |
 | `server/src/instant/`, `server/test/instant/`, `server/src/java/instant/` | `server/src/sidekick/`, `server/test/sidekick/`, `server/src/java/sidekick/` (see "Server namespaces: `sidekick.*`") |
 | `instant.schema.*`, `instant.perms.*`, `instant.config.*`, `instant.email.*` anywhere under `client/` and `examples/` | `sidekick.schema.*`, `sidekick.perms.*`, `sidekick.config.*`, `sidekick.email.*` in the same directory |
+| a file named after an SDK identifier anywhere under `client/` (not `client/www/public/`) and `examples/` (`InstantError.ts`, `getUserFromInstantCookie.ts`, `instantConfig.ts`, `InstantProvider.tsx`) | the same name with `Sidekick`/`sidekick` (`SidekickError.ts`, ...) in the same directory (`match` rule) |
+| `.../api/instant/` and `.../api/instant.ts` under `client/` and `examples/` (the starters' route handler) | `.../api/sidekick/`, `.../api/sidekick.ts` (`match` rule) |
 
 The config file rule is a `match` rule (a regex for the whole path); its
 references (`'../instant.schema'`, `instant.perms.ts`) are rewritten by the
@@ -842,15 +848,21 @@ hand. A conflict on a moved file is resolved in the file at the new path; then
 (`homepage`: the package's docs page on `https://sidekickdb.co`, see "Brand"
 below), and normalize again.
 
-SDK identifiers (`sdk-identifier`, `starter-route` and two `PATH_RENAMES`
-`match` rules in `scripts/upstream/rename.mjs`). In `client/` (not
+SDK identifiers (`sdk-identifier`, `sdk-identifier-end`, `umd-global`,
+`starter-route`, `cli-effect-tag` and two `PATH_RENAMES` `match` rules in
+`scripts/upstream/rename.mjs`). In `client/` (not
 `client/www/public/`) and `examples/`, every identifier with `Instant` or
 `instant` followed by a capital letter gets `Sidekick` or `sidekick`:
 `InstantSchemaDef` → `SidekickSchemaDef`, `IInstantDatabase` →
 `ISidekickDatabase`, `createInstantRouteHandler` →
 `createSidekickRouteHandler`, `instantModuleName` → `sidekickModuleName`, the
 error names (`SidekickError`, `SidekickAPIError`, `SidekickOAuthError`) and
-the UMD globals (`sidekickReact`, `sidekickSolidjs`). There are no aliases.
+the UMD globals (`sidekickReact`, `sidekickSolidjs`). `sdk-identifier-end`
+renames the one identifier that ends with the name (`ConnectToInstant` in
+platform's OAuth docs comment). `umd-global` renames core's, platform's,
+resumable-stream's and version's script-tag global `instant` to `sidekick`:
+`name: 'instant'` in those packages' vite configs, `instant.init(`,
+`} = instant;` and `window.instant`, nothing else. There are no aliases.
 Source files named after such an identifier move with it (`InstantError.ts`
 → `SidekickError.ts`, `getUserFromInstantCookie.ts`, `instantConfig.ts`,
 `InstantProvider.tsx`, ...), so imports and files stay consistent. The
@@ -867,6 +879,14 @@ The CLI stops with "Your project's @sidekickdb/* packages are older than this
 CLI" when a schema's class has the old name (`pushSchema.ts`, permanent, like
 the old-file check). An older CLI with newer packages says it cannot find the
 schema export: upgrade both together.
+
+The identifier, global and route rules leave a match that may not be ours:
+inside a URL, under another package's scope (`@acme/...`), on a line that
+imports or requires another package, in a style sheet, or (the global) on a
+line with a variable named `instant`. `normalize-rename.mjs` reports each as
+a `foreign-name` leftover. **Resolving:** after a sync, read the
+`foreign-name` leftovers: rename by hand what is SidekickDB's own, leave what
+belongs to someone else.
 
 Wire identifiers (`WIRE_RULES` in `scripts/upstream/rename.mjs`). The server
 reads and sends only the SidekickDB names and the clients send and verify only

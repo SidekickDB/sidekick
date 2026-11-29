@@ -72,9 +72,8 @@ function searchedDirs(cwd: string) {
  * through every level, the first with a match wins), so it may load a
  * sidekick.* file further up than an old-named one this reports. That errs
  * on the safe side: it stops whenever an old-named file is nearer than every
- * sidekick.* file. An
- * explicit path (an environment variable, --file) is used as given, so it is
- * not checked.
+ * sidekick.* file. An explicit path (an environment variable, --file) is used
+ * as given, so it is not checked.
  */
 export function findOldConfigFile(
   kind: ConfigFileKind,

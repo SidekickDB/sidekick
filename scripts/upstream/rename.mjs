@@ -132,7 +132,9 @@ function toPosix(file) {
 // Where the SDK identifiers are renamed: the client workspace and the
 // examples, not the site's public data files.
 export function inIdentifierScope(file) {
-  return /^(client|examples)\//.test(file) && !file.startsWith("client/www/public/");
+  return (
+    /^(client|examples)\//.test(file) && !file.startsWith("client/www/public/")
+  );
 }
 
 const SDK_FILE_RE =
@@ -158,7 +160,8 @@ export const PATH_RENAMES = [
   {
     // The starters' route handler (app/api/instant/route.ts,
     // routes/api/instant.ts); "starter-route" renames the route.
-    match: /^((?:client|examples)\/(?:.*\/)?api\/)instant(?=\/|\.[cm]?[jt]sx?$)/,
+    match:
+      /^((?:client|examples)\/(?:.*\/)?api\/)instant(?=\/|\.[cm]?[jt]sx?$)/,
     to: "$1sidekick",
     refs: [],
   },
@@ -449,11 +452,21 @@ export const ALLOWLIST = [
   ],
 ];
 
-const ALLOW_BY_PATH = new Map();
-for (const [p, re, why] of ALLOWLIST) {
-  if (!ALLOW_BY_PATH.has(p)) ALLOW_BY_PATH.set(p, []);
-  ALLOW_BY_PATH.get(p).push({ re, why });
+// Keyed by the path a file has in SidekickDB: an entry written with a path
+// PATH_RENAMES moves still protects the file at its new path, where the
+// normalizer reads it (renamePath is a function declaration, so it is
+// defined here).
+export function allowlistByPath(entries) {
+  const byPath = new Map();
+  for (const [p, re, why] of entries) {
+    const at = renamePath(p);
+    if (!byPath.has(at)) byPath.set(at, []);
+    byPath.get(at).push({ re, why });
+  }
+  return byPath;
 }
+
+const ALLOW_BY_PATH = allowlistByPath(ALLOWLIST);
 
 function lineIsProtected(file, line) {
   for (const a of ALLOW_BY_PATH.get(file) || [])
@@ -612,6 +625,53 @@ const WIRE_RULES = [
   },
 ];
 
+// Where an identifier, route or global the rules below would rename is not
+// ours: inside a URL, under another package's scope, on a line that imports
+// from another package, in a style sheet, or (for the global) next to a
+// variable of the same name. The rules leave such a match and scanLeftovers
+// reports it ("foreign-name"), for a person to decide. Returns the reason,
+// or null.
+const SDK_IDENTIFIER_RE = /(?<![\w$])(?!__)[\w$]*?[Ii]nstant(?=[A-Z])[\w$]*/g;
+const UMD_GLOBAL_RE =
+  /(?<=\bname:\s*(['"]))instant(?=\1)|(?<![\w$.'"-])instant(?=\.init\()|(?<=\}\s*=\s*)instant(?=;)|(?<=\bwindow\.)instant(?![\w$.])/g;
+const STARTER_ROUTE_RE = /(?<![\w-])api\/instant(?=-webhook\b|(?![\w-]))/g;
+
+const renameSdkIdentifier = (m) =>
+  m === "InstantDB"
+    ? m
+    : m.replace(/([Ii])nstant(?=[A-Z])/g, (_w, i) =>
+        i === "I" ? "Sidekick" : "sidekick",
+      );
+
+const LOCAL_MODULE = /^(?:\.|\/|@sidekickdb\/|@\/|~\/|\$|#)/;
+const IMPORT_FROM =
+  /\b(?:from|import|require\s*\(|import\s*\(|vi\.mock\s*\(|jest\.mock\s*\()\s*(['"`])([^'"`]+)\1/g;
+
+export function foreignNameContext(file, line, at, rule) {
+  if (/\.(?:css|scss|sass|less)$/.test(file)) return "a style sheet";
+  const tail = line.slice(0, at).match(LINK_TAIL)[0];
+  if (/:\/\//.test(tail) || /^[\w-]+(?:\.[\w-]+)+\//.test(tail)) return "a URL";
+  if (/@(?!sidekickdb\/)[\w-]+\/[\w./-]*$/.test(tail))
+    return "another package's scope";
+  for (const m of line.matchAll(IMPORT_FROM))
+    if (!LOCAL_MODULE.test(m[2])) return `a line that imports from '${m[2]}'`;
+  if (
+    rule === "umd-global" &&
+    /\b(?:const|let|var|function|class)\s+instant\b|\bimport\s+(?:\*\s+as\s+)?instant\b|[(,]\s*instant\s*[,)]/.test(
+      line,
+    )
+  )
+    return "a line with a variable named instant";
+  return null;
+}
+
+/** A replacement that leaves a match in a foreign context alone. */
+function unlessForeign(id, to) {
+  return (file) =>
+    (m, ...args) =>
+      foreignNameContext(file, args.at(-1), args.at(-2), id) ? m : to(m);
+}
+
 // A rule that moves a link's host to SidekickDB's goes here or in
 // PACKAGE_JSON_RULES, never after PATH_RULES (see there).
 const COMMON_RULES = [
@@ -746,13 +806,9 @@ const COMMON_RULES = [
     // or in English (instantly, dateStrToInstant: no capital follows),
     // InstantDB, or the __instant* globals and storage keys (the storage
     // card's).
-    re: /(?<![\w$])(?!__)[\w$]*?[Ii]nstant(?=[A-Z])[\w$]*/g,
-    to: (m) =>
-      m === "InstantDB"
-        ? m
-        : m.replace(/([Ii])nstant(?=[A-Z])/g, (_w, i) =>
-            i === "I" ? "Sidekick" : "sidekick",
-          ),
+    re: SDK_IDENTIFIER_RE,
+    to: unlessForeign("sdk-identifier", renameSdkIdentifier),
+    perFile: true,
     only: inIdentifierScope,
   },
   {
@@ -760,7 +816,8 @@ const COMMON_RULES = [
     // The one identifier that ends with the name: the sample component in
     // platform's OAuth docs comment.
     re: /(?<![\w$])ConnectToInstant(?![\w$])/g,
-    to: "ConnectToSidekick",
+    to: unlessForeign("sdk-identifier-end", () => "ConnectToSidekick"),
+    perFile: true,
     only: inIdentifierScope,
   },
   {
@@ -769,8 +826,9 @@ const COMMON_RULES = [
     // `sidekick` in the packages' vite configs (name: 'instant') and where a
     // page uses it (instant.init(...), const { init } = instant;,
     // window.instant). Not a variable (return instant;) or SQL.
-    re: /(?<=\bname:\s*(['"]))instant(?=\1)|(?<![\w$.'"-])instant(?=\.init\()|(?<=\}\s*=\s*)instant(?=;)|(?<=\bwindow\.)instant(?![\w$.])/g,
-    to: "sidekick",
+    re: UMD_GLOBAL_RE,
+    to: unlessForeign("umd-global", () => "sidekick"),
+    perFile: true,
     only: (file) =>
       inIdentifierScope(file) &&
       (!/vite\.config\.[cm]?[jt]s$/.test(file) ||
@@ -781,8 +839,9 @@ const COMMON_RULES = [
     // The starters' route handler: /api/instant (firstPartyPath, the route
     // file and TanStack's generated route tree), /api/instant-webhook in
     // samples.
-    re: /(?<![\w-])api\/instant(?=-webhook\b|(?![\w-]))/g,
-    to: "api/sidekick",
+    re: STARTER_ROUTE_RE,
+    to: unlessForeign("starter-route", () => "api/sidekick"),
+    perFile: true,
     only: inIdentifierScope,
   },
   {
@@ -1154,6 +1213,12 @@ export function normalizeText(file, text) {
 // need a person to decide (for example prose about the CLI, or a package
 // upstream added after the rename).
 
+const FOREIGN_NAME_RULES = [
+  ["sdk-identifier", SDK_IDENTIFIER_RE, renameSdkIdentifier],
+  ["umd-global", UMD_GLOBAL_RE, () => "sidekick"],
+  ["starter-route", STARTER_ROUTE_RE, () => "api/sidekick"],
+];
+
 const LEFTOVER_CHECKS = [
   {
     id: "wire-header",
@@ -1275,6 +1340,32 @@ export function scanLeftovers(file, text) {
     });
   }
   splitLines(text).forEach((line, i) => {
+    if (
+      inIdentifierScope(file) &&
+      /instant/i.test(line) &&
+      !lineIsProtected(file, line)
+    ) {
+      const scan = mask(file, line).masked;
+      for (const [id, re, rename] of FOREIGN_NAME_RULES) {
+        if (
+          id === "umd-global" &&
+          /vite\.config\.[cm]?[jt]s$/.test(file) &&
+          !file.startsWith("client/packages/")
+        )
+          continue;
+        for (const m of scan.matchAll(re)) {
+          if (rename(m[0]) === m[0]) continue;
+          const why = foreignNameContext(file, scan, m.index, id);
+          if (why)
+            found.push({
+              line: i + 1,
+              id: "foreign-name",
+              text: line.trim().slice(0, 200),
+              hint: `${m[0]} is in ${why}, so ${id} left it: rename it by hand if it is ours, or leave it if it is someone else's`,
+            });
+        }
+      }
+    }
     if (
       !/instantdb|instant-cli|instant-app/i.test(line) &&
       !WIRE_TRIGGER.test(line)

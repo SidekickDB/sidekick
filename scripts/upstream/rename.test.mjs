@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 import {
+  allowlistByPath,
   DOCS_HOST_PENDING,
   isExcluded,
   isMoveTarget,
@@ -778,6 +779,17 @@ test("allowlisted lines keep old names", () => {
   );
 });
 
+test("an allowlist entry under a moved path protects the file at the new path", () => {
+  const m = allowlistByPath([
+    ["client/packages/react/src/next-ssr/getUserFromInstantCookie.ts", /x/, "why"],
+    ["client/packages/core/src/a.ts", /y/, "why"],
+  ]);
+  assert.deepEqual([...m.keys()], [
+    "client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts",
+    "client/packages/core/src/a.ts",
+  ]);
+});
+
 test("no legacy-project support is kept", () => {
   // Upstream's lines for the CLI's project detection are renamed like any
   // other.
@@ -948,6 +960,38 @@ test("the script-tag (UMD) global is sidekick", () => {
     ["examples/x/vite.config.ts", "      name: 'instant',", "      name: 'instant',"],
   ])
     assert.equal(norm(f, `${from}\n`), `${to}\n`, f);
+});
+
+test("names that are not ours are left and reported, not rewritten", () => {
+  const f = "client/packages/core/src/a.ts";
+  for (const [t, why] of [
+    ["import { InstantSearch } from 'react-instantsearch';", "imports from 'react-instantsearch'"],
+    ["const { InstantSearch } = require('react-instantsearch');", "imports from 'react-instantsearch'"],
+    ["see https://github.com/acme/kit/blob/main/src/InstantThing.ts", "a URL"],
+    ["fetch('https://external.com/api/instant')", "a URL"],
+    ["fetch('external.com/api/instant')", "a URL"],
+    ["import x from '@acme/InstantKit';", "another package's scope"],
+    ["const instant = makeClient(); instant.init({});", "a variable named instant"],
+  ]) {
+    assert.equal(norm(f, `${t}\n`), `${t}\n`, t);
+    const l = scanLeftovers(f, `${t}\n`).filter((x) => x.id === "foreign-name");
+    assert.equal(l.length, 1, t);
+    assert.ok(l[0].hint.includes(why), `${t}: ${l[0].hint}`);
+  }
+  // A style sheet.
+  const css = ".InstantBanner { color: red; }\n";
+  assert.equal(norm("client/www/styles/a.css", css), css);
+  assert.equal(scanLeftovers("client/www/styles/a.css", css)[0].id, "foreign-name");
+  // Ours: relative imports, our packages, aliases, our repository's paths.
+  for (const [t, want] of [
+    ["import { InstantError } from './InstantError.ts';", "import { SidekickError } from './SidekickError.ts';"],
+    ["import { InstantSchemaDef } from '@sidekickdb/core';", "import { SidekickSchemaDef } from '@sidekickdb/core';"],
+    ["import { InstantProvider } from '@/components/InstantProvider';", "import { SidekickProvider } from '@/components/SidekickProvider';"],
+    ["import { db } from '$lib/db'; type T = InstantSchemaDef;", "import { db } from '$lib/db'; type T = SidekickSchemaDef;"],
+  ]) {
+    assert.equal(norm(f, `${t}\n`), `${want}\n`, t);
+    assert.deepEqual(scanLeftovers(f, `${want}\n`), [], t);
+  }
 });
 
 test("starter routes: /api/instant becomes /api/sidekick", () => {
