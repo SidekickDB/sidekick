@@ -25,7 +25,8 @@ Recurring payments with auth-based access control — users sign in to subscribe
 The SidekickDB CLI finds your server through `SIDEKICK_CLI_API_URI` and your
 dashboard through `SIDEKICK_CLI_DASH_URI`; set both first. The app finds the
 server through `NEXT_PUBLIC_SIDEKICK_API_URI` in `.env.local`: set it to the
-same URL as `SIDEKICK_CLI_API_URI`.
+same URL as `SIDEKICK_CLI_API_URI`. The scripts read `.env.local` through
+Node's `--env-file`, which needs Node 20.6 or later.
 
 ```bash
 pnpm install

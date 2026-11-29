@@ -366,19 +366,22 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
   `apiURI`, and say where the CLI gets the server and dashboard URLs.
   `client/www/__tests__/docs-samples.test.ts` fails on a rules sample without
   `apiURI`.
-- `examples/{stripe-credits,stripe-one-off,stripe-subscription,solidjs-vite-advanced,vercel-ai-sdk}`,
-  the examples `create-sidekick-app` does not rewrite: every `init` and
-  `new PlatformApi` in `src/lib/` and `scripts/` passes `apiURI` from
-  `NEXT_PUBLIC_SIDEKICK_API_URI` (`VITE_SIDEKICK_API_URI` in the Solid one),
-  also on the server side, so each app has one value. The AI SDK preview page
-  wraps the `init` it hands to the generated code to add the same URL, so
-  `src/prompts/system.txt` is unchanged. Each `.env.example` and README names
-  the variable, and the Stripe READMEs and the usage lines in `scripts/` run
-  the scripts with `tsx --env-file=.env.local`. The Solid one's README also
-  says how to push the schema and sign in, and names Vite's port, 5173.
-  Resolving: each edit is a marked `SidekickDB:` line next to upstream's; on
-  a conflict keep upstream's change and the `apiURI` line. A new `init` or `PlatformApi` call upstream adds
-  there gets the same variable.
+- `examples/stripe-*`, `examples/solidjs-vite-advanced` and
+  `examples/vercel-ai-sdk`, the examples `create-sidekick-app` does not
+  rewrite: every `init` and `new PlatformApi` in `src/lib/` and `scripts/`
+  passes `apiURI` from `NEXT_PUBLIC_SIDEKICK_API_URI`
+  (`VITE_SIDEKICK_API_URI` in the Solid one), also on the server side, so
+  each app has one value. The AI SDK preview page wraps the `init` it hands
+  to the generated code to add the same URL, so `src/prompts/system.txt` is
+  unchanged. Each `.env.example` and README names the variable, and the
+  Stripe READMEs and the usage lines in `scripts/` run the scripts with
+  `tsx --env-file=.env.local` (Node 20.6 or later). The Solid one's README
+  also says how to push the schema and sign in and names Vite's port, 5173,
+  and its `@sidekickdb/core` is `latest` like its `@sidekickdb/solidjs`
+  (upstream pins a 0.22 version SidekickDB never published). Resolving: each
+  code edit is a marked `SidekickDB:` line next to upstream's; on a conflict
+  keep upstream's change and the `apiURI` line, keep `latest`, and give a new
+  `init` or `PlatformApi` call upstream adds there the same variable.
 
 **Resolving:** keep SidekickDB's side of every endpoint default. If upstream adds
 a client, option or command that talks to a server, make it take the URL
@@ -1277,11 +1280,10 @@ does not release, add it to `unavailableProjectBases`.
 `create-sidekick-app` downloads no starter at run time:
 
 - `vercel-ai-sdk` is in `unavailableProjectBases`
-  (PR #58): not offered and not bundled. Its preview
-  (`refreshPreviewApp.ts` in the example) builds `new PlatformApi({})`
-  without `apiURI`, which throws `MissingApiURIError` on SidekickDB when the
-  module loads. The starter also needs a model key; it no longer has
-  pre-generated responses (see "Brand").
+  (PR #58): not offered and not bundled. The example passes `apiURI` now
+  (see "SDKs, CLI and MCP fail closed"), but it needs a model provider key:
+  it no longer has pre-generated responses (see "Brand"). Offering it again
+  is planned as a change of its own.
 - `client/packages/create-sidekick-app/src/projectBase.ts`: every offered base
   is `bundled: true`. Upstream bundles some and clones the rest from
   `instantdb/instant` when the tool runs.
@@ -1298,8 +1300,8 @@ does not release, add it to `unavailableProjectBases`.
 keep SidekickDB's repository in the fallback (a unit test fails when an
 offered base is not bundled). Keep `bun-react` on `latest` and delete
 `bun.lock` again if upstream changes it. Keep `vercel-ai-sdk` unavailable
-until the example works against a SidekickDB server with no request to an
-Instant-owned host; keep the `User-Agent` edit in `ai-chat`.
+until the change that offers it again lands; keep the `User-Agent` edit in
+`ai-chat`.
 
 ### Brand: READMEs, package descriptions, CLI text and starters
 
