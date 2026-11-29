@@ -396,7 +396,8 @@ function DevtoolWindow({
     false;
 
   return (
-    <div className="h-full w-full">
+    // SidekickDB: h-screen, not h-full: #__next has no height, so the Sandbox editor collapsed.
+    <div className="h-screen w-full">
       <div className="flex h-full w-full flex-col">
         <div className="flex border-b bg-gray-100 p-2 text-xs">
           <div className="flex-1 font-mono">
@@ -472,7 +473,8 @@ function DevtoolContent({
           websocketURI={config.websocketURI}
         />
       ) : tab === 'sandbox' ? (
-        <div className="w-full min-w-[960px]">
+        // SidekickDB: flex-col so the editor panels take the height left under the toolbar.
+        <div className="flex w-full min-w-[960px] flex-col">
           <Sandbox
             app={app}
             db={connection.db}
