@@ -1325,7 +1325,7 @@ if (itemId) {
 }
 
 const baseTsTypes = /* ts */ `
-type InstantDB = {
+type SidekickDB = {
   transact: (steps) => Promise<number>;
   query: (iql, opts?: { ruleParams?: Record<string, any> }) => Promise<any>;
   tx: InstantTx;
@@ -1349,7 +1349,7 @@ type InstantTx = {
 };
 
 declare global {
-  var db: InstantDB;
+  var db: SidekickDB;
   var tx: InstantTx;
   function id(): string;
   function lookup(key: string, value: string): string;
@@ -1378,7 +1378,7 @@ import schema, { type AppSchema } from './sidekick.schema';
 
 type InstantTx = TxChunk<AppSchema>;
 
-type InstantDB = {
+type SidekickDB = {
   query<Q extends ValidQuery<Q, AppSchema>>(
     query: Q,
     opts?: { ruleParams?: Record<string, any> },
@@ -1390,7 +1390,7 @@ type InstantDB = {
 };
 
 declare global {
-  var db: InstantDB;
+  var db: SidekickDB;
   var tx: InstantTx;
   function id(): string;
   function lookup(key: string, value: string): string;
