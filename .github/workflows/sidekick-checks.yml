@@ -15,6 +15,9 @@
 #     appears in a tracked path or line outside
 #     scripts/brand/old-name-allowlist.txt, when an entry of that list covers
 #     nothing any more, or when a regex entry of the base's list is gone.
+#   - scripts/server-tests.test.mjs, which runs scripts/server-tests.sh
+#     against this checkout's clojure.yml with a stand-in for docker, so a
+#     change to the clj-check job that the script no longer reads fails here.
 #
 # The benchmark and the two-node smoke test also call it (workflow_call) as
 # their first job, so they build nothing when these checks fail on the same
@@ -72,6 +75,11 @@ jobs:
 
       - name: Old name check tests
         run: node --test scripts/brand/*.test.mjs
+
+      # No Docker: a stand-in docker answers. shellcheck comes with the
+      # runner image.
+      - name: Server tests script against clojure.yml
+        run: node --test scripts/server-tests.test.mjs
 
       # HEAD^1 is main for a pull request's merge commit and the previous main
       # after a merge: a regex entry of that allowlist may become done, never
