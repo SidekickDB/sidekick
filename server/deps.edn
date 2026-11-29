@@ -169,8 +169,8 @@
                   :extra-deps {io.github.tonsky/clj-reload {:mvn/version "0.9.4"}
                                zprint/zprint               {:mvn/version "1.2.9"}
                                com.squareup.okhttp3/mockwebserver3 {:mvn/version "5.3.2"}}
-                  :main-opts ["-m" "instant.test-core"]
-                  :jvm-opts ["-Dinstant.env=test"
+                  :main-opts ["-m" "sidekick.test-core"]
+                  :jvm-opts ["-Dsidekick.env=test"
                              "-XX:+UseZGC"
                              "-enableassertions"
                              "-Djdk.tracePinnedThreads=full"
@@ -267,4 +267,4 @@
                                      "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED"
                                      "--add-opens=jdk.management/com.sun.management.internal=ALL-UNNAMED"
                                      "--add-opens=java.base/jdk.internal.module=ALL-UNNAMED"]}}
- :main-opts ["-m" "instant.core"]}
+ :main-opts ["-m" "sidekick.core"]}

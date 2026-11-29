@@ -1,1 +1,1 @@
-{instant instant.util.date/parse-instant}
+{instant sidekick.util.date/parse-instant}

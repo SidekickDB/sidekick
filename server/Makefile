@@ -54,7 +54,7 @@ test:
 	TEST=true clojure -M:test
 
 test+:
-	TEST=true clojure -X:test instant.test-core/-main+
+	TEST=true clojure -X:test sidekick.test-core/-main+
 
 retest:
 	TEST=true clojure -M:retest
