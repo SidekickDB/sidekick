@@ -46,6 +46,8 @@ Options:
                    timeout-minutes (1).
   --no-skip        Run sidekick.webhook-sender-test even when public
                    DNS-over-HTTPS is unreachable (it then fails or hangs).
+  --dry-run        Read and check the workflow, print what a run would use,
+                   and exit 0 without calling Docker.
   -h, --help       Show this text.
 
 Test runner options go to clojure -M:test (sidekick.test-core), for example:
@@ -65,10 +67,11 @@ script only prints a warning. Leaving the namespace out also moves the other
 tests between shards, so per-shard counts then differ from CI's.
 
 Exit status: 0 all selected tests passed; 1 a test failed or errored, the
-runner exited non-zero, or no tests ran; 2 usage or setup error (including a
-"Prepare database" step that fails or passes its time limit, or a workflow
-the script no longer matches); 3 passed, but sidekick.webhook-sender-test was
-left out; 124 the tests passed their time limit; 130 interrupted.
+runner exited non-zero, the test container ran out of memory, or no tests
+ran; 2 usage or setup error (including a "Prepare database" step that fails
+or passes its time limit, or a workflow the script no longer matches); 3
+passed, but sidekick.webhook-sender-test was left out; 124 the tests passed
+their time limit; 130 interrupted.
 
 Measured on an Apple-silicon laptop (Docker in OrbStack, cache warm, setup
 included): whole suite 3 to 7 minutes; --all-shards about 5 minutes; one
@@ -92,12 +95,14 @@ SHARD=
 ALL_SHARDS=
 TIMEOUT=
 NO_SKIP=
+DRY_RUN=
 while [ $# -gt 0 ]; do
   case $1 in
     --shard) [ $# -ge 2 ] || die "--shard needs a number"; SHARD=$2; shift 2 ;;
     --all-shards) ALL_SHARDS=1; shift ;;
     --timeout) [ $# -ge 2 ] || die "--timeout needs minutes"; TIMEOUT=$2; shift 2 ;;
     --no-skip) NO_SKIP=1; shift ;;
+    --dry-run) DRY_RUN=1; shift ;;
     -h|--help) usage; exit 0 ;;
     --) shift; break ;;
     *) break ;;
@@ -199,6 +204,7 @@ case $PREP_TIMEOUT in
     echo "server-tests: \"Prepare database\" has no timeout-minutes; using $PREP_TIMEOUT min" >&2 ;;
 esac
 PREP_ENV=$(step_env "Prepare database")
+printf '%s\n' "$PREP_ENV" | grep -q '^DATABASE_URL=' || die "no DATABASE_URL in \"Prepare database\""
 TEST_ENV=$(step_env "Run Clojure tests" | grep -v '^NODE_')
 printf '%s\n' "$TEST_ENV" | grep -q '^DATABASE_URL=' || die "no DATABASE_URL in \"Run Clojure tests\""
 
@@ -213,6 +219,16 @@ DOH_URLS=$(awk '/^\(def default-dns-over-https-urls/ { f = 1 }
                 f { while (match($0, /"https:[^"]*"/)) { print substr($0, RSTART + 1, RLENGTH - 2); $0 = substr($0, RSTART + RLENGTH) } }
                 f && /\]\)/ { exit }' "$ROOT/server/src/sidekick/config.clj")
 [ -n "$DOH_URLS" ] || die "no default-dns-over-https-urls in server/src/sidekick/config.clj"
+
+if [ -n "$DRY_RUN" ]; then
+  printf '%s\n' "Postgres image: $PG_IMAGE" "Postgres env:" "$PG_ENV" \
+    "migrate image: migrate/migrate:$MIGRATE_VERSION" \
+    "Prepare database (limit $PREP_TIMEOUT min), env:" "$PREP_ENV" "Prepare database, run:" "$PREP_BODY" \
+    "Test image: $IMAGE" "Test env (NODE_COUNT=$NODE_COUNT):" "$TEST_ENV" \
+    "Test timeout: ${TIMEOUT:-$JOB_TIMEOUT} min" "DNS-over-HTTPS probe:" "$DOH_URLS" \
+    "Runner options: $*"
+  exit 0
+fi
 
 # --- Containers --------------------------------------------------------------
 
@@ -400,6 +416,7 @@ run_once() {
   docker logs -f "$RUN" 2>&1 | tee "$RUN_LOG" &
   wait $!
   RUN_STATUS=$(docker wait "$RUN") || RUN_STATUS=1
+  RUN_OOM=$(docker inspect -f '{{.State.OOMKilled}}' "$RUN" 2>/dev/null) || RUN_OOM=
   docker rm -f "$RUN" "$PG" >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
 }
@@ -444,6 +461,9 @@ record() {
     if [ $(($3 + $4)) -ne 0 ] || [ "$RUN_STATUS" -ne 0 ]; then
       [ "$STATUS" -ne 0 ] || STATUS=1
     fi
+  elif [ "$RUN_OOM" = true ]; then
+    echo "server-tests: $label ran out of memory (the test container was killed, exit $RUN_STATUS)" >&2
+    [ "$STATUS" -ne 0 ] || STATUS=1
   elif [ "$RUN_STATUS" -eq 124 ] || [ "$RUN_STATUS" -eq 137 ]; then
     # No summary and timeout(1)'s status: the limit was reached.
     echo "server-tests: $label timed out after $timeout_min min; last test started:" >&2
