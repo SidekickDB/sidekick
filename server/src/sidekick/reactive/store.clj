@@ -66,7 +66,7 @@
    :session/auth           {}   ;; {:app app :user user :admin? admin?} (from session.clj)
    :session/app-id         {:db/index true}
    :session/creator        {}   ;; user (from session.clj)
-   :session/versions       {}   ;; library versions, e.g. {"@instantdb/react": "v0.1.2"}
+   :session/versions       {}   ;; library versions, e.g. {"@sidekickdb/react": "v0.1.2"}
    :session/datalog-loader {}   ;; datalog-loader (from datalog.clj)
    :session/attrs-hash     {}   ;; last sent attrs’ hash
    ;; Whether to use schema inference for returning items vs lists

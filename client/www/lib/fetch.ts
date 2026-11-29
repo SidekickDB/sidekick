@@ -1,5 +1,5 @@
 const trackingHeaders = {
-  'X-Instant-Source': 'dashboard',
+  'X-Sidekick-Source': 'dashboard',
 };
 
 export async function jsonFetch(

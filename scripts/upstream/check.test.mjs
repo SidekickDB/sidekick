@@ -215,22 +215,37 @@ test("added lines: hosts by class, Instant emails outside docs and tests, SDK ho
   assert.equal(r["docs-tests"].length, 2);
 });
 
-test("versions keys: a renamed or removed key fails, a new one is reported", () => {
+test("versions keys: upstream's name or a removed key fails, a new one is reported", () => {
   const before = versionsKeys([
-    ["client/packages/react/src/init.ts", "  '@instantdb/react': version,\n"],
-  ]);
-  const renamed = versionsKeys([
     ["client/packages/react/src/init.ts", "  '@sidekickdb/react': version,\n"],
   ]);
-  const r = compareVersionsKeys(before, renamed);
-  assert.equal(r.failures.length, 2);
-  const grown = versionsKeys([
+  const same = versionsKeys([
+    ["client/packages/react/src/init.ts", "  '@sidekickdb/react': version,\n"],
+  ]);
+  assert.deepEqual(compareVersionsKeys(before, same), {
+    failures: [],
+    info: [],
+  });
+  const upstream = versionsKeys([
     ["client/packages/react/src/init.ts", "  '@instantdb/react': version,\n"],
-    ["client/packages/newfw/src/a.ts", "  '@instantdb/newfw': pkg.version,\n"],
+  ]);
+  const r = compareVersionsKeys(before, upstream);
+  assert.equal(r.failures.length, 1);
+  assert.match(r.failures[0], /upstream's name/);
+  const removed = compareVersionsKeys(before, versionsKeys([]));
+  assert.equal(removed.failures.length, 1);
+  assert.match(removed.failures[0], /react\/src\/init\.ts: @sidekickdb\/react versions key is gone/);
+  const grown = versionsKeys([
+    ["client/packages/react/src/init.ts", "  '@sidekickdb/react': version,\n"],
+    ["client/packages/newfw/src/a.ts", "  '@sidekickdb/newfw': pkg.version,\n"],
   ]);
   const g = compareVersionsKeys(before, grown);
   assert.deepEqual(g.failures, []);
-  assert.equal(g.info.length, 1);
+  assert.deepEqual(g.info, [
+    "new versions key client/packages/newfw/src/a.ts: @sidekickdb/newfw",
+  ]);
+  // The rename itself: base under upstream's name, tree under SidekickDB's.
+  assert.deepEqual(compareVersionsKeys(upstream, before).failures, []);
 });
 
 test("a new enabled job that publishes fails; gated it passes", () => {

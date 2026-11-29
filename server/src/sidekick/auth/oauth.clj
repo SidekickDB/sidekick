@@ -37,7 +37,7 @@
    :emails-url "https://api.github.com/user/emails"
    :default-scope "read:user user:email"
    :headers {"Accept" "application/json"
-             "User-Agent" "InstantDB OAuth"}})
+             "User-Agent" "SidekickDB OAuth"}})
 
 (defn fetch-github-primary-email
   "Fetches the primary verified email from GitHub emails API response"

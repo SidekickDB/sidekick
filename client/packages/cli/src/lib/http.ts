@@ -37,7 +37,7 @@ export const withCommand = (command: string) => {
   ) =>
     client.pipe(
       HttpClient.mapRequest((r) =>
-        r.pipe(HttpClientRequest.setHeader(`X-Instant-Command`, command)),
+        r.pipe(HttpClientRequest.setHeader(`X-Sidekick-Command`, command)),
       ),
     );
 };
@@ -59,8 +59,8 @@ export const InstantHttpLive = Layer.effect(
       HttpClient.mapRequest((r) =>
         r.pipe(
           HttpClientRequest.prependUrl(baseUrl),
-          HttpClientRequest.setHeader('X-Instant-Source', 'instant-cli'),
-          HttpClientRequest.setHeader('X-Instant-Version', version),
+          HttpClientRequest.setHeader('X-Sidekick-Source', 'sidekick-cli'),
+          HttpClientRequest.setHeader('X-Sidekick-Version', version),
         ),
       ),
       HttpClient.transformResponse((r) => r.pipe(Effect.timeout('5 minutes'))),
