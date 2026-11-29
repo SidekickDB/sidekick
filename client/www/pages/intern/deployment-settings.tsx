@@ -895,7 +895,7 @@ function DeploymentSettingsContent() {
 
   const data = dashResponse.data;
   const configApp = data.apps.find(
-    (app) => app.id === data.instant_config_app_id,
+    (app) => app.id === data.sidekick_config_app_id,
   );
 
   if (!data.superuser) {

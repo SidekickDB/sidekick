@@ -87,7 +87,7 @@
        :else
        (let [left (b/get-in 'entity ["attrs" (str id)])]
          (if (= :date (:checked-data-type fwd-attr))
-           (b/call "instant_date_eq" left (normalize-date-literal! v-data))
+           (b/call "sidekick_date_eq" left (normalize-date-literal! v-data))
            (b/= left v-data)))))))
 
 (defn- where-cond->cel-expr!
@@ -196,19 +196,19 @@
 
 (def ^MapType entity-type (MapType/create SimpleType/STRING SimpleType/DYN))
 
-(def ^:private ^CelFunctionDecl instant-date-eq-fn-decl
+(def ^:private ^CelFunctionDecl sidekick-date-eq-fn-decl
   (CelFunctionDecl/newFunctionDeclaration
-   "instant_date_eq"
+   "sidekick_date_eq"
    (ucoll/array-of
     CelOverloadDecl
     [(CelOverloadDecl/newGlobalOverload
-      "_instant_date_eq_dyn_int"
+      "_sidekick_date_eq_dyn_int"
       SimpleType/BOOL
       (ucoll/array-of CelType [SimpleType/DYN SimpleType/INT]))])))
 
-(def ^:private ^CelFunctionBinding instant-date-eq-fn-binding
+(def ^:private ^CelFunctionBinding sidekick-date-eq-fn-binding
   (CelFunctionBinding/from
-   "_instant_date_eq_dyn_int"
+   "_sidekick_date_eq_dyn_int"
    [Object Long]
    (reify CelFunctionOverload
      (apply [_this args]
@@ -239,13 +239,13 @@
 (def ^:private ^CelCompiler instaql-topic-cel-compiler
   (-> (CelCompilerFactory/standardCelCompilerBuilder)
       (.addVar "entity" entity-type)
-      (.addFunctionDeclarations (ucoll/array-of CelFunctionDecl [instant-date-eq-fn-decl]))
+      (.addFunctionDeclarations (ucoll/array-of CelFunctionDecl [sidekick-date-eq-fn-decl]))
       (.setStandardMacros CelStandardMacro/STANDARD_MACROS)
       (.build)))
 
 (def ^:private ^CelRuntime instaql-topic-cel-runtime
   (-> (CelRuntimeFactory/standardCelRuntimeBuilder)
-      (.addFunctionBindings (ucoll/array-of CelFunctionBinding [instant-date-eq-fn-binding]))
+      (.addFunctionBindings (ucoll/array-of CelFunctionBinding [sidekick-date-eq-fn-binding]))
       (.build)))
 
 (defn eval-topic-program [program entity]

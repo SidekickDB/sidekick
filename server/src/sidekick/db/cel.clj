@@ -774,7 +774,7 @@
 
 ;; data.field returns `(DataKey. field {attr})`
 ;; if the field is defined in the attrs for the etype
-(deftype DataKey [data-key instant-attr]
+(deftype DataKey [data-key checked-attr]
   Object
   (toString [_this]
     (str data-key)))
@@ -1052,7 +1052,7 @@
                        :bool
                        (fn [v]
                          (let [[^DataKey x ^Boolean y] (if reverse? (reverse v) v)
-                               attr (.instant_attr x)]
+                               attr (.checked_attr x)]
                            (if (and (= :boolean (:checked-data-type attr))
                                     (:index? attr))
                              (WhereClause. {(.data_key x) {op y}})
@@ -1060,7 +1060,7 @@
                        :double
                        (fn [v]
                          (let [[^DataKey x ^Double y] (if reverse? (reverse v) v)
-                               attr (.instant_attr x)]
+                               attr (.checked_attr x)]
                            (if (and (= :number (:checked-data-type attr))
                                     (:index? attr))
                              (WhereClause. {(.data_key x) {op y}})
@@ -1068,7 +1068,7 @@
                        :int
                        (fn [v]
                          (let [[^DataKey x ^Long y] (if reverse? (reverse v) v)
-                               attr (.instant_attr x)]
+                               attr (.checked_attr x)]
                            (if (and (= :number (:checked-data-type attr))
                                     (:index? attr))
                              (WhereClause. {(.data_key x) {op y}})
@@ -1077,7 +1077,7 @@
                        :string
                        (fn [v]
                          (let [[^DataKey x ^String y] (if reverse? (reverse v) v)
-                               attr (.instant_attr x)]
+                               attr (.checked_attr x)]
                            (if (and (= :string (:checked-data-type attr))
                                     (:index? attr))
                              (WhereClause. {(.data_key x) {op y}})
@@ -1085,7 +1085,7 @@
                        :timestamp
                        (fn [v]
                          (let [[^DataKey x ^Timestamp y] (if reverse? (reverse v) v)
-                               attr (.instant_attr x)]
+                               attr (.checked_attr x)]
                            (if (and (= :date (:checked-data-type attr))
                                     (:index? attr))
                              (WhereClause. {(.data_key x) {op (proto/timestamp->instant y)}})
@@ -1331,7 +1331,7 @@
      :cel-return-type whereclause-cel-type
      :java-args [DataKey String]
      :impl (fn [[^DataKey x ^String y]]
-             (let [attr (.instant_attr x)]
+             (let [attr (.checked_attr x)]
                (if (and (= :string (:checked-data-type attr))
                         (:index? attr))
                  (WhereClause. {(.data_key x) {:$like (str y "%")}})
@@ -1345,7 +1345,7 @@
      :cel-return-type whereclause-cel-type
      :java-args [DataKey String]
      :impl (fn [[^DataKey x ^String y]]
-             (let [attr (.instant_attr x)]
+             (let [attr (.checked_attr x)]
                (if (and (= :string (:checked-data-type attr))
                         (:index? attr))
                  (WhereClause. {(.data_key x) {:$like (str "%" y)}})
@@ -1359,7 +1359,7 @@
      :cel-return-type whereclause-cel-type
      :java-args [DataKey String]
      :impl (fn [[^DataKey x ^String y]]
-             (let [attr (.instant_attr x)]
+             (let [attr (.checked_attr x)]
                (if (and (= :string (:checked-data-type attr))
                         (:index? attr))
                  (WhereClause. {(.data_key x) {:$like (str "%" y "%s")}})

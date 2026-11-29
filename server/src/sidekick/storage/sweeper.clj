@@ -8,7 +8,7 @@
    [sidekick.flags :as flags]
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
-   [sidekick.storage.s3 :as instant-s3]
+   [sidekick.storage.s3 :as sidekick-s3]
    [sidekick.util.s3 :as s3-util]
    [sidekick.util.tracer :as tracer])
   (:import
@@ -88,9 +88,9 @@
    (tracer/with-span! {:name "storage-sweeper/process-sweep!"}
      (let [files (claim-files! conn {:app-id app-id :limit limit})
            keys-to-delete
-           (mapv #(instant-s3/->object-key (:app_id %) (:location_id %)) files)]
+           (mapv #(sidekick-s3/->object-key (:app_id %) (:location_id %)) files)]
        (when (seq keys-to-delete)
-         (s3-util/delete-objects (instant-s3/s3-client) instant-s3/bucket-name keys-to-delete)
+         (s3-util/delete-objects (sidekick-s3/s3-client) sidekick-s3/bucket-name keys-to-delete)
          (delete-files! conn {:ids (mapv :id files)}))))))
 
 (defn warn-too-many-loops!

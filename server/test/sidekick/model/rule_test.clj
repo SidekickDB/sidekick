@@ -222,7 +222,7 @@
           :errors
           {:message
            "You cannot set field rules for `id`. Use myetype -> allow -> view instead"}}
-         (-> (test-util/instant-ex-data
+         (-> (test-util/sidekick-ex-data
               (rule/get-field-program!
                {:code {"myetype"
                        {"fields" {"id" "true"}}}}

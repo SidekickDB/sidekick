@@ -104,7 +104,7 @@
                 (testing "uniqueness failures leave the existing entity intact and insert nothing"
                   (let [other-eid (random-uuid)
                         before (stored-triples app-id eid)
-                        error (test-util/instant-ex-data
+                        error (test-util/sidekick-ex-data
                                 (insert! [[other-eid id-attr other-eid]
                                           [other-eid symbol-attr symbol]]))]
                     (is (= ::ex/record-not-unique (::ex/type error)))

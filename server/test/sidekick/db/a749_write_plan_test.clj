@@ -144,7 +144,7 @@
                               triples)
             failure-query (atom nil)
             do-execute! sql/do-execute!
-            failure (test-util/instant-ex-data
+            failure (test-util/sidekick-ex-data
                       (with-redefs [sql/do-execute!
                                     (fn [op conn query & args]
                                       (when (= :sidekick.db.model.triple/insert-multi! op)

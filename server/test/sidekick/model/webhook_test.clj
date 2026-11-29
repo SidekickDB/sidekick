@@ -398,7 +398,7 @@
         "The pg_size column should be the 12th column in the triples table")))
 
 (deftest enable-webhooks-config-flag-serializes-concurrent-updates
-  (let [config-app-id config/instant-config-app-id
+  (let [config-app-id config/sidekick-config-app-id
         attrs (attr-model/get-by-app-id config-app-id)
         setting-aid (:id (attr-model/seek-by-fwd-ident-name ["flags" "setting"] attrs))
         value-aid (:id (attr-model/seek-by-fwd-ident-name ["flags" "value"] attrs))

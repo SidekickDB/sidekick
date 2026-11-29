@@ -15,7 +15,7 @@
    [sidekick.reactive.ephemeral :as eph]
    [sidekick.reactive.store :as rs]
    [sidekick.storage.coordinator :as storage-coordinator]
-   [sidekick.storage.s3 :as instant-s3]
+   [sidekick.storage.s3 :as sidekick-s3]
    [sidekick.system-catalog :as system-catalog]
    [sidekick.system-catalog-ops :refer [query-op update-op]]
    [sidekick.util.async :as ua]
@@ -498,7 +498,7 @@
                         on-flush-to-file-error)))))
 
 (defn file-url [app-id location-id]
-  (instant-s3/create-signed-download-url! app-id location-id))
+  (sidekick-s3/create-signed-download-url! app-id location-id))
 
 (defn file->stream-file [file]
   (grpc/->StreamFile (:id file)
