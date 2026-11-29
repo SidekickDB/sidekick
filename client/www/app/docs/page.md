@@ -31,8 +31,8 @@ npx create-sidekick-app --vite-react
 To create a new Next project, fire up your terminal and run the following:
 
 ```shell {% showCopy=true %}
-npx create-next-app instant-demo --tailwind --yes
-cd instant-demo
+npx create-next-app sidekick-demo --tailwind --yes
+cd sidekick-demo
 npm run dev
 ```
 

@@ -10,8 +10,8 @@ You can use SidekickDB with plain ol' JavaScript/TypeScript too. You may find th
 To use SidekickDB in a brand new project, fire up your terminal and set up a new project with Vite.
 
 ```shell {% showCopy=true %}
-npx create-vite@latest -t vanilla-ts instant-vanilla
-cd instant-vanilla
+npx create-vite@latest -t vanilla-ts sidekick-vanilla
+cd sidekick-vanilla
 npm i @sidekickdb/core
 npm run dev
 ```
@@ -21,7 +21,7 @@ Now open up `src/main.ts` in your favorite editor and replace the entirety of th
 ```javascript {% showCopy=true %}
 import { init, i, id, InstaQLEntity } from "@sidekickdb/core";
 
-// Instant app
+// SidekickDB app
 const APP_ID = "__APP_ID__";
 
 // Optional: Declare your schema!

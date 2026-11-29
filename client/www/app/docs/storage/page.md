@@ -13,8 +13,8 @@ You can store images, videos, documents, and any other file type.
 Let's build a full example of how to upload and display a grid of images:
 
 ```shell {% showCopy=true %}
-npx create-next-app instant-storage --tailwind --yes
-cd instant-storage
+npx create-next-app sidekick-storage --tailwind --yes
+cd sidekick-storage
 npm i @sidekickdb/react
 ```
 
@@ -314,7 +314,7 @@ console.log(data)
       "id": fileId,
       "path": "demo.png"
       // You can use this URL to serve the file
-      "url": "https://instant-storage.s3.amazonaws.com/...",
+      "url": "https://sidekick-storage.s3.amazonaws.com/...",
       "content-type": "image/png",
       "content-disposition": "attachment; filename=\"demo.png\"",
     },
@@ -452,9 +452,6 @@ async function uploadImage(file: File) {
   }
 }
 ```
-
-[Check out this repo](https://github.com/jsventures/instant-storage-avatar-example)
-for a more detailed example showing how you may leverage links to implement an avatar upload feature.
 
 ## Using Storage with React Native
 

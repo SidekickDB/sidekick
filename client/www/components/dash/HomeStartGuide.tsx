@@ -23,7 +23,7 @@ function toDirectoryName(title: string): string {
     .replace(/-+/g, '-') // Collapse multiple hyphens into one
     .replace(/^-|-$/g, ''); // Remove leading/trailing hyphens
 
-  return dirName || 'instant-app'; // Fall back to 'instant-app' if result is empty
+  return dirName || 'sidekick-app'; // Fall back to 'sidekick-app' if result is empty
 }
 
 function randomInRange(min: number, max: number) {

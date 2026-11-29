@@ -3,7 +3,7 @@ import { simulateReadableStream } from 'ai';
 import { NodeHtmlMarkdown } from 'node-html-markdown';
 
 const wikiHeaders = {
-  // SidekickDB: do not name Instant as the contact for these requests.
+  // SidekickDB: do not name upstream as the contact for these requests.
   'User-Agent':
     'SidekickDB-ChatExample/1.0 (https://github.com/SidekickDB/sidekick)',
 };

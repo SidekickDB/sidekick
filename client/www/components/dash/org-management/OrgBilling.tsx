@@ -18,10 +18,9 @@ import {
 } from '@/components/ui';
 import { OrgWorkspace } from '@/lib/hooks/useWorkspace';
 
+// SidekickDB: only the self-hosted message; the other asked for upstream's Discord.
 function stripeErrorMessage() {
-  return isSelfHosted
-    ? 'Failed to connect w/ Stripe! Try again or contact your deployment administrator if this persists.'
-    : 'Failed to connect w/ Stripe! Try again or ping us on Discord if this persists.';
+  return 'Failed to connect w/ Stripe! Try again or contact your deployment administrator if this persists.';
 }
 
 async function createPortalSession(orgId: string, token: string) {

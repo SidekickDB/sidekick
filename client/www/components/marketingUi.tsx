@@ -38,7 +38,7 @@ const products: Product[] = [
     id: 'sync',
     name: 'Sync Engine',
     tagline:
-      'Every feature feels instant, is collaborative, and works offline.',
+      'Every feature feels immediate, is collaborative, and works offline.',
   },
   {
     id: 'storage',
@@ -48,7 +48,7 @@ const products: Product[] = [
   {
     id: 'admin-sdk',
     name: 'Admin SDK',
-    tagline: 'Use Instant on your backend',
+    tagline: 'Use SidekickDB on your backend',
   },
 ];
 
@@ -183,7 +183,7 @@ export function LogoType({
           className="z-10 font-mono text-[20px] font-bold"
           transition={{ type: 'tween', ease: 'easeOut', duration: 0.2 }}
         >
-          instant
+          sidekickdb
         </motion.div>
         <LogoIcon size="mini" className="z-20" />
       </Link>
@@ -207,7 +207,7 @@ export function LogoType({
             : 'max-w-[7.5rem] [transform:perspective(260px)_rotateY(0deg)] opacity-100',
         )}
       >
-        <HeadingBrand>instant</HeadingBrand>
+        <HeadingBrand>sidekickdb</HeadingBrand>
       </span>
     </Link>
   );
@@ -500,12 +500,11 @@ export function LandingFooter() {
           className={clsx(`flex flex-col gap-6 md:flex-row md:justify-between`)}
         >
           <div className="flex flex-col gap-2 md:gap-0">
-            <div>Instant</div>
-            <div>Engineered in San Francisco</div>
+            <div>SidekickDB</div>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             <NavLink href="/hiring">Hiring</NavLink>
-            {/* SidekickDB: no link to Instant's Discord. */}
+            {/* SidekickDB: no link to upstream's Discord. */}
             <NavLink href="https://github.com/SidekickDB/sidekick">
               GitHub
             </NavLink>

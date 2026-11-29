@@ -24,8 +24,8 @@ import { rosePineDawnColors as c } from '@/lib/rosePineDawnTheme';
 // -----------
 
 const overviewSteps = [
-  'Login to Instant in the terminal',
-  'Scaffold a starter Instant app',
+  'Login to SidekickDB in the terminal',
+  'Scaffold a starter SidekickDB app',
   'Prompt an LLM to build us an app (This is the fun part!)',
   'Deploy the app to Vercel',
 ];
@@ -64,7 +64,7 @@ const examplePrompts = [
   {
     title: 'Trivia Game',
     content:
-      'Use InstantDB to create a trivia game with multiple-choice questions, score tracking, and category selection. Players should see immediate feedback on answers, track their high scores, and compete on a leaderboard.\n\nKeep the code to < 1000 lines.\n\nSeed with 30-40 questions across categories like "Science", "History", "Sports", and "Entertainment".',
+      'Use SidekickDB to create a trivia game with multiple-choice questions, score tracking, and category selection. Players should see immediate feedback on answers, track their high scores, and compete on a leaderboard.\n\nKeep the code to < 1000 lines.\n\nSeed with 30-40 questions across categories like "Science", "History", "Sports", and "Entertainment".',
   },
   {
     title: 'Job Board',
@@ -89,7 +89,7 @@ const debuggingItems: {
           you that you can just copy and paste to your agent to fix.
         </p>
         <p>
-          {/* SidekickDB: issues on GitHub instead of Instant's Discord. */}
+          {/* SidekickDB: issues on GitHub instead of upstream's Discord. */}
           If you encounter an issue not listed below please feel free to let us
           know via the feedback tool at the bottom of this page or with an{' '}
           <a
@@ -507,7 +507,7 @@ function DebuggingSection() {
 // Page
 // -----------
 
-const pageTitle = 'Whirlwind tour: Build a full-stack app with InstantDB';
+const pageTitle = 'Whirlwind tour: Build a full-stack app with SidekickDB';
 
 export default function Tutorial() {
   const [selectedPmIndex, setSelectedPmIndex] = useLocalStorage<number>(
@@ -526,7 +526,7 @@ export default function Tutorial() {
             <SectionTitle>{pageTitle}</SectionTitle>
             <p className="mt-6 text-lg text-gray-700">
               In this tutorial we'll walk through creating a full-stack app with
-              InstantDB.{' '}
+              SidekickDB.{' '}
               <b>
                 Within 5-10 minutes you'll have an app that runs on your
                 computer
@@ -557,7 +557,7 @@ export default function Tutorial() {
               <div className="mb-3 text-lg font-medium text-orange-600">
                 Step 1
               </div>
-              <Subheading>Log in to Instant via @sidekickdb/cli</Subheading>
+              <Subheading>Log in to SidekickDB via @sidekickdb/cli</Subheading>
               <div className="mt-4 space-y-4 text-lg text-gray-700">
                 <p>
                   As a first step let's make sure you're logged in. Run the
@@ -575,7 +575,7 @@ export default function Tutorial() {
               </div>
               <p className="mt-4 text-lg text-gray-700">
                 This will open up a browser window where you can log in to your
-                Instant account or sign up if you don't have one yet.
+                SidekickDB account or sign up if you don't have one yet.
               </p>
             </div>
           </AnimateIn>
@@ -586,7 +586,7 @@ export default function Tutorial() {
               <div className="mb-3 text-lg font-medium text-orange-600">
                 Step 2
               </div>
-              <Subheading>Scaffold a starter instant app</Subheading>
+              <Subheading>Scaffold a starter SidekickDB app</Subheading>
               <div className="mt-4 space-y-4 text-lg text-gray-700">
                 <p>
                   Now that you're authenticated any app you make will persist
@@ -595,7 +595,7 @@ export default function Tutorial() {
                 <p>
                   As a next step we'll use <b>create-sidekick-app</b>, our CLI
                   tool, which makes it super easy to get started with a new
-                  Instant project. Run the following in your terminal.
+                  SidekickDB project. Run the following in your terminal.
                 </p>
               </div>
               <div className="mt-6">
@@ -726,11 +726,11 @@ export default function Tutorial() {
                   href="/dash"
                   className="text-blue-600 underline hover:text-blue-800"
                 >
-                  Instant dashboard
+                  SidekickDB dashboard
                 </a>{' '}
                 and see your data in the Explorer tab as you interact with your
                 app.
-                {/* SidekickDB: no links to Instant's X account. */}
+                {/* SidekickDB: no links to upstream's X account. */}
               </SectionSubtitle>
             </AnimateIn>
 

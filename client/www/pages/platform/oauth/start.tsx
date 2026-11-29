@@ -10,7 +10,7 @@ import { InstantIssue } from '@/lib/types';
 import { useEffect, useRef, useState } from 'react';
 
 /*
-  This is the page an Instant user will see when a platform
+  This is the page a SidekickDB user will see when a platform
   OAuth app wants them to grant access to their account.
 */
 
@@ -21,13 +21,13 @@ function InvalidRedirect({
   explanation: string;
   error?: unknown;
 }) {
-  const instantError = error
+  const serverError = error
     ? messageFromInstantError(error as InstantIssue)
     : null;
   return (
     <div className="flex h-full items-center justify-center p-4">
       <div className="flex max-w-sm flex-col gap-4">
-        {/* SidekickDB: plain-text name instead of Instant's logo. */}
+        {/* SidekickDB: plain-text name instead of upstream's logo. */}
         <span className="inline-flex items-center space-x-2">
           <span className="font-mono text-sm text-gray-400">SidekickDB</span>
         </span>
@@ -37,10 +37,10 @@ function InvalidRedirect({
             It looks like you're trying to give an external service access to
             your SidekickDB account, but {explanation}.
           </p>
-          {instantError ? (
-            <p className="border-l-4 pl-2">{instantError}</p>
+          {serverError ? (
+            <p className="border-l-4 pl-2">{serverError}</p>
           ) : null}
-          {/* SidekickDB: no link to Instant's Discord. */}
+          {/* SidekickDB: no link to upstream's Discord. */}
           <p>
             Please go back and try again, or contact your deployment
             administrator with details.
@@ -149,7 +149,7 @@ function OAuthForm({ redirectId }: { redirectId: string }) {
   return (
     <div className="flex h-full items-center justify-center p-4">
       <div className="flex max-w-sm flex-col gap-4">
-        {/* SidekickDB: plain-text name instead of Instant's logo. */}
+        {/* SidekickDB: plain-text name instead of upstream's logo. */}
         <span className="inline-flex items-center space-x-2">
           <span className="font-mono text-sm text-gray-400">SidekickDB</span>
         </span>

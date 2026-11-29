@@ -27,7 +27,7 @@ The fields must be optional attributes on `$users`, and `$users` must have a `cr
 import React, { useState } from 'react';
 import { init, User } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });
 
@@ -91,7 +91,7 @@ Here is a full example using magic code auth:
 import React, { useState } from 'react';
 import { init, User } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });
 

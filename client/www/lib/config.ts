@@ -4,7 +4,6 @@ export const isBrowser = typeof window != 'undefined';
 
 export const isDev = process.env.NODE_ENV === 'development';
 
-const isStaging = process.env.NEXT_PUBLIC_STAGING === 'true';
 export const isSelfHosted = process.env.NEXT_PUBLIC_SELF_HOSTED === 'true';
 // SidekickDB: Google Analytics loads only for a build that sets its id.
 export const googleAnalyticsId = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID;
@@ -91,9 +90,9 @@ if (devBackend && isBrowser) {
   }
 }
 
-const defaultApiURI = devBackend
-  ? `http://localhost:${localPort}`
-  : `https://${isStaging ? 'api-staging' : 'api'}.instantdb.com`;
+// SidekickDB: a build that is not self-hosted talks to the local server; there
+// is no hosted or staging backend to fall back to.
+const defaultApiURI = `http://localhost:${localPort}`;
 
 function getSelfHostedConfig() {
   const apiURI = getRuntimeApiURI();
@@ -217,6 +216,4 @@ export const localStorageFlagPrefix = `__instant__flag__`;
 
 export const cliOauthParamName = '_cli_oauth_ticket';
 
-export const instantRepo = 'instantdb/instant';
-
-// SidekickDB: no invite links to Instant's Discord.
+// SidekickDB: no invite links to upstream's Discord.

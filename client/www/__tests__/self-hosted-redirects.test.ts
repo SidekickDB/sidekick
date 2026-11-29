@@ -69,7 +69,7 @@ test.each([
   '/discord',
   '/opengraph-image',
   '/api/docs-og',
-  '/essays/instant_team_joins_openai',
+  '/essays/an-essay',
   '/intern/emails',
   '/intern/emails/feb2026',
   '/intern/investor_updates',

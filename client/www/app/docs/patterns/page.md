@@ -174,7 +174,7 @@ via a CDN through [unpkg](https://www.unpkg.com/@sidekickdb/core/).
 <!-- Use SidekickDB like normal -->
 <script>
   const { init, id } = instant;
-  // Instant app
+  // SidekickDB app
   const APP_ID = '__APP_ID__';
   const db = init({ apiURI: '__API_URI__', appId: APP_ID });
 
@@ -197,7 +197,7 @@ Local ids are especially useful for features like "guest" mode. You need an iden
 ```js
 import { init } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });
 
@@ -211,7 +211,7 @@ Or a handy hook if you're inside React:
 ```js
 import { init } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });
 

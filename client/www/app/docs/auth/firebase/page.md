@@ -55,7 +55,7 @@ import {
 } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });

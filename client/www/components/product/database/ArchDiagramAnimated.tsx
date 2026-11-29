@@ -279,11 +279,11 @@ const connectionLines = [
 ];
 
 // Centered at app vertical center (y=172)
-const instantToAppLines = ['M 325 165 L 545 165', 'M 325 180 L 545 180'];
+const sidekickToAppLines = ['M 325 165 L 545 165', 'M 325 180 L 545 180'];
 
 // ─── Component ──────────────────────────────────────────
 
-type Phase = 'idle' | 'lines-out' | 'converge' | 'instant' | 'instant-lines';
+type Phase = 'idle' | 'lines-out' | 'converge' | 'sidekick' | 'sidekick-lines';
 
 export function ArchDiagramAnimated() {
   const [phase, setPhase] = useState<Phase>('idle');
@@ -306,8 +306,8 @@ export function ArchDiagramAnimated() {
     let t = 0;
     schedule(() => setPhase('lines-out'), (t += 100));
     schedule(() => setPhase('converge'), (t += 400));
-    schedule(() => setPhase('instant'), (t += 600));
-    schedule(() => setPhase('instant-lines'), (t += 300));
+    schedule(() => setPhase('sidekick'), (t += 600));
+    schedule(() => setPhase('sidekick-lines'), (t += 300));
   }, [phase, schedule]);
 
   const reset = useCallback(() => {
@@ -317,9 +317,11 @@ export function ArchDiagramAnimated() {
 
   const isIdle = phase === 'idle';
   const linesOut = !isIdle;
-  const isConverging = ['converge', 'instant', 'instant-lines'].includes(phase);
-  const showInstant = ['instant', 'instant-lines'].includes(phase);
-  const showInstantLines = phase === 'instant-lines';
+  const isConverging = ['converge', 'sidekick', 'sidekick-lines'].includes(
+    phase,
+  );
+  const showSidekick = ['sidekick', 'sidekick-lines'].includes(phase);
+  const showSidekickLines = phase === 'sidekick-lines';
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -329,14 +331,14 @@ export function ArchDiagramAnimated() {
         <motion.button
           onClick={isIdle ? activate : linesOut ? reset : undefined}
           animate={
-            showInstantLines
+            showSidekickLines
               ? { rotate: [0, -4, 4, -2, 2, 0], scale: [1, 1.08, 1] }
               : isIdle
                 ? { rotate: [0, -1.5, 1.5, -0.5, 0], scale: 1 }
                 : { rotate: 0, scale: 1 }
           }
           transition={
-            showInstantLines
+            showSidekickLines
               ? { duration: 0.6, ease: 'easeOut' }
               : isIdle
                 ? {
@@ -371,7 +373,7 @@ export function ArchDiagramAnimated() {
                 transition={{ duration: 0.25 }}
               >
                 <span>🎉</span>
-                With Instant
+                With SidekickDB
               </motion.span>
             ) : (
               <motion.span
@@ -397,7 +399,7 @@ export function ArchDiagramAnimated() {
                     fill="white"
                   />
                 </svg>
-                Add Instant
+                Add SidekickDB
               </motion.span>
             )}
           </AnimatePresence>
@@ -456,11 +458,11 @@ export function ArchDiagramAnimated() {
         {/* App screen (always visible) */}
         <AppScreen />
 
-        {/* Instant logo */}
+        {/* SidekickDB logo */}
         <AnimatePresence>
-          {showInstant && (
+          {showSidekick && (
             <motion.g
-              key="instant-logo"
+              key="sidekick-logo"
               initial={{ opacity: 0, scale: 0.05 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
@@ -492,18 +494,18 @@ export function ArchDiagramAnimated() {
           )}
         </AnimatePresence>
 
-        {/* Lines from Instant to App */}
-        {instantToAppLines.map((d, i) => (
+        {/* Lines from SidekickDB to App */}
+        {sidekickToAppLines.map((d, i) => (
           <path
-            key={`instant-line-${i}`}
+            key={`sidekick-line-${i}`}
             d={d}
             fill="none"
             stroke="#1d1d1d"
             strokeWidth={1.5}
             strokeLinejoin="round"
             style={{
-              opacity: showInstantLines ? 1 : 0,
-              transition: showInstantLines
+              opacity: showSidekickLines ? 1 : 0,
+              transition: showSidekickLines
                 ? `opacity 0.5s ease-out ${i * 0.1}s`
                 : 'opacity 0.3s ease-in',
             }}
