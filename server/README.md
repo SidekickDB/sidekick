@@ -135,7 +135,7 @@ Server https address is https://dev.instantdb.com:8889
 
 # Config
 
-If you want to make any changes to your configuration, update the `resources/config/override.edn` file that was created when you ran `make docker-compose` or `make bootstrap-oss`. `src/sidekick/config_edn.clj` has a spec that describes the data for the file, or you can look at `resources/config/dev.edn` for an example.
+If you want to make any changes to your configuration, update the `resources/config/override.edn` file that was created when you ran `make docker-compose` or `make bootstrap-oss`. `src/sidekick/config_edn.clj` has a spec that describes the data for the file. Without `override.edn` the server stops at start and asks you to run `make bootstrap-oss`.
 
 # Questions?
 

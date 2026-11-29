@@ -87,6 +87,16 @@
                         (when params
                           {:query (uri/map->query-string (first params))})))))
 
+(defn oss-override-config
+  "A fresh OSS override config with newly generated keys."
+  []
+  (crypt-util/register-aead)
+  (crypt-util/register-signature)
+  {:aead-keyset {:encrypted? false
+                 :json (crypt-util/generate-unencrypted-aead-keyset)}
+   :webhook-keyset {:encrypted? false
+                    :json (crypt-util/generate-webhook-signing-key)}})
+
 (defn generate-override-config
   "Writes a fresh OSS override config. Set OVERRIDE_CONFIG_PATH to write outside
   resources/config/override.edn, e.g. when creating a Docker Swarm secret."
@@ -94,15 +104,8 @@
   (let [path (or (System/getenv "OVERRIDE_CONFIG_PATH")
                  override-config-path)]
     (io/make-parents path)
-    (crypt-util/register-aead)
-    (crypt-util/register-signature)
     (println "Writing config file to" path)
-    (spit path
-          (pr-str
-           {:aead-keyset {:encrypted? false
-                          :json (crypt-util/generate-unencrypted-aead-keyset)}
-            :webhook-keyset {:encrypted? false
-                             :json (crypt-util/generate-webhook-signing-key)}}))))
+    (spit path (pr-str (oss-override-config)))))
 
 (defn ensure-override-config
   "Creates an OSS override config when one does not exist."

@@ -15,15 +15,24 @@
 ;; Nav to the install link, add it to your server
 ;; You'll need to manually add the bot to private channels, too
 
+;; SidekickDB: a message goes out only when the token and the channel's id
+;; (SIDEKICK_DISCORD_*_CHANNEL_ID, no defaults) are both set.
+(defn sendable? [channel-id]
+  (boolean (and (config/discord-enabled?) channel-id)))
+
+(defn- record-disabled! [message]
+  (tracer/with-span! {:name "discord/send-disabled"
+                      :attributes {:message message}}
+    (tracer/record-info!
+     {:name "discord-send-disabled"
+      :attributes
+      {:msg
+       (str "Discord is disabled: set secret-discord-token in the config and "
+            "the channel's SIDEKICK_DISCORD_*_CHANNEL_ID to enable it.")}})))
+
 (defn send! [channel-id message]
-  (if-not (config/discord-enabled?)
-    (tracer/with-span! {:name "discord/send-disabled"
-                        :attributes {:message message}}
-      (tracer/record-info!
-       {:name "discord-send-disabled"
-        :attributes
-        {:msg
-         "Discord is disabled, add secret-discord-token to config to enable."}}))
+  (if-not (sendable? channel-id)
+    (record-disabled! message)
     (tracer/with-span! {:name "discord/send"
                         :attributes {:message message}}
       (clj-http/post
@@ -39,14 +48,8 @@
 
 (defn send-with-files!
   [channel-id files message]
-  (if-not (config/discord-enabled?)
-    (tracer/with-span! {:name "discord/send-disabled"
-                        :attributes {:message message}}
-      (tracer/record-info!
-       {:name "discord-send-disabled"
-        :attributes
-        {:msg
-         "Discord is disabled, add secret-discord-token to config to enable."}}))
+  (if-not (sendable? channel-id)
+    (record-disabled! message)
     (tracer/with-span! {:name "discord/send-with-files"
                         :attributes {:message message}}
       (clj-http/post
@@ -85,9 +88,10 @@
                              (tracer/record-exception-span! t {:name "send-discord-message"}))))))
 
 (defn send-error-async! [message]
-  (send-async! (if (= :prod (config/get-env))
-                 config/discord-errors-channel-id
-                 config/discord-debug-channel-id)
+  ;; SidekickDB: there is no :prod environment; the errors channel when set,
+  ;; else the debug channel.
+  (send-async! (or config/discord-errors-channel-id
+                   config/discord-debug-channel-id)
                message))
 
 (comment

@@ -134,10 +134,18 @@ export const REMOVED_SITE_PATHS = [
   "client/www/recipes.ts",
 ];
 
+// Upstream's own server configuration (its KMS keys, encrypted secrets and
+// database), deleted from SidekickDB.
+export const REMOVED_CONFIG_PATHS = [
+  "server/resources/config/dev.edn",
+  "server/resources/config/prod.edn",
+  "server/resources/config/staging.edn",
+];
+
 /** Tracked files under a REMOVED_PATHS entry, as failures. */
 export function removedPathFindings(
   files,
-  removed = [...REMOVED_PATHS, ...REMOVED_SITE_PATHS],
+  removed = [...REMOVED_PATHS, ...REMOVED_SITE_PATHS, ...REMOVED_CONFIG_PATHS],
 ) {
   return files
     .filter((f) =>
@@ -981,6 +989,36 @@ export function scanAddedLines(diff) {
   return out;
 }
 
+// Upstream's AWS account and KMS key URLs must not come back to the server.
+const UPSTREAM_ACCOUNT_RE = /597134865416|aws-kms:\/\//;
+
+/** Added lines under server/ in a unified diff (-U0) naming them, as failures. */
+export function upstreamAccountFindings(diff) {
+  const out = [];
+  let file = null;
+  let line = 0;
+  for (const l of diff.split("\n")) {
+    const f = l.match(/^\+\+\+ b\/(.*)$/);
+    if (f) {
+      file = f[1];
+      continue;
+    }
+    const h = l.match(/^@@ -\d+(?:,\d+)? \+(\d+)/);
+    if (h) {
+      line = Number(h[1]);
+      continue;
+    }
+    if (l.startsWith("+") && !l.startsWith("+++")) {
+      if (file?.startsWith("server/") && UPSTREAM_ACCOUNT_RE.test(l))
+        out.push(
+          `${file}:${line}: names upstream's AWS account or a KMS key URL (aws-kms://); SidekickDB's server has no default in upstream's account`,
+        );
+      line++;
+    }
+  }
+  return out;
+}
+
 export function checkInstantHosts(base, root) {
   const diff = git(["diff", "--no-color", "--no-ext-diff", "-U0", base, "--"], {
     cwd: root,
@@ -1198,6 +1236,15 @@ export function runChecks({
   } catch (e) {
     failures.push(e.message);
   }
+
+  failures.push(
+    ...upstreamAccountFindings(
+      git(["diff", "--no-color", "--no-ext-diff", "-U0", base, "--", "server"], {
+        cwd: root,
+        raw: true,
+      }),
+    ),
+  );
 
   const hosts = checkInstantHosts(base, root);
   review.hosts = hosts;

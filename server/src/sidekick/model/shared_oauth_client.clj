@@ -3,8 +3,8 @@
    they can test OAuth (Google, etc.) without setting up their own
    client in the provider's console.
 
-   Credentials live in the per-env config files
-   (`resources/config/{dev,staging,prod}.edn`) under
+   Credentials live in the config file
+   (`resources/config/override.edn`) under
    `:shared-oauth-clients`. They are decrypted once at startup alongside
    every other config secret, so the runtime lookup is an in-process
    read with no DB round-trip.
