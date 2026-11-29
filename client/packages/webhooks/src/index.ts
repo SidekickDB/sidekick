@@ -490,7 +490,7 @@ function parseSignatureHeader(h: string): {
 // it, and within the tolerance in both directions.
 function validateT(receivedAt: Date, t: string, tolerance: number): void {
   if (!/^[0-9]{1,12}$/.test(t)) {
-    throw new InstantError('Invalid timestamp in Sidekick-Signature header.', {
+    throw new SidekickError('Invalid timestamp in Sidekick-Signature header.', {
       t,
     });
   }
@@ -503,7 +503,7 @@ function validateT(receivedAt: Date, t: string, tolerance: number): void {
     });
   }
   if (-age > tolerance) {
-    throw new InstantError('Webhook signature timestamp is in the future', {
+    throw new SidekickError('Webhook signature timestamp is in the future', {
       tolerance,
       receivedAt,
       t,
@@ -624,7 +624,7 @@ function resultWithin<T>(
 }
 
 function keysUnavailable(apiURI: string) {
-  return new InstantError('Could not fetch signing keys, try again later', {
+  return new SidekickError('Could not fetch signing keys, try again later', {
     apiURI,
   });
 }
@@ -642,7 +642,7 @@ function jwksState(apiURI: string): JwksState {
 class KeySetUnavailable extends Error {}
 
 function keyNotConfirmed(kid: string) {
-  return new InstantError(
+  return new SidekickError(
     'Could not confirm the signing key, try again later',
     { kid },
   );
@@ -717,7 +717,7 @@ async function jwksKeys(
   }
   const keys = fetchJwks().then((jwks) => {
     if (!Array.isArray(jwks?.keys)) {
-      throw new InstantError('The signing key set has no keys array', {
+      throw new SidekickError('The signing key set has no keys array', {
         apiURI,
       });
     }
@@ -1157,7 +1157,7 @@ export class Webhooks<Schema extends SidekickSchemaDef<any, any, any>> {
     }
     dropCachedKey(this.apiURI, kid, cached);
     if (!published) {
-      throw new InstantError('Signing key is no longer published', { kid });
+      throw new SidekickError('Signing key is no longer published', { kid });
     }
     const res = {
       ...(await importKey(published)),
@@ -1273,7 +1273,7 @@ export class Webhooks<Schema extends SidekickSchemaDef<any, any, any>> {
       !Number.isFinite(tolerance) ||
       tolerance < 0
     ) {
-      throw new InstantError(
+      throw new SidekickError(
         'Invalid tolerance option: expected a finite number of seconds, 0 or more',
         { tolerance },
       );
@@ -1284,7 +1284,7 @@ export class Webhooks<Schema extends SidekickSchemaDef<any, any, any>> {
       !(receivedAt instanceof Date) ||
       !Number.isFinite(receivedAt.getTime())
     ) {
-      throw new InstantError(
+      throw new SidekickError(
         'Invalid receivedAt option: expected a valid Date',
         {
           receivedAt,
