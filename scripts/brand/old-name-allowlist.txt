@@ -23,17 +23,17 @@ text | .claude/** | - | permanent | the upstream write guard and the agent rules
 text | .git-blame-ignore-revs | - | permanent | history: link to the upstream pull request that reformatted the tree
 path | server/resources/migrations/** | - | permanent | applied migrations are history
 text | server/resources/migrations/** | - | permanent | applied migrations are history
-text | scripts/bench/self-hosted/results/*.json | - | permanent | recorded benchmark results
+text | scripts/bench/self-hosted/results/** | - | permanent | recorded benchmark results
 text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b | permanent | the JDK class java.time.Instant
 
 ## environment variables: card "Remove Instant: INSTANT_* environment variables to SIDEKICK_*"
 done-text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
 
 ## wire: card "Remove Instant: wire identifiers (headers, session keys, channel, User-Agent)"
-text | ** | [Xx]-[Ii]nstant-[A-Za-z-]+ | wire | request and response headers
-text | ** | [Ii]nstant-(Signature|[A-Za-z]+-[Vv]ersion) | wire | signature and version headers
-text | client/packages/** | @instantdb/[a-z-]+|'@instantdb' | wire | session version keys, BroadcastChannel name
-text | server/** | @instantdb/[a-z-]+ | wire | session version keys
+done-text | ** | [Xx]-[Ii]nstant-[A-Za-z-]+ | wire | request and response headers
+done-text | ** | [Ii]nstant-(Signature|[A-Za-z]+-[Vv]ersion) | wire | signature and version headers
+text | client/packages/** | @instantdb/[a-z-]+|'@instantdb' | wire | the CLI's legacy-project detection and aliasing
+done-text | server/** | @instantdb/[a-z-]+ | wire | server/flags-config and server/Makefile
 
 ## browser storage: card "Remove Instant: browser and device storage names, with migration"
 text | client/packages/** | instant[_-](\$\{|user_)|'instant_user_'|__instant[A-Za-z_:]* | browser storage | store, cookie and flag names
