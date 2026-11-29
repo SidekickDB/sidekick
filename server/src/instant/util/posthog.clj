@@ -51,9 +51,9 @@
 
 (defn extract-source
   "Extract source identifier from request headers.
-   e.g: instant-cli, create-instant-app, platform-sdk, dashboard, etc."
+   e.g: sidekick-cli, create-sidekick-app, platform-sdk, dashboard, etc."
   [request]
-  (or (get-in request [:headers "x-instant-source"])
+  (or (get-in request [:headers "x-sidekick-source"])
       "unknown"))
 
 (defn req->auth-user
@@ -74,20 +74,20 @@
      :email       email
      :user-id     id
      :source      (extract-source request)
-     :version     (get headers "x-instant-version")
-     :command     (get headers "x-instant-command")
+     :version     (get headers "x-sidekick-version")
+     :command     (get headers "x-sidekick-command")
      :ip          (extract-client-ip request)}))
 
 (defn extract-metadata
-  "Extract optional JSON metadata from X-Instant-Metadata header.
+  "Extract optional JSON metadata from X-Sidekick-Metadata header.
    Returns empty map if header is missing or invalid JSON.
 
    Clients can send arbitrary key-value pairs via this header, e.g.:
-   X-Instant-Metadata: {'template': 'expo', 'aiTool': 'claude'}
+   X-Sidekick-Metadata: {'template': 'expo', 'aiTool': 'claude'}
 
    Callers should explicitly merge this into extra-properties"
   [request]
-  (if-let [metadata-str (get-in request [:headers "x-instant-metadata"])]
+  (if-let [metadata-str (get-in request [:headers "x-sidekick-metadata"])]
     (try
       (json/read-str metadata-str :key-fn keyword)
       (catch Exception _

@@ -86,9 +86,9 @@
 (defn pending-handler-count [session]
   (-> session :session/socket :pending-handlers deref count))
 
-(def core-version-key (keyword "@instantdb/core"))
-(def react-version-key (keyword "@instantdb/react"))
-(def react-native-version-key (keyword "@instantdb/react-native"))
+(def core-version-key (keyword "@sidekickdb/core"))
+(def react-version-key (keyword "@sidekickdb/react"))
+(def react-native-version-key (keyword "@sidekickdb/react-native"))
 
 (def patch-presence-min-version
   (semver/parse "v0.17.5"))
@@ -130,13 +130,13 @@
            :creator-id (-> creator :id)
            :creator-email (-> creator :email)}
     (get versions react-version-key)
-    (assoc "@instantdb/react" (get versions react-version-key))
+    (assoc "@sidekickdb/react" (get versions react-version-key))
 
     (get versions react-native-version-key)
-    (assoc "@instantdb/react-native" (get versions react-native-version-key))
+    (assoc "@sidekickdb/react-native" (get versions react-native-version-key))
 
     (get versions core-version-key)
-    (assoc "@instantdb/core" (get versions core-version-key))))
+    (assoc "@sidekickdb/core" (get versions core-version-key))))
 
 ;; -------
 ;; init

@@ -746,18 +746,16 @@ Runner forms: `npx @sidekickdb/cli`, `pnpm dlx --package=@sidekickdb/cli sidekic
 Old names that stay on purpose (the allowlist and guards in
 `scripts/upstream/rename.mjs`):
 
-- wire identifiers: session `versions` keys such as `'@instantdb/core': version`,
-  the `X-Instant-Source` header values, the CLI `User-Agent` and the
-  `instant-cli-version` header, `BroadcastChannel('@instantdb')`, Effect
-  `Context.Tag` ids such as `instant-cli/new/...`;
 - legacy-project detection and aliasing in the CLI (`projectInfo.ts`,
   `loadConfig.ts`, `findConfigCandidates.ts`, `legacyPackageCompat.test.ts`);
-- the `instant-cli` binary alias in `client/packages/cli/package.json`.
+- the `instant-cli` binary alias in `client/packages/cli/package.json`;
+- Effect `Context.Tag` ids such as `instant-cli/new/...` (internal, `GUARDS`).
 
 Never renamed (excluded paths; environment variables and moved paths are the
 exceptions, see "Configuration names" and "Moved paths"): `server/`
 (including `server/flags-config`), `self-hosting/`, `.github/`, `LICENSE.md`,
-`UPSTREAM.md`, `scripts/upstream/`, lockfiles (pnpm regenerates
+`UPSTREAM.md`, `scripts/upstream/`, the recorded benchmark results in
+`scripts/bench/self-hosted/results/` (history), lockfiles (pnpm regenerates
 `client/pnpm-lock.yaml`; the `examples/` lockfiles still resolve the published
 upstream packages and are left alone until `@sidekickdb/*` is published).
 
@@ -815,6 +813,36 @@ hand. A conflict on a moved file is resolved in the file at the new path; then
 `@instantdb/*` name), add the `repository`/`bugs`/`homepage` fields as in PR #7
 (`homepage`: the package's docs page on `https://sidekickdb.co`, see "Brand"
 below), and normalize again.
+
+Wire identifiers (`WIRE_RULES` in `scripts/upstream/rename.mjs`). The server
+reads and sends only the SidekickDB names and the clients send and verify only
+those; upstream's names are not read anywhere:
+
+| Upstream | SidekickDB | Sent by | Read by |
+|---|---|---|---|
+| `Instant-Signature` | `Sidekick-Signature` | `server/src/instant/webhook_sender.clj` | `@sidekickdb/webhooks` (`validateRequest`), webhook receivers |
+| `Instant-Core-Version`, `Instant-Admin-Version` | `Sidekick-Core-Version`, `Sidekick-Admin-Version` | admin, platform, webhooks | `server/src/instant/util/http.clj` |
+| `instant-cli-version` | `sidekick-cli-version` | (no client sends it) | `server/src/instant/util/http.clj` |
+| `Instant-Platform-Version` | `Sidekick-Platform-Version` | platform | (not read) |
+| `X-Instant-Source`, `X-Instant-Version`, `X-Instant-Command`, `X-Instant-Metadata` | `X-Sidekick-Source`, `X-Sidekick-Version`, `X-Sidekick-Command`, `X-Sidekick-Metadata` | CLI, create-sidekick-app, platform, dashboard (`client/www/lib/fetch.ts`) | `server/src/instant/util/posthog.clj` |
+| `X-Instant-Source` value `instant-cli` | `sidekick-cli` | CLI | `server/src/instant/util/posthog.clj` |
+| `X-Instant-Server-Hostname`, `X-Instant-Server-Port` (dev only) | `X-Sidekick-Server-Hostname`, `X-Sidekick-Server-Port` | `server/src/instant/core.clj` | sandbox `app-proxy.tsx`, `scripts/bench/self-hosted/smoke.mjs` |
+| session `versions` keys `@instantdb/<pkg>` | `@sidekickdb/<pkg>` | core, react, react-native, admin, solidjs, svelte, vue | `server/src/instant/reactive/session.clj` (core, react, react-native) |
+| CLI `User-Agent` `instant-cli/<version>` | `sidekick-cli/<version>` | CLI (`backupDownload.ts`) | (not read) |
+| `BroadcastChannel('@instantdb')` | `BroadcastChannel('@sidekickdb')` | core (`Reactor.js`) | core, other tabs |
+| User-Agent `InstantDB Webhook Sender` | `SidekickDB Webhook Sender` | `server/src/instant/webhook_sender.clj` | webhook receivers |
+| User-Agent `InstantDB OAuth` | `SidekickDB OAuth` | `server/src/instant/auth/oauth.clj` | OAuth providers |
+| error `Instant Signature did not validate` | `Sidekick Signature did not validate` | `@sidekickdb/webhooks` (`validate`, also compared in the same file) | receivers that match on the message |
+
+`@sidekickdb/webhooks` pins no signing key for upstream's hosted server
+(`knownKeys` keeps only the `http://localhost:8888` development key); every
+other server's key comes from its JWKS endpoint. The wire rules also run in
+`server/`, an excluded path (not in `server/resources/migrations/`): there
+they rename the header names, the two server User-Agents
+(`webhook_sender.clj`, `auth/oauth.clj`), the source values in the
+docstring of `util/posthog.clj` and, in `.clj` files under `server/src/` and
+`server/test/`, the session keys, and nothing else. `check.mjs` fails on a
+client session key under upstream's name and on one that disappears.
 
 ### Configuration names: `SIDEKICK_*` and `sidekick.*`
 
@@ -966,6 +994,14 @@ and take its other changes in the file.
   its cost estimate crossed `jit_above_cost` (9,556 functions compiled); that
   it passes 30 s once `jit_optimize_above_cost` is crossed is inferred, not
   measured. Keep the setting if upstream rewrites the "Prepare database" step.
+- PR #157: `client/packages/svelte/src/lib/Cursors.svelte` passes `svelte-check`
+  (the package's `check` script), which reported four type errors under the
+  package's `noUncheckedIndexedAccess`: the touch handler reads `touch?.target`
+  and the peers loop indexes each peer's presence as a record by `spaceId`.
+  No behaviour change. `.github/workflows/js.yml` runs the check in
+  "Build & Test packages" (step "Check svelte package") so a new type error
+  fails the pull request. Take upstream's version of the file if it fixes the
+  same errors; keep the step.
 - PR #99: the example page, `client/www/app/examples/[slug]/page.tsx`,
   served only the slugs from `generateStaticParams` and looked each slug up
   in `appMetas` before reading its file. The examples gallery has since been
@@ -1215,8 +1251,9 @@ project as SidekickDB:
   header (package name, one line on the relation to InstantDB) instead of
   Instant's logo, badges and link row; docs links to
   `https://sidekickdb.co/docs/<path>`; "SidekickDB" for "Instant" in prose.
-  Code samples and identifiers (`Instant-Signature`, `instant.schema.ts`,
-  `InstantError`) are unchanged.
+  Code samples and identifiers (`instant.schema.ts`, `InstantError`) are
+  unchanged; header names are SidekickDB's (see "Wire identifiers" under "JS
+  package rename").
 - `client/packages/*/package.json` of the same packages: `description`, and
   `homepage` (the package's docs page at `https://sidekickdb.co/docs/<path>`,
   or `https://sidekickdb.co` for `@sidekickdb/version`) instead of its folder
@@ -1309,8 +1346,8 @@ project as SidekickDB:
   dashboard's others, the placeholders are at example.com, and the "Join the
   community" Discord button on an app's home page is removed.
   Only the structural edits carry a `SidekickDB:` comment. Left as upstream's:
-  identifiers (`type InstantDB` in `Sandbox.tsx`, `InstantIssue`,
-  `X-Instant-*`), comments, hosted-only branches and the hosted check in
+  identifiers (`type InstantDB` in `Sandbox.tsx`, `InstantIssue`),
+  comments, hosted-only branches and the hosted check in
   `Backups.tsx`. Resolving: keep SidekickDB's text and give a string upstream
   adds to these pages the same treatment; if upstream adds icons back to
   `metadata` or `FavIconMeta`, drop them.
@@ -1355,7 +1392,7 @@ project as SidekickDB:
   `create-sidekick-app/src` say "SidekickDB"; text that named a server feature
   says what it is ("shared dev credentials", "managed by the server", "Server
   verified"). The welcome comment `platform/src/perms.ts` writes into a new
-  permissions file is changed too. Identifiers, `X-Instant-*` headers, the
+  permissions file is changed too. Identifiers, the
   `instant-cli` alias and generated file names are upstream's (docs links:
   see below).
 - PR #62: what `create-sidekick-app` writes into a new project. The 11
@@ -1411,10 +1448,9 @@ the admin doc comments are at example.com, and the unexpected-error text in
 `components/src/components/explorer/edit-namespace-dialog.tsx` asks the user to
 share the details with the administrator of their server. These edits carry no
 `SidekickDB:` comment (one per doc comment would be noise). Left as upstream's:
-`'Instant Signature did not validate'` in `webhooks/src/index.ts`, because the
-same file compares the message as a string and it names the `Instant-Signature`
-header; the `knownKeys` entry for `https://api.instantdb.com`; the instantdb.com
-addresses in test data; identifiers and `X-Instant-*` headers.
+the instantdb.com addresses in test data; identifiers. The signature error
+message is SidekickDB's. Header names are SidekickDB's (see "Wire identifiers" under
+"JS package rename").
 
 Server emails and messages: the dashboard and team sender names default to
 "SidekickDB" (`config.clj`, and `self-hosting/.env.example`, which also says
@@ -1556,8 +1592,8 @@ chrome present the product as SidekickDB.
   client's default read timeout) and the whole attempt is capped at 20
   seconds. Claims about Instant's own site (the homepage emoji panel, the
   OAuth demo page, setup-time and LLM marketing lines) are removed.
-  Identifiers stay: `Instant-Signature`, the "Instant Sequence Number" that
-  `isn` stands for, Java's `Instant`.
+  Identifiers stay: the "Instant Sequence Number" that `isn` stands for,
+  Java's `Instant`. The webhook signature header is `Sidekick-Signature`.
 - Removed: `client/www/app/docs/start-python/page.md` (Instant's `instantdb`
   Python package, which defaults to Instant's hosted server) and the link to
   it in `client/www/app/docs/backend/page.md`.
@@ -1594,8 +1630,9 @@ dropped;
 if upstream changes `start-python/page.md`, keep it deleted (a modify/delete
 conflict: `git rm` it); remove a new link to
 Discord, essays, pricing, recipes or the examples gallery; never invent a
-URL. Identifiers, file names (`instant.schema.ts`), environment variables,
-`X-Instant-*` headers and API names stay upstream's.
+URL. Identifiers, file names (`instant.schema.ts`), environment variables
+and API names stay upstream's; header names are SidekickDB's (rename.mjs
+`WIRE_RULES`).
 
 ### Removed: Instant's essays, archived emails, timeline and demo video
 
@@ -1720,7 +1757,12 @@ instructions.
   to them, nothing else.
 - An old name must stay somewhere new: add an `ALLOWLIST` entry (path, a regex
   for the line, the reason). Prefer a `GUARDS` entry (a regex for just the
-  protected token) if it is a wire identifier that can appear anywhere.
+  protected token) if it is an internal key that can appear anywhere.
+- Upstream adds a header the server reads or a client sends: add its suffix to
+  `WIRE_X_HEADERS` (`X-Instant-<suffix>`) or `WIRE_HEADERS` (`Instant-<suffix>`)
+  in `scripts/upstream/rename.mjs`; the checks report an unknown one as a
+  `wire-header` leftover outside `server/`. Server and clients must use the
+  same name.
 - A new intentional divergence: add `scripts/upstream/divergences/<key>.mjs`
   (`export default { title, resolve }`; the file name is the key), a section
   under "Intentional divergences" with no PR number in its heading (directly
