@@ -69,7 +69,7 @@ export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 We need a `purchases` entity to track who bought what. Each purchase has a `token` that proves ownership.
 
-<file label="instant.schema.ts"></file>
+<file label="sidekick.schema.ts"></file>
 
 ```ts
 const _schema = i.schema({
@@ -325,7 +325,7 @@ For production, add the webhook endpoint in the [Stripe Dashboard](https://dashb
 
 Now the fun part — using SidekickDB permissions to protect content. We use field-level permissions to hide `fullResUrl` unless the user has a valid token.
 
-<file label="instant.perms.ts"></file>
+<file label="sidekick.perms.ts"></file>
 
 ```ts
 const rules = {

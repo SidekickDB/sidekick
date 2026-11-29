@@ -11,7 +11,7 @@ Here's an example ruleset below.
 
 <!-- prettier-ignore-start -->
 ```tsx {% showCopy=true %}
-// instant.perms.ts
+// sidekick.perms.ts
 import type { InstantRules } from '@sidekickdb/react';
 
 const rules = {
@@ -39,13 +39,13 @@ You can also add [rate limits](/docs/rate-limits) to your rules to control how o
 
 ## Permissions as code
 
-With SidekickDB you can define your permissions in code. If you haven't already, use the [CLI](/docs/cli) to generate an `instant.perms.ts` file:
+With SidekickDB you can define your permissions in code. If you haven't already, use the [CLI](/docs/cli) to generate an `sidekick.perms.ts` file:
 
 ```shell {% showCopy=true %}
 npx @sidekickdb/cli@latest init
 ```
 
-The CLI will guide you through picking a SidekickDB app and generate this file for you. Once you've made changes to `instant.perms.ts`, you can use the CLI to push those changes to production:
+The CLI will guide you through picking a SidekickDB app and generate this file for you. Once you've made changes to `sidekick.perms.ts`, you can use the CLI to push those changes to production:
 
 ```shell {% showCopy=true %}
 npx @sidekickdb/cli@latest push perms

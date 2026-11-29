@@ -24,7 +24,7 @@ Initialize your schema and permissions via the [CLI tool](/docs/cli):
 npx @sidekickdb/cli@latest init
 ```
 
-Now open `instant.schema.ts` and replace the contents with the following code.
+Now open `sidekick.schema.ts` and replace the contents with the following code.
 
 ```javascript {% showCopy=true %}
 import { i } from "@sidekickdb/react";
@@ -52,7 +52,7 @@ export type { AppSchema };
 export default schema;
 ```
 
-Similarly, open `instant.perms.ts` and replace the contents with the following:
+Similarly, open `sidekick.perms.ts` and replace the contents with the following:
 
 ```javascript {% showCopy=true %}
 import type { InstantRules } from "@sidekickdb/react";
@@ -84,7 +84,7 @@ And then replace the contents of `app/page.tsx` with the following code.
 'use client';
 
 import { init, InstaQLEntity } from '@sidekickdb/react';
-import schema, { AppSchema } from '../instant.schema';
+import schema, { AppSchema } from '../sidekick.schema';
 import React from 'react';
 
 type InstantFile = InstaQLEntity<AppSchema, '$files'>
@@ -327,7 +327,7 @@ You can use query filters and associations as you would with any other namespace
 to filter and sort your files.
 
 ```javascript {% showCopy=true %}
-// instant.schema.ts
+// sidekick.schema.ts
 // ---------------
 import { i } from '@sidekickdb/core';
 const _schema = i.schema({

@@ -57,8 +57,9 @@ describe('backend-scoped auth tokens', () => {
     );
   });
 
+  // SidekickDB: no Instant cloud host; its legacy token is not carried over.
   it('stores and removes credentials independently by backend', async () => {
-    const cloudApiURI = 'https://api.instantdb.com';
+    const cloudApiURI = 'https://api.example.com';
     const selfHostedApiURI = 'https://instant.example.com';
 
     await writeAuthToken(cloudApiURI, 'cloud-token');
@@ -84,16 +85,6 @@ describe('backend-scoped auth tokens', () => {
     ).toBe('cloud-token');
   });
 
-  it('copies the legacy Cloud token into scoped storage', async () => {
-    const apiURI = 'https://api.instantdb.com';
-    const legacyPath = join(paths.root, 'instantdb-prod', 'a');
-    await writeLegacyAuthToken('instantdb-prod', 'cloud-token');
-
-    expect(await readAuthToken(apiURI)).toBe('cloud-token');
-    await unlink(legacyPath);
-    expect(await readAuthToken(apiURI)).toBe('cloud-token');
-  });
-
   it('copies the legacy localhost token into scoped storage', async () => {
     const apiURI = 'http://localhost:8888';
     const legacyPath = join(paths.root, 'instantdb-dev', 'a');
@@ -105,20 +96,16 @@ describe('backend-scoped auth tokens', () => {
   });
 
   it('keeps legacy clients logged in for known backends', async () => {
-    await writeAuthToken('https://api.instantdb.com', 'cloud-token');
     await writeAuthToken('http://localhost:8888', 'local-token');
 
-    expect(
-      await readFile(join(paths.root, 'instantdb-prod', 'a'), 'utf8'),
-    ).toBe('cloud-token');
     expect(await readFile(join(paths.root, 'instantdb-dev', 'a'), 'utf8')).toBe(
       'local-token',
     );
   });
 
   it('logs out legacy and scoped credentials for the current backend', async () => {
-    const apiURI = 'https://api.instantdb.com';
-    await writeLegacyAuthToken('instantdb-prod', 'legacy-token');
+    const apiURI = 'http://localhost:8888';
+    await writeLegacyAuthToken('instantdb-dev', 'legacy-token');
     await writeAuthToken(apiURI, 'scoped-token');
 
     expect(await removeAuthToken(apiURI)).toBe(true);

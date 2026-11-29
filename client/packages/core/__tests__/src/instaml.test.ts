@@ -122,13 +122,13 @@ test("optimistically adds attrs if they don't exist", () => {
 
 test('lookup resolves attr ids', () => {
   const ops = instatx.tx.users[
-    instatx.lookup('email', 'stopa@instantdb.com')
+    instatx.lookup('email', 'stopa@example.com')
   ].update({
     handle: 'stopa',
   });
 
   // @ts-expect-error
-  const stopaLookup = [zenecaAttrToId['users/email'], 'stopa@instantdb.com'];
+  const stopaLookup = [zenecaAttrToId['users/email'], 'stopa@example.com'];
 
   const result = instaml.transform({ attrsStore: zenecaAttrsStore }, ops);
 
@@ -736,9 +736,9 @@ test('mode: update', () => {
   }
 
   // update by lookup
-  ops = instatx.tx.users[instatx.lookup('email', 'stopa@instantdb.com')].update(
-    { handle: 'stopa2' },
-  );
+  ops = instatx.tx.users[instatx.lookup('email', 'stopa@example.com')].update({
+    handle: 'stopa2',
+  });
   result = instaml.transform(
     { attrsStore: zenecaAttrsStore, stores: [store] },
     ops,

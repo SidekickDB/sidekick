@@ -1,6 +1,6 @@
 import { id, type InstaQLEntity } from "@sidekickdb/react";
 import "./index.css";
-import type { AppSchema } from "./instant.schema";
+import type { AppSchema } from "./sidekick.schema";
 import { db } from "./lib/db";
 import { useState } from "react";
 

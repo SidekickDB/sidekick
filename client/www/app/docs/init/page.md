@@ -73,7 +73,7 @@ reference from a utility file like so:
 ```typescript
 // lib/db.ts
 import { init } from '@sidekickdb/react';
-import schema from '../instant.schema';
+import schema from '../sidekick.schema';
 
 // SidekickDB app
 const APP_ID = '__APP_ID__';
@@ -104,7 +104,7 @@ export default App;
 
 - **appId** (required): Your SidekickDB application ID. This identifies your app and is used to connect to the correct backend.
 
-- **schema?**: SidekickDB schema export from your `instant.schema.ts` file. Provide this for typesafety and auto-completion in queries, transactions, and ephemeral features.
+- **schema?**: SidekickDB schema export from your `sidekick.schema.ts` file. Provide this for typesafety and auto-completion in queries, transactions, and ephemeral features.
 
 - **websocketURI?**: Custom WebSocket endpoint for real-time connections. Derived from `apiURI` when not set (`https://sidekick.example.com` becomes `wss://sidekick.example.com/runtime/session`).
 
