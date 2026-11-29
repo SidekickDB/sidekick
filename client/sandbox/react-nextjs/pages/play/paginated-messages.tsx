@@ -17,7 +17,11 @@ type CursorPagination =
   | { first: number; after?: [string, string, any, number] }
   | { last: number; before?: [string, string, any, number] };
 
-function Messages({ db }: { db: SidekickReactAbstractDatabase<typeof schema> }) {
+function Messages({
+  db,
+}: {
+  db: SidekickReactAbstractDatabase<typeof schema>;
+}) {
   const [page, setPage] = useState(1);
   const [inputValue, setInputValue] = useState('');
   const [cursors, setCursors] = useState<CursorPagination>({ first: pageSize });

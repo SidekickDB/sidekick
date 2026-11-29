@@ -273,7 +273,8 @@ export function AddFirebaseClientForm({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromSidekickError(e as SidekickIssue) || 'Error creating client.';
+        messageFromSidekickError(e as SidekickIssue) ||
+        'Error creating client.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
       setIsLoading(false);

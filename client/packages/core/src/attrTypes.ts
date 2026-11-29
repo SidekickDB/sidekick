@@ -6,7 +6,11 @@ export type SidekickDBIdent = [id, etype, label];
 
 export type SidekickDBInferredType = 'number' | 'string' | 'boolean' | 'json';
 
-export type SidekickDBCheckedDataType = 'number' | 'string' | 'boolean' | 'date';
+export type SidekickDBCheckedDataType =
+  | 'number'
+  | 'string'
+  | 'boolean'
+  | 'date';
 
 export type SidekickDBAttrOnDelete = 'cascade';
 

@@ -491,8 +491,7 @@ describe('provider credential updates', () => {
     await run(
       {
         name: 'clerk',
-        'publishable-key':
-          'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk',
+        'publishable-key': 'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk',
       },
       { yes: true },
     );
@@ -503,8 +502,7 @@ describe('provider credential updates', () => {
       discoveryEndpoint:
         'https://example-12.clerk.accounts.dev/.well-known/openid-configuration',
       meta: {
-        clerkPublishableKey:
-          'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk',
+        clerkPublishableKey: 'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk',
       },
     });
   });

@@ -505,7 +505,10 @@ const SUPPORTS_LOOKUP_ACTIONS = new Set([
   'ruleParams',
 ]);
 
-const lookupProps: Partial<SidekickDBAttr> = { 'unique?': true, 'index?': true };
+const lookupProps: Partial<SidekickDBAttr> = {
+  'unique?': true,
+  'index?': true,
+};
 const refLookupProps: Partial<SidekickDBAttr> = {
   ...lookupProps,
   cardinality: 'one',

@@ -37,7 +37,9 @@ export type OrgWorkspace = {
   type: 'org';
 } & ApiOrgResponse;
 
-export type Workspace = { type: 'personal'; apps: SidekickApp[] } | OrgWorkspace;
+export type Workspace =
+  | { type: 'personal'; apps: SidekickApp[] }
+  | OrgWorkspace;
 
 const getOrgDetails = async (params: {
   orgId: string;

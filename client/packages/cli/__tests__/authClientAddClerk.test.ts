@@ -111,10 +111,7 @@ beforeEach(() => {
 const webFlags = new Map([
   ['type', 'clerk'],
   ['name', 'clerk-web'],
-  [
-    'publishable-key',
-    'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk',
-  ],
+  ['publishable-key', 'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk'],
 ]);
 
 // -- --yes: build-up behavior --
@@ -158,8 +155,7 @@ describe('interactive prompts for each missing flag', () => {
   });
 
   test('missing --publishable-key → prompts for publishable key', async () => {
-    mockPromptReturn =
-      'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk';
+    mockPromptReturn = 'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk';
     await run(without(webFlags, 'publishable-key'), { yes: false });
     expect((prompts[0] as any).props.prompt).toMatch(
       /^Clerk publishable key.*https:\/\/dashboard\.clerk\.com/,
@@ -199,8 +195,7 @@ describe('success', () => {
       discoveryEndpoint:
         'https://example-12.clerk.accounts.dev/.well-known/openid-configuration',
       meta: {
-        clerkPublishableKey:
-          'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk',
+        clerkPublishableKey: 'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk',
       },
     });
     const output = logs.join('\n');

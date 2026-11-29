@@ -35,7 +35,11 @@ const defaultFields: InstaQLFields<AppSchema, 'characters'> = [
   'rating',
 ];
 
-function Example({ db }: { db: SidekickReactAbstractDatabase<typeof _schema> }) {
+function Example({
+  db,
+}: {
+  db: SidekickReactAbstractDatabase<typeof _schema>;
+}) {
   const [fields, setFields] =
     useState<InstaQLFields<AppSchema, 'characters'>>(defaultFields);
   const [noFields, setNoFields] = useState(false);

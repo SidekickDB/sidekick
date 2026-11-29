@@ -181,7 +181,10 @@ function createWriteStream({
     }
   }
 
-  function error(controller: WritableStreamDefaultController, e: SidekickError) {
+  function error(
+    controller: WritableStreamDefaultController,
+    e: SidekickError,
+  ) {
     error_ = e;
     markClosed();
     controller.error(e);

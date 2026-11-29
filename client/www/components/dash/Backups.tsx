@@ -22,7 +22,11 @@ import { useAuthedFetch } from '@/lib/auth';
 import { jsonFetch, jsonMutate } from '@/lib/fetch';
 import { errorToast, successToast } from '@/lib/toast';
 import { TokenContext } from '@/lib/contexts';
-import { SidekickApp, SidekickAppBackup, SidekickAppBackupJob } from '@/lib/types';
+import {
+  SidekickApp,
+  SidekickAppBackup,
+  SidekickAppBackupJob,
+} from '@/lib/types';
 
 import {
   Button,

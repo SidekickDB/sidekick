@@ -19,7 +19,11 @@ type Schema = typeof schema;
 const ROOM_TYPE = 'presence-demo';
 const ROOM_ID = 'test-room';
 
-function PresenceTracker({ db }: { db: SidekickReactAbstractDatabase<Schema> }) {
+function PresenceTracker({
+  db,
+}: {
+  db: SidekickReactAbstractDatabase<Schema>;
+}) {
   const [isJoined, setIsJoined] = useState(false);
   const [updates, setUpdates] = useState<unknown[]>([]);
   const roomRef = useRef<RoomHandle<any, any> | null>(null);

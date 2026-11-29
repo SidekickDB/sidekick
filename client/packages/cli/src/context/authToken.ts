@@ -11,7 +11,9 @@ type AuthTokenState = {
   source: AuthTokenSource;
 };
 
-export class AuthToken extends Context.Tag('sidekick-cli/new/context/authToken')<
+export class AuthToken extends Context.Tag(
+  'sidekick-cli/new/context/authToken',
+)<
   AuthToken,
   {
     getAuthToken: Effect.Effect<string>;

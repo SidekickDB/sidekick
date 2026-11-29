@@ -37,7 +37,9 @@ function errorResponse(status: number, message: string) {
   });
 }
 
-export const createSidekickRouteHandler = (config: CreateRouteHandlerConfig) => {
+export const createSidekickRouteHandler = (
+  config: CreateRouteHandlerConfig,
+) => {
   return {
     POST: async (req: Request) => {
       let body: Partial<SidekickRouteHandlerBody>;

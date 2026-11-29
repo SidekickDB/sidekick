@@ -161,7 +161,8 @@ export function AuthorizedOriginsForm({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromSidekickError(e as SidekickIssue) || 'Error creating origin.';
+        messageFromSidekickError(e as SidekickIssue) ||
+        'Error creating origin.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
       setIsLoading(false);
@@ -317,7 +318,8 @@ export function AuthorizedOriginRow({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromSidekickError(e as SidekickIssue) || 'Error removing origin.';
+        messageFromSidekickError(e as SidekickIssue) ||
+        'Error removing origin.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
       setIsLoading(false);

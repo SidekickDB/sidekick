@@ -199,7 +199,10 @@ export type PlanStep =
   | ['index', { 'attr-id': string; 'forward-identity': SidekickDBIdent }]
   | ['remove-index', { 'attr-id': string; 'forward-identity': SidekickDBIdent }]
   | ['unique', { 'attr-id': string; 'forward-identity': SidekickDBIdent }]
-  | ['remove-unique', { 'attr-id': string; 'forward-identity': SidekickDBIdent }]
+  | [
+      'remove-unique',
+      { 'attr-id': string; 'forward-identity': SidekickDBIdent },
+    ]
   | ['required', { 'attr-id': string; 'forward-identity': SidekickDBIdent }]
   | [
       'remove-required',
@@ -292,7 +295,11 @@ type SchemaPushResponseJSON = {
 
 export type SidekickAPIPlanSchemaPushResponse = {
   newSchema: SidekickSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
-  currentSchema: SidekickSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
+  currentSchema: SidekickSchemaDef<
+    EntitiesDef,
+    LinksDef<EntitiesDef>,
+    RoomsDef
+  >;
   steps: SidekickAPISchemaPlanStep[];
 };
 
@@ -649,7 +656,9 @@ async function getApp<Opts extends AppDataOpts>(
   }
 
   const app = {
-    ...(coerceApp(apiApp) as unknown as Simplify<SidekickAPIGetAppResponse<{}>>),
+    ...(coerceApp(apiApp) as unknown as Simplify<
+      SidekickAPIGetAppResponse<{}>
+    >),
     ...(permsPromise ? { perms: (await permsPromise).perms } : {}),
     ...(schemaPromise ? { schema: (await schemaPromise).schema } : {}),
   } as unknown as SidekickAPIAppDetails<Opts>;

@@ -169,7 +169,11 @@ function formatError(label: string, e: any): string {
 
 // ---- Todos UI ----
 
-function TodoApp({ db }: { db: SidekickReactAbstractDatabase<typeof _schema> }) {
+function TodoApp({
+  db,
+}: {
+  db: SidekickReactAbstractDatabase<typeof _schema>;
+}) {
   const [newTitle, setNewTitle] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');

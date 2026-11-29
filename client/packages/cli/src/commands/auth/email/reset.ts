@@ -7,7 +7,9 @@ import { getEmailTemplateStatus } from './status.ts';
 
 export const authEmailResetCmd = Effect.fn(function* () {
   const { appId } = yield* CurrentApp;
-  const http = (yield* SidekickHttpAuthed).pipe(withCommand('auth email reset'));
+  const http = (yield* SidekickHttpAuthed).pipe(
+    withCommand('auth email reset'),
+  );
 
   const status = yield* getEmailTemplateStatus;
 

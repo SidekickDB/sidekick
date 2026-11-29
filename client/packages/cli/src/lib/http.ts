@@ -12,14 +12,18 @@ export class SidekickHttp extends Context.Tag(
   'sidekick-cli/new/lib/http/SidekickHttp',
 )<
   SidekickHttp,
-  HttpClient.HttpClient.With<SidekickHttpError | TimeoutException | RequestError>
+  HttpClient.HttpClient.With<
+    SidekickHttpError | TimeoutException | RequestError
+  >
 >() {}
 
 export class SidekickHttpAuthed extends Context.Tag(
   'sidekick-cli/new/lib/http/SidekickHttpAuthed',
 )<
   SidekickHttpAuthed,
-  HttpClient.HttpClient.With<SidekickHttpError | TimeoutException | RequestError>
+  HttpClient.HttpClient.With<
+    SidekickHttpError | TimeoutException | RequestError
+  >
 >() {}
 
 export class SidekickHttpError extends Data.TaggedError('SidekickHttpError')<

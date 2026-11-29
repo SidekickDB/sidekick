@@ -36,7 +36,11 @@ export function init<
   config: Omit<SidekickConfig<Schema, UseDates>, 'useDateObjects'> & {
     useDateObjects?: UseDates;
   },
-): SidekickReactWebDatabase<Schema, UseDates, SidekickConfig<Schema, UseDates>> {
+): SidekickReactWebDatabase<
+  Schema,
+  UseDates,
+  SidekickConfig<Schema, UseDates>
+> {
   const configStrict = {
     ...config,
     useDateObjects: (config.useDateObjects ?? false) as UseDates,

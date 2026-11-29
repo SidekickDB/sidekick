@@ -65,7 +65,8 @@ export class AttrsStoreClass implements AttrsStore {
   public linkIndex: LinkIndex | null;
   private _blobAttrs: Map<string, Map<string, SidekickDBAttr>> | null = null;
   private _primaryKeys: Map<string, SidekickDBAttr> | null = null;
-  private _forwardIdents: Map<string, Map<string, SidekickDBAttr>> | null = null;
+  private _forwardIdents: Map<string, Map<string, SidekickDBAttr>> | null =
+    null;
   private _revIdents: Map<string, Map<string, SidekickDBAttr>> | null = null;
   constructor(attrs: Attrs, linkIndex: LinkIndex | null) {
     this.attrs = attrs;

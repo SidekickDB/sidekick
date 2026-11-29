@@ -368,7 +368,9 @@ export type RoomsFromDef<RDef extends RoomsDef> = {
 };
 
 export type RoomsOf<S> =
-  S extends SidekickSchemaDef<any, any, infer RDef> ? RoomsFromDef<RDef> : never;
+  S extends SidekickSchemaDef<any, any, infer RDef>
+    ? RoomsFromDef<RDef>
+    : never;
 
 export type PresenceOf<
   S,

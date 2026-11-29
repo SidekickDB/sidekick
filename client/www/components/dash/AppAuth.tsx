@@ -535,7 +535,8 @@ function ClientDetail({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromSidekickError(e as SidekickIssue) || 'Error deleting client.';
+        messageFromSidekickError(e as SidekickIssue) ||
+        'Error deleting client.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
       setIsDeleting(false);
