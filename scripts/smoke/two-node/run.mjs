@@ -512,6 +512,7 @@ async function upgradeFrom(oldImage) {
   res.database = psql("select current_user || ' ' || current_database();");
   res.rows_after = tableCounts("sidekick");
   res.read = dataStep("read", ns[1], dataFile);
+  res.read_other_node = dataStep("read", ns[0], dataFile);
   res.probes = Object.fromEntries(
     [NEW_NAMES.S3_BUCKET, NEW_NAMES.S3_APP_BACKUPS_BUCKET].map((b) => [
       b,
@@ -536,6 +537,8 @@ async function upgradeFrom(oldImage) {
   )
     problems.push("row counts differ");
   if (!res.read.ok) problems.push(`reading the data: ${res.read.error}`);
+  if (!res.read_other_node.ok)
+    problems.push(`reading the data on the other node: ${res.read_other_node.error}`);
   for (const [b, p] of Object.entries(res.probes)) {
     const want = `probe in ${b.replace("sidekick", OLD)}`;
     if (p.body !== want || !p.tagged)
@@ -670,6 +673,11 @@ try {
   if (!result.smoke.ok) failed = true;
 
   if (args.restart) {
+    // Data written before the restart, read after it from the restarted
+    // node and from the other one, each by a new session.
+    const restartFile = path.join(tmp, "restart-data.json");
+    result.restart_write = dataStep("write", ns[0], restartFile);
+    if (!result.restart_write.ok) failed = true;
     log(`restarting node A (${ns[0].container})`);
     const r0 = Date.now();
     run("docker", ["restart", ns[0].id]);
@@ -677,6 +685,11 @@ try {
     result.nodes_after_restart = ns;
     result.steps.restart_ready_ms = await waitReady(ns[0]);
     log(`node A back after ${Math.round((Date.now() - r0) / 1000)} s`);
+    if (result.restart_write.ok) {
+      result.restart_read = ns.map((n) => dataStep("read", n, restartFile));
+      log("data written before the restart", JSON.stringify(result.restart_read));
+      if (result.restart_read.some((r) => !r.ok)) failed = true;
+    }
     result.smoke_after_restart = smoke(ns);
     log(
       `smoke after restart ${result.smoke_after_restart.ok ? "ok" : "FAILED"}`,

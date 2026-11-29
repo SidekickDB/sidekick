@@ -4,12 +4,15 @@
 //   node scripts/smoke/two-node/upgrade-data.mjs read --url <node> --file <f>
 //
 // write: creates an app, writes items to it through a @sidekickdb/core
-// session, reads them back through a second session, and saves the app id and the items to <f>.
-// read: queries the app saved in <f> through a new session on <node> (a
-// server of the new release) and checks that it returns the same items.
+// session, reads them back through a second session, and saves the app id
+// and the items to <f>.
+// read: queries the app saved in <f> through a new session on <node> and
+// checks that it returns the same items. The output's `trace` lists what
+// each session received (see below).
 // Prints one JSON object. Exits 1 if a step fails.
 
 import fs from "node:fs";
+import { performance } from "node:perf_hooks";
 import { parseArgs } from "node:util";
 import {
   core,
@@ -32,10 +35,43 @@ const {
 const url = args.url.replace(/\/+$/, "");
 const timeoutMs = Number(args["timeout-ms"]);
 
-// Resolves once the query returns exactly `want`. A session's first result
-// can come before the server's (an empty local one), so it waits for later
-// ones too, and on a timeout names the last result it got.
-function query(db, want) {
+// Every message the session gets from the server and every result the
+// query callback sees, with the milliseconds since the session opened, so a
+// failure (or a first result that differs from the later ones) shows which
+// message gave it: `triples` counts the rows of an add-query-ok or
+// refresh-ok, `attrs` the attributes an init-ok sent.
+const trace = [];
+
+function countRows(v) {
+  if (Array.isArray(v)) return v.reduce((n, x) => n + countRows(x), 0);
+  if (!v || typeof v !== "object") return 0;
+  let n = Array.isArray(v["join-rows"]) ? v["join-rows"].length : 0;
+  for (const [k, x] of Object.entries(v))
+    if (k !== "join-rows") n += countRows(x);
+  return n;
+}
+
+function traced(db, session) {
+  const t0 = performance.now();
+  const ms = () => Math.round(performance.now() - t0);
+  const reactor = db._reactor;
+  const receive = reactor._handleReceive.bind(reactor);
+  reactor._handleReceive = (connId, msg) => {
+    const e = { session, ms: ms(), op: msg?.op };
+    if (msg?.op === "init-ok") e.attrs = msg.attrs?.length;
+    if (msg?.op === "add-query-ok" || msg?.op === "refresh-ok") {
+      e.triples = countRows(msg.result ?? msg.computations);
+      e.processed_tx_id = msg["processed-tx-id"];
+    }
+    trace.push(e);
+    return receive(connId, msg);
+  };
+  return { db, session, ms };
+}
+
+// Resolves once the query returns exactly `want`, and records every result
+// before it (see `trace`). On a timeout it names the last result.
+function query({ db, session, ms }, want) {
   let last = null;
   return withTimeout(
     new Promise((resolve, reject) => {
@@ -43,6 +79,7 @@ function query(db, want) {
         if (resp.error) reject(new Error(JSON.stringify(resp.error)));
         if (!resp.data) return;
         last = sorted(resp.data.items);
+        trace.push({ session, ms: ms(), callback_items: last.length });
         if (JSON.stringify(last) === JSON.stringify(want)) resolve(last);
       });
     }),
@@ -78,7 +115,7 @@ try {
     // session's own pending changes.
     const check = openDb(url, app.id, "upgrade-write-check");
     try {
-      await query(check, items);
+      await query(traced(check, "write-check"), items);
     } finally {
       check.shutdown();
     }
@@ -86,9 +123,9 @@ try {
     Object.assign(result, { app_id: app.id, items: items.length });
   } else if (mode === "read") {
     const saved = JSON.parse(fs.readFileSync(args.file, "utf8"));
-    db = openDb(url, saved.app_id, "upgrade-read");
+    db = openDb(url, saved.app_id, `upgrade-read-${Date.now()}`);
     result.app_id = saved.app_id;
-    result.items = (await query(db, saved.items)).length;
+    result.items = (await query(traced(db, "read"), saved.items)).length;
   } else {
     throw new Error(`unknown mode ${mode}: write or read`);
   }
@@ -98,5 +135,6 @@ try {
   result.error = String(e.message ?? e);
 }
 db?.shutdown();
+result.trace = trace;
 console.log(JSON.stringify(result));
 process.exit(result.ok ? 0 : 1);
