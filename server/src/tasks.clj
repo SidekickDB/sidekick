@@ -152,7 +152,7 @@
                       conn
                       {:id (random-uuid)
                        :email email}))
-                 (instant-user-model/get-by-id! conn {:id test-user-id}))
+                 (sidekick-user-model/get-by-id! conn {:id test-user-id}))
           app (app-model/get-by-id conn {:id config/sidekick-config-app-id})]
       (cond
         (nil? app)

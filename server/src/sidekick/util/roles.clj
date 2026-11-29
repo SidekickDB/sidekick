@@ -2,7 +2,7 @@
   (:require
    [sidekick.model.app :as app-model]
    [sidekick.model.app-members :as sidekick-app-members]
-   [sidekick.model.instant-subscription :as instant-subscription-model]
+   [sidekick.model.sidekick-subscription :as sidekick-subscription-model]
    [sidekick.model.org-members :as sidekick-org-members]
    [sidekick.util.coll :as ucoll]
    [sidekick.util.exception :as ex]))
@@ -91,8 +91,8 @@
                        (some-> app-member-role
                                :member
                                sidekick-app-members/created-before-free-teams-cutoff?)
-                       (instant-subscription-model/plan-supports-members? app-subscription)
-                       (instant-subscription-model/plan-supports-members? org-subscription)))
+                       (sidekick-subscription-model/plan-supports-members? app-subscription)
+                       (sidekick-subscription-model/plan-supports-members? org-subscription)))
 
               (and org-member-role
                    good-org-role?
@@ -100,7 +100,7 @@
                        (some-> org-member-role
                                :member
                                sidekick-org-members/created-before-free-teams-cutoff?)
-                       (instant-subscription-model/plan-supports-members? org-subscription))))
+                       (sidekick-subscription-model/plan-supports-members? org-subscription))))
           ;; This is the only success case. The user has access through
           ;; either the app or the org.
           {:app app :user user :role (max-role (:role app-member-role)
