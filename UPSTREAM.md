@@ -2183,10 +2183,8 @@ the development database `sidekick` (`config.clj`, `docker-compose-dev.yml`,
 under `server/` except the migrations up to 126 and `127_sidekick_names`
 itself, and in every migration from 127 on, so a migration upstream adds uses
 the new names. `STACK_RULES` rename the defaults and the stack name in
-`self-hosting/`. `PATH_RENAMES` move the model files. Not renamed (other
-cards): the URL parameter `_instant_oauth_redirect`, the `instant_config_app_id`
-key the dashboard reads, CEL's `instant_date_eq` and the `instant-attr` field
-in `db/cel.clj`.
+`self-hosting/`. `PATH_RENAMES` move the model files. Not renamed (another
+card): the URL parameter `_instant_oauth_redirect`.
 
 **Resolving:** names need nothing: the normalizer renames upstream's side. An
 upstream migration from 127 on gets a version number SidekickDB already uses
