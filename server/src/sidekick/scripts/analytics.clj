@@ -29,7 +29,7 @@
   "Total number of users, without the excluded accounts"
   []
   (:count (sql/select-one (aurora/conn-pool :read)
-                          ["SELECT COUNT(*) as count FROM instant_users
+                          ["SELECT COUNT(*) as count FROM sidekick_users
                              WHERE email NOT IN (SELECT unnest(?::text[]))"
                            (count-excluded-emails-param)])))
 
@@ -44,14 +44,14 @@
   (:count (sql/select-one
            (aurora/conn-pool :read)
            ["select count(*)
-              from apps a join instant_users u on a.creator_id = u.id
+              from apps a join sidekick_users u on a.creator_id = u.id
               where u.email not in (SELECT unnest(?::text[]))"
             (count-excluded-emails-param)])))
 
 (defn get-num-apps-yday []
   (:count (sql/select-one
            (aurora/conn-pool :read)
-           ["select count(*) from apps a join instant_users u on a.creator_id = u.id
+           ["select count(*) from apps a join sidekick_users u on a.creator_id = u.id
               where u.email not in (SELECT unnest(?::text[]))
               and a.created_at::date >= current_date - 1;"
             (count-excluded-emails-param)])))
@@ -88,7 +88,7 @@
   (:count
    (sql/select-one (aurora/conn-pool :read)
                    ["WITH filtered_users AS (
-                       SELECT id FROM instant_users
+                       SELECT id FROM sidekick_users
                        WHERE email NOT IN (SELECT unnest(?::text[]))
                      ) SELECT COUNT(*) from triples t
                      JOIN apps a ON t.app_id = a.id
