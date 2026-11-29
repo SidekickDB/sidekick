@@ -1707,6 +1707,11 @@ not run. Deleted, with nothing that stays using them:
   `top.jsx` and `lib/hooks/useCurrentDate.tsx` (upstream's metrics and
   investor tools), with their cards and the hosted-only text in
   `client/www/app/intern/content.tsx`.
+- `client/www/public/img/icon/figma-make.svg`,
+  `client/www/public/img/landing/dog-post.jpg` and
+  `client/www/public/img/landing/stream-clip.mp4`: images only the deleted
+  getadb page and demos used (the hiring and about images and
+  `getadb-ghostty.png` are listed with their pages).
 
 **Resolving:** a sync reports a modify/delete conflict for a deleted file
 upstream changed: delete it again (`git rm`). In the edited files take
