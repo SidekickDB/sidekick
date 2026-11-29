@@ -38,7 +38,7 @@ Environment names (used both in the S3 path and Athena partition values):
 ## Trace ID → partition
 
 Trace IDs encode their start time as the **last 8 hex characters** (big-endian
-epoch seconds; see `instant.util.id-generator`). Decode before you query so
+epoch seconds; see `sidekick.util.id-generator`). Decode before you query so
 you don't scan partitions you don't need.
 
 ```text

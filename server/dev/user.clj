@@ -26,5 +26,5 @@
   reload/reload)
 
 (defn test-all []
-  (reload/reload {:only #"instant\..*-test"})
+  (reload/reload {:only #"sidekick\..*-test"})
   (clojure+.test/run))

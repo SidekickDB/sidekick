@@ -273,3 +273,64 @@ test("normalizeFiles: a non-UTF-8 file is reported, except in excluded paths", (
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("a server file at an old path is merged with its namespaces renamed", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sk-ns-"));
+  const g = (...args) => git(args, { cwd: root });
+  const write = (f, t) => {
+    fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+    fs.writeFileSync(path.join(root, f), t);
+  };
+  const from = "server/src/instant/x.clj";
+  const to = "server/src/sidekick/x.clj";
+  const ns = (name) => `(ns ${name}.x`;
+  const file = (prefix, edit = {}) =>
+    numbered(20, {
+      1: ns(prefix),
+      2: `  (:require [${prefix}.util.json :as json]`,
+      3: `            [${prefix}.config :as config]))`,
+      ...edit,
+    });
+  try {
+    g("init", "-q", "-b", "main");
+    g("config", "user.email", "t@example.com");
+    g("config", "user.name", "t");
+    write(from, file("instant"));
+    g("add", "-A");
+    g("commit", "-qm", "base");
+    g("switch", "-qc", "up");
+    // Upstream changes a require.
+    write(
+      from,
+      file("instant", { 3: "            [instant.flags :as flags]))" }),
+    );
+    g("add", "-A");
+    g("commit", "-qm", "upstream");
+    g("switch", "-q", "main");
+    // SidekickDB moved and renamed the file, and edits another line.
+    g("mv", "server/src/instant", "server/src/sidekick");
+    write(to, file("sidekick", { 15: "line fifteen, SidekickDB" }));
+    g("add", "-A");
+    g("commit", "-qm", "move");
+    gitTry(
+      ["-c", "merge.renames=false", "merge", "--no-ff", "--no-commit", "up"],
+      { cwd: root },
+    );
+    const stages = unmerged(root).get(from);
+    assert.deepEqual([...stages].sort(), [1, 3]);
+    const r = withTmp((tmp) => mergeMovedFile({ root, from, stages, tmp }));
+    assert.equal(r.status, "resolved");
+    assert.equal(r.to, to);
+    assert.equal(
+      fs.readFileSync(path.join(root, to), "utf8"),
+      file("sidekick", {
+        3: "            [sidekick.flags :as flags]))",
+        15: "line fifteen, SidekickDB",
+      }),
+    );
+    assert.equal(unmerged(root).size, 0);
+    assert.ok(!fs.existsSync(path.join(root, from)));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

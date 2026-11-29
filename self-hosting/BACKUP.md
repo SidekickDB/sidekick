@@ -281,7 +281,7 @@ about as much log as the old database had.
 
 This query prints what to do. It reads the highest position stored in those
 four tables under the server's slot number (2, `invalidator-slot-num` in
-`server/src/instant/config.clj`) and compares it with the database's current
+`server/src/sidekick/config.clj`) and compares it with the database's current
 one. Older servers used slot numbers 0 and 1, and rows from them can still be
 in these tables. They are left out: numbers compare by slot number first, so
 they can never match a new one.

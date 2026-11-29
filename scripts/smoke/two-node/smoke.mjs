@@ -146,7 +146,7 @@ async function crossWrite(from, to, detail) {
 }
 
 // A reader on another node subscribes to the stream on the node that holds
-// its writer (connect-to-stream in server/src/instant/model/app_stream.clj).
+// its writer (connect-to-stream in server/src/sidekick/model/app_stream.clj).
 // A closed stream is served from file storage instead, so the reader
 // subscribes while the writer is open, and the rest is written after that.
 async function crossStream(from, to, detail) {
