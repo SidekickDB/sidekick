@@ -1,6 +1,5 @@
 (ns sidekick.honeycomb-api
-  (:require [sidekick.config :as config]
-            [sidekick.discord :as discord]
+  (:require [sidekick.discord :as discord]
             [ring.util.http-response :as response]
             [clojure.string :as string]))
 
@@ -25,7 +24,9 @@
       (format "🆗 Trigger resolved. \n [See in Honeycomb](%s)" result-url))))
 
 (defn webhook [req]
-  (discord/send! config/discord-errors-channel-id
+  ;; SidekickDB: the errors channel, else the debug channel, as for
+  ;; discord/send-error-async!.
+  (discord/send! (discord/errors-channel-id)
                  (req->discord-message req))
   (response/ok))
 

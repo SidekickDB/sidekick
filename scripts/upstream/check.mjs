@@ -89,6 +89,7 @@ export const REMOVED_PATHS = [
   "server/docker-compose.yml",
   "server/flags-config/",
   "server/infra/",
+  "server/querying-logs.md",
   "server/refinery/",
   "server/scripts/aws_tunnel.sh",
   "server/scripts/deploy_jvm_autoscaling.clj",
@@ -116,6 +117,8 @@ export const REMOVED_PATHS = [
 export const REMOVED_SITE_PATHS = [
   "client/sandbox/react-nextjs/pages/play/hazelcast-broadcast.tsx",
   "client/sandbox/react-nextjs/pages/play/hazelcast.tsx",
+  // An old hand-written copy of the agent rules that nothing reads.
+  "client/sandbox/task-tracker/sidekick-rules.md",
   "client/www/app/about/",
   "client/www/app/api/webhooks/config/",
   "client/www/app/getadb/",
@@ -133,19 +136,43 @@ export const REMOVED_SITE_PATHS = [
   "client/www/lib/intern/skills-frontmatter.md",
   "client/www/lib/recipes/",
   "client/www/middleware.ts",
+  "client/www/pages/debug-uri/",
   "client/www/public/img/about/",
+  "client/www/public/img/bun-logo.svg",
+  "client/www/public/img/docs/next-ssr-offline-cache.png",
   "client/www/public/img/getadb-ghostty.png",
+  "client/www/public/img/github-logo.svg",
   "client/www/public/img/hiring/",
   "client/www/public/img/icon/figma-make.svg",
+  "client/www/public/img/landing/conjurer-bosch.jpg",
   "client/www/public/img/landing/dog-post.jpg",
+  "client/www/public/img/landing/melencolia-durer.jpg",
+  "client/www/public/img/landing/pet.jpg",
   "client/www/public/img/landing/stream-clip.mp4",
+  "client/www/public/img/npm-logo.svg",
+  "client/www/public/img/peeps/",
+  "client/www/public/img/pnpm-logo.svg",
+  "client/www/public/img/product-pages/storage/linear-white.svg",
+  "client/www/public/img/startups/",
+  "client/www/public/img/typesafety.png",
+  "client/www/public/img/x-logo.svg",
+  "client/www/public/img/yc_logo.png",
+  "client/www/public/marketing/discord-icon.svg",
   "client/www/recipes.ts",
+];
+
+// Upstream's own server configuration (its KMS keys, encrypted secrets and
+// database), deleted from SidekickDB.
+export const REMOVED_CONFIG_PATHS = [
+  "server/resources/config/dev.edn",
+  "server/resources/config/prod.edn",
+  "server/resources/config/staging.edn",
 ];
 
 /** Tracked files under a REMOVED_PATHS entry, as failures. */
 export function removedPathFindings(
   files,
-  removed = [...REMOVED_PATHS, ...REMOVED_SITE_PATHS],
+  removed = [...REMOVED_PATHS, ...REMOVED_SITE_PATHS, ...REMOVED_CONFIG_PATHS],
 ) {
   return files
     .filter((f) =>
@@ -947,6 +974,15 @@ function classify(file) {
 // server; an Instant host added here fails the checks.
 const SDK_SOURCE = /^client\/packages\/[^/]+\/(src|bin)\//;
 
+// Third-party test accounts (Google and Apple client IDs, Clerk keys,
+// Firebase keys and project) in the sandbox apps and the examples. Upstream's
+// pointed at its own accounts; SidekickDB's read them from the app's .env.
+// Variable names never match, so .env.example files and docs that name a
+// variable pass.
+const ACCOUNT_RE =
+  /apps\.googleusercontent\.com|pk_(test|live)_[A-Za-z0-9]+|AIza[0-9A-Za-z_-]{20,}|instant-auth-test|com\.instantdb\./;
+const ACCOUNT_SCOPE = /^(examples|client\/sandbox)\//;
+
 /**
  * Classify the added lines of a unified diff (git diff -U0).
  * Hosts: lines naming an Instant-owned host, by file class. Emails: lines
@@ -955,7 +991,14 @@ const SDK_SOURCE = /^client\/packages\/[^/]+\/(src|bin)\//;
  * listed with the hosts.
  */
 export function scanAddedLines(diff) {
-  const out = { runtime: [], build: [], "docs-tests": [], emails: [], sdk: [] };
+  const out = {
+    runtime: [],
+    build: [],
+    "docs-tests": [],
+    emails: [],
+    sdk: [],
+    accounts: [],
+  };
   let file = null;
   let ln = 0;
   for (const l of diff.split("\n")) {
@@ -975,6 +1018,8 @@ export function scanAddedLines(diff) {
       ln++;
       if (file.startsWith("scripts/upstream/") || file === "UPSTREAM.md")
         continue;
+      if (ACCOUNT_SCOPE.test(file) && ACCOUNT_RE.test(text))
+        out.accounts.push(here);
       // A comment cannot contact anything or set a default.
       if (/^\s*(#|\/\/|;|\*|\/\*|<!--)/.test(text)) continue;
       const cls = classify(file);
@@ -985,6 +1030,38 @@ export function scanAddedLines(diff) {
       if (hasHost && SDK_SOURCE.test(file) && cls !== "docs-tests")
         out.sdk.push(here);
     } else if (!l.startsWith("-")) ln++;
+  }
+  return out;
+}
+
+// Upstream's AWS account, KMS key URLs and Discord user and role ids (the
+// ids split so this file does not contain them) must not come back.
+const UPSTREAM_ACCOUNT_RE =
+  /597134865416|aws-kms:\/\/|(?:235826349607|149718000281|150691007019|1031959593066)\d{6}/;
+
+/** Added lines under server/ in a unified diff (-U0) naming them, as failures. */
+export function upstreamAccountFindings(diff) {
+  const out = [];
+  let file = null;
+  let line = 0;
+  for (const l of diff.split("\n")) {
+    const f = l.match(/^\+\+\+ b\/(.*)$/);
+    if (f) {
+      file = f[1];
+      continue;
+    }
+    const h = l.match(/^@@ -\d+(?:,\d+)? \+(\d+)/);
+    if (h) {
+      line = Number(h[1]);
+      continue;
+    }
+    if (l.startsWith("+") && !l.startsWith("+++")) {
+      if (file?.startsWith("server/") && UPSTREAM_ACCOUNT_RE.test(l))
+        out.push(
+          `${file}:${line}: names upstream's AWS account, a KMS key URL (aws-kms://) or one of upstream's Discord user or role ids; SidekickDB's server has none of them`,
+        );
+      line++;
+    }
   }
   return out;
 }
@@ -1054,7 +1131,13 @@ export function compareVersionsKeys(before, after) {
   const unscoped = (keys) =>
     new Set([...keys].map((k) => k.replace(/ @[a-z]+\//, " ")));
   const afterKeys = unscoped(after);
-  const beforeKeys = unscoped(before);
+  // A file SidekickDB moved (PATH_RENAMES) keeps its keys at the new path.
+  const beforeKeys = new Set(
+    [...unscoped(before)].map((k) => {
+      const at = k.indexOf(" ");
+      return renamePath(k.slice(0, at)) + k.slice(at);
+    }),
+  );
   for (const k of after) {
     if (k.includes(" @instantdb/"))
       failures.push(
@@ -1241,8 +1324,22 @@ export function runChecks({
     failures.push(e.message);
   }
 
+  failures.push(
+    ...upstreamAccountFindings(
+      git(["diff", "--no-color", "--no-ext-diff", "-U0", base, "--", "server"], {
+        cwd: root,
+        raw: true,
+      }),
+    ),
+  );
+
   const hosts = checkInstantHosts(base, root);
   review.hosts = hosts;
+  for (const l of hosts.accounts) {
+    failures.push(
+      `${l}\n      -> a third-party test account in a sandbox app or an example: read the value from the app's .env (an empty entry in .env.example) instead of upstream's; a placeholder must not look like a key (write pk_test_..., not pk_test_xxx)`,
+    );
+  }
   for (const l of hosts.sdk) {
     (acceptHosts ? warnings : failures).push(
       `${l}\n      -> Instant host in SDK/CLI/MCP source: the packages have no default server (PR #11). If it is only a link for people, re-run with --accept-hosts`,

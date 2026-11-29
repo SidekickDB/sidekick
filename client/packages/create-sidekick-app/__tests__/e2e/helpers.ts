@@ -29,7 +29,7 @@ export type CliResult = {
 /**
  * Run `create-sidekick-app` with the given args inside a fresh temp directory.
  */
-export function runCreateInstantApp(
+export function runCreateSidekickApp(
   args: string[],
   opts: {
     env?: Record<string, string>;

@@ -12,13 +12,13 @@ import { GlobalOpts } from './globalOpts.ts';
 import { BadArgsError } from '../errors.ts';
 
 export class ProjectInfo extends Context.Tag(
-  'instant-cli/new/context/projectInfo',
+  'sidekick-cli/new/context/projectInfo',
 )<
   ProjectInfo,
   {
     pkgDir: string;
     projectType: 'node' | 'deno';
-    instantModuleName: string;
+    sidekickModuleName: string;
   }
 >() {}
 
@@ -62,7 +62,7 @@ const getProjectInfo = (
       return {
         pkgDir: projectDir.dir,
         projectType: projectDir.type,
-        instantModuleName: '@sidekickdb/core',
+        sidekickModuleName: '@sidekickdb/core',
       };
     }
 
@@ -76,7 +76,7 @@ const getProjectInfo = (
     });
 
     yield* Effect.log('Checking for a SidekickDB SDK...');
-    let moduleName = getInstantModuleName(pkgJson);
+    let moduleName = getSidekickModuleName(pkgJson);
     if (!moduleName && !coerce) {
       return yield* new ProjectInfoError({
         message:
@@ -180,13 +180,13 @@ const getProjectInfo = (
       return {
         pkgDir: projectDir.dir,
         projectType: projectDir.type,
-        instantModuleName: moduleName,
+        sidekickModuleName: moduleName,
       };
     } else {
       return {
         pkgDir: projectDir.dir,
         projectType: projectDir.type,
-        instantModuleName: moduleName!,
+        sidekickModuleName: moduleName!,
       };
     }
   });
@@ -196,10 +196,10 @@ export const ProjectInfoLive = (
   packageName?: keyof typeof PACKAGE_ALIAS_AND_FULL_NAMES,
 ) => Layer.effect(ProjectInfo, getProjectInfo(coerce, packageName));
 
-export function getInstantModuleName(pkgJson: PackageJson) {
+export function getSidekickModuleName(pkgJson: PackageJson) {
   const deps = pkgJson.dependencies || {};
   const devDeps = pkgJson.devDependencies || {};
-  const instantModuleName = [
+  const sidekickModuleName = [
     '@sidekickdb/react',
     '@sidekickdb/react-native',
     '@sidekickdb/core',
@@ -208,7 +208,7 @@ export function getInstantModuleName(pkgJson: PackageJson) {
     '@sidekickdb/svelte',
     '@sidekickdb/vue',
   ].find((name) => deps[name] || devDeps[name]);
-  return instantModuleName;
+  return sidekickModuleName;
 }
 
 function getInstallCommand(packageManager: string, moduleName: string) {

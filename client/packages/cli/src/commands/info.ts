@@ -1,6 +1,6 @@
 import { HttpClientResponse } from '@effect/platform';
 import { Effect, Schema, Option } from 'effect';
-import { getBaseUrl, InstantHttpAuthed } from '../lib/http.ts';
+import { getBaseUrl, SidekickHttpAuthed } from '../lib/http.ts';
 import { version } from '@sidekickdb/version';
 import { CurrentApp } from '../context/currentApp.ts';
 
@@ -22,7 +22,7 @@ export const DashAppResponse = Schema.Struct({
 export const infoCommand = () =>
   Effect.gen(function* () {
     const baseUrl = yield* getBaseUrl;
-    const authedHttp = yield* Effect.serviceOption(InstantHttpAuthed).pipe(
+    const authedHttp = yield* Effect.serviceOption(SidekickHttpAuthed).pipe(
       Effect.map(Option.getOrNull),
     );
     const maybeApp = yield* Effect.serviceOption(CurrentApp);

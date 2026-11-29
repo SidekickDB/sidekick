@@ -36,7 +36,6 @@ test.each([
   '/platform/oauth/start',
   '/logout',
   '/_devtool',
-  '/debug-uri/abc',
   '/docs',
   '/docs/auth/magic-codes',
   '/intern',
@@ -63,6 +62,7 @@ test.each([
 
 test.each([
   '/',
+  '/debug-uri/abc',
   '/examples',
   '/pricing',
   '/status',

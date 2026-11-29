@@ -1,7 +1,7 @@
 // SidekickDB: the dashboard reads this server's verification of a custom
 // sender from the `server` key of the sender-verification response.
 import { describe, expect, test, vi } from 'vitest';
-import type { InstantApp } from '@/lib/types';
+import type { SidekickApp } from '@/lib/types';
 import { serverVerifiedSender } from '../lib/senderVerification';
 
 // The sender-verification response the hook's useSWR returns.
@@ -57,19 +57,15 @@ describe('useCustomSenderVerification', () => {
       result = useCustomSenderVerification({
         id: 'app-1',
         magic_code_email_template: { id: 't-1' },
-      } as unknown as InstantApp);
+      } as unknown as SidekickApp);
       return null;
     }
     renderToStaticMarkup(React.createElement(Probe));
     return result!;
   }
 
-  // The result's field is renamed by the identifier rules; read whichever
-  // name it has, so the test follows the rename.
-  const verified = (r: object) =>
-    Object.entries(r).find(
-      ([k]) => k.endsWith('Verified') && !k.startsWith('postmark'),
-    )?.[1];
+  const verified = (r: Awaited<ReturnType<typeof hookResult>>) =>
+    r.sidekickVerified;
 
   test('the server key decides', async () => {
     expect(

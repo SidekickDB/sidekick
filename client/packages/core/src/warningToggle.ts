@@ -1,5 +1,5 @@
 export let warningEnabled = true;
 
-export const setInstantWarningsEnabled = (enabled: boolean) => {
+export const setSidekickWarningsEnabled = (enabled: boolean) => {
   warningEnabled = enabled;
 };

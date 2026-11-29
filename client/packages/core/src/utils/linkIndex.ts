@@ -1,4 +1,4 @@
-import type { InstantGraph, LinkDef, LinksDef } from '../schemaTypes.ts';
+import type { SidekickGraph, LinkDef, LinksDef } from '../schemaTypes.ts';
 
 export type LinkIndex = Record<
   string,
@@ -12,7 +12,7 @@ export type LinkIndex = Record<
   >
 >;
 
-export function createLinkIndex(schema: InstantGraph<any, LinksDef<{}>>) {
+export function createLinkIndex(schema: SidekickGraph<any, LinksDef<{}>>) {
   return Object.values(schema.links).reduce((linkIndex, link) => {
     linkIndex[link.forward.on] ??= {};
     linkIndex[link.forward.on][link.forward.label] = {

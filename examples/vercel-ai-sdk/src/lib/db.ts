@@ -6,5 +6,5 @@ export const db = init({
   // SidekickDB: your server's URL; there is no default server.
   apiURI: process.env.NEXT_PUBLIC_SIDEKICK_API_URI,
   schema,
-  firstPartyPath: '/api/instant',
+  firstPartyPath: '/api/sidekick',
 });

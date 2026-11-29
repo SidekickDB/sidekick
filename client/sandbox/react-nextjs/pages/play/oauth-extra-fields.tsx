@@ -1,4 +1,4 @@
-import { i, User, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { i, User, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import { useState } from 'react';
 import EphemeralAppPage from '../../components/EphemeralAppPage';
 import config from '../../config';
@@ -26,7 +26,7 @@ function App({
   db,
   appId,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
   appId: string;
 }) {
   const { isLoading, user, error } = db.useAuth();
@@ -51,7 +51,7 @@ function Login({
   db,
   appId,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
   appId: string;
 }) {
   const [username, setUsername] = useState('');
@@ -165,7 +165,7 @@ function Main({
   db,
   user,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
   user: User;
 }) {
   const { data } = db.useQuery({ $users: {} });

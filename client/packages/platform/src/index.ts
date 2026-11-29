@@ -1,6 +1,6 @@
-import { InstantOAuthError, type OAuthScope } from './oauthCommon.ts';
+import { SidekickOAuthError, type OAuthScope } from './oauthCommon.ts';
 import {
-  type InstantDBOAuthAccessToken,
+  type SidekickDBOAuthAccessToken,
   type OAuthHandlerConfig,
   OAuthHandler,
 } from './oauth.ts';
@@ -9,27 +9,27 @@ import {
   permsTypescriptFileToCode,
 } from './perms.ts';
 import {
-  type InstantAPIPlatformSchema,
+  type SidekickAPIPlatformSchema,
   generateSchemaTypescriptFile,
   collectSystemCatalogIdentNames,
   validateSchema,
   SchemaValidationError,
 } from './schema.ts';
 import {
-  apiSchemaToInstantSchemaDef,
+  apiSchemaToSidekickSchemaDef,
   PlatformApi,
   translatePlanSteps,
 } from './api.ts';
-import { schemaTypescriptFileToInstantSchema } from './typescript-schema.ts';
+import { schemaTypescriptFileToSidekickSchema } from './typescript-schema.ts';
 
 import version from './version.ts';
 import { ProgressPromise } from './ProgressPromise.ts';
 import {
   i,
-  type InstantRules,
-  type InstantRouteHandlerPayloadByType,
-  type InstantRouteHandlerType,
-  type InstantRouteHandlerBody,
+  type SidekickRules,
+  type SidekickRouteHandlerPayloadByType,
+  type SidekickRouteHandlerType,
+  type SidekickRouteHandlerBody,
 } from '@sidekickdb/core';
 import { exchangeCodeForToken, exchangeRefreshToken } from './serverOAuth.ts';
 import { clerkDomainFromPublishableKey } from './clerk.ts';
@@ -56,24 +56,24 @@ import {
 } from '@sidekickdb/webhooks';
 
 export {
-  type InstantAPIPlatformSchema,
-  type InstantDBOAuthAccessToken,
+  type SidekickAPIPlatformSchema,
+  type SidekickDBOAuthAccessToken,
   type OAuthHandlerConfig,
   type OAuthScope,
-  type InstantRules,
-  type InstantRouteHandlerPayloadByType,
-  type InstantRouteHandlerType,
-  type InstantRouteHandlerBody,
+  type SidekickRules,
+  type SidekickRouteHandlerPayloadByType,
+  type SidekickRouteHandlerType,
+  type SidekickRouteHandlerBody,
   OAuthHandler,
-  InstantOAuthError,
+  SidekickOAuthError,
   generateSchemaTypescriptFile,
   collectSystemCatalogIdentNames,
   validateSchema,
   SchemaValidationError,
   generatePermsTypescriptFile,
   permsTypescriptFileToCode,
-  apiSchemaToInstantSchemaDef,
-  schemaTypescriptFileToInstantSchema,
+  apiSchemaToSidekickSchemaDef,
+  schemaTypescriptFileToSidekickSchema,
   version,
   translatePlanSteps,
   PlatformApi,

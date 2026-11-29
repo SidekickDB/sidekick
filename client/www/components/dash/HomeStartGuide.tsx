@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
-import { InstantApp } from '@/lib/types';
+import { SidekickApp } from '@/lib/types';
 import { usePostHog } from 'posthog-js/react';
 import confetti from 'canvas-confetti';
 import {
@@ -114,7 +114,7 @@ export function AppStart({
   app,
   backend,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   backend?: CliBackend;
 }) {
   const { id: appId, title: appTitle, admin_token: adminToken } = app;

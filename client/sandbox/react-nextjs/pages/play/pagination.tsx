@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { tx, id, i, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { tx, id, i, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 
 import EphemeralAppPage, {
   ResetButton,
@@ -21,7 +21,7 @@ const schema = i.schema({
   },
 });
 
-function Example({ db }: { db: InstantReactAbstractDatabase<typeof schema> }) {
+function Example({ db }: { db: SidekickReactAbstractDatabase<typeof schema> }) {
   const { data } = db.useQuery({ goals: {} });
 
   const [direction, setDirection] = useState<'asc' | 'desc'>('asc');

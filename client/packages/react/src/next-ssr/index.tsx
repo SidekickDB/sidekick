@@ -1,22 +1,22 @@
 import {
-  InstantConfig,
-  InstantSchemaDef,
-  InstantUnknownSchema,
+  SidekickConfig,
+  SidekickSchemaDef,
+  SidekickUnknownSchema,
 } from '@sidekickdb/core';
 
 import version from '../version.ts';
 
-import { InstantNextDatabase } from './InstantNextDatabase.tsx';
+import { SidekickNextDatabase } from './SidekickNextDatabase.tsx';
 
 export {
-  getUnverifiedUserFromInstantCookie,
-  getUserFromInstantCookie,
-} from './getUserFromInstantCookie.ts';
+  getUnverifiedUserFromSidekickCookie,
+  getUserFromSidekickCookie,
+} from './getUserFromSidekickCookie.ts';
 
-export { InstantNextDatabase } from './InstantNextDatabase.tsx';
-export { InstantSuspenseProvider } from './InstantSuspenseProvider.tsx';
+export { SidekickNextDatabase } from './SidekickNextDatabase.tsx';
+export { SidekickSuspenseProvider } from './SidekickSuspenseProvider.tsx';
 
-export { createInstantRouteHandler } from '@sidekickdb/core';
+export { createSidekickRouteHandler } from '@sidekickdb/core';
 
 /**
  *
@@ -39,16 +39,16 @@ export { createInstantRouteHandler } from '@sidekickdb/core';
  *  // To learn more: https://sidekickdb.co/docs/modeling-data
  */
 export function init<
-  Schema extends InstantSchemaDef<any, any, any> = InstantUnknownSchema,
+  Schema extends SidekickSchemaDef<any, any, any> = SidekickUnknownSchema,
   UseDates extends boolean = false,
 >(
   // Allows config with missing `useDateObjects`, but keeps `UseDates`
-  // as a non-nullable in the InstantConfig type.
-  config: Omit<InstantConfig<Schema, UseDates>, 'useDateObjects'> & {
+  // as a non-nullable in the SidekickConfig type.
+  config: Omit<SidekickConfig<Schema, UseDates>, 'useDateObjects'> & {
     useDateObjects?: UseDates;
   },
-): InstantNextDatabase<Schema, UseDates> {
-  return new InstantNextDatabase<Schema, UseDates>(config, {
+): SidekickNextDatabase<Schema, UseDates> {
+  return new SidekickNextDatabase<Schema, UseDates>(config, {
     '@sidekickdb/react': version,
   });
 }

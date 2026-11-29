@@ -5,10 +5,10 @@ import { useFetchedDash } from '@/components/dash/MainDashLayout';
 import { friendlyErrorMessage } from '@/lib/auth';
 import config from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import { jsonFetch } from '@/lib/fetch';
 import { errorToast } from '@/lib/toast';
-import { InstantIssue } from '@/lib/types';
+import { SidekickIssue } from '@/lib/types';
 
 // Self-hosted dashboards hide Billing, so the plan included with the instance
 // is activated from where it is needed instead.
@@ -44,7 +44,7 @@ export function ActivateSelfHostedPlanButton({
       ]);
     } catch (err) {
       const message =
-        messageFromInstantError(err as InstantIssue) ||
+        messageFromSidekickError(err as SidekickIssue) ||
         `Failed to activate the included ${planName} plan.`;
       errorToast(friendlyErrorMessage('dash-billing', message));
     } finally {

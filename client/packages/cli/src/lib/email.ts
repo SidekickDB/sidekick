@@ -3,7 +3,7 @@ import { Effect, Schema } from 'effect';
 import { CurrentApp } from '../context/currentApp.ts';
 import { BadArgsError } from '../errors.ts';
 import { readLocalEmailFile } from '../old.js';
-import { InstantHttpAuthed } from './http.ts';
+import { SidekickHttpAuthed } from './http.ts';
 import { failOnOldConfigFiles } from '../util/oldConfigFiles.ts';
 
 export const EmailConfig = Schema.Struct({
@@ -50,13 +50,13 @@ export const readEmailConfig = (emailPath?: string) =>
   });
 
 export const sendSenderVerification = Effect.gen(function* () {
-  const http = yield* InstantHttpAuthed;
+  const http = yield* SidekickHttpAuthed;
   const { appId } = yield* CurrentApp;
   yield* http.post(`/dash/apps/${appId}/sender-verification/send-magic-code`);
 });
 
 export const submitVerification = Effect.fn(function* (code: string) {
-  const http = yield* InstantHttpAuthed;
+  const http = yield* SidekickHttpAuthed;
   const { appId } = yield* CurrentApp;
   yield* http.post(
     `/dash/apps/${appId}/sender-verification/verify-magic-code`,
@@ -98,7 +98,7 @@ export const decodeVerification = (body: unknown) =>
   );
 
 export const getVerification = Effect.gen(function* () {
-  const http = yield* InstantHttpAuthed;
+  const http = yield* SidekickHttpAuthed;
   const { appId } = yield* CurrentApp;
 
   const body = yield* http

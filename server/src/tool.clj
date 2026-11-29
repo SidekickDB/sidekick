@@ -11,13 +11,10 @@
    [cheshire.core :as cheshire]
    [clojure.string :as str]
    [honey.sql :as hsql]
-   [lambdaisland.uri :as uri]
    [portal.api :as p]
    [clj-async-profiler.core :as prof])
   (:import
    (com.github.vertical_blank.sqlformatter SqlFormatter)
-   (com.zaxxer.hikari HikariDataSource)
-   (java.net InetAddress)
    (java.time Instant)
    (java.util UUID)
    (org.apache.commons.codec.binary Hex)
@@ -483,20 +480,6 @@
      (require 'criterium.core)
      (criterium.core/quick-bench ~@body)
      (flush)))
-
-(defmacro with-prod-conn
-  "Usage: (with-prod-conn [my-conn]
-            (sql/select my-conn [\"select 1\"]))"
-  [[conn-name] & body]
-  `(let [cluster-id# (-> (clojure.java.io/resource "config/prod.edn")
-                         slurp
-                         clojure.edn/read-string
-                         :database-cluster-id)
-         rds-cluster-id->db-config# (requiring-resolve 'sidekick.aurora-config/rds-cluster-id->db-config)
-         start-pool# (requiring-resolve 'sidekick.jdbc.aurora/start-pool)
-         application-name# (uri/query-encode (.getHostName (InetAddress/getLocalHost)))]
-     (with-open [~conn-name ^HikariDataSource (start-pool# 1 (rds-cluster-id->db-config# cluster-id# application-name#))]
-       ~@body)))
 
 (defn recompile-java
   "Recompiles java files in src/java.

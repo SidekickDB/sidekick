@@ -1,10 +1,10 @@
 // SidekickDB: the config app named by the /dash response, and what the
 // deployment settings page says when it cannot find it.
-import type { DashResponse, InstantApp } from './types';
+import type { DashResponse, SidekickApp } from './types';
 
 export function configAppOf(
   data: Pick<DashResponse, 'apps' | 'sidekick_config_app_id'>,
-): InstantApp | undefined {
+): SidekickApp | undefined {
   return data.apps.find((app) => app.id === data.sidekick_config_app_id);
 }
 

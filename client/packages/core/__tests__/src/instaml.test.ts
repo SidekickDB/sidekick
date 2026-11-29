@@ -5,7 +5,7 @@ import zenecaAttrs from './data/zeneca/attrs.json';
 import zenecaTriples from './data/zeneca/triples.json';
 import { createStore, transact, AttrsStoreClass } from '../../src/store';
 import uuid from '../../src/utils/id';
-import { i, InstantDBAttr } from '../../src/index';
+import { i, SidekickDBAttr } from '../../src/index';
 
 const zenecaAttrToId = zenecaAttrs.reduce((res, x) => {
   // @ts-expect-error
@@ -332,7 +332,7 @@ test('lookup creates unique attrs for lookups in link values when fwd-ident exis
     cardinality: 'one',
     'unique?': true,
     'index?': true,
-  } as unknown as InstantDBAttr;
+  } as unknown as SidekickDBAttr;
 
   const result = instaml.transform(
     { attrsStore: new AttrsStoreClass({ [attrId]: existingRefAttr }, null) },
@@ -389,7 +389,7 @@ test('lookup creates unique attrs for lookups in link values when rev-ident exis
     cardinality: 'one',
     'unique?': true,
     'index?': true,
-  } as unknown as InstantDBAttr;
+  } as unknown as SidekickDBAttr;
 
   const result = instaml.transform(
     { attrsStore: new AttrsStoreClass({ [attrId]: existingRefAttr }, null) },
@@ -451,7 +451,7 @@ test("lookup doesn't override attrs for lookups in link values", () => {
         cardinality: 'one',
         'unique?': true,
         'index?': true,
-      } as unknown as InstantDBAttr,
+      } as unknown as SidekickDBAttr,
       [userIdAttrId]: {
         id: userIdAttrId,
         'forward-identity': [uuid(), 'users', 'id'],
@@ -459,7 +459,7 @@ test("lookup doesn't override attrs for lookups in link values", () => {
         cardinality: 'one',
         'unique?': true,
         'index?': false,
-      } as unknown as InstantDBAttr,
+      } as unknown as SidekickDBAttr,
       [postsSlugAttrId]: {
         id: postsSlugAttrId,
         'forward-identity': [uuid(), 'posts', 'slug'],
@@ -467,7 +467,7 @@ test("lookup doesn't override attrs for lookups in link values", () => {
         cardinality: 'one',
         'unique?': true,
         'index?': true,
-      } as unknown as InstantDBAttr,
+      } as unknown as SidekickDBAttr,
     },
     null,
   );
@@ -494,7 +494,7 @@ test("lookup doesn't override attrs for lookups in self links", () => {
         cardinality: 'one',
         'unique?': true,
         'index?': false,
-      } as unknown as InstantDBAttr,
+      } as unknown as SidekickDBAttr,
       [postsSlugAttrId]: {
         id: postsSlugAttrId,
         'forward-identity': [uuid(), 'posts', 'slug'],
@@ -502,7 +502,7 @@ test("lookup doesn't override attrs for lookups in self links", () => {
         cardinality: 'one',
         'unique?': true,
         'index?': true,
-      } as unknown as InstantDBAttr,
+      } as unknown as SidekickDBAttr,
       [refAttrId]: {
         id: refAttrId,
         'forward-identity': [uuid(), 'posts', 'parent'],
@@ -511,7 +511,7 @@ test("lookup doesn't override attrs for lookups in self links", () => {
         cardinality: 'one',
         'unique?': true,
         'index?': true,
-      } as unknown as InstantDBAttr,
+      } as unknown as SidekickDBAttr,
     },
     null,
   );
@@ -796,7 +796,7 @@ test("it doesn't throw if you have a period in your attr", () => {
         'index?': true,
         'unique?': true,
         'value-type': 'blob',
-      } as unknown as InstantDBAttr,
+      } as unknown as SidekickDBAttr,
       [iid]: {
         id: iid,
         cardinality: 'one',
@@ -804,7 +804,7 @@ test("it doesn't throw if you have a period in your attr", () => {
         'index?': true,
         'unique?': false,
         'value-type': 'blob',
-      } as unknown as InstantDBAttr,
+      } as unknown as SidekickDBAttr,
       [pid]: {
         id: pid,
         cardinality: 'one',
@@ -812,7 +812,7 @@ test("it doesn't throw if you have a period in your attr", () => {
         'index?': false,
         'unique?': false,
         'value-type': 'blob',
-      } as unknown as InstantDBAttr,
+      } as unknown as SidekickDBAttr,
     },
     null,
   );

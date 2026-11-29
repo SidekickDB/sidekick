@@ -2,8 +2,8 @@ import { ReactNode, useState } from 'react';
 import { jsonFetch } from '@/lib/fetch';
 import config, { defaultOAuthCallbackURL } from '@/lib/config';
 import {
-  InstantApp,
-  InstantIssue,
+  SidekickApp,
+  SidekickIssue,
   OAuthServiceProvider,
   OAuthClient,
 } from '@/lib/types';
@@ -18,7 +18,7 @@ import {
   useDialog,
 } from '@/components/ui';
 import { errorToast, successToast } from '@/lib/toast';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 
 export function findName(prefix: string, used: Set<string>): string {
   if (!used.has(prefix)) {
@@ -310,7 +310,7 @@ export function EditableRedirectUrl({
   token,
   onUpdateClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   token: string;
   onUpdateClient: (client: OAuthClient) => void;
@@ -341,7 +341,7 @@ export function EditableRedirectUrl({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) ||
+        messageFromSidekickError(e as SidekickIssue) ||
         'Error updating redirect URI.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
@@ -461,7 +461,7 @@ export function OAuthCredentialsEditor({
   clientIdLabel,
   clientSecretLabel,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   token: string;
   onUpdateClient: (client: OAuthClient) => void;
@@ -508,7 +508,7 @@ export function OAuthCredentialsEditor({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) ||
+        messageFromSidekickError(e as SidekickIssue) ||
         'Error updating credentials.';
       errorToast(msg, { autoClose: 5000 });
     } finally {

@@ -5,7 +5,7 @@ import {
   init,
   tx,
   id,
-  InstantReactNativeDatabase,
+  SidekickReactNativeDatabase,
   User,
 } from '@sidekickdb/react-native';
 import config from '../config';
@@ -41,7 +41,7 @@ interface LoginState {
 
 interface DemoDataProps {
   user: User;
-  db: InstantReactNativeDatabase<Schema>;
+  db: SidekickReactNativeDatabase<Schema>;
 }
 
 function App() {

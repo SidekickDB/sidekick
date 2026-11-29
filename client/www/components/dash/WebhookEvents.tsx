@@ -13,19 +13,19 @@ import config from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
 import { useAuthedFetch } from '@/lib/auth';
 import { jsonMutate } from '@/lib/fetch';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import { errorToast, successToast } from '@/lib/toast';
 import useLocalStorage from '@/lib/hooks/useLocalStorage';
 import {
-  InstantApp,
-  InstantWebhook,
-  InstantWebhookAction,
-  InstantWebhookAttempt,
-  InstantWebhookEvent,
-  InstantWebhookEventStatus,
-  InstantWebhookEventsPage,
-  InstantWebhookPayload,
-  InstantWebhookPayloadRecord,
+  SidekickApp,
+  SidekickWebhook,
+  SidekickWebhookAction,
+  SidekickWebhookAttempt,
+  SidekickWebhookEvent,
+  SidekickWebhookEventStatus,
+  SidekickWebhookEventsPage,
+  SidekickWebhookPayload,
+  SidekickWebhookPayloadRecord,
   SchemaNamespace,
 } from '@/lib/types';
 import { Button, Content, SectionHeading } from '@/components/ui';
@@ -45,9 +45,9 @@ import { Card, CardContent } from '@/components/components/ui/card';
 
 // ---- Data ----
 
-function useWebhookEvents(app: InstantApp, webhook: InstantWebhook) {
+function useWebhookEvents(app: SidekickApp, webhook: SidekickWebhook) {
   const [cursor, setCursor] = useState<string | null>(null);
-  const [byIsn, setByIsn] = useState<Map<string, InstantWebhookEvent>>(
+  const [byIsn, setByIsn] = useState<Map<string, SidekickWebhookEvent>>(
     () => new Map(),
   );
 
@@ -58,7 +58,7 @@ function useWebhookEvents(app: InstantApp, webhook: InstantWebhook) {
 
   const url = `${config.apiURI}/dash/apps/${app.id}/webhooks/${webhook.id}/events${cursor ? `?after=${encodeURIComponent(cursor)}` : ''}`;
   const { data, isLoading, isValidating, error, mutate } =
-    useAuthedFetch<InstantWebhookEventsPage>(url);
+    useAuthedFetch<SidekickWebhookEventsPage>(url);
 
   useEffect(() => {
     if (data?.events) {
@@ -91,15 +91,15 @@ function useWebhookEvents(app: InstantApp, webhook: InstantWebhook) {
 }
 
 function useWebhookEvent(
-  app: InstantApp,
-  webhook: InstantWebhook,
+  app: SidekickApp,
+  webhook: SidekickWebhook,
   isn: string | null,
 ) {
   const url = isn
     ? `${config.apiURI}/dash/apps/${app.id}/webhooks/${webhook.id}/events/${isn}`
     : '';
   const { data, isLoading, error, mutate } = useAuthedFetch<{
-    event: InstantWebhookEvent;
+    event: SidekickWebhookEvent;
   }>(url);
   const event = data?.event ?? null;
 
@@ -144,19 +144,19 @@ function useWebhookEvent(
 }
 
 function usePayload(
-  app: InstantApp,
-  webhook: InstantWebhook,
+  app: SidekickApp,
+  webhook: SidekickWebhook,
   isn: string | null,
 ) {
   const url = isn
     ? `${config.apiURI}/webhooks/payload/${app.id}/${webhook.id}/${isn}`
     : '';
-  return useAuthedFetch<InstantWebhookPayload>(url);
+  return useAuthedFetch<SidekickWebhookPayload>(url);
 }
 
 // ---- Atoms ----
 
-const STATUS_BADGE_CLASS: Record<InstantWebhookEventStatus, string> = {
+const STATUS_BADGE_CLASS: Record<SidekickWebhookEventStatus, string> = {
   pending:
     'bg-gray-100 text-gray-700 dark:bg-neutral-700 dark:text-neutral-200',
   processing:
@@ -167,14 +167,14 @@ const STATUS_BADGE_CLASS: Record<InstantWebhookEventStatus, string> = {
   failed: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
 };
 
-const ACTION_BADGE_CLASS: Record<InstantWebhookAction, string> = {
+const ACTION_BADGE_CLASS: Record<SidekickWebhookAction, string> = {
   create:
     'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
   update: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
   delete: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
 };
 
-function StatusBadge({ status }: { status: InstantWebhookEventStatus }) {
+function StatusBadge({ status }: { status: SidekickWebhookEventStatus }) {
   return (
     <span
       className={`rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_BADGE_CLASS[status] ?? STATUS_BADGE_CLASS.pending}`}
@@ -184,7 +184,7 @@ function StatusBadge({ status }: { status: InstantWebhookEventStatus }) {
   );
 }
 
-function ActionBadge({ action }: { action: InstantWebhookAction }) {
+function ActionBadge({ action }: { action: SidekickWebhookAction }) {
   return (
     <span
       className={`rounded px-1.5 py-0.5 text-xs font-medium ${ACTION_BADGE_CLASS[action] ?? ''}`}
@@ -270,7 +270,7 @@ function EntityBlock({
 
 // ---- Request row ----
 
-function AttemptDetails({ attempt }: { attempt: InstantWebhookAttempt }) {
+function AttemptDetails({ attempt }: { attempt: SidekickWebhookAttempt }) {
   const at = attempt['attempt-at'];
   const ms = attempt['duration-ms'];
   const code = attempt['status-code'];
@@ -320,7 +320,7 @@ function AttemptDetails({ attempt }: { attempt: InstantWebhookAttempt }) {
   );
 }
 
-function AttemptOneLiner({ attempt }: { attempt: InstantWebhookAttempt }) {
+function AttemptOneLiner({ attempt }: { attempt: SidekickWebhookAttempt }) {
   const at = attempt['attempt-at'];
   const ms = attempt['duration-ms'];
   const code = attempt['status-code'];
@@ -353,7 +353,7 @@ function AttemptOneLiner({ attempt }: { attempt: InstantWebhookAttempt }) {
   );
 }
 
-function AttemptRow({ attempt }: { attempt: InstantWebhookAttempt }) {
+function AttemptRow({ attempt }: { attempt: SidekickWebhookAttempt }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   return (
@@ -381,7 +381,7 @@ function AttemptRow({ attempt }: { attempt: InstantWebhookAttempt }) {
 
 // ---- Payload ----
 
-function RecordRow({ record }: { record: InstantWebhookPayloadRecord }) {
+function RecordRow({ record }: { record: SidekickWebhookPayloadRecord }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   return (
@@ -439,8 +439,8 @@ function EventPayload({
   webhook,
   isn,
 }: {
-  app: InstantApp;
-  webhook: InstantWebhook;
+  app: SidekickApp;
+  webhook: SidekickWebhook;
   isn: string | null;
 }) {
   const { data, isLoading, error } = usePayload(app, webhook, isn);
@@ -514,7 +514,7 @@ function EventPayload({
 
 // ---- Event row ----
 
-function EventRow({ event }: { event: InstantWebhookEvent }) {
+function EventRow({ event }: { event: SidekickWebhookEvent }) {
   const router = useReadyRouter();
   return (
     <Link
@@ -538,9 +538,9 @@ function EventDetail({
   event,
   onResent,
 }: {
-  app: InstantApp;
-  webhook: InstantWebhook;
-  event: InstantWebhookEvent;
+  app: SidekickApp;
+  webhook: SidekickWebhook;
+  event: SidekickWebhookEvent;
   onResent: () => void;
 }) {
   const token = useContext(TokenContext);
@@ -573,8 +573,8 @@ function EventDetail({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(
-          e as Parameters<typeof messageFromInstantError>[0],
+        messageFromSidekickError(
+          e as Parameters<typeof messageFromSidekickError>[0],
         ) || 'Error resending event.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
@@ -700,8 +700,8 @@ export function WebhookEventsPage({
   namespaces,
   onChanged,
 }: {
-  app: InstantApp;
-  webhook: InstantWebhook;
+  app: SidekickApp;
+  webhook: SidekickWebhook;
   namespaces: SchemaNamespace[] | null;
   onChanged: () => void;
 }) {
@@ -737,8 +737,8 @@ function FocusedEventPage({
   isn,
   router,
 }: {
-  app: InstantApp;
-  webhook: InstantWebhook;
+  app: SidekickApp;
+  webhook: SidekickWebhook;
   isn: string;
   router: ReturnType<typeof useReadyRouter>;
 }) {
@@ -789,8 +789,8 @@ function EventsListPage({
   onChanged,
   router,
 }: {
-  app: InstantApp;
-  webhook: InstantWebhook;
+  app: SidekickApp;
+  webhook: SidekickWebhook;
   namespaces: SchemaNamespace[] | null;
   onChanged: () => void;
   router: ReturnType<typeof useReadyRouter>;

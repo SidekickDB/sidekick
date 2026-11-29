@@ -4,7 +4,7 @@ import {
   InstaQLParams,
   InstaQLEntity,
   InstaQLResult,
-  InstantUnknownSchema,
+  SidekickUnknownSchema,
 } from '@sidekickdb/core';
 import { init as react_init } from '@sidekickdb/react';
 import { init as react_native_init } from '@sidekickdb/react-native';
@@ -186,14 +186,14 @@ const postsQuery = {
   posts: {
     comments: {},
   },
-} satisfies InstaQLParams<InstantUnknownSchema>;
+} satisfies InstaQLParams<SidekickUnknownSchema>;
 
-type CorePost = InstaQLEntity<InstantUnknownSchema, 'messages'>;
+type CorePost = InstaQLEntity<SidekickUnknownSchema, 'messages'>;
 let coreMessage: CorePost = 1 as any;
 coreMessage.id;
 
 type CorePostWithCreator = InstaQLEntity<
-  InstantUnknownSchema,
+  SidekickUnknownSchema,
   'messages',
   { creator: {} }
 >;
@@ -201,7 +201,7 @@ let coreMessageWithCreator: CorePostWithCreator = 1 as any;
 coreMessageWithCreator.creator[0].id;
 
 type MessageCreatorResult = InstaQLResult<
-  InstantUnknownSchema,
+  SidekickUnknownSchema,
   typeof postsQuery
 >;
 

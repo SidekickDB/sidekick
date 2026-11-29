@@ -1,10 +1,10 @@
 import {
   DataAttrDef,
   id,
-  InstantDBAttr,
-  InstantDBAttrOnDelete,
-  InstantDBCheckedDataType,
-  InstantSchemaDef,
+  SidekickDBAttr,
+  SidekickDBAttrOnDelete,
+  SidekickDBCheckedDataType,
+  SidekickSchemaDef,
   LinkDef,
 } from '@sidekickdb/core';
 import { PlanStep } from './api.ts';
@@ -21,8 +21,8 @@ type AttrWithIdentifier = {
   cardinality?: 'many' | 'one';
   'forward-identity'?: Identifier;
   'reverse-identity'?: Identifier | null;
-  'on-delete'?: InstantDBAttrOnDelete | null | undefined;
-  'on-delete-reverse'?: InstantDBAttrOnDelete | null | undefined;
+  'on-delete'?: SidekickDBAttrOnDelete | null | undefined;
+  'on-delete-reverse'?: SidekickDBAttrOnDelete | null | undefined;
 };
 
 export type MigrationTxTypes = {
@@ -37,9 +37,9 @@ export type MigrationTxTypes = {
     'forward-identity': Identifier;
     cardinality: 'many' | 'one';
     'value-type': 'blob' | 'ref';
-    'on-delete'?: InstantDBAttrOnDelete | null;
-    'on-delete-reverse'?: InstantDBAttrOnDelete | null;
-    'checked-data-type'?: InstantDBCheckedDataType | null;
+    'on-delete'?: SidekickDBAttrOnDelete | null;
+    'on-delete-reverse'?: SidekickDBAttrOnDelete | null;
+    'checked-data-type'?: SidekickDBCheckedDataType | null;
   };
   index: { identifier: Identifier };
   'remove-index': { identifier: Identifier };
@@ -49,7 +49,7 @@ export type MigrationTxTypes = {
   'remove-required': { identifier: Identifier };
   'check-data-type': {
     identifier: Identifier;
-    'checked-data-type': InstantDBCheckedDataType;
+    'checked-data-type': SidekickDBCheckedDataType;
   };
   'remove-data-type': { identifier: Identifier };
 };
@@ -69,8 +69,8 @@ type PlanStepMap = {
 
 const getExistingAttrThrowing = (
   ident: Identifier,
-  existingAttrs: InstantDBAttr[],
-): InstantDBAttr => {
+  existingAttrs: SidekickDBAttr[],
+): SidekickDBAttr => {
   const found =
     existingAttrs.find((attr) => {
       return (
@@ -229,7 +229,7 @@ function isSystemCatalogAttr(
 
 export const convertTxSteps = (
   txs: MigrationTx[],
-  existingAttrs: InstantDBAttr[],
+  existingAttrs: SidekickDBAttr[],
 ): PlanStep[] => {
   if (!existingAttrs) {
     throw new Error('Existing attributes are required');
@@ -252,7 +252,7 @@ export const convertTxSteps = (
 
 type ConvertPlanStepFn<T extends keyof MigrationTxTypes> = (
   from: MigrationTxTypes[T],
-  existingAttrs: InstantDBAttr[],
+  existingAttrs: SidekickDBAttr[],
 ) => PlanStepMap[T] | PlanStep[];
 
 type AllConvertPlanStepFns = {
@@ -273,8 +273,8 @@ export type AnyLink = LinkDef<any, any, any, any, any, any, any>;
 export type AnyBlob = DataAttrDef<any, any, any>;
 
 export const diffSchemas = async (
-  oldSchema: InstantSchemaDef<any, any, any>,
-  newSchema: InstantSchemaDef<any, any, any>,
+  oldSchema: SidekickSchemaDef<any, any, any>,
+  newSchema: SidekickSchemaDef<any, any, any>,
   resolveFn: RenameResolveFn<string>,
   systemCatalogIdentNames: Record<string, Set<string>>,
 ): Promise<MigrationTx[]> => {

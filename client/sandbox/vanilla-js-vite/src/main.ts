@@ -97,6 +97,8 @@ function renderSignInPage() {
     renderGoogleButton(googleClientId, nonce, googleButton),
   );
   gsi.addEventListener('error', () => {
+    // A failed script is removed, so the next render appends a fresh one.
+    gsi.remove();
     googleButton.textContent = "Could not load Google's sign-in script.";
   });
   if (!existing) {

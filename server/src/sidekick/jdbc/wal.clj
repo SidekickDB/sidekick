@@ -651,8 +651,7 @@
 
 (defn alert-discord [slot-name]
   (discord/send-error-async!
-   (str (:instateam discord/mention-constants)
-        " The wal handler threw an exception. Check if it restart automatically."
+   (str "The wal handler threw an exception. Check if it restart automatically."
         " If it didn't, redeploy the server.\n\nIf you're quick enough you can "
         "peek at the transaction that caused the error:\n\n"
         (format "```\nselect data from pg_logical_slot_peek_changes('%s', null, null, 'format-version', '2', 'include-lsn', 'true');```"

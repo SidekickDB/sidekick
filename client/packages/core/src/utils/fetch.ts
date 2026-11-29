@@ -1,6 +1,6 @@
-import { InstantError } from '../InstantError.ts';
+import { SidekickError } from '../SidekickError.ts';
 
-type InstantIssueBody =
+type SidekickIssueBody =
   | { type: 'param-missing'; message: string; hint: { in: string[] } }
   | { type: 'param-malformed'; message: string; hint: { in: string[] } }
   | {
@@ -77,18 +77,18 @@ type InstantIssueBody =
     }
   | { type: undefined; [k: string]: any }
   | undefined;
-// Note that InstantIssueBody is not exported and is only necessary for making InstantAPIError
-// below to have all the members and typecheck as InstantIssue
-export type InstantIssue = {
-  body: InstantIssueBody;
+// Note that SidekickIssueBody is not exported and is only necessary for making SidekickAPIError
+// below to have all the members and typecheck as SidekickIssue
+export type SidekickIssue = {
+  body: SidekickIssueBody;
   status: number;
 };
 
-export class InstantAPIError extends InstantError {
-  body: InstantIssueBody;
+export class SidekickAPIError extends SidekickError {
+  body: SidekickIssueBody;
   status: number;
 
-  constructor(error: InstantIssue) {
+  constructor(error: SidekickIssue) {
     // Create a descriptive message based on the error
     const message = error.body?.message || `API Error (${error.status})`;
     super(
@@ -104,16 +104,16 @@ export class InstantAPIError extends InstantError {
 
     // Maintain proper stack trace for where our error was thrown
     if (Error.captureStackTrace) {
-      Error.captureStackTrace(this, InstantAPIError);
+      Error.captureStackTrace(this, SidekickAPIError);
     }
 
-    this.name = 'InstantAPIError';
+    this.name = 'SidekickAPIError';
     this.status = error.status;
     this.body = error.body;
   }
 
   get [Symbol.toStringTag]() {
-    return 'InstantAPIError';
+    return 'SidekickAPIError';
   }
 }
 
@@ -125,5 +125,5 @@ export async function jsonFetch(
   const json = await res.json();
   return res.status === 200
     ? Promise.resolve(json)
-    : Promise.reject(new InstantAPIError({ status: res.status, body: json }));
+    : Promise.reject(new SidekickAPIError({ status: res.status, body: json }));
 }

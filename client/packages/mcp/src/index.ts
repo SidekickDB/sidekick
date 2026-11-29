@@ -448,7 +448,7 @@ async function startSse() {
 
         const api = new PlatformApi({
           apiURI: oauthConfig.apiURI,
-          auth: makeApiAuth(oauthConfig, keyConfig, db, tokens.instantToken),
+          auth: makeApiAuth(oauthConfig, keyConfig, db, tokens.sidekickToken),
         });
 
         wrapServerWithTracing(server, tracer, {
@@ -527,7 +527,7 @@ async function startSse() {
 
         const api = new PlatformApi({
           apiURI: oauthConfig.apiURI,
-          auth: makeApiAuth(oauthConfig, keyConfig, db, tokens.instantToken),
+          auth: makeApiAuth(oauthConfig, keyConfig, db, tokens.sidekickToken),
         });
 
         wrapServerWithTracing(server, tracer, {

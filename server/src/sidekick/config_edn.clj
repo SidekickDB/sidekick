@@ -133,18 +133,34 @@
    (s/valid? (config-spec prod?) config-edn)
    (s/explain (config-spec prod?) config-edn)))
 
+;; SidekickDB: upstream's dev.edn, staging.edn and prod.edn (its own
+;; deployment, with its KMS keys and encrypted secrets) are deleted. :dev reads
+;; only override.edn and :test reads test.edn; nothing exists for :prod or
+;; :staging, so the server stops at start instead of reaching for upstream's.
+(defn missing-config-message [env]
+  (if (= :dev env)
+    (str "No resources/config/override.edn. Run `make bootstrap-oss` in server/ "
+         "to create one (it holds freshly generated keys).")
+    (str "SidekickDB has no configuration for the " (name env) " environment "
+         "(PRODUCTION=true or STAGING=true). Unset them; a deployment reads "
+         "resources/config/override.edn in the default environment.")))
+
 (defn read-config [env]
   (let [override (when (= :dev env)
                    (io/resource "config/override.edn"))
         overlay (some-> (io/resource "config/overlay.edn")
                         slurp
-                        edn/read-string)]
+                        edn/read-string)
+        config (or override
+                   (when (= :test env)
+                     (io/resource "config/test.edn")))]
+    (when-not config
+      (throw (ex-info (missing-config-message env) {:env env})))
     (when override
       ;; Can't use tracer because it requires config to be decoded before
       ;; it is initialized
       (log/info "Using config at resources/config/override.edn"))
-    (-> (or override
-            (io/resource (format "config/%s.edn" (name env))))
+    (-> config
         slurp
         edn/read-string
         (merge overlay))))

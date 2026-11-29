@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { InstantSchemaDef } from '@sidekickdb/core';
-import type { InstantVueDatabase } from '../InstantVueDatabase.js';
+import type { SidekickSchemaDef } from '@sidekickdb/core';
+import type { SidekickVueDatabase } from '../SidekickVueDatabase.js';
 
 const props = defineProps<{
-  db: InstantVueDatabase<InstantSchemaDef<any, any, any>, boolean>;
+  db: SidekickVueDatabase<SidekickSchemaDef<any, any, any>, boolean>;
 }>();
 
 const { isLoading, error, user } = props.db.useAuth();

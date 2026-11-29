@@ -3,10 +3,10 @@
 // The class is generic so that it can be a good starting off point to make other ssr adapters.
 import {
   coerceQuery,
-  InstantAPIError,
-  InstantCoreDatabase,
-  InstantDBAttr,
-  InstantError,
+  SidekickAPIError,
+  SidekickCoreDatabase,
+  SidekickDBAttr,
+  SidekickError,
   weakHash,
 } from './index.ts';
 import * as s from './store.js';
@@ -18,7 +18,7 @@ export const isServer = typeof window === 'undefined' || 'Deno' in globalThis;
 
 export type FrameworkConfig = {
   token?: string | null;
-  db: InstantCoreDatabase<any, any>;
+  db: SidekickCoreDatabase<any, any>;
 };
 
 // represents an eventual result from running a query
@@ -39,7 +39,7 @@ type QueryPromise =
 
 export class FrameworkClient {
   private params: FrameworkConfig;
-  private db: InstantCoreDatabase<any, any>;
+  private db: SidekickCoreDatabase<any, any>;
 
   // stores all of the query promises so that ssr can read them
   // and send the relevant results alongside the html that resulted in the query resolving
@@ -262,7 +262,7 @@ export class FrameworkClient {
   public completeIsomorphic = (
     query: any,
     triples: any[],
-    attrs: InstantDBAttr[],
+    attrs: SidekickDBAttr[],
     pageInfo?: any,
   ) => {
     const attrMap = {};
@@ -320,7 +320,7 @@ export class FrameworkClient {
     query: any,
   ): Promise<{
     triples: any[];
-    attrs: InstantDBAttr[];
+    attrs: SidekickDBAttr[];
     query: any;
     queryHash: string;
     type: 'http';
@@ -348,12 +348,12 @@ export class FrameworkClient {
         try {
           const data = await response.json();
           if ('message' in data) {
-            throw new InstantAPIError({ body: data, status: response.status });
+            throw new SidekickAPIError({ body: data, status: response.status });
           } else {
             throw new Error('Error getting triples from server');
           }
         } catch (e) {
-          if (e instanceof InstantError) {
+          if (e instanceof SidekickError) {
             throw e;
           }
           throw new Error('Error getting triples from server');
@@ -382,7 +382,7 @@ export class FrameworkClient {
         pageInfo,
       };
     } catch (err: any) {
-      if (err instanceof InstantError) {
+      if (err instanceof SidekickError) {
         throw err;
       }
       const errWithMessage = new Error(

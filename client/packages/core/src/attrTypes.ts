@@ -2,28 +2,32 @@ type id = string;
 type etype = string;
 type label = string;
 
-export type InstantDBIdent = [id, etype, label];
+export type SidekickDBIdent = [id, etype, label];
 
-export type InstantDBInferredType = 'number' | 'string' | 'boolean' | 'json';
+export type SidekickDBInferredType = 'number' | 'string' | 'boolean' | 'json';
 
-export type InstantDBCheckedDataType = 'number' | 'string' | 'boolean' | 'date';
+export type SidekickDBCheckedDataType =
+  | 'number'
+  | 'string'
+  | 'boolean'
+  | 'date';
 
-export type InstantDBAttrOnDelete = 'cascade';
+export type SidekickDBAttrOnDelete = 'cascade';
 
-export type InstantDBAttr = {
+export type SidekickDBAttr = {
   id: string;
   'value-type': 'blob' | 'ref';
   cardinality: 'many' | 'one';
-  'forward-identity': InstantDBIdent;
-  'reverse-identity'?: InstantDBIdent | null | undefined;
+  'forward-identity': SidekickDBIdent;
+  'reverse-identity'?: SidekickDBIdent | null | undefined;
   'unique?': boolean;
   'index?': boolean;
   'required?': boolean;
-  'inferred-types': InstantDBInferredType[] | null;
+  'inferred-types': SidekickDBInferredType[] | null;
   catalog: 'system' | 'user';
-  'on-delete'?: InstantDBAttrOnDelete | null | undefined;
-  'on-delete-reverse'?: InstantDBAttrOnDelete | null | undefined;
-  'checked-data-type'?: InstantDBCheckedDataType | null | undefined;
+  'on-delete'?: SidekickDBAttrOnDelete | null | undefined;
+  'on-delete-reverse'?: SidekickDBAttrOnDelete | null | undefined;
+  'checked-data-type'?: SidekickDBCheckedDataType | null | undefined;
   'indexing?'?: boolean;
   'setting-unique?'?: boolean;
 };
