@@ -451,18 +451,46 @@ export const SERVER_TEXT_RULES = [
   },
   {
     id: "internal-ex",
-    // instant-ex, instant-ex-data, find-instant-exception,
-    // handle-instant-exception, ::instant-exception, instant-error. Not the
-    // log prefix "[instant-exception]" or span names such as
-    // "instant-ex/bad-request", which log searches use.
-    // Only these names: an optional find-/handle- prefix, then ex, ex-data,
-    // ex->..., exception or error. "[instant-exception]" (also escaped in a
-    // regex) is the log prefix and stays.
-    re: /(?<![\w-])(find-|handle-)?instant-(ex-data|ex|exception|error)(?![\w/]|-(?!>))/g,
-    to: (m, prefix, word, at, str) =>
-      word === "exception" && !prefix && /\[$/.test(str.slice(0, at))
-        ? m
-        : `${prefix || ""}sidekick-${word}`,
+    // An optional find-/handle- prefix, then ex, ex-data, ex->..., exception
+    // or error: instant-ex, instant-ex-data, find-instant-exception,
+    // handle-instant-exception, ::instant-exception, instant-error, the log
+    // prefix "[instant-exception]" and span names such as
+    // "instant-ex/bad-request".
+    re: /(?<![\w-])(find-|handle-)?instant-(ex-data|ex|exception|error)(?![\w]|-(?!>))/g,
+    to: (_m, prefix, word) => `${prefix || ""}sidekick-${word}`,
+  },
+  {
+    id: "grpc-services",
+    // The gRPC services between nodes and the functions that define them.
+    re: /\bInstant(Streams|Testing)\b|(?<![\w-])instant-(test|stream|invalidator)-service(?![\w-])/g,
+    to: (_m, service, fn) =>
+      service ? `Sidekick${service}` : `sidekick-${fn}-service`,
+  },
+  {
+    id: "hazelcast-names",
+    // Hazelcast's instance and cluster names; upstream's version stays.
+    re: /(?<![\w-])instant-(hz|server)-v(\d+)(?![\w-])/g,
+    to: "sidekick-$1-v$2",
+  },
+  {
+    id: "tracer-service",
+    // The tracer's service name.
+    re: /(?<=["'])instant-server(?=["'])/g,
+    to: "sidekick-server",
+  },
+  {
+    id: "oauth-cookie-prefix",
+    // The prefix of the __session cookie that holds an OAuth sign-in in
+    // progress (runtime/routes.clj) and its test.
+    re: /(?<=cookie-value-prefix "|__session=)instantdb_(?=")/g,
+    to: "sidekick_",
+  },
+  {
+    id: "byop-app-id",
+    // config/instant-on-instant-app-id (its variable is already
+    // SIDEKICK_ON_SIDEKICK_APP_ID).
+    re: /(?<![\w-])instant-on-instant-app-id(?![\w-])/g,
+    to: "sidekick-on-sidekick-app-id",
   },
   {
     id: "verified-names",
@@ -1296,6 +1324,14 @@ const COMMON_RULES = [
     only: (file) => /^(client|examples)\//.test(file),
   },
   {
+    id: "oauth-window-name",
+    // The name of the OAuth popup window in platform's oauth.ts, made unique
+    // with a random suffix; nothing looks it up.
+    re: /(?<=[`'"])instantdb_oauth_/g,
+    to: "sidekick_oauth_",
+    only: (file) => file.startsWith("client/packages/"),
+  },
+  {
     id: "fixture-email",
     // Addresses at Instant's domain in the packages' test data.
     re: /(?<=[\w.+-]@)instantdb\.com(?![\w.-])/g,
@@ -1502,6 +1538,7 @@ const TRIGGER = new RegExp(
     "instant-standalone",
     "Instant [Ss]equence",
     "instant[-_]",
+    "Instant(?:Streams|Testing)",
     String.raw`instant\??[.:\[]`,
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
   ].join("|"),

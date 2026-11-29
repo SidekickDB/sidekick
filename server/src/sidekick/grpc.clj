@@ -82,7 +82,7 @@
 (def subscribe-method
   (-> (MethodDescriptor/newBuilder)
       (.setType MethodDescriptor$MethodType/BIDI_STREAMING)
-      (.setFullMethodName "InstantStreams/Subscribe")
+      (.setFullMethodName "SidekickStreams/Subscribe")
       (.setRequestMarshaller nippy-marshaller)
       (.setResponseMarshaller nippy-marshaller)
       (.build)))
@@ -98,7 +98,7 @@
 (def test-method
   (-> (MethodDescriptor/newBuilder)
       (.setType MethodDescriptor$MethodType/SERVER_STREAMING)
-      (.setFullMethodName "InstantTesting/Test")
+      (.setFullMethodName "SidekickTesting/Test")
       (.setRequestMarshaller nippy-marshaller)
       (.setResponseMarshaller nippy-marshaller)
       (.build)))

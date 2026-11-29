@@ -324,7 +324,7 @@
 
 (defn start-byop-worker [store wal-chan]
   (tracer/record-info! {:name "invalidation-worker/start-byop"})
-  (let [app-id config/instant-on-instant-app-id
+  (let [app-id config/sidekick-on-sidekick-app-id
         {:keys [table-info]} (pg-introspect/introspect (aurora/conn-pool :read)
                                                        "public")]
     (loop []
@@ -569,7 +569,7 @@
   (wal/shutdown! wal-opts))
 
 (defn create-wal-chans []
-  (if-not config/instant-on-instant-app-id
+  (if-not config/sidekick-on-sidekick-app-id
     (let [chan (a/chan 1 (wal-record-xf))]
       {:wal-chan chan
        :close-signal-chan (a/chan)

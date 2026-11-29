@@ -377,7 +377,7 @@
 (def discord-errors-channel-id
   (non-blank-env "SIDEKICK_DISCORD_ERRORS_CHANNEL_ID"))
 
-(def instant-on-instant-app-id
+(def sidekick-on-sidekick-app-id
   (when-let [app-id (System/getenv "SIDEKICK_ON_SIDEKICK_APP_ID")]
     (parse-uuid app-id)))
 
