@@ -173,7 +173,7 @@ via a CDN through [unpkg](https://www.unpkg.com/@sidekickdb/core/).
 
 <!-- Use SidekickDB like normal -->
 <script>
-  const { init, id } = instant;
+  const { init, id } = sidekick;
   // SidekickDB app
   const APP_ID = '__APP_ID__';
   const db = init({ apiURI: '__API_URI__', appId: APP_ID });

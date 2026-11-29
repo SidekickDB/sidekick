@@ -20,7 +20,7 @@ These scripts expose globals: `React`, `ReactDOM`, `Babel`, and
 `window.sidekickReact`.
 
 Put JSX inside a Babel script. Do not use `import`, `export`, `type="module"`,
-JSX outside the Babel script, `@sidekickdb/core`, `window.instant`,
+JSX outside the Babel script, `@sidekickdb/core`, `window.sidekick`,
 `@sidekickdb/react` imports, or `ReactDOMClient`.
 
 ```html

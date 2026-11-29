@@ -110,7 +110,7 @@ test('the scan finds samples without apiURI', () => {
     '});',
     'const api = new PlatformApi({});',
     'AppleID.auth.init({ clientId });',
-    'const cdn = instant.init({ appId: APP_ID });',
+    'const cdn = sidekick.init({ appId: APP_ID });',
     'const elided = init(/* ... */);',
     '```',
     '',
