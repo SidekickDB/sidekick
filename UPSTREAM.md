@@ -133,7 +133,8 @@ The script:
 3. re-merges each conflicted file from its three index stages with
    `git merge-file --diff3`, after applying the rename to the base, SidekickDB and
    upstream versions. Conflicts that came only from the rename disappear. What
-   remains is shown with diff3 markers (`   `||||||| last synced upstream`, `>>>>>>> upstream`). Excluded paths such as
+   remains is shown with diff3 markers (`<<<<<<< SidekickDB`,
+  `||||||| last synced upstream`, `>>>>>>> upstream`). Excluded paths such as
    `.github/` get the same markers and only the moved-path references renamed;
 4. keeps SidekickDB's version when upstream's version of a conflicted file is
    one SidekickDB already had since the last sync. This happens when upstream
@@ -753,8 +754,9 @@ Old names that stay on purpose (the allowlist and guards in
   `loadConfig.ts`, `findConfigCandidates.ts`, `legacyPackageCompat.test.ts`);
 - the `instant-cli` binary alias in `client/packages/cli/package.json`.
 
-Never renamed (excluded paths; environment variables and moved paths are the
-exceptions, see "Configuration names" and "Moved paths"): `server/`
+Never renamed (excluded paths; environment variables, moved paths and the
+server namespaces are the exceptions, see "Configuration names", "Moved paths"
+and "Server namespaces: `sidekick.*`"): `server/`
 (including `server/flags-config`), `self-hosting/`, `.github/`, `LICENSE.md`,
 `UPSTREAM.md`, `scripts/upstream/`, lockfiles (pnpm regenerates
 `client/pnpm-lock.yaml`; the `examples/` lockfiles still resolve the published
@@ -829,7 +831,6 @@ create-sidekick-app and the `.env` it writes, MCP, the SDKs, the docs, the
 examples and the workflows. The old names are not read anywhere: there is no
 fallback.
 
-<<<<<<< HEAD
 The rule `ENV_RULE` (`env-var`) in `scripts/upstream/rename.mjs` does the
 rename, so a sync renames upstream's side, including a variable upstream
 adds. It runs in every file the normalizer touches and also in `server/`,
