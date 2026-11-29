@@ -2,7 +2,8 @@
 // ("Upgrading an existing deployment") exactly as written, in each shell
 // installed here (sh, bash, zsh, dash), on several .env shapes: it prints the
 // names still to rename, never a value, and leaves .env as it was. Temporary,
-// deleted with that README text. Run with: node --test scripts/self-hosting/
+// deleted with that README text.
+// Run with: node --test scripts/self-hosting/old-names.test.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
