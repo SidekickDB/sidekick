@@ -81,9 +81,12 @@ need them: start with [README.md](README.md).
   connects to it.
 - Query updates are sent under new field names (`sideql-query`,
   `sideql-result`). Upgrade the server and your apps' SidekickDB packages
-  together: an app on packages from an earlier release still gets the first
-  result of each query from the new server, but no updates after it, and an
-  app on the new packages gets no updates from an earlier server either.
+  together. An app on packages from an earlier release still gets the first
+  result of each query from the new server, but no updates after it: in the
+  browser every update fails with `TypeError: Cannot read properties of
+  undefined (reading 'forEach')`, and an admin `subscribeQuery` receives
+  results with no data. An app on the new packages behaves the same way
+  against an earlier server.
 - Postgres now runs with JIT off; see [Postgres JIT](README.md#postgres-jit).
   The setting is a flag in the container's command, so it applies when the
   Postgres container restarts with the new file: `docker compose up -d`

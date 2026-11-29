@@ -1061,7 +1061,9 @@ the result of `instaql-query-reactive!`, trace attribute names) are internal
 and belong to step 3 of "SideQL rename". Nothing reads the old keys: a
 client of an earlier release against this server, or a client of this release
 against an earlier server, gets the first result of each query (`add-query-ok`
-is unchanged) but no updates after it.
+is unchanged) but no updates after it. Core throws a `TypeError` (`Cannot
+read properties of undefined (reading 'forEach')`) on every `refresh-ok`, and
+the admin SDK's `subscribeQuery` delivers `{type: 'ok', data: undefined}`.
 `check.mjs` fails on a client session key under upstream's name and on one
 that disappears. `sidekick-cli auth email status --json` prints the
 sender-verification response as it is, so a script that read
