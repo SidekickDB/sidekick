@@ -12,8 +12,8 @@ import { attrsToSchema } from '@/lib/schema';
 import { apiSchemaToInstantSchemaDef } from '@sidekickdb/platform';
 import { useDarkMode } from '../DarkModeToggle';
 
-const SAVED_QUERIES_CACHE_KEY = '__instant:explorer-saved-queries';
-const QUERY_HISTORY_CACHE_KEY = '__instant:explorer-query-history';
+const SAVED_QUERIES_CACHE_KEY = '__sidekick:explorer-saved-queries';
+const QUERY_HISTORY_CACHE_KEY = '__sidekick:explorer-query-history';
 
 type CachedQueryItem = {
   ts: number;
