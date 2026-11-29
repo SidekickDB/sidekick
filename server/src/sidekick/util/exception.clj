@@ -89,7 +89,7 @@
   ([sidekick-ex] (throw+ sidekick-ex nil))
   ([{:keys [::message] :as sidekick-ex} cause]
    (let [{:keys [trace-id]} (tracer/current-span-ids)]
-     (throw (ex-info (str "[instant-exception] " message)
+     (throw (ex-info (str "[sidekick-exception] " message)
                      (cond-> sidekick-ex
                        trace-id (assoc ::trace-id trace-id))
                      cause)))))

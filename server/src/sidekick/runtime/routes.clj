@@ -182,7 +182,7 @@
 ;; away anything that doesn't have our prefix. Probably only a problem
 ;; in dev, where multiple services run on localhost.
 (def oauth-cookie-name "__session")
-(def cookie-value-prefix "instantdb_")
+(def cookie-value-prefix "sidekick_")
 (defn format-cookie [^UUID cookie-uuid]
   (str cookie-value-prefix cookie-uuid))
 (defn parse-cookie [v]

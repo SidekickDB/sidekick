@@ -137,8 +137,8 @@
          first)))
 
 (defn init-hz [env store {:keys [instance-name cluster-name]
-                          :or {instance-name "instant-hz-v3"
-                               cluster-name "instant-server-v2"}}]
+                          :or {instance-name "sidekick-hz-v3"
+                               cluster-name "sidekick-server-v2"}}]
   (-> (java.util.logging.Logger/getLogger "com.hazelcast")
       (.setLevel (if (aws-env?)
                    java.util.logging.Level/INFO

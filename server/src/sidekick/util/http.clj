@@ -186,11 +186,11 @@
                                           ::ex/hint hint}})
           (cond
             bad-request (cond (-> bad-request :hint :args first :auth?)
-                              (do (tracer/record-exception-span! e {:name "instant-ex/unauthorized"})
+                              (do (tracer/record-exception-span! e {:name "sidekick-ex/unauthorized"})
                                   (response/unauthorized bad-request))
 
                               (= type ::ex/timeout)
-                              (do (tracer/record-exception-span! e {:name "instant-ex/timeout"})
+                              (do (tracer/record-exception-span! e {:name "sidekick-ex/timeout"})
                                   (response/too-many-requests bad-request))
 
                               (= type ::ex/rate-limited)
@@ -201,7 +201,7 @@
 
                               :else
                               (do (when (not (contains? silent-types type))
-                                    (tracer/record-exception-span! e {:name "instant-ex/bad-request"}))
+                                    (tracer/record-exception-span! e {:name "sidekick-ex/bad-request"}))
                                   (response/bad-request bad-request)))
 
             ;; SidekickDB: no :debug-uri in the hint (upstream links to its debug page).

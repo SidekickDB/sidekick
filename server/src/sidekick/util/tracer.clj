@@ -95,7 +95,7 @@
         otlp-builder (OtlpGrpcSpanExporter/builder)
         resource (.merge (Resource/getDefault)
                          (Resource/create (Attributes/of (AttributeKey/stringKey "service.name")
-                                                         "instant-server")))]
+                                                         "sidekick-server")))]
     (.setSpanLimits trace-provider-builder ^SpanLimits span-limits)
     (.setIdGenerator trace-provider-builder (id-gen/id-generator))
 
@@ -120,7 +120,7 @@
               (make-honeycomb-sdk honeycomb-api-key)
               (make-log-only-sdk))]
     (reset! tracer-sdk sdk)
-    (reset! tracer (.getTracer sdk "instant-server"))))
+    (reset! tracer (.getTracer sdk "sidekick-server"))))
 
 (defn shutdown []
   (when-let [^OpenTelemetrySdk sdk @tracer-sdk]
