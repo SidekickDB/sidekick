@@ -12,7 +12,7 @@ SidekickDB is a realtime database with a sync engine. Use the API described belo
 
 # How to use SidekickDB in projects
 
-CRITICAL: You will have access to a global `instantAppId`. Use this to initialize SidekickDB.
+CRITICAL: You will have access to a global `sidekickAppId`. Use this to initialize SidekickDB.
 
 CRITICAL: When creating or updating entities, you MUST use a UUID as the entity
 ID. You can use `id()` from `@sidekickdb/react` to generate one.
@@ -105,7 +105,7 @@ const schema = i.schema({
 });
 
 // Initialize SidekickDB connection
-const APP_ID = instantAppId;
+const APP_ID = sidekickAppId;
 const db = init({ appId: APP_ID, schema });
 
 // Type definitions from schema
