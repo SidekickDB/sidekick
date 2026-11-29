@@ -1183,7 +1183,7 @@ class SidekickAdminDatabase<
    *
    * @see https://sidekickdb.co/docs/backend#impersonating-users
    * @example
-   *  await db.asUser({email: "stopa@example.com"}).query({ goals: {} })
+   *  await db.asUser({email: "ava@example.com"}).query({ goals: {} })
    */
   asUser = (
     opts: ImpersonationOpts,

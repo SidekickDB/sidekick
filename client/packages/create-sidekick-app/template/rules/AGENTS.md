@@ -4,7 +4,7 @@ with excellent visual aesthetics using SidekickDB as the backend.
 
 # About SidekickDB
 
-SidekickDB is a client-side database (Modern Firebase) with built-in queries, transactions, auth, permissions, storage, real-time, and offline support.
+SidekickDB is a client-side database with built-in queries, transactions, auth, permissions, storage, real-time, and offline support.
 
 # SidekickDB SDKs
 
