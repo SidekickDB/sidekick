@@ -325,20 +325,26 @@ async function moveV5(name: string, db: IDBDatabase): Promise<boolean> {
   return true;
 }
 
-// In the new kv store once version 5 needs no more looking for.
+// A field of the new kv store's meta record, set once version 5 needs no
+// more looking for. Only set on a meta record that exists (the SDK writes it
+// on its first save), so a store nothing was saved in yet stays without keys.
 const V5_DONE = 'oldVersion5Done';
 
 async function markV5Done(db: IDBDatabase): Promise<void> {
   const tx = db.transaction('kv', 'readwrite');
-  tx.objectStore('kv').put(true, V5_DONE);
+  const store = tx.objectStore('kv');
+  const req = store.get(META_KEY);
+  req.onsuccess = () => {
+    if (req.result) store.put({ ...req.result, [V5_DONE]: true }, META_KEY);
+  };
   await done(tx);
 }
 
 async function isV5Done(db: IDBDatabase): Promise<boolean> {
   const tx = db.transaction('kv', 'readonly');
-  const req = tx.objectStore('kv').get(V5_DONE);
+  const req = tx.objectStore('kv').get(META_KEY);
   await done(tx);
-  return !!req.result;
+  return !!req.result?.[V5_DONE];
 }
 
 // An old database is deleted only after every entry of it was moved

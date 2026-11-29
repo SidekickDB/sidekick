@@ -621,7 +621,7 @@ describe('entriesToMove', () => {
           ['b', 'old b'],
         ],
       ],
-      ['movedPendingIds', ['b']],
+      ['__meta', { objects: {}, movedPendingIds: ['b'] }],
     ]);
   });
 
@@ -630,8 +630,11 @@ describe('entriesToMove', () => {
       entriesToMove(
         'kv',
         [['pendingMutations', [['b', 'old b']]]],
-        new Set(['pendingMutations', 'movedPendingIds']),
-        values({ pendingMutations: [], movedPendingIds: ['b'] }),
+        new Set(['pendingMutations', '__meta']),
+        values({
+          pendingMutations: [],
+          __meta: { objects: {}, movedPendingIds: ['b'] },
+        }),
       ),
     ).toEqual([]);
   });

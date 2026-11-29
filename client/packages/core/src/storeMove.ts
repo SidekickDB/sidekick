@@ -26,19 +26,16 @@ import {
 
 const PENDING_MUTATIONS = 'pendingMutations';
 const CURRENT_USER = 'currentUser';
-// Event ids of pending transactions already moved into the new store, so an
-// old store that is read again cannot add them a second time.
+// A field of the new kv store's meta record: the event ids of pending
+// transactions already moved into it, so an old store that is read again
+// cannot add them a second time. (The meta record keeps fields it does not
+// know; a key of its own would show among the store's keys.)
 const MOVED_IDS = 'movedPendingIds';
 // Reactor.js, COOKIE_SYNC_LAST_UPDATED_KEY.
 const COOKIE_SYNC_KEY = 'lastSyncedUserCookie';
 
 /** The keys whose value in the new store entriesToMove asks for. */
-export const NEW_VALUES_USED = [
-  META_KEY,
-  PENDING_MUTATIONS,
-  CURRENT_USER,
-  MOVED_IDS,
-];
+export const NEW_VALUES_USED = [META_KEY, PENDING_MUTATIONS, CURRENT_USER];
 
 const parsed = (value: any) =>
   typeof value === 'string' ? JSON.parse(value) : value;
@@ -78,16 +75,18 @@ export function entriesToMove(
     newKeys.has(CURRENT_USER) &&
     (parsed(oldUserEntry[0])?.id ?? null) !==
       (parsed(newValue(CURRENT_USER))?.id ?? null);
-  const movedIds = new Set<string>(
-    newKeys.has(MOVED_IDS) ? (newValue(MOVED_IDS) ?? []) : [],
-  );
+  const meta: (Meta<string> & { [MOVED_IDS]?: string[] }) | null = newKeys.has(
+    META_KEY,
+  )
+    ? newValue(META_KEY)
+    : null;
+  const movedIds = new Set<string>(meta?.[MOVED_IDS] ?? []);
   const movedNow: string[] = [];
   for (const [key, value] of oldEntries) {
     if (key === META_KEY) {
       oldMeta = value;
     } else if (storeName !== 'kv' || key !== PENDING_MUTATIONS) {
-      if (storeName === 'kv' && (key === COOKIE_SYNC_KEY || key === MOVED_IDS))
-        continue;
+      if (storeName === 'kv' && key === COOKIE_SYNC_KEY) continue;
       if (!newKeys.has(key)) {
         writes.push([key, value]);
         copied.push(key);
@@ -110,13 +109,7 @@ export function entriesToMove(
       movedNow.push(...added.map(([id]) => id));
     }
   }
-  if (movedNow.length) {
-    writes.push([MOVED_IDS, [...movedIds, ...movedNow]]);
-  }
-  if (copied.length) {
-    const meta: Meta<string> | null = newKeys.has(META_KEY)
-      ? newValue(META_KEY)
-      : null;
+  if (copied.length || movedNow.length) {
     const objects: Record<string, ObjectMeta> = { ...meta?.objects };
     const now = Date.now();
     for (const key of copied) {
@@ -126,7 +119,12 @@ export function entriesToMove(
         size: 0,
       };
     }
-    writes.push([META_KEY, { ...meta, objects }]);
+    writes.push([
+      META_KEY,
+      movedNow.length
+        ? { ...meta, objects, [MOVED_IDS]: [...movedIds, ...movedNow] }
+        : { ...meta, objects },
+    ]);
   }
   return writes;
 }
