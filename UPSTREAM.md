@@ -762,6 +762,9 @@ Runner forms: `npx @sidekickdb/cli`, `pnpm dlx --package=@sidekickdb/cli sidekic
 Old names that stay on purpose (the allowlist and guards in
 `scripts/upstream/rename.mjs`):
 
+- The one-time migration lines that read the storage names of earlier
+  releases, to move their data (`client/packages/core/src/storeMove.ts`, see
+  "Storage names" below; `ALLOWLIST`).
 - Effect `Context.Tag` ids such as `instant-cli/new/...` (internal, `GUARDS`).
 
 The CLI has no legacy-project support: it does not detect, alias or rewrite
@@ -872,6 +875,34 @@ they rename the header names, the two server User-Agents
 docstring of `util/posthog.clj` and, in `.clj` files under `server/src/` and
 `server/test/`, the session keys, and nothing else. `check.mjs` fails on a
 client session key under upstream's name and on one that disappears.
+
+Storage names (`storage-name` and `storage-dunder` in
+`scripts/upstream/rename.mjs`, under `client/`): what the clients keep on
+users' devices.
+
+| Upstream | SidekickDB | Where |
+|---|---|---|
+| IndexedDB `instant_<appId>_6` (and `_5`) | `sidekick_<appId>_6` | core (`IndexedDBStorage.ts`), sandbox |
+| AsyncStorage keys `instant_<appId>_5_<store>_<key>` | `sidekick_<appId>_5_<store>_<key>` | react-native (`Storage.native.ts`) |
+| MMKV instance, Expo SQLite database `instant-<appId>-<store>` | `sidekick-<appId>-<store>` | react-native-mmkv, expo-sqlite |
+| cookie `instant_user_<appId>` | `sidekick_user_<appId>` | core route handler, react (`next-ssr`), admin (`getUserFromRequest`) |
+| localStorage `__instantLogging`, `__instant__flag__*`, `__instant__authTokens`, `__instant:explorer-*` | `__sidekick...` | core, components, dashboard |
+| globals `__instantDbStore`, `__instantDbSchemaHashStore`, `window.__instantConfig`, `__instant_patchFirefoxClicks` | `__sidekick...` | core, dashboard, `client/Dockerfile.www` |
+
+Each store moves what an earlier release stored under the old name when it
+opens (`client/packages/core/src/storeMove.ts`): it copies the keys the new
+store lacks, joins the queue of pending transactions, then deletes the old
+store; a failed copy keeps the old store for the next start. The browser
+checks for the old databases on every page load, so an old database that a
+tab still running an earlier release writes again is merged as well. The
+route handler expires the old cookie, the SSR helper moves it where cookies
+can be set, and `getUserFromRequest` reads it while it is the only one. The
+lines that name the old stores are in `ALLOWLIST`; they go when the owner
+removes the migration. **Resolving:** an upstream change to these stores is
+merged into the files as they are; keep the move in `IndexedDBStorage.ts`
+(`moveOldDbs`) and in the device stores. If upstream raises the IndexedDB
+`version`, its upgrade from version 6 reads `sidekick_<appId>_6` (the rule
+renames it), and `moveOldDbs` still reads the old name's version 6.
 
 ### Configuration names: `SIDEKICK_*` and `sidekick.*`
 
