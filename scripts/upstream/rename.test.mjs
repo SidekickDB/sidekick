@@ -1690,7 +1690,7 @@ test("server namespaces: entry points and tool configuration", () => {
     [
       "server/resources/data_readers.clj",
       "{instant instant.util.date/parse-instant}",
-      "{instant sidekick.util.date/parse-instant}",
+      "{sidekick/time sidekick.util.date/parse-time}",
     ],
     [
       "server/src/java/instant/Logfmt.java",
@@ -1733,11 +1733,11 @@ test("server namespaces: java.time.Instant is never touched", () => {
     "  (.toInstant (.parse rfc822-format s)))",
     "   (not (.isAfter (Timestamp/.toInstant expires_at) now))))",
     "      :date (if (instance? Instant x)",
-    '(def ^{:tag Instant} pg-epoch-instant (Instant/parse "2000-01-01T00:00:00Z"))',
+    '(def ^{:tag Instant} pg-epoch (Instant/parse "2000-01-01T00:00:00Z"))',
     '      "epoch" (Instant/ofEpochMilli 0)',
     ';; {"google.com/.well-known/..." {:data {...}, :date #obj[java.time.Instant...]}',
-    '  (.write w (str "#instant \\"" o "\\"")))',
-    "      (if-let [instant (try-parse-date-string parser s)]",
+    "  (ZonedDateTime/ofInstant t (ZoneId/of \"UTC\")))",
+    "  (Instant/.toEpochMilli (:tx-created-at (first batch)))",
   ];
   for (const f of [
     "server/src/instant/a.clj",
@@ -1751,7 +1751,6 @@ test("server namespaces: names that only look like namespaces stay", () => {
     // Hosts, emails, other names. SQL names and Postgres settings are
     // renamed by SQL_RULES (see "SQL names" below).
     '    :prod {"instant-storage" "https://files.instantdb.com"}',
-    '  (str "instant-clone-" (subs (str (random-uuid)) 0 12)))',
     '  "/etc/sysctl.d/99-instant.conf":',
     "  - image: ghcr.io/instantdb/server",
     // The CLI's config files.
@@ -1915,10 +1914,7 @@ test("SQL names: tables, namespaces, aliases, settings and locks in server/", ()
     assert.equal(norm("server/src/instant/a.clj", `${before}\n`), `${after}\n`);
   // Names that are not the renamed SQL objects stay.
   for (const l of [
-    // A URL parameter the client reads (a wire name).
-    '  (assoc params :_instant_oauth_redirect "true")',
-    '  (str "instant-clone-" id)',
-    "  (date-str->instant s)",
+    '  (str "instant-storage-" id)',
   ])
     assert.equal(norm("server/src/instant/a.clj", `${l}\n`), `${l}\n`, l);
 });
@@ -2057,11 +2053,10 @@ test("server text: signing-instant, the uberjar and the ISN expansion", () => {
   for (const f of ["server/src/instant/a.clj", "server/Dockerfile.self-hosted"])
     for (const [from, to] of cases)
       assert.equal(norm(f, `${from}\n`), `${to}\n`, `${f}: ${from}`);
-  // Other point-in-time words and the JDK class stay; outside server/ and in
-  // migrations nothing changes.
+  // The JDK class stays; outside server/ and in migrations nothing changes.
   for (const l of [
-    "  start-of-day-instant (.toInstant x)",
-    "(defn date-str->instant [s]",
+    "  start-of-day (.toInstant x)",
+    "(defn f ^Instant [^Instant t] (Instant/.toEpochMilli t))",
   ])
     assert.equal(norm("server/src/instant/a.clj", `${l}\n`), `${l}\n`, l);
   const isn = "   * Instant Sequence Number, signing-instant\n";
@@ -2204,12 +2199,8 @@ test("server internal names: exact names only, the log prefix and time words sta
     "  :foo-instant-error",
     "  instant-errors instant-exceptions",
     "  instant-date-equal foo_instant_date_eq x_instant_date_eq_dyn_int_y",
-    // Point-in-time words and the JDK class.
-    "(defn date-str->instant [s]",
+    // The JDK class.
     "  ([^Instant now {:keys [expires_at]}]",
-    '  (.write w (str "#instant \\"" o "\\"")))',
-    "                    :value-type :instant",
-    '(def ^{:tag Instant} pg-epoch-instant (Instant/parse "2000-01-01T00:00:00Z"))',
   ])
     assert.equal(norm(f, `${l}\n`), `${l}\n`, l);
 });
@@ -2241,4 +2232,178 @@ test("server operator-visible names: gRPC, Hazelcast, tracer, log prefix, spans,
     "  @instantdb_x",
   ])
     assert.equal(norm(f, `${l}\n`), `${l}\n`, l);
+});
+
+test("server leftovers: addresses, links, the time word and other names", () => {
+  // Lines from server/.
+  const cases = [
+    [
+      '  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))',
+      '  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))',
+    ],
+    [
+      '  (send! {:from {:email "verify@auth-sg.instantdb.com"}',
+      '  (send! {:from {:email "verify@auth-sg.example.com"}',
+    ],
+    [
+      '  ["2", "users/email", "stopa+magic-code@instantdb.com"],',
+      '  ["2", "users/email", "stopa+magic-code@example.com"],',
+    ],
+    [
+      "   https://github.com/instantdb/instant/pull/869 is fully deployed\"",
+      "   upstream pull request #869 is fully deployed\"",
+    ],
+    [
+      "   queries but before it sent their results (instantdb/instant#2932).",
+      "   queries but before it sent their results (upstream issue #2932).",
+    ],
+    [
+      '  (.write w (str "#instant \\"" o "\\"")))',
+      '  (.write w (str "#sidekick/time \\"" o "\\"")))',
+    ],
+    [
+      "{instant sidekick.util.date/parse-instant}",
+      "{sidekick/time sidekick.util.date/parse-time}",
+    ],
+    [
+      "                               :expected :instant})))",
+      "                               :expected :date})))",
+    ],
+    [
+      "    (is (= {:instant :instant} (f [:instant])))",
+      "    (is (= {:time :time} (f [:time])))",
+    ],
+    ["            :value-type :instant,", "            :value-type :time,"],
+    ["(defn date-str->instant [s]", "(defn date-str->time [s]"],
+    [
+      "                                    (partial zoned-date-time-str->instant formatter)",
+      "                                    (partial zoned-date-time-str->time formatter)",
+    ],
+    [
+      "(defn instant->timestamp ^Timestamp [^Instant time]",
+      "(defn time->timestamp ^Timestamp [^Instant time]",
+    ],
+    [
+      "    (proto/timestamp->instant y)",
+      "    (proto/timestamp->time y)",
+    ],
+    ["                        :$gte instant-gte", "                        :$gte time-gte"],
+    [
+      "(defn instant->amz-date [instant]",
+      "(defn time->amz-date [time]",
+    ],
+    [
+      "  (ZonedDateTime/ofInstant instant (ZoneId/of \"UTC\")))",
+      "  (ZonedDateTime/ofInstant time (ZoneId/of \"UTC\")))",
+    ],
+    ["(defn trace-id->instant", "(defn trace-id->time"],
+    ["(defn parse-instant [x]", "(defn parse-time [x]"],
+    ["(defn- instant-for-bucket", "(defn- time-for-bucket"],
+    [
+      "(def ^{:tag Instant} pg-epoch-instant (Instant/parse s))",
+      "(def ^{:tag Instant} pg-epoch-time (Instant/parse s))",
+    ],
+    [
+      "        start-of-day-instant (.toInstant x)]",
+      "        start-of-day-time (.toInstant x)]",
+    ],
+    [
+      "      (if-let [instant (try-parse-date-string parser s)]",
+      "      (if-let [time (try-parse-date-string parser s)]",
+    ],
+    ["        instant", "        time"],
+    [
+      "    (.putInt buf (.getNano instant))",
+      "    (.putInt buf (.getNano time))",
+    ],
+    [
+      "  (let [credits (atom (flags/flag :instant-stream-credits 1024))",
+      "  (let [credits (atom (flags/flag :stream-credits 1024))",
+    ],
+    [
+      "(defn subscribe-to-instant-stream [^ManagedChannel channel]",
+      "(defn subscribe-to-stream [^ManagedChannel channel]",
+    ],
+    [
+      '  :bucket-name (str "__instant-admin-" type)',
+      '  :bucket-name (str "__sidekick-admin-" type)',
+    ],
+    [
+      '  (io/file (System/getProperty "java.io.tmpdir") "instant-restore-uploads"))',
+      '  (io/file (System/getProperty "java.io.tmpdir") "sidekick-restore-uploads"))',
+    ],
+    [
+      '      (toString [_this] "InstantLoggingExporter"))))',
+      '      (toString [_this] "SidekickLoggingExporter"))))',
+    ],
+    [
+      '  (str "instant-clone-" (subs (str (random-uuid)) 0 12)))',
+      '  (str "sidekick-clone-" (subs (str (random-uuid)) 0 12)))',
+    ],
+    [
+      '(.key "instant:purpose") (.key "instant:source-cluster")',
+      '(.key "sidekick:purpose") (.key "sidekick:source-cluster")',
+    ],
+    ['        "instantdb-test-bucket")))', '        "sidekick-test-bucket")))'],
+    [
+      '        "instantdb-test-app-backups")))',
+      '        "sidekick-test-app-backups")))',
+    ],
+    [
+      '          [:add-triple instant-org-eid org-name-aid "InstantDB"]',
+      '          [:add-triple sidekick-org-eid org-name-aid "SidekickDB"]',
+    ],
+  ];
+  for (const [from, to] of cases)
+    assert.equal(
+      norm("server/src/sidekick/a.clj", `${from}\n`),
+      `${to}\n`,
+      from,
+    );
+  // Prose, the JDK class, other names and test regexes stay; the local rule
+  // runs in Clojure files only.
+  for (const l of [
+    "   A clone is a separate cluster with copy-on-write storage: near-instant to",
+    "  (Instant/.toEpochMilli (:tx-created-at (first batch)))",
+    '    (is (not (re-find #"@[\\w.-]*instantdb\\.com" s)))',
+    "  (subscribe-to-instant-streams x)",
+  ])
+    assert.equal(norm("server/src/sidekick/a.clj", `${l}\n`), `${l}\n`, l);
+  const prose = '    "came to me in an instant, while the instant [x]"\n';
+  assert.equal(norm("server/resources/sample_triples/a.json", prose), prose);
+  // Applied migrations keep their text.
+  const seed = "    'hello+ephemeralapps@instantdb.com',\n";
+  assert.equal(
+    normalizeText("server/resources/migrations/62_x.up.sql", seed).text,
+    seed,
+  );
+});
+
+test("OAuth URL parameters: server and client", () => {
+  assert.equal(
+    norm(
+      "server/src/sidekick/runtime/routes.clj",
+      '                         :_instant_oauth_redirect "true"})]\n',
+    ),
+    '                         :_sidekick_oauth_redirect "true"})]\n',
+  );
+  assert.equal(
+    norm(
+      "client/packages/core/src/Reactor.js",
+      "const OAUTH_REDIRECT_PARAM = '_instant_oauth_redirect';\nconst OAUTH_EXTRA_FIELDS_ID_PARAM = '_instant_extra_fields_id';\n",
+    ),
+    "const OAUTH_REDIRECT_PARAM = '_sidekick_oauth_redirect';\nconst OAUTH_EXTRA_FIELDS_ID_PARAM = '_sidekick_extra_fields_id';\n",
+  );
+});
+
+test("path rule: migration 58's file names", () => {
+  for (const d of ["up", "down"])
+    assert.equal(
+      renamePath(`server/resources/migrations/58_instant_oauth_provider.${d}.sql`),
+      `server/resources/migrations/58_sidekick_oauth_provider.${d}.sql`,
+    );
+  assert.equal(
+    renamePath("server/resources/migrations/57_x.up.sql"),
+    "server/resources/migrations/57_x.up.sql",
+  );
 });

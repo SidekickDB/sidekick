@@ -243,6 +243,12 @@ export const PATH_RENAMES = [
   { from: "server/src/instant/", to: "server/src/sidekick/" },
   { from: "server/test/instant/", to: "server/test/sidekick/" },
   { from: "server/src/java/instant/", to: "server/src/java/sidekick/" },
+  // An applied migration's file name; golang-migrate records only the
+  // version, so the contents stay as they are.
+  ...["up", "down"].map((d) => ({
+    from: `server/resources/migrations/58_instant_oauth_provider.${d}.sql`,
+    to: `server/resources/migrations/58_sidekick_oauth_provider.${d}.sql`,
+  })),
 ];
 
 // Never rewritten at all, not even path references: the files that name the
@@ -520,6 +526,70 @@ export const SERVER_TEXT_RULES = [
           ? `sidekick${d}`
           : `sidekick${b}date${c}eq`,
   },
+  {
+    id: "example-address",
+    // Addresses at upstream's domain in REPL blocks, docstrings, sample data
+    // and test fixtures: the same mailbox at example.com.
+    re: /(?<=[\w.+-]@(?:[\w-]+\.)*)instantdb\.com(?![\w.-])/g,
+    to: "example.com",
+  },
+  {
+    id: "upstream-links",
+    // Links to upstream's pull requests and issues in comments keep the
+    // number for a merger: "upstream pull request #869".
+    re: /https:\/\/github\.com\/instantdb\/instant\/pull\/(\d+)|\binstantdb\/instant#(\d+)/g,
+    to: (_m, pr, issue) =>
+      pr ? `upstream pull request #${pr}` : `upstream issue #${issue}`,
+  },
+  {
+    id: "time-tag",
+    // The print tag of java.time.Instant (util/date.clj) and its reader
+    // (resources/data_readers.clj). Nothing prints a value with it and reads
+    // it back: nippy, Hazelcast and the database carry the JDK type itself.
+    re: /(?<=#)instant(?= )|(?<=^\{)instant(?= )/g,
+    to: "sidekick/time",
+  },
+  {
+    id: "time-keyword",
+    // :instant as a keyword: the type expected in an error map (a date),
+    // otherwise a key or value in a test.
+    re: /(?<![\w:-]):instant(?![\w./-])/g,
+    to: (_m, at, str) =>
+      str.slice(0, at).endsWith(":expected ") ? ":date" : ":time",
+  },
+  {
+    id: "time-word",
+    // The point-in-time word in function and local names: date-str->instant,
+    // instant->timestamp, timestamp->instant, instant-gt, parse-instant,
+    // pg-epoch-instant, instant-for-bucket. Not "near-instant" (prose).
+    re: /(?<=->|[a-z]-)(?<!near-)instant(?![\w-]|->)|(?<![\w-])instant(?=->|-(?:gte?|lte?|for-bucket)(?![\w-]))/g,
+    to: "time",
+  },
+  {
+    id: "time-local",
+    // A local named instant, in Clojure: [instant], (.getNano instant).
+    // Not an option's value (-d instant: SQL_RULES).
+    re: /(?<=[[(]|[\w.;)\]] |^\s*)(?<!-\w )instant(?=[\] )\r\n]|$)/g,
+    to: "time",
+    only: (file) => file.endsWith(".clj"),
+  },
+  {
+    id: "stream-names",
+    // The app stream's gRPC call and its credits flag (read from the
+    // config app; a value stored under the old name falls back to the
+    // default).
+    re: /(?<![\w-])subscribe-to-instant-stream(?![\w-])|(?<=:)instant-(stream-credits)(?![\w-])/g,
+    to: (m, flag) => (flag ? flag : "subscribe-to-stream"),
+  },
+  {
+    id: "server-misc-names",
+    // The admin rate-limit bucket, the restore upload directory, the
+    // logging exporter's name, clone cluster ids and their AWS tags, the
+    // test buckets' defaults and a test's org and its name.
+    re: /(?<=__)instant(?=-admin-)|(?<![\w-])instant(?=-restore-uploads\b|-clone-|:(?:purpose|source-cluster)\b)|(?<=")Instant(?=LoggingExporter")|(?<![\w-])instantdb(?=-test-(?:bucket|app-backups)\b)|(?<![\w-])instant(?=-org-eid\b)|(?<=org-name-aid ")InstantDB(?=")/g,
+    to: (m) =>
+      m === "InstantDB" ? "SidekickDB" : m === "Instant" ? "Sidekick" : "sidekick",
+  },
 ];
 
 // The namespace directories under server/src/instant and server/test/instant.
@@ -564,7 +634,10 @@ export function inServerNsDir(file) {
 // The namespace rules for an excluded file: all of them in server/, none in
 // applied migrations, SERVER_NS_REF in the other excluded directories.
 function serverNsRulesFor(file) {
-  if (inServerNsDir(file)) return [...SERVER_NS_RULES, ...SERVER_TEXT_RULES];
+  if (inServerNsDir(file))
+    return [...SERVER_NS_RULES, ...SERVER_TEXT_RULES].filter(
+      (r) => !r.only || r.only(file),
+    );
   return toPosix(file).startsWith("server/") ? [] : [SERVER_NS_REF];
 }
 
@@ -927,6 +1000,13 @@ const WIRE_RULES = [
     re: /"@instantdb\/([a-z0-9]+(?:-[a-z0-9]+)*)"/g,
     to: (m, name) => (SCOPED.has(name) ? `"@sidekickdb/${name}"` : m),
     only: (file) => /^server\/(?:src|test)\/.*\.clj$/.test(file),
+  },
+  {
+    id: "oauth-url-params",
+    // The query parameters of the OAuth redirect that the server adds and
+    // the client reads back (core's Reactor.js).
+    re: /(?<![A-Za-z0-9])_instant_(oauth_redirect|extra_fields_id)\b/g,
+    to: "_sidekick_$1",
   },
 ];
 
@@ -1539,6 +1619,8 @@ const TRIGGER = new RegExp(
     "Instant [Ss]equence",
     "instant[-_]",
     "Instant(?:Streams|Testing)",
+    // SERVER_TEXT_RULES: [instant], (.getNano instant), :instant,
+    String.raw`instant(?:[\]),]|$)`,
     String.raw`instant\??[.:\[]`,
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
   ].join("|"),
