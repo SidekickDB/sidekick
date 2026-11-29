@@ -11,6 +11,7 @@ import { CurrentApp } from '../context/currentApp.ts';
 import { promptOk } from './ui.ts';
 import boxen from 'boxen';
 import chalk from 'chalk';
+import { failOnOldConfigFiles } from '../util/oldConfigFiles.ts';
 
 export class NoPermsFileError extends Schema.TaggedError<NoPermsFileError>(
   'NoPermsFileError',
@@ -23,6 +24,8 @@ const PullPermsResponse = Schema.Struct({
 });
 
 export const pushPerms = Effect.gen(function* () {
+  // SidekickDB: stop when only an old-named perms file exists.
+  yield* failOnOldConfigFiles(['perms']);
   yield* Effect.log('Planning perms...');
   const { appId } = yield* CurrentApp;
   const http = yield* InstantHttpAuthed;

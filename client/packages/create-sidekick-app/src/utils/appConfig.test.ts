@@ -13,7 +13,7 @@ const examplesDir = path.resolve(
 
 // The file name prefix from before the rename, spelled in two parts so that
 // the rename leaves it alone.
-const OLD = 'instant' + '.';
+const OLD = 'ins' + 'tant.';
 const OLD_FILE = new RegExp(
   `^${OLD.replace('.', '\\.')}(schema|perms|config|email)\\.`,
 );

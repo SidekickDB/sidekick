@@ -31,9 +31,9 @@ Look for an app id and admin token in `.env` or another env file.
 
 SidekickDB has no default server. The CLI reads the server URL from `apiURI` in
 `sidekick.config.ts`, or from the `SIDEKICK_CLI_API_URI` environment variable,
-which wins over it. `login`
-also needs the dashboard URL: `dashURI` in the same file, or
-`SIDEKICK_CLI_DASH_URI`. If they are not set, ask the user for their URLs.
+which wins over it. `login` also needs the dashboard URL: `dashURI` in the same
+file, or `SIDEKICK_CLI_DASH_URI`. If they are not set, ask the user for their
+URLs.
 
 If schema/perm files exist but the app id/admin token are missing, ask the user where to find them or whether to create a new app.
 

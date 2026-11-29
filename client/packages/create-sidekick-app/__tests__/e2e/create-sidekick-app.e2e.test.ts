@@ -26,9 +26,14 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
         const srcFiles = await readdir(join(projectDir, 'src'));
         expect(srcFiles).toContain('sidekick.schema.ts');
         expect(srcFiles).toContain('sidekick.perms.ts');
+        // The prefix from before the rename, spelled in two parts so that
+        // the rename leaves it alone.
+        const old = 'ins' + 'tant.';
         expect(
           [...files, ...srcFiles].filter((f) =>
-            /^instant\.(schema|perms|config|email)\./.test(f),
+            ['schema', 'perms', 'config', 'email'].some((kind) =>
+              f.startsWith(`${old}${kind}.`),
+            ),
           ),
         ).toEqual([]);
 

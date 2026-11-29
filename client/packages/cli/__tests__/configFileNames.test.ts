@@ -16,8 +16,8 @@ import { readLocalPermsFile } from '../src/old.js';
 
 // The file name prefix and the package scope from before the rename, spelled
 // in two parts so that the rename leaves them alone.
-const OLD = 'instant' + '.';
-const OLD_SCOPE = '@instant' + 'db/';
+const OLD = 'ins' + 'tant.';
+const OLD_SCOPE = '@ins' + 'tantdb/';
 
 let dir: string;
 let cwd: { mockRestore: () => void };

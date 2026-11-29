@@ -30,6 +30,7 @@ import { groupSteps, renderSchemaPlan } from '../renderSchemaPlan.ts';
 import type { SuperMigrationTx } from '../renderSchemaPlan.ts';
 import { promptOk } from './ui.ts';
 import { AuthToken } from '../context/authToken.ts';
+import { failOnOldConfigFiles } from '../util/oldConfigFiles.ts';
 
 const FetchSchemaResponse = Schema.Struct({
   schema: Schema.Struct({
@@ -69,6 +70,8 @@ export const pushSchema = (
   rename?: OptsFromCommand<typeof pushDef>['rename'],
 ) =>
   Effect.gen(function* () {
+    // SidekickDB: stop when only an old-named schema file exists.
+    yield* failOnOldConfigFiles(['schema']);
     const localSchemaFile = yield* Effect.tryPromise({
       try: readLocalSchemaFile,
       catch: (e) =>

@@ -1,4 +1,6 @@
 import { loadConfig } from './loadConfig.ts';
+// SidekickDB: stop when only an old-named config file exists.
+import { findOldConfigFile, oldConfigFileError } from './oldConfigFiles.ts';
 
 export type InstantConfig = {
   apiURI?: string;
@@ -7,6 +9,8 @@ export type InstantConfig = {
 };
 
 export async function readInstantConfigFile() {
+  const old = findOldConfigFile('config');
+  if (old) throw oldConfigFileError(old.found, old.rename);
   return (
     await loadConfig<InstantConfig>({
       sources: [

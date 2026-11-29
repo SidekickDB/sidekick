@@ -57,31 +57,32 @@ describe('backend-scoped auth tokens', () => {
     );
   });
 
+  // SidekickDB: no Instant cloud host; its legacy token is not carried over.
   it('stores and removes credentials independently by backend', async () => {
-    const firstApiURI = 'https://api.example.com';
-    const secondApiURI = 'https://sidekick.example.com';
+    const cloudApiURI = 'https://api.example.com';
+    const selfHostedApiURI = 'https://instant.example.com';
 
-    await writeAuthToken(firstApiURI, 'first-token');
-    await writeAuthToken(secondApiURI, 'second-token');
+    await writeAuthToken(cloudApiURI, 'cloud-token');
+    await writeAuthToken(selfHostedApiURI, 'self-hosted-token');
 
-    expect(await readAuthToken(firstApiURI)).toBe('first-token');
-    expect(await readAuthToken(secondApiURI)).toBe('second-token');
+    expect(await readAuthToken(cloudApiURI)).toBe('cloud-token');
+    expect(await readAuthToken(selfHostedApiURI)).toBe('self-hosted-token');
 
-    expect(await removeAuthToken(secondApiURI)).toBe(true);
-    expect(await readAuthToken(secondApiURI)).toBeNull();
-    expect(await readAuthToken(firstApiURI)).toBe('first-token');
+    expect(await removeAuthToken(selfHostedApiURI)).toBe(true);
+    expect(await readAuthToken(selfHostedApiURI)).toBeNull();
+    expect(await readAuthToken(cloudApiURI)).toBe('cloud-token');
   });
 
-  it('does not read or overwrite a legacy token for a custom backend', async () => {
-    await writeLegacyAuthToken('instantdb-prod', 'old-token');
+  it('does not read or overwrite a legacy Cloud token for a custom backend', async () => {
+    await writeLegacyAuthToken('instantdb-prod', 'cloud-token');
 
-    const apiURI = 'https://sidekick.example.com';
-    expect(await readAuthToken(apiURI)).toBeNull();
+    const selfHostedApiURI = 'https://instant.example.com';
+    expect(await readAuthToken(selfHostedApiURI)).toBeNull();
 
-    await writeAuthToken(apiURI, 'new-token');
+    await writeAuthToken(selfHostedApiURI, 'self-hosted-token');
     expect(
       await readFile(join(paths.root, 'instantdb-prod', 'a'), 'utf8'),
-    ).toBe('old-token');
+    ).toBe('cloud-token');
   });
 
   it('copies the legacy localhost token into scoped storage', async () => {
@@ -94,7 +95,7 @@ describe('backend-scoped auth tokens', () => {
     expect(await readAuthToken(apiURI)).toBe('local-token');
   });
 
-  it('keeps legacy clients logged in for localhost', async () => {
+  it('keeps legacy clients logged in for known backends', async () => {
     await writeAuthToken('http://localhost:8888', 'local-token');
 
     expect(await readFile(join(paths.root, 'instantdb-dev', 'a'), 'utf8')).toBe(

@@ -1,0 +1,163 @@
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import * as NodeContext from '@effect/platform-node/NodeContext';
+import { Effect, Layer, Logger } from 'effect';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+// The commands import their definitions from index.ts only for types; the
+// real module parses the command line when it loads.
+vi.mock('../src/index.ts', () => ({}));
+
+import { printRedErrors } from '../src/layer.ts';
+import { CurrentApp } from '../src/context/currentApp.ts';
+import { GlobalOpts } from '../src/context/globalOpts.ts';
+import { ProjectInfo } from '../src/context/projectInfo.ts';
+import { InstantHttpAuthed } from '../src/lib/http.ts';
+import { initCommand } from '../src/commands/init.ts';
+import { pullCommand } from '../src/commands/pull.ts';
+import { pushCommand } from '../src/commands/push.ts';
+import { readEmailConfig } from '../src/lib/email.ts';
+import { readInstantConfigFile } from '../src/util/instantConfig.ts';
+
+// SidekickDB: a project with config files under the names from before the
+// rename stops with a message. The old prefix is spelled in two parts so that
+// the rename leaves it alone.
+const OLD = 'ins' + 'tant.';
+
+let dir: string;
+let cwd: { mockRestore: () => void };
+let logs: string[];
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'sidekick-cli-old-files-'));
+  writeFileSync(join(dir, 'package.json'), '{"name":"old-files-test"}');
+  mkdirSync(join(dir, 'src'));
+  cwd = vi.spyOn(process, 'cwd').mockReturnValue(dir);
+  vi.stubEnv('SIDEKICK_SCHEMA_FILE_PATH', undefined);
+  vi.stubEnv('SIDEKICK_PERMS_FILE_PATH', undefined);
+  vi.stubEnv('SIDEKICK_EMAIL_FILE_PATH', undefined);
+  logs = [];
+});
+
+afterEach(() => {
+  cwd.mockRestore();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+  rmSync(dir, { recursive: true, force: true });
+});
+
+const schemaFile = `import { i } from '@sidekickdb/core';
+export default i.schema({ entities: {} });
+`;
+const permsFile = `export default {};\n`;
+
+// No service is reached: the check runs before any request.
+const services = Layer.mergeAll(
+  Layer.succeed(CurrentApp, { appId: 'test-app', source: 'env' }),
+  Layer.succeed(InstantHttpAuthed, {} as any),
+  Layer.succeed(GlobalOpts, { yes: true }),
+  Layer.succeed(ProjectInfo, {
+    pkgDir: '',
+    projectType: 'node',
+    instantModuleName: '@sidekickdb/core',
+  }),
+  NodeContext.layer,
+  Logger.replace(
+    Logger.defaultLogger,
+    Logger.make(({ message }) => {
+      logs.push(String(message));
+    }),
+  ),
+);
+
+/** Runs a command as the CLI does and returns the exit code it asks for. */
+const runAsCli = async (effect: Effect.Effect<unknown, unknown, any>) => {
+  let code: number | undefined;
+  vi.spyOn(process, 'exit').mockImplementation(((c?: number) => {
+    code = c;
+  }) as any);
+  await Effect.runPromise(
+    effect.pipe(printRedErrors, Effect.provide(services)) as any,
+  );
+  return code;
+};
+
+const sidekickFiles = () =>
+  [...readdirSync(dir), ...readdirSync(join(dir, 'src'))].filter((f) =>
+    f.startsWith('sidekick.'),
+  );
+
+describe('old-named config files', () => {
+  test.each([
+    ['push', () => pushCommand(undefined, {} as any)],
+    ['pull', () => pullCommand('all', {} as any)],
+    ['init', () => initCommand({} as any)],
+  ] as const)('%s stops and names both files', async (_name, command) => {
+    writeFileSync(join(dir, 'src', `${OLD}schema.ts`), schemaFile);
+    writeFileSync(join(dir, 'src', `${OLD}perms.ts`), permsFile);
+
+    expect(await runAsCli(command())).toBe(1);
+    expect(logs.join('\n')).toContain(
+      `Found ${join('src', `${OLD}schema.ts`)}, which SidekickDB no longer reads. Rename it to ${join('src', 'sidekick.schema.ts')}`,
+    );
+    expect(sidekickFiles()).toEqual([]);
+  });
+
+  test('push perms names the perms file', async () => {
+    writeFileSync(join(dir, `${OLD}perms.ts`), permsFile);
+    expect(await runAsCli(pushCommand('perms', {} as any))).toBe(1);
+    expect(logs.join('\n')).toContain(
+      `Found ${OLD}perms.ts, which SidekickDB no longer reads. Rename it to sidekick.perms.ts`,
+    );
+  });
+
+  test('a sidekick.* file next to an old one is used', async () => {
+    writeFileSync(join(dir, 'src', `${OLD}schema.ts`), schemaFile);
+    writeFileSync(join(dir, 'src', 'sidekick.schema.ts'), schemaFile);
+    const exit = await Effect.runPromiseExit(
+      initCommand({} as any).pipe(Effect.provide(services)) as any,
+    );
+    expect(JSON.stringify(exit)).not.toContain('OldConfigFileError');
+  });
+
+  test('an explicit path is used as given', async () => {
+    writeFileSync(join(dir, 'src', `${OLD}schema.ts`), schemaFile);
+    vi.stubEnv('SIDEKICK_SCHEMA_FILE_PATH', `src/${OLD}schema.ts`);
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const exit = await Effect.runPromiseExit(
+      pushCommand('schema', {} as any).pipe(Effect.provide(services)) as any,
+    );
+    expect(JSON.stringify(exit)).not.toContain('OldConfigFileError');
+  });
+
+  test('the email file', async () => {
+    writeFileSync(join(dir, 'src', `${OLD}email.ts`), 'export default {};\n');
+    const exit = await Effect.runPromiseExit(
+      readEmailConfig().pipe(Effect.flip) as any,
+    );
+    expect(exit).toMatchObject({
+      _tag: 'Success',
+      value: { _tag: 'OldConfigFileError' },
+    });
+  });
+
+  test('the config file', async () => {
+    writeFileSync(join(dir, `${OLD}config.json`), '{}');
+    await expect(readInstantConfigFile()).rejects.toThrow(
+      `Found ${OLD}config.json, which SidekickDB no longer reads. Rename it to sidekick.config.json`,
+    );
+    writeFileSync(
+      join(dir, 'sidekick.config.json'),
+      '{"apiURI":"https://a.example"}',
+    );
+    expect(await readInstantConfigFile()).toEqual({
+      apiURI: 'https://a.example',
+    });
+  });
+});
