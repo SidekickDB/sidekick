@@ -1237,6 +1237,25 @@ project as SidekickDB:
   `client/www/lib/config.ts` no longer has its copies either.
   The CLI's "unexpected job type" error (`client/packages/cli/src/old.js`)
   asks for an issue here instead of a message on upstream's Discord.
+- `client/packages/core/src/devtool.ts` (the devtool button), the icons in
+  `client/www/public/img/icon/`, `client/www/lib/ogImage.tsx` (Open Graph
+  images, whose `brand` text defaults to "sidekickdb", also in
+  `app/opengraph-image.tsx`), the copy in
+  `client/sandbox/react-nextjs/components/EphemeralAppPage.tsx` and the
+  diagram `client/www/public/readmes/compression.svg` show SidekickDB's square
+  mark (`brand/mark.svg`, `brand/mark-on-light.svg`, `brand/mark-on-dark.svg`)
+  instead of Instant's black square with a white bar. The devtool button has
+  no background, so the tile's rounded corners show the page. `logo-512.svg`
+  and `favicon-96x96.svg` are the tile at those sizes; the PNG favicons,
+  touch icons and tiles are rendered from `brand/mark.svg` by
+  `scripts/brand/render-icons.sh` (same names and pixel sizes);
+  `img/icon/logo_with_text.svg`, Instant's wordmark, is deleted. The
+  self-hosted dashboard image copies the linked icons (`favicon-*`,
+  `apple-touch-icon-*`, `mstile-*`) in `client/Dockerfile.www`, and
+  `app/docs/devtool/page.md` shows a new screenshot of the button. Resolving:
+  keep SidekickDB's mark; if upstream changes a file in `img/icon`, keep
+  SidekickDB's (rerun the script for a PNG), keep `logo_with_text.svg`
+  deleted, and give a new copy of Instant's mark the same treatment.
 - `client/packages/mcp/src/index.ts`: the `learn` tool (`src/learn.ts`)
   names SidekickDB and returns the text of `client/packages/mcp/rules/AGENTS.md`,
   a committed copy of the agent rules that `client/www/scripts/gen-llm-rules.ts`
@@ -1293,9 +1312,9 @@ project as SidekickDB:
   self-hosting as the way to get started. InstantDB is named only in the
   attribution line.
 - `client/www/app/layout.tsx` and `client/www/pages/_app.tsx` (`FavIconMeta`)
-  link no favicons, touch icons or tiles and set the application name
-  "SidekickDB"; Instant's files stay in `public/img/icon` until a SidekickDB
-  mark is approved. `metadataBase` is unset outside Vercel and dev instead of
+  link SidekickDB's mark as favicon, touch icons and tiles (see the
+  `client/packages/core/src/devtool.ts` bullet) and set the application name
+  "SidekickDB". `metadataBase` is unset outside Vercel and dev instead of
   falling back to www.instantdb.com, so Next builds Open Graph URLs from
   localhost there and warns once at build time; `app/opengraph-image.tsx` has
   the alt text "SidekickDB". The login page (`components/dash/Auth.tsx`) and
@@ -1319,8 +1338,8 @@ project as SidekickDB:
   identifiers (`type InstantDB` in `Sandbox.tsx`, `InstantIssue`,
   `X-Instant-*`), comments, hosted-only branches and the hosted check in
   `Backups.tsx`. Resolving: keep SidekickDB's text and give a string upstream
-  adds to these pages the same treatment; if upstream adds icons back to
-  `metadata` or `FavIconMeta`, drop them.
+  adds to these pages the same treatment; keep SidekickDB's icon links in
+  `metadata` and `FavIconMeta`.
 - `CONTRIBUTING.md`: SidekickDB's own; upstream has none. It names upstream
   only as "upstream", like `SECURITY.md`.
 - PR #61: what `sidekick-cli` and `create-sidekick-app` print.

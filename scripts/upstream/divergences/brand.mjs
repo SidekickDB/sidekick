@@ -24,5 +24,8 @@ export default {
     "there at SidekickDB/sidekick. Sandbox READMEs and the site show no Instant logo, contact address, Discord " +
     "or X link; drop a path from DOCS_HOST_PENDING once its file is gone. The examples gallery stays deleted: " +
     "client/www/app/examples, lib/examples, _examples, public/img/showcase and __tests__/examples.test.ts " +
-    "(a modify/delete conflict: git rm it); no /examples link in the nav, footer or og-preview.",
+    "(a modify/delete conflict: git rm it); no /examples link in the nav, footer or og-preview. " +
+    "Square mark: keep SidekickDB's (brand/mark*.svg) in core/src/devtool.ts, www/public/img/icon, lib/ogImage.tsx, " +
+    "the react-nextjs sandbox and public/readmes/compression.svg; rerun scripts/brand/render-icons.sh for a PNG, keep " +
+    "img/icon/logo_with_text.svg deleted, keep the icon links in app/layout.tsx and FavIconMeta.",
 };
