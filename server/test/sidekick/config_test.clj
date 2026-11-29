@@ -67,7 +67,7 @@
         (is (= "http://storage:9000" (config/s3-public-endpoint)))))))
 
 (deftest no-instant-aws-account-fallbacks-test
-  (testing "config has no resources in Instant's AWS account as defaults"
+  (testing "config has no resources in upstream's AWS account as defaults"
     (is (not (re-find #"597134865416"
                       (slurp (io/resource "sidekick/config.clj"))))))
 

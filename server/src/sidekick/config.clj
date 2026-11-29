@@ -252,7 +252,7 @@
    :team "SIDEKICK_TEAM_EMAIL_SENDER_EMAIL"})
 
 (defn dashboard-email-sender []
-  ;; SidekickDB: the default sender name is SidekickDB (upstream: Instant).
+  ;; SidekickDB: the default sender name is SidekickDB (upstream: its product name).
   {:name (or (non-blank-env "SIDEKICK_DASHBOARD_EMAIL_SENDER_NAME")
              "SidekickDB")
    :email (non-blank-env (:dashboard email-sender-env-vars))})
@@ -262,7 +262,7 @@
    :email (non-blank-env (:app email-sender-env-vars))})
 
 (defn team-email-sender []
-  ;; SidekickDB: the default sender name is SidekickDB (upstream: Instant).
+  ;; SidekickDB: the default sender name is SidekickDB (upstream: its product name).
   {:name (or (non-blank-env "SIDEKICK_TEAM_EMAIL_SENDER_NAME")
              "SidekickDB")
    :email (non-blank-env (:team email-sender-env-vars))})

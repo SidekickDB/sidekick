@@ -61,7 +61,7 @@
          (not (config/postmark-send-enabled?)))
     :sendgrid
 
-    ;; Hosted: gated by the feature flag, and only for the known Instant
+    ;; Hosted: gated by the feature flag, and only for the known upstream
     ;; from-addresses that have a SendGrid equivalent.
     (and (flags/send-with-sendgrid?)
          (contains? sendgrid-froms from-email))

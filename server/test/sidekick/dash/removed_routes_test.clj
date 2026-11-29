@@ -36,7 +36,7 @@
                                    :uri "/dash/ws_playground"
                                    :headers {}})))))
 
-;; The wind-down ("sunset") of Instant Cloud: its operator endpoints and its
+;; The wind-down ("sunset") of upstream's hosted service: its operator endpoints and its
 ;; namespace are removed.
 (deftest sunset-routes-are-gone
   (doseq [[method uri] [[:get "/dash/sunset"]

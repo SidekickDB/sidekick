@@ -150,7 +150,7 @@
 ;; XXX: We may want to extract this out if we end up having
 (def standard-body email/standard-body)
 
-;; SidekickDB: names SidekickDB (upstream names Instant).
+;; SidekickDB: names SidekickDB (upstream names its product).
 (def postmark-user-note "This SidekickDB server uses Postmark to send emails.  Please verify your custom sender address.")
 
 ;; Note, Postmark has TWO tokens - "Account" for admin, and "Server" for sending

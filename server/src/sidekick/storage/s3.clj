@@ -199,7 +199,7 @@
   [object-key]
   (last (string/split object-key #"/")))
 
-;; Instant <> S3 integration
+;; SidekickDB <> S3 integration
 ;; ----------------------
 
 (def ^Tika tika (Tika.))

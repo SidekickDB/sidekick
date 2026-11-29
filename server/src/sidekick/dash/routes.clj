@@ -228,7 +228,7 @@
   (def m {:code (string-util/rand-num-str 6)})
   (email-router/send-structured! (magic-code-email {:user user :magic-code m})))
 
-;; SidekickDB: "this deployment" (upstream names Instant here).
+;; SidekickDB: "this deployment" (upstream names its product here).
 (def dashboard-signup-denied-message
   "This email is not allowed to sign up for this deployment.")
 
@@ -255,7 +255,7 @@
                     {:id (UUID/randomUUID)
                      :code (instant-user-magic-code-model/rand-code)
                      :user-id user-id})]
-    ;; SidekickDB: the banner names SidekickDB (upstream: INSTANT).
+    ;; SidekickDB: the banner names SidekickDB (upstream: its product name in capitals).
     (when-not (config/email-send-enabled?)
       (log/infof (str "\n"
                       "============================================================\n"
@@ -1181,7 +1181,7 @@
     ;; SidekickDB: a structured letter for email-router, so the invite goes
     ;; through whichever provider is configured. Upstream builds a Postmark
     ;; request and calls postmark/send! directly. The subject and the link
-    ;; text say SidekickDB (upstream: Instant).
+    ;; text say SidekickDB (upstream: its product name).
     {:from {:name sender-name
             :email sender-email}
      :to [{:email invitee-email}]
@@ -1561,8 +1561,8 @@
   (def tmpl-res (email-template-post (assoc (fixtures/mock-app-req any-app) :body {:email-type "magic-code"
                                                                                    :subject "Hey {user_email}! Your code for '{app_title}' is: {code}"
                                                                                    :body "<b>{codes}</b>"
-                                                                                   :sender-email "instant-test-7@marky.fyi"
-                                                                                   :sender-name "Marky at Instant"})))
+                                                                                   :sender-email "sender-test@example.com"
+                                                                                   :sender-name "Sender Test"})))
   (def tmpl-id (str (get-in tmpl-res [:body :id])))
   (email-template-delete (assoc-in (fixtures/mock-app-req any-app) [:params :id] tmpl-id)))
 
@@ -2383,7 +2383,7 @@
 
 (defn oauth-app-post
   "Updates an existing OAuth platform app.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :collaborator req)
@@ -2434,7 +2434,7 @@
 
 (defn oauth-app-delete
   "Deletes an existing OAuth app.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :admin req)
@@ -2448,7 +2448,7 @@
 
 (defn oauth-app-client-delete
   "Deletes an existing OAuth app client.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app client."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :admin req)
@@ -2462,7 +2462,7 @@
 
 (defn oauth-app-clients-post
   "Create a new OAuth client for an OAuth app.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app client."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :collaborator req)
@@ -2499,7 +2499,7 @@
 
 (defn oauth-app-client-post
   "Update an existing OAuth app client.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app client."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :collaborator req)
@@ -2535,7 +2535,7 @@
 
 (defn oauth-app-client-secrets
   "Create a new OAuth app client secret.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app client."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :collaborator req)
@@ -2552,7 +2552,7 @@
 
 (defn oauth-app-client-secret-delete
   "Delete an existing OAuth app client secret.
-   Uses access to the Instant app as a permission guard for the oauth
+   Uses access to the SidekickDB app as a permission guard for the oauth
    app client secret."
   [req]
   (let [{{app-id :id} :app} (req->app-and-user! :collaborator req)
