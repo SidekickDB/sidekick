@@ -1976,6 +1976,22 @@ and `isn` stay). Other point-in-time words (`date-str->instant`,
 `pg-epoch-instant`, a local named `instant`) are not the product's name and
 stay.
 
+They also rename internal names that nothing stores or sends:
+`config/instant-config-app-id` (`sidekick-config-app-id`), `instant-ex`,
+`find-instant-exception` and the other `instant-ex`/`instant-exception`/
+`instant-error` names (`sidekick-...`; not the log prefix
+`[instant-exception]` or span names such as `instant-ex/bad-request`), the
+aliases `instant-s3`, `instant-app-members` and `instant-org-members`, and the
+CEL names the server builds itself: the `DataKey` field `instant-attr`
+(`checked-attr`) in `server/src/sidekick/db/cel.clj` and the InstaQL topic
+function `instant_date_eq` / `_instant_date_eq_dyn_int`
+(`sidekick_date_eq`) in `server/src/sidekick/db/instaql_topic.clj`, which only
+that file's compiler declares (user rules are compiled without it) and whose
+programs live in memory. The wire rule `config-app-key` renames the `/dash`
+response key `instant_config_app_id` to `sidekick_config_app_id` on both
+sides (`server/src/sidekick/dash/routes.clj`, `client/www/lib/types.ts`,
+`client/www/pages/intern/deployment-settings.tsx`).
+
 Removed from upstream's server, all for its hosted service:
 
 - `GET /dash/admin-debug-uri` (`dash/routes.clj`), the `:debug-uri` error

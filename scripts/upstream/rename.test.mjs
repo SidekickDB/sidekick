@@ -1499,3 +1499,90 @@ test("server text: signing-instant, the uberjar and the ISN expansion", () => {
     isn,
   );
 });
+
+test("server internal names: config app, exceptions, aliases, CEL names", () => {
+  // Lines from server/.
+  const cases = [
+    ["(def instant-config-app-id", "(def sidekick-config-app-id"],
+    [
+      "       superuser (assoc :instant_config_app_id instant-config-app-id)))))",
+      "       superuser (assoc :sidekick_config_app_id sidekick-config-app-id)))))",
+    ],
+    [
+      "        instant-config-app (app-model/get-by-id",
+      "        sidekick-config-app (app-model/get-by-id",
+    ],
+    [
+      "(defn- instant-ex->bad-request [instant-ex]",
+      "(defn- sidekick-ex->bad-request [sidekick-ex]",
+    ],
+    [
+      "        (let [instant-ex (ex/find-instant-exception e)",
+      "        (let [sidekick-ex (ex/find-sidekick-exception e)",
+    ],
+    [
+      "        (is (= x (test-util/instant-ex-data (f))))",
+      "        (is (= x (test-util/sidekick-ex-data (f))))",
+    ],
+    [
+      "(s/def ::instant-exception (s/keys))",
+      "(s/def ::sidekick-exception (s/keys))",
+    ],
+    [
+      "        instant-error (deref (IExecutorService/.submitToMember executor",
+      "        sidekick-error (deref (IExecutorService/.submitToMember executor",
+    ],
+    [
+      "   [sidekick.storage.s3 :as instant-s3]",
+      "   [sidekick.storage.s3 :as sidekick-s3]",
+    ],
+    [
+      "      (instant-org-members/create! {:org-id (:id org)",
+      "      (sidekick-org-members/create! {:org-id (:id org)",
+    ],
+    [
+      "(deftype DataKey [data-key instant-attr]",
+      "(deftype DataKey [data-key checked-attr]",
+    ],
+    ["      attr (.instant_attr x)]", "      attr (.checked_attr x)]"],
+    [
+      '           (b/call "instant_date_eq" left (normalize-date-literal! v-data))',
+      '           (b/call "sidekick_date_eq" left (normalize-date-literal! v-data))',
+    ],
+    ['      "_instant_date_eq_dyn_int"', '      "_sidekick_date_eq_dyn_int"'],
+    [
+      "(def ^:private ^CelFunctionDecl instant-date-eq-fn-decl",
+      "(def ^:private ^CelFunctionDecl sidekick-date-eq-fn-decl",
+    ],
+  ];
+  for (const [from, to] of cases)
+    assert.equal(
+      norm("server/src/sidekick/a.clj", `${from}\n`),
+      `${to}\n`,
+      from,
+    );
+  // The log prefix and span names stay (log searches use them), and so do
+  // the names this pull request leaves for later.
+  for (const l of [
+    '     (throw (ex-info (str "[instant-exception] " message)',
+    '               "[instant-exception] Record not found: app-user-magic-code",',
+    '  (tracer/record-exception-span! e {:name "instant-ex/bad-request"})',
+    '  (.setFullMethodName "InstantStreams/Subscribe")',
+    '  :or {instance-name "instant-hz-v3"',
+    "(def instant-on-instant-app-id",
+    '(def cookie-value-prefix "instantdb_")',
+  ])
+    assert.equal(norm("server/src/sidekick/a.clj", `${l}\n`), `${l}\n`, l);
+  // The dashboard reads the same key.
+  assert.equal(
+    norm(
+      "client/www/pages/intern/deployment-settings.tsx",
+      "    (app) => app.id === data.instant_config_app_id,\n",
+    ),
+    "    (app) => app.id === data.sidekick_config_app_id,\n",
+  );
+  assert.equal(
+    norm("client/www/lib/types.ts", "  instant_config_app_id?: string;\n"),
+    "  sidekick_config_app_id?: string;\n",
+  );
+});

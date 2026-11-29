@@ -355,6 +355,38 @@ export const SERVER_TEXT_RULES = [
     re: /\b(?:([Aa])n )?Instant ([Ss]equence [Nn]umber)\b/g,
     to: (_m, a, rest) => `${a ? `${a} ` : ""}${rest}`,
   },
+  {
+    id: "config-app-name",
+    // config/instant-config-app-id and the local instant-config-app.
+    re: /(?<![\w-])instant-config-app(?![\w])/g,
+    to: "sidekick-config-app",
+  },
+  {
+    id: "internal-ex",
+    // instant-ex, instant-ex-data, find-instant-exception,
+    // handle-instant-exception, ::instant-exception, instant-error. Not the
+    // log prefix "[instant-exception]" or span names such as
+    // "instant-ex/bad-request", which log searches use.
+    re: /(?<![\w-])((?:[a-z0-9]+-)*)instant-(ex|exception|error)(?![\w/])/g,
+    to: (m, prefix, word, at, str) =>
+      str.slice(at - 2, at) === '"[' ? m : `${prefix}sidekick-${word}`,
+  },
+  {
+    id: "internal-alias",
+    // [sidekick.storage.s3 :as instant-s3], [... app-members :as
+    // instant-app-members], [... org-members :as instant-org-members].
+    re: /(?<![\w-])instant-(s3|app-members|org-members)(?![\w-])/g,
+    to: "sidekick-$1",
+  },
+  {
+    id: "cel-names",
+    // Server-built CEL names, never written by a user or stored: the
+    // DataKey field (instant-attr, .instant_attr) and the date function of
+    // the InstaQL topic compiler (instant_date_eq, _instant_date_eq_dyn_int,
+    // instant-date-eq-fn-decl).
+    re: /\binstant([-_])attr\b|instant([-_])date([-_])eq/g,
+    to: (_m, a, b, c) => (a ? `checked${a}attr` : `sidekick${b}date${c}eq`),
+  },
 ];
 
 // The namespace directories under server/src/instant and server/test/instant.
@@ -605,6 +637,13 @@ const WIRE_RULES = [
     // Cross-tab runtime channel name.
     re: /(BroadcastChannel\(\s*)(['"`])@instantdb\2(\s*\))/g,
     to: "$1$2@sidekickdb$2$3",
+  },
+  {
+    id: "config-app-key",
+    // The key of the config app's id in the /dash response, read by the
+    // dashboard's deployment settings page.
+    re: /\binstant_config_app_id\b/g,
+    to: "sidekick_config_app_id",
   },
   {
     id: "session-key",
@@ -947,6 +986,7 @@ const TRIGGER = new RegExp(
     "-instant",
     "instant-standalone",
     "Instant [Ss]equence",
+    "instant[-_]",
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
   ].join("|"),
 );
