@@ -516,7 +516,7 @@
         (wal/start))
 
       (with-log-init :flags
-        (flags-impl/init config/instant-config-app-id
+        (flags-impl/init config/sidekick-config-app-id
                          flags/queries
                          flags/query-results))
 

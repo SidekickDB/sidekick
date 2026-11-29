@@ -8,7 +8,7 @@
    [sidekick.jdbc.sql :as sql]
    [sidekick.jdbc.wal :as wal]
    [sidekick.system-catalog :as system-catalog]
-   [sidekick.storage.s3 :as instant-s3]
+   [sidekick.storage.s3 :as sidekick-s3]
    [sidekick.util.hsql :as uhsql]
    [sidekick.util.s3 :as s3-util]
    [sidekick.util.tracer :as tracer])
@@ -80,9 +80,9 @@
    manager. Returns {:succeeded [id ...] :failed [{:id id :error msg} ...]}.
    A file whose app has no destination bucket configured is reported as a failure."
   [files]
-  (let [transfer-manager (instant-s3/s3-transfer-manager)
+  (let [transfer-manager (sidekick-s3/s3-transfer-manager)
         in-flight (mapv (fn [{:keys [id app_id location_id]}]
-                          (let [object-key (instant-s3/->object-key app_id location_id)
+                          (let [object-key (sidekick-s3/->object-key app_id location_id)
                                 dest (dest-bucket app_id)]
                             (if-not dest
                               {:id id
@@ -90,7 +90,7 @@
                               {:id id
                                :copy (s3-util/transfer-manager-copy
                                       transfer-manager
-                                      {:source-bucket-name instant-s3/bucket-name
+                                      {:source-bucket-name sidekick-s3/bucket-name
                                        :destination-bucket-name dest
                                        :source-key object-key
                                        :destination-key object-key
@@ -169,9 +169,9 @@
      (throw (ex-info "app-id must be a uuid" {:app-id app-id})))
    (when-not (dest-bucket app-id)
      (throw (ex-info "No destination bucket configured for app" {:app-id app-id})))
-   (when (= instant-s3/bucket-name (dest-bucket app-id))
+   (when (= sidekick-s3/bucket-name (dest-bucket app-id))
      (throw (ex-info "Destination bucket is the same as the source bucket"
-                     {:app-id app-id :bucket instant-s3/bucket-name})))
+                     {:app-id app-id :bucket sidekick-s3/bucket-name})))
    (tracer/with-span! {:name "storage-copier/enqueue-app-files!"
                        :attributes {:app-id app-id
                                     :write-batch-size write-batch-size}}

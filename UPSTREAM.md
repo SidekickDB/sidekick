@@ -628,6 +628,10 @@ The self-hosted stack works without Instant infrastructure.
   `S3_APP_BACKUPS_BUCKET`, and `self-hosting/UPGRADE_DB.md` step 4 says a
   `STOP` on a higher slot number means restoring with that version's guide.
   Both texts are SidekickDB's own (upstream has neither); keep the wording.
+- `self-hosting/.env.example`, the three compose files, `swarm.yml` and
+  `deploy-swarm.sh`: `SIDEKICK_DISCORD_{SIGNUPS,TEAMS,DEBUG,ERRORS}_CHANNEL_ID`
+  are passed to the server (no defaults; see "Removed: upstream's own
+  deploys and hosting").
 - `self-hosting/UPGRADE_DB.md` has a new step 4 (old steps 4 and 5 are now 5
   and 6): a query that prints a `pg_resetwal -l` command moving the new
   cluster's write-ahead log past the highest slot-2 position stored in
@@ -785,7 +789,10 @@ dashboard's move of its localStorage keys (`moveOldLocalStorageKeys` in
 rules leave by design (see "SDK identifiers" below: the English word,
 `InstantDB` on its own). `GUARDS` is empty. An `ALLOWLIST` entry protects its
 file also after `PATH_RENAMES` moves it (the entry may name the old or the new
-path).
+path). In `server/`, the `internal-ex` rule leaves the log prefix
+`[instant-exception]` (`server/src/sidekick/util/exception.clj`) and span names
+such as `instant-ex/bad-request` (`server/src/sidekick/util/http.clj`): log
+searches and trace queries use them.
 
 The CLI has no legacy-project support: it does not detect, alias or rewrite
 `@instantdb/*` packages, and it ships no `instant-cli` binary (the
@@ -941,6 +948,8 @@ those; upstream's names are not read anywhere:
 | User-Agent `InstantDB Webhook Sender` | `SidekickDB Webhook Sender` | `server/src/sidekick/webhook_sender.clj` | webhook receivers |
 | User-Agent `InstantDB OAuth` | `SidekickDB OAuth` | `server/src/sidekick/auth/oauth.clj` | OAuth providers |
 | error `Instant Signature did not validate` | `Sidekick Signature did not validate` | `@sidekickdb/webhooks` (`validate`, also compared in the same file) | receivers that match on the message |
+| `/dash` response key `instant_config_app_id` | `sidekick_config_app_id` | `server/src/sidekick/dash/routes.clj` (`dash-get`) | dashboard (`client/www/lib/configApp.ts`, deployment settings page) |
+| sender-verification response key `instant` (this server's own verification of a custom sender) | `server` | `server/src/sidekick/dash/routes.clj` (`sender-verification-get`) | dashboard (`client/www/lib/senderVerification.ts`, `components/dash/auth/Email.tsx`), CLI (`src/lib/email.ts`, `auth email status`, `auth email verify`) |
 
 `@sidekickdb/webhooks` pins no signing key for upstream's hosted server
 (`knownKeys` keeps only the `http://localhost:8888` development key); every
@@ -949,8 +958,16 @@ other server's key comes from its JWKS endpoint. The wire rules also run in
 they rename the header names, the two server User-Agents
 (`webhook_sender.clj`, `auth/oauth.clj`), the source values in the
 docstring of `util/posthog.clj` and, in `.clj` files under `server/src/` and
-`server/test/`, the session keys, and nothing else. `check.mjs` fails on a
-client session key under upstream's name and on one that disappears.
+`server/test/`, the session keys, and the two response keys above
+(`config-app-key`, `sender-verification-key`; `sender-verification-schema`
+renames the CLI's schema field in `client/packages/cli/src/lib/email.ts`).
+`check.mjs` fails on a client session key under upstream's name and on one
+that disappears. `sidekick-cli auth email status --json` prints the
+sender-verification response as it is, so a script that read
+`.verification.instant["verified?"]` reads `.verification.server["verified?"]`
+now; a dashboard or CLI against a server of another release says the releases
+differ (`missingConfigAppMessage`, `serverVerifiedSender`,
+`decodeVerification`).
 
 Storage names (`storage-name` and `storage-dunder` in
 `scripts/upstream/rename.mjs`, under `client/`): what the clients keep on
@@ -2026,9 +2043,37 @@ these files.
   targets that ran them (deploy, restart, `prod-*`, `staging-*`,
   `psql-dump*`, `tail-*`) and the migrations source on upstream's repository.
   `server/dev-llm-rules.md` loses its section on upstream's production logs.
+- `server/querying-logs.md` (querying upstream's production logs), deleted.
+- `server/resources/config/{dev,prod,staging}.edn` (upstream's own deployment:
+  its KMS keys in its AWS account, encrypted secrets, OAuth clients and
+  database clusters), deleted. `read-config` in
+  `server/src/sidekick/config_edn.clj` stops at start for `:prod` and
+  `:staging`, and for `:dev` without `override.edn` asks for
+  `make bootstrap-oss`; `config-smoketest` checks `test.edn` and a freshly
+  generated override (`tasks/oss-override-config`). The prod and staging
+  make targets for secrets and CloudFront keys are removed;
+  `encrypt-secret-dev` stays (it encrypts with a `:hybrid-keyset` in
+  `override.edn`). `generate-cloudfront-key-dev` is removed with its
+  `server/deps.edn` alias and `tasks/generate-cloudfront-key`: a generated
+  key could never be used, as `cloudfront-s3-url` is `{}`.
 - `server/scripts/clone_app.sh`: no `--env prod`.
+- `server/src/sidekick/config.clj`: the four Discord channel ids are the
+  settings `SIDEKICK_DISCORD_{SIGNUPS,TEAMS,DEBUG,ERRORS}_CHANNEL_ID`, with no
+  defaults; `server/src/sidekick/discord.clj` sends only when the token and
+  the channel's id are both set. Errors (`send-error-async!` and the
+  Honeycomb webhook) go to the errors channel, else the debug channel
+  (`discord/errors-channel-id`). Upstream's Discord user and role mentions
+  (`mention-constants`) are deleted, and no message starts with one.
 - `server/src/sidekick/scratch/backtest.clj`: `prod-conn-str` throws instead of
   running the deleted `prod_connection_string.sh`.
+- `server/src/tool.clj`: the REPL macro `with-prod-conn` (opened upstream's
+  production database) is deleted, with its clj-kondo hook, the REPL snippets
+  that called it and `import!` in `server/src/sidekick/scratch/export.clj`.
+  `server/src/sidekick/loadbalancer.clj` no longer links upstream's AWS
+  console. `check.mjs` fails on added `server/` lines naming upstream's AWS
+  account, an `aws-kms://` URL or upstream's Discord user and role ids
+  (`upstreamAccountFindings`) and on the deleted config files coming back
+  (`REMOVED_CONFIG_PATHS`).
 - `server/test/sidekick/test_core.clj`: no `TimingsReporter` and no upload of
   test timings to upstream's timings app (`record-test-timings`).
 - `check.mjs` (`REMOVED_WORKFLOWS`, `REMOVED_ACTIONS`, `REMOVED_JOBS`,
@@ -2098,6 +2143,24 @@ and `isn` stay). Other point-in-time words (`date-str->instant`,
 `pg-epoch-instant`, a local named `instant`) are not the product's name and
 stay.
 
+They also rename internal names that nothing stores or sends:
+`config/instant-config-app-id` (`sidekick-config-app-id`), `instant-verified?`
+and `instant-verified-sender?` (`server-verified?`, `server-verified-sender?`),
+`instant-ex`,
+`find-instant-exception` and the other `instant-ex`/`instant-exception`/
+`instant-error` names (`sidekick-...`; not the log prefix
+`[instant-exception]` or span names such as `instant-ex/bad-request`), the
+aliases `instant-s3`, `instant-app-members` and `instant-org-members`, and the
+CEL names the server builds itself: the `DataKey` field `instant-attr`
+(`checked-attr`) in `server/src/sidekick/db/cel.clj` and the InstaQL topic
+function `instant_date_eq` / `_instant_date_eq_dyn_int`
+(`sidekick_date_eq`) in `server/src/sidekick/db/instaql_topic.clj`, which only
+that file's compiler declares (user rules are compiled without it) and whose
+programs live in memory. The wire rule `config-app-key` renames the `/dash`
+response key `instant_config_app_id` to `sidekick_config_app_id` on both
+sides (`server/src/sidekick/dash/routes.clj`, `client/www/lib/types.ts`,
+`client/www/pages/intern/deployment-settings.tsx`).
+
 Removed from upstream's server, all for its hosted service:
 
 - `GET /dash/admin-debug-uri` (`dash/routes.clj`), the `:debug-uri` error
@@ -2165,11 +2228,21 @@ not run. Deleted, with nothing that stays using them:
   `client/turbo.json`, and the example in `client/README.md`.
 - `client/www/lib/intern/skills-frontmatter.md` (input of the deleted skills
   workflow).
+- `client/www/pages/debug-uri/` (the trace page that read upstream's log
+  store), with its entry in the self-hosted allow-list of
+  `client/www/next.config.js`; `/debug-uri/...` now redirects to `/dash`.
 - `client/www/public/img/icon/figma-make.svg`,
   `client/www/public/img/landing/dog-post.jpg` and
   `client/www/public/img/landing/stream-clip.mp4`: images only the deleted
   getadb page and demos used (the hiring and about images and
   `getadb-ghostty.png` are listed with their pages).
+- `client/www/public/img/peeps/` (eight photos of people), `img/startups/`,
+  `img/yc_logo.png`, `img/x-logo.svg`, `img/github-logo.svg`,
+  `img/npm-logo.svg`, `img/pnpm-logo.svg`, `img/bun-logo.svg`,
+  `marketing/discord-icon.svg`, `img/product-pages/storage/linear-white.svg`,
+  `img/landing/{pet.jpg,conjurer-bosch.jpg,melencolia-durer.jpg}`,
+  `img/typesafety.png`, `img/docs/next-ssr-offline-cache.png`: images nothing
+  referenced.
 
 The operator pages under `client/www/pages/intern/` (`paid.tsx`, `top.jsx`,
 `overview.tsx`, `investor_updates.tsx`) stay: they are operator views that

@@ -51,7 +51,7 @@
 
 (s/def ::message string?)
 (s/def ::trace-id string?)
-(s/def ::instant-exception (s/keys :req [::type ::message ::trace-id]))
+(s/def ::sidekick-exception (s/keys :req [::type ::message ::trace-id]))
 
 (def bad-request-types #{::record-not-found
                          ::record-expired
@@ -79,18 +79,18 @@
                          ::connection-closed})
 
 (comment
-  (s/explain-data ::instant-exception {::type ::record-not-found
+  (s/explain-data ::sidekick-exception {::type ::record-not-found
                                        ::message "Record not found"
                                        :extra "extra"}))
 ;; ---------------------
 ;; Try / Catch Mechanism
 
 (defn throw+
-  ([instant-ex] (throw+ instant-ex nil))
-  ([{:keys [::message] :as instant-ex} cause]
+  ([sidekick-ex] (throw+ sidekick-ex nil))
+  ([{:keys [::message] :as sidekick-ex} cause]
    (let [{:keys [trace-id]} (tracer/current-span-ids)]
      (throw (ex-info (str "[instant-exception] " message)
-                     (cond-> instant-ex
+                     (cond-> sidekick-ex
                        trace-id (assoc ::trace-id trace-id))
                      cause)))))
 
@@ -769,7 +769,7 @@
 ;; --------
 ;; Wrappers
 
-(defn find-instant-exception ^Exception [^Exception e]
+(defn find-sidekick-exception ^Exception [^Exception e]
   (loop [cause e]
     (cond
       (::type (ex-data cause)) cause

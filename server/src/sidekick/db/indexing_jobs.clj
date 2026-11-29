@@ -1285,8 +1285,7 @@
         (process-job chan job)
         (tracer/add-data! {:attributes {:job-not-grabbed true}}))
       (catch Throwable t
-        (discord/send-error-async! (format "%s unexpected job error job-id=%s msg=%s"
-                                           (:dww discord/mention-constants)
+        (discord/send-error-async! (format "unexpected job error job-id=%s msg=%s"
                                            job-id
                                            (.getMessage t)))
         (tracer/record-exception-span! t {:name "indexing-jobs/process-error"
@@ -1341,8 +1340,7 @@
        (when (seq jobs)
          (if (= :prod (config/get-env))
            (discord/send-error-async!
-            (str (:dww discord/mention-constants)
-                 " Indexing jobs are stuck! First 5 are "
+            (str "Indexing jobs are stuck! First 5 are "
                  (string/join "," (map (fn [{:keys [id]}]
                                          (format "\"%s\"" id)) jobs))))
            (tracer/record-info! {:name "indexing-jobs/found-stuck-jobs!"

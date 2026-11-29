@@ -2,9 +2,7 @@
   "Generate metrics for our KPIs
   
   To use for Investor Updates: 
-   Most of the time you can load: http://instantdb.com/intern/investor_updates
-  
-   You can also change up the queries locally and run the `save-pngs` comment below.
+   Most of the time you can load the dashboard page /intern/investor_updates
   
   We define active devs as someone who:
   
@@ -21,7 +19,6 @@
    [incanter.core :as i]
    [incanter.charts :as charts]
    [sidekick.util.exception :as ex]
-   [clojure.java.shell :as shell]
    [honey.sql :as hsql]
    [sidekick.util.date :as date])
   (:import
@@ -48,10 +45,6 @@
   (java.sql.Date/.toLocalDate
    (:date
     (sql/select-one conn ["SELECT MAX(date) AS date FROM daily_app_transactions"]))))
-
-(comment
-  (tool/with-prod-conn [conn]
-    (get-latest-daily-tx-date conn)))
 
 (defn calendar-weekly-actives
   ([]
@@ -157,13 +150,6 @@
                :order-by :analysis_date}]
     (sql/select conn (hsql/format query))))
 
-(comment
-  (tool/with-prod-conn [conn]
-    (rolling-actives conn
-                     {:start-date (LocalDate/parse "2025-01-01")
-                      :end-date (LocalDate/parse "2025-01-30")
-                      :window-days 30})))
-
 (defn month-to-date-actives
   "Given the `end-date`
    For each `day` in the month, calculates month-to-date active metrics until end-date (inclusive)"
@@ -207,11 +193,6 @@
                :order-by :analysis_date}]
     (sql/select conn (hsql/format query))))
 
-(comment
-  (tool/with-prod-conn [conn]
-    (month-to-date-actives conn
-                           {:end-date (LocalDate/parse "2025-02-03")})))
-
 (defn monthly-active-summary
   [conn {:keys [target-month]}]
   (first
@@ -236,12 +217,6 @@
                 GROUP BY 1"
                 (with-meta (excluded-emails) {:pgtype "text[]"})
                 target-month])))
-
-(comment
-  (tool/with-prod-conn [conn]
-    (monthly-active-summary
-     conn
-     {:month-date (LocalDate/parse "2025-01-01")})))
 
 (defn format-date-label [^java.sql.Date date-val]
   (let [local-date (.toLocalDate date-val)
@@ -531,12 +506,6 @@
                                     :signup_count
                                     "Daily Signups (Last 14 Days)")))
 
-(comment
-  (tool/with-prod-conn [conn]
-    (let [weekly-chart (generate-weekly-signups-chart conn)]
-      (save-chart-into-file! weekly-chart "resources/metrics/weekly-signups.png")
-      (shell/sh "open" "resources/metrics"))))
-
 ;; ---------------- 
 ;; Overview Metrics 
 
@@ -585,15 +554,6 @@
               :daily-signups daily-signups-chart
               :weekly-signups weekly-signups-chart}}))
 
-(comment
-  (def overview-metrics (tool/with-prod-conn [conn]
-                          (overview-metrics conn)))
-
-  (doseq [[k chart] (:charts overview-metrics)]
-    (save-chart-into-file! chart (str "resources/metrics/" (name k) ".png")))
-
-  (shell/sh "open" "resources/metrics"))
-
 ;; ---------------- 
 ;; Investor Update Metrics 
 
@@ -627,13 +587,3 @@
               :monthly-active-apps monthly-active-apps}
      :monthly-active-apps-mom (mom-growth monthly-stats :distinct_apps)
      :monthly-active-devs-mom (mom-growth monthly-stats :distinct_users)}))
-
-;; save-pngs
-(comment
-  (def metrics (tool/with-prod-conn [conn]
-                 (investor-update-metrics conn)))
-
-  (doseq [[k chart] (:charts metrics)]
-    (save-chart-into-file! chart (str "resources/metrics/" (name k) ".png")))
-
-  (shell/sh "open" "resources/metrics"))

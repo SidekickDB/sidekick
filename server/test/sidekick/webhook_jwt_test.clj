@@ -35,7 +35,7 @@
                                                webhook-id
                                                isn)]
     (is (= ::ex/validation-failed
-           (-> (test-util/instant-ex-data
+           (-> (test-util/sidekick-ex-data
                 (webhook-jwt/verify-webhook-payload-jwt
                  token
                  {:app-id (random-uuid)
@@ -43,7 +43,7 @@
                   :isn isn}))
                ::ex/type)))
     (is (= ::ex/validation-failed
-           (-> (test-util/instant-ex-data
+           (-> (test-util/sidekick-ex-data
                 (webhook-jwt/verify-webhook-payload-jwt
                  token
                  {:app-id app-id
@@ -51,7 +51,7 @@
                   :isn isn}))
                ::ex/type)))
     (is (= ::ex/validation-failed
-           (-> (test-util/instant-ex-data
+           (-> (test-util/sidekick-ex-data
                 (webhook-jwt/verify-webhook-payload-jwt
                  token
                  {:app-id app-id
@@ -61,7 +61,7 @@
 
 (deftest webhook-payload-jwt-rejects-malformed-token
   (is (= ::ex/validation-failed
-         (-> (test-util/instant-ex-data
+         (-> (test-util/sidekick-ex-data
               (webhook-jwt/verify-webhook-payload-jwt
                "not-a-jwt"
                {:app-id (random-uuid)
@@ -85,7 +85,7 @@
         _ (.sign signed-jwt webhook-jwt/tink-signer)
         token (.serialize signed-jwt)]
     (is (= ::ex/validation-failed
-           (-> (test-util/instant-ex-data
+           (-> (test-util/sidekick-ex-data
                 (webhook-jwt/verify-webhook-payload-jwt
                  token
                  {:app-id app-id
@@ -108,6 +108,6 @@
                       replacement
                       (subs token (inc sig-start)))]
     (is (= ::ex/validation-failed
-           (-> (test-util/instant-ex-data
+           (-> (test-util/sidekick-ex-data
                 (webhook-jwt/verify-webhook-payload-jwt tampered claims))
                ::ex/type)))))

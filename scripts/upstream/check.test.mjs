@@ -17,6 +17,8 @@ import {
   LLM_RULES,
   REMOVED_PATHS,
   REMOVED_SITE_PATHS,
+  REMOVED_CONFIG_PATHS,
+  upstreamAccountFindings,
   removedPathFindings,
   runChecks,
   scanAddedLines,
@@ -408,6 +410,8 @@ test("files of upstream's deleted hosting fail if a sync brings them back", () =
       "server/infrastructure.md",
       "client/fly.toml.example",
       "server/src/instant/core.clj",
+      "server/src/sidekick/dash/get_a_db.clj",
+      "server/src/sidekick/dash/routes.clj",
     ]).map((f) => f.split(":")[0]),
     [
       "server/.platform/hooks/new.sh",
@@ -415,6 +419,7 @@ test("files of upstream's deleted hosting fail if a sync brings them back", () =
       "server/refinery/new.yaml",
       "client/fly.toml",
       "server/Dockerfile",
+      "server/src/sidekick/dash/get_a_db.clj",
     ],
   );
   // None of them is in the tree now.
@@ -422,12 +427,44 @@ test("files of upstream's deleted hosting fail if a sync brings them back", () =
     .stdout.split("\n")
     .filter(Boolean);
   assert.deepEqual(removedPathFindings(tracked), []);
-  for (const r of [...REMOVED_PATHS, ...REMOVED_SITE_PATHS])
+  for (const r of [...REMOVED_PATHS, ...REMOVED_SITE_PATHS, ...REMOVED_CONFIG_PATHS])
     assert.ok(!fs.existsSync(path.join(repo, r)), r);
   assert.match(
     removedPathFindings(["client/www/app/getadb/new/page.tsx"])[0],
     /deleted from SidekickDB/,
   );
+});
+
+test("upstream's AWS account and KMS key URLs in added server lines fail", () => {
+  const diff = [
+    "diff --git a/server/src/sidekick/config.clj b/server/src/sidekick/config.clj",
+    "+++ b/server/src/sidekick/config.clj",
+    "@@ -10,0 +11,3 @@",
+    '+(def bucket "eb-logs-597134865416")',
+    "+(def ok 1)",
+    `+(def ping "<@${"149718000281" + "452545"}>")`,
+    "diff --git a/server/resources/config/x.edn b/server/resources/config/x.edn",
+    "+++ b/server/resources/config/x.edn",
+    "@@ -0,0 +1 @@",
+    '+{:aead-keyset {:kms-key-url "aws-kms://arn:aws:kms:us-east-1:1:key/x"}}',
+    "diff --git a/client/www/a.md b/client/www/a.md",
+    "+++ b/client/www/a.md",
+    "@@ -0,0 +1 @@",
+    "+597134865416",
+  ].join("\n");
+  assert.deepEqual(
+    upstreamAccountFindings(diff).map((f) => f.split(":").slice(0, 2).join(":")),
+    [
+      "server/src/sidekick/config.clj:11",
+      "server/src/sidekick/config.clj:13",
+      "server/resources/config/x.edn:1",
+    ],
+  );
+  assert.deepEqual(
+    removedPathFindings(["server/resources/config/prod.edn"]).length,
+    1,
+  );
+  assert.deepEqual(removedPathFindings(["server/resources/config/test.edn"]), []);
 });
 
 test("schedule triggers fail anywhere", () => {

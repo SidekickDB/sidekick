@@ -11,5 +11,7 @@ export default {
     "Keep demoConfig out of lib/config.ts and the docs-feedback " +
     "demos out of BatteriesForAI.tsx and product/storage/content.tsx. " +
     "In marketingUi.tsx, new-landing/Footer.tsx, next-sitemap.config.js and intern/og-preview/page.tsx take " +
-    "upstream's other changes and keep the hiring, status, privacy and terms links out.",
+    "upstream's other changes and keep the hiring, status, privacy and terms links out. Keep pages/debug-uri " +
+    "deleted and out of the self-hosted allow-list in next.config.js, and the unreferenced images listed in " +
+    "REMOVED_SITE_PATHS deleted.",
 };

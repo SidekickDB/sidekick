@@ -29,6 +29,7 @@ text | client/www/app/docs/self-hosting/migrate/page.md | Instant Cloud | perman
 text | client/www/app/docs/self-hosting/page.md | Instant Cloud | permanent | links the migration guide (planner, 2026-11-29)
 text | client/www/data/docsNavigation.js | Instant Cloud | permanent | the migration guide's navigation title (planner, 2026-11-29)
 text | client/www/app/docs/webhooks/page.md | java\.time\.Instant|Instant\.now\( | permanent | the JDK class in the Java sample (planner, 2026-11-29)
+text | .github/workflows/sidekick-self-hosted-bench.yml | /docs/create-instant-app | permanent | the benchmark checks that the old docs route stays gone (planner, 2026-11-29)
 
 ## environment variables: card "Remove Instant: INSTANT_* environment variables to SIDEKICK_*"
 done-text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
@@ -73,7 +74,6 @@ text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to ups
 text | client/www/** | - | visible text | dashboard, site and docs
 
 ## paths: card "Remove Instant: paths, Instant-only infrastructure and leftovers"
-text | .github/** | - | paths | Instant-only workflows, action and image names
 text | self-hosting/** | - | paths | other self-hosting text
 text | scripts/** | - | paths | bench, smoke and self-hosting scripts
 text | client/* | - | paths | client build and deploy files

@@ -65,6 +65,14 @@ const SPLIT = {
     )
       ? "rename"
       : "removed-site-pages",
+  // Deletes upstream's deployment config and the debug page, and passes the
+  // Discord channel ids through the self-hosting files.
+  180: (file) =>
+    file.startsWith("self-hosting/")
+      ? "selfhost"
+      : file.startsWith("client/www/")
+        ? "removed-site-pages"
+        : "removed-hosting",
 };
 
 /**

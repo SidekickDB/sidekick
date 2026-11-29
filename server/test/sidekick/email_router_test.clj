@@ -9,7 +9,7 @@
    [sidekick.sendgrid :as sendgrid]
    [sidekick.util.exception :as ex]
    [sidekick.util.json :refer [<-json]]
-   [sidekick.util.test :refer [instant-ex-data]]))
+   [sidekick.util.test :refer [sidekick-ex-data]]))
 
 (def ^:private letter
   {:from {:name "Sender" :email "login@example.com"}
@@ -24,7 +24,7 @@
                   config/missing-email-sender-env-vars (constantly ["SIDEKICK_APP_EMAIL_SENDER_EMAIL"])
                   postmark/send-structured! #(reset! sent %)]
       (testing "a letter without a From address is refused, naming the missing sender"
-        (let [err (instant-ex-data
+        (let [err (sidekick-ex-data
                    (email-router/send-structured! (assoc-in letter [:from :email] nil)))]
           (is (= ::ex/email-send-failed (::ex/type err)))
           (is (re-find #"SIDEKICK_APP_EMAIL_SENDER_EMAIL" (::ex/message err)))

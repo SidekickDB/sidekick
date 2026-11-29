@@ -19,12 +19,12 @@
                                messages]
   (let [executor (HazelcastInstance/.getExecutorService (eph/get-hz) "sse-send-message")
         ^Callable callable (h/->SSEMessage app-id session-id sse-token-hash messages)
-        instant-error (deref (IExecutorService/.submitToMember executor
+        sidekick-error (deref (IExecutorService/.submitToMember executor
                                                                callable
                                                                member))]
-    (when instant-error
-      (throw (ex-info (:message instant-error)
-                      (:ex-data instant-error))))))
+    (when sidekick-error
+      (throw (ex-info (:message sidekick-error)
+                      (:ex-data sidekick-error))))))
 
 (defn send-messages-callable* [^UUID app-id
                                ^UUID session-id
@@ -49,9 +49,9 @@
       nil
       (catch clojure.lang.ExceptionInfo e
         ;; Reduce the amount of data we send through hz for ordinary errors
-        (if-let [instant-ex ^Exception (ex/find-instant-exception e)]
-          {:message (.getMessage instant-ex)
-           :ex-data (ex-data instant-ex)}
+        (if-let [sidekick-ex ^Exception (ex/find-sidekick-exception e)]
+          {:message (.getMessage sidekick-ex)
+           :ex-data (ex-data sidekick-ex)}
           (throw e))))))
 
 (defn get-handle-locally? [^UUID machine-id]
@@ -73,7 +73,7 @@
                                                  (when-not (contains? #{::ex/member-missing
                                                                         ::ex/session-missing}
                                                                       (-> t
-                                                                          (ex/find-instant-exception)
+                                                                          (ex/find-sidekick-exception)
                                                                           ex-data
                                                                           ::ex/type))
                                                    (tracer/add-exception! span t opts)))

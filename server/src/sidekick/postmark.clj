@@ -47,7 +47,7 @@
              (-> e ex-data :body :ErrorCode)))
 
 (defn throw-send-error!
-  "Translates a failed Postmark send into a typed instant-exception with a
+  "Translates a failed Postmark send into a typed sidekick-exception with a
    human-readable message, so the client gets a real error instead of a generic
    500. Sender-signature errors are re-thrown raw so callers can fall back to
    the default sender. The provider's own error code/message are recorded to the

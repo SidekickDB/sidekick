@@ -93,8 +93,8 @@
                    (tx/transact! (aurora/conn-pool :write) attrs fixtures/analytics-events-app
                                  (tx/coerce! steps)))
                  (catch Exception e
-                   (if-let [instant-ex (ex/find-instant-exception e)]
-                     (ex-data instant-ex)
+                   (if-let [sidekick-ex (ex/find-sidekick-exception e)]
+                     (ex-data sidekick-ex)
                      (throw e))))]
     (is (= :sidekick.db.model.transaction/create! (first @writes)))
     {:pairs (frequencies (map (juxt :entity_id :attr_id) (get-in result [:results :add-triple])))

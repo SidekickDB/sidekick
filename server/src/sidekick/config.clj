@@ -146,7 +146,7 @@
 
 (def use-logfmt? (aws-env?))
 
-(def instant-config-app-id
+(def sidekick-config-app-id
   #uuid "24a4d71b-7bb2-4630-9aee-01146af26239")
 
 (defn superuser-email
@@ -314,17 +314,19 @@
 (defn discord-enabled? []
   (not (string/blank? (secret-discord-token))))
 
+;; SidekickDB: the operator's own Discord channels, not upstream's. No
+;; defaults: a message to a channel whose id is unset is not sent.
 (def discord-signups-channel-id
-  "1235663275144908832")
+  (non-blank-env "SIDEKICK_DISCORD_SIGNUPS_CHANNEL_ID"))
 
 (def discord-teams-channel-id
-  "1196584090552512592")
+  (non-blank-env "SIDEKICK_DISCORD_TEAMS_CHANNEL_ID"))
 
 (def discord-debug-channel-id
-  "1235659966627582014")
+  (non-blank-env "SIDEKICK_DISCORD_DEBUG_CHANNEL_ID"))
 
 (def discord-errors-channel-id
-  "1235713531018612896")
+  (non-blank-env "SIDEKICK_DISCORD_ERRORS_CHANNEL_ID"))
 
 (def instant-on-instant-app-id
   (when-let [app-id (System/getenv "SIDEKICK_ON_SIDEKICK_APP_ID")]

@@ -99,7 +99,7 @@
                                       idx (pr-str (ex-data e)))))))
                honeycomb-data))
 
-  (ex-data (ex/find-instant-exception *e))
+  (ex-data (ex/find-sidekick-exception *e))
 
   (def runs
     (binding [sql/*query-timeout-seconds* 5]

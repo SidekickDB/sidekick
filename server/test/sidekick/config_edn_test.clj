@@ -1,5 +1,6 @@
 (ns sidekick.config-edn-test
   (:require [sidekick.config-edn :as config-edn]
+            [tasks]
             [sidekick.util.crypt :as crypt-util]
             [sidekick.util.json :refer [<-json]]
             [clojure.test :refer [deftest testing is]]
@@ -60,22 +61,19 @@
     (is (not (overridable? :google-oauth-client)))
     (is (not (overridable? :aead-keyset)))))
 
+;; SidekickDB: upstream's dev, staging and prod configs are deleted; the
+;; smoketest checks test.edn and a freshly generated override.
 (deftest config-smoketest
-  (testing "dev config"
+  (testing "test config"
     ;; If this test fails, then there is either something wrong
     ;; with the types in sidekick.config-edn or with the config in
-    ;; resources/config/dev.edn
-    (is (config-edn/valid-config? false (config-edn/read-config :dev)))
-    (check-data-encrypted-with-correct-key (config-edn/read-config :dev)))
-  (testing "prod config"
-    ;; If this test fails, then there is either something wrong
-    ;; with the types in sidekick.config-edn or with the config in
-    ;; resources/config/prod.edn
-    (is (config-edn/valid-config? true (config-edn/read-config :prod)))
-    (check-data-encrypted-with-correct-key (config-edn/read-config :prod)))
-  (testing "staging config"
-    ;; If this test fails, then there is either something wrong
-    ;; with the types in sidekick.config-edn or with the config in
-    ;; resources/config/staging.edn
-    (is (config-edn/valid-config? true (config-edn/read-config :staging)))
-    (check-data-encrypted-with-correct-key (config-edn/read-config :staging))))
+    ;; resources/config/test.edn
+    (is (config-edn/valid-config? false (config-edn/read-config :test)))
+    (check-data-encrypted-with-correct-key (config-edn/read-config :test)))
+  (testing "freshly generated override config"
+    (is (config-edn/valid-config? false (tasks/oss-override-config))))
+  (testing "no configuration for prod or staging"
+    (doseq [env [:prod :staging]]
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo
+                            #"no configuration for the"
+                            (config-edn/read-config env))))))
