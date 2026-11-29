@@ -130,10 +130,10 @@ export function estimateZipSize(
 function authHeaders(token: string): Record<string, string> {
   return {
     authorization: `Bearer ${token}`,
-    'Instant-Platform-Version': version,
-    'Instant-Core-Version': coreVersion,
-    'X-Instant-Source': 'platform-sdk',
-    'X-Instant-Version': version,
+    'Sidekick-Platform-Version': version,
+    'Sidekick-Core-Version': coreVersion,
+    'X-Sidekick-Source': 'platform-sdk',
+    'X-Sidekick-Version': version,
   };
 }
 
