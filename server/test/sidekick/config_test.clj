@@ -66,7 +66,7 @@
                     config/config-map (delay {})]
         (is (= "http://storage:9000" (config/s3-public-endpoint)))))))
 
-(deftest no-instant-aws-account-fallbacks-test
+(deftest no-upstream-aws-account-fallbacks-test
   (testing "config has no resources in upstream's AWS account as defaults"
     (is (not (re-find (re-pattern (str "5971" "34865416")) ; spelled in two parts so a grep for the id finds nothing
                       (slurp (io/resource "sidekick/config.clj"))))))
@@ -82,8 +82,8 @@
     (when-not (System/getenv "WAL_HISTORY_BUCKET_NAME")
       (is (nil? config/s3-wal-history-bucket-name)))))
 
-(deftest no-instant-email-identities-test
-  (testing "config has no instantdb.com email addresses as defaults"
+(deftest no-upstream-email-identities-test
+  (testing "config has no email addresses at upstream's domain as defaults"
     (is (not (re-find #"@[\w.-]*instantdb\.com"
                       (slurp (io/resource "sidekick/config.clj"))))))
 
@@ -97,7 +97,7 @@
     (when-not (env/getenv "SIDEKICK_TEAM_EMAIL_SENDER_EMAIL")
       (is (nil? (:email (config/team-email-sender)))))))
 
-(deftest no-instant-host-defaults-test
+(deftest no-upstream-host-defaults-test
   (testing "config and the email router name no host of upstream's service"
     (doseq [f ["sidekick/config.clj" "sidekick/email_router.clj"]]
       (is (not (re-find #"instantdb\.com" (slurp (io/resource f)))) f)))

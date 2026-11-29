@@ -540,12 +540,12 @@
                                       --
                                       ("eid-alex" :users/id "eid-alex")
                                       ("eid-alex" :users/fullName "Alex")
-                                      ("eid-alex" :users/email "alex@instantdb.com")
+                                      ("eid-alex" :users/email "alex@example.com")
                                       ("eid-alex" :users/handle "alex")
                                       ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689")
                                       --
                                       ("eid-nicole" :users/createdAt "2021-02-05 22:35:23.754264")
-                                      ("eid-nicole" :users/email "nicole@instantdb.com")
+                                      ("eid-nicole" :users/email "nicole@example.com")
                                       ("eid-nicole" :users/handle "nicolegf")
                                       ("eid-nicole" :users/id "eid-nicole")
                                       ("eid-nicole" :users/fullName "Nicole"))})))
@@ -570,13 +570,13 @@
                                       ("eid-joe-averbukh" :users/handle "joe")
                                       --
                                       ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-                                      ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+                                      ("eid-joe-averbukh" :users/email "joe@example.com")
                                       ("eid-joe-averbukh" :users/handle "joe")
                                       ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                                       ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637")
                                       --
                                       ("eid-nicole" :users/createdAt "2021-02-05 22:35:23.754264")
-                                      ("eid-nicole" :users/email "nicole@instantdb.com")
+                                      ("eid-nicole" :users/email "nicole@example.com")
                                       ("eid-nicole" :users/handle "nicolegf")
                                       ("eid-nicole" :users/id "eid-nicole")
                                       ("eid-nicole" :users/fullName "Nicole"))})))
@@ -622,12 +622,12 @@
                              ("eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili")
                              --
                              ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-                             ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+                             ("eid-joe-averbukh" :users/email "joe@example.com")
                              ("eid-joe-averbukh" :users/handle "joe")
                              ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                              ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637")
                              --
-                             ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+                             ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                              ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                              ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                              ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -656,7 +656,7 @@
                                           --
                                           ("eid-alex" :users/id "eid-alex")
                                           ("eid-alex" :users/fullName "Alex")
-                                          ("eid-alex" :users/email "alex@instantdb.com")
+                                          ("eid-alex" :users/email "alex@example.com")
                                           ("eid-alex" :users/handle "alex")
                                           ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689"))}))
               (testing "afterInclusive"
@@ -674,7 +674,7 @@
                                              ("eid-nicole" :users/id "eid-nicole")
                                              ("eid-nicole" :users/handle "nicolegf")
                                              --
-                                             ("eid-nicole" :users/email "nicole@instantdb.com")
+                                             ("eid-nicole" :users/email "nicole@example.com")
                                              ("eid-nicole" :users/createdAt "2021-02-05 22:35:23.754264")}}))))
 
             (testing "before"
@@ -696,7 +696,7 @@
                                 (("eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili")
                                  ("eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili")
                                  --
-                                 ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+                                 ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                                  ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                                  ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                                  ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -722,7 +722,7 @@
                                              ("eid-nicole" :users/id "eid-nicole")
                                              ("eid-nicole" :users/handle "nicolegf")
                                              --
-                                             ("eid-nicole" :users/email "nicole@instantdb.com")
+                                             ("eid-nicole" :users/email "nicole@example.com")
                                              ("eid-nicole" :users/createdAt "2021-02-05 22:35:23.754264")}}))))
 
             (testing "last"
@@ -745,7 +745,7 @@
                                           --
                                           ("eid-alex" :users/id "eid-alex")
                                           ("eid-alex" :users/fullName "Alex")
-                                          ("eid-alex" :users/email "alex@instantdb.com")
+                                          ("eid-alex" :users/email "alex@example.com")
                                           ("eid-alex" :users/handle "alex")
                                           ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689"))})))
 
@@ -896,14 +896,14 @@
                              ("eid-stepan-parunashvili" :users/handle "stopa")
                              ("eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili")
                              --
-                             ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+                             ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                              ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                              ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                              ("eid-stepan-parunashvili" :users/handle "stopa")
                              ("eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili")
                              --
                              ("eid-nicole" :users/createdAt "2021-02-05 22:35:23.754264")
-                             ("eid-nicole" :users/email "nicole@instantdb.com")
+                             ("eid-nicole" :users/email "nicole@example.com")
                              ("eid-nicole" :users/handle "nicolegf")
                              ("eid-nicole" :users/id "eid-nicole")
                              ("eid-nicole" :users/fullName "Nicole"))})))
@@ -929,14 +929,14 @@
                              ("eid-stepan-parunashvili" :users/handle "stopa")
                              ("eid-stepan-parunashvili" :users/handle "stopa")
                              --
-                             ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+                             ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                              ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                              ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                              ("eid-stepan-parunashvili" :users/handle "stopa")
                              ("eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili")
                              --
                              ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-                             ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+                             ("eid-joe-averbukh" :users/email "joe@example.com")
                              ("eid-joe-averbukh" :users/handle "joe")
                              ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                              ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637"))})))
@@ -960,14 +960,14 @@
                                       ("eid-joe-averbukh" :users/handle "joe")
                                       --
                                       ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-                                      ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+                                      ("eid-joe-averbukh" :users/email "joe@example.com")
                                       ("eid-joe-averbukh" :users/handle "joe")
                                       ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                                       ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637")
                                       --
                                       ("eid-alex" :users/id "eid-alex")
                                       ("eid-alex" :users/fullName "Alex")
-                                      ("eid-alex" :users/email "alex@instantdb.com")
+                                      ("eid-alex" :users/email "alex@example.com")
                                       ("eid-alex" :users/handle "alex")
                                       ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689"))})))
 
@@ -994,7 +994,7 @@
                                           ("eid-nicole" :users/id "eid-nicole")
                                           --
                                           ("eid-nicole" :users/createdAt "2021-02-05 22:35:23.754264")
-                                          ("eid-nicole" :users/email "nicole@instantdb.com")
+                                          ("eid-nicole" :users/email "nicole@example.com")
                                           ("eid-nicole" :users/handle "nicolegf")
                                           ("eid-nicole" :users/id "eid-nicole")
                                           ("eid-nicole" :users/fullName "Nicole"))})))
@@ -1020,7 +1020,7 @@
                                           --
                                           ("eid-alex" :users/id "eid-alex")
                                           ("eid-alex" :users/fullName "Alex")
-                                          ("eid-alex" :users/email "alex@instantdb.com")
+                                          ("eid-alex" :users/email "alex@example.com")
                                           ("eid-alex" :users/handle "alex")
                                           ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689"))})))
 
@@ -1044,7 +1044,7 @@
                                           ("eid-nicole" :users/id "eid-nicole")
                                           --
                                           ("eid-nicole" :users/createdAt "2021-02-05 22:35:23.754264")
-                                          ("eid-nicole" :users/email "nicole@instantdb.com")
+                                          ("eid-nicole" :users/email "nicole@example.com")
                                           ("eid-nicole" :users/handle "nicolegf")
                                           ("eid-nicole" :users/id "eid-nicole")
                                           ("eid-nicole" :users/fullName "Nicole"))})))
@@ -1544,26 +1544,26 @@
              ["eid-stepan-parunashvili"
               :users/createdAt
               "2021-01-07 18:50:43.447955"]
-             ["eid-stepan-parunashvili" :users/email "stopa@instantdb.com"]
+             ["eid-stepan-parunashvili" :users/email "stopa@example.com"]
              ["eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili"]
              ["eid-stepan-parunashvili" :users/handle "stopa"]
              ["eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili"]
              ["eid-nicole"
               :users/createdAt
               "2021-02-05 22:35:23.754264"]
-             ["eid-nicole" :users/email "nicole@instantdb.com"]
+             ["eid-nicole" :users/email "nicole@example.com"]
              ["eid-nicole"
               :users/fullName
               "Nicole"]
              ["eid-nicole" :users/handle "nicolegf"]
              ["eid-nicole" :users/id "eid-nicole"]
              ["eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637"]
-             ["eid-joe-averbukh" :users/email "joe@instantdb.com"]
+             ["eid-joe-averbukh" :users/email "joe@example.com"]
              ["eid-joe-averbukh" :users/fullName "Joe Averbukh"]
              ["eid-joe-averbukh" :users/handle "joe"]
              ["eid-joe-averbukh" :users/id "eid-joe-averbukh"]
              ["eid-alex" :users/createdAt "2021-01-09 18:53:07.993689"]
-             ["eid-alex" :users/email "alex@instantdb.com"]
+             ["eid-alex" :users/email "alex@example.com"]
              ["eid-alex" :users/fullName "Alex"]
              ["eid-alex" :users/handle "alex"]
              ["eid-alex" :users/id "eid-alex"])}))))))
@@ -1601,26 +1601,26 @@
                ("eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili")
                --
                ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-               ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+               ("eid-joe-averbukh" :users/email "joe@example.com")
                ("eid-joe-averbukh" :users/handle "joe")
                ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637")
                --
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                ("eid-stepan-parunashvili" :users/handle "stopa")
                ("eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili")
                --
                ("eid-nicole" :users/createdAt "2021-02-05 22:35:23.754264")
-               ("eid-nicole" :users/email "nicole@instantdb.com")
+               ("eid-nicole" :users/email "nicole@example.com")
                ("eid-nicole" :users/handle "nicolegf")
                ("eid-nicole" :users/id "eid-nicole")
                ("eid-nicole" :users/fullName "Nicole")
                --
                ("eid-alex" :users/id "eid-alex")
                ("eid-alex" :users/fullName "Alex")
-               ("eid-alex" :users/email "alex@instantdb.com")
+               ("eid-alex" :users/email "alex@example.com")
                ("eid-alex" :users/handle "alex")
                ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689"))})))
         (testing "by an attr"
@@ -1636,7 +1636,7 @@
                         --
                         ("eid-alex" :users/id "eid-alex")
                         ("eid-alex" :users/fullName "Alex")
-                        ("eid-alex" :users/email "alex@instantdb.com")
+                        ("eid-alex" :users/email "alex@example.com")
                         ("eid-alex" :users/handle "alex")
                         ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689"))})))
         (testing "by id"
@@ -1653,7 +1653,7 @@
                         --
                         ("eid-alex" :users/id "eid-alex")
                         ("eid-alex" :users/fullName "Alex")
-                        ("eid-alex" :users/email "alex@instantdb.com")
+                        ("eid-alex" :users/email "alex@example.com")
                         ("eid-alex" :users/handle "alex")
                         ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689"))})))))))
 
@@ -1680,7 +1680,7 @@
                 :users/bookshelves
                 "eid-the-way-of-the-gentleman")
                --
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -1705,7 +1705,7 @@
                   "eid-the-way-of-the-gentleman")
                  ("eid-musashi" :books/id "eid-musashi")
                  --
-                 ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+                 ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                  ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                  ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                  ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -1727,7 +1727,7 @@
                     :users/bookshelves
                     "eid-the-way-of-the-gentleman")
                    --
-                   ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+                   ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                    ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                    ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                    ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -1753,25 +1753,25 @@
           (is-pretty-eq?
            (query-pretty
             {:users {:$ {:where {:bookshelves.books.title "Musashi"
-                                 :email "stopa@instantdb.com"}}}})
+                                 :email "stopa@example.com"}}}})
            '({:topics ([#{:ave} _ #{:books/title} #{"Musashi"}]
                        [#{:vae} _ #{:bookshelves/books} #{"eid-musashi"}]
                        [#{:vae} _ #{:users/bookshelves} #{"eid-the-way-of-the-gentleman"}]
                        [#{:av} #{"eid-stepan-parunashvili"} #{:users/email}
-                        #{"stopa@instantdb.com"}]
+                        #{"stopa@example.com"}]
                        --
                        [#{:ea} #{"eid-stepan-parunashvili"}
                         #{:users/createdAt :users/email :users/id :users/fullName
                           :users/handle} _])
               :triples
-              (("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+              (("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-the-way-of-the-gentleman" :bookshelves/books "eid-musashi")
                ("eid-musashi" :books/title "Musashi")
                ("eid-stepan-parunashvili"
                 :users/bookshelves
                 "eid-the-way-of-the-gentleman")
                --
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -1801,7 +1801,7 @@
                         --
                         ("eid-alex" :users/id "eid-alex")
                         ("eid-alex" :users/fullName "Alex")
-                        ("eid-alex" :users/email "alex@instantdb.com")
+                        ("eid-alex" :users/email "alex@example.com")
                         ("eid-alex" :users/handle "alex")
                         ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689")
                         --
@@ -1842,14 +1842,14 @@
               (("eid-joe-averbukh" :users/handle "joe")
                ("eid-stepan-parunashvili" :users/handle "stopa")
                --
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                ("eid-stepan-parunashvili" :users/handle "stopa")
                ("eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili")
                --
                ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-               ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+               ("eid-joe-averbukh" :users/email "joe@example.com")
                ("eid-joe-averbukh" :users/handle "joe")
                ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637"))})))))))
@@ -1881,7 +1881,7 @@
               (("eid-joe-averbukh" :users/handle "joe")
                --
                ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-               ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+               ("eid-joe-averbukh" :users/email "joe@example.com")
                ("eid-joe-averbukh" :users/handle "joe")
                ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637"))})))
@@ -1899,7 +1899,7 @@
                         --
                         ("eid-alex" :users/id "eid-alex")
                         ("eid-alex" :users/fullName "Alex")
-                        ("eid-alex" :users/email "alex@instantdb.com")
+                        ("eid-alex" :users/email "alex@example.com")
                         ("eid-alex" :users/handle "alex")
                         ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689"))})))
         (testing "like endsWith deep"
@@ -1933,12 +1933,12 @@
                 "eid-the-way-of-the-gentleman")
                --
                ("eid-nicole" :users/createdAt "2021-02-05 22:35:23.754264")
-               ("eid-nicole" :users/email "nicole@instantdb.com")
+               ("eid-nicole" :users/email "nicole@example.com")
                ("eid-nicole" :users/handle "nicolegf")
                ("eid-nicole" :users/id "eid-nicole")
                ("eid-nicole" :users/fullName "Nicole")
                --
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -1971,7 +1971,7 @@
               (("eid-joe-averbukh" :users/handle "joe")
                --
                ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-               ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+               ("eid-joe-averbukh" :users/email "joe@example.com")
                ("eid-joe-averbukh" :users/handle "joe")
                ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637"))})))))))
@@ -2003,14 +2003,14 @@
                ("eid-stepan-parunashvili" :users/handle "stopa")
                ("eid-stepan-parunashvili" :users/handle "stopa")
                --
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                ("eid-stepan-parunashvili" :users/handle "stopa")
                ("eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili")
                --
                ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-               ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+               ("eid-joe-averbukh" :users/email "joe@example.com")
                ("eid-joe-averbukh" :users/handle "joe")
                ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637"))})))
@@ -2036,14 +2036,14 @@
                ("eid-stepan-parunashvili" :users/handle "stopa")
                ("eid-stepan-parunashvili" :users/handle "stopa")
                --
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                ("eid-stepan-parunashvili" :users/handle "stopa")
                ("eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili")
                --
                ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-               ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+               ("eid-joe-averbukh" :users/email "joe@example.com")
                ("eid-joe-averbukh" :users/handle "joe")
                ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637"))})))))))
@@ -2075,12 +2075,12 @@
              ("eid-stepan-parunashvili" :users/handle "stopa")
              --
              ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-             ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+             ("eid-joe-averbukh" :users/email "joe@example.com")
              ("eid-joe-averbukh" :users/handle "joe")
              ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
              ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637")
              --
-             ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+             ("eid-stepan-parunashvili" :users/email "stopa@example.com")
              ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
              ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
              ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -2883,12 +2883,12 @@
                ("eid-stepan-parunashvili" :users/handle "stopa")
                --
                ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-               ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+               ("eid-joe-averbukh" :users/email "joe@example.com")
                ("eid-joe-averbukh" :users/handle "joe")
                ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637")
                --
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -2909,7 +2909,7 @@
               (("eid-joe-averbukh" :users/handle "joe")
                --
                ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-               ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+               ("eid-joe-averbukh" :users/email "joe@example.com")
                ("eid-joe-averbukh" :users/handle "joe")
                ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637"))})))
@@ -2919,7 +2919,7 @@
            (query-pretty
             {:users {:$ {:where {:bookshelves.books.title "The Count of Monte Cristo"
                                  :or [{:bookshelves.books.title "Musashi"
-                                       :email "stopa@instantdb.com"}
+                                       :email "stopa@example.com"}
                                       {:handle "stopa"}]}}}})
            '({:topics ([#{:ave} _ #{:books/title} #{"The Count of Monte Cristo"}]
                        [#{:vae} _ #{:bookshelves/books} #{"eid-the-count-of-monte-cristo"}]
@@ -2928,7 +2928,7 @@
                        [#{:vae} _ #{:bookshelves/books} _]
                        [#{:ave} _ #{:books/title} #{"Musashi"}]
                        [#{:av} #{"eid-stepan-parunashvili"} #{:users/email}
-                        #{"stopa@instantdb.com"}]
+                        #{"stopa@example.com"}]
                        [#{:av} #{"eid-stepan-parunashvili"} #{:users/handle} #{"stopa"}]
                        --
                        [#{:ea} #{"eid-stepan-parunashvili"}
@@ -2936,7 +2936,7 @@
                           :users/handle} _])
               :triples
               (("eid-the-count-of-monte-cristo" :books/title "The Count of Monte Cristo")
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-the-way-of-the-gentleman" :bookshelves/books "eid-musashi")
                ("eid-musashi" :books/title "Musashi")
                ("eid-the-way-of-the-gentleman"
@@ -2950,7 +2950,7 @@
                 "eid-the-way-of-the-gentleman")
                ("eid-stepan-parunashvili" :users/handle "stopa")
                --
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -2995,7 +2995,7 @@
                               :users/bookshelves
                               "eid-the-way-of-the-gentleman")
                              --
-                             ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+                             ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                              ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                              ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                              ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -3036,12 +3036,12 @@
                ("eid-stepan-parunashvili" :users/handle "stopa")
                --
                ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-               ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+               ("eid-joe-averbukh" :users/email "joe@example.com")
                ("eid-joe-averbukh" :users/handle "joe")
                ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637")
                --
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -3066,7 +3066,7 @@
             (("eid-stepan-parunashvili" :users/handle "stopa")
              ("eid-stepan-parunashvili" :users/handle "stopa")
              --
-             ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+             ("eid-stepan-parunashvili" :users/email "stopa@example.com")
              ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
              ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
              ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -3096,7 +3096,7 @@
              ("eid-stepan-parunashvili" :users/handle "stopa")
              ("eid-stepan-parunashvili" :users/handle "stopa")
              --
-             ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+             ("eid-stepan-parunashvili" :users/email "stopa@example.com")
              ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
              ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
              ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -3113,8 +3113,8 @@
                  (->> (run {:users {:$ {:where {:and [{:handle "stopa"}
                                                       {:or [{:handle "nobody"}
                                                             {:and [{:or [{:fullName "Stepan Parunashvili"}
-                                                                         {:email "nobody@instantdb.com"}]}
-                                                                   {:email "stopa@instantdb.com"}]}]}]}}}})
+                                                                         {:email "nobody@example.com"}]}
+                                                                   {:email "stopa@example.com"}]}]}]}}}})
                       (#(get % "users"))
                       (map #(get % "handle"))))))
         (testing "an or that starts a query, after a query with no results"
@@ -3122,7 +3122,7 @@
           (is (= #{"stopa" "joe"}
                  (->> (run {:books {:$ {:where {:title "No Such Book"}}}
                             :users {:$ {:where {:or [{:handle "stopa"}
-                                                     {:email "joe@instantdb.com"}]}}}})
+                                                     {:email "joe@example.com"}]}}}})
                       (#(get % "users"))
                       (map #(get % "handle"))
                       set))))))))
@@ -3614,7 +3614,7 @@
                               {:users
                                {:$ {:where {:and [{:handle "stopa"}
                                                   {:bookshelves.order 0}
-                                                  {:email "stopa@instantdb.com"}]}}
+                                                  {:email "stopa@example.com"}]}}
                                 :bookshelves {:$ {:order {:order "desc"}}}}}))
 
                    (get "users")
@@ -3651,7 +3651,7 @@
                         --
                         ("eid-alex" :users/id "eid-alex")
                         ("eid-alex" :users/fullName "Alex")
-                        ("eid-alex" :users/email "alex@instantdb.com")
+                        ("eid-alex" :users/email "alex@example.com")
                         ("eid-alex" :users/handle "alex")
                         ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689")
                         --
@@ -3693,7 +3693,7 @@
                         --
                         ("eid-alex" :users/id "eid-alex")
                         ("eid-alex" :users/fullName "Alex")
-                        ("eid-alex" :users/email "alex@instantdb.com")
+                        ("eid-alex" :users/email "alex@example.com")
                         ("eid-alex" :users/handle "alex")
                         ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689"))})))
         (testing "inner where clause"
@@ -3718,7 +3718,7 @@
                         --
                         ("eid-alex" :users/id "eid-alex")
                         ("eid-alex" :users/fullName "Alex")
-                        ("eid-alex" :users/email "alex@instantdb.com")
+                        ("eid-alex" :users/email "alex@example.com")
                         ("eid-alex" :users/handle "alex")
                         ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689")
                         --
@@ -3753,7 +3753,7 @@
                         --
                         ("eid-alex" :users/id "eid-alex")
                         ("eid-alex" :users/fullName "Alex")
-                        ("eid-alex" :users/email "alex@instantdb.com")
+                        ("eid-alex" :users/email "alex@example.com")
                         ("eid-alex" :users/handle "alex")
                         ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689")
                         --
@@ -3789,7 +3789,7 @@
                         --
                         ("eid-alex" :users/id "eid-alex")
                         ("eid-alex" :users/fullName "Alex")
-                        ("eid-alex" :users/email "alex@instantdb.com")
+                        ("eid-alex" :users/email "alex@example.com")
                         ("eid-alex" :users/handle "alex")
                         ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689")
                         --
@@ -3857,14 +3857,14 @@
                ("eid-stepan-parunashvili" :users/id "eid-stepan-parunashvili")
                --
                ("eid-nicole" :users/createdAt "2021-02-05 22:35:23.754264")
-               ("eid-nicole" :users/email "nicole@instantdb.com")
+               ("eid-nicole" :users/email "nicole@example.com")
                ("eid-nicole" :users/handle "nicolegf")
                ("eid-nicole" :users/id "eid-nicole")
                ("eid-nicole" :users/fullName "Nicole")
                --
                --
                ("eid-joe-averbukh" :users/id "eid-joe-averbukh")
-               ("eid-joe-averbukh" :users/email "joe@instantdb.com")
+               ("eid-joe-averbukh" :users/email "joe@example.com")
                ("eid-joe-averbukh" :users/handle "joe")
                ("eid-joe-averbukh" :users/fullName "Joe Averbukh")
                ("eid-joe-averbukh" :users/createdAt "2021-01-07 18:51:23.742637")
@@ -3872,12 +3872,12 @@
                --
                ("eid-alex" :users/id "eid-alex")
                ("eid-alex" :users/fullName "Alex")
-               ("eid-alex" :users/email "alex@instantdb.com")
+               ("eid-alex" :users/email "alex@example.com")
                ("eid-alex" :users/handle "alex")
                ("eid-alex" :users/createdAt "2021-01-09 18:53:07.993689")
                --
                --
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -3943,7 +3943,7 @@
               :triples
               (("eid-stepan-parunashvili" :users/bookshelves "eid-worldview")
                --
-               ("eid-stepan-parunashvili" :users/email "stopa@instantdb.com")
+               ("eid-stepan-parunashvili" :users/email "stopa@example.com")
                ("eid-stepan-parunashvili" :users/createdAt "2021-01-07 18:50:43.447955")
                ("eid-stepan-parunashvili" :users/fullName "Stepan Parunashvili")
                ("eid-stepan-parunashvili" :users/handle "stopa")
@@ -4560,8 +4560,8 @@
           (is-pretty-eq?
            (query-pretty (make-ctx)
                          r1
-                         {:books {:$ {:where {"$user-creator.email" "alex@instantdb.com"}}}})
-           '({:topics ([#{:ave} _ #{:$users/email} #{"alex@instantdb.com"}]
+                         {:books {:$ {:where {"$user-creator.email" "alex@example.com"}}}})
+           '({:topics ([#{:ave} _ #{:$users/email} #{"alex@example.com"}]
                        [#{:vae} _ #{:books/$user-creator} #{"eid-alex"}]
                        --
                        [#{:ea} #{"eid-sum"}
@@ -4569,7 +4569,7 @@
                           :books/description :books/id :books/thumbnail :books/title} _])
               :triples
               (("eid-sum" :books/$user-creator "eid-alex")
-               ("eid-alex" :$users/email "alex@instantdb.com")
+               ("eid-alex" :$users/email "alex@example.com")
                --
                ("eid-sum" :books/pageCount 107)
                ("eid-sum"
@@ -4597,7 +4597,7 @@
                         ("eid-sum" :books/title "Sum")
                         --
                         ("eid-alex" :$users/id "eid-alex")
-                        ("eid-alex" :$users/email "alex@instantdb.com"))})))))))
+                        ("eid-alex" :$users/email "alex@example.com"))})))))))
 
 (deftest users-table-perms-with-references
   (with-zeneca-app
@@ -4628,13 +4628,13 @@
         (testing "forward reference"
           (is (= (-> (pretty-perm-q (assoc (make-ctx)
                                            :current-user {:id (resolvers/->uuid r1 "eid-mark")})
-                                    {:books {:$ {:where {"$user-creator.email" "alex@instantdb.com"}}}})
+                                    {:books {:$ {:where {"$user-creator.email" "alex@example.com"}}}})
                      :books)
                  []))
 
           (is (= (-> (pretty-perm-q (assoc (make-ctx)
                                            :current-user {:id (resolvers/->uuid r1 "eid-alex")})
-                                    {:books {:$ {:where {"$user-creator.email" "alex@instantdb.com"}}}})
+                                    {:books {:$ {:where {"$user-creator.email" "alex@example.com"}}}})
                      :books
                      (#(map :title %)))
                  ["Sum"])))
@@ -4651,7 +4651,7 @@
                                     {:$users {:$ {:where {"books.title" "Sum"}}}})
                      :$users
                      (#(map :email %)))
-                 ["alex@instantdb.com"])))))))
+                 ["alex@example.com"])))))))
 
 (deftest auth-ref-perms
   (with-zeneca-app
@@ -4685,7 +4685,7 @@
 
         (is (= (-> (pretty-perm-q (assoc (make-ctx)
                                          :current-user {:id (resolvers/->uuid r1 "eid-alex")})
-                                  {:books {:$ {:where {"$user-creator.email" "alex@instantdb.com"}}}})
+                                  {:books {:$ {:where {"$user-creator.email" "alex@example.com"}}}})
                    :books
                    (#(map :title %)))
                ["Sum"]))
@@ -5284,7 +5284,7 @@
             all-handles (->> res (keep :handle) set)]
 
         (is (= 4 (count res)))
-        (is (= #{"joe@instantdb.com"} all-emails))
+        (is (= #{"joe@example.com"} all-emails))
         (is (= #{"alex"} all-handles))))))
 
 (defn rate-limit-err? [e]

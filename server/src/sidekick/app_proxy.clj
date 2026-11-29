@@ -254,7 +254,7 @@
     ;; No max request time: proxied uploads and WebSockets outlive any
     ;; reasonable fixed deadline.
     (doto (ProxyHandler. client -1 target-unavailable-handler)
-      ;; Send the target's Host header rather than api.instantdb.com.
+      ;; Send the target's Host header rather than the proxy's.
       (.setRewriteHostHeader true))))
 
 (defn- proxy-handler-for

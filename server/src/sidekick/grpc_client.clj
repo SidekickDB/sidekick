@@ -81,7 +81,7 @@
 
       client)))
 
-(defn subscribe-to-instant-stream [^ManagedChannel channel ^StreamRequest req ^StreamObserver observer]
+(defn subscribe-to-stream [^ManagedChannel channel ^StreamRequest req ^StreamObserver observer]
   (let [call (.newCall channel grpc/subscribe-method CallOptions/DEFAULT)
         outbound-observer (ClientCalls/asyncBidiStreamingCall call observer)]
     (.onNext outbound-observer req)

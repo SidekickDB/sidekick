@@ -84,7 +84,6 @@
 
 (comment
   ;; Honeycomb Query URI:
-  ;; https://ui.honeycomb.io/instantdb/environments/prod/datasets/instant-server/result/pdUiUrb4MhX?hideCompare 
   ;; 
   ;; Go to this URI, and export it into dev-resources 
   (def honeycomb-data

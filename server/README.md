@@ -20,10 +20,10 @@ If you want to run SidekickDB locally, first install dependencies:
 
 3. Install golang-migrate [https://github.com/golang-migrate/migrate/tree/master/cmd/migrate#installation](https://github.com/golang-migrate/migrate/tree/master/cmd/migrate#installation).
 
-Create a new postgres database called `instant`:
+Create a new postgres database called `sidekick`:
 
 ```sh
-createdb instant
+createdb sidekick
 ```
 
 Ensure your `postgresql.conf` has logical replication enabled:

@@ -120,12 +120,12 @@
               :data/read)
   (get-perms! {:headers {"app-id" (str counters-app-id)
                          "authorization" (format "Bearer %s" admin-token)
-                         "as-email" "stopa@instantdb.com"}}
+                         "as-email" "stopa@example.com"}}
               :data/read)
   (def refresh-token
     (app-user-refresh-token-model/create!
      {:id (UUID/randomUUID)
-      :user-id (:id (app-user-model/get-by-email {:app-id counters-app-id :email "stopa@instantdb.com"}))}))
+      :user-id (:id (app-user-model/get-by-email {:app-id counters-app-id :email "stopa@example.com"}))}))
 
   (get-perms! {:headers {"app-id" (str counters-app-id)
                          "authorization" (format "Bearer %s" admin-token)
@@ -143,7 +143,7 @@
     (rate-limit/consume-user-rate-limit (eph/get-rate-limit)
                                         {:app-id app-id
                                          :bucket-key app-id
-                                         :bucket-name (str "__instant-admin-" type)
+                                         :bucket-name (str "__sidekick-admin-" type)
                                          :config rate-limit-config})))
 
 ;; ------
@@ -688,7 +688,7 @@
                   :headers {"app-id" (str counters-app-id)
                             "authorization" (str "Bearer " admin-token)}})
 
-  (refresh-tokens-post {:body {:email "stopa@instantdb.com"}
+  (refresh-tokens-post {:body {:email "stopa@example.com"}
                         :headers {"app-id" (str counters-app-id)
                                   "authorization" (str "Bearer " admin-token)}}))
 

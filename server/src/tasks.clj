@@ -105,29 +105,34 @@
                   "-path" "resources/migrations"
                   "up")))
 
-(def ^:private self-hosted-bundled-user-emails
-  ["system-catalog-user@instantdb.com"
-   "testuser@instantdb.com"
-   "hello+ephemeralappsdev@instantdb.com"
-   "hello+ephemeralapps@instantdb.com"
-   "stopa@instantdb.com"
+;; SidekickDB: the users the migrations seed, by the ids they seed them with
+;; (34, 61, 62, 63 and 105), since migration 128 moves their addresses to
+;; sidekick.invalid (upstream: by address).
+(def ^:private self-hosted-bundled-user-ids
+  [#uuid "e1111111-1111-1111-1111-111111111ca7"
+   test-user-id
+   #uuid "dda67f26-6962-479e-b476-60e4b6963b74"
+   #uuid "ee25bd4e-b968-4c1c-bde4-df046ef0dade"
+   #uuid "6f0f64c9-207f-4b35-aec7-82739dcde58e"
    ;; SidekickDB: upstream's getadb service is removed, but migration 105
    ;; still seeds its creator, so that login stays disabled.
-   "hello+getadbapps@instantdb.com"])
+   #uuid "9bacaf3d-0c7d-46e6-bb1b-4b9fdb9c5b61"])
 
 (defn- disable-self-hosted-bundled-user-logins! []
   (let [configured-superuser-email (config/superuser-email)]
     (next-jdbc/with-transaction [conn (config/get-aurora-config)]
-      (doseq [user-email self-hosted-bundled-user-emails
-              :when (not= user-email configured-superuser-email)]
+      ;; A seeded user whose address is the configured superuser's keeps its
+      ;; login.
+      (doseq [user-id self-hosted-bundled-user-ids]
         (sql/execute-one!
          conn
          ["INSERT INTO user_flags (id, user_id, flag_name)
            SELECT gen_random_uuid(), id, 'dashboard-login-disabled'
            FROM sidekick_users
-           WHERE email = ?
+           WHERE id = ?::uuid
+             AND email IS DISTINCT FROM ?
            ON CONFLICT (user_id, flag_name) DO NOTHING"
-          user-email]))
+          user-id configured-superuser-email]))
       (when configured-superuser-email
         (sql/execute-one!
          conn

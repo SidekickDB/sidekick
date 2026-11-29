@@ -91,7 +91,7 @@
               [:long (.toEpochMilli ^Instant x)]
               (throw (ex-info "Invalid type for date in data-type-for-hash."
                               {:value x
-                               :expected :instant})))
+                               :expected :date})))
 
       (condp instance? x
         java.lang.String [:string x]

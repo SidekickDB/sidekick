@@ -197,7 +197,7 @@
                                   :subject "{code} is your code"
                                   :body "Your code is {code}"}))
 
-(deftest magic-code-custom-sender-requires-instant-verification
+(deftest magic-code-custom-sender-requires-server-verification
   (with-empty-app
     (fn [app]
       (let [custom-email (random-email)
@@ -603,13 +603,13 @@
       ;; This opens up a potential problem.
 
       ;; Consider the following scenario:
-      ;; (1) User signs in with magic code: stopa@instantdb.com
+      ;; (1) User signs in with magic code: stopa@example.com
       ;; (2) User signs in with with Apple, private relay on: foo@privaterelay.appleid.com
 
       ;; At this point we'll have _2_ separate users.
 
       ;; Now
-      ;; (3) The user signs in with Apple, private relay off: stopa@instantdb.com.
+      ;; (3) The user signs in with Apple, private relay off: stopa@example.com.
 
       ;; Which user should we link this 3rd sign up too? It matches _both_ the
       ;; existing email user, and the existing Apple Oauth link.
@@ -619,7 +619,7 @@
       ;; However, in the worst case scenario, they can be recovered manually.
       (let [provider (provider-model/create! {:app-id (:id app)
                                               :provider-name "apple"})
-            email "stopa@instantdb.com"
+            email "stopa@example.com"
             sub "apple-sub"
 
             email-user (app-user-model/create! {:app-id (:id app)

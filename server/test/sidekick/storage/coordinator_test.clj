@@ -75,7 +75,7 @@
             user (app-user-model/create!
                   {:app-id app-id
                    :id (suid "1")
-                   :email "moop@instantdb.com"})]
+                   :email "moop@example.com"})]
 
         (insert-entities app-id attr->id
                          [{:db/id (suid "a")

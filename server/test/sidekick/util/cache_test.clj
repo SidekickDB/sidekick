@@ -57,36 +57,36 @@
 (deftest lookup-or-miss-rejects-errors
   (let [cache (cache/make {:max-size 2})]
     (is (thrown? Exception
-                 (cache/get cache :instant (fn [_]
+                 (cache/get cache :time (fn [_]
                                              (throw (Exception. "oops"))))))
 
-    (is (= :instant (cache/get cache :instant (fn [x] x))))))
+    (is (= :time (cache/get cache :time (fn [x] x))))))
 
 (deftest lookup-or-miss-batch-rejects-errors
   (let [cache (cache/make-async {:max-size 2})]
     (is (thrown? Exception
-                 @(cache/get-all-async cache [:instant] (fn [_]
+                 @(cache/get-all-async cache [:time] (fn [_]
                                                           (throw (Exception. "oops"))))))
 
-    (is (= {:instant :instant} @(cache/get-all-async cache [:instant] (fn [x] (zipmap x x)))))))
+    (is (= {:time :time} @(cache/get-all-async cache [:time] (fn [x] (zipmap x x)))))))
 
 (deftest lookup-or-miss-only-evicts-its-own-errors
   (let [cache (cache/make {:max-size 2})
         wait1 (promise)
         wait2 (promise)
         f1 (future
-             (cache/get cache :instant (fn [_]
+             (cache/get cache :time (fn [_]
                                          (deliver wait1 true)
                                          @wait2
                                          (throw (Exception. "oops")))))]
 
     @wait1
 
-    ;; FIXME this will deadlock because :instant value is currently getting calculated
+    ;; FIXME this will deadlock because :time value is currently getting calculated
     (comment
-      (cache/invalidate cache :instant)
+      (cache/invalidate cache :time)
 
-      (is (= :instant (cache/get cache :instant identity)))
+      (is (= :time (cache/get cache :time identity)))
 
       (is (not (realized? f1)))
 
@@ -94,7 +94,7 @@
 
       (is (thrown? Exception @f1))
 
-      (is (= :instant (cache/get cache :instant (fn [_]
+      (is (= :time (cache/get cache :time (fn [_]
                                                   :new-value)))))))
 
 (deftest lookup-or-miss-batch-only-evicts-its-own-errors
@@ -112,16 +112,16 @@
         wait1 (promise)
         wait2 (promise)
         f1 (future
-             @(cache/get-all-async cache [:instant] (fn [_]
+             @(cache/get-all-async cache [:time] (fn [_]
                                                       (deliver wait1 true)
                                                       @wait2
                                                       (throw (Exception. "oops")))))]
 
     @wait1
 
-    (cache/invalidate-async cache :instant)
+    (cache/invalidate-async cache :time)
 
-    (is (= {:instant :instant} @(cache/get-all-async cache [:instant] (fn [x] (zipmap x x)))))
+    (is (= {:time :time} @(cache/get-all-async cache [:time] (fn [x] (zipmap x x)))))
 
     (is (not (realized? f1)))
 
@@ -129,9 +129,9 @@
 
     (is (thrown? Exception @f1))
 
-    (is (= {:instant :instant}
-           @(cache/get-all-async cache [:instant] (fn [_]
-                                                    {:instant :new-value}))))
+    (is (= {:time :time}
+           @(cache/get-all-async cache [:time] (fn [_]
+                                                    {:time :new-value}))))
     (ExecutorService/.shutdown executor)))
 
 ;; Copy of test in core.cached

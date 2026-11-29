@@ -170,10 +170,11 @@ jobs:
            -database $DATABASE_URL \
            up
 
-        # SidekickDB: the last migration can be undone and applied again
-        # (127_sidekick_names renames tables the seed migrations filled), and
-        # the tests run on the database it leaves.
-        ./migrate -source file://server/resources/migrations -database $DATABASE_URL down 1
+        # SidekickDB: the last two migrations can be undone and applied again
+        # (127_sidekick_names renames tables the seed migrations filled,
+        # 128_sidekick_seed_user_emails the seeded users' addresses), and the
+        # tests run on the database they leave.
+        ./migrate -source file://server/resources/migrations -database $DATABASE_URL down 2
         ./migrate -source file://server/resources/migrations -database $DATABASE_URL up
 
         psql -d $DATABASE_URL -c "select version()"

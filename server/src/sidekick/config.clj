@@ -478,7 +478,7 @@
 ;; Stripe
 (defn stripe-secret []
   ;; Add an override from the environment because we need
-  ;; it for the tests (populated at https://github.com/jsventures/instant/settings/secrets/actions)
+  ;; it for the tests
   (let [env-secret (System/getenv "STRIPE_API_KEY")]
     (or (when-not (string/blank? env-secret) env-secret)
         (some-> @config-map :stripe-secret crypt-util/secret-value))))
@@ -595,7 +595,7 @@
 (def s3-bucket-name
   (or (non-blank-env "S3_BUCKET")
       (when (= :test (get-env))
-        "instantdb-test-bucket")))
+        "sidekick-test-bucket")))
 
 ;; nil means WAL history is stored in postgres.
 (def s3-wal-history-bucket-name
@@ -606,7 +606,7 @@
 (def s3-app-backups-bucket-name
   (or (non-blank-env "S3_APP_BACKUPS_BUCKET")
       (when (= :test (get-env))
-        "instantdb-test-app-backups")))
+        "sidekick-test-app-backups")))
 
 (def app-backups-not-configured-message
   (str "Backups are not configured on this server. Set S3_APP_BACKUPS_BUCKET "
@@ -773,7 +773,7 @@
   (temporary-apps-enabled-default)
   (temporary-apps-rate-limit)
   (temporary-apps-max-count)
-  ;; instantiate the config-map so we can fail early if it's not
+  ;; load the config-map so we can fail early if it's not
   ;; valid
   (let [config @config-map]
     (get-google-oauth-client)

@@ -128,13 +128,13 @@
 (defn with-team-app-fixtures [role f]
   (fixtures/with-team-app
     true
-    (sidekick-user-model/get-by-email {:email "marky@instantdb.com"})
-    (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}) role f))
+    (sidekick-user-model/get-by-email {:email "marky@example.com"})
+    (sidekick-user-model/get-by-email {:email "stopa@example.com"}) role f))
 
 (defn with-pro-app-fixtures [f]
   (fixtures/with-pro-app
     {:create-fake-objects? true}
-    (sidekick-user-model/get-by-email {:email "marky@instantdb.com"}) f))
+    (sidekick-user-model/get-by-email {:email "marky@example.com"}) f))
 
 (defn org-with-role-for-user!
   [least-privilege {:keys [org-id user]}]
@@ -193,7 +193,7 @@
           nil)))))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (outreach-model/delete-by-user-id! {:user-id (:id u)})
   (ping-for-outreach (:id u)))
 
@@ -224,7 +224,7 @@
         "didn't request this code, please reply to this email."]))}))
 
 (comment
-  (def user (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def user (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (def m {:code (string-util/rand-num-str 6)})
   (email-router/send-structured! (magic-code-email {:user user :magic-code m})))
 
@@ -271,11 +271,11 @@
     (response/ok {:sent true})))
 
 (comment
-  (send-magic-code-post {:body {:email "stopainstantdb.com"}})
-  (send-magic-code-post {:body {:email "stopa@instantdb.com"}})
-  (send-magic-code-post {:body {:email "stopa+magic-code@instantdb.com"}})
+  (send-magic-code-post {:body {:email "stopaexample.com"}})
+  (send-magic-code-post {:body {:email "stopa@example.com"}})
+  (send-magic-code-post {:body {:email "stopa+magic-code@example.com"}})
   (sidekick-user-model/delete-by-email!
-   {:email "stopa+magic-code@instantdb.com"}))
+   {:email "stopa+magic-code@example.com"}))
 
 (defn verify-magic-code-post [req]
   (let [email (ex/get-param! req [:body :email] email/coerce)
@@ -298,11 +298,11 @@
                          :created_at (:created_at user)}})))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (def m (sidekick-user-magic-code-model/create! {:id (UUID/randomUUID) :user-id (:id u) :code (sidekick-user-magic-code-model/rand-code)}))
-  (verify-magic-code-post {:body {:email "stopainstantdb" :code (:code m)}})
-  (verify-magic-code-post {:body {:email "stopa@instantdb.com" :code "0"}})
-  (verify-magic-code-post {:body {:email "stopa@instantdb.com" :code (:code m)}}))
+  (verify-magic-code-post {:body {:email "stopaexample" :code (:code m)}})
+  (verify-magic-code-post {:body {:email "stopa@example.com" :code "0"}})
+  (verify-magic-code-post {:body {:email "stopa@example.com" :code (:code m)}}))
 
 ;; ---
 ;; Admin
@@ -484,8 +484,8 @@
     (response/ok {:user user})))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
-  (member-invites-model/get-pending-for-invitee {:email "marky@instantdb.com"})
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
+  (member-invites-model/get-pending-for-invitee {:email "marky@example.com"})
   (def r (sidekick-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id u)}))
   (req->auth-user! {:headers {"authorization" (str "Bearer " (:id r))}})
   (dash-get {:headers {"authorization" (str "Bearer " (:id r))}})
@@ -539,7 +539,7 @@
     (response/ok {:app app})))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (def r (sidekick-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id u)}))
   (def app-id (str (UUID/randomUUID)))
   (apps-post {:headers {"authorization" (str "Bearer " (:id r))}
@@ -579,7 +579,7 @@
 
 (defn apps-track-import
   "Track when a user imports/links an existing app to their project.
-   Used by create-instant-app and instant-cli when linking to existing apps
+   Used by create-sidekick-app and sidekick-cli when linking to existing apps
    rather than creating new ones."
   [req]
   (let [app-id (ex/get-param! req [:params :app_id] uuid-util/coerce)]
@@ -619,7 +619,7 @@
     (response/ok {:rules rules})))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (def r (sidekick-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id u)}))
   (def app (first (app-model/get-all-for-user {:user-id (:id u)})))
   (def code {:docs {:allow {:view "lol"}}})
@@ -1213,7 +1213,7 @@
   (with-pro-app-fixtures
     (fn [{:keys [app owner]}]
       (team-member-invite-email
-       {:invitee-email "stopa@instantdb.com"
+       {:invitee-email "stopa@example.com"
         :inviter-id (:id owner)
         :type :app
         :foreign-key (:id app)}))))
@@ -1289,7 +1289,7 @@
   (team-member-invite-accept-post (assoc r' :body body))
   (with-pro-app-fixtures
     (fn [{:keys [app owner]}]
-      (let [e "stopa@instantdb.com"
+      (let [e "stopa@example.com"
             u (sidekick-user-model/get-by-email {:email e})
             i  (member-invites-model/create! {:app-id (:id app)
                                               :inviter-id (:id owner)
@@ -1445,7 +1445,7 @@
     (response/ok {})))
 
 (comment
-  (def user (sidekick-user-model/get-by-email {:email "alex@instantdb.com"}))
+  (def user (sidekick-user-model/get-by-email {:email "alex@example.com"}))
   (def refresh-token (sidekick-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id user)}))
   (def headers {"authorization" (str "Bearer " (:id refresh-token))})
   (def record (personal-access-tokens-post {:headers headers :body {:name "Test Token"}}))
@@ -1824,7 +1824,7 @@
 
 (comment
   (def counters-app-id  #uuid "137ace7a-efdd-490f-b0dc-a3c73a14f892")
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (def r (sidekick-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id u)}))
   (schema-model/schemas->ops
    true
@@ -2031,7 +2031,7 @@
                                     :config (->backup-rate-limit-config (flags/on-demand-backup-ip-rate-limit))}))
           ;; Peek every bucket before consuming from any, so a rejection on one
           ;; bucket never wastes a token from another. Report the latest retry
-          ;; instant across the exhausted buckets, so a retry then isn't still
+          ;; time across the exhausted buckets, so a retry then isn't still
           ;; blocked by another bucket.
           retry-at (some->> bucket-params
                             (keep #(rate-limit/peek-user-rate-limit-retry-at rate-limiter %))
@@ -2205,11 +2205,11 @@
 
 (defn encode-events-cursor [^Timestamp created-at isn]
   (let [isn-bytes (isn/->bytes isn)
-        instant (.toInstant created-at)
+        time (.toInstant created-at)
         buf (ByteBuffer/allocate (+ 12 (alength isn-bytes)))
         encoder (.withoutPadding (Base64/getUrlEncoder))]
-    (.putLong buf (.getEpochSecond instant))
-    (.putInt buf (.getNano instant))
+    (.putLong buf (.getEpochSecond time))
+    (.putInt buf (.getNano time))
     (.put buf isn-bytes)
     (.encodeToString encoder (.array buf))))
 

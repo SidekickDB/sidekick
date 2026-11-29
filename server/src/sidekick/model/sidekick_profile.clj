@@ -29,7 +29,7 @@
    (sql/execute-one! conn ["DELETE FROM sidekick_profiles WHERE id = ?::uuid" id])))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (put! {:user-id (:id u) :meta {:heard "hn"}})
   (get-by-user-id {:user-id (:id u)})
   (delete-by-id! {:id (:id u)}))

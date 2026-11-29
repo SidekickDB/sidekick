@@ -79,12 +79,12 @@
   (require '[sidekick.model.sidekick-user :as sidekick-user-model])
   (require '[sidekick.model.app-user :as app-user-model])
   (def sidekick-user (sidekick-user-model/get-by-email
-                     {:email "stopa@instantdb.com"}))
+                     {:email "stopa@example.com"}))
   (def app (first (app-model/get-all-for-user {:user-id (:id sidekick-user)})))
   (def runtime-user (app-user-model/get-by-email {:app-id (:id app)
-                                                  :email "stopa@instantdb.com"}))
+                                                  :email "stopa@example.com"}))
   (def runtime-user (app-user-model/get-by-email {:app-id "b502cabc-11ed-4534-b340-349d46548642"
-                                                  :email "stopa@instantdb.com"}))
+                                                  :email "stopa@example.com"}))
 
   (def r (create! {:id (UUID/randomUUID) :user-id (:id runtime-user)}))
   (delete-by-id! {:id (:id r)})

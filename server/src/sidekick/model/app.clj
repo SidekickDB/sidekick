@@ -439,7 +439,7 @@
                                  [:in :id (mapv (fn [x] [:cast x :uuid]) ids)]]})))))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (def a (create! {:title "TestingRepl!" :id (UUID/randomUUID) :creator-id (:id u)}))
   (get-all-for-user {:user-id (:id u)})
   (delete-immediately-by-id! (select-keys a [:id])))

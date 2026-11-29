@@ -14,7 +14,7 @@ set -euo pipefail
 #   --batch-size       <batch size per worker>
 #
 # NOTES
-#   • --env dev → connects to the local database named “instant”.
+#   • --env dev → connects to the local database named “sidekick”.
 #   SidekickDB: upstream's --env prod (its production database, through
 #   prod_connection_string.sh) is removed with upstream's hosting.
 # ------------------------------------------------------------

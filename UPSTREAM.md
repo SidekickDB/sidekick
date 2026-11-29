@@ -853,6 +853,7 @@ a directory prefix or one file):
 | `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md`, which is deleted (`REMOVED_SITE_PATHS`): an upstream change to it is moved there and then fails the removed-paths check; `git rm` it |
 | `client/www/data/tutorial-snippets/todos-update-delete-instant.tsx` | `client/www/data/tutorial-snippets/todos-update-delete-sidekick.tsx` |
 | `client/sandbox/react-nextjs/app/api/{chat-instant,chat-instant-stream}/` | `client/sandbox/react-nextjs/app/api/{chat-sidekick,chat-sidekick-stream}/` (the routes are renamed only inside the sandbox app, `refsIn`; its `api/instant` route handler moves like the starters', below) |
+| `server/resources/migrations/58_instant_oauth_provider.{up,down}.sql` | `server/resources/migrations/58_sidekick_oauth_provider.{up,down}.sql` (contents unchanged; golang-migrate records only the version) |
 | `server/src/instant/`, `server/test/instant/`, `server/src/java/instant/` | `server/src/sidekick/`, `server/test/sidekick/`, `server/src/java/sidekick/` (see "Server namespaces: `sidekick.*`") |
 | `instant.schema.*`, `instant.perms.*`, `instant.config.*`, `instant.email.*` anywhere under `client/` and `examples/` | `sidekick.schema.*`, `sidekick.perms.*`, `sidekick.config.*`, `sidekick.email.*` in the same directory |
 | a file named after an SDK identifier anywhere under `client/` (not `client/www/public/`) and `examples/` (`InstantError.ts`, `getUserFromInstantCookie.ts`, `instantConfig.ts`, `InstantProvider.tsx`) | the same name with `Sidekick`/`sidekick` (`SidekickError.ts`, ...) in the same directory (`match` rule) |
@@ -2215,9 +2216,32 @@ Postgres setting whose prefix is not in `PG_SETTINGS`: add the prefix there.
 `instant-standalone.jar` to `sidekick-standalone.jar`
 (`server/build.clj`, `server/Dockerfile.self-hosted`), and the brand in the
 expansion of ISN ("Instant Sequence Number" to "Sequence Number"; the acronym
-and `isn` stay). Other point-in-time words (`date-str->instant`,
-`pg-epoch-instant`, a local named `instant`) are not the product's name and
-stay.
+and `isn` stay).
+
+The point-in-time word is "time" (`time-word`, `time-local`,
+`time-keyword`): `date-str->time`, `time->timestamp`, `time-gt`,
+`parse-time`, `pg-epoch-time`, a local named `time`, and `:time` as a
+key (`:date` as the type an error map expects); `time-word` and
+`time-local` rename symbols in Clojure files only, not prose or the contents
+of a string. The print tag of
+`java.time.Instant` is `#sidekick/time` (`time-tag`, `util/date.clj` and
+`resources/data_readers.clj`); nothing prints a value with it and reads it
+back. The JDK class itself stays. Addresses at upstream's domain in REPL
+`(comment ...)` forms, `;` comments and docstrings, in `server/test/` and
+in `server/resources/sample_triples/` are at `example.com`
+(`example-address`; `dev-resources/zeneca-backup.zip` is binary: an upstream
+change to it is redone by hand). An address in live code is left as it is:
+the old-name gate and `check.mjs` report it, and it is replaced by hand with
+the operator's setting. Links to upstream's pull requests and issues
+in comments read "upstream pull request #N" (`upstream-links`). Also by rule
+(`stream-names`, `server-misc-names`): the app stream's gRPC call
+`subscribe-to-stream` and its flag `:stream-credits` (read from the config
+app; a value stored under the old name is ignored and the default, 1024,
+applies), the admin rate-limit bucket `__sidekick-admin-`, the restore upload
+directory `sidekick-restore-uploads`, `SidekickLoggingExporter`, clone
+cluster ids `sidekick-clone-...` and their AWS tags `sidekick:purpose` and
+`sidekick:source-cluster`, and the test buckets' defaults
+`sidekick-test-bucket` and `sidekick-test-app-backups`.
 
 They also rename internal names that nothing stores or sends:
 `config/instant-config-app-id` (`sidekick-config-app-id`), `instant-verified?`
@@ -2286,6 +2310,19 @@ leaderboard also leaves out power users, as upstream's does. The welcome
 email's text names no person. `server/test/sidekick/scripts/mail_daemons_test.clj`
 checks this.
 
+The Stripe webhook's billing mails (a new paying customer, a churned one,
+`server/src/sidekick/stripe_webhook.clj`) go the same way: from the dashboard
+sender to `SIDEKICK_SUPERUSER_EMAIL`, and nothing is sent, with one log line,
+when either is unset (upstream: between its own addresses).
+
+The users the migrations seed (34, 61, 62, 63 and 105) are found by id:
+`server/src/tasks.clj` disables their dashboard login by id (a seeded user
+whose address is the configured superuser's keeps it), and
+`server/src/sidekick/dash/ephemeral_app.clj` finds the temporary apps'
+creator by id (upstream: both by address). Migration
+`128_sidekick_seed_user_emails` moves their addresses to `sidekick.invalid`;
+`server/test/sidekick/seed_users_test.clj` checks both.
+
 **Resolving those:** keep the removed code removed (a modify/delete conflict:
 `git rm`); `server/test/sidekick/dash/removed_routes_test.clj` must pass. In a
 prose conflict keep SidekickDB's wording and take upstream's other changes.
@@ -2325,14 +2362,31 @@ the development database `sidekick` (`config.clj`, `docker-compose-dev.yml`,
 under `server/` except the migrations up to 126 and `127_sidekick_names`
 itself, and in every migration from 127 on, so a migration upstream adds uses
 the new names. `STACK_RULES` rename the defaults and the stack name in
-`self-hosting/`. `PATH_RENAMES` move the model files. Not renamed (another
-card): the URL parameter `_instant_oauth_redirect`.
+`self-hosting/`. `PATH_RENAMES` move the model files. The OAuth redirect's
+URL parameters are `_sidekick_oauth_redirect` and `_sidekick_extra_fields_id`
+on both sides (`server/src/sidekick/runtime/routes.clj`,
+`client/packages/core/src/Reactor.js`; wire rule `oauth-url-params`). Apps
+that use the web OAuth redirect sign-in move to the `@sidekickdb/*` packages
+of the same release when the server is upgraded: an older SDK against the new
+server, or the new SDK against an older server, does not see the parameter,
+and the sign-in does not complete and shows no error. A sign-in in flight
+across the upgrade fails once.
+
+`server/resources/migrations/128_sidekick_seed_user_emails.up.sql` sets the
+addresses of the six users that migrations 34, 61, 62, 63 and 105 seed to
+addresses on `sidekick.invalid` (reserved, never delivers), each row only
+when both its id and its old address match; the down migration sets the old
+ones back the same way. Those applied migrations keep the old addresses.
+`SIDEKICK_SUPERUSER_EMAIL` must not be one of the six old addresses: after the
+migration no user has it.
 
 **Resolving:** names need nothing: the normalizer renames upstream's side. An
 upstream migration from 127 on gets a version number SidekickDB already uses
 (`check.mjs` fails on two `up` or two `down` files with one version):
 renumber upstream's migration, and every one after it, to follow the highest
-version on `main`, keeping its name, before merging. A table upstream adds
+version on `main` (128, `128_sidekick_seed_user_emails`, at the time of
+writing: upstream's next migration becomes 129), keeping its name, before
+merging. A table upstream adds
 with a name `SQL_TABLE_WORDS` does not cover (`instant_<something new>`) keeps
 it: add its word there, and a rename of it to the next migration. Look for one
 with `git grep -n 'instant_' server/src server/test` after a sync.

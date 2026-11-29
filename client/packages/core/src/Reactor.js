@@ -66,8 +66,8 @@ const ONE_DAY_MS = ONE_MIN_MS * 60 * 24;
 export const COOKIE_SYNC_LAST_UPDATED_KEY = 'lastSyncedUserCookie';
 
 // Param that the backend adds if this is an oauth redirect
-const OAUTH_REDIRECT_PARAM = '_instant_oauth_redirect';
-const OAUTH_EXTRA_FIELDS_ID_PARAM = '_instant_extra_fields_id';
+const OAUTH_REDIRECT_PARAM = '_sidekick_oauth_redirect';
+const OAUTH_EXTRA_FIELDS_ID_PARAM = '_sidekick_extra_fields_id';
 
 const oauthExtraFieldsKey = 'oauthExtraFields';
 

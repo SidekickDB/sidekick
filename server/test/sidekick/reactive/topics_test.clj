@@ -124,7 +124,7 @@
                    {"users"
                     {"eid-alex"
                      #:users{:fullName "Alex",
-                             :email "alex@instantdb.com",
+                             :email "alex@example.com",
                              :createdAt "2021-01-09 18:53:07.993689",
                              :id "eid-alex",
                              :handle "alex"}}
@@ -142,7 +142,7 @@
                    {"users"
                     {"eid-alex"
                      #:users{:fullName "Alex",
-                             :email "alex@instantdb.com",
+                             :email "alex@example.com",
                              :createdAt "2021-01-09 18:53:07.993689",
                              :id "eid-alex",
                              :handle "alex"
@@ -175,7 +175,7 @@
                    {"users"
                     {"eid-alex"
                      #:users{:fullName "Alex",
-                             :email "alex@instantdb.com",
+                             :email "alex@example.com",
                              :createdAt "2021-01-09 18:53:07.993689",
                              :id "eid-alex",
                              :handle "alex"
@@ -194,7 +194,7 @@
                    {"users"
                     {"eid-alex"
                      #:users{:fullName "Alex",
-                             :email "alex@instantdb.com",
+                             :email "alex@example.com",
                              :createdAt "2021-01-09 18:53:07.993689",
                              :id "eid-alex",
                              :handle "alex"}}
@@ -238,7 +238,7 @@
                              :fullName "Alex",
                              :handle "alex",
                              :id "eid-alex",
-                             :email "alex@instantdb.com"}}}))))
+                             :email "alex@example.com"}}}))))
 
         (testing "remove a many-to-many link"
           (is (tx/transact! (aurora/conn-pool :write)
@@ -270,4 +270,4 @@
                              :fullName "Alex",
                              :handle "alex",
                              :id "eid-alex",
-                             :email "alex@instantdb.com"}}}))))))))
+                             :email "alex@example.com"}}}))))))))

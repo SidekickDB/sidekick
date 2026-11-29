@@ -43,13 +43,13 @@
       (throw (ex-info "Invalid version byte for jsonb" {:version version}))))
   (bin-decode-json bb (dec byte-len) handle-json-parse-error))
 
-(def ^{:tag Instant} pg-epoch-instant (Instant/parse "2000-01-01T00:00:00Z"))
+(def ^{:tag Instant} pg-epoch-time (Instant/parse "2000-01-01T00:00:00Z"))
 
 (defn- bin-decode-timestamptz [^ByteBuffer bb ^Integer byte-len]
   (when (not= byte-len 8)
     (throw (ex-info "Invalid byte length for timestamptz" {:byte-len byte-len})))
   (let [micros-from-pg-epoch (.getLong bb)]
-    (.plus ^Instant pg-epoch-instant
+    (.plus ^Instant pg-epoch-time
            micros-from-pg-epoch
            ChronoUnit/MICROS)))
 
@@ -402,7 +402,7 @@
                      "timestamptz"
                      (doto (ensure-capacity bb 12)
                        (ByteBuffer/.putInt 8)
-                       (ByteBuffer/.putLong (.between ChronoUnit/MICROS pg-epoch-instant ^Temporal v)))
+                       (ByteBuffer/.putLong (.between ChronoUnit/MICROS pg-epoch-time ^Temporal v)))
 
                      "boolean"
                      (doto (ensure-capacity bb 5)
