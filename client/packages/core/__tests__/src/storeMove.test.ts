@@ -340,6 +340,27 @@ describe('moving the old IndexedDB database', () => {
     });
   });
 
+  test('merges what version 5 holds and version 6 lacks, then deletes both', async () => {
+    const appId = randomUUID();
+    await writeDb(oldName(appId, 5), {
+      kv: { currentUser: { id: 'u1' }, onlyInV5: 5 },
+    });
+    await writeDb(oldName(appId), oldContents());
+
+    const s = await openAll(appId);
+
+    expect(await s.kv.getItem('onlyInV5')).toBe(5);
+    expect(await s.kv.getItem('currentUser')).toEqual({
+      id: 'u1',
+      refresh_token: 't1',
+    });
+    await vi.waitFor(async () => {
+      const names = await dbNames();
+      expect(names).not.toContain(oldName(appId));
+      expect(names).not.toContain(oldName(appId, 5));
+    });
+  });
+
   test('works where indexedDB.databases() is missing or fails', async () => {
     const appId = randomUUID();
     await writeDb(oldName(appId), oldContents());
@@ -468,6 +489,58 @@ describe('moving the old IndexedDB database: failures and bounds', () => {
     // The delete waited for the tab, found its write and left the database.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(await dbNames()).toContain(oldName(appId));
+    const next = await openAll(appId);
+    expect(await next.kv.getItem('pendingMutations')).toEqual([
+      ['ev1', mutation(1)],
+      ['ev2', mutation(2)],
+    ]);
+    await gone(oldName(appId));
+  });
+
+  test('a write to the old database between the read and the remove is kept and moved on a later load', async () => {
+    const appId = randomUUID();
+    await writeDb(oldName(appId), oldContents());
+    const transaction = IDBDatabase.prototype.transaction;
+    let raced = false;
+    vi.spyOn(IDBDatabase.prototype, 'transaction').mockImplementation(function (
+      this: IDBDatabase,
+      names,
+      mode,
+      ...rest
+    ) {
+      const tx = transaction.call(this, names, mode, ...rest);
+      // The remove of the kv chunk: a tab of an earlier release wrote an
+      // offline transaction just before it.
+      if (
+        !raced &&
+        this.name === oldName(appId) &&
+        mode === 'readwrite' &&
+        names === 'kv'
+      ) {
+        raced = true;
+        tx.objectStore('kv').put(
+          [
+            ['ev1', mutation(1)],
+            ['ev2', mutation(2)],
+          ],
+          'pendingMutations',
+        );
+      }
+      return tx;
+    });
+
+    const s = await openAll(appId);
+    expect(raced).toBe(true);
+    expect(await s.kv.getItem('pendingMutations')).toEqual([
+      ['ev1', mutation(1)],
+    ]);
+    vi.mocked(IDBDatabase.prototype.transaction).mockRestore();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(Object.keys((await readDb(oldName(appId))).kv)).toEqual([
+      '__meta',
+      'pendingMutations',
+    ]);
+
     const next = await openAll(appId);
     expect(await next.kv.getItem('pendingMutations')).toEqual([
       ['ev1', mutation(1)],

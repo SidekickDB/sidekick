@@ -939,13 +939,24 @@ test("storage names: the one-time migration lines keep the old names", () => {
       "client/packages/react-native-mmkv/src/index.ts",
       "    const oldId = `instant-${appId}-${storeName}`;\n",
     ],
-    ["client/packages/expo-sqlite/src/index.ts", "      `instant-${appId}-${storeName}`,\n"],
+    [
+      "client/packages/expo-sqlite/src/index.ts",
+      "    const oldStoreName = `instant-${appId}-${storeName}`;\n",
+    ],
   ];
   for (const [file, t] of lines) {
     assert.equal(norm(file, t), t, file);
     // The same line elsewhere is renamed.
     assert.notEqual(norm("client/packages/other/src/a.ts", t), t, file);
   }
+  // Upstream's own store name in the same file is not protected.
+  assert.equal(
+    norm(
+      "client/packages/expo-sqlite/src/index.ts",
+      "      `instant-${appId}-${storeName}`,\n",
+    ),
+    "      `sidekick-${appId}-${storeName}`,\n",
+  );
 });
 
 test("CRLF line endings are preserved", () => {

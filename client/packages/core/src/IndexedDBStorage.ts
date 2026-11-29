@@ -6,6 +6,7 @@ import {
   StoreInterfaceStoreName,
 } from './utils/PersistedObject.ts';
 import { entriesToMove, NEW_VALUES_USED } from './storeMove.ts';
+import { areObjectsDeepEqual } from './utils/object.js';
 
 // Any time these are updates to the data format or new stores are added,
 // the version must be updated.
@@ -204,14 +205,22 @@ async function mergeChunk(
   await done(tx);
 }
 
+// Removes the moved entries from the old store, each only if it still holds
+// the value that was read: a write a tab of an earlier release made since the
+// read stays, and moves on a later load.
 async function removeKeys(
   oldDb: IDBDatabase,
   storeName: StoreInterfaceStoreName,
-  keys: string[],
+  entries: Array<[string, any]>,
 ): Promise<void> {
   const tx = oldDb.transaction(storeName, 'readwrite');
   const store = tx.objectStore(storeName);
-  for (const k of keys) store.delete(k);
+  for (const [k, v] of entries) {
+    const req = store.get(k);
+    req.onsuccess = () => {
+      if (areObjectsDeepEqual(req.result, v)) store.delete(k);
+    };
+  }
   await done(tx);
 }
 
@@ -234,11 +243,7 @@ async function moveOldDb(name: string, db: IDBDatabase): Promise<number> {
         const withMeta: Array<[string, any]> =
           meta === undefined ? entries : [[META_KEY, meta], ...entries];
         await mergeChunk(db, storeName, withMeta, user);
-        await removeKeys(
-          oldDb,
-          storeName,
-          entries.map(([k]) => k),
-        );
+        await removeKeys(oldDb, storeName, entries);
         if (!more) break;
       }
     }
@@ -356,11 +361,19 @@ async function moveOldDbs(appId: string, db: IDBDatabase): Promise<void> {
   if (await dbExists(v6)) {
     const moved = await moveOldDb(v6, db);
     if (moved) {
-      // The old client moved version 5 into version 6 when it created it.
-      // Issued first, and not waited for: a tab of the old client may still
-      // hold it open.
-      await markV5Done(db);
-      indexedDB.deleteDatabase(v5);
+      // The old client moved version 5 into version 6 when it created it;
+      // what that upgrade did not carry is merged too (copied where
+      // missing). Deleted only after every entry was read and copied; the
+      // delete is not waited for, as a tab of the old client may still hold
+      // it open. One that cannot be read is kept and looked for again.
+      try {
+        if (!(await dbExists(v5)) || (await moveV5(v5, db))) {
+          await markV5Done(db);
+          indexedDB.deleteDatabase(v5);
+        }
+      } catch (e) {
+        logErrorCb('Could not move the version 5 database. It is kept.')(e);
+      }
       // Deleted only after every entry was read and copied.
       deleteIfUnused(v6, moved);
     }

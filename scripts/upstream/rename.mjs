@@ -596,7 +596,7 @@ export const ALLOWLIST = [
   ],
   [
     "client/packages/expo-sqlite/src/index.ts",
-    /^\s*`instant-\$\{appId\}-\$\{storeName\}`,\s*$/,
+    /^\s*const oldStoreName = `instant-\$\{appId\}-\$\{storeName\}`;\s*$/,
     "one-time migration: old Expo SQLite database",
   ],
   // A code comment citing the upstream pull request that explains the hack.

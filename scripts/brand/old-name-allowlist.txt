@@ -49,7 +49,7 @@ text | client/packages/core/src/utils/flags.ts | '__instantLogging' | migrations
 text | client/packages/components/src/components/explorer/query-inspector.tsx | '__instant:' | migrations | one-time migration: the explorer keys of earlier releases
 text | client/packages/react-native/src/Storage.native.ts | `instant_\$\{appId\}_\$\{version\}_\$\{dbName\}_` | migrations | one-time migration: the AsyncStorage keys of earlier releases
 text | client/packages/react-native-mmkv/src/index.ts | `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the MMKV instance of earlier releases
-text | client/packages/expo-sqlite/src/index.ts | `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the Expo SQLite database of earlier releases
+text | client/packages/expo-sqlite/src/index.ts | oldStoreName = `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the Expo SQLite database of earlier releases
 text | client/www/lib/config.ts | \^__instant\(\?=__\|:\) | migrations | one-time migration: the dashboard's localStorage keys of earlier releases
 
 ## browser storage: card "Remove Instant: browser and device storage names, with migration"

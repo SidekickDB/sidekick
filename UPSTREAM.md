@@ -1002,9 +1002,12 @@ can be set, and `getUserFromRequest` reads it while it is the only one. The
 lines that name the old stores are in `ALLOWLIST`; they go when the owner
 removes the migration. **Resolving:** an upstream change to these stores is
 merged into the files as they are; keep the move in `IndexedDBStorage.ts`
-(`moveOldDbs`) and in the device stores. If upstream raises the IndexedDB
-`version`, its upgrade from version 6 reads `sidekick_<appId>_6` (the rule
-renames it), and `moveOldDbs` still reads the old name's version 6.
+(`moveOldDbs`) and in the device stores. Upstream's `upgrade5To6`,
+`upgradeQuerySubs5To6`, `moveKvEntry5To6` and `existingDb` are deleted here
+(`moveV5` reads version 5); an upstream edit to them is resolved by dropping
+it and keeping `moveV5`. If upstream raises the IndexedDB `version`, its
+upgrade from version 6 reads `sidekick_<appId>_6` (the rule renames it), and
+`moveOldDbs` still reads the old name's version 6.
 
 ### Configuration names: `SIDEKICK_*` and `sidekick.*`
 

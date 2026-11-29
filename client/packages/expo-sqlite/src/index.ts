@@ -48,11 +48,8 @@ export default class Store extends StoreInterface {
   constructor(appId: string, storeName: StoreInterfaceStoreName) {
     super(appId, storeName);
     this._store = new SQLiteStorage(`sidekick-${appId}-${storeName}`);
-    this._moved = moveOldStore(
-      storeName,
-      this._store,
-      `instant-${appId}-${storeName}`,
-    );
+    const oldStoreName = `instant-${appId}-${storeName}`;
+    this._moved = moveOldStore(storeName, this._store, oldStoreName);
   }
 
   async getItem(k: string) {
