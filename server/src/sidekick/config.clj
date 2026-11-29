@@ -595,7 +595,7 @@
 (def s3-bucket-name
   (or (non-blank-env "S3_BUCKET")
       (when (= :test (get-env))
-        "instantdb-test-bucket")))
+        "sidekick-test-bucket")))
 
 ;; nil means WAL history is stored in postgres.
 (def s3-wal-history-bucket-name
@@ -606,7 +606,7 @@
 (def s3-app-backups-bucket-name
   (or (non-blank-env "S3_APP_BACKUPS_BUCKET")
       (when (= :test (get-env))
-        "instantdb-test-app-backups")))
+        "sidekick-test-app-backups")))
 
 (def app-backups-not-configured-message
   (str "Backups are not configured on this server. Set S3_APP_BACKUPS_BUCKET "

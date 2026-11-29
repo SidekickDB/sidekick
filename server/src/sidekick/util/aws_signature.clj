@@ -171,14 +171,14 @@
 (def ^DateTimeFormatter short-date-pattern
   (DateTimeFormatter/ofPattern "yyyyMMdd"))
 
-(defn instant->utc-date-time [instant]
-  (ZonedDateTime/ofInstant instant (ZoneId/of "UTC")))
+(defn time->utc-date-time [time]
+  (ZonedDateTime/ofInstant time (ZoneId/of "UTC")))
 
-(defn instant->amz-date [instant]
-  (.format amz-date-pattern (instant->utc-date-time instant)))
+(defn time->amz-date [time]
+  (.format amz-date-pattern (time->utc-date-time time)))
 
-(defn instant->amz-short-date [instant]
-  (.format short-date-pattern (instant->utc-date-time instant)))
+(defn time->amz-short-date [time]
+  (.format short-date-pattern (time->utc-date-time time)))
 
 (defn ->credential-scope-str
   "Generates a `CredentialScope`.
@@ -187,7 +187,7 @@
    Rules:
     YYYYMMDD/region/service/aws4_request"
   [{:keys [signing-time region service] :as _sig-request}]
-  (str (instant->amz-short-date signing-time) "/" region "/" service "/aws4_request"))
+  (str (time->amz-short-date signing-time) "/" region "/" service "/aws4_request"))
 
 (defn ->string-to-sign
   "Generates the StringToSign.
@@ -200,7 +200,7 @@
   [{:keys [signing-time] :as sig-request}]
   (str
    sig-algorithm \newline
-   (instant->amz-date signing-time) \newline
+   (time->amz-date signing-time) \newline
    (->credential-scope-str sig-request) \newline
    (-> (->canonical-request-str sig-request)
        crypt-util/str->utf-8-bytes
@@ -219,7 +219,7 @@
   (let [start-key (crypt-util/str->utf-8-bytes (str "AWS4" secret-key))
         date-key (crypt-util/hmac-256 start-key
                                       (crypt-util/str->utf-8-bytes
-                                       (instant->amz-short-date signing-time)))
+                                       (time->amz-short-date signing-time)))
 
         date-region-key (crypt-util/hmac-256 date-key (crypt-util/str->utf-8-bytes region))
         date-region-service-key (crypt-util/hmac-256 date-region-key (crypt-util/str->utf-8-bytes service))
@@ -283,7 +283,7 @@
 
 (defn amz-credential [{:keys [access-key signing-time region service]}]
   (str access-key "/"
-       (instant->amz-short-date signing-time) "/" region "/" service "/aws4_request"))
+       (time->amz-short-date signing-time) "/" region "/" service "/aws4_request"))
 
 (defn presign-s3-url [{:keys [access-key
                               secret-key
@@ -314,7 +314,7 @@
                                                    :signing-time signing-time
                                                    :region region
                                                    :service "s3"})
-               "X-Amz-Date" (instant->amz-date signing-time)
+               "X-Amz-Date" (time->amz-date signing-time)
                "X-Amz-Expires" amz-expires
                "X-Amz-SignedHeaders" "host"
                ;; Cache for 24 hours, we don't allow modifications so use

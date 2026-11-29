@@ -1903,7 +1903,7 @@
               (recur (conj msgs ret)))))))))
 
 (deftest timed-out-refresh-keeps-subscriptions-and-redelivers
-  ;; instantdb/instant#2932: a refresh that hits the receive timeout used to
+  ;; upstream issue #2932: a refresh that hits the receive timeout used to
   ;; remove every query whose recompute it interrupted, and to count queries
   ;; that finished inside it as delivered, although refresh-ok was never sent.
   (with-session

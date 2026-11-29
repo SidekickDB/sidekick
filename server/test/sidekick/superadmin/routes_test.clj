@@ -66,7 +66,7 @@
 
 ;; SidekickDB: the transfer invite uses this server's team sender and
 ;; dashboard URL and goes through email-router. Upstream sends it with
-;; postmark/send! from teams@pm.instantdb.com with a link to instantdb.com.
+;; postmark/send! from teams@pm.example.com with a link to instantdb.com.
 (deftest app-transfer-invite-uses-the-configured-sender-and-provider
   (with-user
     (fn [u]

@@ -36,13 +36,13 @@
             {:keys [ast program]} (iqt/instaql-topic
                                    {:attrs attrs}
                                    (iq/->forms! attrs {:users {:$ {:where {:handle "stopa"
-                                                                           :email "stopa@instantdb.com"}}}}))
+                                                                           :email "stopa@example.com"}}}}))
             cel-str (cel/unparse ast)]
 
         ;; Check the CEL string representation
         (is (= (str "entity[\"etype\"] == \"users\" && "
                     "entity[\"attrs\"][\"" (resolvers/->uuid r :users/handle) "\"] == \"stopa\" && "
-                    "entity[\"attrs\"][\"" (resolvers/->uuid r :users/email) "\"] == \"stopa@instantdb.com\"")
+                    "entity[\"attrs\"][\"" (resolvers/->uuid r :users/email) "\"] == \"stopa@example.com\"")
                cel-str))
 
         ;; Test program execution
@@ -51,26 +51,26 @@
                        :attrs {(str (resolvers/->uuid r :users/handle))
                                "stopa"
                                (str (resolvers/->uuid r :users/email))
-                               "stopa@instantdb.com"}})))
+                               "stopa@example.com"}})))
 
         (is (false?
              (program {:etype "posts"
                        :attrs {(str (resolvers/->uuid r :users/handle))
                                "stopa"
                                (str (resolvers/->uuid r :users/email))
-                               "stopa@instantdb.com"}})))
+                               "stopa@example.com"}})))
         (is (false?
              (program {:etype "users"
                        :attrs {(str (resolvers/->uuid r :users/handle))
                                "aio"
                                (str (resolvers/->uuid r :users/email))
-                               "stopa@instantdb.com"}})))
+                               "stopa@example.com"}})))
         (is (false?
              (program {:etype "users"
                        :attrs {(str (resolvers/->uuid r :users/handle))
                                "stopa"
                                (str (resolvers/->uuid r :users/email))
-                               "dww@instantdb.com"}})))))))
+                               "dww@example.com"}})))))))
 
 (deftest wacky-attr-values
   (with-zeneca-app
@@ -312,9 +312,9 @@
   (with-zeneca-checked-data-app
     (fn [app r]
       (let [attrs (attr-model/get-by-app-id (:id app))
-            instant (Instant/now)
-            iso-string (.toString instant)
-            epoch-millis (.toEpochMilli instant)
+            time (Instant/now)
+            iso-string (.toString time)
+            epoch-millis (.toEpochMilli time)
 
             {:keys [program]} (iqt/instaql-topic
                                {:attrs attrs}
@@ -325,7 +325,7 @@
                              :attrs {(str (resolvers/->uuid r :users/createdAt)) iso-string}})))
 
         (is (false? (program {:etype "users"
-                              :attrs {(str (resolvers/->uuid r :users/createdAt)) (.toString (.plusSeconds instant 1))}})))
+                              :attrs {(str (resolvers/->uuid r :users/createdAt)) (.toString (.plusSeconds time 1))}})))
 
         (is (false? (program {:etype "users"
                               :attrs {(str (resolvers/->uuid r :users/createdAt)) nil}})))

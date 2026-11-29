@@ -66,15 +66,15 @@
 
 (comment
   (def sidekick-user (sidekick-user-model/get-by-email
-                     {:email "stopa@instantdb.com"}))
+                     {:email "stopa@example.com"}))
   (def app (first (app-model/get-all-for-user {:user-id (:id sidekick-user)})))
   (def runtime-user (app-user-model/get-by-email {:app-id (:id app)
-                                                  :email "stopa@instantdb.com"}))
+                                                  :email "stopa@example.com"}))
 
   (def m (create! {:id (UUID/randomUUID)
                    :code (rand-code)
                    :user-id (:id runtime-user)}))
 
-  (consume! {:email "stopa@instantdb.com"
+  (consume! {:email "stopa@example.com"
              :app-id (:id app)
              :code (:code m)}))

@@ -29,8 +29,8 @@
    (org.postgresql.util PSQLException)))
 
 (def ephemeral-creator-email (if (= (config/get-env) :dev)
-                               "hello+ephemeralappsdev@instantdb.com"
-                               "hello+ephemeralapps@instantdb.com"))
+                               "hello+ephemeralappsdev@example.com"
+                               "hello+ephemeralapps@example.com"))
 
 (def ephemeral-creator
   (delay

@@ -30,6 +30,6 @@
                       id])))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (def r (create! {:id (UUID/randomUUID) :user-id (:id u)}))
   (delete-by-id! {:id (:id r)}))

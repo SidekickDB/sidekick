@@ -593,7 +593,7 @@
    subscription. We use the bidirectional stream to put backpressure
    on the publisher if it sends messages faster than we can handle them."
   ^StreamObserver [store ^ServerCallStreamObserver observer]
-  (let [credits (atom (flags/flag :instant-stream-credits 1024))
+  (let [credits (atom (flags/flag :stream-credits 1024))
         cleanup (promise)]
     (.setOnCancelHandler observer (reify Runnable
                                     (run [_]
@@ -798,7 +798,7 @@
                                                                     :incr-credits incr-credits})]
     (if-not use-local?
       (let [{:keys [outbound-observer cancel]}
-            (grpc-client/subscribe-to-instant-stream channel req stream-observer)]
+            (grpc-client/subscribe-to-stream channel req stream-observer)]
         (deliver outbound-observer-promise outbound-observer)
         {:cancel cancel})
 

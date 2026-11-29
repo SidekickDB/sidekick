@@ -463,7 +463,7 @@
                         :datalog-query-fn d/query
                         :preloaded-refs (cel/create-preloaded-refs-cache)})
             user (app-user-model/get-by-email! {:app-id (:id app)
-                                                :email "alex@instantdb.com"})
+                                                :email "alex@example.com"})
             id-attr-id (random-uuid)
             link-attr-id (random-uuid)
             profile-id (random-uuid)]
@@ -513,7 +513,7 @@
   (with-zeneca-app
     (fn [app _r]
       (let [user (app-user-model/get-by-email! {:app-id (:id app)
-                                                :email "alex@instantdb.com"})
+                                                :email "alex@example.com"})
             make-ctx (fn []
                        {:db {:conn-pool (aurora/conn-pool :read)}
                         :app-id (:id app)
@@ -551,7 +551,7 @@
   (with-zeneca-app
     (fn [app _r]
       (let [user (app-user-model/get-by-email! {:app-id (:id app)
-                                                :email "alex@instantdb.com"})
+                                                :email "alex@example.com"})
             queries (atom [])
             query-fn (fn [ctx patterns]
                        (swap! queries conj patterns)

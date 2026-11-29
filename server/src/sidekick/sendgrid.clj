@@ -63,7 +63,7 @@
             (throw-send-error! e to)))))))
 
 (comment
-  (send! {:from {:email "verify@auth-sg.instantdb.com"}
-          :to [{:email "stopa@instantdb.com"}]
+  (send! {:from {:email "verify@auth-sg.example.com"}
+          :to [{:email "stopa@example.com"}]
           :subject "Sending a message from the REPL"
           :html (postmark/standard-body "<h1>Hello. This message is from the REPL")}))

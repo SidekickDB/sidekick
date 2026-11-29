@@ -37,9 +37,9 @@
     start-of-day))
 
 (defmethod print-method Instant [o ^Writer w]
-  (.write w (str "#instant \"" o "\"")))
+  (.write w (str "#sidekick/time \"" o "\"")))
 
-(defn parse-instant [x]
+(defn parse-time [x]
   (Instant/parse x))
 
 (comment

@@ -254,7 +254,7 @@
   (resolve-lookups
    (aurora/conn-pool :read)
    #uuid "92cb730c-8b4f-46ef-9925-4fab953694c6"
-   [[#uuid "20b65ea3-faad-4e80-863e-87468ff7792f" "joe@instantdb.com"]
+   [[#uuid "20b65ea3-faad-4e80-863e-87468ff7792f" "joe@example.com"]
     [#uuid "6a089759-2a2f-4898-9bb8-a7bc9f6f791a" "stopa"]]))
 
 (defn resolve-etypes
@@ -674,14 +674,14 @@
 
      (transact! [{:id    user-id
                   :etype \"$users\"
-                  :email \"stopa@instantdb.com\"}])
+                  :email \"stopa@example.com\"}])
 
    is equivalent to
 
      (let [attr-id (fn [label]
                      (attr-model/resolve-attr-id attrs \"$users\" label))]
        (transact! [[:add-triple user-id (attr-id :id) user-id]
-                   [:add-triple user-id (attr-id :email) \"stopa@instantdb.com\"]]))"
+                   [:add-triple user-id (attr-id :email) \"stopa@example.com\"]]))"
   [attrs tx-step-vecs]
   (for [tx-step tx-step-vecs
         tx-step (if (map? tx-step)

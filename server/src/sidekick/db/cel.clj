@@ -410,14 +410,14 @@
                        :java-args [String]
                        :impl (fn [[^String s]]
                                (-> (triple-model/parse-date-value s)
-                                   proto/instant->timestamp))}
+                                   proto/time->timestamp))}
                       {:overload-id "_timestamp_from_number"
                        :cel-args [SimpleType/INT]
                        :cel-return-type SimpleType/TIMESTAMP
                        :java-args [Long]
                        :impl (fn [[^Long v]]
                                (-> (triple-model/parse-date-value v)
-                                   proto/instant->timestamp))}])
+                                   proto/time->timestamp))}])
 
 (def timestamp-fn (global-overload "timestamp"
                                    timestamp-decls))
@@ -1088,7 +1088,7 @@
                                attr (.checked_attr x)]
                            (if (and (= :date (:checked-data-type attr))
                                     (:index? attr))
-                             (WhereClause. {(.data_key x) {op (proto/timestamp->instant y)}})
+                             (WhereClause. {(.data_key x) {op (proto/timestamp->time y)}})
                              (throw (ex-info "Invalid attr" {:x x}))))))}))
           [:bool :double :int :string :timestamp]))
 

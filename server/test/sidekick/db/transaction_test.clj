@@ -515,7 +515,7 @@
                        [op new-book-id attr-book-desc  (str "book desc " (rand)) {:mode :update}]
                        [op [attr-book-title "book 3"] attr-book-desc (str "book 3 desc " (rand)) {:mode :update}]])))))))))))
 
-;; https://github.com/instantdb/instant/pull/1555
+;; upstream pull request #1555
 (deftest create-same-eid-different-etype
   (with-empty-app
     (fn [{app-id :id
@@ -925,7 +925,7 @@
             :cardinality :one
             :unique? true
             :index? true}]
-          [:add-triple stopa-eid email-attr-id "test@instantdb.com"]])
+          [:add-triple stopa-eid email-attr-id "test@example.com"]])
         (testing "attr is created"
           (is (= {:id email-attr-id
                   :value-type :blob,
@@ -944,7 +944,7 @@
           (is (= [{:triple
                    [stopa-eid
                     email-attr-id
-                    "test@instantdb.com"]
+                    "test@example.com"]
                    :md5 "66c461730d99ab77911770a07fcce6bf"
                    :index #{:ave :ea :av}}]
                  (triple-model/fetch
@@ -957,9 +957,9 @@
            (aurora/conn-pool :write)
            (attr-model/get-by-app-id app-id)
            app-id
-           [[:add-triple stopa-eid email-attr-id "test2@instantdb.com"]])
+           [[:add-triple stopa-eid email-attr-id "test2@example.com"]])
           (is (= [{:triple
-                   [stopa-eid email-attr-id "test2@instantdb.com"]
+                   [stopa-eid email-attr-id "test2@example.com"]
                    :md5 "3f073721c34987c8f438e1bad08f48cc"
                    :index #{:ave :ea :av}}]
                  (triple-model/fetch
@@ -972,10 +972,10 @@
                            (aurora/conn-pool :write)
                            (attr-model/get-by-app-id app-id)
                            app-id
-                           [[:add-triple joe-eid email-attr-id "test2@instantdb.com"]]))]
+                           [[:add-triple joe-eid email-attr-id "test2@example.com"]]))]
             (is (= ::ex/record-not-unique
                    (::ex/type ex-data)))
-            (is (= "`email` is a unique attribute on `users` and an entity already exists with `users.email` = \"test2@instantdb.com\""
+            (is (= "`email` is a unique attribute on `users` and an entity already exists with `users.email` = \"test2@example.com\""
                    (::ex/message ex-data)))))))))
 
 (deftest duplicate-ident-data-test
@@ -994,14 +994,14 @@
          [[:add-attr
            {:id created-at-attr-id
             :forward-identity [created-at-fwd-ident "todos" "createdAt"]
-            :value-type :instant
+            :value-type :time
             :cardinality :one
             :unique? false
             :index? true}]])
 
         (testing "original attribute is created successfully"
           (is (= {:id created-at-attr-id
-                  :value-type :instant,
+                  :value-type :time,
                   :cardinality :one,
                   :forward-identity
                   [created-at-fwd-ident "todos" "createdAt"],
@@ -1273,7 +1273,7 @@
         (testing "updates existing entities"
           (is (= #{[alex-eid
                     email-attr-id
-                    "alex@instantdb.com"]}
+                    "alex@example.com"]}
                  (fetch-triples app-id [[:= :attr-id email-attr-id]
                                         [:= :entity-id alex-eid]])))
           (tx/transact! (aurora/conn-pool :write)
@@ -1804,7 +1804,7 @@
 
 (deftest write-perms
   (doseq [[title get-lookup] [["with eid" (fn [r] (resolvers/->uuid r "eid-stepan-parunashvili"))]
-                              ["with lookup ref" (fn [r] [(resolvers/->uuid r :users/email) "stopa@instantdb.com"])]]]
+                              ["with lookup ref" (fn [r] [(resolvers/->uuid r :users/email) "stopa@example.com"])]]]
     (with-zeneca-app
       (fn [{app-id :id :as _app} r]
         (let [make-ctx (fn [] {:db {:conn-pool (aurora/conn-pool :write)}
@@ -2171,19 +2171,19 @@
             (is (perm-err? (permissioned-tx/transact!
                             (make-ctx)
                             [[:add-triple lookup (resolvers/->uuid r :users/id) lookup]
-                             [:add-triple lookup (resolvers/->uuid r :users/email) "louis@instantdb.com"]])))
+                             [:add-triple lookup (resolvers/->uuid r :users/email) "louis@example.com"]])))
 
             (is (perm-err? (permissioned-tx/transact!
                             (make-ctx)
                             [[:rule-params lookup "users" {"handle" "not louis"}]
                              [:add-triple lookup (resolvers/->uuid r :users/id) lookup]
-                             [:add-triple lookup (resolvers/->uuid r :users/email) "louis@instantdb.com"]])))
+                             [:add-triple lookup (resolvers/->uuid r :users/email) "louis@example.com"]])))
 
             (is (not (perm-err? (permissioned-tx/transact!
                                  (make-ctx)
                                  [[:rule-params lookup "users" {"handle" "louis"}]
                                   [:add-triple lookup (resolvers/->uuid r :users/id) lookup]
-                                  [:add-triple lookup (resolvers/->uuid r :users/email) "louis@instantdb.com"]]))))
+                                  [:add-triple lookup (resolvers/->uuid r :users/email) "louis@example.com"]]))))
 
             (is (contains?
                  (->> (test-util/pretty-perm-q {:app-id app-id :current-user nil} {:users {}})
@@ -2194,7 +2194,7 @@
 
 (deftest update-perms-rule-params
   (doseq [[title get-lookup] [["with eid" (fn [r] (resolvers/->uuid r "eid-stepan-parunashvili"))]
-                              ["with lookup ref" (fn [r] [(resolvers/->uuid r :users/email) "stopa@instantdb.com"])]]
+                              ["with lookup ref" (fn [r] [(resolvers/->uuid r :users/email) "stopa@example.com"])]]
           op [:add-triple :deep-merge-triple]]
     (with-zeneca-app
       (fn [{app-id :id :as _app} r]
@@ -2263,7 +2263,7 @@
 
 (deftest delete-perms-rule-params
   (doseq [[title get-lookup] [["with eid" (fn [r] (resolvers/->uuid r "eid-stepan-parunashvili"))]
-                              ["with lookup ref" (fn [r] [(resolvers/->uuid r :users/email) "stopa@instantdb.com"])]]]
+                              ["with lookup ref" (fn [r] [(resolvers/->uuid r :users/email) "stopa@example.com"])]]]
     (with-zeneca-app
       (fn [{app-id :id :as _app} r]
         (let [make-ctx (fn [] {:db {:conn-pool (aurora/conn-pool :write)}
@@ -3302,7 +3302,7 @@
             org-name-aid (random-uuid)
 
             stopa-eid (random-uuid)
-            instant-org-eid (random-uuid)
+            sidekick-org-eid (random-uuid)
 
             acme-org-eid (random-uuid)]
         (tx/transact!
@@ -3355,9 +3355,9 @@
           [:add-triple stopa-eid p-id-aid stopa-eid]
           [:add-triple stopa-eid p-handle-aid "stopa"]
           [:add-triple stopa-eid p-fullname-aid "Stepan Parunashvili"]
-          [:add-triple instant-org-eid org-id-aid instant-org-eid]
-          [:add-triple instant-org-eid org-members-aid stopa-eid]
-          [:add-triple instant-org-eid org-name-aid "InstantDB"]
+          [:add-triple sidekick-org-eid org-id-aid sidekick-org-eid]
+          [:add-triple sidekick-org-eid org-members-aid stopa-eid]
+          [:add-triple sidekick-org-eid org-name-aid "SidekickDB"]
           [:add-triple acme-org-eid org-id-aid acme-org-eid]
           [:add-triple acme-org-eid org-name-aid "ACME"]])
         (let [attrs (attr-model/get-by-app-id app-id)
@@ -3384,7 +3384,7 @@
                ctx
                [[:add-triple [p-handle-aid "alyssa"] p-fullname-aid "Alyssa P Hacker"]
                 [:add-triple [p-handle-aid "alyssa"] p-id-aid [p-handle-aid "alyssa"]]
-                [:add-triple instant-org-eid org-members-aid [p-handle-aid "alyssa"]]])
+                [:add-triple sidekick-org-eid org-members-aid [p-handle-aid "alyssa"]]])
               (is (= #{"stopa" "alyssa"}
                      (->>  (triple-model/fetch (aurora/conn-pool :read)
                                                app-id
@@ -3425,7 +3425,7 @@
                ctx
                [[:add-triple [p-handle-aid "stopa"] p-fullname-aid "Stopanado"]
                 [:add-triple [p-handle-aid "stopa"] p-id-aid [p-handle-aid "stopa"]]
-                [:add-triple instant-org-eid org-members-aid [p-handle-aid "stopa"]]])
+                [:add-triple sidekick-org-eid org-members-aid [p-handle-aid "stopa"]]])
               (is
                (=  "Stopanado"
                    (->  (triple-model/fetch (aurora/conn-pool :read)
@@ -3587,7 +3587,7 @@
                              :datalog-query-fn d/query
                              :rules (rule-model/get-by-app-id (aurora/conn-pool :read) {:app-id app-id})
                              :current-user nil})
-            lookup [(resolvers/->uuid r :users/email) "stopa@instantdb.com"]]
+            lookup [(resolvers/->uuid r :users/email) "stopa@example.com"]]
         (rule-model/put!
          (aurora/conn-pool :write)
          {:app-id app-id :code {}})
@@ -3663,7 +3663,7 @@
               :cardinality :one
               :unique? true
               :index? true}]
-            [:add-triple stopa-eid email-attr-id "test@instantdb.com"]])
+            [:add-triple stopa-eid email-attr-id "test@example.com"]])
           (is (= ::ex/record-not-unique
                  (::ex/type
                   (test-util/sidekick-ex-data
@@ -3678,7 +3678,7 @@
                        :cardinality :one
                        :unique? true
                        :index? true}]
-                     [:add-triple stopa-eid email-attr-id "test@instantdb.com"]]))))))
+                     [:add-triple stopa-eid email-attr-id "test@example.com"]]))))))
         (testing "invalid foreign key for attrs triggers sql raise"
           (is (= ::ex/sql-raise
                  (->  (test-util/sidekick-ex-data

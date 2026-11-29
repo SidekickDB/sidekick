@@ -41,8 +41,8 @@
     (send-discord! message)
     (when (config/prod?)
       (postmark/send!
-       {:from "Instant Assistant <hello@pm.instantdb.com>"
-        :to "founders@instantdb.com"
+       {:from "Instant Assistant <hello@pm.example.com>"
+        :to "founders@example.com"
         :subject message
         :html
         (str
@@ -53,7 +53,7 @@
            </div>")}))))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (ping-js-on-new-customer (:id u)))
 
 (defn ping-js-on-churned-customer [{:keys [user-id org-id app-id]}]
@@ -71,8 +71,8 @@
     (send-discord! message)
     (when (config/prod?)
       (postmark/send!
-       {:from "Instant Assistant <hello@pm.instantdb.com>"
-        :to "founders@instantdb.com"
+       {:from "Instant Assistant <hello@pm.example.com>"
+        :to "founders@example.com"
         :subject message
         :html
         (str
@@ -120,7 +120,7 @@
         :org-subscription-id org-subscription-id}))))
 
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (ping-js-on-churned-customer (:id u)))
 
 (defn- processed-event?

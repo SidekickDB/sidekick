@@ -67,7 +67,7 @@
   "RDS identifiers must start with a letter, be <=63 chars, and contain only
    ASCII letters, digits, and single hyphens."
   []
-  (str "instant-clone-" (subs (str (random-uuid)) 0 12)))
+  (str "sidekick-clone-" (subs (str (random-uuid)) 0 12)))
 
 (def window-fmt (DateTimeFormatter/ofPattern "HH:mm"))
 
@@ -275,8 +275,8 @@
   (assert source-cluster-id "source-cluster-id is required")
   (let [clone-cluster-id (gen-clone-id)
         instance-id (str clone-cluster-id "-0")
-        tags [(-> (Tag/builder) (.key "instant:purpose") (.value "clone") (.build))
-              (-> (Tag/builder) (.key "instant:source-cluster") (.value source-cluster-id) (.build))]]
+        tags [(-> (Tag/builder) (.key "sidekick:purpose") (.value "clone") (.build))
+              (-> (Tag/builder) (.key "sidekick:source-cluster") (.value source-cluster-id) (.build))]]
     (tracer/with-span! {:name "clone/create"
                         :attributes {:source-cluster-id source-cluster-id
                                      :clone-cluster-id clone-cluster-id

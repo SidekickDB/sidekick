@@ -603,7 +603,7 @@
       ;; This opens up a potential problem.
 
       ;; Consider the following scenario:
-      ;; (1) User signs in with magic code: stopa@instantdb.com
+      ;; (1) User signs in with magic code: stopa@example.com
       ;; (2) User signs in with with Apple, private relay on: foo@privaterelay.appleid.com
 
       ;; At this point we'll have _2_ separate users.
@@ -619,7 +619,7 @@
       ;; However, in the worst case scenario, they can be recovered manually.
       (let [provider (provider-model/create! {:app-id (:id app)
                                               :provider-name "apple"})
-            email "stopa@instantdb.com"
+            email "stopa@example.com"
             sub "apple-sub"
 
             email-user (app-user-model/create! {:app-id (:id app)

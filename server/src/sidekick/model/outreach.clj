@@ -22,7 +22,7 @@
                     ["DELETE FROM sidekick_user_outreaches WHERE user_id = ?::uuid"
                      user-id])))
 (comment
-  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))
   (delete-by-user-id! {:user-id (:id u)})
   (create! {:user-id (:id u)})
   (get-by-user-id {:user-id (:id u)}))

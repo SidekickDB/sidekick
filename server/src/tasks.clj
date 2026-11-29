@@ -106,14 +106,14 @@
                   "up")))
 
 (def ^:private self-hosted-bundled-user-emails
-  ["system-catalog-user@instantdb.com"
-   "testuser@instantdb.com"
-   "hello+ephemeralappsdev@instantdb.com"
-   "hello+ephemeralapps@instantdb.com"
-   "stopa@instantdb.com"
+  ["system-catalog-user@example.com"
+   "testuser@example.com"
+   "hello+ephemeralappsdev@example.com"
+   "hello+ephemeralapps@example.com"
+   "stopa@example.com"
    ;; SidekickDB: upstream's getadb service is removed, but migration 105
    ;; still seeds its creator, so that login stays disabled.
-   "hello+getadbapps@instantdb.com"])
+   "hello+getadbapps@example.com"])
 
 (defn- disable-self-hosted-bundled-user-logins! []
   (let [configured-superuser-email (config/superuser-email)]
