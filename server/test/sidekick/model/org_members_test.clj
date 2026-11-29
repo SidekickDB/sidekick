@@ -28,4 +28,4 @@
             (is (thrown-with-msg? clojure.lang.ExceptionInfo
                                   #"There must be at least one member of the org that is an owner"
                                   (sql/do-execute! (aurora/conn-pool :write)
-                                                   ["delete from instant_users where id = ?::uuid" (:id u)])))))))))
+                                                   ["delete from sidekick_users where id = ?::uuid" (:id u)])))))))))

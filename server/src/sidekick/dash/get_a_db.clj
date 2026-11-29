@@ -2,7 +2,7 @@
   (:require
    [clojure.walk :as w]
    [sidekick.model.app :as app-model]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.model.rule :as rule-model]
    [sidekick.model.schema :as schema-model]
    [sidekick.util.exception :as ex]
@@ -11,13 +11,13 @@
    [sidekick.util.uuid :as uuid-util]
    [sidekick.superadmin.routes :refer [req->superadmin-user!]]
    [ring.util.http-response :as response]
-   [sidekick.model.instant-personal-access-token :as instant-personal-access-token-model]))
+   [sidekick.model.sidekick-personal-access-token :as sidekick-personal-access-token-model]))
 
 (def get-a-db-creator-email "hello+getadbapps@instantdb.com")
 
 (def get-a-db-creator
   (delay
-    (instant-user-model/get-by-email {:email get-a-db-creator-email})))
+    (sidekick-user-model/get-by-email {:email get-a-db-creator-email})))
 
 (defn create!
   [{:keys [title]}]
@@ -69,7 +69,7 @@
 (comment
   ;; Need to generate a personal access token? 
   ;; This is useful for testing cient/www/getadb in development 
-  (instant-personal-access-token-model/create!
+  (sidekick-personal-access-token-model/create!
    {:user-id (:id @get-a-db-creator) :name "getadb-pat"}))
 
 (comment

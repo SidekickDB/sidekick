@@ -8,7 +8,7 @@
    [sidekick.flags :as flags]
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.model.rule :as rule-model]
    [sidekick.system-catalog :as system-catalog]
    [sidekick.util.cache :as cache]
@@ -40,17 +40,17 @@
   (uhsql/preformat
    {:union [;; creator (personal apps)
             {:select [:u.id :u.email]
-             :from [[:instant-users :u]]
+             :from [[:sidekick-users :u]]
              :join [[:apps :a] [:= :a.creator-id :u.id]]
              :where [:= :a.id :?app-id]}
             ;; app collaborators
             {:select [:u.id :u.email]
-             :from [[:instant-users :u]]
+             :from [[:sidekick-users :u]]
              :join [[:app-members :m] [:= :m.user-id :u.id]]
              :where [:= :m.app-id :?app-id]}
             ;; org members (for org-owned apps)
             {:select [:u.id :u.email]
-             :from [[:instant-users :u]]
+             :from [[:sidekick-users :u]]
              :join [[:org-members :om] [:= :om.user-id :u.id]
                     [:apps :a] [:= :a.org-id :om.org-id]]
              :where [:= :a.id :?app-id]}]}))
@@ -176,7 +176,7 @@
    (sql/select ::get-with-creator-by-ids
                conn ["SELECT a.*, u.email AS creator_email
                       FROM apps a
-                      JOIN instant_users u ON a.creator_id = u.id
+                      JOIN sidekick_users u ON a.creator_id = u.id
                       WHERE a.id in (select unnest(?::uuid[])) AND 
                             a.deletion_marked_at IS NULL"
                      (-> app-ids
@@ -199,7 +199,7 @@
                                   [:inline "role"] :m.member-role]]
                                 :members]]
                       :from [[:app-members :m]]
-                      :join [[:instant-users :u] [:= :u.id :m.user-id]]
+                      :join [[:sidekick-users :u] [:= :u.id :m.user-id]]
                       :group-by :m.app-id}]
            [:member-invites {:select [:i.app-id
                                       [[:json_agg
@@ -264,7 +264,7 @@
            [:app_admin_tokens :at] [:= :at.app-id :a.id]]
     :left-join [[:rules :r] [:= :r.app_id :a.id]
                 [:orgs :org] [:= :org.id :a.org-id]
-                [:instant_subscriptions :sub] [:= :sub.id :a.subscription_id]
+                [:sidekick_subscriptions :sub] [:= :sub.id :a.subscription_id]
                 [:members :m] [:= :m.app_id :a.id]
                 [:member-invites :i] [:= :i.app_id :a.id]
                 [:app-webhooks :w] [:= :w.app_id :a.id]
@@ -285,7 +285,7 @@
                          :join [[:app_members :m] [:and
                                                    [:= :m.user_id :?user-id]
                                                    [:= :m.app_id :a.id]]]
-                         :left-join [[:instant_subscriptions :sub] [:= :sub.id :a.subscription_id]]
+                         :left-join [[:sidekick_subscriptions :sub] [:= :sub.id :a.subscription_id]]
                          :where [:and
                                  [:= nil :a.deletion-marked-at]
                                  [:= nil :a.org_id]
@@ -379,7 +379,7 @@
 (defn change-creator!
   ([params] (change-creator! (aurora/conn-pool :write) params))
   ([conn {:keys [id new-creator-id]}]
-   (instant-user-model/with-cache-invalidation id
+   (sidekick-user-model/with-cache-invalidation id
      (with-cache-invalidation id
        (sql/execute-one! ::change-creator!
                          conn ["UPDATE apps a
@@ -439,7 +439,7 @@
                                  [:in :id (mapv (fn [x] [:cast x :uuid]) ids)]]})))))
 
 (comment
-  (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
   (def a (create! {:title "TestingRepl!" :id (UUID/randomUUID) :creator-id (:id u)}))
   (get-all-for-user {:user-id (:id u)})
   (delete-immediately-by-id! (select-keys a [:id])))

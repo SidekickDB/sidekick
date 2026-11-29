@@ -38,16 +38,16 @@
             [sidekick.model.app-oauth-client :as app-oauth-client-model]
             [sidekick.model.app-oauth-service-provider :as app-oauth-service-provider-model]
             [sidekick.model.app-user-magic-code :as app-user-magic-code-model]
-            [sidekick.model.instant-cli-login :as instant-cli-login-model]
-            [sidekick.model.instant-oauth-code :as instant-oauth-code-model]
-            [sidekick.model.instant-oauth-redirect :as instant-oauth-redirect-model]
-            [sidekick.model.instant-personal-access-token :as instant-personal-access-token-model]
-            [sidekick.model.instant-profile :as instant-profile-model]
-            [sidekick.model.instant-stripe-customer :as instant-stripe-customer-model]
-            [sidekick.model.instant-subscription :as instant-subscription-model]
-            [sidekick.model.instant-user :as instant-user-model]
-            [sidekick.model.instant-user-magic-code :as instant-user-magic-code-model]
-            [sidekick.model.instant-user-refresh-token :as instant-user-refresh-token-model]
+            [sidekick.model.sidekick-cli-login :as sidekick-cli-login-model]
+            [sidekick.model.sidekick-oauth-code :as sidekick-oauth-code-model]
+            [sidekick.model.sidekick-oauth-redirect :as sidekick-oauth-redirect-model]
+            [sidekick.model.sidekick-personal-access-token :as sidekick-personal-access-token-model]
+            [sidekick.model.sidekick-profile :as sidekick-profile-model]
+            [sidekick.model.sidekick-stripe-customer :as sidekick-stripe-customer-model]
+            [sidekick.model.sidekick-subscription :as sidekick-subscription-model]
+            [sidekick.model.sidekick-user :as sidekick-user-model]
+            [sidekick.model.sidekick-user-magic-code :as sidekick-user-magic-code-model]
+            [sidekick.model.sidekick-user-refresh-token :as sidekick-user-refresh-token-model]
             [sidekick.model.member-invites :as member-invites-model]
             [sidekick.model.oauth-app :as oauth-app-model]
             [sidekick.model.org :as org-model]
@@ -113,7 +113,7 @@
 (defn req->auth-user-accepting-superadmin-token! [scope req]
   (let [refresh-token (http-util/req->bearer-token! req)]
     (if (uuid? refresh-token)
-      (instant-user-model/get-by-refresh-token! {:refresh-token refresh-token
+      (sidekick-user-model/get-by-refresh-token! {:refresh-token refresh-token
                                                  :auth? true})
       (req->superadmin-user! scope req))))
 
@@ -129,13 +129,13 @@
 (defn with-team-app-fixtures [role f]
   (fixtures/with-team-app
     true
-    (instant-user-model/get-by-email {:email "marky@instantdb.com"})
-    (instant-user-model/get-by-email {:email "stopa@instantdb.com"}) role f))
+    (sidekick-user-model/get-by-email {:email "marky@instantdb.com"})
+    (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}) role f))
 
 (defn with-pro-app-fixtures [f]
   (fixtures/with-pro-app
     {:create-fake-objects? true}
-    (instant-user-model/get-by-email {:email "marky@instantdb.com"}) f))
+    (sidekick-user-model/get-by-email {:email "marky@instantdb.com"}) f))
 
 (defn org-with-role-for-user!
   [least-privilege {:keys [org-id user]}]
@@ -181,7 +181,7 @@
 
 (defn ping-for-outreach [user-id]
   (when (config/prod?)
-    (let [{user-id :id email :email} (instant-user-model/get-by-id! {:id user-id})
+    (let [{user-id :id email :email} (sidekick-user-model/get-by-id! {:id user-id})
           outreach (outreach-model/get-by-user-id {:user-id user-id})
           turn (rand-nth ["Stopa" "Joe"])]
       (if outreach
@@ -205,7 +205,7 @@
               </div>")}))))))
 
 (comment
-  (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
   (outreach-model/delete-by-user-id! {:user-id (:id u)})
   (ping-for-outreach (:id u)))
 
@@ -236,7 +236,7 @@
         "didn't request this code, please reply to this email."]))}))
 
 (comment
-  (def user (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def user (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
   (def m {:code (string-util/rand-num-str 6)})
   (email-router/send-structured! (magic-code-email {:user user :magic-code m})))
 
@@ -257,15 +257,15 @@
         ;; same rate-limiting infra as the app's magic codes
         _ (check-send-rate-limit! {:app-id config/instant-config-app-id
                                    :email email})
-        existing-user (instant-user-model/get-by-email {:email email})
+        existing-user (sidekick-user-model/get-by-email {:email email})
         _ (when-not existing-user
             (assert-dashboard-signup-allowed! email))
         {user-id :id :as u} (or existing-user
-                                (instant-user-model/create!
+                                (sidekick-user-model/create!
                                  {:id (UUID/randomUUID) :email email}))
-        magic-code (instant-user-magic-code-model/create!
+        magic-code (sidekick-user-magic-code-model/create!
                     {:id (UUID/randomUUID)
-                     :code (instant-user-magic-code-model/rand-code)
+                     :code (sidekick-user-magic-code-model/rand-code)
                      :user-id user-id})]
     ;; SidekickDB: the banner names SidekickDB (upstream: INSTANT).
     (when-not (config/email-send-enabled?)
@@ -286,7 +286,7 @@
   (send-magic-code-post {:body {:email "stopainstantdb.com"}})
   (send-magic-code-post {:body {:email "stopa@instantdb.com"}})
   (send-magic-code-post {:body {:email "stopa+magic-code@instantdb.com"}})
-  (instant-user-model/delete-by-email!
+  (sidekick-user-model/delete-by-email!
    {:email "stopa+magic-code@instantdb.com"}))
 
 (defn verify-magic-code-post [req]
@@ -296,12 +296,12 @@
         _ (check-verify-rate-limit! {:app-id config/instant-config-app-id
                                      :email email})
         code (ex/get-param! req [:body :code] string-util/safe-trim)
-        {user-id :user_id} (instant-user-magic-code-model/consume!
+        {user-id :user_id} (sidekick-user-magic-code-model/consume!
                             {:code code :email email})
-        {refresh-token-id :id} (instant-user-refresh-token-model/create!
+        {refresh-token-id :id} (sidekick-user-refresh-token-model/create!
                                 {:id (UUID/randomUUID)
                                  :user-id user-id})
-        user (instant-user-model/get-by-id! {:id user-id})]
+        user (sidekick-user-model/get-by-id! {:id user-id})]
 
     (fut-bg (ping-for-outreach user-id))
     (response/ok {:token refresh-token-id
@@ -310,8 +310,8 @@
                          :created_at (:created_at user)}})))
 
 (comment
-  (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
-  (def m (instant-user-magic-code-model/create! {:id (UUID/randomUUID) :user-id (:id u) :code (instant-user-magic-code-model/rand-code)}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def m (sidekick-user-magic-code-model/create! {:id (UUID/randomUUID) :user-id (:id u) :code (sidekick-user-magic-code-model/rand-code)}))
   (verify-magic-code-post {:body {:email "stopainstantdb" :code (:code m)}})
   (verify-magic-code-post {:body {:email "stopa@instantdb.com" :code "0"}})
   (verify-magic-code-post {:body {:email "stopa@instantdb.com" :code (:code m)}}))
@@ -499,7 +499,7 @@
                    (and instant-config-app
                         (= id (:creator_id instant-config-app))))
         orgs (org-model/get-all-for-user {:user-id id})
-        profile (instant-profile-model/get-by-user-id {:user-id id})
+        profile (sidekick-profile-model/get-by-user-id {:user-id id})
         invites (member-invites-model/get-pending-for-invitee {:email email})]
     (response/ok
      (cond-> {:apps apps
@@ -515,17 +515,17 @@
     (response/ok {:user user})))
 
 (comment
-  (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
   (member-invites-model/get-pending-for-invitee {:email "marky@instantdb.com"})
-  (def r (instant-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id u)}))
+  (def r (sidekick-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id u)}))
   (req->auth-user! {:headers {"authorization" (str "Bearer " (:id r))}})
   (dash-get {:headers {"authorization" (str "Bearer " (:id r))}})
-  (instant-user-refresh-token-model/delete-by-id! r))
+  (sidekick-user-refresh-token-model/delete-by-id! r))
 
 (defn profiles-post [req]
   (let [{user-id :id} (req->auth-user! req)
         meta (ex/get-param! req [:body :meta] identity)
-        profile (instant-profile-model/put! {:user-id user-id :meta meta})]
+        profile (sidekick-profile-model/put! {:user-id user-id :meta meta})]
     (response/ok {:profile profile})))
 
 (defn apps-post [req]
@@ -570,8 +570,8 @@
     (response/ok {:app app})))
 
 (comment
-  (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
-  (def r (instant-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id u)}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def r (sidekick-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id u)}))
   (def app-id (str (UUID/randomUUID)))
   (apps-post {:headers {"authorization" (str "Bearer " (:id r))}
               :body {:id app-id :title "Foo!" :admin_token (UUID/randomUUID)}})
@@ -650,14 +650,14 @@
     (response/ok {:rules rules})))
 
 (comment
-  (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
-  (def r (instant-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id u)}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def r (sidekick-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id u)}))
   (def app (first (app-model/get-all-for-user {:user-id (:id u)})))
   (def code {:docs {:allow {:view "lol"}}})
   (rules-post {:headers {"authorization" (str "Bearer " (:id r))}
                :params {:id (:id app)}
                :body {:code code}})
-  (instant-user-refresh-token-model/delete-by-id! (select-keys r [:id])))
+  (sidekick-user-refresh-token-model/delete-by-id! (select-keys r [:id])))
 
 (defn rule-versions-get [req]
   (let [{{app-id :id} :app} (req->app-accepting-superadmin-or-ref-token! :collaborator
@@ -866,7 +866,7 @@
         ;; Hard-coded to google for now, but if we add additional services in the future, we
         ;; can accept a service param and dispatch off of that.
         redirect-url (str "https://accounts.google.com/o/oauth2/v2/auth" "?" encoded-params)]
-    (instant-oauth-redirect-model/create! {:state state
+    (sidekick-oauth-redirect-model/create! {:state state
                                            :cookie cookie
                                            :service "google"
                                            :redirect-path (coerce-redirect-path redirect_path)
@@ -883,7 +883,7 @@
                                                        :same-site :lax}))))
 
 (defn upsert-user-from-google-sub! [email google-sub]
-  (let [users (instant-user-model/get-by-email-or-google-sub {:email email
+  (let [users (sidekick-user-model/get-by-email-or-google-sub {:email email
                                                               :google-sub google-sub})]
     (cond
       (< 1 (count users))
@@ -902,25 +902,25 @@
       (let [user (first users)]
         (cond
           (not= (:email user) email)
-          (tracer/with-span! {:name "oauth/updating-email-for-instant_user"
+          (tracer/with-span! {:name "oauth/updating-email-for-sidekick_user"
                               :attributes {:id (:id user)
                                            :from-email (:email user)
                                            :to-email email}}
-            (instant-user-model/update-email! {:id (:id user)
+            (sidekick-user-model/update-email! {:id (:id user)
                                                :email email}))
 
           (not= (:google_sub user) google-sub)
-          (tracer/with-span! {:name "oauth/updating-google-sub-for-instant_user"
+          (tracer/with-span! {:name "oauth/updating-google-sub-for-sidekick_user"
                               :attributes {:id (:id user)
                                            :from-sub (:google-sub user)
                                            :to-sub google-sub}}
-            (instant-user-model/update-google-sub!
+            (sidekick-user-model/update-google-sub!
              {:id (:id user)
               :google-sub google-sub}))
 
           :else user))
       :else (let [user-id (UUID/randomUUID)
-                  user (instant-user-model/create! {:id user-id
+                  user (sidekick-user-model/create! {:id user-id
                                                     :email email
                                                     :google-sub google-sub})]
               (fut-bg (ping-for-outreach user-id))
@@ -944,7 +944,7 @@
         state (uuid-util/coerce state-param)
         cookie (uuid-util/coerce cookie-param)
         oauth-redirect (when (and state cookie)
-                         (instant-oauth-redirect-model/consume! {:state state}))
+                         (sidekick-oauth-redirect-model/consume! {:state state}))
         code (-> req :params :code)
         user-info
         (when (and code oauth-redirect)
@@ -978,7 +978,7 @@
         (and email
              google-sub
              (empty?
-              (instant-user-model/get-by-email-or-google-sub
+              (sidekick-user-model/get-by-email-or-google-sub
                {:email email
                 :google-sub google-sub}))
              (not (flags/dashboard-signup-allowed? email)))
@@ -1001,7 +1001,7 @@
                     (not (:email_verified id-token)) "Could not verify email."
                     (not email) "Could not determine email."
                     (not google-sub) "Could not determine user info."
-                    (instant-oauth-redirect-model/expired? oauth-redirect) "Request is expired."
+                    (sidekick-oauth-redirect-model/expired? oauth-redirect) "Request is expired."
                     new-user-signup-blocked? dashboard-signup-denied-message
 
                     :else nil)]
@@ -1009,7 +1009,7 @@
       (oauth-callback-response {:error error})
       (if-let [user (upsert-user-from-google-sub! email google-sub)]
         (let [code (UUID/randomUUID)]
-          (instant-oauth-code-model/create! {:code code
+          (sidekick-oauth-code-model/create! {:code code
                                              :user-id (:id user)
                                              :redirect-path (:redirect_path oauth-redirect)})
           (oauth-callback-response {:code code
@@ -1019,12 +1019,12 @@
 
 (defn oauth-token-callback [req]
   (let [code (ex/get-param! req [:body :code] uuid-util/coerce)
-        oauth-code (instant-oauth-code-model/consume! {:code code})
+        oauth-code (sidekick-oauth-code-model/consume! {:code code})
         user-id (:user_id oauth-code)
-        {refresh-token-id :id} (instant-user-refresh-token-model/create!
+        {refresh-token-id :id} (sidekick-user-refresh-token-model/create!
                                 {:id (UUID/randomUUID)
                                  :user-id user-id})
-        user (instant-user-model/get-by-id! {:id user-id})]
+        user (sidekick-user-model/get-by-id! {:id user-id})]
     (response/ok {:token refresh-token-id
                   :redirect_path (:redirect_path oauth-code)
                   :user {:id (:id user)
@@ -1044,11 +1044,11 @@
 (defn checkout-session-post [req]
   (let [{{app-id :id app-title :title} :app
          {user-id :id user-email :email :as user} :user} (req->app-and-user! req)
-        {:keys [name]} (instant-subscription-model/get-by-app-id {:app-id app-id})
+        {:keys [name]} (sidekick-subscription-model/get-by-app-id {:app-id app-id})
         already-subscribed? (not (or (= name default-subscription) (nil? name)))
         _ (when already-subscribed?
-            (ex/throw-record-not-unique! :instant-subscription))
-        {customer-id :id} (instant-stripe-customer-model/get-or-create-for-user! {:user user})
+            (ex/throw-record-not-unique! :sidekick-subscription))
+        {customer-id :id} (sidekick-stripe-customer-model/get-or-create-for-user! {:user user})
         metadata {"app-id" app-id
                   "user-id" user-id
                   "subscription-type-id" plans/PRO_SUBSCRIPTION_TYPE}
@@ -1073,11 +1073,11 @@
 (defn org-checkout-session-post [req]
   (let [{{org-id :id org-title :title :as org} :org
          {user-id :id user-email :email} :user} (req->org-and-user! :collaborator req)
-        {:keys [name]} (instant-subscription-model/get-by-org-id {:org-id org-id})
+        {:keys [name]} (sidekick-subscription-model/get-by-org-id {:org-id org-id})
         already-subscribed? (not (or (= name default-subscription) (nil? name)))
         _ (when already-subscribed?
-            (ex/throw-record-not-unique! :instant-subscription))
-        {customer-id :id} (instant-stripe-customer-model/get-or-create-for-org! {:org org
+            (ex/throw-record-not-unique! :sidekick-subscription))
+        {customer-id :id} (sidekick-stripe-customer-model/get-or-create-for-org! {:org org
                                                                                  :user-email user-email})
         metadata {"org-id" org-id
                   "user-id" user-id
@@ -1103,7 +1103,7 @@
 
 (defn create-portal [req]
   (let [{{app-id :id} :app user :user} (req->app-and-user! req)
-        {customer-id :id} (instant-stripe-customer-model/get-or-create-for-user! {:user user})
+        {customer-id :id} (sidekick-stripe-customer-model/get-or-create-for-user! {:user user})
         session-params {"return_url" (config/stripe-return-url :app app-id)
                         "customer" customer-id}
         session (com.stripe.model.billingportal.Session/create ^Map session-params)]
@@ -1111,7 +1111,7 @@
 
 (defn org-create-portal [req]
   (let [{{org-id :id :as org} :org user :user} (req->org-and-user! :collaborator req)
-        {customer-id :id} (instant-stripe-customer-model/get-or-create-for-org!
+        {customer-id :id} (sidekick-stripe-customer-model/get-or-create-for-org!
                            {:org org
                             :user-email (:email user)})
         session-params {"return_url" (config/stripe-return-url :org org-id)
@@ -1122,7 +1122,7 @@
 (defn activate-self-hosted-app-subscription-post [req]
   (let [{{app-id :id} :app {user-id :id} :user} (req->app-and-user! req)]
     (assert-self-hosted-subscriptions-enabled!)
-    (instant-subscription-model/activate-self-hosted-app! {:app-id app-id
+    (sidekick-subscription-model/activate-self-hosted-app! {:app-id app-id
                                                            :user-id user-id})
     (response/ok {:ok true})))
 
@@ -1130,7 +1130,7 @@
   (let [{{org-id :id} :org {user-id :id} :user}
         (req->org-and-user! :collaborator req)]
     (assert-self-hosted-subscriptions-enabled!)
-    (instant-subscription-model/activate-self-hosted-org! {:org-id org-id
+    (sidekick-subscription-model/activate-self-hosted-org! {:org-id org-id
                                                            :user-id user-id})
     (response/ok {:ok true})))
 
@@ -1139,7 +1139,7 @@
         {subscription-name :name
          subscription-source :source
          stripe-subscription-id :stripe_subscription_id}
-        (instant-subscription-model/get-by-app-id {:app-id app-id})
+        (sidekick-subscription-model/get-by-app-id {:app-id app-id})
         {total-app-bytes :num_bytes} (app-model/app-usage {:app-id app-id})
         total-storage-bytes (:total_byte_size (app-file-model/get-app-usage app-id))]
     (response/ok {:subscription-name (or subscription-name default-subscription)
@@ -1185,7 +1185,7 @@
         {subscription-name :name
          subscription-source :source
          stripe-subscription-id :stripe_subscription_id}
-        (instant-subscription-model/get-by-org-id {:org-id org-id})
+        (sidekick-subscription-model/get-by-org-id {:org-id org-id})
         {total-app-bytes :num_bytes} (org-model/org-usage {:org-id org-id})
         total-storage-bytes (:total_byte_size (app-file-model/get-org-usage org-id))
         customer-balance (when stripe-subscription-id
@@ -1209,7 +1209,7 @@
 ;; Teams
 
 (defn team-member-invite-email [{:keys [invitee-email inviter-id type foreign-key]}]
-  (let [user (instant-user-model/get-by-id! {:id inviter-id})
+  (let [user (sidekick-user-model/get-by-id! {:id inviter-id})
         {sender-name :name sender-email :email} (config/team-email-sender)
         title (case type
                 :org (:title (org-model/get-by-id! {:id foreign-key}))
@@ -1316,14 +1316,14 @@
 (comment
   (def the-invite-id "2fc83c72-c43b-415e-8b8a-09061951ae52")
   (def i (member-invites-model/get-by-id! {:id the-invite-id}))
-  (def u (instant-user-model/get-by-email {:email (:invitee_email i)}))
+  (def u (sidekick-user-model/get-by-email {:email (:invitee_email i)}))
   (def r' (fixtures/mock-app-req {:id "_"} u))
   (def body {:invite-id the-invite-id})
   (team-member-invite-accept-post (assoc r' :body body))
   (with-pro-app-fixtures
     (fn [{:keys [app owner]}]
       (let [e "stopa@instantdb.com"
-            u (instant-user-model/get-by-email {:email e})
+            u (sidekick-user-model/get-by-email {:email e})
             i  (member-invites-model/create! {:app-id (:id app)
                                               :inviter-id (:id owner)
                                               :email e
@@ -1459,27 +1459,27 @@
 
 (defn personal-access-tokens-get [req]
   (let [{user-id :id} (req->auth-user! req)
-        personal-access-tokens (instant-personal-access-token-model/list-by-user-id! {:user-id user-id})]
-    (response/ok {:data (map instant-personal-access-token-model/format-token-for-api
+        personal-access-tokens (sidekick-personal-access-token-model/list-by-user-id! {:user-id user-id})]
+    (response/ok {:data (map sidekick-personal-access-token-model/format-token-for-api
                              personal-access-tokens)})))
 
 (defn personal-access-tokens-post [req]
   (let [{user-id :id} (req->auth-user! req)
         name (ex/get-param! req [:body :name] string-util/coerce-non-blank-str)
-        personal-access-token (instant-personal-access-token-model/create! {:user-id user-id
+        personal-access-token (sidekick-personal-access-token-model/create! {:user-id user-id
                                                                             :name name})]
-    (response/ok {:data (instant-personal-access-token-model/format-token-for-api
+    (response/ok {:data (sidekick-personal-access-token-model/format-token-for-api
                          personal-access-token)})))
 
 (defn personal-access-tokens-delete [req]
   (let [{user-id :id} (req->auth-user! req)
         id (ex/get-param! req [:params :id] uuid-util/coerce)]
-    (instant-personal-access-token-model/delete-by-id! {:id id :user-id user-id})
+    (sidekick-personal-access-token-model/delete-by-id! {:id id :user-id user-id})
     (response/ok {})))
 
 (comment
-  (def user (instant-user-model/get-by-email {:email "alex@instantdb.com"}))
-  (def refresh-token (instant-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id user)}))
+  (def user (sidekick-user-model/get-by-email {:email "alex@instantdb.com"}))
+  (def refresh-token (sidekick-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id user)}))
   (def headers {"authorization" (str "Bearer " (:id refresh-token))})
   (def record (personal-access-tokens-post {:headers headers :body {:name "Test Token"}}))
 
@@ -1857,8 +1857,8 @@
 
 (comment
   (def counters-app-id  #uuid "137ace7a-efdd-490f-b0dc-a3c73a14f892")
-  (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
-  (def r (instant-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id u)}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def r (sidekick-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id (:id u)}))
   (schema-model/schemas->ops
    true
    {:refs {}
@@ -2325,7 +2325,7 @@
 (defn cli-auth-register-post [_]
   (let [secret (UUID/randomUUID)
         ticket (UUID/randomUUID)]
-    (instant-cli-login-model/create!
+    (sidekick-cli-login-model/create!
      (aurora/conn-pool :write)
      {:secret secret
       :ticket ticket})
@@ -2334,22 +2334,22 @@
 (defn cli-auth-claim-post [req]
   (let [{user-id :id} (req->auth-user! req)
         ticket (ex/get-param! req [:body :ticket] uuid-util/coerce)]
-    (instant-cli-login-model/claim! (aurora/conn-pool :write) {:user-id user-id :ticket ticket})
+    (sidekick-cli-login-model/claim! (aurora/conn-pool :write) {:user-id user-id :ticket ticket})
     (response/ok {:ticket ticket})))
 
 (defn cli-auth-void-post [req]
   (let [_ (req->auth-user! req)
         ticket (ex/get-param! req [:body :ticket] uuid-util/coerce)]
-    (instant-cli-login-model/void! (aurora/conn-pool :write) {:ticket ticket})
+    (sidekick-cli-login-model/void! (aurora/conn-pool :write) {:ticket ticket})
     (response/ok {})))
 
 (defn cli-auth-check-post [req]
   (let [secret (ex/get-param! req [:body :secret] uuid-util/coerce)
-        cli-auth (instant-cli-login-model/use! (aurora/conn-pool :write) {:secret secret})
+        cli-auth (sidekick-cli-login-model/use! (aurora/conn-pool :write) {:secret secret})
         user-id (:user_id cli-auth)
-        refresh-token (instant-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id user-id})
+        refresh-token (sidekick-user-refresh-token-model/create! {:id (UUID/randomUUID) :user-id user-id})
         token (:id refresh-token)
-        {email :email} (instant-user-model/get-by-id! {:id user-id})
+        {email :email} (sidekick-user-model/get-by-id! {:id user-id})
         res {:token token :email email}]
     (posthog/capture! email
                       "auth:complete"
@@ -2362,7 +2362,7 @@
 (defn signout [req]
   (let [_user (req->auth-user! req) ;; just calling this for the error handling
         token (http-util/req->bearer-token! req)]
-    (instant-user-refresh-token-model/delete-by-id! {:id token})
+    (sidekick-user-refresh-token-model/delete-by-id! {:id token})
     (response/ok {})))
 
 (defn active-sessions-get [_]

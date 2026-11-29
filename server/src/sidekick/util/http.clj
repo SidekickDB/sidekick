@@ -2,7 +2,7 @@
   (:require
    [clojure.string :as string]
    [sidekick.flags :as flags]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.util.exception :as ex]
    [sidekick.util.token :as token-util]
    [sidekick.util.tracer :as tracer]
@@ -59,14 +59,14 @@
   "Extracts authenticated user from request. Returns nil if unauthenticated."
   [req]
   (when-let [refresh-token (req->bearer-token req)]
-    (instant-user-model/get-by-refresh-token {:refresh-token refresh-token
+    (sidekick-user-model/get-by-refresh-token {:refresh-token refresh-token
                                               :auth? true})))
 
 (defn req->auth-user!
   "Extracts authenticated user from request. Throws if unauthenticated."
   [req]
   (let [refresh-token (req->bearer-token! req)]
-    (instant-user-model/get-by-refresh-token! {:refresh-token refresh-token
+    (sidekick-user-model/get-by-refresh-token! {:refresh-token refresh-token
                                                :auth? true})))
 
 (defn req->app-and-user!

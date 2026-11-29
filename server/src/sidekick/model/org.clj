@@ -44,7 +44,7 @@
                                        :from [[:orgs :o]]
                                        :join [[:org-members :m] [:and
                                                                  [:= :m.org_id :o.id]]]
-                                       :left-join [[:instant-subscriptions :s] [:= :o.subscription-id :s.id]]
+                                       :left-join [[:sidekick-subscriptions :s] [:= :o.subscription-id :s.id]]
                                        :where [:= :m.user-id :?user-id]}]
                            [:app-membered {:select-distinct-on [[:o.id]
                                                                 :o.id
@@ -60,8 +60,8 @@
                                            :from [[:orgs :o]]
                                            :join [[:apps :a] [:= :a.org_id :o.id]
                                                   [:app_members :m] [:= :m.app-id :a.id]]
-                                           :left-join [[:instant-subscriptions :org-s] [:= :o.subscription-id :org-s.id]
-                                                       [:instant-subscriptions :app-s] [:= :app-s.app_id :a.id]]
+                                           :left-join [[:sidekick-subscriptions :org-s] [:= :o.subscription-id :org-s.id]
+                                                       [:sidekick-subscriptions :app-s] [:= :app-s.app_id :a.id]]
                                            :where [:and
                                                    [:= :m.user-id :?user-id]
                                                    [:= nil :a.deletion-marked-at]
@@ -97,8 +97,8 @@
                                    :from [[:apps :a]]
                                    :join [[:orgs :o] [:= :a.org_id :o.id]
                                           [:app_members :m] [:= :m.app-id :a.id]]
-                                   :left-join [[:instant-subscriptions :org-s] [:= :o.subscription-id :org-s.id]
-                                               [:instant-subscriptions :app-s] [:= :app-s.app_id :a.id]]
+                                   :left-join [[:sidekick-subscriptions :org-s] [:= :o.subscription-id :org-s.id]
+                                               [:sidekick-subscriptions :app-s] [:= :app-s.app_id :a.id]]
                                    :where [:and
                                            [:= :m.user-id :?user-id]
                                            [:= :o.id :?org-id]
@@ -123,7 +123,7 @@
     :from [[:org-members :m]]
     :join [[:orgs :o] [:= :m.org_id :o.id]
            [:org-members :m-user] [:= :m-user.org-id :o.id]
-           [:instant-users :u] [:= :m.user-id :u.id]]
+           [:sidekick-users :u] [:= :m.user-id :u.id]]
     :where [:and
             [:= :m-user.user-id :?user-id]
             [:= :o.id :?org-id]]}))
@@ -177,7 +177,7 @@
                                                  :paid]]
                                        :from [[:orgs :o]]
                                        :join [[:org-members :m] [:= :o.id :m.org-id]]
-                                       :left-join [[:instant-subscriptions :s] [:= :o.subscription-id :s.id]]
+                                       :left-join [[:sidekick-subscriptions :s] [:= :o.subscription-id :s.id]]
                                        :where [:and
                                                [:= :m.user-id :?user-id]
                                                [:= :o.id :?org-id]]}]
@@ -196,8 +196,8 @@
                                            :from [[:orgs :o]]
                                            :join [[:apps :a] [:= :a.org_id :o.id]
                                                   [:app_members :m] [:= :m.app-id :a.id]]
-                                           :left-join [[:instant-subscriptions :org-s] [:= :o.subscription-id :org-s.id]
-                                                       [:instant-subscriptions :app-s] [:= :app-s.app_id :a.id]]
+                                           :left-join [[:sidekick-subscriptions :org-s] [:= :o.subscription-id :org-s.id]
+                                                       [:sidekick-subscriptions :app-s] [:= :app-s.app_id :a.id]]
                                            :where [:and
                                                    [:= :o.id :?org-id]
                                                    [:= :m.user-id :?user-id]
@@ -325,7 +325,7 @@
                :from [[:app_members :am]]
                :join [[:org_members :om] [:= :am.user_id :om.user_id]
                       [:orgs :o] [:= :om.org_id :o.id]
-                      [:instant_subscriptions :org-s] [:= :o.subscription-id :org-s.id]]
+                      [:sidekick_subscriptions :org-s] [:= :o.subscription-id :org-s.id]]
                :where [:and
                        [:= :am.app_id :?app-id]
                        [:= :om.org_id :?org-id]
@@ -358,16 +358,16 @@
                [{:select [[[:json_agg [:json_build_object
                                        [:inline "id"] :m.id
                                        [:inline "email"] {:select :email
-                                                          :from :instant_users
-                                                          :where [:= :instant_users.id :m.user_id]}
+                                                          :from :sidekick_users
+                                                          :where [:= :sidekick_users.id :m.user_id]}
                                        [:inline "role"] :m.member_role]]]]
                  :from [[:app-member-dedupe-deletes :m]]}
                 :removed-app-members-already-on-paid-org]]
       :from :app-update
       :join [[:apps :a] [:= :a.id :app-update.id]
              [:orgs :o] [:= :o.id :app-update.org_id]]
-      :left-join [[:instant_subscriptions :app-s] [:= :a.subscription_id :app-s.id]
-                  [:instant_subscriptions :org-s] [:= :o.subscription-id :org-s.id]]})))
+      :left-join [[:sidekick_subscriptions :app-s] [:= :a.subscription_id :app-s.id]
+                  [:sidekick_subscriptions :org-s] [:= :o.subscription-id :org-s.id]]})))
 
 (defn transfer-app-to-org!
   "Transfers app to the given org. Does not do a permission check,
@@ -400,7 +400,7 @@
 (def pro-apps-subscriptions-q
   (uhsql/preformat
    {:select :app-s.*
-    :from [[:instant_subscriptions :app-s]]
+    :from [[:sidekick_subscriptions :app-s]]
     :join [[:apps :a] [:= :a.subscription_id :app-s.id]
            [:orgs :o] [:= :a.org_id :o.id]]
     :where [:and

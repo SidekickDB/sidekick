@@ -8,12 +8,12 @@ services:
     # firewalls such as ufw. See README.md to publish it anyway.
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the environment; see .env.example}
-      POSTGRES_USER: ${POSTGRES_USER:-instant}
-      POSTGRES_DB: ${POSTGRES_DB:-instant}
+      POSTGRES_USER: ${POSTGRES_USER:-sidekick}
+      POSTGRES_DB: ${POSTGRES_DB:-sidekick}
     volumes:
       - "backend-db:/var/lib/postgresql/data"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-instant}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-sidekick}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -102,8 +102,8 @@ services:
     environment:
       ACCESS_KEY: ${STORAGE_ACCESS_KEY:?set STORAGE_ACCESS_KEY in the environment; see .env.example (formerly MINIO_ROOT_USER)}
       SECRET_KEY: ${STORAGE_SECRET_KEY:?set STORAGE_SECRET_KEY in the environment; see .env.example (formerly MINIO_ROOT_PASSWORD)}
-      S3_BUCKET: ${S3_BUCKET:-instant-bucket}
-      S3_APP_BACKUPS_BUCKET: ${S3_APP_BACKUPS_BUCKET:-instant-backups}
+      S3_BUCKET: ${S3_BUCKET:-sidekick-bucket}
+      S3_APP_BACKUPS_BUCKET: ${S3_APP_BACKUPS_BUCKET:-sidekick-backups}
     entrypoint: >
       /bin/sh -c "
       set -e;
@@ -148,7 +148,7 @@ services:
       SIDEKICK_NREPL: ${SIDEKICK_NREPL:-}
       SWARM_SERVICE_NAME: server
       WAL_HISTORY_STORAGE: pg
-      DATABASE_URL: "postgresql://${POSTGRES_USER:-instant}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the environment; see .env.example}@postgres:5432/${POSTGRES_DB:-instant}?sslmode=disable"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-sidekick}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the environment; see .env.example}@postgres:5432/${POSTGRES_DB:-sidekick}?sslmode=disable"
       CONNECTION_POOL_SIZE: ${CONNECTION_POOL_SIZE:-20}
       SIDEKICK_BACKEND_URL: ${SERVER_URL:? example http://server.localhost}
       SIDEKICK_DASHBOARD_URL: ${DASHBOARD_URL:? example http://dash.localhost}
@@ -183,8 +183,8 @@ services:
       AWS_REGION: ${AWS_REGION:-us-east-1}
       S3_ENDPOINT: ${S3_ENDPOINT:-http://storage:9000}
       S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:? example http://storage.localhost}
-      S3_BUCKET: ${S3_BUCKET:-instant-bucket}
-      S3_APP_BACKUPS_BUCKET: ${S3_APP_BACKUPS_BUCKET:-instant-backups}
+      S3_BUCKET: ${S3_BUCKET:-sidekick-bucket}
+      S3_APP_BACKUPS_BUCKET: ${S3_APP_BACKUPS_BUCKET:-sidekick-backups}
       # RustFS 1.0.6 rejects uploads that carry Content-Encoding twice ("duplicate
       # header: content-encoding"). Backups set Content-Encoding: zstd, and the AWS
       # SDK's default checksum mode adds aws-chunked. when_required avoids that.

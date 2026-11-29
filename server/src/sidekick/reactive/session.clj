@@ -25,7 +25,7 @@
    [sidekick.model.app-admin-token :as app-admin-token-model]
    [sidekick.model.app-stream :as app-stream-model]
    [sidekick.model.app-user :as app-user-model]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.model.rule :as rule-model]
    [sidekick.model.sync-sub :as sync-sub-model]
    [sidekick.reactive.ephemeral :as eph]
@@ -163,7 +163,7 @@
         user        (when refresh-token
                       (app-user-model/get-by-refresh-token!
                        {:app-id app-id :refresh-token refresh-token}))
-        creator     (instant-user-model/get-by-app-id {:app-id app-id})
+        creator     (sidekick-user-model/get-by-app-id {:app-id app-id})
         admin?      (and admin-token
                          (boolean
                           (app-admin-token-model/fetch! {:app-id app-id

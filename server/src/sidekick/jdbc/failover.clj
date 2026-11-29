@@ -635,13 +635,13 @@
                    :primary-key [:id]}
                   {:tbl :schema_migrations
                    :primary-key [:version]}
-                  {:tbl :instant_oauth_redirects
+                  {:tbl :sidekick_oauth_redirects
                    :primary-key [:lookup_key]}
                   {:tbl :grabs
                    :primary-key [:id]}
                   {:tbl :app_authorized_redirect_origins
                    :primary-key [:id]}
-                  {:tbl :instant_users
+                  {:tbl :sidekick_users
                    :primary-key [:id]}
                   {:tbl :app_email_senders
                    :primary-key [:id]}
@@ -672,23 +672,23 @@
                    :primary-key [:token]}
                   {:tbl :app_user_refresh_tokens
                    :primary-key [:id]}
-                  {:tbl :instant_user_refresh_tokens
+                  {:tbl :sidekick_user_refresh_tokens
                    :primary-key [:id]}
-                  {:tbl :instant_user_magic_codes
+                  {:tbl :sidekick_user_magic_codes
                    :primary-key [:id]}
-                  {:tbl :instant_user_outreaches
+                  {:tbl :sidekick_user_outreaches
                    :primary-key [:user_id]}
                   {:tbl :app_user_magic_codes
                    :primary-key [:id]}
                   {:tbl :idents
                    :primary-key [:id]}
-                  {:tbl :instant_oauth_codes
+                  {:tbl :sidekick_oauth_codes
                    :primary-key [:lookup_key]}
-                  {:tbl :instant_profiles
+                  {:tbl :sidekick_profiles
                    :primary-key [:id]}
-                  {:tbl :instant_stripe_customers
+                  {:tbl :sidekick_stripe_customers
                    :primary-key [:id]}
-                  {:tbl :instant_subscription_types
+                  {:tbl :sidekick_subscription_types
                    :primary-key [:id]}
                   {:tbl :rules
                    :primary-key [:app_id]}
@@ -698,13 +698,13 @@
                    :primary-key [:id]}
                   {:tbl :attrs
                    :primary-key [:id]}
-                  {:tbl :instant_subscriptions
+                  {:tbl :sidekick_subscriptions
                    :primary-key [:id]}
-                  {:tbl :instant_cli_logins
+                  {:tbl :sidekick_cli_logins
                    :primary-key [:id]}
                   {:tbl :config
                    :primary-key [:k]}
-                  {:tbl :instant_personal_access_tokens
+                  {:tbl :sidekick_personal_access_tokens
                    :primary-key [:id]}])
 
 (def bytes-class (Class/forName "[B"))

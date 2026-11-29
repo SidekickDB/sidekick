@@ -7,7 +7,7 @@
    [sidekick.fixtures :refer [with-empty-app]]
    [sidekick.flags :as flags]
    [sidekick.model.app :as app-model]
-   [sidekick.model.instant-subscription :as instant-subscription-model]
+   [sidekick.model.sidekick-subscription :as sidekick-subscription-model]
    [sidekick.plans :as plans]
    [sidekick.util.exception :as ex]
    [sidekick.util.test :refer [instant-ex-data]]))
@@ -52,7 +52,7 @@
               (is (nil? (app-model/assert-write-allowed! app-id)))
               (is (nil? (app-model/assert-read-allowed! app-id))))))
         (testing "a free plan does not get the paid member feature"
-          (is (not (instant-subscription-model/plan-supports-members?
+          (is (not (sidekick-subscription-model/plan-supports-members?
                     {:subscription_type_id plans/FREE_SUBSCRIPTION_TYPE})))
-          (is (instant-subscription-model/plan-supports-members?
+          (is (sidekick-subscription-model/plan-supports-members?
                {:subscription_type_id plans/PRO_SUBSCRIPTION_TYPE})))))))

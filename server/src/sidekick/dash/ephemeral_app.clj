@@ -5,7 +5,7 @@
    [sidekick.flags :as flags]
    [sidekick.model.app :as app-model]
    [sidekick.model.app-admin-token :as app-admin-token-model]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.model.rule :as rule-model]
    [sidekick.model.schema :as schema-model]
    [sidekick.util.date :as date]
@@ -28,7 +28,7 @@
 
 (def ephemeral-creator
   (delay
-    (instant-user-model/get-by-email {:email ephemeral-creator-email})))
+    (sidekick-user-model/get-by-email {:email ephemeral-creator-email})))
 
 (defn create-with-id!
   [{:keys [id title]}]

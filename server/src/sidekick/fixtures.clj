@@ -10,10 +10,10 @@
             [sidekick.db.model.attr :as attr-model]
             [sidekick.model.app :as app-model]
             [sidekick.model.app-members :as instant-app-members]
-            [sidekick.model.instant-stripe-customer :as instant-stripe-customer-model]
-            [sidekick.model.instant-subscription :as instant-subscription-model]
-            [sidekick.model.instant-user :as instant-user-model]
-            [sidekick.model.instant-user-refresh-token :as instant-user-refresh-token-model]
+            [sidekick.model.sidekick-stripe-customer :as sidekick-stripe-customer-model]
+            [sidekick.model.sidekick-subscription :as sidekick-subscription-model]
+            [sidekick.model.sidekick-user :as sidekick-user-model]
+            [sidekick.model.sidekick-user-refresh-token :as sidekick-user-refresh-token-model]
             [sidekick.model.member-invites :as member-invites]
             [sidekick.model.org :as org-model]
             [sidekick.model.org-members :as instant-org-members]
@@ -32,9 +32,9 @@
    (java.io File)))
 
 (defn mock-app-req
-  ([a] (mock-app-req a (instant-user-model/get-by-id {:id (:creator_id a)})))
+  ([a] (mock-app-req a (sidekick-user-model/get-by-id {:id (:creator_id a)})))
   ([a u]
-   (let [r (instant-user-refresh-token-model/create! {:id (random-uuid) :user-id (:id u)})]
+   (let [r (sidekick-user-refresh-token-model/create! {:id (random-uuid) :user-id (:id u)})]
      {:headers {"authorization" (str "Bearer " (:id r))}
       :params {:app_id (:id a)}
       :body {}})))
@@ -84,14 +84,14 @@
         f (last args)]
     `(let [user-id# (random-uuid)
            email# (random-email)
-           user# (instant-user-model/create! (merge {:id user-id# :email email#}
+           user# (sidekick-user-model/create! (merge {:id user-id# :email email#}
                                                     ~user-params))
            token# (random-uuid)]
-       (instant-user-refresh-token-model/create! {:id token# :user-id user-id#})
+       (sidekick-user-refresh-token-model/create! {:id token# :user-id user-id#})
        (try
          (~f (assoc user# :refresh-token token#))
          (finally
-           (instant-user-model/delete-by-email! {:email email#}))))))
+           (sidekick-user-model/delete-by-email! {:email email#}))))))
 
 (defmacro with-org
   [& args]
@@ -109,10 +109,10 @@
                             ["update orgs set subscription_id = null where id = ?::uuid"
                              (:id org#)])
            (sql/do-execute! (aurora/conn-pool :write)
-                            ["delete from instant_subscriptions where org_id = ?::uuid"
+                            ["delete from sidekick_subscriptions where org_id = ?::uuid"
                              (:id org#)])
            (sql/do-execute! (aurora/conn-pool :write)
-                            ["delete from instant_stripe_customers where org_id = ?::uuid"
+                            ["delete from sidekick_stripe_customers where org_id = ?::uuid"
                              (:id org#)])
            (org-model/delete! {:org-id (:id org#)}))))))
 
@@ -224,7 +224,7 @@
                 :creator-id (:id owner)
                 :id app-id
                 :admin-token (random-uuid)})
-          stripe-customer (instant-stripe-customer-model/get-or-create-for-user! {:user owner})
+          stripe-customer (sidekick-stripe-customer-model/get-or-create-for-user! {:user owner})
           _ (stripe/add-payment-method-for-test-customer (:id stripe-customer))
           stripe-subscription-id (:id (stripe/create-pro-subscription {:customer-id (:id stripe-customer)
                                                                        :app app
@@ -232,7 +232,7 @@
                                                                        :free? free?
                                                                        :skip-billing-cycle-anchor? skip-billing-cycle-anchor?}))
           owner-req (mock-app-req app owner)
-          _ (instant-subscription-model/create!
+          _ (sidekick-subscription-model/create!
              {:user-id (:id owner)
               :app-id app-id
               :subscription-type-id 2 ;; Pro
@@ -267,8 +267,8 @@
                    :role role})
           owner-req (mock-app-req app owner)
           invitee-req (mock-app-req app invitee)
-          stripe-customer (instant-stripe-customer-model/get-or-create-for-user! {:user owner})
-          _ (instant-subscription-model/create!
+          stripe-customer (sidekick-stripe-customer-model/get-or-create-for-user! {:user owner})
+          _ (sidekick-subscription-model/create!
              {:user-id (:id owner)
               :app-id app-id
               :subscription-type-id plans/PRO_SUBSCRIPTION_TYPE
@@ -305,13 +305,13 @@
                       (fn [org]
                         (with-empty-app
                           (fn [app]
-                            (let [stripe-customer (instant-stripe-customer-model/get-or-create-for-org! {:org org
+                            (let [stripe-customer (sidekick-stripe-customer-model/get-or-create-for-org! {:org org
                                                                                                          :user-email (:email owner)})
                                   _ (stripe/add-payment-method-for-test-customer (:id stripe-customer))
                                   stripe-subscription-id (:id (stripe/create-pro-subscription {:customer-id (:id stripe-customer)
                                                                                                :app app
                                                                                                :user owner}))
-                                  subscription (instant-subscription-model/create! {:user-id (:id owner)
+                                  subscription (sidekick-subscription-model/create! {:user-id (:id owner)
                                                                                     :org-id (:id org)
                                                                                     :subscription-type-id plans/STARTUP_SUBSCRIPTION_TYPE
                                                                                     :stripe-customer-id (:id stripe-customer)

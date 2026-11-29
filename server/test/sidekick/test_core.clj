@@ -41,7 +41,7 @@
      ::bootstrap-config-app-lock
      conn
      ["SELECT pg_advisory_xact_lock(hashtext(?))"
-      "instant-config-bootstrap"])
+      "sidekick-config-bootstrap"])
     (when-not (app-model/get-by-id conn {:id config/instant-config-app-id})
       (config-app/create! conn {:id config/instant-config-app-id
                                 :creator-id test-user-id})))

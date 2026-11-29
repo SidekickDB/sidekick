@@ -365,7 +365,7 @@
 (defn aurora-config-from-database-url []
   (let [url (or (System/getenv "DATABASE_URL")
                 (some-> @config-map :database-url crypt-util/secret-value)
-                "jdbc:postgresql://localhost:5432/instant")]
+                "jdbc:postgresql://localhost:5432/sidekick")]
     (db-url->config url)))
 
 (defn aurora-config-from-cluster-id [application-name]

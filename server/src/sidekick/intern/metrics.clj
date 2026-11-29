@@ -65,7 +65,7 @@
                   COUNT(DISTINCT a.id) AS distinct_apps
                 FROM daily_app_transactions dat
                 JOIN apps a ON dat.app_id = a.id
-                LEFT JOIN instant_users u ON a.creator_id = u.id
+                LEFT JOIN sidekick_users u ON a.creator_id = u.id
                 WHERE dat.is_active
                       -- Exclude many-mini-apps
                       AND (a.org_id is NULL OR a.org_id != '301bf1e5-9872-44c9-888e-e78c525a0e70'::uuid)
@@ -92,7 +92,7 @@
                   COUNT(DISTINCT a.id) AS distinct_apps
                 FROM daily_app_transactions dat
                 JOIN apps a ON dat.app_id = a.id
-                LEFT JOIN instant_users u ON a.creator_id = u.id
+                LEFT JOIN sidekick_users u ON a.creator_id = u.id
                 WHERE dat.is_active
                       -- Exclude many-mini-apps
                       AND (a.org_id is NULL OR a.org_id != '301bf1e5-9872-44c9-888e-e78c525a0e70'::uuid)
@@ -137,7 +137,7 @@
                                                                     [:- :ds.analysis_date [:interval (str window-days " days")]]
                                                                     :ds.analysis_date]
                                     [:apps :a] [:= :dat.app_id :a.id]
-                                    [:instant_users :u] [:= :a.creator_id :u.id]]
+                                    [:sidekick_users :u] [:= :a.creator_id :u.id]]
                         :where
                         [:and
                          :dat.is_active
@@ -187,7 +187,7 @@
                                                                     [:date_trunc "month" :ds.analysis_date]
                                                                     :ds.analysis_date]
                                     [:apps :a] [:= :dat.app_id :a.id]
-                                    [:instant_users :u] [:= :a.creator_id :u.id]]
+                                    [:sidekick_users :u] [:= :a.creator_id :u.id]]
                         :where
                         [:and
                          :dat.is_active
@@ -222,7 +222,7 @@
                   COUNT(DISTINCT a.id) AS distinct_apps
                 FROM daily_app_transactions dat
                 JOIN apps a ON dat.app_id = a.id
-                LEFT JOIN instant_users u ON a.creator_id = u.id
+                LEFT JOIN sidekick_users u ON a.creator_id = u.id
                 WHERE dat.is_active
                       -- Exclude many-mini-apps
                       AND (a.org_id is NULL OR a.org_id != '301bf1e5-9872-44c9-888e-e78c525a0e70')
@@ -262,7 +262,7 @@
                 ["SELECT
                    DATE_TRUNC('day', (u.created_at at time zone 'UTC') at time zone 'America/Los_Angeles')::date AS signup_date,
                    COUNT(u.id) AS signup_count
-                 FROM instant_users u
+                 FROM sidekick_users u
                  WHERE u.created_at >= ?
                    AND u.created_at < ?
                    AND u.email NOT IN (SELECT unnest(?::text[]))
@@ -287,7 +287,7 @@
                  ["SELECT
                     DATE_TRUNC('week', (u.created_at at time zone 'UTC') at time zone 'America/Los_Angeles')::date AS week_start,
                     COUNT(u.id) AS signup_count
-                  FROM instant_users u
+                  FROM sidekick_users u
                   WHERE u.created_at >= ?
                     AND u.created_at <= ?
                     AND u.email NOT IN (SELECT unnest(?::text[]))

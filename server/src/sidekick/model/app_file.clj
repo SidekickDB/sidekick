@@ -241,7 +241,7 @@
                  [:agg.files_size :total_byte_size]
                  [:s.total :total_file_count]]
         :from [[:apps :a]]
-        :join [[:instant_users :u] [:= :a.creator_id :u.id]
+        :join [[:sidekick_users :u] [:= :a.creator_id :u.id]
                [:attr_sketches :s] [:and
                                     [:= :s.app_id :a.id]
                                     [:= :s.attr_id fm-attr]]

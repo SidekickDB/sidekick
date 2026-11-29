@@ -2,7 +2,7 @@
   (:require
    [sidekick.model.app :as app-model]
    [sidekick.model.app-members :as instant-app-members]
-   [sidekick.model.instant-subscription :as instant-subscription-model]
+   [sidekick.model.sidekick-subscription :as sidekick-subscription-model]
    [sidekick.model.org-members :as instant-org-members]
    [sidekick.util.coll :as ucoll]
    [sidekick.util.exception :as ex]))
@@ -76,9 +76,9 @@
                                   app-id
                                   role]}]
   (let [{app-creator-id :creator_id :as app} (app-model/get-by-id! {:id app-id})
-        app-subscription (instant-subscription-model/get-by-app-id {:app-id app-id})
+        app-subscription (sidekick-subscription-model/get-by-app-id {:app-id app-id})
         org-subscription (when-let [org-id (:org_id app)]
-                           (instant-subscription-model/get-by-org-id {:org-id org-id}))
+                           (sidekick-subscription-model/get-by-org-id {:org-id org-id}))
         app-member-role (if (= (:id user) app-creator-id)
                           {:role :owner}
                           (get-app-member-role app (:id user)))
@@ -91,8 +91,8 @@
                        (some-> app-member-role
                                :member
                                instant-app-members/created-before-free-teams-cutoff?)
-                       (instant-subscription-model/plan-supports-members? app-subscription)
-                       (instant-subscription-model/plan-supports-members? org-subscription)))
+                       (sidekick-subscription-model/plan-supports-members? app-subscription)
+                       (sidekick-subscription-model/plan-supports-members? org-subscription)))
 
               (and org-member-role
                    good-org-role?
@@ -100,7 +100,7 @@
                        (some-> org-member-role
                                :member
                                instant-org-members/created-before-free-teams-cutoff?)
-                       (instant-subscription-model/plan-supports-members? org-subscription))))
+                       (sidekick-subscription-model/plan-supports-members? org-subscription))))
           ;; This is the only success case. The user has access through
           ;; either the app or the org.
           {:app app :user user :role (max-role (:role app-member-role)

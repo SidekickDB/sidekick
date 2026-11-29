@@ -6,8 +6,8 @@
             [sidekick.db.model.attr :as attr-model]
             [sidekick.email-router :as email-router]
             [sidekick.model.app :as app-model]
-            [sidekick.model.instant-personal-access-token :as instant-personal-access-token-model]
-            [sidekick.model.instant-user :as instant-user-model]
+            [sidekick.model.sidekick-personal-access-token :as sidekick-personal-access-token-model]
+            [sidekick.model.sidekick-user :as sidekick-user-model]
             [sidekick.model.member-invites :as member-invites-model]
             [sidekick.model.oauth-app :as oauth-app-model]
             [sidekick.model.org :as org-model]
@@ -55,12 +55,12 @@
         (if-not (oauth-app-model/satisfies-scope? (:scopes access-token-record)
                                                   scope-str)
           (ex/throw-missing-scope! scope-str)
-          (instant-user-model/get-by-id! {:id (:user_id access-token-record)})))
+          (sidekick-user-model/get-by-id! {:id (:user_id access-token-record)})))
       (let [personal-access-token (if (token-util/is-personal-access-token? token)
                                     token
                                     ;; Backwards compatibility for tokens generated before 5/16/2025
                                     (token-util/->PersonalAccessToken (str token)))]
-        (instant-user-model/get-by-personal-access-token!
+        (sidekick-user-model/get-by-personal-access-token!
          {:personal-access-token personal-access-token})))))
 
 (defn req->superadmin-user-and-app! [scope role req]
@@ -74,7 +74,7 @@
   (let [token (http-util/req->bearer-token! req)]
     (if (or (token-util/is-platform-access-token? token)
             (token-util/is-personal-access-token? token)
-            (instant-user-model/get-by-personal-access-token
+            (sidekick-user-model/get-by-personal-access-token
              {:personal-access-token
               (token-util/->PersonalAccessToken (str token))}))
       (:app (req->superadmin-user-and-app! scope role req))
@@ -321,8 +321,8 @@
     (response/ok (merge plan plan-result))))
 
 (comment
-  (def user (instant-user-model/get-by-email {:email "stepan.p@gmail.com"}))
-  (def token (instant-personal-access-token-model/create! {:id (UUID/randomUUID)
+  (def user (sidekick-user-model/get-by-email {:email "stepan.p@gmail.com"}))
+  (def token (sidekick-personal-access-token-model/create! {:id (UUID/randomUUID)
                                                            :user-id (:id user)
                                                            :name "Test Token"}))
   (def headers {"authorization" (str "Bearer " (:token token))})

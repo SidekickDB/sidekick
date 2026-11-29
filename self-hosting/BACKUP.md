@@ -18,7 +18,7 @@ A deployment keeps its state in four places. A backup needs all of them.
 | What | Where | What is lost without it |
 |---|---|---|
 | Postgres | `backend-db` volume of the `postgres` service | Every app, user, schema, rule and row |
-| Uploaded files | `storage_data` volume of the `storage` service (RustFS), buckets `S3_BUCKET` (default `instant-bucket`) and `S3_APP_BACKUPS_BUCKET` (default `instant-backups`) | The files behind every `$files` entity, and the on-demand app backups |
+| Uploaded files | `storage_data` volume of the `storage` service (RustFS), buckets `S3_BUCKET` (default `sidekick-bucket`) and `S3_APP_BACKUPS_BUCKET` (default `sidekick-backups`) | The files behind every `$files` entity, and the on-demand app backups |
 | Server keys | `override.edn` in the `server_config` volume, mounted at `/app/resources/config` in the `server` container | See below |
 | Settings | `.env`, the compose files and, with Caddy, the `Caddyfile` | Your settings and credentials |
 
@@ -467,12 +467,12 @@ server keys are the Docker secret `server_config`, which you already keep (see
 [The server_config secret](README.md#the-server_config-secret-swarm)), and
 `docker compose` does not reach the services. Run the `pg_dump`, `pg_restore`
 and `psql` commands with
-`docker exec -i $(docker ps -q -f name=instant_postgres) sh -c '...'` on the
+`docker exec -i $(docker ps -q -f name=sidekick_postgres) sh -c '...'` on the
 node that runs Postgres, and scale the server to zero before restoring
-(`docker service scale instant_server=0`). The command can return while the
+(`docker service scale sidekick_server=0`). The command can return while the
 server's containers are still stopping (`swarm.yml` gives them 60 seconds), so
 before restoring, and wherever this guide stops the server, wait until
-`docker service ps instant_server` shows no task whose `CURRENT STATE` starts
+`docker service ps sidekick_server` shows no task whose `CURRENT STATE` starts
 with `Starting` or `Running`. Step 6 is needed there too, but the command its
 query prints is for the Compose files and cannot run on swarm: adapt it by
 stopping the Postgres service cleanly, running `pg_resetwal` with the same

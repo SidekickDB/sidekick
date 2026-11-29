@@ -1,11 +1,11 @@
-(ns sidekick.model.instant-user-test
+(ns sidekick.model.sidekick-user-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [sidekick.fixtures :refer [with-empty-app with-org with-user]]
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
-   [sidekick.model.instant-user :as instant-user]
-   [sidekick.model.instant-user-refresh-token :as instant-user-refresh-token]
+   [sidekick.model.sidekick-user :as sidekick-user]
+   [sidekick.model.sidekick-user-refresh-token :as sidekick-user-refresh-token]
    [sidekick.util.test :refer [perm-err?]]))
 
 (deftest disabled-dashboard-login-prevents-token-creation
@@ -17,7 +17,7 @@
          VALUES (?::uuid, ?::uuid, 'dashboard-login-disabled')"
         (random-uuid) (:id user)])
       (is (perm-err?
-           (instant-user-refresh-token/create!
+           (sidekick-user-refresh-token/create!
             {:id (random-uuid) :user-id (:id user)}))))))
 
 (deftest get-by-app-id
@@ -28,7 +28,7 @@
           (:id u)
           (fn [app]
             (is (= (:id u)
-                   (:id (instant-user/get-by-app-id {:app-id (:id app)})))))))
+                   (:id (sidekick-user/get-by-app-id {:app-id (:id app)})))))))
       (testing "works for apps on orgs"
         (with-org
           (:id u)
@@ -40,4 +40,4 @@
                                   (:id org)
                                   (:id app)])
                 (is (= (:id u)
-                       (:id (instant-user/get-by-app-id {:app-id (:id app)}))))))))))))
+                       (:id (sidekick-user/get-by-app-id {:app-id (:id app)}))))))))))))

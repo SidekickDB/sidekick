@@ -3,7 +3,7 @@
             [sidekick.jdbc.sql :as sql]
             [sidekick.util.json :as json]
             [next.jdbc :as next-jdbc]
-            [sidekick.model.instant-user :as instant-user-model]
+            [sidekick.model.sidekick-user :as sidekick-user-model]
             [sidekick.jdbc.aurora :as aurora]))
 
 (defn export-app [conn app-id]
@@ -68,7 +68,7 @@
         _ (println "Exported")
 
         _ (println (format "Fetch user by email = %s" local-user-email))
-        {user-id :id} (instant-user-model/get-by-email (aurora/conn-pool :write)
+        {user-id :id} (sidekick-user-model/get-by-email (aurora/conn-pool :write)
                                                        {:email local-user-email})
         _ (assert user-id (format "User with email %s not found" local-user-email))
         _ (println (format "Fetched user id = %s" user-id))

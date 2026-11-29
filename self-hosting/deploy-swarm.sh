@@ -86,4 +86,4 @@ EOF
 fi
 
 # shellcheck disable=SC2086
-printf '%s\n' "$config" | ssh $SSH_HOST 'docker stack deploy -c - instant'
+printf '%s\n' "$config" | ssh $SSH_HOST 'docker stack deploy -c - sidekick'

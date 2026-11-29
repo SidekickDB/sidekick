@@ -356,7 +356,7 @@
                          :transactions
                          :rules
                          :apps
-                         :instant_users
+                         :sidekick_users
                          :wal_logs
                          :wal_logs_0
                          :wal_logs_1

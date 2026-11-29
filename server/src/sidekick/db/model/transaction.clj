@@ -37,8 +37,8 @@
                            conn
                            (if (flags/enable-wal-entity-log? app-id)
                              ["with setting as materialized (
-                                 select set_config('instant.wal_msg_app_id', ?::text, true) as app_id_config,
-                                        set_config('instant.wal_msg_log_to_table', ?::text, true) as log_to_table_config
+                                 select set_config('sidekick.wal_msg_app_id', ?::text, true) as app_id_config,
+                                        set_config('sidekick.wal_msg_log_to_table', ?::text, true) as log_to_table_config
                                ),
                                tx as (
                                  insert into transactions (app_id) values (?::uuid) returning *
