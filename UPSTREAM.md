@@ -1550,6 +1550,12 @@ does not release, add it to `unavailableProjectBases`.
   written to the new project's `.env` with the server URL (`env.ts` appends
   the app's variables to that file), so `vercel-ai-sdk` and its preview use
   one value and its files get no second `apiURI`.
+- `client/packages/create-sidekick-app/src/backendConfig.ts`: the lines it adds
+  to a starter's `init` and the `sidekick.config.ts` it writes use the quote
+  style of the starter's own file (single quotes for `ai-chat` and
+  `vercel-ai-sdk`, whose Prettier config sets `singleQuote`), and
+  `sidekick.config.ts` exports a named `config`, which
+  `import/no-anonymous-default-export` accepts.
 - `client/packages/create-sidekick-app/src/index.ts`: after a `vercel-ai-sdk`
   scaffold it prints that a model provider key is needed and that the
   preview needs temporary apps enabled on the server.
@@ -1562,11 +1568,33 @@ does not release, add it to `unavailableProjectBases`.
 - `client/packages/create-sidekick-app/src/scaffold.ts`: the download
   fallback, reached only when a bundled template is missing, uses
   `SidekickDB/sidekick`.
+- `examples/ai-chat/package.json`, `examples/bun-react/package.json`,
+  `examples/vercel-ai-sdk/package.json`: tested ranges instead of `latest` or a
+  missing entry, so a new project installs, type-checks, builds, lints and
+  passes its Prettier check. `typescript` is `~6.0.3` in `ai-chat` and
+  `vercel-ai-sdk` (TypeScript 7 has no compiler API for typescript-eslint, and
+  with 5.9 `ai-chat`'s `schema-display.tsx` fails its type check) and `^5.9.3`
+  in `bun-react` (6.0 and 7 reject its `baseUrl`). In `ai-chat` the model
+  providers and `@ai-sdk/react` are on the 3.x line that matches its `ai ^6`,
+  and `@types/node` is `^22`; in `vercel-ai-sdk` `ai` and the `@ai-sdk/*`
+  packages are on the majors it is tested with (`ai ^7`, `@ai-sdk/* ^4`).
+  `prettier` is exactly `3.8.1` in both AI starters, since its output changes
+  between minor versions; `pnpm-lock.yaml` is in their `.prettierignore`, and
+  the files Prettier 3.8.1 reported are formatted (both `README.md` files,
+  `ai-chat`'s `src/app/globals.css`, `vercel-ai-sdk`'s `eslint.config.mjs` and
+  `src/app/page.tsx`).
+- `examples/ai-chat/src/components/ai-elements/reasoning.tsx`: `Streamdown` no
+  longer gets the props meant for `CollapsibleContent`; its types reject
+  `dir`.
 - `examples/ai-chat/src/lib/mockModel.ts`: the `User-Agent` of its Wikipedia
   requests names SidekickDB's repository, not Instant.
 - `examples/bun-react`: `@sidekickdb/react` is `latest`, and `bun.lock` is
   deleted: it resolved upstream's packages, and the tool deletes lockfiles
   from a new project anyway.
+- `examples/vercel-ai-sdk/src/app/preview/[subdomain]/page.tsx`: the preview
+  component is derived with `useMemo` instead of set from an effect
+  (`react-hooks/set-state-in-effect`), and an unused `eslint-disable` line is
+  gone from `src/components/Preview.tsx`, so `eslint .` passes.
 - `examples/vercel-ai-sdk/src/lib/refreshPreviewApp.ts`: one refresh per chat
   at a time in the process, so overlapping requests create one temporary app;
   `src/app/api/refresh-app/route.ts` answers a refused creation with the
@@ -1581,7 +1609,9 @@ offered base is not bundled). Keep `bun-react` on `latest` and delete
 bundled, the `.env` handling for a starter that reads `apiURI` from the
 environment, and the preview's single refresh and error message (take
 upstream's change to those files and keep the marked lines); keep the
-`User-Agent` edit in `ai-chat`.
+`User-Agent` edit in `ai-chat`. Keep SidekickDB's pinned versions in the
+starters' `package.json` unless upstream's are newer and the starter still
+installs, type-checks, builds, lints and passes its Prettier check with them.
 
 ### Brand: READMEs, package descriptions, CLI text and starters
 
