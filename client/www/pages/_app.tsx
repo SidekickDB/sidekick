@@ -155,7 +155,7 @@ function FavIconMeta() {
         sizes="128x128"
       />
       <meta name="application-name" content="SidekickDB" />
-      <meta name="msapplication-TileColor" content="#FFFFFF" />
+      <meta name="msapplication-TileColor" content="#0d1117" />
       <meta
         name="msapplication-TileImage"
         content="/img/icon/mstile-144x144.png"

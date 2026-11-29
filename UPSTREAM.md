@@ -1292,12 +1292,16 @@ project as SidekickDB:
 - `client/packages/core/src/devtool.ts` (the devtool button), the icons in
   `client/www/public/img/icon/`, `client/www/lib/ogImage.tsx` (Open Graph
   images), the copy in
-  `client/sandbox/react-nextjs/components/EphemeralAppPage.tsx` and the
-  diagram `client/www/public/readmes/compression.svg` show SidekickDB's square
+  `client/sandbox/react-nextjs/components/EphemeralAppPage.tsx`, the two in
+  `client/www/components/product/database/ArchDiagramAnimated.tsx` (the
+  "Add SidekickDB" button and the diagram's centre) and the diagram
+  `client/www/public/readmes/compression.svg` show SidekickDB's square
   mark (`brand/mark.svg`, `brand/mark-on-light.svg`, `brand/mark-on-dark.svg`)
   instead of Instant's black square with a white bar. The devtool button has
   no background, so the tile's rounded corners show the page. `logo-512.svg`
-  and `favicon-96x96.svg` are the tile at those sizes; the PNG favicons,
+  and `favicon-96x96.svg` are the tile at those sizes (with a `SidekickDB:`
+  comment), the tiles' colour (`msapplication-TileColor`) is the tile's
+  `#0d1117`; the PNG favicons,
   touch icons and tiles are rendered from `brand/mark.svg` by
   `scripts/brand/render-icons.sh` (same names and pixel sizes);
   `img/icon/logo_with_text.svg` and `public/readmes/logo_with_text_*.svg`
