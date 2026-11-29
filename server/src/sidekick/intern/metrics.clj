@@ -4,8 +4,6 @@
   To use for Investor Updates: 
    Most of the time you can load: http://instantdb.com/intern/investor_updates
   
-   You can also change up the queries locally and run the `save-pngs` comment below.
-  
   We define active devs as someone who:
   
   * Has made at least 1 transaction in the time period.
@@ -21,7 +19,6 @@
    [incanter.core :as i]
    [incanter.charts :as charts]
    [sidekick.util.exception :as ex]
-   [clojure.java.shell :as shell]
    [honey.sql :as hsql]
    [sidekick.util.date :as date])
   (:import
@@ -590,5 +587,3 @@
               :monthly-active-apps monthly-active-apps}
      :monthly-active-apps-mom (mom-growth monthly-stats :distinct_apps)
      :monthly-active-devs-mom (mom-growth monthly-stats :distinct_users)}))
-
-;; save-pngs
