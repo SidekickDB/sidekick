@@ -69,7 +69,7 @@ Do not run `pnpm build` to check your work. I'm running a live server and doing
 doing `pnpm exec tsc --noEmit 2>&1`
 
 # Updating Rules
-Whenever working with the instant-rules (./client/www/lib/intern/instant-rules.md) keep the following in mind:
+Whenever working with the agent rules (./client/www/lib/intern/sidekick-rules.md) keep the following in mind:
 
 ## Be concise but helpful
 The agent rules are meant to give context to LLM agents about how to correctly use

@@ -272,7 +272,7 @@
      :links links}))
 
 ;; SidekickDB: the schema messages link to this server's dashboard
-;; (upstream links to Instant's hosted dashboard).
+;; (upstream links to its hosted dashboard).
 (defn schema-explorer-url []
   (str (config/dashboard-origin) "/dash?s=main&t=explorer"))
 

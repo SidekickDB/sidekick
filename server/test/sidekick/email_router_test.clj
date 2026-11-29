@@ -87,6 +87,7 @@
 ;; SidekickDB: every row of the provider decision that send-structured!
 ;; dispatches on.
 (deftest provider-decision
+  (is (= {} email-router/sendgrid-froms))
   (doseq [[desc {:keys [provider resend sendgrid postmark hosted from]} want]
           [["explicit resend" {:provider :resend :postmark true} :resend]
            ["explicit sendgrid" {:provider :sendgrid :postmark true} :sendgrid]
@@ -94,8 +95,10 @@
            ["resend token only" {:resend true} :resend]
            ["sendgrid token without postmark" {:sendgrid true :resend true} :sendgrid]
            ["postmark and sendgrid tokens" {:sendgrid true :postmark true} :postmark]
-           ["hosted flag, address in sendgrid-froms" {:postmark true :hosted true
-                                                      :from (first (keys email-router/sendgrid-froms))} :sendgrid-hosted]
+           ;; SidekickDB: sendgrid-froms is empty, so the hosted flag never
+           ;; picks :sendgrid-hosted (upstream: its own senders did).
+           ["hosted flag, upstream's sender address" {:postmark true :hosted true
+                                                      :from "verify@dash-pm.example.com"} :postmark]
            ["hosted flag, other address" {:postmark true :hosted true} :postmark]
            ["unrecognised provider name falls through" {:provider :mailgun :resend true} :resend]
            ["nothing configured" {} :postmark]]]

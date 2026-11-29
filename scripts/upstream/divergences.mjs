@@ -57,6 +57,14 @@ const SPLIT = {
           )
         ? "brand"
         : "removed-hosting",
+  // Moves the rules files and sandbox routes, and deletes upstream's site
+  // services and company pages.
+  176: (file) =>
+    /^(client\/www\/(lib\/intern\/(instant|sidekick)-rules\.md|data\/tutorial-snippets\/|scripts\/gen-llm-rules\.ts|__tests__\/docs-samples\.test\.ts)|client\/sandbox\/(task-tracker|react-nextjs\/(app|pages\/play\/ai-echo))|client\/packages\/mcp\/|(client\/)?dev-llm-rules\.md|scripts\/upstream\/(rename|check)\.mjs)/.test(
+      file,
+    )
+      ? "rename"
+      : "removed-site-pages",
 };
 
 /**

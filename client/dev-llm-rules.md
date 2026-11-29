@@ -60,8 +60,7 @@ Next.js 15+ app serving the SidekickDB dashboard and docs.
 - **`docs/`** - Markdown-based documentation (auth guides, database, storage, permissions, InstaQL, InstaML, CLI, backend, HTTP API, patterns, common mistakes)
 - **`product/`** - Product feature pages (database, auth, storage, sync, admin-sdk)
 - **`examples/`** - Code examples showcase
-- **`recipes/`** - Interactive examples (todos, auth, cursors, etc.)
-- **`intern/`** - Internal tools (docs feedback dashboard, chat, investor updates)
+- **`intern/`** - Internal tools (storage, restore, deployment settings, chat)
 - **`labs/`** - Experimental features
 - **`api/`** - API routes (OG image generation, chat)
 - **`_devtool/`** - Development tool interface
@@ -81,7 +80,7 @@ Next.js 15+ app serving the SidekickDB dashboard and docs.
 
 - **`hooks/`** - Custom React hooks (`useDashFetch`, `useExplorerState`, `useOrgPaid`, `useLocalStorage`, `useMonacoJsonSchema`, etc.)
 - **`product/`** - Feature-specific utilities and examples
-- **`intern/`** - Internal tools config, docs feedback system, `instant-rules.md` (LLM rules)
+- **`intern/`** - Internal tools config, `sidekick-rules.md` (LLM rules)
 - **`types.ts`**, **`contexts.ts`**, **`format.ts`**, **`markdoc.ts`**, **`monaco.ts`** - Shared utilities
 
 ### Other www directories

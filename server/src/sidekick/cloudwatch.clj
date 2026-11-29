@@ -91,7 +91,7 @@
                    (.timestamp recorded-at)
                    (.build))
          request (-> (PutMetricDataRequest/builder)
-                     (.namespace "Instant")
+                     (.namespace "SidekickDB")
                      (.metricData (ucoll/array-of MetricDatum [datum]))
                      (.build))]
      (.putMetricData client ^PutMetricDataRequest request))))
