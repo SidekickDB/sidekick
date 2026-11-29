@@ -95,7 +95,7 @@ The rest of this README uses `db.webhooks` in examples. The same methods exist o
 
 The one-liner for handling an incoming webhook. It:
 
-1. Verifies the `Instant-Signature` header against the raw body.
+1. Verifies the `Sidekick-Signature` header against the raw body.
 2. Fetches the records via the short-lived `payloadUrl` + JWT in the body.
 3. Dispatches each record to the matching handler.
 
@@ -225,7 +225,7 @@ Same resolution rules and concurrency model as `processRequest`: handlers run in
 
 ## `validate(signatureHeader, body, opts?)`
 
-Parses an `Instant-Signature` header, verifies it against the body, and returns the `{ payloadUrl, token }` you'd use to fetch the records. Throws if the signature doesn't validate, is older than `opts.tolerance` (default 300 seconds), or the body isn't the expected shape.
+Parses a `Sidekick-Signature` header, verifies it against the body, and returns the `{ payloadUrl, token }` you'd use to fetch the records. Throws if the signature doesn't validate, is older than `opts.tolerance` (default 300 seconds), or the body isn't the expected shape.
 
 ```ts
 const { payloadUrl, token } = await db.webhooks.validate(
@@ -239,7 +239,7 @@ const { payloadUrl, token } = await db.webhooks.validate(
 
 ## `validateRequest(req, opts?)`
 
-Convenience wrapper around `validate`: pulls `instant-signature` and the body off a Web `Request` for you.
+Convenience wrapper around `validate`: pulls `sidekick-signature` and the body off a Web `Request` for you.
 
 ```ts
 const { payloadUrl, token } = await db.webhooks.validateRequest(req);

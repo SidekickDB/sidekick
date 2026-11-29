@@ -49,6 +49,6 @@ export function init<
   },
 ): InstantNextDatabase<Schema, UseDates> {
   return new InstantNextDatabase<Schema, UseDates>(config, {
-    '@instantdb/react': version,
+    '@sidekickdb/react': version,
   });
 }

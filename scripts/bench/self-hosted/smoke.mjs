@@ -4,7 +4,7 @@
 //     --api http://127.0.0.1:8888 --mode self-hosted|default \
 //     --server-container <id>
 //
-// - headers:  GET / carries X-Instant-Server-Hostname in the default mode
+// - headers:  GET / carries X-Sidekick-Server-Hostname in the default mode
 //             (development behaviour) and not in the self-hosted mode;
 // - presence: two sessions join one room and each sees the other;
 // - streams:  one session writes a stream, a second session reads it back;
@@ -151,11 +151,11 @@ const app = await createApp(apiURI, {
 await check('headers', async () => {
   const res = await fetch(`${apiURI}/`);
   await res.text();
-  const host = res.headers.get('x-instant-server-hostname');
+  const host = res.headers.get('x-sidekick-server-hostname');
   const expected = args.mode === 'default';
   if (Boolean(host) !== expected) {
     throw new Error(
-      `X-Instant-Server-Hostname ${host ? 'present' : 'absent'} in ${args.mode} mode`,
+      `X-Sidekick-Server-Hostname ${host ? 'present' : 'absent'} in ${args.mode} mode`,
     );
   }
   return { dev_headers: Boolean(host) };

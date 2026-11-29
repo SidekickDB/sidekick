@@ -150,7 +150,7 @@ function init<
     UseDates,
     InstantConfig<Schema, UseDates>
   >(configStrict, {
-    '@instantdb/react': version,
+    '@sidekickdb/react': version,
   });
 }
 

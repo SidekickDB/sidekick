@@ -456,7 +456,7 @@ export function init<
   },
 ): InstantSvelteDatabase<Schema, UseDates> {
   const coreDb = core_init<Schema, UseDates>(config, undefined, undefined, {
-    '@instantdb/svelte': version,
+    '@sidekickdb/svelte': version,
   });
   return new InstantSvelteDatabase<Schema, UseDates>(coreDb);
 }

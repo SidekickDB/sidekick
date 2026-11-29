@@ -457,7 +457,7 @@ export function init<
   },
 ): InstantSolidDatabase<Schema, UseDates> {
   const coreDb = core_init<Schema, UseDates>(config, undefined, undefined, {
-    '@instantdb/solidjs': version,
+    '@sidekickdb/solidjs': version,
   });
   return new InstantSolidDatabase<Schema, UseDates>(coreDb);
 }

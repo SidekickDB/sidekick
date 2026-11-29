@@ -320,10 +320,10 @@ async function jsonFetch<T>(
 ): Promise<T> {
   const headers = {
     ...(init?.headers || {}),
-    'Instant-Platform-Version': version,
-    'Instant-Core-Version': coreVersion,
-    'X-Instant-Source': 'platform-sdk',
-    'X-Instant-Version': version,
+    'Sidekick-Platform-Version': version,
+    'Sidekick-Core-Version': coreVersion,
+    'X-Sidekick-Source': 'platform-sdk',
+    'X-Sidekick-Version': version,
   };
   const res = await fetch(input, { ...init, headers });
   if (res.status === 200) {
