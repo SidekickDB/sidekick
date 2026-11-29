@@ -19,7 +19,7 @@ Go to the OAuth Apps page of your dashboard to create a new OAuth client id.
 First you'll need to create a page that you can redirect to complete the OAuth flow. It should live on the same domain as the page where you're originating the OAuth flow:
 
 ```tsx
-// oauth/instant/redirect.tsx
+// oauth/sidekick/redirect.tsx
 import { OAuthHandler } from '@sidekickdb/platform';
 import { useEffect } from 'react';
 
@@ -28,7 +28,7 @@ const oauthHandler = new OAuthHandler({
   clientId: 'YOUR_CLIENT_ID',
   // Be sure the redirectUri matches one of the authorized redirect uris
   // in your OAuth App client config on the SidekickDB dashboard.
-  redirectUri: 'https://example.com/oauth/instant/redirect',
+  redirectUri: 'https://example.com/oauth/sidekick/redirect',
   // URL of your SidekickDB server. Required: there is no default.
   apiURI: 'https://sidekick.example.com',
 });
@@ -60,7 +60,7 @@ const handler = new OAuthHandler({
   clientId: 'YOUR_CLIENT_ID',
   // Be sure the redirectUri matches one of the authorized redirect uris
   // in your OAuth App client config on the SidekickDB dashboard.
-  redirectUri: 'https://example.com/oauth/instant/redirect',
+  redirectUri: 'https://example.com/oauth/sidekick/redirect',
   // URL of your SidekickDB server. Required: there is no default.
   apiURI: 'https://sidekick.example.com',
 });

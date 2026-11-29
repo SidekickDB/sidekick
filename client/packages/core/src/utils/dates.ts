@@ -1,18 +1,18 @@
 import { pgTimezoneMatch, pgTimezoneAbbrevs } from './pgtime.ts';
 
 // Date parsing functions
-function zonedDateTimeStrToInstant(s) {
+function zonedDateTimeStrToDate(s) {
   return new Date(s);
 }
 
-function localDateTimeStrToInstant(s) {
+function localDateTimeStrToDate(s) {
   // Parse as UTC since there's no timezone info
   return new Date(s + 'Z');
 }
 
 const localDateStrRe = /^(\d+)[\./-](\d+)[\./-](\d+)$/;
 
-function localDateStrToInstant(s) {
+function localDateStrToDate(s) {
   const match = s.match(localDateStrRe);
   if (!match) {
     return null;
@@ -31,14 +31,14 @@ function localDateStrToInstant(s) {
 }
 
 // Custom date formatters
-function offioDateStrToInstant(s) {
+function offioDateStrToDate(s) {
   // Format: "yyyy-MM-dd HH:mm:ss"
   // Treat as UTC
   const [datePart, timePart] = s.split(' ');
   return new Date(datePart + 'T' + timePart + 'Z');
 }
 
-function zenecaDateStrToInstant(s) {
+function zenecaDateStrToDate(s) {
   // Format: "yyyy-MM-dd HH:mm:ss.n"
   // Treat as UTC
   const [datePart, timeWithNanos] = s.split(' ');
@@ -46,12 +46,12 @@ function zenecaDateStrToInstant(s) {
   return new Date(datePart + 'T' + timeWithNanos + 'Z');
 }
 
-function rfc1123ToInstant(s) {
+function rfc1123ToDate(s) {
   // RFC 1123 format is natively supported by Date constructor
   return new Date(s);
 }
 
-function dowMonDayYearStrToInstant(s) {
+function dowMonDayYearStrToDate(s) {
   // Format: "EEE MMM dd yyyy" (e.g., "Wed Jan 15 2025")
 
   //Only parse if the string is in the correct format
@@ -76,7 +76,7 @@ function dowMonDayYearStrToInstant(s) {
   );
 }
 
-function iso8601IncompleteOffsetToInstant(s) {
+function iso8601IncompleteOffsetToDate(s) {
   // Format: "2025-01-02T00:00:00-08" (missing minutes in timezone offset)
   // Convert to proper ISO 8601 format by adding ":00" to the timezone offset
   const regex = /^(.+T.+)([+-])(\d{2})$/;
@@ -91,7 +91,7 @@ function iso8601IncompleteOffsetToInstant(s) {
   return null;
 }
 
-function iso8601SingleDigitToInstant(s) {
+function iso8601SingleDigitToDate(s) {
   // Format: "2025-11-2T00:00:00.000Z" or "2025-1-2T00:00:00Z" (single-digit month/day)
   // Also handles space separator: "2025-1-2 00:00:00"
   // Also handles single-digit hours/minutes/seconds: "2026-04-28T04:7:00.000Z"
@@ -119,7 +119,7 @@ function iso8601SingleDigitToInstant(s) {
   return null;
 }
 
-function usDateTimeStrToInstant(s) {
+function usDateTimeStrToDate(s) {
   // Format: "M/d/yyyy, h:mm:ss a" (e.g., "8/4/2025, 11:02:31 PM")
   const [datePart, timePart] = s.split(', ');
   const [month, day, year] = datePart.split('/').map(Number);
@@ -147,7 +147,7 @@ function usDateTimeStrToInstant(s) {
 }
 
 // https://www.postgresql.org/docs/17/datatype-datetime.html#DATATYPE-DATETIME-SPECIAL-VALUES
-function specialStrToInstant(s: string) {
+function specialStrToDate(s: string) {
   switch (s) {
     case 'epoch':
       return new Date(0);
@@ -162,7 +162,7 @@ function specialStrToInstant(s: string) {
   }
 }
 
-function pgTimezoneStrToInstant(s: string) {
+function pgTimezoneStrToDate(s: string) {
   const match = s.match(pgTimezoneMatch);
   if (!match) {
     return null;
@@ -178,18 +178,18 @@ function pgTimezoneStrToInstant(s: string) {
 
 // Array of parsers
 const dateParsers = [
-  localDateStrToInstant,
-  zenecaDateStrToInstant,
-  dowMonDayYearStrToInstant,
-  usDateTimeStrToInstant,
-  localDateTimeStrToInstant,
-  iso8601IncompleteOffsetToInstant,
-  offioDateStrToInstant,
-  zonedDateTimeStrToInstant,
-  specialStrToInstant,
-  pgTimezoneStrToInstant,
-  iso8601SingleDigitToInstant,
-  rfc1123ToInstant,
+  localDateStrToDate,
+  zenecaDateStrToDate,
+  dowMonDayYearStrToDate,
+  usDateTimeStrToDate,
+  localDateTimeStrToDate,
+  iso8601IncompleteOffsetToDate,
+  offioDateStrToDate,
+  zonedDateTimeStrToDate,
+  specialStrToDate,
+  pgTimezoneStrToDate,
+  iso8601SingleDigitToDate,
+  rfc1123ToDate,
 ];
 
 // Try to parse with a specific parser
@@ -207,22 +207,22 @@ function tryParseDateString(parser, s: string) {
 }
 
 // Try all parsers until one succeeds
-function dateStrToInstant(s) {
+function dateStrToDate(s) {
   for (const parser of dateParsers) {
-    const instant = tryParseDateString(parser, s);
-    if (instant) {
-      return instant;
+    const date = tryParseDateString(parser, s);
+    if (date) {
+      return date;
     }
   }
   return null;
 }
 
 // Parse JSON string and then try date parsing
-function jsonStrToInstant(maybeJson: string) {
+function jsonStrToDate(maybeJson: string) {
   try {
     const s = JSON.parse(maybeJson);
     if (typeof s === 'string') {
-      return dateStrToInstant(s);
+      return dateStrToDate(s);
     }
     return null;
   } catch (e) {
@@ -244,7 +244,7 @@ export function coerceToDate(x: unknown): Date | null | undefined {
   }
   if (typeof x === 'string') {
     const result =
-      dateStrToInstant(x) || jsonStrToInstant(x) || dateStrToInstant(x.trim());
+      dateStrToDate(x) || jsonStrToDate(x) || dateStrToDate(x.trim());
     if (!result) {
       throw new Error(`Unable to parse \`${x}\` as a date.`);
     }

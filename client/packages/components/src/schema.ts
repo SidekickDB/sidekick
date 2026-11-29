@@ -137,7 +137,7 @@ function nameComparator(a: { name: string }, b: { name: string }) {
 }
 
 // attrsToSchema
-// Converts attrs to the instant API schema format
+// Converts attrs to the SidekickDB API schema format
 // Make sure any changes here match changes to sidekick.model.schema in Clojure
 
 // Helpers
@@ -216,7 +216,7 @@ function getFwdLabel(attr: DBAttr) {
 }
 
 // Make sure any changes here match changes to sidekick.model.schema in Clojure
-// Converts attrs to the instant API schema format
+// Converts attrs to the SidekickDB API schema format
 export function attrsToSchema(attrs: DBAttr[]): SidekickAPIPlatformSchema {
   const filteredAttrs = removeHidden(attrs).map(transformFilesUrlAttr);
 

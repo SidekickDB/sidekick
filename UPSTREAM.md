@@ -799,11 +799,11 @@ Runner forms: `npx @sidekickdb/cli`, `pnpm dlx --package=@sidekickdb/cli sidekic
 `pnpx --package=@sidekickdb/cli sidekick-cli`, `bunx --package=@sidekickdb/cli sidekick-cli`.
 
 Old names that stay on purpose: the lines in the `ALLOWLIST` of
-`scripts/upstream/rename.mjs` (an upstream pull request cited in a comment,
-the benchmark's check that an old route is gone, the one-time migration lines
-that read the storage names of earlier releases to move their data, see
-"Storage names" below and `client/packages/core/src/storeMove.ts`), the
-dashboard's move of its localStorage keys (`moveOldLocalStorageKeys` in
+`scripts/upstream/rename.mjs` (the benchmark's check that an old route is
+gone, the self-hosting upgrade steps and stale-bucket checks, the one-time
+migration lines that read the storage names of earlier releases to move their
+data, see "Storage names" below and `client/packages/core/src/storeMove.ts`),
+the dashboard's move of its localStorage keys (`moveOldLocalStorageKeys` in
 `client/www/lib/config.ts`, which no rule touches), and what the identifier
 rules leave by design (see "SDK identifiers" below: the English word,
 `InstantDB` on its own). `GUARDS` is empty. An `ALLOWLIST` entry protects its
@@ -927,6 +927,35 @@ rule leaves the English word and a point in time (`instantly`,
 entities are renamed too (`sidekickTokens`); it is private and holds no
 deployed data. The CLI's Effect tag
 ids are `sidekick-cli/new/...` (`cli-effect-tag`).
+
+The rest of the old name in `client/packages/` (and the architecture diagram
+of the site) goes by `CLIENT_TEXT_RULES` in `scripts/upstream/rename.mjs`,
+each an exact phrase or name, so a new upstream sentence is left for the
+old-name check instead of being guessed at:
+
+| Upstream | SidekickDB | Rule |
+|---|---|---|
+| the product named in comments, docs comments, READMEs and example titles ("connection status changes to Instant", "Where Instant POSTs", "Updates instantly", `<title>Instant Core ...`) | SidekickDB, the server or the dashboard; "Updates in real time" (the phrases in `CLIENT_PROSE`) | `client-prose` |
+| `// https://github.com/instantdb/instant/pull/505` (`cli/src/index.ts`) | `// upstream pull request #505` | `client-prose` |
+| the link to upstream's private repository in `core/src/store.ts` | removed; the comment around it stays | `private-link` |
+| sample names `my-instant-app-id`, `instant-rn-demo`, `oauth/instant/redirect`, `/webhooks/instant`, `@Post('instant')`, `https://example.com/instant`, import-map key `@instant/react` | `my-sidekick-app-id`, `sidekick-rn-demo`, ..., `@sidekickdb/react` | `sample-name`, `sample-import-map` |
+| test hosts `instant.example`, `api.instant.example`, `dash.instant.example`; the CLI's origin test values `instant-preview`, `instant-netlify`, `instant://` | `sidekick.example`, ...; `sidekick-preview`, `sidekick-netlify`, `sidekick://` | `test-host`, `test-origin` |
+| the CLI's login-token directory `envPaths('instantdb-prod')` | `envPaths('sidekick')` | `cli-token-dir` |
+| the MCP server's binary `instant-mcp` (`mcp/package.json`) | `sidekick-mcp` | `mcp-bin` |
+| the devtool's CSS classes `instant-devtool-iframe`, `-toggler`, `-container` | `sidekick-devtool-*` | `devtool-class` |
+| core's date parsers `*ToInstant` and the local `instant` (`core/src/utils/dates.ts`) | `*ToDate`, `date` | `date-parser` |
+| the phases `'instant'`, `'instant-lines'`, `showInstant`, key `instant-line-` of `client/www/components/product/database/ArchDiagramAnimated.tsx` | `'sidekick'`, ... | `diagram-phase` |
+
+The CLI keeps its login tokens only under `envPaths('sidekick')`, one file per
+backend; it does not read upstream's older token locations (`instantdb-dev`
+for localhost, upstream's own cloud). After upgrading, a user logs in once with
+`sidekick-cli login`. The names that stay in `client/packages/` are listed in
+`scripts/brand/old-name-allowlist.txt`: the attribution line of each
+package README, the test network guard and the webhook tests that refuse
+upstream's host and header, the old-variable warning's `'INSTANT'`, the
+one-time storage migration lines (see "Storage names") and, until the
+server renames them in the same release, the two OAuth URL parameters in
+`core/src/Reactor.js`.
 
 The CLI stops with "Your project's @sidekickdb/* packages are older than this
 CLI" when a schema's class has the old name (`pushSchema.ts`, permanent, like
@@ -1739,8 +1768,9 @@ project as SidekickDB:
   side of a conflict and `check.mjs` to upstream's new lines; any other
   instantdb.com link in those paths is an `instant-site-link` leftover, and
   any `github.com/instantdb/` link `repo-link` does not rewrite an
-  `upstream-repo-link` leftover (the rename tool's `ALLOWLIST` keeps the one
-  upstream pull request cited in `client/packages/cli/src/index.ts`).
+  `upstream-repo-link` leftover (the upstream pull request cited in
+  `client/packages/cli/src/index.ts` is "upstream pull request #505", by the
+  `client-prose` rule).
   `api.instantdb.com` is a different host and is not touched here. To
   resolve such a leftover, remove the link or name the user's SidekickDB
   dashboard in words; never invent a URL. A new starter under `examples/` is

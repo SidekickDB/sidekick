@@ -131,17 +131,17 @@ const websiteFlags = new Map([
 
 const vercelFlags = new Map([
   ['type', 'vercel'],
-  ['project', 'instant-preview'],
+  ['project', 'sidekick-preview'],
 ]);
 
 const netlifyFlags = new Map([
   ['type', 'netlify'],
-  ['site', 'instant-netlify'],
+  ['site', 'sidekick-netlify'],
 ]);
 
 const customSchemeFlags = new Map([
   ['type', 'custom-scheme'],
-  ['scheme', 'instant://'],
+  ['scheme', 'sidekick://'],
 ]);
 
 // -- add: build-up with --yes --
@@ -236,24 +236,24 @@ describe('add: success', () => {
   test('vercel origin -> creates vercel origin params', async () => {
     await add(vercelFlags, { yes: true });
     expect(addedOrigins).toEqual([
-      { service: 'vercel', params: ['vercel.app', 'instant-preview'] },
+      { service: 'vercel', params: ['vercel.app', 'sidekick-preview'] },
     ]);
-    expect(logs.join('\n')).toContain('Origin added: instant-preview');
+    expect(logs.join('\n')).toContain('Origin added: sidekick-preview');
   });
 
   test('netlify origin -> creates netlify origin params', async () => {
     await add(netlifyFlags, { yes: true });
     expect(addedOrigins).toEqual([
-      { service: 'netlify', params: ['instant-netlify'] },
+      { service: 'netlify', params: ['sidekick-netlify'] },
     ]);
   });
 
   test('custom scheme origin -> creates custom scheme origin params', async () => {
     await add(customSchemeFlags, { yes: true });
     expect(addedOrigins).toEqual([
-      { service: 'custom-scheme', params: ['instant'] },
+      { service: 'custom-scheme', params: ['sidekick'] },
     ]);
-    expect(logs.join('\n')).toContain('Origin added: instant://');
+    expect(logs.join('\n')).toContain('Origin added: sidekick://');
   });
 });
 

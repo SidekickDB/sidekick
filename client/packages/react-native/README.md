@@ -9,7 +9,7 @@ Welcome to SidekickDB's React Native SDK.
 ```javascript
 // ༼ つ ◕_◕ ༽つ Real-time Chat
 // ----------------------------------
-// * Updates instantly
+// * Updates in real time
 // * Multiplayer
 // * Works offline
 

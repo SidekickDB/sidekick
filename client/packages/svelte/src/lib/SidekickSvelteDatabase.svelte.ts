@@ -347,7 +347,7 @@ export class SidekickSvelteDatabase<
   };
 
   /**
-   * Listen for connection status changes to Instant.
+   * Listen for connection status changes to SidekickDB.
    *
    * @see https://sidekickdb.co/docs/patterns#connection-status
    * @example

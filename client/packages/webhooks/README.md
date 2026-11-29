@@ -172,7 +172,7 @@ Express (use `express.raw` on the webhook route only):
 
 ```ts
 app.post(
-  '/webhooks/instant',
+  '/webhooks/sidekick',
   express.raw({ type: 'application/json' }),
   async (req, res) => {
     try {
@@ -188,7 +188,7 @@ app.post(
 Koa with `raw-body`:
 
 ```ts
-router.post('/webhooks/instant', async (ctx) => {
+router.post('/webhooks/sidekick', async (ctx) => {
   await db.webhooks.processNodeRequest(handlers, ctx.req, {
     body: rawBody(ctx.req), // adapter awaits the Promise
   });
@@ -201,7 +201,7 @@ NestJS (Express adapter, with `NestFactory.create(AppModule, { rawBody: true })`
 ```ts
 @Controller('webhooks')
 export class WebhooksController {
-  @Post('instant')
+  @Post('sidekick')
   @HttpCode(200)
   async handle(@Req() req: Request) {
     await db.webhooks.processNodeRequest(handlers, req);
@@ -296,7 +296,7 @@ Creates a webhook in the `active` state. It starts receiving matching events imm
 
 ```ts
 const webhook = await db.webhooks.manager.create({
-  url: 'https://example.com/instant',
+  url: 'https://example.com/sidekick',
   namespaces: ['posts', 'comments'],
   actions: ['create', 'update'],
 });

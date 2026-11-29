@@ -9,7 +9,7 @@ Welcome to SidekickDB's SolidJS SDK.
 ```javascript
 // ༼ つ ◕_◕ ༽つ Real-time Chat
 // ----------------------------------
-// * Updates instantly
+// * Updates in real time
 // * Multiplayer
 // * Works offline
 

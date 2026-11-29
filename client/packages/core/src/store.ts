@@ -460,7 +460,6 @@ export function addTriple(
   if (!attr) {
     // (XXX): Due to the way we're handling attrs, it's
     // possible to enter a state where we receive a triple without an attr.
-    // See: https://github.com/jsventures/instant-local/pull/132 for details.
     // For now, if we receive a command without an attr, we no-op.
     return;
   }
@@ -881,7 +880,6 @@ function findTriple(
   if (!attr) {
     // (XXX): Due to the way we're handling attrs, it's
     // possible to enter a state where we receive a triple without an attr.
-    // See: https://github.com/jsventures/instant-local/pull/132 for details.
     // For now, if we receive a command without an attr, we no-op.
     return;
   }

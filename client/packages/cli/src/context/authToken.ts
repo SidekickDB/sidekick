@@ -76,7 +76,9 @@ export const authTokenGetEffect = (allowAdminToken: boolean = true) =>
       };
     }
 
-    return yield* NotAuthedError.make({ message: 'You are not logged in' });
+    return yield* NotAuthedError.make({
+      message: 'You are not logged in. Log in with `sidekick-cli login`.',
+    });
   });
 
 export const AuthTokenLive = ({
