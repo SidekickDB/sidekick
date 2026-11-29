@@ -87,7 +87,7 @@ export type WebhookPayload<Schema extends SidekickSchemaDef<any, any, any>> = {
 export type WebhookAction = 'create' | 'update' | 'delete';
 
 /**
- * Whether Instant will currently deliver events for a webhook.
+ * Whether the server will currently deliver events for a webhook.
  * `disabled` webhooks remain configured but no new events are queued.
  */
 export type WebhookStatus = 'active' | 'disabled';
@@ -112,9 +112,9 @@ export type WebhookEventStatus =
 export type WebhookInfo = {
   /** Unique identifier for the webhook. */
   id: string;
-  /** Where Instant POSTs event payloads to. */
+  /** Where the server POSTs event payloads to. */
   sink: {
-    /** HTTPS endpoint that Instant POSTs to. */
+    /** HTTPS endpoint that the server POSTs to. */
     url: string;
   };
   /** The namespaces this webhook listens to. */
@@ -125,7 +125,7 @@ export type WebhookInfo = {
   status: WebhookStatus;
   /**
    * Human-readable reason the webhook is disabled. Set automatically when
-   * Instant disables the webhook (e.g. after repeated delivery failures) or
+   * the server disables the webhook (e.g. after repeated delivery failures) or
    * supplied by the caller via {@link WebhooksManager.disable}. `null` when
    * `status` is `'active'`.
    */
@@ -207,7 +207,7 @@ export type CreateWebhookParams<
   Schema extends SidekickSchemaDef<any, any, any>,
 > = {
   /**
-   * HTTPS endpoint Instant will POST events to. Must use the `https` scheme
+   * HTTPS endpoint the server will POST events to. Must use the `https` scheme
    * and resolve to a public host.
    */
   url: string;
@@ -512,7 +512,7 @@ function validateT(receivedAt: Date, t: string, tolerance: number): void {
 }
 
 // We make this a global cache so that it will survive across
-// restarts. It will only store valid signing keys from instant, and we don't
+// restarts. It will only store valid signing keys from the server, and we don't
 // create many of them, so the memory usage will be only 1 or 2 keys.
 // SidekickDB: `jwk` and `confirmedAt` (monotonic ms, the start of the fetch
 // whose key set listed this key) let keyOfKid recheck the key against the
@@ -893,7 +893,7 @@ export class WebhooksManager<Schema extends SidekickSchemaDef<any, any, any>> {
    *
    * @example
    * const webhook = await db.webhooks.manager.create({
-   *   url: 'https://example.com/instant',
+   *   url: 'https://example.com/sidekick',
    *   namespaces: ['posts', 'comments'],
    *   actions: ['create', 'update'],
    * });
@@ -1034,7 +1034,7 @@ export class WebhooksManager<Schema extends SidekickSchemaDef<any, any, any>> {
 }
 
 /**
- * Verify incoming webhook requests from Instant, dispatch their records to
+ * Verify incoming webhook requests from the server, dispatch their records to
  * typed handlers, and manage webhook subscriptions (via {@link manager}).
  *
  * Usually accessed as `db.webhooks` on the admin or platform SDK rather than
@@ -1046,7 +1046,7 @@ export class Webhooks<Schema extends SidekickSchemaDef<any, any, any>> {
   /** Schema used to type webhook payloads and handler records. */
   schema: Schema | null | undefined;
   #token: string | null | undefined;
-  /** Base URL for the Instant API. */
+  /** Base URL for the SidekickDB API. */
   apiURI: string;
   #jsonFetch: JsonFetch;
   /** Manage webhook subscriptions and inspect delivery events. */
@@ -1128,7 +1128,7 @@ export class Webhooks<Schema extends SidekickSchemaDef<any, any, any>> {
     });
   }
 
-  /** Fetches Instant's JWK set for verifying webhook signatures. */
+  /** Fetches the server's JWK set for verifying webhook signatures. */
   async fetchJwks() {
     const resp = await this.#jsonFetch(
       `${this.apiURI}/.well-known/webhooks/jwks.json`,
@@ -1363,7 +1363,7 @@ export class Webhooks<Schema extends SidekickSchemaDef<any, any, any>> {
    *
    * Handlers run concurrently. If any handler rejects, the call rejects so
    * the caller (e.g. {@link processRequest}) can return a non-2xx response
-   * and let Instant retry the event.
+   * and let the server retry the event.
    */
   async processPayload(
     handlers: WebhookHandlers<Schema>,
@@ -1482,12 +1482,12 @@ export class Webhooks<Schema extends SidekickSchemaDef<any, any, any>> {
    * const app = express();
    *
    * app.use((req, res, next) => {
-   *   if (req.originalUrl === '/webhooks/instant') return next();
+   *   if (req.originalUrl === '/webhooks/sidekick') return next();
    *   express.json()(req, res, next);
    * });
    *
    * app.post(
-   *   '/webhooks/instant',
+   *   '/webhooks/sidekick',
    *   express.raw({ type: 'application/json' }),
    *   async (req, res) => {
    *     try {
@@ -1509,7 +1509,7 @@ export class Webhooks<Schema extends SidekickSchemaDef<any, any, any>> {
    *
    * const router = new Router();
    *
-   * router.post('/webhooks/instant', async (ctx) => {
+   * router.post('/webhooks/sidekick', async (ctx) => {
    *   try {
    *     await db.webhooks.processNodeRequest(handlers, ctx.req, {
    *       body: rawBody(ctx.req), // adapter awaits the Promise
@@ -1529,7 +1529,7 @@ export class Webhooks<Schema extends SidekickSchemaDef<any, any, any>> {
    *
    * @Controller('webhooks')
    * export class WebhooksController {
-   *   @Post('instant')
+   *   @Post('sidekick')
    *   @HttpCode(200)
    *   async handle(@Req() req: Request) {
    *     await db.webhooks.processNodeRequest(handlers, req);
@@ -1585,7 +1585,7 @@ export class Webhooks<Schema extends SidekickSchemaDef<any, any, any>> {
     } else if (bodyValue != null && typeof bodyValue === 'object') {
       // A JSON parser middleware (e.g. `express.json()`) has consumed the
       // stream and handed us a parsed object. Re-serialize and try anyway —
-      // for Instant's webhook body shape this typically round-trips to the
+      // for SidekickDB's webhook body shape this typically round-trips to the
       // bytes the server signed. If it doesn't, we surface a targeted error
       // below.
       try {

@@ -10,7 +10,7 @@ Welcome to SidekickDB's admin SDK.
 import { init, tx, id } from '@sidekickdb/admin';
 
 const adminDB = init({
-  appId: 'my-instant-app-id',
+  appId: 'my-sidekick-app-id',
   apiURI: process.env.SIDEKICK_API_URI,
   adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN,
 });

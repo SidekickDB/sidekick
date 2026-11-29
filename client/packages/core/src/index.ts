@@ -446,7 +446,7 @@ class Auth {
    *  .signInWithIdToken({
    *    // Token from external service
    *    idToken: id_token,
-   *    // The name you gave the client when you registered it with Instant
+   *    // The name you gave the client when you registered it with SidekickDB
    *    clientName: "google",
    *    // The nonce, if any, that you used when you initiated the auth flow
    *    // with the external service.
@@ -809,7 +809,7 @@ class SidekickCoreDatabase<
   }
 
   /**
-   * Listen for connection status changes to Instant. This is useful
+   * Listen for connection status changes to SidekickDB. This is useful
    * for building things like connectivity indicators
    *
    * @see https://sidekickdb.co/docs/patterns#connection-status

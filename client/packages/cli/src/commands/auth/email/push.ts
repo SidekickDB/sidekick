@@ -29,7 +29,7 @@ export const authEmailPushCmd = Effect.fn(function* (
   const authEmail = emailConfig.authEmail;
   const defTemplate = yield* getDefaultEmailTemplate;
   const senderEmail =
-    // If the value in the code is the default instant-owned email, remove it from the request
+    // If the value in the code is the server's default email, remove it from the request
     authEmail.senderEmail === defTemplate.senderEmail
       ? undefined
       : emailConfig.authEmail.senderEmail;

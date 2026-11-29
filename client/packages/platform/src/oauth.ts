@@ -5,7 +5,7 @@ import version from './version.ts';
 
 export type SidekickDBOAuthAccessToken = {
   /**
-   * Token that can be used to access the Instant platform API on behalf of a user
+   * Token that can be used to access the SidekickDB platform API on behalf of a user
    */
   token: string;
   /**
@@ -290,11 +290,11 @@ export function startSidekickOAuthClientOnlyFlow({
 export interface OAuthHandlerConfig {
   /**
    * Must exactly match one of the **Authorized Redirect URIs** in your OAuth
-   * client settings on the Instant dashboard.
+   * client settings on the SidekickDB dashboard.
    */
   redirectUri: string;
 
-  /** OAuth client ID from the Instant dashboard. */
+  /** OAuth client ID from the SidekickDB dashboard. */
   clientId: string;
 
   /**
@@ -305,7 +305,7 @@ export interface OAuthHandlerConfig {
 }
 
 /**
- * Thin wrapper that drives InstantDB’s browser-only OAuth flow.
+ * Thin wrapper that drives SidekickDB’s browser-only OAuth flow.
  */
 export class OAuthHandler {
   /** Redirect URI that the provider will call back into. */
@@ -349,7 +349,7 @@ export class OAuthHandler {
    *       console.log('OAuth flow failed', e);
    *     }
    *   }
-   *   return <button onClick={handleConnect}>Connect to Instant</button>
+   *   return <button onClick={handleConnect}>Connect to SidekickDB</button>
    * }
    */
   startClientOnlyFlow(

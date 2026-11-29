@@ -60,7 +60,7 @@ describe('backend-scoped auth tokens', () => {
   // SidekickDB: no Instant cloud host; its legacy token is not carried over.
   it('stores and removes credentials independently by backend', async () => {
     const cloudApiURI = 'https://api.example.com';
-    const selfHostedApiURI = 'https://instant.example.com';
+    const selfHostedApiURI = 'https://sidekick.example.com';
 
     await writeAuthToken(cloudApiURI, 'cloud-token');
     await writeAuthToken(selfHostedApiURI, 'self-hosted-token');
@@ -76,7 +76,7 @@ describe('backend-scoped auth tokens', () => {
   it('does not read or overwrite a legacy Cloud token for a custom backend', async () => {
     await writeLegacyAuthToken('instantdb-prod', 'cloud-token');
 
-    const selfHostedApiURI = 'https://instant.example.com';
+    const selfHostedApiURI = 'https://sidekick.example.com';
     expect(await readAuthToken(selfHostedApiURI)).toBeNull();
 
     await writeAuthToken(selfHostedApiURI, 'self-hosted-token');

@@ -9,7 +9,7 @@ Welcome to SidekickDB's React common components for React and React Native.
 ```javascript
 // ༼ つ ◕_◕ ༽つ Real-time Chat
 // ----------------------------------
-// * Updates instantly
+// * Updates in real time
 // * Multiplayer
 // * Works offline
 

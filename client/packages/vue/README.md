@@ -9,7 +9,7 @@ Welcome to SidekickDB's Vue SDK.
 ```vue
 <!-- ༼ つ ◕_◕ ༽つ Real-time Chat -->
 <!-- ---------------------------------- -->
-<!-- * Updates instantly -->
+<!-- * Updates in real time -->
 <!-- * Multiplayer -->
 <!-- * Works offline -->
 

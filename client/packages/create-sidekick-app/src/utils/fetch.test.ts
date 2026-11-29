@@ -5,17 +5,17 @@ afterEach(() => {
   vi.resetModules();
 });
 
-describe('Instant origins', () => {
+describe('SidekickDB origins', () => {
   it('uses the configured self-hosted API and dashboard', async () => {
-    vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.instant.example');
-    vi.stubEnv('SIDEKICK_CLI_DASH_URI', 'https://dash.instant.example');
+    vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.sidekick.example');
+    vi.stubEnv('SIDEKICK_CLI_DASH_URI', 'https://dash.sidekick.example');
 
     const { sidekickBackendOrigin, sidekickDashOrigin } = await import(
       './fetch.js'
     );
 
-    expect(sidekickBackendOrigin).toBe('https://api.instant.example');
-    expect(sidekickDashOrigin).toBe('https://dash.instant.example');
+    expect(sidekickBackendOrigin).toBe('https://api.sidekick.example');
+    expect(sidekickDashOrigin).toBe('https://dash.sidekick.example');
   });
 
   it('uses localhost defaults in CLI dev mode', async () => {

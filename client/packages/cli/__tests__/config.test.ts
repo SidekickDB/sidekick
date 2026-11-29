@@ -33,11 +33,11 @@ afterEach(() => {
 describe('dashboard URL configuration', () => {
   it('reads dashURI from sidekick.config.ts', async () => {
     mocks.readSidekickConfigFile.mockResolvedValue({
-      dashURI: 'https://dash.instant.example',
+      dashURI: 'https://dash.sidekick.example',
     });
 
     await expect(Effect.runPromise(getDashUrl)).resolves.toBe(
-      'https://dash.instant.example',
+      'https://dash.sidekick.example',
     );
   });
 
@@ -55,10 +55,10 @@ describe('dashboard URL configuration', () => {
 
 describe('OAuth callback URL configuration', () => {
   it('uses the configured API URL', async () => {
-    vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.instant.example/');
+    vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.sidekick.example/');
 
     await expect(Effect.runPromise(getOAuthCallbackUrl)).resolves.toBe(
-      'https://api.instant.example/runtime/oauth/callback',
+      'https://api.sidekick.example/runtime/oauth/callback',
     );
   });
 });

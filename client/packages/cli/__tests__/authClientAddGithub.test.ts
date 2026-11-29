@@ -192,12 +192,12 @@ describe('interactive prompts for each missing flag', () => {
 
 describe('success', () => {
   test('uses the configured API URI for the callback URL', async () => {
-    vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.instant.example');
+    vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.sidekick.example');
 
     await run(webFlags, { yes: true });
 
     expect(addedClients[0].redirectTo).toBe(
-      'https://api.instant.example/runtime/oauth/callback',
+      'https://api.sidekick.example/runtime/oauth/callback',
     );
   });
 

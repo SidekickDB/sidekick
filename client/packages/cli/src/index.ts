@@ -232,7 +232,7 @@ export const authClientListDef = authClient
             coerceAuth: false,
             appId: opts.app,
             allowAdminToken: true,
-            // Silence "searching for instant sdk.. logs for json output"
+            // Silence "searching for SidekickDB sdk.. logs for json output"
           }).pipe(Layer.annotateLogs('silent', !!opts.json)),
         ),
       ),
@@ -1083,7 +1083,7 @@ function globalOption(
   // but we use it in `getLocalAndGlobalOptions`, to produce
   // our own custom list of local and global options.
   // For more info, see the original PR:
-  // https://github.com/instantdb/instant/pull/505
+  // upstream pull request #505
   opt.__global = true;
   return opt;
 }

@@ -25,7 +25,7 @@ function getAuthConfigFilePath(apiURI: string) {
   const backendKey = createHash('sha256')
     .update(normalizedApiURI)
     .digest('hex');
-  const { config: configDir } = envPaths('instantdb-prod');
+  const { config: configDir } = envPaths('sidekick');
 
   return join(configDir, 'auth', backendKey);
 }

@@ -1,5 +1,5 @@
-// Helper function to convert Zod schema definition for modifying InstantDB
-// schema to a format the InstantDB platform can use
+// Helper function to convert Zod schema definition for modifying SidekickDB
+// schema to a format the SidekickDB platform can use
 
 import { i } from '@sidekickdb/core';
 

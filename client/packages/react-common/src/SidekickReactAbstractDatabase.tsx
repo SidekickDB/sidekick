@@ -141,7 +141,7 @@ export default abstract class SidekickReactAbstractDatabase<
   /**
    * Obtain a handle to a room, which allows you to listen to topics and presence data
    *
-   * If you don't provide a `type` or `id`, Instant will default to `_defaultRoomType` and `_defaultRoomId`
+   * If you don't provide a `type` or `id`, SidekickDB will default to `_defaultRoomType` and `_defaultRoomId`
    * as the room type and id, respectively.
    *
    * @see https://sidekickdb.co/docs/presence-and-topics
@@ -330,7 +330,7 @@ export default abstract class SidekickReactAbstractDatabase<
   }
 
   /**
-   * Listen for connection status changes to Instant. Use this for things like
+   * Listen for connection status changes to SidekickDB. Use this for things like
    * showing connection state to users
    *
    * @see https://sidekickdb.co/docs/patterns#connection-status

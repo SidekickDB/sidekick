@@ -283,7 +283,7 @@ const sidekickToAppLines = ['M 325 165 L 545 165', 'M 325 180 L 545 180'];
 
 // ─── Component ──────────────────────────────────────────
 
-type Phase = 'idle' | 'lines-out' | 'converge' | 'instant' | 'instant-lines';
+type Phase = 'idle' | 'lines-out' | 'converge' | 'sidekick' | 'sidekick-lines';
 
 export function ArchDiagramAnimated() {
   const [phase, setPhase] = useState<Phase>('idle');
@@ -306,8 +306,8 @@ export function ArchDiagramAnimated() {
     let t = 0;
     schedule(() => setPhase('lines-out'), (t += 100));
     schedule(() => setPhase('converge'), (t += 400));
-    schedule(() => setPhase('instant'), (t += 600));
-    schedule(() => setPhase('instant-lines'), (t += 300));
+    schedule(() => setPhase('sidekick'), (t += 600));
+    schedule(() => setPhase('sidekick-lines'), (t += 300));
   }, [phase, schedule]);
 
   const reset = useCallback(() => {
@@ -317,9 +317,9 @@ export function ArchDiagramAnimated() {
 
   const isIdle = phase === 'idle';
   const linesOut = !isIdle;
-  const isConverging = ['converge', 'instant', 'instant-lines'].includes(phase);
-  const showInstant = ['instant', 'instant-lines'].includes(phase);
-  const showSidekickLines = phase === 'instant-lines';
+  const isConverging = ['converge', 'sidekick', 'sidekick-lines'].includes(phase);
+  const showSidekick = ['sidekick', 'sidekick-lines'].includes(phase);
+  const showSidekickLines = phase === 'sidekick-lines';
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -456,7 +456,7 @@ export function ArchDiagramAnimated() {
 
         {/* Site icon */}
         <AnimatePresence>
-          {showInstant && (
+          {showSidekick && (
             <motion.g
               key="sidekick-mark"
               initial={{ opacity: 0, scale: 0.05 }}
@@ -489,7 +489,7 @@ export function ArchDiagramAnimated() {
         {/* Lines from the database to the app */}
         {sidekickToAppLines.map((d, i) => (
           <path
-            key={`instant-line-${i}`}
+            key={`sidekick-line-${i}`}
             d={d}
             fill="none"
             stroke="#1d1d1d"

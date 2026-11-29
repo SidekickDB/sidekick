@@ -31,23 +31,23 @@ afterEach(() => {
 describe('websocketURIFromAPIURI', () => {
   it.each([
     ['http://localhost:8888', 'ws://localhost:8888/runtime/session'],
-    ['https://instant.example', 'wss://instant.example/runtime/session'],
+    ['https://sidekick.example', 'wss://sidekick.example/runtime/session'],
     [
-      'https://instant.example/backend/',
-      'wss://instant.example/backend/runtime/session',
+      'https://sidekick.example/backend/',
+      'wss://sidekick.example/backend/runtime/session',
     ],
   ])('derives a websocket URI from %s', (apiURI, expected) => {
     expect(websocketURIFromAPIURI(apiURI)).toBe(expected);
   });
 
   it('rejects non-HTTP URIs', () => {
-    expect(() => websocketURIFromAPIURI('ftp://instant.example')).toThrow(
+    expect(() => websocketURIFromAPIURI('ftp://sidekick.example')).toThrow(
       'SIDEKICK_CLI_API_URI must be a valid HTTP(S) URL',
     );
   });
 
   it('rejects malformed URIs', () => {
-    expect(() => websocketURIFromAPIURI('instant.example')).toThrow(
+    expect(() => websocketURIFromAPIURI('sidekick.example')).toThrow(
       'SIDEKICK_CLI_API_URI must be a valid HTTP(S) URL',
     );
   });
@@ -87,23 +87,23 @@ describe('applyBackendConfig', () => {
     applyBackendConfig(
       'next-js-app-dir',
       dir,
-      'https://api.instant.example',
-      'https://dash.instant.example',
+      'https://api.sidekick.example',
+      'https://dash.sidekick.example',
     );
 
     expect(fs.readFileSync(filePath, 'utf8')).toBe(
       'export const db = init({\n' +
-        '  apiURI: "https://api.instant.example",\n' +
-        '  websocketURI: "wss://api.instant.example/runtime/session",\n' +
+        '  apiURI: "https://api.sidekick.example",\n' +
+        '  websocketURI: "wss://api.sidekick.example/runtime/session",\n' +
         '  devtool: {\n' +
-        '    dashURI: "https://dash.instant.example",\n' +
+        '    dashURI: "https://dash.sidekick.example",\n' +
         '  },\n' +
         '});\n',
     );
     expect(fs.readFileSync(path.join(dir, 'sidekick.config.ts'), 'utf8')).toBe(
       `export default {
-  apiURI: "https://api.instant.example",
-  dashURI: "https://dash.instant.example",
+  apiURI: "https://api.sidekick.example",
+  dashURI: "https://dash.sidekick.example",
 };
 `,
     );
@@ -119,13 +119,13 @@ describe('applyBackendConfig', () => {
     applyBackendConfig(
       'tanstack-start',
       dir,
-      'https://api.instant.example',
-      'https://dash.instant.example',
+      'https://api.sidekick.example',
+      'https://dash.sidekick.example',
     );
 
     const adminContents = fs.readFileSync(adminPath, 'utf8');
     expect(adminContents).toContain(
-      'init({\n  apiURI: "https://api.instant.example",\n',
+      'init({\n  apiURI: "https://api.sidekick.example",\n',
     );
     expect(adminContents).not.toContain('websocketURI');
     expect(adminContents).not.toContain('devtool');
@@ -140,7 +140,7 @@ describe('applyBackendConfig', () => {
     fs.outputFileSync(adminPath, 'export const adminDb = unknownInit({});\n');
 
     expect(() =>
-      applyBackendConfig('tanstack-start', dir, 'https://instant.example'),
+      applyBackendConfig('tanstack-start', dir, 'https://sidekick.example'),
     ).toThrow('Could not find init({ in scaffolded database file');
     expect(fs.readFileSync(clientPath, 'utf8')).toBe(clientContents);
     expect(fs.pathExistsSync(path.join(dir, 'sidekick.config.ts'))).toBe(false);
