@@ -79,6 +79,14 @@ const SPLIT = {
     file.startsWith("examples/stripe-subscription/")
       ? "fail-closed"
       : "bundled-starters",
+  // Drops upstream's tagline from the agent rules, and upstream's people
+  // from docs, SDK messages and doc comments.
+  190: (file) =>
+    /^((client\/|server\/)?dev-llm-rules\.md|client\/www\/lib\/intern\/sidekick-rules\.md|client\/packages\/(create-sidekick-app\/template|mcp)\/rules\/AGENTS\.md)$/.test(
+      file,
+    )
+      ? "brand"
+      : "removed-site-pages",
 };
 
 /**
