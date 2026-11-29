@@ -1115,6 +1115,12 @@ and take its other changes in the file.
   also leaves `/platform/oauth` alone. The server sends platform OAuth users
   to `/platform/oauth/start`, the consent page, and upstream's list sent it to
   `/dash`. Test `client/www/__tests__/self-hosted-redirects.test.ts`.
+- PR #175: `client/www/pages/_devtool/index.tsx`: the devtool window is `h-screen`
+  instead of `h-full`, and the Sandbox tab's wrapper is `flex flex-col`.
+  `#__next` has only a minimum height, so the `h-full` chain had no height
+  and the Sandbox code editor stayed about four lines high in the devtool at
+  any window size. The dashboard's own Sandbox page is unchanged. Take
+  upstream's version if it gives the devtool Sandbox a height.
 - PR #63: team invites (`dash/routes.clj`, `team-member-invite-email` and
   `team-member-invite-send-post`) and app-transfer invites
   (`superadmin/routes.clj`, `transfer-app-invite-email` and
@@ -1963,6 +1969,45 @@ is resolved in the file at the new path; then `git rm` the old path. When
 upstream adds a namespace directory, add it to `SERVER_NS_DIRS`. A namespace
 name built at run time (`(str "instant." x)`) is not seen by the rules: look
 for one with `git grep -n '"instant'` in `server/` after a sync.
+`check.mjs` fails on a `current_setting(` or `set_config(` of an `instant.*`
+Postgres setting whose prefix is not in `PG_SETTINGS`: add the prefix there.
+
+`SERVER_TEXT_RULES` rename three more names in the same files:
+`signing-instant` (and `:signing-instant`, `bucketed-signing-instant`,
+`example-signing-instant`) to `signing-time`, the uberjar
+`instant-standalone.jar` to `sidekick-standalone.jar`
+(`server/build.clj`, `server/Dockerfile.self-hosted`), and the brand in the
+expansion of ISN ("Instant Sequence Number" to "Sequence Number"; the acronym
+and `isn` stay). Other point-in-time words (`date-str->instant`,
+`pg-epoch-instant`, a local named `instant`) are not the product's name and
+stay.
+
+Removed from upstream's server, all for its hosted service:
+
+- `GET /dash/admin-debug-uri` (`dash/routes.clj`), the `:debug-uri` error
+  hint (`server/src/sidekick/util/http.clj`) and `span-uri`, `honeycomb-uri`
+  and `athena-query` in `server/src/sidekick/util/tracer.clj` (upstream's
+  debug page, Honeycomb team and Athena tables).
+- Defaults on upstream's hosts in `server/src/sidekick/config.clj`
+  (`dashboard-origin` and `server-origin` for `:prod`/`:staging`,
+  `cloudfront-s3-url`), `server/src/sidekick/email_router.clj`
+  (`sendgrid-froms`) and the founders email of `ping-for-outreach`;
+  `config_test.clj` checks the two files name no upstream host.
+- `server/src/sidekick/dash/get_a_db.clj` (the getadb.com service), its routes
+  `POST /dash/apps/get_a_db` and `GET /dash/apps/get_a_db/:app_id`, and the
+  `get-a-db-app?` branch of `claim-app-post` in
+  `server/src/sidekick/dash/routes.clj`, which claims ephemeral apps only.
+  `server/src/tasks.clj` keeps the creator migration 105 seeds among the
+  bundled users whose login is disabled.
+
+Server prose, visible strings (the index page, the config app's title, the
+task messages, the welcome-email and analytics scripts), the CloudWatch
+namespaces and the development host `dev.sidekick.localhost` are SidekickDB's
+text, edited by hand.
+
+**Resolving those:** keep the removed code removed (a modify/delete conflict:
+`git rm`); `server/test/sidekick/dash/removed_routes_test.clj` must pass. In a
+prose conflict keep SidekickDB's wording and take upstream's other changes.
 
 ### Removed: upstream's own site services and company pages
 

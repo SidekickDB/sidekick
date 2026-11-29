@@ -20,7 +20,6 @@
    (io.opentelemetry.sdk.trace SdkTracer SdkTracerProvider SpanLimits)
    (io.opentelemetry.sdk.trace.data SpanData)
    (io.opentelemetry.sdk.trace.export BatchSpanProcessor SimpleSpanProcessor SpanExporter)
-   (java.time Instant OffsetDateTime ZoneOffset)
    (java.util.concurrent TimeUnit)))
 
 (def ^:dynamic *span* nil)
@@ -265,15 +264,8 @@
                :attributes attributes}
     (add-exception! exception {:escaping? escaping?})))
 
-(def team-name "instantdb")
-
-(defn get-env-name []
-  (case (config/get-env)
-    :prod "prod"
-    :staging "staging"
-    "test"))
-
-(def dataset-name "instant-server")
+;; SidekickDB: upstream's span-uri, honeycomb-uri and athena-query (links for
+;; its debug page and its own Honeycomb team and Athena tables) are removed.
 
 (defn current-trace-id []
   (when-let [^Span span *span*]
@@ -290,61 +282,3 @@
                    (.getSpanContext)
                    (.getTraceId))}))
 
-(defn span-uri
-  ([]
-   (when *span*
-     (span-uri *span*)))
-  ([^Span span]
-   (let [ctx (.getSpanContext span)
-         trace-id (.getTraceId ctx)
-         span-id (.getSpanId ctx)]
-     (format "%s/debug-uri/%s/%s"
-             (config/dashboard-origin)
-             trace-id
-             span-id))))
-
-(defn honeycomb-uri [{:keys [trace-id span-id]}]
-  (format "https://ui.honeycomb.io/%s/environments/%s/datasets/%s/trace?trace_id=%s&span=%s"
-          team-name
-          (get-env-name)
-          dataset-name
-          trace-id
-          span-id))
-
-(def athena-log-table
-  {:prod "instant_logs"
-   :staging "instant_logs_staging"})
-
-(defn- athena-window-clause
-  [^Instant start ^long window-mins]
-  (let [partitions (->> (range (- window-mins) (inc window-mins))
-                        (map (fn [^long n]
-                               (.atOffset (.plusSeconds start (* 60 n)) ZoneOffset/UTC)))
-                        (reduce (fn [acc ^OffsetDateTime odt]
-                                  (let [k [(.getYear odt) (.getMonthValue odt)
-                                           (.getDayOfMonth odt) (.getHour odt)]]
-                                    (update acc k (fnil conj (sorted-set)) (.getMinute odt))))
-                                {}))
-        clauses (for [[[y mo d h] mins] partitions]
-                  (format "(year = %d AND month = %d AND day = %d AND hour = %d AND minute BETWEEN %d AND %d)"
-                          y mo d h (apply min mins) (apply max mins)))]
-    (apply str (interpose "\n       OR " clauses))))
-
-(defn athena-query
-  "Build a SQL query that finds every log row for `trace-id`.
-
-   The partition filter covers ten minutes on either side of the trace's
-   decoded start time."
-  [{:keys [trace-id]}]
-  (let [start (id-gen/trace-id->instant trace-id)
-        table (get athena-log-table (config/get-env) "instant_logs")
-        query (format (str "SELECT *\n"
-                           "FROM %s\n"
-                           "WHERE (%s)\n"
-                           "  AND trace_id = '%s'\n"
-                           "ORDER BY \"timestamp\"")
-                      table
-                      (athena-window-clause start 10)
-                      trace-id)]
-    {:url "https://us-east-1.console.aws.amazon.com/athena/home?region=us-east-1#/query-editor"
-     :query query}))

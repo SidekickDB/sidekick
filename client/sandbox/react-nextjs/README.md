@@ -35,7 +35,7 @@ http://localhost:8888
 to
 
 ```
-https://dev.instantdb.com:8889
+https://dev.sidekick.localhost:8889
 ```
 
 and
@@ -47,10 +47,10 @@ ws://localhost:8888
 to
 
 ```
-wss://dev.instantdb.com:8889
+wss://dev.sidekick.localhost:8889
 ```
 
-After that, client address will be https://dev.instantdb.com:4000
+After that, client address will be https://dev.sidekick.localhost:4000
 
 # Questions?
 

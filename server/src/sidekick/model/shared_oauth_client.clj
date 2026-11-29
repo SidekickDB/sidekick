@@ -1,5 +1,5 @@
 (ns sidekick.model.shared-oauth-client
-  "Shared OAuth credentials that Instant provides to app developers so
+  "Shared OAuth credentials that the server provides to app developers so
    they can test OAuth (Google, etc.) without setting up their own
    client in the provider's console.
 

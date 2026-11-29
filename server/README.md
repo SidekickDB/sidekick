@@ -8,11 +8,11 @@ This houses SidekickDB's backend. Let’s get you started!
 
 ## Docker Compose
 
-The easiest way to get started is to run `make docker-compose`. That command will use docker compose to set up a new postgres database and start the server. The instant server will be available at http://localhost:8888 and you can connect to nrepl on port `6005`.
+The easiest way to get started is to run `make docker-compose`. That command will use docker compose to set up a new postgres database and start the server. The SidekickDB server will be available at http://localhost:8888 and you can connect to nrepl on port `6005`.
 
 ## Without Docker Compose
 
-If you want to run Instant locally, first install dependencies:
+If you want to run SidekickDB locally, first install dependencies:
 
 1. Install Java 26 for [mac](https://docs.aws.amazon.com/corretto/latest/corretto-26-ug/macos-install.html), [linux](https://docs.aws.amazon.com/corretto/latest/corretto-26-ug/generic-linux-install.html), or [windows](https://docs.aws.amazon.com/corretto/latest/corretto-26-ug/windows-install.html).
 
@@ -70,7 +70,7 @@ And start the server:
 make dev
 ```
 
-The instant server will run at [localhost:8888](http://localhost:8888) and you can connect to nrepl on port 6005.
+The SidekickDB server will run at [localhost:8888](http://localhost:8888) and you can connect to nrepl on port 6005.
 
 To run tests:
 
@@ -85,14 +85,14 @@ There are two options for local https.
 
 Use undertow if you don't want any other dependencies and you're not testing SSE or multiple hazelcast instances.
 
-Use caddy if you want to test SSE locally (without hitting connection limits) or want to test with multiple local instant server instances.
+Use caddy if you want to test SSE locally (without hitting connection limits) or want to test with multiple local SidekickDB server instances.
 
 ## caddy
 
 Add to `/etc/hosts`:
 
 ```
-127.0.0.1   dev.instantdb.com
+127.0.0.1   dev.sidekick.localhost
 ```
 
 Run `sudo caddy trust` to allow caddy to add its cert to your keychain.
@@ -102,19 +102,19 @@ Run `caddy run --config Caddyfile.dev`
 In `src/sidekick/config.clj`, change `server-origin` to
 
 ```
-https://dev.instantdb.com:9888
+https://dev.sidekick.localhost:9888
 ```
 
-In `client/www/lib/config.ts`, change `localPort` to `'9888'`, `http://localhost` to `https://dev.instantdb.com`, and `ws://localhost` to `wss://dev.instantdb.com`;
+In `client/www/lib/config.ts`, change `localPort` to `'9888'`, `http://localhost` to `https://dev.sidekick.localhost`, and `ws://localhost` to `wss://dev.sidekick.localhost`;
 
-To run multiple instantdb instances, do `PORT=8887 NREPL_PORT=6004 make dev`. If you need another, do `PORT=8886 NREPL_PORT=6003 make dev`. If you need more, you'll have to modify the Caddyfile.dev.
+To run multiple SidekickDB server instances, do `PORT=8887 NREPL_PORT=6004 make dev`. If you need another, do `PORT=8886 NREPL_PORT=6003 make dev`. If you need more, you'll have to modify the Caddyfile.dev.
 
 ## undertow
 
 Add to `/etc/hosts`:
 
 ```
-127.0.0.1   dev.instantdb.com
+127.0.0.1   dev.sidekick.localhost
 ```
 
 Run `./scripts/install_dev_certs.sh`
@@ -128,10 +128,10 @@ After that, certs from `dev-resources/certs` will be picked up by server automat
 In `src/sidekick/config.clj`, change `server-origin` to
 
 ```
-https://dev.instantdb.com:8889
+https://dev.sidekick.localhost:8889
 ```
 
-Server https address is https://dev.instantdb.com:8889
+Server https address is https://dev.sidekick.localhost:8889
 
 # Config
 
@@ -139,4 +139,4 @@ If you want to make any changes to your configuration, update the `resources/con
 
 # Questions?
 
-If you have any questions, feel free to drop us a line on our [Discord](https://discord.com/invite/VU53p7uQcE).
+If you have any questions, open an issue at [github.com/SidekickDB/sidekick](https://github.com/SidekickDB/sidekick/issues).

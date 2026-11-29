@@ -38,7 +38,12 @@ import path from "node:path";
 import { checkServerMinimums } from "../../client/scripts/sidekick-release-npm.mjs";
 import { git, gitTry, lines, repoRoot } from "./git.mjs";
 import { normalizeFiles } from "./normalize-rename.mjs";
-import { isUntouched, movedFrom, renamePath } from "./rename.mjs";
+import {
+  isUntouched,
+  movedFrom,
+  PG_SETTINGS,
+  renamePath,
+} from "./rename.mjs";
 
 // ---------------------------------------------------------------------------
 // Workflow lockdown
@@ -1169,6 +1174,39 @@ export function checkOldPaths(root) {
     );
 }
 
+// Postgres settings under upstream's prefix that the server namespace rules
+// do not know (PG_SETTINGS in rename.mjs): a sync would rename the name in
+// Clojure while the migrations' triggers keep the old one. `texts` maps a
+// file to its text; read from the tracked server files when not given.
+const PG_SETTING_USE =
+  /\b(?:current_setting|set_config)\(\s*['"](instant\.[a-z0-9_]+)['"]/g;
+
+export function checkPgSettings(root, texts = null) {
+  if (!texts) {
+    texts = {};
+    const files = lines(
+      git(["ls-files", "-z", "--", "server"], { cwd: root }).replace(
+        /\0/g,
+        "\n",
+      ),
+    ).filter((f) => /\.(?:sql|clj|cljc)$/.test(f));
+    for (const f of files) {
+      const abs = path.join(root, f);
+      if (fs.existsSync(abs)) texts[f] = fs.readFileSync(abs, "utf8");
+    }
+  }
+  const out = [];
+  for (const [f, text] of Object.entries(texts))
+    for (const m of text.matchAll(PG_SETTING_USE)) {
+      const name = m[1].slice("instant.".length);
+      if (!PG_SETTINGS.some((p) => name.startsWith(p)))
+        out.push(
+          `${f}: Postgres setting ${m[1]} is not in PG_SETTINGS (scripts/upstream/rename.mjs): add its prefix, or the server namespace rules rename it in Clojure while the migrations keep it`,
+        );
+    }
+  return [...new Set(out)];
+}
+
 export function defaultBase(root) {
   if (
     gitTry(["rev-parse", "-q", "--verify", "MERGE_HEAD"], { cwd: root })
@@ -1223,6 +1261,7 @@ export function runChecks({
     ),
   );
   failures.push(...[...new Set(checkOldPaths(root))]);
+  failures.push(...checkPgSettings(root));
 
   const vk = compareVersionsKeys(
     versionsKeys(filesAt(base, root)),

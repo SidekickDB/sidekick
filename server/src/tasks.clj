@@ -129,6 +129,8 @@
    "hello+ephemeralappsdev@instantdb.com"
    "hello+ephemeralapps@instantdb.com"
    "stopa@instantdb.com"
+   ;; SidekickDB: upstream's getadb service is removed, but migration 105
+   ;; still seeds its creator, so that login stays disabled.
    "hello+getadbapps@instantdb.com"])
 
 (defn- disable-self-hosted-bundled-user-logins! []
@@ -175,7 +177,7 @@
         (do
           (config-app/create! conn {:id config/instant-config-app-id
                                     :creator-id (:id user)})
-          (println "Created Instant Config for" (:email user)))
+          (println "Created SidekickDB Config for" (:email user)))
 
         (not= (:creator_id app) (:id user))
         (do
@@ -183,10 +185,10 @@
            conn
            {:id config/instant-config-app-id
             :new-creator-id (:id user)})
-          (println "Changed Instant Config owner to" (:email user)))
+          (println "Changed SidekickDB Config owner to" (:email user)))
 
         :else
-        (println "Instant Config is owned by" (:email user))))))
+        (println "SidekickDB Config is owned by" (:email user))))))
 
 (defn bootstrap-for-oss
   "Helper to setup everything the server needs for its initial run."

@@ -204,7 +204,7 @@
            method
            bucket-name
            key
-           ^Instant signing-instant
+           ^Instant signing-time
            ^Duration duration]}]
   (assert (= :get method)
           "get presigned urls are only implemented for :get requests")
@@ -216,7 +216,7 @@
       (cloudfront-util/sign-cloudfront-url {:url (str base-url "/" key)
                                             :key-id (:key-id @config/cloudfront-signing-key)
                                             :private-key (:private-key @config/cloudfront-signing-key)
-                                            :signing-instant signing-instant
+                                            :signing-time signing-time
                                             :duration duration}))
 
     (aws-sig/presign-s3-url
@@ -227,13 +227,13 @@
       :path-style? path-style?
       :method method
       :bucket bucket-name
-      :signing-instant signing-instant
+      :signing-time signing-time
       :expires-duration duration
       :path key})))
 
 (defn generate-presigned-url-put
   [{:keys [access-key secret-key region endpoint path-style?] :as _signer-creds}
-   {:keys [method bucket-name key ^Instant signing-instant ^Duration duration]}]
+   {:keys [method bucket-name key ^Instant signing-time ^Duration duration]}]
   (assert (= :put method)
           "put presigned urls are only implemented for :put requests")
   (aws-sig/presign-s3-url
@@ -244,7 +244,7 @@
     :path-style? path-style?
     :method method
     :bucket bucket-name
-    :signing-instant signing-instant
+    :signing-time signing-time
     :expires-duration duration
     :path key}))
 
