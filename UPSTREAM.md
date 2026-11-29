@@ -740,8 +740,8 @@ The self-hosted stack works without Instant infrastructure.
   refusal names the setting. `dash/routes.clj` sends
   `temporary_apps_default` to the superuser for
   `client/www/pages/intern/deployment-settings.tsx`. `create-sidekick-app`
-  (`src/login.ts`), the docs recipes and the sandboxes show the server's
-  message; the compose files, `swarm.yml`, `deploy-swarm.sh` and
+  (`src/login.ts`), the CLI's `init-without-files --temp`, the docs recipes
+  and the sandboxes show the server's message; the compose files, `swarm.yml`, `deploy-swarm.sh` and
   `.env.example` pass the variable; the e2e, two-node smoke and benchmark
   stacks set it. At a sync, keep the default, the limits and the message, and
   port upstream's changes to the handler into this form.
