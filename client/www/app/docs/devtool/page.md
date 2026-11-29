@@ -26,7 +26,7 @@ You can choose where to position your devtool as well. Pass in the `devtool` con
 ```typescript
 import { init } from '@sidekickdb/react';
 
-import schema from '../instant.schema.ts';
+import schema from '../sidekick.schema.ts';
 
 const db = init({
   apiURI: '__API_URI__',
@@ -48,7 +48,7 @@ By default, the devtool only shows up on `localhost` (and only with `dashURI` se
 ```typescript
 import { init } from '@sidekickdb/react';
 
-import schema from '../instant.schema.ts';
+import schema from '../sidekick.schema.ts';
 
 const db = init({
   apiURI: '__API_URI__',
@@ -71,7 +71,7 @@ SidekickDB has no default dashboard, so the devtool is shown only when
 ```typescript
 import { init } from '@sidekickdb/react';
 
-import schema from '../instant.schema.ts';
+import schema from '../sidekick.schema.ts';
 
 const db = init({
   apiURI: '__API_URI__',
@@ -93,7 +93,7 @@ If you would like to hide the devtool completely, you can add `devtool: false` i
 ```typescript
 import { init } from '@sidekickdb/react';
 
-import schema from '../instant.schema.ts';
+import schema from '../sidekick.schema.ts';
 
 const db = init({
   apiURI: '__API_URI__',

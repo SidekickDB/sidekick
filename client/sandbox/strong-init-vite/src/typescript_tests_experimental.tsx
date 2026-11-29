@@ -10,7 +10,7 @@ import {
 import { init as react_init } from '@sidekickdb/react';
 import { init as react_native_init } from '@sidekickdb/react-native';
 import { init as admin_init } from '@sidekickdb/admin';
-import graph from '../instant.schema';
+import graph from '../sidekick.schema';
 
 type EmojiName = 'fire' | 'wave' | 'confetti' | 'heart';
 

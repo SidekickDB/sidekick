@@ -4,6 +4,7 @@ import { CurrentApp } from '../context/currentApp.ts';
 import { BadArgsError } from '../errors.ts';
 import { readLocalEmailFile } from '../old.js';
 import { InstantHttpAuthed } from './http.ts';
+import { failOnOldConfigFiles } from '../util/oldConfigFiles.ts';
 
 export const EmailConfig = Schema.Struct({
   authEmail: Schema.Struct({
@@ -22,25 +23,27 @@ export class NoEmailFileFound extends Schema.TaggedError<NoEmailFileFound>(
 
 export const readEmailConfig = (emailPath?: string) =>
   Effect.gen(function* () {
+    // SidekickDB: stop when only an old-named email file exists.
+    yield* failOnOldConfigFiles(['email'], emailPath);
     const emailFile = yield* Effect.tryPromise({
       try: () => readLocalEmailFile(emailPath),
       catch: (e) =>
         BadArgsError.make({
-          message: `Error reading instant.email.ts file: ${e}`,
+          message: `Error reading sidekick.email.ts file: ${e}`,
         }),
     });
 
     if (!emailFile) {
       return yield* NoEmailFileFound.make({
         message:
-          "We couldn't find your `instant.email.ts` file. Make sure it's in the root directory. (Hint: You can use an SIDEKICK_EMAIL_FILE_PATH environment variable to specify it.)",
+          "We couldn't find your `sidekick.email.ts` file. Make sure it's in the root directory. (Hint: You can use an SIDEKICK_EMAIL_FILE_PATH environment variable to specify it.)",
       });
     }
 
     return yield* Schema.decodeUnknown(EmailConfig)(emailFile.email).pipe(
       Effect.catchTag('ParseError', (e) =>
         BadArgsError.make({
-          message: `Invalid instant.email.ts file: ${e.message}`,
+          message: `Invalid sidekick.email.ts file: ${e.message}`,
         }),
       ),
     );

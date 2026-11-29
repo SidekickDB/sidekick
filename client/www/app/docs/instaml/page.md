@@ -285,7 +285,7 @@ db.tx.todos[workoutId].update({
 As your app grows, you may want to start enforcing types. When you're ready, you can start using a [schema](/docs/modeling-data). If your schema includes a `todos.dueDate` for example:
 
 ```typescript
-// instant.schema.ts
+// sidekick.schema.ts
 const _schema = i.schema({
   entities: {
     todos: i.entity({
@@ -313,7 +313,7 @@ You can use the `UpdateParams` utility to make sure arguments follow the schema:
 
 ```typescript
 import { UpdateParams } from '@sidekickdb/react';
-import { AppSchema } from '../instant.schema.ts';
+import { AppSchema } from '../sidekick.schema.ts';
 
 type EntityTypes = keyof AppSchema['entities'];
 
@@ -329,7 +329,7 @@ And the `LinkParams` utility can do the same for links:
 
 ```typescript
 import { LinkParams } from '@sidekickdb/react';
-import { AppSchema } from '../instant.schema.ts';
+import { AppSchema } from '../sidekick.schema.ts';
 
 type EntityTypes = keyof AppSchema['entities'];
 
