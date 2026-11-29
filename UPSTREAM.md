@@ -1649,10 +1649,9 @@ these files.
   `publish-eb` (Elastic Beanstalk), the test timings from upstream's timings
   app (`INSTANT_TIMINGS_APP_ID`, **Fetch timings**, its artifact upload,
   **Get timings**, the timings variables of **Run Clojure tests**) and the
-  **Test host diagnostics** step of `lint`. `vector-test` (it tested the
-  deleted `server/vector.yaml`) stays as a job that never runs, only because
-  the ruleset on `main` requires a check of that name. Owner action: remove
-  `vector-test` from the required checks, then delete the job.
+  **Test host diagnostics** step of `lint`, and the job `vector-test` (it
+  tested the deleted `server/vector.yaml`; it was removed from the required
+  checks of `main` on 2026-11-29).
 - `.github/workflows/js.yml`: the jobs `deploy-remote-mcp` (Fly.io),
   `vercel-preview`, `vercel-prod-deploy`, `vercel-staging-deploy`,
   `publish-docs` (Algolia), `publish-experimental-package` and
@@ -1696,8 +1695,8 @@ change to the JVM flags and port it into the default `JAVA_OPTS` (the four
 `self-hosting/` compose and swarm files, `.env.example`,
 `self-hosting/README.md`, the AWS docs page). Then delete the file again
 (`git rm`); that goes for every file here. In `clojure.yml` and `js.yml`, drop
-upstream's changes to the deleted jobs and steps and keep `vector-test` as it
-is; `check.mjs` fails if one is back. In `server/Makefile` keep the production
+upstream's changes to the deleted jobs and steps; `check.mjs` fails if one is
+back. In `server/Makefile` keep the production
 targets out; in `clone_app.sh`, `backtest.clj` and `test_core.clj` keep the
 production database and the timings upload out.
 

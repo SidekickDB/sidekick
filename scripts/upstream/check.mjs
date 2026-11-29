@@ -57,9 +57,7 @@ export const REMOVED_WORKFLOWS = [
 ];
 export const REMOVED_ACTIONS = [".github/actions/elastic-beanstalk"];
 export const REMOVED_JOBS = {
-  // vector-test stays, as a placeholder that never runs: the ruleset on
-  // main requires that check.
-  "clojure.yml": ["publish-image", "publish-eb"],
+  "clojure.yml": ["vector-test", "publish-image", "publish-eb"],
   "js.yml": [
     "deploy-remote-mcp",
     "publish-docs",
