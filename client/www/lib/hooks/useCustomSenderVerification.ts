@@ -9,6 +9,7 @@ import { errorToast, successToast } from '../toast';
 import { jsonFetch, jsonMutate } from '../fetch';
 import { config } from '../config';
 import { SenderVerificationInfo } from '@/components/dash/auth/Email';
+import { serverVerifiedSender } from '../senderVerification';
 
 export function getSenderVerification({
   token,
@@ -123,7 +124,7 @@ export const useCustomSenderVerification = (app: InstantApp) => {
 
   return {
     raw: resp,
-    instantVerified: resp.data?.server?.['verified?'] ?? true,
+    instantVerified: serverVerifiedSender(resp.data),
     postmarkVerified: resp.data?.verification?.Confirmed ?? false,
     loading: resp.isValidating,
     refetch: resp.mutate,

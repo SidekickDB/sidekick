@@ -1270,7 +1270,12 @@
 
               (testing "verification status with the account token reads Postmark"
                 (reset! postmark-calls [])
-                (is (= 200 (:status (get-verification!))))
+                (let [resp (get-verification!)]
+                  (is (= 200 (:status resp)))
+                  ;; SidekickDB: this server's own verification of the sender
+                  ;; is under "server" (upstream used its product name).
+                  (is (contains? (get-in resp [:body "server"]) "verified?"))
+                  (is (= #{"server" "verification"} (set (keys (:body resp))))))
                 (is (= [:get-sender] @postmark-calls)))
 
               (testing "verification status after the account token is removed"
