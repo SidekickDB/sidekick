@@ -75,7 +75,7 @@ Playwright image for the browser check, at the playwright version in
      sample;
    - waits 30 s and records memory again;
    - runs `smoke.mjs` for the paths the runtime mode changes: the dev
-     response header (`X-Instant-Server-Hostname` on `GET /`, expected only in
+     response header (`X-Sidekick-Server-Hostname` on `GET /`, expected only in
      `default`), presence (two sessions see each other in a room), streams
      (one session writes, another reads it back) and SSE (a session whose
      WebSocket cannot connect falls back to SSE, which needs Node's

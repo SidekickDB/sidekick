@@ -65,6 +65,12 @@ jobs:
           for s in sh bash zsh dash; do printf '%s: %s\n' "$s" "$(command -v $s)"; done
           node --test scripts/self-hosting/rename-keys.test.mjs
 
+      # Runs the README check for variable names from before the rename to
+      # SIDEKICK_* as written, under the same shells. Temporary, removed with
+      # that README text.
+      - name: Test the README old-names check
+        run: node --test scripts/self-hosting/old-names.test.mjs
+
       # Runs deploy-swarm.sh with stand-ins for docker and ssh: every variable
       # swarm.yml reads is passed, and the server_config secret is never
       # created or replaced.

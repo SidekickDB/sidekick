@@ -358,9 +358,9 @@ async function fetchJson({
       headers: {
         ...(withAuth ? { Authorization: `Bearer ${authToken}` } : {}),
         'Content-Type': 'application/json',
-        'X-Instant-Source': 'instant-cli',
-        'X-Instant-Version': version,
-        ...(command ? { 'X-Instant-Command': command } : {}),
+        'X-Sidekick-Source': 'sidekick-cli',
+        'X-Sidekick-Version': version,
+        ...(command ? { 'X-Sidekick-Command': command } : {}),
         ...extraHeaders,
       },
       body: body ? JSON.stringify(body) : undefined,

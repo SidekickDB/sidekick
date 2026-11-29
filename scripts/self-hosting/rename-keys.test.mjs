@@ -1,7 +1,7 @@
 // Runs the storage-key rename command exactly as written in
 // self-hosting/README.md ("Renaming the storage keys"), as if typed into each
 // shell installed here (sh, bash, zsh, dash), on several .env shapes, twice
-// each. Run with: node --test scripts/self-hosting/
+// each. Run with: node --test scripts/self-hosting/*.test.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

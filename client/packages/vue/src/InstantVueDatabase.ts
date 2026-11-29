@@ -394,7 +394,7 @@ export function init<
   },
 ): InstantVueDatabase<Schema, UseDates> {
   const coreDb = core_init<Schema, UseDates>(config, undefined, undefined, {
-    '@instantdb/vue': version,
+    '@sidekickdb/vue': version,
   });
   return new InstantVueDatabase<Schema, UseDates>(coreDb);
 }
