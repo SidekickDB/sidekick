@@ -17,9 +17,12 @@
 //      never squash or rebase, upstream history is kept).
 //   5. Re-merge each conflicted file with the rename applied to all three
 //      sides (base, ours, upstream), so rename-only conflicts disappear.
-//      Files SidekickDB deleted on purpose stay deleted. client/pnpm-lock.yaml
-//      is regenerated, never merged by hand.
-//   6. Run the rename normalizer on every file upstream changed.
+//      An upstream change to a path SidekickDB moved (PATH_RENAMES in
+//      rename.mjs) is merged into the file at the new path. Files SidekickDB
+//      deleted on purpose stay deleted. client/pnpm-lock.yaml is
+//      regenerated, never merged by hand.
+//   6. Move files upstream added at an old path, then run the rename
+//      normalizer on every file upstream changed.
 //   7. Regenerate client/pnpm-lock.yaml with `pnpm install --ignore-scripts`
 //      (starting from SidekickDB's lockfile) if a workspace package.json or
 //      the lockfile changed.
@@ -58,16 +61,22 @@ import {
   groupByDivergence,
 } from "./divergences.mjs";
 import {
+  mergeMovedFile,
+  moveOldPaths,
   normalizeFiles,
+  printMoves,
   printReport,
   regenerateLockfile,
 } from "./normalize-rename.mjs";
 import {
   isBinary,
-  isExcluded,
   isLockfile,
+  isMoveTarget,
+  isUntouched,
   isWorkspacePackageJson,
+  movedFrom,
   normalizeText,
+  renamePath,
 } from "./rename.mjs";
 import { printChecks, runChecks } from "./check.mjs";
 
@@ -170,6 +179,24 @@ function checkUpstreamRemote(root) {
 
 // ---------------------------------------------------------------------------
 // 2. Report
+
+/**
+ * Report lines for upstream's changes at paths SidekickDB moved
+ * (PATH_RENAMES), one per file. A deletion there merges cleanly when git does
+ * not pair the paths, and the file stays at the new path: a person decides.
+ * @param {string[]} files  paths upstream changed
+ * @param {string[]} deleted  paths upstream deleted
+ */
+export function oldPathFlags(files, deleted) {
+  const gone = new Set(deleted);
+  return files
+    .filter((f) => movedFrom(f))
+    .map((f) =>
+      gone.has(f)
+        ? `Deleted upstream at an old path: ${f}. Decide whether to delete ${renamePath(f)} (PATH_RENAMES in scripts/upstream/rename.mjs).`
+        : `Changed upstream at an old path: ${f} is merged into ${renamePath(f)} (PATH_RENAMES in scripts/upstream/rename.mjs).`,
+    );
+}
 
 function reportNewCommits({ root, ours, theirs, base, attribution }) {
   const commits = lines(
@@ -281,6 +308,24 @@ function reportNewCommits({ root, ours, theirs, base, attribution }) {
       );
     }
   }
+  flags.push(
+    ...oldPathFlags(
+      files,
+      lines(
+        git(
+          [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "--diff-filter=D",
+            base,
+            theirs,
+          ],
+          { cwd: root },
+        ),
+      ),
+    ),
+  );
   for (const p of newPkgs)
     flags.push(
       `New upstream package ${p}: add it to SCOPED_PACKAGES in scripts/upstream/rename.mjs if it is published as @instantdb/*.`,
@@ -399,7 +444,13 @@ function upstreamAlreadyInOurHistory(root, file, ours, base, normalize) {
   return false;
 }
 
-function resolveConflicts({ root, attribution, upstreamFiles, ours, base }) {
+export function resolveConflicts({
+  root,
+  attribution,
+  upstreamFiles,
+  ours,
+  base,
+}) {
   const results = {
     resolved: [],
     keptDeleted: [],
@@ -423,6 +474,39 @@ function resolveConflicts({ root, attribution, upstreamFiles, ours, base }) {
           git(["add", "--", file], { cwd: root });
         } else git(["rm", "-q", "--", file], { cwd: root });
         results.lockfiles.push(file);
+        continue;
+      }
+      if (movedFrom(file) && !stages.has(2)) {
+        // SidekickDB moved this path; upstream changed it at the old one.
+        const r = mergeMovedFile({ root, from: file, stages, tmp });
+        if (r.status === "resolved")
+          results.resolved.push({
+            file: r.to,
+            note: `upstream's ${file}, moved (PATH_RENAMES); ${r.note}`,
+          });
+        else
+          results.remaining.push({
+            file,
+            kind:
+              r.status === "conflict"
+                ? `moved by SidekickDB to ${r.to}: resolve the conflict markers there, git add it, then git rm ${file}`
+                : `moved by SidekickDB to ${r.to}: merge upstream's change into it by hand, then git rm ${file}`,
+          });
+        continue;
+      }
+      if (
+        isMoveTarget(file) &&
+        !stages.has(1) &&
+        !stages.has(2) &&
+        stages.has(3)
+      ) {
+        // Added upstream in a directory SidekickDB moved: git put it at the
+        // new path already ("CONFLICT (file location)").
+        git(["add", "--", file], { cwd: root });
+        results.resolved.push({
+          file,
+          note: "added upstream in a moved directory (PATH_RENAMES)",
+        });
         continue;
       }
       const attrs = attribution.get(file) || [];
@@ -451,7 +535,7 @@ function resolveConflicts({ root, attribution, upstreamFiles, ours, base }) {
         });
         continue;
       }
-      const normalize = !isExcluded(file);
+      const normalize = !isUntouched(file);
       if (
         stages.has(2) &&
         stages.has(3) &&
@@ -515,12 +599,15 @@ function runPrettier(root, files) {
 }
 
 function normalizeAndStage({ root, files }) {
+  const moves = moveOldPaths({ root });
   const unmerged = unmergedEntries(root);
-  const todo = files.filter((f) => !unmerged.has(f) && !isExcluded(f));
+  const todo = [
+    ...new Set([...files.map(renamePath), ...moves.moved.map((m) => m.to)]),
+  ].filter((f) => !unmerged.has(f) && !isUntouched(f));
   const result = normalizeFiles(todo, { root });
   const changed = result.changed.map((c) => c.file);
   if (changed.length) git(["add", "--", ...changed], { cwd: root });
-  return { result };
+  return { result, moves };
 }
 
 function lockfileNeeded(root, ours) {
@@ -875,6 +962,7 @@ function afterMerge({ o, root, state, attribution, conf }) {
     ]),
   ];
   const norm = normalizeAndStage({ root, files });
+  printMoves(norm.moves, { out: say });
   printReport(norm.result, { verbose: true, out: say });
 
   // pnpm and prettier can fail (network, a broken package.json). The merge
@@ -1017,9 +1105,12 @@ function main() {
   process.exitCode = code;
 }
 
-try {
-  main();
-} catch (e) {
-  console.error(`sync: ${e.message}`);
-  process.exit(3);
+// Run as a script; the tests import resolveConflicts.
+if (process.argv[1]?.endsWith("sync.mjs")) {
+  try {
+    main();
+  } catch (e) {
+    console.error(`sync: ${e.message}`);
+    process.exit(3);
+  }
 }

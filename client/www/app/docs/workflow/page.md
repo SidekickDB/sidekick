@@ -32,7 +32,7 @@ This will open your SidekickDB dashboard in a browser window, where you can log 
 ## Starting a new project
 
 After authenticating, you can create a new project with
-[create-sidekick-app](/docs/create-instant-app). This will give you some starter code and set up rules for your LLM
+[create-sidekick-app](/docs/create-sidekick-app). This will give you some starter code and set up rules for your LLM
 agent. If your agent supports it, we also recommend setting up the [SidekickDB MCP Server](/docs/using-llms#sidekick-db-mcp-server).
 
 The default rules cover the basics of using SidekickDB. But if you want to add
