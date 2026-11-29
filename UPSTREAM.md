@@ -1081,6 +1081,16 @@ and take its other changes in the file.
   its cost estimate crossed `jit_above_cost` (9,556 functions compiled); that
   it passes 30 s once `jit_optimize_above_cost` is crossed is inferred, not
   measured. Keep the setting if upstream rewrites the "Prepare database" step.
+- PR #177: `client/packages/core/src/infiniteQuery.ts`: when
+  `subscribeInfiniteQuery` has shown a full first page from optimistic data
+  and the starter query's first answer with a start cursor already holds
+  rows added before that page, the first forward chunk's limit grows by that
+  many rows. Upstream started the chunk at the server's first row with the
+  page size as limit, so the page's last row dropped out for good (the
+  intermittent "adding negative numbers" failure in
+  `client/packages/core/__tests__/src/infiniteQuery.e2e.test.ts`). Test
+  `client/packages/core/__tests__/src/infiniteQuery.test.ts`. Keep ours
+  unless upstream fixes the same race.
 - PR #157: `client/packages/svelte/src/lib/Cursors.svelte` passes `svelte-check`
   (the package's `check` script), which reported four type errors under the
   package's `noUncheckedIndexedAccess`: the touch handler reads `touch?.target`
