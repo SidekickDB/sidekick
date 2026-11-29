@@ -34,11 +34,12 @@ const RENDERED = 'rendered-stack-config';
 
 // A directory with `docker` and `ssh` stand-ins. Paths are written into the
 // stand-ins because the script runs `docker stack config` under `env -i`.
-function stubs({ secrets = '', renderFails = false } = {}) {
+function stubs({ secrets = '', renderFails = false, stacks = '' } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sidekick-deploy-swarm-'));
   const bin = path.join(dir, 'bin');
   fs.mkdirSync(bin);
   fs.writeFileSync(path.join(dir, 'secrets'), secrets);
+  fs.writeFileSync(path.join(dir, 'stacks'), stacks);
   fs.writeFileSync(
     path.join(bin, 'docker'),
     `#!/bin/sh
@@ -53,6 +54,7 @@ ${renderFails ? 'echo "render failed" >&2; exit 1' : `echo ${RENDERED}`}
 printf '%s\\n' "$*" >> '${dir}/ssh-log'
 case "$*" in
   *"docker secret ls"*) cat '${dir}/secrets' ;;
+  *"docker stack ls"*) cat '${dir}/stacks' ;;
   *"docker stack deploy -c - sidekick"*) cat > '${dir}/deployed' ;;
   *) echo "unexpected ssh $*" >&2; exit 2 ;;
 esac
@@ -194,4 +196,17 @@ test('README documents creating server_config once', () => {
     'docker secret create server_config',
   ])
     assert.ok(readme.includes(want), `README.md lacks ${want}`);
+});
+
+test('refuses while a stack with the old name runs', () => {
+  // Spelled in two parts so that the rename leaves it alone.
+  const old = 'ins' + 'tant';
+  const stub = stubs({ secrets: 'server_config\n', stacks: `other\n${old}\n` });
+  const r = run(stub, allSet);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /Swarm stack name and volumes/);
+  assert.equal(stub.read('deployed'), null);
+  const ok = stubs({ secrets: 'server_config\n', stacks: `${old}x\nsidekick\n` });
+  assert.equal(run(ok, allSet).status, 0);
+  assert.equal(ok.read('deployed').trim(), RENDERED);
 });

@@ -89,7 +89,9 @@ encrypted, so never regenerate or replace the secret of a running deployment.
   fails with `password authentication failed`. If you never set these
   variables, the old compose files used `pass` for Postgres and `rustfsadmin`
   for both storage keys: put those values in `.env` first so the stack starts,
-  then rotate.
+  then rotate. The same message for the user `sidekick` means `.env` does not
+  set `POSTGRES_USER` and `POSTGRES_DB` to the names the database was created
+  with (see the next bullets).
 - To rotate the Postgres password, change it in Postgres first
   (`ALTER USER ... PASSWORD ...`), then set the same value in `.env` and
   recreate the server.
@@ -119,6 +121,24 @@ encrypted, so never regenerate or replace the secret of a running deployment.
   buckets, and the swarm stack name no longer use the old project's name.
   Stop every server before the new one starts, and follow
   [Renaming the database, user and buckets](#renaming-the-database-user-and-buckets).
+- The defaults of the database, its user and the buckets are now `sidekick`,
+  `sidekick`, `sidekick-bucket` and `sidekick-backups`. A name that `.env`
+  does not set, or sets to an empty value, takes the new default. Before
+  pulling the new files, run this in the directory with your `.env`. It
+  prints each of the four names that `.env` does not set to a value; it
+  prints nothing when it sets all four:
+
+  ```sh
+  for v in POSTGRES_USER POSTGRES_DB S3_BUCKET S3_APP_BACKUPS_BUCKET; do grep -q "^$v=." .env || echo "$v"; done
+  ```
+
+  Set each one it prints to the name your deployment uses (before the rename
+  the defaults were `instant`, `instant`, `instant-bucket` and
+  `instant-backups`), or do the rename first. Otherwise the server fails with
+  `password authentication failed for user "sidekick"`, and `createbuckets`
+  stops the stack with a message pointing here when a bucket with the old
+  default name exists and the configured one does not, so the server does not
+  start on empty buckets.
 - The server now runs in the self-hosted runtime mode by default. See
   [Runtime mode](#runtime-mode) for what changes and how to switch it off.
 - The server container now has a memory limit (`SERVER_MEMORY_LIMIT`, default
@@ -187,7 +207,9 @@ when the new server starts: every row stays, nothing is copied or dropped.
 The defaults of the database, its user and the two buckets changed too, from
 `instant`, `instant`, `instant-bucket` and `instant-backups` to `sidekick`,
 `sidekick`, `sidekick-bucket` and `sidekick-backups`. A deployment created
-before keeps the old ones until you rename them with the steps below.
+before keeps the old ones only where its `.env` sets them; check with the
+command in [Upgrading an existing deployment](#upgrading-an-existing-deployment),
+then rename them with the steps below or keep the old names in `.env`.
 
 The migration is a plain rename. A server of the old release cannot work on
 the renamed tables, so no server of the old release may run while or after
@@ -210,8 +232,8 @@ command that fails.
 
 3. Rename the database and its user. Postgres cannot rename the user it is
    connected as, so the first command creates a temporary superuser,
-   `sidekick_rename`, the second renames the database and the user and sets
-   the user's password again (a renamed user loses an MD5 password), and the
+   `sidekick_rename` (it has no password, so it can only connect from inside
+   the container), the second renames the database and the user, and the
    third removes the temporary user.
 
    ```sh
@@ -221,22 +243,46 @@ command that fails.
    docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U sidekick_rename -d postgres <<'SQL'
    select 'alter database instant rename to sidekick' where exists (select from pg_database where datname = 'instant') \gexec
    select 'alter role instant rename to sidekick' where exists (select from pg_roles where rolname = 'instant') \gexec
-   \getenv password POSTGRES_PASSWORD
-   alter role sidekick password :'password';
+   select case when rolpassword like 'SCRAM-SHA-256$%' then 'password kept' else 'set the password again' end from pg_authid where rolname = 'sidekick';
    SQL
    docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U sidekick -d sidekick -c 'drop role sidekick_rename'
    ```
 
+   The second command prints `password kept`: a renamed user keeps a
+   SCRAM password, the kind Postgres 14 and later store. If it prints
+   `set the password again` (an MD5 password, which a rename clears), run
+   `docker compose exec postgres psql -U sidekick_rename -d postgres -c '\password sidekick'`
+   before the third command and type the `POSTGRES_PASSWORD` value from
+   `.env`; `\password` sends the password hashed, so it never appears in a
+   log.
+
    Each command skips what is already done, so after an interruption run
-   them again from the first. When the first one says
-   `role "instant" does not exist`, the user is already renamed: go on with
-   the second. Run `alter database` while the server is stopped: Postgres
-   refuses it while anything is connected to the database.
+   them again from the first:
+   - The first says `role "instant" does not exist`: the user is already
+     renamed. Go on with the second.
+   - The second says `role "sidekick_rename" does not exist`: the third
+     already ran, and the rename is done.
+   - The Postgres container was recreated with the new names in `.env`
+     before this step: run the first command with `-U instant` in place of
+     `-U "$POSTGRES_USER"`.
+
+   Run `alter database` while the server is stopped: Postgres refuses it
+   while anything is connected to the database. When you stop halfway, check
+   that the temporary user is gone; this prints nothing when it is, and the
+   third command removes it:
+
+   ```sh
+   docker compose exec -T postgres sh -c 'psql -X -tA -U "$POSTGRES_USER" -d postgres' <<'SQL'
+   select rolname from pg_roles where rolname = 'sidekick_rename';
+   SQL
+   ```
 4. Copy the files to the new buckets. Buckets cannot be renamed, so each one
    is copied with `rc object copy`, which keeps each file's content type and
    tags (the server tags app backups `expire=true` for the lifecycle rule).
    `rc diff` then lists each file with `=` and stops the command when the two
    buckets differ. The old buckets are kept. Running it again copies again.
+   A copied file gets a new modification time, so the 32 days after which
+   the lifecycle rule removes an app backup start again from the copy.
 
    ```sh
    docker compose run --rm --no-deps -T --entrypoint /bin/sh createbuckets -c '
@@ -281,16 +327,27 @@ command that fails.
    SQL
    ```
 
-   Then sign in to the dashboard, open an app's explorer, and check that a
-   change made in one browser tab shows up in another.
+   Then sign in to the dashboard, open an uploaded file, open an app's
+   explorer, and check that a change made in one browser tab shows up in
+   another.
 8. Once the stack has run for a while, remove the old buckets yourself, for
    example with `rc bucket remove --force local/instant-bucket` in the same
    `createbuckets` container as in step 4.
 
 If the server stops at startup with `Dirty database version 127`, the
-migration failed and was rolled back: the database is as it was before. The
-server's log names the cause. Fix it, then mark the migration as not applied
-and start again:
+migration did not finish. The server's log names the cause. In most cases
+it failed and was rolled back, and the database is as it was before; in one
+case the process stopped after the migration committed and before it was
+marked done. This prints `t` in that case and `f` in the other:
+
+```sh
+docker compose exec -T postgres sh -c 'psql -X -tA -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+select to_regclass('sidekick_users') is not null;
+SQL
+```
+
+With `t`, use `force 127` in the command below; with `f`, fix the cause from
+the log and use `force 126`. Then start again:
 
 ```sh
 docker compose run --rm --no-deps --entrypoint sh server -c 'migrate -database "$DATABASE_URL" -path resources/migrations force 126'

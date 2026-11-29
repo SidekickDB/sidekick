@@ -85,5 +85,20 @@ EOF
   exit 1
 fi
 
+# SidekickDB: the stack used to be deployed as `instant`. Deploying under the
+# new name next to it would start a second stack on new, empty volumes, so
+# stop and point at the steps that move the data first.
+# shellcheck disable=SC2086
+stacks=$(ssh $SSH_HOST 'docker stack ls --format "{{.Name}}"')
+if printf '%s\n' "$stacks" | grep -qx instant; then
+  cat >&2 <<EOF
+The swarm on $SSH_HOST runs a stack named instant, the name this script used
+before. Deploying would start a second stack, sidekick, on new and empty
+volumes. Move the data first: see "Swarm stack name and volumes" in
+self-hosting/README.md. Then run this script again.
+EOF
+  exit 1
+fi
+
 # shellcheck disable=SC2086
 printf '%s\n' "$config" | ssh $SSH_HOST 'docker stack deploy -c - sidekick'

@@ -554,9 +554,20 @@ export const ALLOWLIST = [
   // buckets and swarm stack (STACK_RULES would rename them).
   [
     "self-hosting/README.md",
-    /^`instant`, `instant`, `instant-bucket` and `instant-backups` to `sidekick`,|rc bucket remove --force local\/instant-bucket|docker service ps instant_server` shows no running task|docker service scale instant_server=0 instant_www=0|docker exec -i \$\(docker ps -q -f name=instant_postgres\)`/,
+    /^`instant`, `instant`, `instant-bucket` and `instant-backups` to `sidekick`,|rc bucket remove --force local\/instant-bucket|docker service ps instant_server` shows no running task|docker service scale instant_server=0 instant_www=0|docker exec -i \$\(docker ps -q -f name=instant_postgres\)`|the defaults were `instant`, `instant`, `instant-bucket` and|^\s*`instant-backups`\), or do the rename first\./,
     "upgrade steps that name the old names",
   ],
+  // createbuckets stops when only a bucket with the old default name exists.
+  ...[
+    "docker-compose.yml",
+    "docker-compose.with-caddy.yml",
+    "docker-compose.local.yml",
+    "swarm.yml",
+  ].map((f) => [
+    `self-hosting/${f}`,
+    /^\s*if stale \$+S3_BUCKET instant-bucket \|\| stale \$+S3_APP_BACKUPS_BUCKET instant-backups; then /,
+    "the old default bucket names, to stop on a stale deployment",
+  ]),
   // A code comment citing the upstream pull request that explains the hack.
   [
     "client/packages/cli/src/index.ts",
