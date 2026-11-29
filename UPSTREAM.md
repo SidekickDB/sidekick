@@ -1176,10 +1176,11 @@ does not release, add it to `unavailableProjectBases`.
 `create-sidekick-app` downloads no starter at run time:
 
 - `vercel-ai-sdk` is in `unavailableProjectBases`
-  (PR #58): not offered and not bundled. The starter is built on Instant's
-  hosted services: without a model key it sends the user's prompt to
-  `api.instantdb.com/examples/mma`, and its preview creates apps through the
-  platform API without a server URL. The example itself is unchanged.
+  (PR #58): not offered and not bundled. Its preview
+  (`refreshPreviewApp.ts` in the example) creates apps with
+  `new PlatformApi({})`, without a server URL, so it still needs upstream's
+  platform API. The starter needs a model key; it no longer has pre-generated
+  responses (see "Brand").
 - `client/packages/create-sidekick-app/src/projectBase.ts`: every offered base
   is `bundled: true`. Upstream bundles some and clones the rest from
   `instantdb/instant` when the tool runs.
@@ -1319,7 +1320,13 @@ project as SidekickDB:
   "sidekickdb", no "Engineered in San Francisco"), the footer copyright,
   `lib/ogImage.tsx` (brand text "sidekickdb"), comments in `lib/cel.ts`,
   `lib/errors.ts` and `lib/schema.tsx`, say "SidekickDB" for "Instant" and
-  "right away" or "immediate" for "instantly" and "instant". The docs pages use
+  "right away" or "immediate" for "instantly" and "instant". Claims that were
+  true only of upstream's hosted service are reworded: no server to run (the
+  database product page), no storage to configure (storage), LLMs trained on
+  the product (`BuiltForAI.tsx`), signing up in the tutorial, and the free
+  tier section, which now says open source on your own servers. The landing
+  page has no backers, press or testimonials (`SocialProof.tsx`,
+  `StartupShowcase.tsx`, `FirebaseTestimonial.tsx` and their images deleted). The docs pages use
   sidekick-* project names, `/api/sidekick-webhook` sample URLs and the MCP key
   "sidekickdb"; the React Native page has no videos made for InstantDB and the
   storage page no link to a third-party example repository. The
@@ -1327,10 +1334,12 @@ project as SidekickDB:
   `OrgBilling.tsx`, `Perms.tsx`, `auth/Clerk.tsx`, `pages/dash/index.tsx`) are
   dropped for the self-hosted text. Default hosts: a dashboard build that is not
   self-hosted uses the local server (`lib/config.ts`, no staging host), the
-  backup download command always names the API URI (`Backups.tsx`), the
+  backup download command always names the API URI (`Backups.tsx`, built by
+  `lib/backupDownloadCommand.ts` with `SIDEKICK_CLI_API_URI`), the
   sandbox `config.ts` files have no `prodBackend` switch, and the AI SDK starter
   (`examples/vercel-ai-sdk`) has no pre-generated responses from upstream's
-  server and asks for an API key. `lib/getGithubStars.ts` and `instantRepo`
+  server and asks for the key of the chosen model's provider before it saves
+  the chat. `lib/getGithubStars.ts` and `instantRepo`
   were unused and are deleted. `SidekickDB:` comments name upstream as
   "upstream", not by name. Resolving: prose is edited by hand, not by a rule:
   when upstream edits one of these sentences, take its change and say

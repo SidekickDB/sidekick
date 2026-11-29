@@ -29,5 +29,8 @@ export default {
     "says SidekickDB: take upstream's edit to such a sentence and say SidekickDB again; leave out a new " +
     "testimonial, press link or third-party tutorial about Instant. Non-self-hosted dashboard builds, the " +
     "sandbox configs and Backups.tsx use the local or configured server, never api.instantdb.com; the AI SDK " +
-    "starter has no pre-generated responses.",
+    "starter has no pre-generated responses. Deleted and kept deleted (a modify/delete conflict: git rm it): " +
+    "client/www/lib/getGithubStars.ts, examples/vercel-ai-sdk/src/lib/mockModel.ts, and the landing page's " +
+    "components/new-landing/{SocialProof,StartupShowcase,FirebaseTestimonial}.tsx with their images; a star-count " +
+    "caller upstream adds uses SidekickDB/sidekick with no fallback number and hides the count when it is unavailable.",
 };

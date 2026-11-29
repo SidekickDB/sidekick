@@ -267,7 +267,7 @@ do {
   cursor = pageInfo.hasNextPage ? pageInfo.endCursor : null;
 } while (cursor);
 
-// Fetch one event by its ISN (Instant Sequence Number)
+// Fetch one event by its ISN (the event's sequence number)
 const event = await db.webhooks.manager.getEvent(hook.id, isn);
 
 // Fetch the full payload for an event

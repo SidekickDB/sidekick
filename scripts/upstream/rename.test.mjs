@@ -698,6 +698,10 @@ test("the docs sample marker is SidekickDB's in the docs pages and Fence.jsx", (
     norm("client/www/components/x.tsx", "// Instant app\n"),
     "// Instant app\n",
   );
+  // Only the marker itself, not a longer word.
+  for (const t of ["// Instant apps\n", "// Instant app-wide\n"]) {
+    assert.equal(norm("client/www/app/docs/a/page.md", t), t, t);
+  }
 });
 
 test("host rules run before the path rules: one pass, stable", () => {

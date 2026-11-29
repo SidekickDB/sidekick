@@ -17,6 +17,7 @@ import {
 import { Transition } from '@headlessui/react';
 
 import config from '@/lib/config';
+import { backupDownloadCommand } from '@/lib/backupDownloadCommand';
 import { useAuthedFetch } from '@/lib/auth';
 import { jsonFetch, jsonMutate } from '@/lib/fetch';
 import { errorToast, successToast } from '@/lib/toast';
@@ -248,9 +249,12 @@ function BackupRow({
   }
 
   // The equivalent `sidekick-cli backup download` invocation, for scripting or
-  // downloading outside the browser. SidekickDB: always prefix the exact apiURI
-  // so the CLI hits the same server this dashboard does.
-  const cliDownloadCommand = `SIDEKICK_CLI_API_URI='${config.apiURI}' npx @sidekickdb/cli@latest backup download ${backup.id} --app ${app.id}`;
+  // downloading outside the browser.
+  const cliDownloadCommand = backupDownloadCommand(
+    config.apiURI,
+    backup.id,
+    app.id,
+  );
 
   async function copyCliDownloadCommand() {
     try {

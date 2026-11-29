@@ -314,7 +314,7 @@ console.log(data)
       "id": fileId,
       "path": "demo.png"
       // You can use this URL to serve the file
-      "url": "https://sidekick-storage.s3.amazonaws.com/...",
+      "url": "https://<your-bucket>.s3.amazonaws.com/...",
       "content-type": "image/png",
       "content-disposition": "attachment; filename=\"demo.png\"",
     },

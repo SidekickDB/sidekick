@@ -176,7 +176,8 @@ export function LogoType({
       >
         <motion.div
           animate={{
-            x: collapsed ? -90 : 0,
+            // SidekickDB: offsets sized for the 10-letter wordmark.
+            x: collapsed ? -125 : 0,
             scaleX: collapsed ? 0.5 : 1,
             opacity: collapsed ? 0 : 1,
           }}
@@ -204,7 +205,7 @@ export function LogoType({
           'inline-flex [transform-origin:left_center] overflow-hidden transition-[max-width,opacity,transform] duration-300 ease-out',
           collapsed
             ? 'max-w-0 [transform:perspective(260px)_rotateY(-82deg)] opacity-0'
-            : 'max-w-[7.5rem] [transform:perspective(260px)_rotateY(0deg)] opacity-100',
+            : 'max-w-[10rem] [transform:perspective(260px)_rotateY(0deg)] opacity-100',
         )}
       >
         <HeadingBrand>sidekickdb</HeadingBrand>

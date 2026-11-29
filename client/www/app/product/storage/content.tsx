@@ -463,8 +463,9 @@ export default function Storage() {
                 No need for a separate file storage system
               </Subheading>
               <p className="mt-2 text-base">
-                SidekickDB comes with built-in file storage. No S3 buckets to
-                configure, no signed URLs to manage.
+                {/* SidekickDB: the self-hosted server needs its storage settings. */}
+                SidekickDB comes with built-in file storage. Configure object
+                storage on the server once; no signed URLs to manage.
               </p>
               <p className="mt-2 text-base">
                 When you've got storage with your database you can easily build

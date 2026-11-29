@@ -1,5 +1,5 @@
 import { useAuthedFetch, friendlyErrorMessage } from '@/lib/auth';
-import config, { isSelfHosted, stripeKey } from '@/lib/config';
+import config, { stripeKey } from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
 import { jsonFetch } from '@/lib/fetch';
 import { useContext, useState } from 'react';

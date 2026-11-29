@@ -102,9 +102,8 @@ export type ProjectBase = keyof typeof projectBaseConfig;
 
 // SidekickDB: starters that are not offered and not bundled. Their entries
 // above stay, so the code that handles them merges cleanly with upstream.
-// - vercel-ai-sdk is built on Instant's hosted services: without a model key
-//   it sends the prompt to api.instantdb.com, and its preview creates apps
-//   through the platform API with no server URL.
+// - vercel-ai-sdk: its preview creates apps through the platform API with no
+//   server URL, so it needs upstream's platform API; it also needs a model key.
 // The Python starter is deleted with the Python SDK.
 const unavailableProjectBases: ProjectBase[] = ['vercel-ai-sdk'];
 

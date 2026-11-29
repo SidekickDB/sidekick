@@ -574,8 +574,9 @@ export default function Tutorial() {
                 />
               </div>
               <p className="mt-4 text-lg text-gray-700">
+                {/* SidekickDB: the account is on the user's own server. */}
                 This will open up a browser window where you can log in to your
-                SidekickDB account or sign up if you don't have one yet.
+                account on your SidekickDB server.
               </p>
             </div>
           </AnimateIn>

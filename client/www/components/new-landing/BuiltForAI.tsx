@@ -729,9 +729,9 @@ export function BuiltForAI() {
           <div className="lg:max-w-[440px]">
             <Subheading>Easy for humans, perfect for LLMs</Subheading>
             <FeatureBody>
-              SidekickDB has a tiny API surface. Modern LLMs already know it
-              from their training data. And it takes only 1% of context for
-              advanced features.
+              {/* SidekickDB: LLMs were not trained on SidekickDB's name. */}
+              SidekickDB has a tiny API surface that an LLM picks up quickly.
+              And it takes only 1% of context for advanced features.
             </FeatureBody>
             <FeatureBody>
               Here's what a real-time chat app looks like with SidekickDB.

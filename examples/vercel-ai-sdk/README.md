@@ -23,9 +23,13 @@ pnpm dev
 | ---------------------------- | -------- | -------------------------------------------------------------- |
 | `NEXT_PUBLIC_SIDEKICK_APP_ID` | yes      | InstantDB app ID for chat history + guest auth                 |
 | `SIDEKICK_APP_ADMIN_TOKEN`    | yes      | InstantDB admin token for server-side operations               |
-| `OPENAI_API_KEY`             | one of   | OpenAI API key. One of the two API keys is required            |
-| `ANTHROPIC_API_KEY`          | one of   | Anthropic API key. Used when `AI_MODEL` starts with `claude`   |
+| `OPENAI_API_KEY`             | yes*     | OpenAI API key, required unless `AI_MODEL` is a `claude-…` model |
+| `ANTHROPIC_API_KEY`          | yes*     | Anthropic API key, required with `AI_MODEL=claude-…`             |
 | `AI_MODEL`                   | no       | Model ID, defaults to `gpt-5-codex`                            |
+
+\* Set the key of the model's provider: `OPENAI_API_KEY` for the default
+`gpt-5-codex`, or `AI_MODEL=claude-…` together with `ANTHROPIC_API_KEY`. Without
+it the chat route answers with an error that names the missing key.
 
 ## Scripts
 

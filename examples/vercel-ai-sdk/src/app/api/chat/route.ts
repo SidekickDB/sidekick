@@ -16,18 +16,18 @@ type ChatRequest = {
   ownerId?: string;
 };
 
-// SidekickDB: no pre-generated responses; they came from upstream's hosted servers.
+// SidekickDB: no pre-generated responses; they came from upstream's hosted
+// servers. The chosen provider's key must be set.
 function getModel() {
-  const hasApiKey = !!(
-    process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY
-  );
-  if (!hasApiKey) return null;
-
   const modelId = process.env.AI_MODEL?.trim() || 'gpt-5-codex';
   if (modelId.startsWith('claude')) {
-    return anthropic(modelId);
+    return process.env.ANTHROPIC_API_KEY
+      ? { model: anthropic(modelId) }
+      : { missingKey: 'ANTHROPIC_API_KEY', modelId };
   }
-  return openai(modelId);
+  return process.env.OPENAI_API_KEY
+    ? { model: openai(modelId) }
+    : { missingKey: 'OPENAI_API_KEY', modelId };
 }
 
 async function saveChat(chatId: string, user: User, messages: UIMessage[]) {
@@ -89,15 +89,16 @@ export async function POST(request: Request) {
     );
   }
 
-  await saveChat(chatId, user, messages);
-
-  const model = getModel();
-  if (!model) {
+  const picked = getModel();
+  if (!('model' in picked)) {
     return Response.json(
-      { error: 'Set OPENAI_API_KEY or ANTHROPIC_API_KEY.' },
+      { error: `Set ${picked.missingKey} to use the model ${picked.modelId}.` },
       { status: 500 },
     );
   }
+  const { model } = picked;
+
+  await saveChat(chatId, user, messages);
 
   await adminDb.transact(
     adminDb.tx.chats[chatId].update({ modelId: model.modelId }),

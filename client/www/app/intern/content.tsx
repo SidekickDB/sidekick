@@ -194,7 +194,7 @@ export default function InternIndexPage() {
               <>
                 <p>
                   Below are various dashboards and tools we've built to help us
-                  manage this deployment. We've got things like our main metrics
+                  manage Instant. We've got things like our main metrics
                   overview, a generator for investor updates, an email
                   previewer, and more.
                 </p>
