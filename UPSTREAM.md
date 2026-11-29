@@ -374,7 +374,8 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
   wraps the `init` it hands to the generated code to add the same URL, so
   `src/prompts/system.txt` is unchanged. Each `.env.example` and README names
   the variable, and the Stripe READMEs run the seed scripts with
-  `tsx --env-file=.env.local`. Resolving: each edit is a marked
+  `tsx --env-file=.env.local`. The Solid one's README also says how to push
+  the schema and sign in, and names Vite's port, 5173. Resolving: each edit is a marked
   `SidekickDB:` line next to upstream's; on a conflict keep upstream's change
   and the `apiURI` line. A new `init` or `PlatformApi` call upstream adds
   there gets the same variable.
