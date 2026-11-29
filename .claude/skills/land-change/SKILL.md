@@ -75,9 +75,22 @@ For client changes:
 `pnpm build-packages` is fine. Do not run the full `pnpm build`: it also builds
 the dashboard and disturbs a running dev server.
 
-Server (Clojure) tests run in CI only. Compose files are rendered in CI too
-(`sidekick-self-hosting-check.yml`); Compose versions differ, so do not trust a
-local render alone.
+For server (Clojure) changes, run the server tests before a push; CI runs them
+again:
+
+```sh
+scripts/server-tests.sh                       # whole suite, in containers as clojure.yml does
+scripts/server-tests.sh -n sidekick.foo-test  # one namespace while working
+```
+
+There is no JVM on the maintainer's machine, so the script needs only Docker.
+Exit 3 means everything passed except a namespace it had to leave out (no
+public DNS-over-HTTPS on this network): not a full pass, CI decides that part.
+Run one job at a time. `scripts/server-tests.sh --help` has the options and
+the timings.
+
+Compose files are rendered in CI (`sidekick-self-hosting-check.yml`); Compose
+versions differ, so do not trust a local render alone.
 
 ## 4. Pull request
 
