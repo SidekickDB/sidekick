@@ -1,4 +1,4 @@
-# Welcome to your InstantDB NextJS app 👋
+# Welcome to your SidekickDB NextJS app 👋
 
 This is a NextJS project scaffolded with create-sidekick-app.
 

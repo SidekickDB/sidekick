@@ -75,7 +75,7 @@ function Page() {
   return (
     <div>
       <Head>
-        <title>Instant Example App: Query Once Toggle</title>
+        <title>SidekickDB Example App: Query Once Toggle</title>
         <meta
           name="description"
           content="Relational Database, on the client."

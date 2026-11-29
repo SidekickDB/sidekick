@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Create Instant App',
-  description: 'Instant DB Starter App',
+  title: 'Stripe one-off purchase example',
+  description: 'SidekickDB Starter App',
 };
 
 export default function RootLayout({

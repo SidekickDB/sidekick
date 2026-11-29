@@ -98,7 +98,7 @@ function OAuthFlow({
         );
       })}
       <button className="m-2 bg-black p-2 text-white" onClick={handleConnect}>
-        Connect to your Instant Account
+        Connect to your SidekickDB Account
       </button>
     </div>
   );

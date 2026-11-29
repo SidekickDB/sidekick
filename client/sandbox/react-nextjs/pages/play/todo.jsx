@@ -9,7 +9,7 @@ import Head from 'next/head';
 import config from '../../config';
 import { init, tx, id } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const { transact, useQuery } = init(config);
 
 function Wrapper() {
@@ -264,7 +264,7 @@ function Page() {
   return (
     <div>
       <Head>
-        <title>Instant Example App: Todo App</title>
+        <title>SidekickDB Example App: Todo App</title>
         <meta
           name="description"
           content="Relational Database, on the client."

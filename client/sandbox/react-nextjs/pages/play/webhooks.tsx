@@ -320,7 +320,7 @@ function App({
       <section className="rounded border p-4">
         <h2 className="font-semibold">1. Set up ngrok</h2>
         <p className="mt-1 text-sm text-gray-600">
-          Instant needs a public URL to deliver webhooks to. Start ngrok with{' '}
+          SidekickDB needs a public URL to deliver webhooks to. Start ngrok with{' '}
           <code className="bg-gray-100 px-1">ngrok http {port}</code> and paste
           the forwarding URL below (e.g.{' '}
           <code className="bg-gray-100 px-1">https://abc123.ngrok.app</code>).
@@ -500,7 +500,7 @@ function App({
         <div className="mt-4 border-t pt-3">
           <div className="text-xs text-gray-600">
             Combine ops into a single{' '}
-            <code className="bg-gray-100 px-1">transact</code> — Instant
+            <code className="bg-gray-100 px-1">transact</code> — SidekickDB
             delivers all records in one webhook payload.
           </div>
           <button className={btn + ' mt-2'} onClick={burst}>
@@ -514,7 +514,7 @@ function App({
         <h2 className="font-semibold">4. Handler response</h2>
         <p className="mt-1 text-sm text-gray-600">
           Pick the status the route handler should return for the next delivery.
-          Non-200 will cause Instant to retry (visible in the delivery events
+          Non-200 will cause SidekickDB to retry (visible in the delivery events
           list).
         </p>
         <div className="mt-3 flex flex-wrap gap-2">

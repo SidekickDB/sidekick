@@ -45,7 +45,7 @@ function renderSignInPage() {
   });
   appEl.innerHTML = `
     <div>
-      Welcome to Instant's auth example:
+      Welcome to SidekickDB's auth example:
       <h3>First and foremost, you can log in with a magic code:</h3>
       <form id='email-input-form'>
         <p>

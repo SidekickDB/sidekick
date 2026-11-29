@@ -1,4 +1,4 @@
-// 1. Import Instant
+// 1. Import SidekickDB
 import { init, tx, id } from '@sidekickdb/react';
 import config from '../../config';
 import { useEffect, useState } from 'react';

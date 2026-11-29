@@ -221,7 +221,9 @@ function TaskTrackerApp() {
         <header className="border-b border-gray-200 bg-white px-6 py-4">
           <div className="flex items-center justify-between">
             <h1 className="text-xl font-bold text-gray-900">
-              {selectedProject ? selectedProject.name : 'Instant Task Tracker'}
+              {selectedProject
+                ? selectedProject.name
+                : 'SidekickDB Task Tracker'}
             </h1>
           </div>
         </header>
@@ -238,7 +240,7 @@ function TaskTrackerApp() {
           ) : (
             <div className="p-6">
               <h2 className="mb-4 text-xl font-semibold text-gray-900">
-                Welcome to Instant Task Tracker
+                Welcome to SidekickDB Task Tracker
               </h2>
               <p className="mb-6 text-gray-600">
                 Select a project from the panel or create a new one to get
