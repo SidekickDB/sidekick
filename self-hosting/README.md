@@ -344,9 +344,8 @@ To switch it off, set `SIDEKICK_RUNTIME_MODE=default` in `.env` (or pass
 ## Temporary apps
 
 Temporary apps are apps created without signing in, for example by
-`create-sidekick-app` and `@sidekickdb/cli` without a login, by
-`PlatformApi.createTemporaryApp` and by the docs examples. They expire after
-14 days. In the self-hosted mode they are off by default, and a request for
+`create-sidekick-app` and `@sidekickdb/cli` without a login, and by
+`PlatformApi.createTemporaryApp`. They expire after 14 days. In the self-hosted mode they are off by default, and a request for
 one gets a message saying that they are turned off on this server.
 
 To turn them on, open **Deployment Settings** in the dashboard and switch on
