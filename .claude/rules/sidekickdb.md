@@ -66,9 +66,9 @@ Use the `land-change` skill. In short:
 - Server (Clojure) tests run locally before a push with
   `scripts/server-tests.sh` (in containers, as `clojure.yml` does: there is
   no JVM on the maintainer's machine); CI runs them again. An upstream sync
-  follows the steps in `UPSTREAM.md`, server tests included. The benchmark workflow takes 15 to 20 minutes on a
-  pull request and about 35 minutes or more when started by hand: batch
-  changes to its harness.
+  follows the steps in `UPSTREAM.md`, server tests included. The benchmark
+  workflow takes 15 to 20 minutes on a pull request and about 35 minutes or
+  more when started by hand: batch changes to its harness.
 - Every intentional difference from upstream is recorded in `UPSTREAM.md`,
   `scripts/upstream/divergences/<key>.mjs` and a file
   `scripts/upstream/divergence-prs/<PR number>` (`UPSTREAM.md`, "Maintaining
