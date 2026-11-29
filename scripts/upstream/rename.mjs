@@ -138,6 +138,11 @@ export const PATH_RENAMES = [
     to: "client/www/app/docs/create-sidekick-app/",
     refs: [["/docs/create-instant-app", "/docs/create-sidekick-app"]],
   },
+  // The server's source, tests and Java package (SERVER_NS_RULES rename the
+  // namespaces in them).
+  { from: "server/src/instant/", to: "server/src/sidekick/" },
+  { from: "server/test/instant/", to: "server/test/sidekick/" },
+  { from: "server/src/java/instant/", to: "server/src/java/sidekick/" },
 ];
 
 // Never rewritten at all, not even path references: the files that name the
@@ -213,6 +218,115 @@ export const PATH_REF_RULES = PATH_RENAMES.flatMap((r) =>
     }),
   ),
 );
+
+// ---------------------------------------------------------------------------
+// Server namespaces: upstream's Clojure namespaces instant.* are sidekick.*
+// and its Java package instant is sidekick (the files moved with
+// PATH_RENAMES). SERVER_NS_RULES rename every spelling in server/, which is
+// otherwise excluded: ns forms, requires, imports, fully qualified symbols
+// and keywords, class names in strings, -m main options, tool configuration,
+// the instant.env JVM property, metric paths, classpath resources and paths
+// relative to server/. Applied migrations are not touched. Elsewhere,
+// SERVER_NS_REF names a server namespace only by its directory, its entry
+// point or the JVM property, since `instant.` is also a JavaScript variable
+// there (`instant.init(...)`).
+//
+// Left alone: the JDK class java.time.Instant (`Instant/now`, `^Instant`,
+// `.toInstant`: the rules match the lower-case word only); Postgres settings
+// such as 'instant.wal_msg_app_id' (a quoted snake_case name, renamed with the
+// SQL objects); `instant-*` and `instant_*` names inside a namespace
+// (`sidekick.model.instant-user`, named after its SQL table); the CLI's
+// config files (instant.schema, instant.perms, instant.email,
+// instant.config.ts).
+
+const NS_START = String.raw`(?<=^|[^\w.$/-]|-D)instant`;
+const PG_SETTING = /^instant\.[a-z0-9]+(?:_[a-z0-9]+)+['"]/;
+const CONFIG_FILE =
+  /^instant\.(?:(?:schema|perms|email)(?![\w-])|config\.(?:[cm]?[jt]sx?|json)\b)/;
+
+export const SERVER_NS_RULES = [
+  {
+    id: "server-ns",
+    // instant.core, instant.util.exception/type, "instant.SocketWrapper",
+    // -Dinstant.env, and #"instant\..*-test" in a regex.
+    re: new RegExp(String.raw`${NS_START}(?=\.[A-Za-z]|\\\.)`, "g"),
+    to: (m, at, str) => {
+      const rest = str.slice(at);
+      if (PG_SETTING.test(rest) && /['"]$/.test(str.slice(0, at))) return m;
+      return CONFIG_FILE.test(rest) ? m : "sidekick";
+    },
+  },
+  {
+    id: "server-ns-import",
+    // A class in the package's root: (:import (instant SocketWrapper)).
+    re: /(?<=\(\s*)instant(?=\s+[A-Z]\w*[\s)])/g,
+    to: "sidekick",
+  },
+  {
+    id: "java-package",
+    re: /(?<=^\s*package\s+)instant(?=;)/g,
+    to: "sidekick",
+  },
+  {
+    id: "server-ns-resource",
+    // (io/resource "instant/config.clj")
+    re: /(?<=["'])instant(?=\/[\w/.-]*\.(?:clj[cs]?|edn|java)["'])/g,
+    to: "sidekick",
+  },
+  {
+    id: "server-ns-path",
+    // Paths relative to server/: src/instant/config.clj,
+    // "src/java/instant/socketutil", /test/instant/.
+    re: /(?<![\w-])((?:src|test|java)\/)instant(?=\/|["'`])/g,
+    to: "$1sidekick",
+  },
+];
+
+// The namespace directories under server/src/instant and server/test/instant.
+export const SERVER_NS_DIRS = [
+  "admin",
+  "auth",
+  "dash",
+  "data",
+  "db",
+  "intern",
+  "jdbc",
+  "lib",
+  "model",
+  "oauth-apps",
+  "reactive",
+  "runtime",
+  "scratch",
+  "scripts",
+  "storage",
+  "superadmin",
+  "util",
+];
+
+export const SERVER_NS_REF = {
+  id: "server-ns-ref",
+  // instant.util.semver, instant.reactive.ephemeral/init-hz, instant.core,
+  // -Dinstant.env.
+  re: new RegExp(
+    String.raw`(?<![\w.$/@-])instant(?=\.(?:${SERVER_NS_DIRS.join("|")})[./][a-z]|\.(?:core|test-core)(?![\w.-]))|(?<=-D)instant(?=\.env\b)`,
+    "g",
+  ),
+  to: "sidekick",
+};
+
+export function inServerNsDir(file) {
+  const f = toPosix(file);
+  return (
+    f.startsWith("server/") && !f.startsWith("server/resources/migrations/")
+  );
+}
+
+// The namespace rules for an excluded file: all of them in server/, none in
+// applied migrations, SERVER_NS_REF in the other excluded directories.
+function serverNsRulesFor(file) {
+  if (inServerNsDir(file)) return SERVER_NS_RULES;
+  return toPosix(file).startsWith("server/") ? [] : [SERVER_NS_REF];
+}
 
 // ---------------------------------------------------------------------------
 // Guards: wire identifiers and internal keys that keep an old name wherever
@@ -610,7 +724,7 @@ function rulesFor(file) {
     for (const r of PACKAGE_JSON_RULES)
       if (!r.only || r.only(file)) rules.push(r);
   }
-  return [...rules, ...PATH_RULES];
+  return [...rules, SERVER_NS_REF, ...PATH_RULES];
 }
 
 // ---------------------------------------------------------------------------
@@ -622,6 +736,7 @@ const TRIGGER = new RegExp(
     "instantdb",
     "instant-cli",
     "instant-app",
+    String.raw`instant[.;/\\\s]`,
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
   ].join("|"),
 );
@@ -684,9 +799,11 @@ export function isBinary(buf) {
 export function normalizeText(file, text) {
   file = toPosix(file);
   if (isUntouched(file)) return { text, changes: [] };
-  // Excluded paths get only the path references.
+  // Excluded paths get only the server namespaces and the path references.
   const excluded = isExcluded(file);
-  const rules = excluded ? PATH_REF_RULES : rulesFor(file);
+  const rules = excluded
+    ? [...serverNsRulesFor(file), ...PATH_REF_RULES]
+    : rulesFor(file);
   const lines = splitLines(text);
   const sections =
     !excluded && path.posix.basename(file) === "package.json"
