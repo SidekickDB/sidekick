@@ -23,12 +23,12 @@ export function Dev() {
 
   useEffect(() => {
     setIsDevBackend(Boolean(localStorage.getItem('devBackend')));
-    setAuthTokens(getLocal('__instant__authTokens') ?? []);
+    setAuthTokens(getLocal('__sidekick__authTokens') ?? []);
     setFlagStates(
       Object.fromEntries(
         Object.keys(flags).map((k) => [
           k,
-          getLocal(`__instant__flag__${k}`) ?? false,
+          getLocal(`__sidekick__flag__${k}`) ?? false,
         ]),
       ),
     );
@@ -81,7 +81,7 @@ export function Dev() {
                   name={name}
                   checked={active}
                   onChange={(e) => {
-                    const k = `__instant__flag__${name}`;
+                    const k = `__sidekick__flag__${name}`;
 
                     if (e.currentTarget.checked) {
                       localStorage.setItem(k, 'true');
@@ -132,7 +132,7 @@ export function Dev() {
                       setAuthTokens(nextTokens);
 
                       localStorage.setItem(
-                        '__instant__authTokens',
+                        '__sidekick__authTokens',
                         JSON.stringify(nextTokens),
                       );
                     }}
@@ -194,7 +194,7 @@ export function Dev() {
               setAuthTokens(nextTokens);
 
               localStorage.setItem(
-                '__instant__authTokens',
+                '__sidekick__authTokens',
                 JSON.stringify(nextTokens),
               );
             }}
@@ -227,7 +227,7 @@ export function Dev() {
             if (!name || !token) return;
 
             localStorage.setItem(
-              '__instant__authTokens',
+              '__sidekick__authTokens',
               JSON.stringify([
                 ...authTokens,
                 {

@@ -10,6 +10,7 @@ import {
 import weakHash from './utils/weakHash.js';
 import id from './utils/id.ts';
 import IndexedDBStorage from './IndexedDBStorage.ts';
+import { moveStore } from './storeMove.ts';
 import { coerceToDate } from './utils/dates.js';
 import WindowNetworkListener from './WindowNetworkListener.js';
 import { i } from './schema.js';
@@ -306,14 +307,14 @@ type UnsubscribeFn = () => void;
 
 // hmr
 function initSchemaHashStore(): WeakMap<any, string> {
-  globalThis.__instantDbSchemaHashStore =
-    globalThis.__instantDbSchemaHashStore ?? new WeakMap<any, string>();
-  return globalThis.__instantDbSchemaHashStore;
+  globalThis.__sidekickDbSchemaHashStore =
+    globalThis.__sidekickDbSchemaHashStore ?? new WeakMap<any, string>();
+  return globalThis.__sidekickDbSchemaHashStore;
 }
 
 function initGlobalSidekickCoreStore(): Record<string, any> {
-  globalThis.__instantDbStore = globalThis.__instantDbStore ?? {};
-  return globalThis.__instantDbStore;
+  globalThis.__sidekickDbStore = globalThis.__sidekickDbStore ?? {};
+  return globalThis.__sidekickDbStore;
 }
 
 function reactorKey(config: SidekickConfig<any, boolean>): string {
@@ -1269,6 +1270,8 @@ export {
   StoreInterface,
   type StoreInterfaceClass,
   type StoreInterfaceStoreName,
+  // SidekickDB: the device stores move data stored under the old name.
+  moveStore,
   createSidekickRouteHandler,
   type SidekickRouteHandlerPayloadByType,
   type SidekickRouteHandlerType,

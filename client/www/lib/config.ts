@@ -23,7 +23,7 @@ const selfHostedConfigError =
 
 declare global {
   interface Window {
-    __instantConfig?: RuntimeDashboardConfig;
+    __sidekickConfig?: RuntimeDashboardConfig;
   }
 }
 
@@ -52,7 +52,7 @@ export function configFromApiURI(apiURI: string | undefined | null) {
 
 function getRuntimeApiURI() {
   if (isBrowser) {
-    return window.__instantConfig?.apiURI;
+    return window.__sidekickConfig?.apiURI;
   }
 
   return process.env.SIDEKICK_API_URI || process.env.SIDEKICK_BACKEND_URL;
@@ -112,7 +112,7 @@ export const defaultOAuthCallbackURL = oauthCallbackURL(config.apiURI);
  */
 export function isDashboardGoogleOAuthEnabled(
   runtimeConfig: RuntimeDashboardConfig | undefined = isBrowser
-    ? window.__instantConfig
+    ? window.__sidekickConfig
     : undefined,
 ) {
   if (!isSelfHosted || devBackend) {
@@ -196,7 +196,28 @@ export function setLocal<T = any>(k: string, v: T) {
   }
 }
 
-export const localStorageFlagPrefix = `__instant__flag__`;
+export const localStorageFlagPrefix = `__sidekick__flag__`;
+
+// SidekickDB: one-time migration. Keys the dashboard stored under the old
+// name (flags, dev auth tokens, saved queries and query history) move to the
+// new name; a key already stored under the new name is kept.
+const oldLocalStoragePrefix = /^__instant(?=__|:)/;
+export function moveOldLocalStorageKeys(storage: Storage) {
+  try {
+    for (const oldKey of Object.keys(storage)) {
+      if (!oldLocalStoragePrefix.test(oldKey)) continue;
+      const key = oldKey.replace(oldLocalStoragePrefix, '__sidekick');
+      const value = storage.getItem(oldKey);
+      if (storage.getItem(key) === null && value !== null) {
+        storage.setItem(key, value);
+      }
+      storage.removeItem(oldKey);
+    }
+  } catch (_e) {}
+}
+if (isBrowser) {
+  moveOldLocalStorageKeys(localStorage);
+}
 
 export const cliOauthParamName = '_cli_oauth_ticket';
 
