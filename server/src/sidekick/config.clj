@@ -146,7 +146,7 @@
 
 (def use-logfmt? (aws-env?))
 
-(def instant-config-app-id
+(def sidekick-config-app-id
   #uuid "24a4d71b-7bb2-4630-9aee-01146af26239")
 
 (defn superuser-email

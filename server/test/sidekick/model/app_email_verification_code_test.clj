@@ -70,7 +70,7 @@
 
             (is (= ::ex/record-expired
                    (::ex/type
-                    (test-util/instant-ex-data
+                    (test-util/sidekick-ex-data
                       (verification-code/consume!
                        {:verification-id (:id verification)
                         :app-id (:id app)

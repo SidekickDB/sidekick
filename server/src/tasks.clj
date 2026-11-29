@@ -153,11 +153,11 @@
                       {:id (random-uuid)
                        :email email}))
                  (instant-user-model/get-by-id! conn {:id test-user-id}))
-          app (app-model/get-by-id conn {:id config/instant-config-app-id})]
+          app (app-model/get-by-id conn {:id config/sidekick-config-app-id})]
       (cond
         (nil? app)
         (do
-          (config-app/create! conn {:id config/instant-config-app-id
+          (config-app/create! conn {:id config/sidekick-config-app-id
                                     :creator-id (:id user)})
           (println "Created SidekickDB Config for" (:email user)))
 
@@ -165,7 +165,7 @@
         (do
           (app-model/change-creator!
            conn
-           {:id config/instant-config-app-id
+           {:id config/sidekick-config-app-id
             :new-creator-id (:id user)})
           (println "Changed SidekickDB Config owner to" (:email user)))
 
