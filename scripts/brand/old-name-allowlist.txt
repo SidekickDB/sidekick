@@ -25,6 +25,10 @@ path | server/resources/migrations/** | - | permanent | applied migrations are h
 text | server/resources/migrations/** | - | permanent | applied migrations are history
 text | scripts/bench/self-hosted/results/** | - | permanent | recorded benchmark results
 text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b | permanent | the JDK class java.time.Instant
+text | client/www/app/docs/self-hosting/migrate/page.md | Instant Cloud | permanent | the migration guide names the service users move from (planner, 2026-11-29)
+text | client/www/app/docs/self-hosting/page.md | Instant Cloud | permanent | links the migration guide (planner, 2026-11-29)
+text | client/www/data/docsNavigation.js | Instant Cloud | permanent | the migration guide's navigation title (planner, 2026-11-29)
+text | client/www/app/docs/webhooks/page.md | java\.time\.Instant|Instant\.now\( | permanent | the JDK class in the Java sample (planner, 2026-11-29)
 
 ## environment variables: card "Remove Instant: INSTANT_* environment variables to SIDEKICK_*"
 done-text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
@@ -33,7 +37,7 @@ done-text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_
 done-text | ** | [Xx]-[Ii]nstant-[A-Za-z-]+ | wire | request and response headers
 done-text | ** | [Ii]nstant-(Signature|[A-Za-z]+-[Vv]ersion) | wire | signature and version headers
 text | client/packages/** | @instantdb/[a-z-]+|'@instantdb' | wire | the CLI's legacy-project detection and aliasing
-text | server/** | @instantdb/[a-z-]+ | wire | server/flags-config and server/Makefile
+done-text | server/** | @instantdb/[a-z-]+ | wire | server/flags-config and server/Makefile
 
 ## browser storage: card "Remove Instant: browser and device storage names, with migration"
 text | client/packages/** | instant[_-](\$\{|user_)|'instant_user_'|__instant[A-Za-z_:]* | browser storage | store, cookie and flag names
@@ -55,7 +59,6 @@ text | client/packages/** | - | SDK types and config files | identifiers, global
 ## visible text: card "Remove Instant: visible text and links (dashboard, docs, examples, sandbox)"
 text | ** | [a-z0-9.-]*instantdb\.com | visible text | hosts
 text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to upstream repositories
-text | RELEASING.md | - | visible text | prose
 text | client/README.md | - | visible text | prose
 text | client/www/** | - | visible text | dashboard, site and docs
 text | client/sandbox/** | - | visible text | sandbox apps
@@ -63,20 +66,10 @@ text | examples/** | - | visible text | examples
 
 ## paths: card "Remove Instant: paths, Instant-only infrastructure and leftovers"
 path | client/sandbox/** | - | paths | sandbox routes
-path | .github/** | - | paths | Instant-only workflow
 text | .github/** | - | paths | Instant-only workflows, action and image names
-text | **/pnpm-lock.yaml | - | paths | stale lockfiles, regenerated
-text | server/.ebextensions/** | - | paths | Instant's hosting, deleted
-text | server/.elasticbeanstalk/** | - | paths | Instant's hosting, deleted
-text | server/infra/** | - | paths | Instant's hosting, deleted
-path | server/athena/** | - | paths | Instant's hosting, deleted
-text | server/athena/** | - | paths | Instant's hosting, deleted
 text | self-hosting/** | - | paths | other self-hosting text
 text | scripts/** | - | paths | bench, smoke and self-hosting scripts
 text | client/* | - | paths | client build and deploy files
-text | client/scripts/** | - | paths | client scripts
-text | Makefile | - | paths | comment
-text | dev-llm-rules.md | - | paths | inherited agent rules file
 text | dev-llm-docs/** | - | paths | agent prompt
 
 ## server namespaces: card "Remove Instant: server namespaces instant.* and Java package to sidekick.*"
