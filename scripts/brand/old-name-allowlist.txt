@@ -76,7 +76,6 @@ text | client/packages/** | - | SDK types and config files | identifiers, global
 ## visible text: card "Remove Instant: visible text and links (dashboard, docs, examples, sandbox)"
 text | ** | [a-z0-9.-]*instantdb\.com | visible text | hosts
 text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to upstream repositories
-text | client/www/** | - | visible text | dashboard, site and docs
 
 ## paths: card "Remove Instant: paths, Instant-only infrastructure and leftovers"
 text | self-hosting/** | - | paths | other self-hosting text
