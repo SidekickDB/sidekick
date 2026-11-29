@@ -67,7 +67,6 @@ export const EXCLUDED_DIRS = [
   "server/", // includes server/flags-config
   "self-hosting/",
   ".github/",
-  "client/packages/python/",
   "scripts/upstream/", // this tooling names the old identifiers on purpose
 ];
 
@@ -574,7 +573,7 @@ const PACKAGE_JSON_RULES = [
     re: /https:\/\/github\.com\/instantdb\/instant(?=[.\/"#])/g,
     to: "https://github.com/SidekickDB/sidekick",
     only: (file) =>
-      /^client\/packages\/(?!python\/)[^/]+\/package\.json$/.test(file),
+      /^client\/packages\/[^/]+\/package\.json$/.test(file),
   },
 ];
 
@@ -582,7 +581,7 @@ const PACKAGE_JSON_RULES = [
 // the workspace: it is not published under the new name yet. A registry
 // range would make pnpm look for an unpublished @sidekickdb/* package.
 const WORKSPACE_PACKAGE_JSON =
-  /^client\/(package\.json|packages\/(?!python\/)[^/]+\/package\.json|sandbox\/[^/]+\/package\.json|www\/package\.json)$/;
+  /^client\/(package\.json|packages\/[^/]+\/package\.json|sandbox\/[^/]+\/package\.json|www\/package\.json)$/;
 
 export function isWorkspacePackageJson(file) {
   return WORKSPACE_PACKAGE_JSON.test(toPosix(file));
@@ -835,7 +834,7 @@ const LEFTOVER_CHECKS = [
     id: "repo-url",
     re: /github\.com\/instantdb\/instant(?![\w-])/g,
     test: (_m, file) =>
-      /^client\/packages\/(?!python\/)[^/]+\/package\.json$/.test(file),
+      /^client\/packages\/[^/]+\/package\.json$/.test(file),
     hint: () => "package metadata should point at SidekickDB/sidekick",
   },
   {
@@ -855,7 +854,7 @@ export function scanLeftovers(file, text) {
   if (isExcluded(file)) return [];
   const found = [];
   if (
-    /^client\/packages\/(?!python\/)[^/]+\/package\.json$/.test(file) &&
+    /^client\/packages\/[^/]+\/package\.json$/.test(file) &&
     /"name":\s*"(@sidekickdb\/|create-sidekick-app)/.test(text) &&
     !text.includes("https://github.com/SidekickDB/sidekick/issues")
   ) {
