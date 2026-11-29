@@ -49,7 +49,7 @@ text | self-hosting/** | :-instant\b|instant-bucket|instant-backups|instant-back
 
 ## SDK types and config files: card "Remove Instant: SDK types Instant* and config files instant.* to Sidekick names"
 path | ** | instant\.(schema|perms|config|email)\. | SDK types and config files | config file names
-text | ** | instant\.(schema|perms|config|email) | SDK types and config files | config file names
+done-text | ** | instant\.(schema|perms|config|email) | SDK types and config files | config file names
 text | client/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
 text | examples/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
 path | examples/** | - | SDK types and config files | starter routes and helper file names
