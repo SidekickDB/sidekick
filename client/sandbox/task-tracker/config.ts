@@ -13,7 +13,7 @@ const config = {
     ? 'wss://api.instantdb.com/runtime/session'
     : `ws://localhost:${localPort}/runtime/session`,
 
-  appId: process.env.NEXT_PUBLIC_INSTANT_APP_ID!,
+  appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
   devtool: true,
 };
 

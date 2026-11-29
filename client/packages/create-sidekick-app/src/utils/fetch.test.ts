@@ -7,8 +7,8 @@ afterEach(() => {
 
 describe('Instant origins', () => {
   it('uses the configured self-hosted API and dashboard', async () => {
-    vi.stubEnv('INSTANT_CLI_API_URI', 'https://api.instant.example');
-    vi.stubEnv('INSTANT_CLI_DASH_URI', 'https://dash.instant.example');
+    vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.instant.example');
+    vi.stubEnv('SIDEKICK_CLI_DASH_URI', 'https://dash.instant.example');
 
     const { instantBackendOrigin, instantDashOrigin } = await import(
       './fetch.js'
@@ -19,9 +19,9 @@ describe('Instant origins', () => {
   });
 
   it('uses localhost defaults in CLI dev mode', async () => {
-    vi.stubEnv('INSTANT_CLI_API_URI', '');
-    vi.stubEnv('INSTANT_CLI_DASH_URI', '');
-    vi.stubEnv('INSTANT_CLI_DEV', '1');
+    vi.stubEnv('SIDEKICK_CLI_API_URI', '');
+    vi.stubEnv('SIDEKICK_CLI_DASH_URI', '');
+    vi.stubEnv('SIDEKICK_CLI_DEV', '1');
 
     const { instantBackendOrigin, instantDashOrigin } = await import(
       './fetch.js'
@@ -32,9 +32,9 @@ describe('Instant origins', () => {
   });
 
   it('has no default server or dashboard', async () => {
-    vi.stubEnv('INSTANT_CLI_API_URI', '');
-    vi.stubEnv('INSTANT_CLI_DASH_URI', '');
-    vi.stubEnv('INSTANT_CLI_DEV', '');
+    vi.stubEnv('SIDEKICK_CLI_API_URI', '');
+    vi.stubEnv('SIDEKICK_CLI_DASH_URI', '');
+    vi.stubEnv('SIDEKICK_CLI_DEV', '');
 
     const {
       instantBackendOrigin,

@@ -66,7 +66,7 @@ Logic is split across three files:
 import { init } from '@sidekickdb/react';
 import schema from '../instant.schema';
 
-const APP_ID = process.env.NEXT_PUBLIC_INSTANT_APP_ID!;
+const APP_ID = process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!;
 const db = init({ appId: APP_ID, schema });
 
 export default db;

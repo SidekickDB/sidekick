@@ -90,7 +90,7 @@ const withEntry = (flags: Map<string, string>, key: string, value: string) =>
   new Map([...flags, [key, value]]);
 
 beforeEach(() => {
-  vi.stubEnv('INSTANT_CLI_API_URI', 'https://api.sidekick.test');
+  vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.sidekick.test');
   prompts = [];
   addedClients = [];
   logs = [];
@@ -192,7 +192,7 @@ describe('interactive prompts for each missing flag', () => {
 
 describe('success', () => {
   test('uses the configured API URI for the callback URL', async () => {
-    vi.stubEnv('INSTANT_CLI_API_URI', 'https://api.instant.example');
+    vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.instant.example');
 
     await run(webFlags, { yes: true });
 

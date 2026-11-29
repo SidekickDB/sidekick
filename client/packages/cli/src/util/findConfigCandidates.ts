@@ -1,7 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import chalk from 'chalk';
-import { envNameForDisplay } from './envAliases.ts';
 
 type ConfigCandidate = {
   files: string;
@@ -93,30 +92,30 @@ function findPathsRecursive(
 }
 
 function getEnvSchemaPathWithLogging(): string | undefined {
-  const path = process.env.INSTANT_SCHEMA_FILE_PATH;
+  const path = process.env.SIDEKICK_SCHEMA_FILE_PATH;
   if (path) {
     console.log(
-      `Using ${envNameForDisplay('INSTANT_SCHEMA_FILE_PATH')}=${chalk.green(process.env.INSTANT_SCHEMA_FILE_PATH)}`,
+      `Using SIDEKICK_SCHEMA_FILE_PATH=${chalk.green(process.env.SIDEKICK_SCHEMA_FILE_PATH)}`,
     );
   }
   return path;
 }
 
 function getEnvPermsPathWithLogging(): string | undefined {
-  const path = process.env.INSTANT_PERMS_FILE_PATH;
+  const path = process.env.SIDEKICK_PERMS_FILE_PATH;
   if (path) {
     console.log(
-      `Using ${envNameForDisplay('INSTANT_PERMS_FILE_PATH')}=${chalk.green(process.env.INSTANT_PERMS_FILE_PATH)}`,
+      `Using SIDEKICK_PERMS_FILE_PATH=${chalk.green(process.env.SIDEKICK_PERMS_FILE_PATH)}`,
     );
   }
   return path;
 }
 
 function getEnvEmailPathWithLogging(): string | undefined {
-  const path = process.env.INSTANT_EMAIL_FILE_PATH;
+  const path = process.env.SIDEKICK_EMAIL_FILE_PATH;
   if (path) {
     console.log(
-      `Using ${envNameForDisplay('INSTANT_EMAIL_FILE_PATH')}=${chalk.green(process.env.INSTANT_EMAIL_FILE_PATH)}`,
+      `Using SIDEKICK_EMAIL_FILE_PATH=${chalk.green(process.env.SIDEKICK_EMAIL_FILE_PATH)}`,
     );
   }
   return path;
@@ -257,8 +256,8 @@ export function getEmailReadCandidates(emailPath?: string): ConfigCandidate[] {
 
 export function getSchemaPathToWrite(existingPath?: string): string {
   if (existingPath) return existingPath;
-  if (process.env.INSTANT_SCHEMA_FILE_PATH) {
-    return process.env.INSTANT_SCHEMA_FILE_PATH;
+  if (process.env.SIDEKICK_SCHEMA_FILE_PATH) {
+    return process.env.SIDEKICK_SCHEMA_FILE_PATH;
   }
   if (existsSync(join(process.cwd(), 'src'))) {
     return join('src', 'instant.schema.ts');
@@ -268,8 +267,8 @@ export function getSchemaPathToWrite(existingPath?: string): string {
 }
 
 export function getPermsPathToWrite(): string {
-  if (process.env.INSTANT_PERMS_FILE_PATH) {
-    return process.env.INSTANT_PERMS_FILE_PATH;
+  if (process.env.SIDEKICK_PERMS_FILE_PATH) {
+    return process.env.SIDEKICK_PERMS_FILE_PATH;
   }
   if (existsSync(join(process.cwd(), 'src'))) {
     return join('src', 'instant.perms.ts');
@@ -278,8 +277,8 @@ export function getPermsPathToWrite(): string {
 }
 
 export function getEmailPathToWrite(): string {
-  if (process.env.INSTANT_EMAIL_FILE_PATH) {
-    return process.env.INSTANT_EMAIL_FILE_PATH;
+  if (process.env.SIDEKICK_EMAIL_FILE_PATH) {
+    return process.env.SIDEKICK_EMAIL_FILE_PATH;
   }
   if (existsSync(join(process.cwd(), 'src'))) {
     return join('src', 'instant.email.ts');

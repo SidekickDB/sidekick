@@ -1,6 +1,6 @@
 export function isHeadlessEnvironment(opts?: { headless?: boolean }) {
   const noBrowserMode = Boolean(
-    process.env.INSTANT_CLI_NO_BROWSER || process.env.CI || opts?.headless,
+    process.env.SIDEKICK_CLI_NO_BROWSER || process.env.CI || opts?.headless,
   );
 
   // Check for common headless environment indicators

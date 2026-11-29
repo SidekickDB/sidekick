@@ -30,7 +30,7 @@ export const handleEnv = Effect.fn(function* (app: CurrentAppInfo) {
     envFile !== '.env' ? chalk.green('  (will create `' + envFile + '`)') : '';
   const promptText = [
     `Looks like you don't have a ${chalk.green(`\`${envFile}\``)} file yet.`,
-    `If we set ${chalk.green(envName)} & ${chalk.green('INSTANT_APP_ADMIN_TOKEN')}, we can remember the app that you chose for all`,
+    `If we set ${chalk.green(envName)} & ${chalk.green('SIDEKICK_APP_ADMIN_TOKEN')}, we can remember the app that you chose for all`,
     'future commands.',
     'Want us to create this env file for you?' + saveExtraInfo,
   ].join('\n');
@@ -56,7 +56,7 @@ export const handleEnv = Effect.fn(function* (app: CurrentAppInfo) {
   const content =
     [
       [envName, app.appId],
-      ['INSTANT_APP_ADMIN_TOKEN', app.adminToken],
+      ['SIDEKICK_APP_ADMIN_TOKEN', app.adminToken],
     ]
       .map(([k, v]) => `${k}=${v}`)
       .join('\n') + '\n';

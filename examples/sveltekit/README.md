@@ -12,4 +12,4 @@ To push schema changes:
 To pull schema changes:
 `npx @sidekickdb/cli pull`
 
-Set `VITE_INSTANT_APP_ID` in an `.env` file before running the app.
+Set `VITE_SIDEKICK_APP_ID` in an `.env` file before running the app.

@@ -1,7 +1,7 @@
 import { id, init, InstantError } from '@sidekickdb/admin';
 
 const apiURI =
-  process.env.NEXT_PUBLIC_INSTANT_API_URI || 'http://localhost:8888';
+  process.env.NEXT_PUBLIC_SIDEKICK_API_URI || 'http://localhost:8888';
 
 export const POST = async (req: Request) => {
   try {

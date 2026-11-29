@@ -6,7 +6,7 @@ export const config = {
 };
 
 const apiURI =
-  process.env.NEXT_PUBLIC_INSTANT_API_URI || 'http://localhost:8888';
+  process.env.NEXT_PUBLIC_SIDEKICK_API_URI || 'http://localhost:8888';
 
 export default async function handler(
   req: NextApiRequest,

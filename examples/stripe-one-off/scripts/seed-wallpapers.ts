@@ -3,8 +3,8 @@ import schema from "../src/instant.schema";
 import { WALLPAPER_DATA } from "../src/lib/wallpapers";
 
 const adminDb = init({
-  appId: process.env.INSTANT_APP_ID!,
-  adminToken: process.env.INSTANT_APP_ADMIN_TOKEN!,
+  appId: process.env.SIDEKICK_APP_ID!,
+  adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN!,
   schema,
 });
 

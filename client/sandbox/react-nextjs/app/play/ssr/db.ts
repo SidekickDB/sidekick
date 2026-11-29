@@ -2,7 +2,7 @@
 import { init } from '@sidekickdb/react/nextjs';
 import schema from './instant.schema';
 
-export const appId = process.env.NEXT_PUBLIC_INSTANT_APP_ID;
+export const appId = process.env.NEXT_PUBLIC_SIDEKICK_APP_ID;
 
 export const db = init({
   appId: appId!,

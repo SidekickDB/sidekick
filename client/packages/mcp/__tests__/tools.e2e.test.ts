@@ -13,7 +13,7 @@ if (!API_URL) {
     '[sidekick] Skipping MCP tools e2e: set SIDEKICK_E2E_API_URI to a SidekickDB server URL to run it.',
   );
 } else {
-  // Takes precedence over INSTANT_API_URL, so only this backend is used.
+  // Takes precedence over SIDEKICK_API_URL, so only this backend is used.
   setApiURL(API_URL);
 }
 const it = (API_URL ? baseIt : baseIt.skip) as typeof baseIt;

@@ -33,7 +33,7 @@ export const readEmailConfig = (emailPath?: string) =>
     if (!emailFile) {
       return yield* NoEmailFileFound.make({
         message:
-          "We couldn't find your `instant.email.ts` file. Make sure it's in the root directory. (Hint: You can use an INSTANT_EMAIL_FILE_PATH environment variable to specify it.)",
+          "We couldn't find your `instant.email.ts` file. Make sure it's in the root directory. (Hint: You can use an SIDEKICK_EMAIL_FILE_PATH environment variable to specify it.)",
       });
     }
 
