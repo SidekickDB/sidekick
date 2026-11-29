@@ -408,16 +408,7 @@ function serverNsRulesFor(file) {
 // rules run), so other old names on the same line are still renamed or
 // reported. The wire identifiers are renamed (WIRE_RULES), not guarded.
 
-export const GUARDS = [
-  // The MCP server's own app stores these entity, attribute and link names
-  // (client/packages/mcp/src/db/sidekick.schema.ts): renaming them needs a
-  // data migration, so they keep their names for now.
-  {
-    re: /(?<![\w$])(?:instantTokens?(?:Client)?|instantCode|exchangedForInstantCode|mcp(?:Refresh)?TokensInstantToken)(?![\w$])/g,
-    why: "stored MCP entity, attribute and link names",
-    skip: (file) => !file.startsWith("client/packages/mcp/"),
-  },
-];
+export const GUARDS = [];
 
 const MASK_RE = /\u0000(\d+)\u0000/g;
 
@@ -753,8 +744,8 @@ const COMMON_RULES = [
     // Identifiers with the name in them: InstantSchemaDef, IInstantDatabase,
     // createInstantRouteHandler, instantModuleName. Not the word on its own
     // or in English (instantly, dateStrToInstant: no capital follows),
-    // InstantDB, the __instant* globals and storage keys (the storage
-    // card's), or the guarded MCP names.
+    // InstantDB, or the __instant* globals and storage keys (the storage
+    // card's).
     re: /(?<![\w$])(?!__)[\w$]*?[Ii]nstant(?=[A-Z])[\w$]*/g,
     to: (m) =>
       m === "InstantDB"

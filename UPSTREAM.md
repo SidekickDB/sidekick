@@ -759,12 +759,9 @@ the change into that form.
 Runner forms: `npx @sidekickdb/cli`, `pnpm dlx --package=@sidekickdb/cli sidekick-cli`,
 `pnpx --package=@sidekickdb/cli sidekick-cli`, `bunx --package=@sidekickdb/cli sidekick-cli`.
 
-Old names that stay on purpose (the allowlist and guards in
-`scripts/upstream/rename.mjs`):
-
-- the MCP server's stored entity, attribute and link names (`instantTokens`,
-  `instantCode`, `exchangedForInstantCode`, ...; `GUARDS`), until their data
-  migration.
+Old names that stay on purpose are only those in the `ALLOWLIST` of
+`scripts/upstream/rename.mjs` (an upstream pull request cited in a comment,
+the benchmark's check that an old route is gone); `GUARDS` is empty.
 
 The CLI has no legacy-project support: it does not detect, alias or rewrite
 `@instantdb/*` packages, and it ships no `instant-cli` binary (the
@@ -860,9 +857,10 @@ Source files named after such an identifier move with it (`InstantError.ts`
 starters' route handler moves from `api/instant` to `api/sidekick`
 (`firstPartyPath`, the route files, TanStack's generated route tree). The
 rule leaves the English word and a point in time (`instantly`,
-`dateStrToInstant`: no capital follows), `InstantDB` on its own, the
-`__instant*` globals and storage keys (storage card) and, in the MCP server,
-its stored entity, attribute and link names (a guard). The CLI's Effect tag
+`dateStrToInstant`: no capital follows), `InstantDB` on its own, and the
+`__instant*` globals and storage keys (storage card). The MCP server's
+entities are renamed too (`sidekickTokens`); it is private and holds no
+deployed data. The CLI's Effect tag
 ids are `sidekick-cli/new/...` (`cli-effect-tag`).
 
 The CLI stops with "Your project's @sidekickdb/* packages are older than this

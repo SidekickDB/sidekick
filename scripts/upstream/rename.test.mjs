@@ -846,26 +846,13 @@ test("path forms: our packages renamed, vendored kept and reported, unknown repo
   }
 });
 
-test("guards protect only the stored token, not the rest of the line", () => {
-  const f = "client/packages/mcp/src/a.ts";
+test("the MCP server's entity names are renamed like any identifier", () => {
   assert.equal(
     norm(
-      f,
+      "client/packages/mcp/src/a.ts",
       "db.tx.instantTokens[instantTokenEnt.id]; exchangedForInstantCode: InstantError;\n",
     ),
-    "db.tx.instantTokens[sidekickTokenEnt.id]; exchangedForInstantCode: SidekickError;\n",
-  );
-  // The stored names are the MCP server's only.
-  assert.equal(
-    norm("client/packages/x/src/a.ts", "instantTokens\n"),
-    "sidekickTokens\n",
-  );
-  // A leftover on a guarded line is still reported.
-  const t = "instantCode; // Use instant-cli here\n";
-  assert.equal(norm(f, t), t);
-  assert.deepEqual(
-    scanLeftovers(f, t).map((l) => l.id),
-    ["cli-name"],
+    "db.tx.sidekickTokens[sidekickTokenEnt.id]; exchangedForSidekickCode: SidekickError;\n",
   );
 });
 
