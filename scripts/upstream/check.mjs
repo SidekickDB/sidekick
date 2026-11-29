@@ -906,6 +906,15 @@ function classify(file) {
 // server; an Instant host added here fails the checks.
 const SDK_SOURCE = /^client\/packages\/[^/]+\/(src|bin)\//;
 
+// Third-party test accounts (Google and Apple client IDs, Clerk keys,
+// Firebase keys and project) in the sandbox apps and the examples. Upstream's
+// pointed at its own accounts; SidekickDB's read them from the app's .env.
+// Variable names never match, so .env.example files and docs that name a
+// variable pass.
+const ACCOUNT_RE =
+  /apps\.googleusercontent\.com|pk_(test|live)_[A-Za-z0-9]+|AIza[0-9A-Za-z_-]{20,}|instant-auth-test|com\.instantdb\./;
+const ACCOUNT_SCOPE = /^(examples|client\/sandbox)\//;
+
 /**
  * Classify the added lines of a unified diff (git diff -U0).
  * Hosts: lines naming an Instant-owned host, by file class. Emails: lines
@@ -914,7 +923,14 @@ const SDK_SOURCE = /^client\/packages\/[^/]+\/(src|bin)\//;
  * listed with the hosts.
  */
 export function scanAddedLines(diff) {
-  const out = { runtime: [], build: [], "docs-tests": [], emails: [], sdk: [] };
+  const out = {
+    runtime: [],
+    build: [],
+    "docs-tests": [],
+    emails: [],
+    sdk: [],
+    accounts: [],
+  };
   let file = null;
   let ln = 0;
   for (const l of diff.split("\n")) {
@@ -934,6 +950,8 @@ export function scanAddedLines(diff) {
       ln++;
       if (file.startsWith("scripts/upstream/") || file === "UPSTREAM.md")
         continue;
+      if (ACCOUNT_SCOPE.test(file) && ACCOUNT_RE.test(text))
+        out.accounts.push(here);
       // A comment cannot contact anything or set a default.
       if (/^\s*(#|\/\/|;|\*|\/\*|<!--)/.test(text)) continue;
       const cls = classify(file);
@@ -1168,6 +1186,11 @@ export function runChecks({
 
   const hosts = checkInstantHosts(base, root);
   review.hosts = hosts;
+  for (const l of hosts.accounts) {
+    failures.push(
+      `${l}\n      -> a third-party test account in a sandbox app or an example: read the value from the app's .env (an empty entry in .env.example) instead of upstream's`,
+    );
+  }
   for (const l of hosts.sdk) {
     (acceptHosts ? warnings : failures).push(
       `${l}\n      -> Instant host in SDK/CLI/MCP source: the packages have no default server (PR #11). If it is only a link for people, re-run with --accept-hosts`,

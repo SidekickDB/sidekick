@@ -222,6 +222,36 @@ test("added lines: hosts by class, Instant emails outside docs and tests, SDK ho
   assert.equal(r["docs-tests"].length, 2);
 });
 
+test("added lines: third-party test accounts in the sandbox and examples", () => {
+  const diff = [
+    "+++ b/client/sandbox/react-nextjs/pages/play/guest.tsx",
+    "@@ -1,0 +1,6 @@",
+    '+  clientId="123-abc.apps.googleusercontent.com"',
+    "+  const key = 'pk_test_Z3Jvd24';",
+    "+  apiKey: 'AIzaSyBc5cpDTMYUFjeKSpWIfupYCZXBdFLvVvw',",
+    "+  projectId: 'instant-auth-test',",
+    "+  clientId: 'com.instantdb.signin.test',",
+    "+  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';",
+    "+++ b/client/sandbox/react-nextjs/.env.example",
+    "@@ -1,0 +1,2 @@",
+    "+NEXT_PUBLIC_GOOGLE_CLIENT_ID=",
+    "+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=",
+    "+++ b/examples/stripe-credits/README.md",
+    "@@ -1,0 +1,1 @@",
+    "+Set `VITE_GOOGLE_CLIENT_ID` in .env.",
+    "+++ b/client/www/components/a.tsx",
+    "@@ -1,0 +1,1 @@",
+    "+const id = '123-abc.apps.googleusercontent.com';",
+  ].join("\n");
+  const r = scanAddedLines(diff);
+  assert.deepEqual(
+    r.accounts.map((l) => l.split(":").slice(0, 2).join(":")),
+    [1, 2, 3, 4, 5].map(
+      (n) => `client/sandbox/react-nextjs/pages/play/guest.tsx:${n}`,
+    ),
+  );
+});
+
 test("versions keys: upstream's name or a removed key fails, a new one is reported", () => {
   const before = versionsKeys([
     ["client/packages/react/src/init.ts", "  '@sidekickdb/react': version,\n"],

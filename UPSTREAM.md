@@ -1399,10 +1399,14 @@ project as SidekickDB:
   `.env.example`) and show `MissingEnv` or a message instead of loading a
   provider's script or calling it; the Expo sandbox's name, slug and scheme
   are `expo-sidekick`; the Stripe examples' metadata key is `sidekickUserId`.
-  Identifiers, routes and storage keys stay upstream's here. Resolving: prose
-  is edited by hand; take upstream's change to such a sentence and say
-  SidekickDB again. Keep the env reads and never take upstream's client IDs,
-  keys or project IDs.
+  The `ai-echo.tsx` page's names, labels and storage keys and the AI SDK
+  preview's `sidekickAppId` global are SidekickDB's; routes and the IndexedDB
+  name stay upstream's here. Resolving: prose is edited by hand; take
+  upstream's change to such a sentence and say SidekickDB again. Keep the env
+  reads and never take upstream's client IDs, keys or project IDs.
+  `scripts/upstream/check.mjs` fails on an added line under `client/sandbox/`
+  or `examples/` that holds such an identifier (a Google or Apple client ID, a
+  Clerk or Firebase key, upstream's Firebase project).
 - `README.md`: the body is SidekickDB's own text. It links to the docs pages
   in `client/www/app/docs` as served at sidekickdb.co/docs and names
   self-hosting as the way to get started. InstantDB is named only in the
