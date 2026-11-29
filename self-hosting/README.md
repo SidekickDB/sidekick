@@ -123,13 +123,13 @@ encrypted, so never regenerate or replace the secret of a running deployment.
   [Renaming the database, user and buckets](#renaming-the-database-user-and-buckets).
 - The defaults of the database, its user and the buckets are now `sidekick`,
   `sidekick`, `sidekick-bucket` and `sidekick-backups`. A name that `.env`
-  does not set, or sets to an empty value, takes the new default. Before
+  does not set, or sets to an empty value (also `""`), takes the new default. Before
   pulling the new files, run this in the directory with your `.env`. It
   prints each of the four names that `.env` does not set to a value; it
   prints nothing when it sets all four:
 
   ```sh
-  for v in POSTGRES_USER POSTGRES_DB S3_BUCKET S3_APP_BACKUPS_BUCKET; do grep -q "^$v=." .env || echo "$v"; done
+  for v in POSTGRES_USER POSTGRES_DB S3_BUCKET S3_APP_BACKUPS_BUCKET; do grep -Eq "^$v=[\"']?[^\"'[:space:]]" .env || echo "$v"; done
   ```
 
   Set each one it prints to the name your deployment uses (before the rename
@@ -228,6 +228,10 @@ If you use `docker-compose.with-caddy.yml` or a project name, add the same
 `-f` and `-p` options to every `docker compose` command. Stop at the first
 command that fails.
 
+The server and the dashboard are down from step 2 to step 6. Most of that
+time is step 4, which copies every stored file, so it grows with the size of
+the storage volume; the database steps take seconds.
+
 1. Back up: run `backup.sh` from [BACKUP.md](BACKUP.md). It restarts the
    server when it is done.
 2. Stop the dashboard and the server. Postgres and storage keep running.
@@ -282,6 +286,12 @@ command that fails.
    select rolname from pg_roles where rolname = 'sidekick_rename';
    SQL
    ```
+
+   To undo step 3 alone (before step 5), run the same three commands with
+   the names swapped: the temporary user created as `-U sidekick`, then
+   `alter database sidekick rename to instant` and
+   `alter role sidekick rename to instant`, then the temporary user dropped
+   as `-U instant -d instant`.
 4. Copy the files to the new buckets. Buckets cannot be renamed, so each one
    is copied with `rc object copy`, which keeps each file's content type and
    tags (the server tags app backups `expire=true` for the lifecycle rule).
@@ -340,6 +350,16 @@ command that fails.
    example with `rc bucket remove --force local/instant-bucket` in the same
    `createbuckets` container as in step 4.
 
+`createbuckets` refuses only while the configured bucket does not exist. If
+it refuses although you want to start on empty buckets under the new names
+(the old ones hold nothing you need), create them yourself, then start
+again:
+
+```sh
+docker compose run --rm --no-deps -T --entrypoint /bin/sh createbuckets -c 'rc alias set local http://storage:9000 "$ACCESS_KEY" "$SECRET_KEY" && rc bucket create --ignore-existing "local/$S3_BUCKET" && rc bucket create --ignore-existing "local/$S3_APP_BACKUPS_BUCKET"'
+docker compose up -d
+```
+
 If the server stops at startup with `Dirty database version 127`, the
 migration did not finish. The server's log names the cause. In most cases
 it failed and was rolled back, and the database is as it was before; in one
@@ -377,18 +397,52 @@ puts the stack name in front of every service, network and volume, so a
 stack deployed before keeps its data in the volumes `instant_backend-db`,
 `instant_storage_data` and `instant_caddy_data`, and a new stack named
 `sidekick` would start on empty ones. Copy them before the first deploy
-under the new name:
+under the new name. Until step 5 the stack is still `instant`: where
+BACKUP.md and UPGRADE_DB.md name `sidekick_postgres` or `sidekick_server`,
+use `instant_postgres` and `instant_server` instead.
 
 1. Scale the server and dashboard down and wait until
    `docker service ps instant_server` shows no running task:
    `docker service scale instant_server=0 instant_www=0`.
-2. Back up (BACKUP.md, "Swarm"), and run steps 3 and 4 above with
-   `docker exec -i $(docker ps -q -f name=instant_postgres)` and the storage
-   client in place of `docker compose exec` and `docker compose run`, on the
-   node that runs each task.
+2. Back up (BACKUP.md, "Swarm", with the `instant_` names), then run steps
+   3 and 4 above against the old stack. Set `STORAGE_ACCESS_KEY` and
+   `STORAGE_SECRET_KEY` in your shell to the values you deploy with. On the
+   node that runs the `instant_postgres` task:
+
+   ```sh
+   pg=$(docker ps -q -f name=instant_postgres)
+   docker exec -i "$pg" sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres' <<'SQL'
+   select 'create role sidekick_rename login superuser' where not exists (select from pg_roles where rolname = 'sidekick_rename') \gexec
+   SQL
+   docker exec -i "$pg" psql -X -v ON_ERROR_STOP=1 -U sidekick_rename -d postgres <<'SQL'
+   select 'alter database instant rename to sidekick' where exists (select from pg_database where datname = 'instant') \gexec
+   select 'alter role instant rename to sidekick' where exists (select from pg_roles where rolname = 'instant') \gexec
+   select case when rolpassword like 'SCRAM-SHA-256$%' then 'password kept' else 'set the password again' end from pg_authid where rolname = 'sidekick';
+   SQL
+   docker exec -i "$pg" psql -X -v ON_ERROR_STOP=1 -U sidekick -d sidekick -c 'drop role sidekick_rename'
+   ```
+
+   On the node that runs the `instant_storage` task, run the storage client
+   in that task's network namespace (`--network container:`), which works
+   whether or not the stack's overlay network is attachable:
+
+   ```sh
+   st=$(docker ps -q -f name=instant_storage)
+   docker run --rm --network "container:$st" -e ACCESS_KEY="$STORAGE_ACCESS_KEY" -e SECRET_KEY="$STORAGE_SECRET_KEY" \
+     --entrypoint /bin/sh rustfs/rc:v0.1.38 -c '
+   set -e
+   rc alias set local http://127.0.0.1:9000 "$ACCESS_KEY" "$SECRET_KEY"
+   for b in bucket backups; do
+     rc bucket create --ignore-existing "local/sidekick-$b"
+     rc object copy -r "local/instant-$b/" "local/sidekick-$b/"
+     rc diff -r "local/instant-$b" "local/sidekick-$b"
+   done'
+   ```
+
 3. Remove the old stack. Its volumes stay: `docker stack rm instant`.
-4. On each node that holds one of the volumes, copy it into a volume with the
-   new name:
+4. On each node that holds one of the volumes (the nodes the `postgres`,
+   `storage` and `caddy` services were placed on), copy it into a volume
+   with the new name:
 
    ```sh
    for v in backend-db storage_data caddy_data; do
@@ -398,9 +452,16 @@ under the new name:
    done
    ```
 
-5. Deploy with `deploy-swarm.sh` and the new names in its environment
-   (`POSTGRES_USER=sidekick`, `POSTGRES_DB=sidekick`, the two buckets), check
-   as in step 7 with `name=sidekick_postgres`, and remove the `instant_*`
+5. Only after step 4 has run on every one of those nodes, deploy with
+   `deploy-swarm.sh` and the new names in its environment
+   (`POSTGRES_USER=sidekick`, `POSTGRES_DB=sidekick`, the two buckets).
+   `deploy-swarm.sh` refuses while a stack named `instant` runs, and while the
+   node it connects to has `instant_backend-db` or `instant_storage_data`
+   without the `sidekick_` copy; it cannot see the volumes of other nodes.
+6. Check as in step 7 with `name=sidekick_postgres`. In swarm the server
+   starts even when `createbuckets` refuses to create a bucket, so also read
+   that job's log: `docker service logs sidekick_createbuckets` must not show
+   `a bucket with the old default name exists`. Remove the `instant_*`
    volumes yourself once the new stack has run for a while.
 
 ## Images

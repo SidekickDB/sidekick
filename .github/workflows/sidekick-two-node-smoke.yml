@@ -4,9 +4,9 @@
 # node can be read on the other and that presence is shared
 # (scripts/smoke/two-node). See the README there for what is and is not the
 # same as a swarm deployment. The nodes first run the last released image
-# (tag latest), and the test upgrades them to the built one with the owner's
-# upgrade steps, then checks the data and runs the checks on the upgraded
-# stack.
+# (tag latest), and the test upgrades them to the built one with the upgrade
+# steps of self-hosting/README.md, then checks the data and runs the checks on
+# the upgraded stack.
 #
 # Read-only: no secrets, no write permissions, nothing is pushed or published.
 # The image is built and loaded locally; the GitHub Actions cache keeps its

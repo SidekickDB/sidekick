@@ -44,7 +44,7 @@ With `--upgrade-from <image>` (the workflow passes the last release,
 and bucket names of a deployment from before the SQL rename. `upgrade-data.mjs`
 writes an app's data through node A, a tagged probe file goes into each
 bucket, and the rows of every renamed table are counted. The test then stops
-both nodes, runs the owner's steps from "Renaming the database, user and
+both nodes, runs the README's upgrade steps from "Renaming the database, user and
 buckets" in `self-hosting/README.md`, and starts the built image. It fails
 unless the migrations ran to the latest one and are not dirty, nothing in the
 database is still named for the old project, the server connects as

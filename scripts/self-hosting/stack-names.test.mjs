@@ -161,6 +161,11 @@ test('the README check prints the names .env does not set', () => {
       '',
     ],
     ['# POSTGRES_USER=x\nS3_BUCKET=b\n', 'POSTGRES_USER POSTGRES_DB S3_APP_BACKUPS_BUCKET'],
+    // Empty, also quoted or blank, counts as not set, as in Compose.
+    [
+      `POSTGRES_USER="${OLD}"\nPOSTGRES_DB='${OLD}'\nS3_BUCKET=""\nS3_APP_BACKUPS_BUCKET= \n`,
+      'S3_BUCKET S3_APP_BACKUPS_BUCKET',
+    ],
   ]) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stack-names-'));
     try {

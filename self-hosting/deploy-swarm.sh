@@ -99,6 +99,22 @@ self-hosting/README.md. Then run this script again.
 EOF
   exit 1
 fi
+# The same when the old stack is gone but its volumes were not copied: an
+# old-named volume without its new-named copy. This sees the volumes of the
+# node SSH_HOST reaches only; volumes on other nodes are the operator's check.
+# shellcheck disable=SC2086
+volumes=$(ssh $SSH_HOST 'docker volume ls -q')
+for v in backend-db storage_data; do
+  if printf '%s\n' "$volumes" | grep -qx "instant_$v" &&
+    ! printf '%s\n' "$volumes" | grep -qx "sidekick_$v"; then
+    cat >&2 <<EOF
+$SSH_HOST has the volume instant_$v and no sidekick_$v. The stack sidekick
+would start on a new, empty $v. Copy the volume first: see "Swarm stack name
+and volumes" in self-hosting/README.md. Then run this script again.
+EOF
+    exit 1
+  fi
+done
 
 # shellcheck disable=SC2086
 printf '%s\n' "$config" | ssh $SSH_HOST 'docker stack deploy -c - sidekick'
