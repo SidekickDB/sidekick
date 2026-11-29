@@ -5,7 +5,7 @@
 	}
 }
 
-dev.instantdb.com:9888 {
+dev.sidekick.localhost:9888 {
 	tls internal
 	encode {
 		zstd

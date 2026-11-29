@@ -35,7 +35,7 @@
   (let [app (app-model/create!
              conn
              {:id id
-              :title "Instant Config"
+              :title "SidekickDB Config"
               :creator-id creator-id
               :admin-token (random-uuid)})
         attrs (attr-model/get-by-app-id conn id)

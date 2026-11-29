@@ -366,6 +366,22 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
   `apiURI`, and say where the CLI gets the server and dashboard URLs.
   `client/www/__tests__/docs-samples.test.ts` fails on a rules sample without
   `apiURI`.
+- `examples/stripe-*`, `examples/solidjs-vite-advanced` and
+  `examples/vercel-ai-sdk`, the examples `create-sidekick-app` does not
+  rewrite: every `init` and `new PlatformApi` in `src/lib/` and `scripts/`
+  passes `apiURI` from `NEXT_PUBLIC_SIDEKICK_API_URI`
+  (`VITE_SIDEKICK_API_URI` in the Solid one), also on the server side, so
+  each app has one value. The AI SDK preview page wraps the `init` it hands
+  to the generated code to add the same URL, so `src/prompts/system.txt` is
+  unchanged. Each `.env.example` and README names the variable, and the
+  Stripe READMEs and the usage lines in `scripts/` run the scripts with
+  `tsx --env-file=.env.local` (Node 20.6 or later). The Solid one's README
+  also says how to push the schema and sign in and names Vite's port, 5173,
+  and its `@sidekickdb/core` is `latest` like its `@sidekickdb/solidjs`
+  (upstream pins a 0.22 version SidekickDB never published). Resolving: each
+  code edit is a marked `SidekickDB:` line next to upstream's; on a conflict
+  keep upstream's change and the `apiURI` line, keep `latest`, and give a new
+  `init` or `PlatformApi` call upstream adds there the same variable.
 
 **Resolving:** keep SidekickDB's side of every endpoint default. If upstream adds
 a client, option or command that talks to a server, make it take the URL
@@ -1132,6 +1148,12 @@ and take its other changes in the file.
   also leaves `/platform/oauth` alone. The server sends platform OAuth users
   to `/platform/oauth/start`, the consent page, and upstream's list sent it to
   `/dash`. Test `client/www/__tests__/self-hosted-redirects.test.ts`.
+- PR #175: `client/www/pages/_devtool/index.tsx`: the devtool window is `h-screen`
+  instead of `h-full`, and the Sandbox tab's wrapper is `flex flex-col`.
+  `#__next` has only a minimum height, so the `h-full` chain had no height
+  and the Sandbox code editor stayed about four lines high in the devtool at
+  any window size. The dashboard's own Sandbox page is unchanged. Take
+  upstream's version if it gives the devtool Sandbox a height.
 - PR #63: team invites (`dash/routes.clj`, `team-member-invite-email` and
   `team-member-invite-send-post`) and app-transfer invites
   (`superadmin/routes.clj`, `transfer-app-invite-email` and
@@ -1335,11 +1357,10 @@ does not release, add it to `unavailableProjectBases`.
 `create-sidekick-app` downloads no starter at run time:
 
 - `vercel-ai-sdk` is in `unavailableProjectBases`
-  (PR #58): not offered and not bundled. Its preview
-  (`refreshPreviewApp.ts` in the example) builds `new PlatformApi({})`
-  without `apiURI`, which throws `MissingApiURIError` on SidekickDB when the
-  module loads. The starter also needs a model key; it no longer has
-  pre-generated responses (see "Brand").
+  (PR #58): not offered and not bundled. The example passes `apiURI` now
+  (see "SDKs, CLI and MCP fail closed"), but it needs a model provider key:
+  it no longer has pre-generated responses (see "Brand"). Offering it again
+  is planned as a change of its own.
 - `client/packages/create-sidekick-app/src/projectBase.ts`: every offered base
   is `bundled: true`. Upstream bundles some and clones the rest from
   `instantdb/instant` when the tool runs.
@@ -1356,8 +1377,8 @@ does not release, add it to `unavailableProjectBases`.
 keep SidekickDB's repository in the fallback (a unit test fails when an
 offered base is not bundled). Keep `bun-react` on `latest` and delete
 `bun.lock` again if upstream changes it. Keep `vercel-ai-sdk` unavailable
-until the example works against a SidekickDB server with no request to an
-Instant-owned host; keep the `User-Agent` edit in `ai-chat`.
+until the change that offers it again lands; keep the `User-Agent` edit in
+`ai-chat`.
 
 ### Brand: READMEs, package descriptions, CLI text and starters
 
@@ -1482,9 +1503,8 @@ project as SidekickDB:
   only of upstream's hosted service say what a SidekickDB deployment needs:
   the sandbox READMEs create the app on the local backend,
   `client/sandbox/cli-nodejs/README.md` names `SIDEKICK_CLI_API_URI` for
-  `pull`, the Stripe READMEs name the CLI's server variables and the `apiURI`
-  the SDKs need, magic codes go through the deployment's email provider, and
-  the AI SDK README says the starter does not run yet. The auth pages
+  `pull`, the Stripe READMEs name the CLI's server variables, and magic
+  codes go through the deployment's email provider. The auth pages
   (`guest.tsx`, `googleloginbutton.tsx`, `oauth-extra-fields-google.tsx`,
   `sign-in-with-apple.tsx`, `firebase.tsx`) and
   `client/sandbox/vanilla-js-vite/src/main.ts` read their third-party test
@@ -1981,6 +2001,45 @@ is resolved in the file at the new path; then `git rm` the old path. When
 upstream adds a namespace directory, add it to `SERVER_NS_DIRS`. A namespace
 name built at run time (`(str "instant." x)`) is not seen by the rules: look
 for one with `git grep -n '"instant'` in `server/` after a sync.
+`check.mjs` fails on a `current_setting(` or `set_config(` of an `instant.*`
+Postgres setting whose prefix is not in `PG_SETTINGS`: add the prefix there.
+
+`SERVER_TEXT_RULES` rename three more names in the same files:
+`signing-instant` (and `:signing-instant`, `bucketed-signing-instant`,
+`example-signing-instant`) to `signing-time`, the uberjar
+`instant-standalone.jar` to `sidekick-standalone.jar`
+(`server/build.clj`, `server/Dockerfile.self-hosted`), and the brand in the
+expansion of ISN ("Instant Sequence Number" to "Sequence Number"; the acronym
+and `isn` stay). Other point-in-time words (`date-str->instant`,
+`pg-epoch-instant`, a local named `instant`) are not the product's name and
+stay.
+
+Removed from upstream's server, all for its hosted service:
+
+- `GET /dash/admin-debug-uri` (`dash/routes.clj`), the `:debug-uri` error
+  hint (`server/src/sidekick/util/http.clj`) and `span-uri`, `honeycomb-uri`
+  and `athena-query` in `server/src/sidekick/util/tracer.clj` (upstream's
+  debug page, Honeycomb team and Athena tables).
+- Defaults on upstream's hosts in `server/src/sidekick/config.clj`
+  (`dashboard-origin` and `server-origin` for `:prod`/`:staging`,
+  `cloudfront-s3-url`), `server/src/sidekick/email_router.clj`
+  (`sendgrid-froms`) and the founders email of `ping-for-outreach`;
+  `config_test.clj` checks the two files name no upstream host.
+- `server/src/sidekick/dash/get_a_db.clj` (the getadb.com service), its routes
+  `POST /dash/apps/get_a_db` and `GET /dash/apps/get_a_db/:app_id`, and the
+  `get-a-db-app?` branch of `claim-app-post` in
+  `server/src/sidekick/dash/routes.clj`, which claims ephemeral apps only.
+  `server/src/tasks.clj` keeps the creator migration 105 seeds among the
+  bundled users whose login is disabled.
+
+Server prose, visible strings (the index page, the config app's title, the
+task messages, the welcome-email and analytics scripts), the CloudWatch
+namespaces and the development host `dev.sidekick.localhost` are SidekickDB's
+text, edited by hand.
+
+**Resolving those:** keep the removed code removed (a modify/delete conflict:
+`git rm`); `server/test/sidekick/dash/removed_routes_test.clj` must pass. In a
+prose conflict keep SidekickDB's wording and take upstream's other changes.
 
 ### Upstream sync tooling
 

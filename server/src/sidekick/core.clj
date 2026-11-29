@@ -101,8 +101,9 @@
 ;; --------
 ;; Wrappers
 
+;; SidekickDB: names SidekickDB (upstream: its product name).
 (defn get-index [& _args]
-  "<code>Welcome to Instant's Backend!</code>")
+  "<code>Welcome to SidekickDB's Backend!</code>")
 
 (defroutes home-routes
   (GET "/" [] get-index))
@@ -158,7 +159,7 @@
                          "X-Frame-Options" "DENY"
                          ;; Don't leak path info in referrer
                          "Referrer-Policy" "strict-origin"
-                         ;; Tight CSP: default deny. Instant clients talking *to*
+                         ;; Tight CSP: default deny. SidekickDB clients talking *to*
                          ;; this API are not governed by this response CSP.
                          "Content-Security-Policy" (str "default-src 'none'; "
                                                         "script-src 'self'"
@@ -429,7 +430,7 @@
       (@(resolve 'sidekick.core/shutdown-hook))))))
 
 (def self-hosted-skipped-init-steps
-  "Startup steps that the self-hosted runtime mode skips: Instant Cloud
+  "Startup steps that the self-hosted runtime mode skips: upstream's hosted
    operations and analytics. See runtime_mode_test.clj, which also fails on a
    step it does not know, so each new upstream step gets a decision."
   #{:app-proxy :join-room-logger :hint-testing})

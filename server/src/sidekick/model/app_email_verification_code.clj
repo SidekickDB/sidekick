@@ -47,7 +47,7 @@
        (ex/throw-expiration-err! :app-email-verification-code {:args [params]}))
      verification-code)))
 
-;; SidekickDB: the subject and body say "this server" (upstream: Instant).
+;; SidekickDB: the subject and body say "this server" (upstream: its product name).
 (defn format-email [{:keys [code sender-email app-title]}]
   (let [{sender-name :name from-email :email} (config/dashboard-email-sender)]
     {:from {:name sender-name
