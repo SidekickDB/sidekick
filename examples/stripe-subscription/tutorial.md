@@ -84,7 +84,7 @@ export function getPriceId() {
 We store subscription data directly on the user:
 
 ```ts
-// instant.schema.ts
+// sidekick.schema.ts
 $users: i.entity({
   email: i.string().unique().indexed().optional(),
   stripeCustomerId: i.string().optional(),
@@ -249,7 +249,7 @@ For production, add the endpoint in [Stripe Dashboard](https://dashboard.stripe.
 Use field-level permissions to protect premium content:
 
 ```ts
-// instant.perms.ts
+// sidekick.perms.ts
 const rules = {
   posts: {
     allow: { view: "true" },

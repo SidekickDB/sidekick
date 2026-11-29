@@ -26,11 +26,11 @@ React use Next and Tailwind unless specified otherwise.
 
 ## Prerequisites
 
-Look for `instant.schema.ts` and `instant.perms.ts`. These define the schema and permissions.
+Look for `sidekick.schema.ts` and `sidekick.perms.ts`. These define the schema and permissions.
 Look for an app id and admin token in `.env` or another env file.
 
 SidekickDB has no default server. The CLI reads the server URL from `apiURI` in
-`instant.config.ts`, or from the `SIDEKICK_CLI_API_URI` environment variable,
+`sidekick.config.ts`, or from the `SIDEKICK_CLI_API_URI` environment variable,
 which wins over it. `login`
 also needs the dashboard URL: `dashURI` in the same file, or
 `SIDEKICK_CLI_DASH_URI`. If they are not set, ask the user for their URLs.
@@ -59,7 +59,7 @@ npx @sidekickdb/cli pull --yes
 
 ## Schema changes
 
-Edit `instant.schema.ts`, then push:
+Edit `sidekick.schema.ts`, then push:
 
 ```bash
 npx @sidekickdb/cli push schema --yes
@@ -75,7 +75,7 @@ npx @sidekickdb/cli push schema --rename 'posts.author:posts.creator stores.owne
 
 ## Permission changes
 
-Edit `instant.perms.ts`, then push:
+Edit `sidekick.perms.ts`, then push:
 
 ```bash
 npx @sidekickdb/cli push perms --yes
@@ -310,10 +310,10 @@ If the project already calls `init` from the SDK you need (for example in
 
 Every `init` also needs `apiURI`, the URL of the user's SidekickDB server, because
 SidekickDB has no default server. Use the same `apiURI` as the project's existing
-`init`, or `apiURI` in `instant.config.ts`.
+`init`, or `apiURI` in `sidekick.config.ts`.
 
 ```tsx
-import schema from '@/instant.schema';
+import schema from '@/sidekick.schema';
 
 // On client
 import { init } from '@sidekickdb/react'; // or your relevant SidekickDB SDK
@@ -339,7 +339,7 @@ clientDb.transact(clientDb.tx.todos[id()].create({ title: 'New Todo' }));
 Always use SidekickDB utility types to type data models
 
 ```tsx
-import { AppSchema } from '@/instant.schema';
+import { AppSchema } from '@/sidekick.schema';
 
 type Todo = InstaQLEntity<AppSchema, 'todos'>; // todo from clientDb.useQuery({ todos: {} })
 type PostsWithProfile = InstaQLEntity<

@@ -11,7 +11,7 @@ export async function readInstantConfigFile() {
     await loadConfig<InstantConfig>({
       sources: [
         {
-          files: 'instant.config',
+          files: 'sidekick.config',
           extensions: ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs', 'json'],
         },
       ],

@@ -105,7 +105,7 @@ Credit checks and deductions happen server-side with a verified user identity â€
 Haikus are scoped to their author via permissions:
 
 ```ts
-// instant.perms.ts
+// sidekick.perms.ts
 haikus: {
   allow: {
     view: "isAuthor",

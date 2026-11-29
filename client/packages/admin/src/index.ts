@@ -398,7 +398,7 @@ function makeEventSourceWrapper(opts: {
  *  // You can also provide a schema for type safety and editor autocomplete!
  *
  *  import { init } from "@sidekickdb/admin"
- *  import schema from ""../instant.schema.ts";
+ *  import schema from ""../sidekick.schema.ts";
  *
  *  const db = init({
  *    appId: process.env.INSTANT_APP_ID!,

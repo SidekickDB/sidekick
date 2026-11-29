@@ -118,7 +118,7 @@ export const applyBackendConfig = (
   }
 
   fs.writeFileSync(
-    path.join(projectDir, 'instant.config.ts'),
+    path.join(projectDir, 'sidekick.config.ts'),
     instantConfigContents(normalizedAPIURI, dashURI),
   );
 };

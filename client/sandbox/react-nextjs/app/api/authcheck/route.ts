@@ -1,5 +1,5 @@
 import { init } from '@sidekickdb/admin';
-import schema from '../../play/ssr/instant.schema';
+import schema from '../../play/ssr/sidekick.schema';
 
 const appId = process.env.NEXT_PUBLIC_INSTANT_APP_ID;
 

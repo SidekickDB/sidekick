@@ -107,16 +107,16 @@ export function getSchemaReadCandidates(): ConfigCandidate[] {
   const candidates: ConfigCandidate[] = [];
 
   candidates.push({
-    files: 'instant.schema',
+    files: 'sidekick.schema',
     extensions,
     transform: transformImports,
   });
 
-  // matches: src/any-folder/any-folder/instant.schema
-  //          src/any-folder/instant.schema
-  //          src/instant.schema
-  // 3 levels in case someone does src/lib/db/instant.schema
-  const srcPaths = findPathsRecursive('src', 3, 'instant.schema');
+  // matches: src/any-folder/any-folder/sidekick.schema
+  //          src/any-folder/sidekick.schema
+  //          src/sidekick.schema
+  // 3 levels in case someone does src/lib/db/sidekick.schema
+  const srcPaths = findPathsRecursive('src', 3, 'sidekick.schema');
   for (const srcPath of srcPaths) {
     candidates.push({
       files: srcPath,
@@ -125,10 +125,10 @@ export function getSchemaReadCandidates(): ConfigCandidate[] {
     });
   }
 
-  // matches: lib/any-folder/instant.schema
-  //          lib/instant.schema
-  // 2 levels in case someone does lib/db/instant.schema
-  const libPaths = findPathsRecursive('lib', 2, 'instant.schema');
+  // matches: lib/any-folder/sidekick.schema
+  //          lib/sidekick.schema
+  // 2 levels in case someone does lib/db/sidekick.schema
+  const libPaths = findPathsRecursive('lib', 2, 'sidekick.schema');
   for (const libPath of libPaths) {
     candidates.push({
       files: libPath,
@@ -138,7 +138,7 @@ export function getSchemaReadCandidates(): ConfigCandidate[] {
   }
 
   candidates.push({
-    files: 'app/instant.schema',
+    files: 'app/sidekick.schema',
     extensions,
     transform: transformImports,
   });
@@ -156,12 +156,12 @@ export function getPermsReadCandidates(): ConfigCandidate[] {
   const candidates: ConfigCandidate[] = [];
 
   candidates.push({
-    files: 'instant.perms',
+    files: 'sidekick.perms',
     extensions,
     transform: transformImports,
   });
 
-  const srcPaths = findPathsRecursive('src', 3, 'instant.perms');
+  const srcPaths = findPathsRecursive('src', 3, 'sidekick.perms');
   for (const srcPath of srcPaths) {
     candidates.push({
       files: srcPath,
@@ -170,7 +170,7 @@ export function getPermsReadCandidates(): ConfigCandidate[] {
     });
   }
 
-  const libPaths = findPathsRecursive('lib', 2, 'instant.perms');
+  const libPaths = findPathsRecursive('lib', 2, 'sidekick.perms');
   for (const libPath of libPaths) {
     candidates.push({
       files: libPath,
@@ -180,7 +180,7 @@ export function getPermsReadCandidates(): ConfigCandidate[] {
   }
 
   candidates.push({
-    files: 'app/instant.perms',
+    files: 'app/sidekick.perms',
     extensions,
     transform: transformImports,
   });
@@ -198,12 +198,12 @@ export function getEmailReadCandidates(emailPath?: string): ConfigCandidate[] {
   const candidates: ConfigCandidate[] = [];
 
   candidates.push({
-    files: 'instant.email',
+    files: 'sidekick.email',
     extensions,
     transform: transformImports,
   });
 
-  const srcPaths = findPathsRecursive('src', 3, 'instant.email');
+  const srcPaths = findPathsRecursive('src', 3, 'sidekick.email');
   for (const srcPath of srcPaths) {
     candidates.push({
       files: srcPath,
@@ -212,7 +212,7 @@ export function getEmailReadCandidates(emailPath?: string): ConfigCandidate[] {
     });
   }
 
-  const libPaths = findPathsRecursive('lib', 2, 'instant.email');
+  const libPaths = findPathsRecursive('lib', 2, 'sidekick.email');
   for (const libPath of libPaths) {
     candidates.push({
       files: libPath,
@@ -222,7 +222,7 @@ export function getEmailReadCandidates(emailPath?: string): ConfigCandidate[] {
   }
 
   candidates.push({
-    files: 'app/instant.email',
+    files: 'app/sidekick.email',
     extensions,
     transform: transformImports,
   });
@@ -236,10 +236,10 @@ export function getSchemaPathToWrite(existingPath?: string): string {
     return process.env.INSTANT_SCHEMA_FILE_PATH;
   }
   if (existsSync(join(process.cwd(), 'src'))) {
-    return join('src', 'instant.schema.ts');
+    return join('src', 'sidekick.schema.ts');
   }
 
-  return 'instant.schema.ts';
+  return 'sidekick.schema.ts';
 }
 
 export function getPermsPathToWrite(): string {
@@ -247,9 +247,9 @@ export function getPermsPathToWrite(): string {
     return process.env.INSTANT_PERMS_FILE_PATH;
   }
   if (existsSync(join(process.cwd(), 'src'))) {
-    return join('src', 'instant.perms.ts');
+    return join('src', 'sidekick.perms.ts');
   }
-  return 'instant.perms.ts';
+  return 'sidekick.perms.ts';
 }
 
 export function getEmailPathToWrite(): string {
@@ -257,7 +257,7 @@ export function getEmailPathToWrite(): string {
     return process.env.INSTANT_EMAIL_FILE_PATH;
   }
   if (existsSync(join(process.cwd(), 'src'))) {
-    return join('src', 'instant.email.ts');
+    return join('src', 'sidekick.email.ts');
   }
-  return 'instant.email.ts';
+  return 'sidekick.email.ts';
 }

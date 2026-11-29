@@ -132,12 +132,12 @@ Get the schema for an app by its id:
 const { schema } = await api.getSchema(YOUR_APP_ID);
 ```
 
-The Platform SDK includes a helper for generating the `instant.schema.ts` file from the schema returned by the API.
+The Platform SDK includes a helper for generating the `sidekick.schema.ts` file from the schema returned by the API.
 
 ```ts
 import { generateSchemaTypescriptFile } from '@sidekickdb/platform';
 
-// Generate the instant.schema.ts file with:
+// Generate the sidekick.schema.ts file with:
 const schemaTs = generateSchemaTypescriptFile(
   null,
   schema,
@@ -155,12 +155,12 @@ Get the permissions for an app by its id:
 const { perms } = await api.getPerms(YOUR_APP_ID);
 ```
 
-The Platform SDK includes a helper for generating the `instant.perms.ts` file from the perms returned by the API.
+The Platform SDK includes a helper for generating the `sidekick.perms.ts` file from the perms returned by the API.
 
 ```ts
 import { generatePermsTypescriptFile } from '@sidekickdb/platform';
 
-// Generate the instant.schema.ts file with:
+// Generate the sidekick.schema.ts file with:
 const permsTs = generatePermsTypescriptFile(perms, '@sidekickdb/react');
 ```
 
@@ -398,7 +398,7 @@ Some failed steps will include an `invalidTriplesSample` in the background job, 
 
 ## Managing schemas
 
-The platform package includes helpers for generating the `instant.schema.ts` and `instant.perms.ts` config files from the schema and perms data returned from the API.
+The platform package includes helpers for generating the `sidekick.schema.ts` and `sidekick.perms.ts` config files from the schema and perms data returned from the API.
 
 ```ts
 import {

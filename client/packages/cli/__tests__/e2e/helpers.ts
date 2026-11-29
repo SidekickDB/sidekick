@@ -108,11 +108,11 @@ export async function createTestProject(
   }
 
   if (opts.schemaFile) {
-    await writeFile(join(dir, 'instant.schema.ts'), opts.schemaFile);
+    await writeFile(join(dir, 'sidekick.schema.ts'), opts.schemaFile);
   }
 
   if (opts.permsFile) {
-    await writeFile(join(dir, 'instant.perms.ts'), opts.permsFile);
+    await writeFile(join(dir, 'sidekick.perms.ts'), opts.permsFile);
   }
 
   return {

@@ -91,7 +91,7 @@ export const CREDITS_PER_PACK = 10;
 We store credits and the Stripe customer ID directly on the user, plus a `haikus` entity for generated content:
 
 ```ts
-// instant.schema.ts
+// sidekick.schema.ts
 $users: i.entity({
   email: i.string().unique().indexed().optional(),
   credits: i.number().optional(),
@@ -320,7 +320,7 @@ if (data.needsCredits) {
 Haikus are scoped to their author:
 
 ```ts
-// instant.perms.ts
+// sidekick.perms.ts
 const rules = {
   haikus: {
     allow: {

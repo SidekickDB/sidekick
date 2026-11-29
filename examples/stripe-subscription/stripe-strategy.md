@@ -79,7 +79,7 @@ useEffect(() => {
 Use InstantDB permissions with `auth`
 
 ```ts
-// instant.perms.ts
+// sidekick.perms.ts
 const rules = {
   posts: {
     allow: { view: "true" },

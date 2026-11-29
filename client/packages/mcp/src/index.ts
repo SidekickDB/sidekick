@@ -27,7 +27,7 @@ import { pinoHttp } from 'pino-http';
 import { pino } from 'pino';
 import { init } from '@sidekickdb/admin';
 
-import schema from './db/instant.schema.ts';
+import schema from './db/sidekick.schema.ts';
 import { requireBearerAuth } from '@modelcontextprotocol/sdk/server/auth/middleware/bearerAuth.js';
 import {
   addOAuthRoutes,
@@ -125,7 +125,7 @@ function registerTools(server: McpServer, api: PlatformApi) {
       npx @sidekickdb/cli pull schema --app ${appId} --yes
       \`\`\`
 
-      We supply the --yes flag to skip confirmation prompts. Now 'instant.schema.ts' will contain the schema for the app.
+      We supply the --yes flag to skip confirmation prompts. Now 'sidekick.schema.ts' will contain the schema for the app.
       `;
 
       return {
@@ -153,7 +153,7 @@ function registerTools(server: McpServer, api: PlatformApi) {
       npx @sidekickdb/cli pull perms --app ${appId} --yes
       \`\`\`
 
-      We supply the --yes flag to skip confirmation prompts. Now 'instant.perms.ts' will contain the permissions for the app.
+      We supply the --yes flag to skip confirmation prompts. Now 'sidekick.perms.ts' will contain the permissions for the app.
       `;
 
       return {
@@ -169,8 +169,8 @@ function registerTools(server: McpServer, api: PlatformApi) {
 
   server.tool(
     'push-schema',
-    `Push local schema changes for an app to the server. Do this after updating your local 'instant.schema.ts' file.
-    If you don't have an instant.schema.ts file yet, use the get-schema tool to learn how to get this file.`,
+    `Push local schema changes for an app to the server. Do this after updating your local 'sidekick.schema.ts' file.
+    If you don't have an sidekick.schema.ts file yet, use the get-schema tool to learn how to get this file.`,
     {
       appId: z.string().uuid().describe('UUID of the app'),
     },
@@ -205,8 +205,8 @@ function registerTools(server: McpServer, api: PlatformApi) {
 
   server.tool(
     'push-perms',
-    `Push local permissions changes for an app to the server. Do this after updating your local instant.perms.ts file.
-    If you don't have an instant.perms.ts file yet, use the get-perms tool to learn how to get this file.`,
+    `Push local permissions changes for an app to the server. Do this after updating your local sidekick.perms.ts file.
+    If you don't have an sidekick.perms.ts file yet, use the get-perms tool to learn how to get this file.`,
     {
       appId: z.string().uuid().describe('UUID of the app'),
     },

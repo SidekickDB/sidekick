@@ -1,5 +1,5 @@
 import { init } from "@sidekickdb/react-native";
-import schema from "../instant.schema";
+import schema from "../sidekick.schema";
 
 export const db = init({
   appId: process.env.EXPO_PUBLIC_INSTANT_APP_ID!,

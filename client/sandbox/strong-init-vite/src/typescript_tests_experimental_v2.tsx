@@ -8,7 +8,7 @@ import {
 import { init as react_init } from '@sidekickdb/react';
 import { init as react_native } from '@sidekickdb/react-native';
 import { init as admin_init } from '@sidekickdb/admin';
-import schema, { AppSchema } from '../instant.schema.v2';
+import schema, { AppSchema } from '../sidekick.schema.v2';
 
 // ----
 // Core

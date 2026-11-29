@@ -43,7 +43,7 @@ export const getBaseUrl = Effect.gen(function* () {
       Effect.mapError(() =>
         BadArgsError.make({
           message:
-            'Invalid apiURI in instant.config.ts. Expected a valid HTTP(S) URL.',
+            'Invalid apiURI in sidekick.config.ts. Expected a valid HTTP(S) URL.',
         }),
       ),
     );
@@ -62,7 +62,7 @@ export const getOAuthCallbackUrl = getBaseUrl.pipe(
 );
 
 /**
- * Dashboard URL from INSTANT_CLI_DASH_URI, instant.config.ts or
+ * Dashboard URL from INSTANT_CLI_DASH_URI, sidekick.config.ts or
  * INSTANT_CLI_DEV, or `Option.none()` when none of them is set.
  */
 export const getOptionalDashUrl = Effect.gen(function* () {
@@ -84,7 +84,7 @@ export const getOptionalDashUrl = Effect.gen(function* () {
       Effect.mapError(() =>
         BadArgsError.make({
           message:
-            'Invalid dashURI in instant.config.ts. Expected a valid HTTP(S) URL.',
+            'Invalid dashURI in sidekick.config.ts. Expected a valid HTTP(S) URL.',
         }),
       ),
     );

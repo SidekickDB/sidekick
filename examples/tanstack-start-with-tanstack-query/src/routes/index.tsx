@@ -1,4 +1,4 @@
-import { AppSchema } from "@/instant.schema";
+import { AppSchema } from "@/sidekick.schema";
 import { clientDb } from "@/lib/db";
 import { id, InstaQLEntity } from "@sidekickdb/react";
 import { getRequest } from "@tanstack/react-start/server";

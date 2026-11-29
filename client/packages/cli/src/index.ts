@@ -735,7 +735,7 @@ export const authEmailPushDef = authEmail
   )
   .option(
     '-f --file <path>',
-    'Path to instant.email.ts. Defaults to INSTANT_EMAIL_FILE_PATH or auto-discovery.',
+    'Path to sidekick.email.ts. Defaults to INSTANT_EMAIL_FILE_PATH or auto-discovery.',
   )
   .action((opts) =>
     runCommandEffect(
@@ -761,7 +761,7 @@ export const authEmailPullDef = authEmail
   )
   .option(
     '-f --file <path>',
-    'Path to instant.email.ts. Defaults to INSTANT_EMAIL_FILE_PATH or auto-discovery.',
+    'Path to sidekick.email.ts. Defaults to INSTANT_EMAIL_FILE_PATH or auto-discovery.',
   )
   .action((opts) =>
     runCommandEffect(
@@ -973,8 +973,8 @@ export const pullDef = program
     'after',
     `
 Environment Variables:
-  INSTANT_SCHEMA_FILE_PATH    Override schema file location (default: instant.schema.ts)
-  INSTANT_PERMS_FILE_PATH     Override perms file location (default: instant.perms.ts)
+  INSTANT_SCHEMA_FILE_PATH    Override schema file location (default: sidekick.schema.ts)
+  INSTANT_PERMS_FILE_PATH     Override perms file location (default: sidekick.perms.ts)
 `,
   )
   .action(async function (arg, inputOpts) {
@@ -1023,8 +1023,8 @@ export const pushDef = program
     'after',
     `
 Environment Variables:
-  INSTANT_SCHEMA_FILE_PATH    Override schema file location (default: instant.schema.ts)
-  INSTANT_PERMS_FILE_PATH     Override perms file location (default: instant.perms.ts)
+  INSTANT_SCHEMA_FILE_PATH    Override schema file location (default: sidekick.schema.ts)
+  INSTANT_PERMS_FILE_PATH     Override perms file location (default: sidekick.perms.ts)
 `,
   )
   .action(async function (arg, inputOpts) {

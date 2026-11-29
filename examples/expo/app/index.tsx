@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { AppSchema } from "@/instant.schema";
+import { AppSchema } from "@/sidekick.schema";
 import { InstaQLEntity } from "@sidekickdb/react-native";
 import { View, Text, Button } from "react-native";
 

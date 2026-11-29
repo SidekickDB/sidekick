@@ -66,7 +66,7 @@ By default rooms accept any kind of data. However, you can enforce typesafety wi
 
 ```typescript
 import { init } from '@sidekickdb/react';
-import schema from '../instant.schema.ts';
+import schema from '../sidekick.schema.ts';
 
 // Instant app
 const APP_ID = '__APP_ID__';
@@ -81,7 +81,7 @@ const room = db.room('chat', roomId);
 Here's how we could add typesafety to our `chat` rooms:
 
 ```typescript
-// instant.schema.ts
+// sidekick.schema.ts
 
 import { i } from '@sidekickdb/core';
 
@@ -485,7 +485,7 @@ values returned from `db.rooms.usePresence`.
 
 ```typescript
 import { PresencePeer } from '@sidekickdb/react';
-import { AppSchema } from '../instant.schema.ts';
+import { AppSchema } from '../sidekick.schema.ts';
 import { db } from '../lib/db.ts';
 
 type ChatPeer = PresencePeer<AppSchema, 'chat'>;

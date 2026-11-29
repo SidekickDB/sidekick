@@ -66,7 +66,7 @@ permissions. Here's an example of limiting a user to creating at most 2 todos.
 First the [schema](/docs/modeling-data):
 
 ```typescript
-// instant.schema.ts
+// sidekick.schema.ts
 // Here we define users, todos, and a link between them.
 import { i } from '@sidekickdb/core';
 
@@ -108,7 +108,7 @@ Then the [permissions](/docs/permissions):
 
 ```typescript
 import type { InstantRules } from '@sidekickdb/react';
-// instant.perms.ts
+// sidekick.perms.ts
 // And now we reference the `owner` link for todos to check the number
 // of todos a user has created.
 // (Note): Make sure the `owner` link is already defined in the schema

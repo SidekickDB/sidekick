@@ -35,7 +35,7 @@ npm i @sidekickdb/react
 
 Use `@sidekickdb/cli` to set up a new SidekickDB project. This will prompt you to log in if you haven't already. It will then create schema and permissions files and update your `.env` file.
 
-The CLI finds your server through `SIDEKICK_CLI_API_URI` (or `apiURI` in `instant.config.ts`) and your dashboard through `SIDEKICK_CLI_DASH_URI` (or `dashURI`), so set them first if you haven't already. You can put the two variables in your project's `.env` file, which the CLI reads before it starts. See [Configure the SidekickDB CLI](/docs/self-hosting#configure-the-sidekick-db-cli).
+The CLI finds your server through `SIDEKICK_CLI_API_URI` (or `apiURI` in `sidekick.config.ts`) and your dashboard through `SIDEKICK_CLI_DASH_URI` (or `dashURI`), so set them first if you haven't already. You can put the two variables in your project's `.env` file, which the CLI reads before it starts. See [Configure the SidekickDB CLI](/docs/self-hosting#configure-the-sidekick-db-cli).
 
 ```shell
 npx @sidekickdb/cli init
@@ -47,7 +47,7 @@ Create a database client in `src/lib/db.ts`:
 
 ```ts
 import { init } from '@sidekickdb/react';
-import schema from '../instant.schema';
+import schema from '../sidekick.schema';
 
 export const db = init({
   apiURI: '__API_URI__',
@@ -61,9 +61,9 @@ You're now ready to run queries and transactions against your database!
 
 ### Creating a To-Do List App
 
-Let's add a "todo" entity to our schema file at `src/instant.schema.ts`:
+Let's add a "todo" entity to our schema file at `src/sidekick.schema.ts`:
 
-{% file label="src/instant.schema.ts" /%}
+{% file label="src/sidekick.schema.ts" /%}
 
 ```ts {% showCopy=true lineHighlight="14-18" %}
 import { i } from '@sidekickdb/react';
@@ -118,7 +118,7 @@ Replace the content of `src/routes/index.tsx` with the following:
 
 ```typescript {% showCopy=true %}
 import { createFileRoute } from "@tanstack/react-router";
-import { AppSchema } from "../instant.schema";
+import { AppSchema } from "../sidekick.schema";
 import { id, InstaQLEntity } from "@sidekickdb/react";
 import { db } from "@/lib/db";
 

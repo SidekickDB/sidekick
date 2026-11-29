@@ -56,7 +56,7 @@ You can also manage webhooks programmatically with `npx @sidekickdb/cli webhook`
 ```ts {% showCopy=true %}
 // scripts/create-webhook.ts
 import { init } from '@sidekickdb/admin';
-import schema from './instant.schema';
+import schema from './sidekick.schema';
 
 const db = init({
   apiURI: '__API_URI__',
@@ -84,7 +84,7 @@ The URL must be `https` and resolve to a public host. An app can have up to **10
 // app/api/instant-webhook/route.ts
 import { init } from '@sidekickdb/admin';
 import { sendNewPostEmail } from '@/lib/emails';
-import schema from '@/instant.schema';
+import schema from '@/sidekick.schema';
 
 const db = init({
   apiURI: '__API_URI__',
@@ -127,7 +127,7 @@ The Pages Router gives you a Node-style request, so use `processNodeRequest`. Yo
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { init, Webhooks } from '@sidekickdb/admin';
 import { sendNewPostEmail } from '@/lib/emails';
-import schema from '@/instant.schema';
+import schema from '@/sidekick.schema';
 
 // Signature verification requires the raw bytes
 export const config = { api: { bodyParser: false } };
@@ -167,7 +167,7 @@ Anywhere you have a Web `Request`, `processRequest` works directly. For framewor
 ```ts {% showCopy=true %}
 import express from 'express';
 import { init, Webhooks } from '@sidekickdb/admin';
-import schema from './instant.schema';
+import schema from './sidekick.schema';
 
 const { typedHandlers, combineHandlers } = Webhooks.helpers<typeof schema>();
 

@@ -19,7 +19,7 @@ The `$users` namespace can be queried like any normal namespace. However, we've
 set some default permissions.
 
 ```javascript
-// instant.perms.ts
+// sidekick.perms.ts
 import type { InstantRules } from "@sidekickdb/react";
 
 const rules = {
@@ -43,7 +43,7 @@ Since `$users` is a managed namespace, you can override `view`, `update`, and `c
 If you want to make the users table public, you can always change the `view` permission. If you do this, be sure to write an appropriate `field` permission on `emails` so that those columns don't leak.
 
 ```javascript
-// instant.perms.ts
+// sidekick.perms.ts
 import type { InstantRules } from "@sidekickdb/react";
 
 const rules = {
@@ -65,7 +65,7 @@ export default rules;
 You can add optional properties on the `$users` table. Here is an example of a schema for a todo app where users have nicknames and roles:
 
 ```javascript
-// instant.schema.ts
+// sidekick.schema.ts
 import { i } from '@sidekickdb/react';
 
 const _schema = i.schema({
@@ -108,7 +108,7 @@ export default schema;
 We created two links, `userRoles` and `todoOwner`:
 
 ```typescript
-// instant.schema.ts
+// sidekick.schema.ts
 import { i } from '@sidekickdb/react';
 
 const _schema = i.schema({
@@ -133,7 +133,7 @@ Notice that none of the links are required. You can't require links for `$users`
 Now look at the `nickname` attribute we just added:
 
 ```typescript
-// instant.schema.ts
+// sidekick.schema.ts
 import { i } from '@sidekickdb/react';
 
 const _schema = i.schema({

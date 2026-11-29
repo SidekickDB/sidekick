@@ -43,7 +43,7 @@ await createPurchase({ token, email, stripeSessionId });
 Use InstantDB field-level permissions to protect content:
 
 ```ts
-// instant.perms.ts
+// sidekick.perms.ts
 wallpapers: {
   allow: { view: "true" },
   fields: {

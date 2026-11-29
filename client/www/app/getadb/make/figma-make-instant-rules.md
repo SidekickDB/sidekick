@@ -35,7 +35,7 @@ pnpm dlx --package=@sidekickdb/cli sidekick-cli pull --yes
 
 ## Schema changes
 
-Edit `instant.schema.ts`, then push:
+Edit `sidekick.schema.ts`, then push:
 
 ```bash
 pnpm dlx --package=@sidekickdb/cli sidekick-cli push schema --yes
@@ -51,7 +51,7 @@ pnpm dlx --package=@sidekickdb/cli sidekick-cli push schema --rename 'posts.auth
 
 ## Permission changes
 
-Edit `instant.perms.ts`, then push:
+Edit `sidekick.perms.ts`, then push:
 
 ```bash
 pnpm dlx --package=@sidekickdb/cli sidekick-cli push perms --yes
@@ -282,7 +282,7 @@ db.rooms.useTopicEffect(room, 'emoji', (payload) => {
 Always pass `schema` when initializing Instant to get type safety for queries and transactions
 
 ```tsx
-import schema from '@/instant.schema';
+import schema from '@/sidekick.schema';
 
 // On client
 import { init } from '@sidekickdb/react'; // or your relevant Instant SDK
@@ -308,7 +308,7 @@ clientDb.transact(clientDb.tx.todos[id()].create({ title: 'New Todo' }));
 Always use Instant utility types to type data models
 
 ```tsx
-import { AppSchema } from '@/instant.schema';
+import { AppSchema } from '@/sidekick.schema';
 
 type Todo = InstaQLEntity<AppSchema, 'todos'>; // todo from clientDb.useQuery({ todos: {} })
 type PostsWithProfile = InstaQLEntity<

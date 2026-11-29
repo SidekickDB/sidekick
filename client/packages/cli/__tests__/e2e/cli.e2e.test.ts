@@ -282,7 +282,7 @@ export default _schema;
         });
 
         const pulled = await readFile(
-          join(pullProject.dir, 'instant.schema.ts'),
+          join(pullProject.dir, 'sidekick.schema.ts'),
           'utf-8',
         );
         expect(pulled).toContain('name: i.string()');
@@ -380,7 +380,7 @@ export default _schema;
         expect(result.exitCode).toBe(0);
 
         const schemaContent = await readFile(
-          join(project.dir, 'instant.schema.ts'),
+          join(project.dir, 'sidekick.schema.ts'),
           'utf-8',
         );
         expect(schemaContent).toContain('i.schema');
@@ -421,7 +421,7 @@ export default _schema;
         expect(pullResult.exitCode).toBe(0);
 
         const pulled = await readFile(
-          join(project.dir, 'instant.schema.ts'),
+          join(project.dir, 'sidekick.schema.ts'),
           'utf-8',
         );
 
@@ -466,7 +466,7 @@ export default _schema;
         });
 
         const pulled = await readFile(
-          join(project.dir, 'instant.perms.ts'),
+          join(project.dir, 'sidekick.perms.ts'),
           'utf-8',
         );
         expect(pulled).toContain('posts');
@@ -511,13 +511,13 @@ export default _schema;
         expect(result.exitCode).toBe(0);
 
         const schemaContent = await readFile(
-          join(project.dir, 'instant.schema.ts'),
+          join(project.dir, 'sidekick.schema.ts'),
           'utf-8',
         );
         expect(schemaContent).toContain('posts');
 
         const permsContent = await readFile(
-          join(project.dir, 'instant.perms.ts'),
+          join(project.dir, 'sidekick.perms.ts'),
           'utf-8',
         );
         expect(permsContent).toContain('posts');
