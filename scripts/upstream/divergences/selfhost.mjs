@@ -25,5 +25,6 @@ export default {
     "and webhook_sender.clj keep SIDEKICK_DNS_OVER_HTTPS_URLS and no system-resolver fallback after a failed " +
     "DoH lookup. In server/Dockerfile.self-hosted keep `retry` in front of clojure -P, clojure -X:deps tree " +
     "and clojure -T:build uber (the helper heredoc in the builder stage) and take upstream's changes to the " +
-    "commands themselves.",
+    "commands themselves. Keep the SIDEKICK_DISCORD_*_CHANNEL_ID pass-throughs in the compose and Swarm files and " +
+    "deploy-swarm.sh.",
 };

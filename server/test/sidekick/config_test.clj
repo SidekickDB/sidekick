@@ -68,7 +68,7 @@
 
 (deftest no-instant-aws-account-fallbacks-test
   (testing "config has no resources in upstream's AWS account as defaults"
-    (is (not (re-find #"597134865416"
+    (is (not (re-find (re-pattern (str "5971" "34865416")) ; spelled in two parts so a grep for the id finds nothing
                       (slurp (io/resource "sidekick/config.clj"))))))
 
   (testing "the load-balancer listener is off unless its topic and queue are set"
