@@ -48,7 +48,7 @@ Options:
                    DNS-over-HTTPS is unreachable (it then fails or hangs).
   --dry-run        Read and check the workflow, print what a run would use,
                    and exit 0 without calling Docker.
-  -h, --help      Show this text.
+  -h, --help       Show this text.
 
 Test runner options go to clojure -M:test (sidekick.test-core), for example:
   scripts/server-tests.sh -n sidekick.config-test
@@ -68,10 +68,10 @@ tests between shards, so per-shard counts then differ from CI's.
 
 Exit status: 0 all selected tests passed; 1 a test failed or errored, the
 runner exited non-zero, the test container ran out of memory, or no tests
-ran; 2 usage or setup error (including a
-"Prepare database" step that fails or passes its time limit, or a workflow
-the script no longer matches); 3 passed, but sidekick.webhook-sender-test was
-left out; 124 the tests passed their time limit; 130 interrupted.
+ran; 2 usage or setup error (including a "Prepare database" step that fails
+or passes its time limit, or a workflow the script no longer matches); 3
+passed, but sidekick.webhook-sender-test was left out; 124 the tests passed
+their time limit; 130 interrupted.
 
 Measured on an Apple-silicon laptop (Docker in OrbStack, cache warm, setup
 included): whole suite 3 to 7 minutes; --all-shards about 5 minutes; one
