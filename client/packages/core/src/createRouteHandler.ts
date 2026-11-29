@@ -19,7 +19,7 @@ function hasCookie(req: Request, name: string): boolean {
 
 function createUserSyncResponse(
   config: CreateRouteHandlerConfig,
-  user: InstantRouteHandlerPayloadByType['sync-user']['user'],
+  user: SidekickRouteHandlerPayloadByType['sync-user']['user'],
   req: Request,
 ) {
   const headers = new Headers({ 'Content-Type': 'application/json' });

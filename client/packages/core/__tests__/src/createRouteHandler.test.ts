@@ -1,10 +1,10 @@
 // SidekickDB: the route handler sets the auth cookie under its new name and
 // expires the one set under the old name.
 import { expect, test } from 'vitest';
-import { createInstantRouteHandler } from '../../src';
+import { createSidekickRouteHandler } from '../../src';
 
 const OLD = 'ins' + 'tant';
-const handler = createInstantRouteHandler({ appId: 'a' });
+const handler = createSidekickRouteHandler({ appId: 'a' });
 const user = { id: 'u1', refresh_token: 't1' };
 
 const post = (body: object, cookie?: string) =>

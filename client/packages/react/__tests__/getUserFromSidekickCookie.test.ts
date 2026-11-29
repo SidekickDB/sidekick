@@ -18,7 +18,7 @@ vi.mock('next/headers.js', () => ({
   }),
 }));
 
-import { getUnverifiedUserFromInstantCookie } from '../src/next-ssr/getUserFromInstantCookie';
+import { getUnverifiedUserFromSidekickCookie } from '../src/next-ssr/getUserFromSidekickCookie';
 
 const user = { id: 'u1', refresh_token: 't1' };
 
@@ -30,14 +30,14 @@ beforeEach(() => {
 
 test('reads the cookie under the new name', async () => {
   jar.set('sidekick_user_a', JSON.stringify(user));
-  expect(await getUnverifiedUserFromInstantCookie('a')).toEqual(user);
+  expect(await getUnverifiedUserFromSidekickCookie('a')).toEqual(user);
   expect(set).not.toHaveBeenCalled();
 });
 
 test('moves a cookie set under the old name, keeping its attributes', async () => {
   jar.set(`${OLD}_user_a`, JSON.stringify(user));
 
-  expect(await getUnverifiedUserFromInstantCookie('a')).toEqual(user);
+  expect(await getUnverifiedUserFromSidekickCookie('a')).toEqual(user);
 
   const attributes = {
     path: '/',
@@ -58,12 +58,12 @@ test('moves a cookie set under the old name, keeping its attributes', async () =
 test('still reads the old cookie where cookies cannot be set', async () => {
   jar.set(`${OLD}_user_a`, JSON.stringify(user));
   canSet.value = false;
-  expect(await getUnverifiedUserFromInstantCookie('a')).toEqual(user);
+  expect(await getUnverifiedUserFromSidekickCookie('a')).toEqual(user);
 });
 
 test('prefers the new cookie over the old one', async () => {
   jar.set('sidekick_user_a', JSON.stringify(user));
   jar.set(`${OLD}_user_a`, JSON.stringify({ id: 'old' }));
-  expect(await getUnverifiedUserFromInstantCookie('a')).toEqual(user);
+  expect(await getUnverifiedUserFromSidekickCookie('a')).toEqual(user);
   expect(set).not.toHaveBeenCalled();
 });

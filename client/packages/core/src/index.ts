@@ -312,7 +312,7 @@ function initSchemaHashStore(): WeakMap<any, string> {
   return globalThis.__sidekickDbSchemaHashStore;
 }
 
-function initGlobalInstantCoreStore(): Record<string, any> {
+function initGlobalSidekickCoreStore(): Record<string, any> {
   globalThis.__sidekickDbStore = globalThis.__sidekickDbStore ?? {};
   return globalThis.__sidekickDbStore;
 }
@@ -1272,10 +1272,10 @@ export {
   type StoreInterfaceStoreName,
   // SidekickDB: the device stores move data stored under the old name.
   moveStore,
-  createInstantRouteHandler,
-  type InstantRouteHandlerPayloadByType,
-  type InstantRouteHandlerType,
-  type InstantRouteHandlerBody,
+  createSidekickRouteHandler,
+  type SidekickRouteHandlerPayloadByType,
+  type SidekickRouteHandlerType,
+  type SidekickRouteHandlerBody,
   type Logger,
 };
 

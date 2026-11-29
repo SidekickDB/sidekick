@@ -18,7 +18,7 @@ if (
       window.localStorage.removeItem(oldKey);
     }
   } catch (_e) {}
-  instantLogs = !!window.localStorage.getItem('__sidekickLogging');
+  sidekickLogs = !!window.localStorage.getItem('__sidekickLogging');
   devtoolLocalDashboard = !!window.localStorage.getItem('__devtoolLocalDash');
 }
 
