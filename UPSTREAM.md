@@ -846,8 +846,9 @@ at startup (`server/src/instant/old_env_names.clj`, called from `-main` in
 from `loadEnv.ts`, after `.env` is loaded). Compose does not pass an old name
 to the containers, so `self-hosting/README.md` ("Upgrading an existing
 deployment") has a command that prints the old names left in `.env`, tested by
-`scripts/self-hosting/old-names.test.mjs`. Each spells the old prefix in two
-parts. All of it is removed once deployments run with only `SIDEKICK_*` names.
+`scripts/self-hosting/old-names.test.mjs`. Each spells the old prefix so that
+the rename rule leaves it alone. All of it is removed once deployments run with
+only `SIDEKICK_*` names.
 
 The CLI's `instant.config`, `instant.schema`, `instant.perms` and
 `instant.email` files can be named `sidekick.*`, and the `sidekick.*` file wins
