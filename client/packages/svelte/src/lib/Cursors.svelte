@@ -64,7 +64,7 @@
     if (e.touches.length !== 1) return;
     const touch = e.touches[0];
     // SidekickDB: optional chain for noUncheckedIndexedAccess; length is 1 here, so touch is defined.
-    if (touch?.target instanceof Element) {
+    if (touch.target instanceof Element) {
       if (!propagate) {
         e.stopPropagation();
       }
