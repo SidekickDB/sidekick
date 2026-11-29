@@ -1663,6 +1663,13 @@ const SIDEQL_IDENTIFIER_RE = /(?<![\w$])Insta(?:QL|ML)(?=[A-Z])[\w$]*/g;
 
 export const SIDEQL_CLIENT_RULES = [
   {
+    id: "sideql-article",
+    // "an InstaQL query" -> "a SideQL query".
+    re: /(?<![\w$])([Aa])n (?=`?Insta(?:QL|ML|Reddit)\b)/g,
+    to: "$1 ",
+    only: inSideqlClientScope,
+  },
+  {
     id: "sideql-identifier",
     re: SIDEQL_IDENTIFIER_RE,
     to: (m) => (SIDEQL_NAMES.has(m) ? `Side${m.slice(5)}` : m),

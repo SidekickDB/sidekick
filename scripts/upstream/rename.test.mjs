@@ -2777,7 +2777,7 @@ test("SideQL client: exported types, words, modules and docs links", () => {
         "function opToInstaqlOp(op) {}",
         " * @see https://sidekickdb.co/docs/instaql#select-fields",
         " * @see https://sidekickdb.co/docs/instaml.md",
-        "// Run an InstaQL query, write with InstaML.",
+        "// Run an InstaQL query, write with an InstaML transaction.",
         "",
       ].join("\n"),
     ),
@@ -2791,7 +2791,7 @@ test("SideQL client: exported types, words, modules and docs links", () => {
       "function opToSideqlOp(op) {}",
       " * @see https://sidekickdb.co/docs/sideql#select-fields",
       " * @see https://sidekickdb.co/docs/sideml.md",
-      "// Run an SideQL query, write with SideML.",
+      "// Run a SideQL query, write with a SideML transaction.",
       "",
     ].join("\n"),
   );
@@ -2806,7 +2806,7 @@ test("SideQL client: exported types, words, modules and docs links", () => {
       "examples/vercel-ai-sdk/src/prompts/system.txt",
       "Build an InstaReddit clone.\n",
     ),
-    "Build an SideReddit clone.\n",
+    "Build a SideReddit clone.\n",
   );
   // Ordinary words stay.
   const words = "install the instance; instantiate it, Instagram\n";
