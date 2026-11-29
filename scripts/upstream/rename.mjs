@@ -684,6 +684,21 @@ const WIRE_RULES = [
     to: "sidekick_config_app_id",
   },
   {
+    id: "sender-verification-key",
+    // The server's own verification of a custom sender in the
+    // sender-verification response, {:instant {:verified? ...}}, is under
+    // "server" (the provider's is under "verification"), for the server, the
+    // dashboard and the CLI.
+    re: /:instant(?= \{:verified\?)|(?<=\?\.|\.)instant(?=\??\.?\[['"]verified\?['"]\])|\binstant(?=\??: \{ ?['"]verified\?['"])/g,
+    to: (m) => (m.startsWith(":") ? ":server" : "server"),
+  },
+  {
+    id: "sender-verification-schema",
+    re: /^(\s*)instant(: Schema\.Struct\(\{)/,
+    to: "$1server$2",
+    only: (file) => file === "client/packages/cli/src/lib/email.ts",
+  },
+  {
     id: "session-key",
     // The server's session `versions` keys, (keyword "@instantdb/core") and
     // {"@instantdb/react": ...}. In client code "scoped-package" renames them.
@@ -1021,6 +1036,7 @@ const TRIGGER = new RegExp(
     "instant-standalone",
     "Instant [Ss]equence",
     "instant[-_]",
+    String.raw`instant\??[.:\[]`,
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
   ].join("|"),
 );

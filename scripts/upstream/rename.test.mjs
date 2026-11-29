@@ -1626,3 +1626,41 @@ test("server internal names: config app, exceptions, aliases, CEL names", () => 
     "  sidekick_config_app_id?: string;\n",
   );
 });
+
+test("the server's own sender verification is under server, on every side", () => {
+  const cases = [
+    [
+      "server/src/sidekick/dash/routes.clj",
+      "    (response/ok {:instant {:verified? instant-verified?}",
+      "    (response/ok {:server {:verified? instant-verified?}",
+    ],
+    [
+      "client/www/lib/hooks/useCustomSenderVerification.ts",
+      "  instant?: { 'verified?': boolean };",
+      "  server?: { 'verified?': boolean };",
+    ],
+    [
+      "client/www/components/dash/auth/Email.tsx",
+      "            if (!res?.instant?.['verified?']) {",
+      "            if (!res?.server?.['verified?']) {",
+    ],
+    [
+      "client/packages/cli/src/commands/auth/email/verify.ts",
+      "    verificationInfo.instant['verified?'] &&",
+      "    verificationInfo.server['verified?'] &&",
+    ],
+    [
+      "client/packages/cli/src/lib/email.ts",
+      "  instant: Schema.Struct({",
+      "  server: Schema.Struct({",
+    ],
+  ];
+  for (const [f, from, to] of cases)
+    assert.equal(norm(f, `${from}\n`), `${to}\n`, f);
+  // Other properties named instant stay.
+  for (const l of [
+    "const x = { instant: 1 }; obj.instant.foo",
+    "  instant: Schema.Struct({",
+  ])
+    assert.equal(norm("client/packages/core/src/a.ts", `${l}\n`), `${l}\n`, l);
+});
