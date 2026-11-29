@@ -13,7 +13,7 @@ example at the root of your app.
 ```javascript
 import { init } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });
@@ -32,7 +32,7 @@ If you're using TypeScript, `init` accepts a `schema` argument. Adding a schema 
 ```typescript
 import { init, i } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 
 const schema = i.schema({
@@ -75,7 +75,7 @@ reference from a utility file like so:
 import { init } from '@sidekickdb/react';
 import schema from '../sidekick.schema';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 export const db = init({
   apiURI: '__API_URI__',
@@ -89,7 +89,7 @@ export const db = init({
 import { db } from '../lib/db';
 
 function App() {
-  // do some instant magic 🪄
+  // do some magic 🪄
   db.useQuery({ todos: {} });
 }
 
@@ -116,6 +116,6 @@ export default App;
 
 - **logger?**: Customize how `verbose` output is handled by passing an object with `debug`, `info`, and `error` methods (defaults to `console`). Useful for formatting logs (for example, JSON stringifying objects) or routing them somewhere other than the console. Only takes effect when `verbose` is `true`.
 
-- **queryCacheLimit?**: Maximum number of query subscriptions to cache for offline mode. Defaults to `10`. Cached queries provide instant data on app reload while fresh data loads in the background.
+- **queryCacheLimit?**: Maximum number of query subscriptions to cache for offline mode. Defaults to `10`. Cached queries provide data right away on app reload while fresh data loads in the background.
 
 - **useDateObjects?**: When `true`, all date columns in queries will return a JavaScript `Date` object. Disabled by default.

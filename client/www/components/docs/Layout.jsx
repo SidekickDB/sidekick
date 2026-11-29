@@ -396,7 +396,7 @@ export function Layout({ children, title, tableOfContents }) {
           <div className="grid h-full w-full border-b px-4">
             <DocsHeaderNav>
               <div className="flex flex-col md:hidden">
-                {/* SidekickDB: docs search queries Instant's Algolia index. */}
+                {/* SidekickDB: docs search queries upstream's Algolia index. */}
                 {!isSelfHosted && <Search />}
                 <Navigation
                   navigation={navigation}
@@ -424,7 +424,7 @@ export function Layout({ children, title, tableOfContents }) {
                   adj.hWithoutHeader,
                 )}
               >
-                {/* SidekickDB: docs search queries Instant's Algolia index. */}
+                {/* SidekickDB: docs search queries upstream's Algolia index. */}
                 {!isSelfHosted && <Search />}
                 <Navigation
                   navigation={navigation}

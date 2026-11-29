@@ -1,6 +1,6 @@
 // SidekickDB: the docs are served by the self-hosted dashboard, where
-// upstream's marketing nav (Instant's logo, site links, GitHub) would present
-// the product as Instant. Self-hosted, the header is the plain text
+// upstream's marketing nav (upstream's logo, site links, GitHub) would present
+// the product as upstream's. Self-hosted, the header is the plain text
 // "SidekickDB" linking to the dashboard, plus the same mobile menu.
 import { useEffect, useState } from 'react';
 import NextLink from 'next/link';

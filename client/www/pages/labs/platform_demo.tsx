@@ -161,7 +161,8 @@ function AppStage({
       <div>
         <h2>2. Use it!</h2>
         <p>
-          This works just like a normal app. You can use it inside instant sdks:
+          This works just like a normal app. You can use it inside the
+          SidekickDB SDKs:
         </p>
         <div className="border">
           <Fence code={exampleInit(app.id)} language="javascript" />
@@ -266,11 +267,11 @@ function AppStage({
         </Button>
       </div>
       <div>
-        <h2>6. (Coming soon) Connect to Instant</h2>
+        <h2>6. (Coming soon) Connect to SidekickDB</h2>
         <p>
           With the API endpoints above, you can implement guest mode! Coming
-          soon, we'll create an API so you can authenticate Instant users, and
-          create databases on their behalf.
+          soon, we'll create an API so you can authenticate SidekickDB users,
+          and create databases on their behalf.
         </p>
         <p>Stay tuned!</p>
       </div>

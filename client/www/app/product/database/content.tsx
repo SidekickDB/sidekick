@@ -23,7 +23,7 @@ import { ArchDiagramAnimated } from '@/components/product/database/ArchDiagramAn
 
 export default function Database() {
   const description =
-    'Instant has everything you need to build web and mobile apps with your favorite LLM.';
+    'SidekickDB has everything you need to build web and mobile apps with your favorite LLM.';
 
   return (
     <div className="text-off-black w-full overflow-x-auto">
@@ -52,7 +52,7 @@ export default function Database() {
             <div className="space-y-4 md:max-w-[400px]">
               <Subheading>Easy to query</Subheading>
               <p className="mt-2 text-base">
-                Instant's query language, InstaQL, is designed to be easy to
+                SidekickDB's query language, InstaQL, is designed to be easy to
                 understand. It uses plain JavaScript objects to declare the data
                 you want to fetch and the shape you want.
               </p>
@@ -92,7 +92,7 @@ export default function Database() {
               <div className="space-y-4 md:max-w-[440px]">
                 <Subheading>Easy to transact</Subheading>
                 <p className="mt-2 text-base">
-                  Modifying data in Instant is easy with our transaction
+                  Modifying data in SidekickDB is easy with our transaction
                   language InstaML.
                 </p>
                 <p className="mt-2 text-base">
@@ -133,14 +133,16 @@ export default function Database() {
           <AnimateIn>
             <div className="flex flex-col items-stretch gap-8 md:flex-row md:items-center">
               <div className="space-y-4 md:max-w-[400px]">
-                <Subheading>No need for a server</Subheading>
+                {/* SidekickDB: self-hosted, so the user runs the server. */}
+                <Subheading>No API layer to write</Subheading>
                 <p className="mt-2 text-base">
-                  Use our client SDKs to use InstantDB directly from your
-                  frontend. No need to manage a database or server.
+                  Use our client SDKs to use SidekickDB directly from your
+                  frontend. No endpoints to write between your app and the
+                  database.
                 </p>
                 <p className="mt-2 text-base">
-                  You can just focus on building an amazing app and we'll handle
-                  the rest.
+                  You run a SidekickDB server (or cluster), and it handles sync,
+                  permissions and storage for every app on it.
                 </p>
               </div>
               <div className="grow lg:bg-radial lg:from-white lg:to-[#FFF9F4] lg:px-[66px] lg:py-[37px]">
@@ -158,7 +160,7 @@ export default function Database() {
               <div className="space-y-4 md:max-w-[440px]">
                 <Subheading>Full type-safety</Subheading>
                 <p className="mt-2 text-base">
-                  Instant provides full type-safety for your schema, queries,
+                  SidekickDB provides full type-safety for your schema, queries,
                   and transactions. This means you can catch errors at compile
                   time instead of runtime. If you change your schema your types
                   will automagically update too!
@@ -179,9 +181,9 @@ export default function Database() {
               <div className="space-y-4 md:max-w-[400px]">
                 <Subheading>CLI tools for agentic development</Subheading>
                 <p className="mt-2 text-base">
-                  Our CLI tools make it easy to manage your Instant project and
-                  scaffold new ones. Anything you can do in the dashboard your
-                  agent can do from the terminal.
+                  Our CLI tools make it easy to manage your SidekickDB project
+                  and scaffold new ones. Anything you can do in the dashboard
+                  your agent can do from the terminal.
                 </p>
               </div>
               <div className="grow lg:bg-[#F0F5FA] lg:px-[66px] lg:py-[37px]">
@@ -194,7 +196,7 @@ export default function Database() {
         </div>
       </Section>
 
-      {/* Generous free tier */}
+      {/* SidekickDB: open source and self-hosted, in place of upstream's free tier. */}
       <div className="relative overflow-hidden bg-[#F0F5FA]">
         <div className="pointer-events-none absolute top-0 right-0 left-0 z-[5] h-48 bg-gradient-to-b from-white to-transparent" />
         <div className="pointer-events-none absolute right-0 bottom-0 left-0 z-[5] h-48 bg-gradient-to-b from-transparent to-white" />
@@ -202,37 +204,34 @@ export default function Database() {
           <AnimateIn>
             <div className="text-center">
               <SectionTitle>
-                The most generous <br className="hidden md:block" />
-                <span className="text-orange-600">free tier in databases.</span>
+                Open source, <br className="hidden md:block" />
+                <span className="text-orange-600">on your own servers.</span>
               </SectionTitle>
               <div className="mx-auto mt-10 flex max-w-4xl flex-col gap-6 md:flex-row">
                 <div className="flex-1 rounded-xl border bg-white p-6 text-left">
                   <p className="text-3xl">Unlimited</p>
-                  <p className="mt-1 text-base font-medium">Free projects</p>
+                  <p className="mt-1 text-base font-medium">Apps</p>
                   <p className="mt-2 text-base text-gray-600">
-                    Create as many apps as you want. We never pause inactive
-                    projects.
+                    Create as many apps as your server can hold.
                   </p>
                 </div>
                 <div className="flex-1 rounded-xl border bg-white p-6 text-left">
-                  <p className="text-3xl">Free</p>
-                  <p className="mt-1 text-base font-medium">To get started</p>
+                  <p className="text-3xl">Apache-2.0</p>
+                  <p className="mt-1 text-base font-medium">License</p>
                   <p className="mt-2 text-base text-gray-600">
-                    No credit card. No trial period. No restrictions for
-                    commercial use.
+                    Use it commercially, change it and run it anywhere.
                   </p>
                 </div>
                 <div className="flex-1 rounded-xl border bg-white p-6 text-left">
-                  <p className="text-3xl">Scales</p>
-                  <p className="mt-1 text-base font-medium">When you need it</p>
+                  <p className="text-3xl">Yours</p>
+                  <p className="mt-1 text-base font-medium">Data</p>
                   <p className="mt-2 text-base text-gray-600">
-                    When you're ready to grow, we have plans that scale with
-                    your usage.
+                    The database and the files stay on infrastructure you run.
                   </p>
                 </div>
               </div>
               <p className="mt-6 text-base text-gray-500">
-                Instant is{' '}
+                SidekickDB is{' '}
                 <Link
                   href="https://github.com/SidekickDB/sidekick"
                   className="underline hover:text-gray-700"

@@ -272,7 +272,7 @@ function WebhookForm({
           autoFocus
           value={url}
           onChange={setUrl}
-          placeholder="https://example.com/api/instant-webhook"
+          placeholder="https://example.com/api/sidekick-webhook"
         />
         <Content className="text-xs text-gray-500 dark:text-neutral-500">
           Must be an https URL. Localhost is not allowed.

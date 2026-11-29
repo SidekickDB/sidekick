@@ -179,7 +179,8 @@ function AppStage({
       <div>
         <h2>2. Use it!</h2>
         <p>
-          This works just like a normal app. You can use it inside instant sdks:
+          This works just like a normal app. You can use it inside the
+          SidekickDB SDKs:
         </p>
         <div className="border">
           <Fence code={exampleInit(app.id)} language="javascript" />
@@ -284,11 +285,11 @@ function AppStage({
         </Button>
       </div>
       <div>
-        <h2>6. (Coming soon) Connect to Instant</h2>
+        <h2>6. (Coming soon) Connect to SidekickDB</h2>
         <p>
           With the API endpoints above, you can implement guest mode! Coming
-          soon, we'll create an API so you can authenticate Instant users, and
-          create databases on their behalf.
+          soon, we'll create an API so you can authenticate SidekickDB users,
+          and create databases on their behalf.
         </p>
         <p>Stay tuned!</p>
       </div>
@@ -810,7 +811,7 @@ function CreateAuthorizationUrlStep({
             />
           </div>
           <Content>
-            Now you've built an OAuth app on the Instant platform. There is{' '}
+            Now you've built an OAuth app on the SidekickDB platform. There is{' '}
             <a href="/docs/auth/platform-oauth" target="_blank">
               more information in the docs
             </a>
@@ -857,10 +858,10 @@ function Authed() {
     <div className="mx-auto max-w-xl p-4 pb-16">
       <div className="space-y-4">
         <SectionHeading className="font-bold">
-          Here's a demo of OAuth apps on Instant!
+          Here's a demo of OAuth apps on SidekickDB!
         </SectionHeading>
         <Content>
-          First we'll create a new Instant app where all of the data for the
+          First we'll create a new SidekickDB app where all of the data for the
           demo will live. You can delete the app at the end of the demo.
         </Content>
         <CreateAppStep app={app} reset={reset} onCreateApp={setApp} />

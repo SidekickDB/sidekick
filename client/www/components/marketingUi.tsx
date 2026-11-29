@@ -38,7 +38,7 @@ const products: Product[] = [
     id: 'sync',
     name: 'Sync Engine',
     tagline:
-      'Every feature feels instant, is collaborative, and works offline.',
+      'Every feature feels immediate, is collaborative, and works offline.',
   },
   {
     id: 'storage',
@@ -48,7 +48,7 @@ const products: Product[] = [
   {
     id: 'admin-sdk',
     name: 'Admin SDK',
-    tagline: 'Use Instant on your backend',
+    tagline: 'Use SidekickDB on your backend',
   },
 ];
 
@@ -176,14 +176,15 @@ export function LogoType({
       >
         <motion.div
           animate={{
-            x: collapsed ? -90 : 0,
+            // SidekickDB: offsets sized for the 10-letter wordmark.
+            x: collapsed ? -125 : 0,
             scaleX: collapsed ? 0.5 : 1,
             opacity: collapsed ? 0 : 1,
           }}
           className="z-10 font-mono text-[20px] font-bold"
           transition={{ type: 'tween', ease: 'easeOut', duration: 0.2 }}
         >
-          instant
+          sidekickdb
         </motion.div>
         <LogoIcon size="mini" className="z-20" />
       </Link>
@@ -204,10 +205,10 @@ export function LogoType({
           'inline-flex [transform-origin:left_center] overflow-hidden transition-[max-width,opacity,transform] duration-300 ease-out',
           collapsed
             ? 'max-w-0 [transform:perspective(260px)_rotateY(-82deg)] opacity-0'
-            : 'max-w-[7.5rem] [transform:perspective(260px)_rotateY(0deg)] opacity-100',
+            : 'max-w-[10rem] [transform:perspective(260px)_rotateY(0deg)] opacity-100',
         )}
       >
-        <HeadingBrand>instant</HeadingBrand>
+        <HeadingBrand>sidekickdb</HeadingBrand>
       </span>
     </Link>
   );
@@ -500,12 +501,11 @@ export function LandingFooter() {
           className={clsx(`flex flex-col gap-6 md:flex-row md:justify-between`)}
         >
           <div className="flex flex-col gap-2 md:gap-0">
-            <div>Instant</div>
-            <div>Engineered in San Francisco</div>
+            <div>SidekickDB</div>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             <NavLink href="/hiring">Hiring</NavLink>
-            {/* SidekickDB: no link to Instant's Discord. */}
+            {/* SidekickDB: no link to upstream's Discord. */}
             <NavLink href="https://github.com/SidekickDB/sidekick">
               GitHub
             </NavLink>

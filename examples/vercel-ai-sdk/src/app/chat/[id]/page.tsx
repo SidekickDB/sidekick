@@ -158,7 +158,6 @@ export default function ChatPage({
             onStop={() => stop()}
             chatId={chatId}
             modelId={chat.modelId}
-            matchedPrompt={chat.matchedPrompt}
             expiresAt={chat.previewApp?.expiresAt}
           />
         </div>

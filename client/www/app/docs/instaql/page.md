@@ -14,7 +14,7 @@ One of the simplest queries you can write is to simply get all entities of a nam
 ```javascript
 import { init } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });
 
