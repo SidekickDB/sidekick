@@ -428,6 +428,53 @@ test("examples keep registry specs (they are outside the workspace)", () => {
   );
 });
 
+test("environment variables: INSTANT_* and prefixed forms, also in excluded paths", () => {
+  const t =
+    [
+      "INSTANT_APP_ID=abc",
+      "const id = process.env.NEXT_PUBLIC_INSTANT_APP_ID ?? process.env.VITE_INSTANT_APP_ID;",
+      '  INSTANT_BACKEND_URL: ${SERVER_URL:? example}',
+      '(System/getenv "INSTANT_CONFIG_S3_ENDPOINT")',
+      "`${name}=${appId}\\nINSTANT_APP_ADMIN_TOKEN=${token}`",
+      "Every INSTANT_* variable; '__INSTANT_APP_ID__'",
+      "INSTANT_ON_INSTANT_APP_ID",
+      "MYINSTANT_X, instant_users and Instant_X stay",
+    ].join("\n") + "\n";
+  const want =
+    [
+      "SIDEKICK_APP_ID=abc",
+      "const id = process.env.NEXT_PUBLIC_SIDEKICK_APP_ID ?? process.env.VITE_SIDEKICK_APP_ID;",
+      '  SIDEKICK_BACKEND_URL: ${SERVER_URL:? example}',
+      '(System/getenv "SIDEKICK_CONFIG_S3_ENDPOINT")',
+      "`${name}=${appId}\\nSIDEKICK_APP_ADMIN_TOKEN=${token}`",
+      "Every SIDEKICK_* variable; '__SIDEKICK_APP_ID__'",
+      "SIDEKICK_ON_SIDEKICK_APP_ID",
+      "MYINSTANT_X, instant_users and Instant_X stay",
+    ].join("\n") + "\n";
+  for (const f of [
+    "client/packages/cli/src/a.ts",
+    "examples/vite-react/.env.example",
+    "server/src/instant/config.clj",
+    "self-hosting/docker-compose.yml",
+    ".github/workflows/x.yml",
+    // DOCS_HOST_PENDING holds back the link rules there, not this one.
+    "client/www/recipes.ts",
+    "client/www/app/getadb/meta/generateMarkdown.ts",
+  ]) {
+    assert.equal(norm(f, t), want, f);
+  }
+  for (const f of [
+    "server/resources/migrations/1_up.sql",
+    "server/resources/migrations/42_add_app_config.down.sql",
+    "UPSTREAM.md",
+    "scripts/upstream/rename.mjs",
+    "scripts/brand/old-name-allowlist.txt",
+  ]) {
+    assert.equal(normalizeText(f, t).text, t, f);
+  }
+  assert.ok(scanLeftovers("client/packages/cli/src/a.ts", want).length === 0);
+});
+
 test("excluded paths are never touched", () => {
   for (const f of [
     "server/deps.edn",

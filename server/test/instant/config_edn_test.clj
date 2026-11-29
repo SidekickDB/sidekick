@@ -1,7 +1,6 @@
 (ns instant.config-edn-test
   (:require [instant.config-edn :as config-edn]
             [instant.util.crypt :as crypt-util]
-            [instant.util.env :as env]
             [instant.util.json :refer [<-json]]
             [clojure.test :refer [deftest testing is]]
             [clojure.walk :as w]))
@@ -43,15 +42,15 @@
                 config)))
 
 (deftest env-override-naming
-  (is (= "INSTANT_CONFIG_S3_ENDPOINT"
+  (is (= "SIDEKICK_CONFIG_S3_ENDPOINT"
          (config-edn/config-env-var-name :s3-endpoint)))
-  (is (= "INSTANT_CONFIG_POSTMARK_TOKEN"
+  (is (= "SIDEKICK_CONFIG_POSTMARK_TOKEN"
          (config-edn/config-env-var-name :postmark-token)))
-  (is (= "INSTANT_CONFIG_RESEND_TOKEN"
+  (is (= "SIDEKICK_CONFIG_RESEND_TOKEN"
          (config-edn/config-env-var-name :resend-token))))
 
 (deftest env-overrides-obfuscate-secrets-only
-  ;; With no INSTANT_CONFIG_* env vars set, there's nothing to override.
+  ;; With no SIDEKICK_CONFIG_* env vars set, there's nothing to override.
   (is (= {} (config-edn/env-overrides crypt-util/obfuscate)))
   ;; A string-valued config key is overridable; a structured one is not.
   (let [overridable? #(some? (#'config-edn/overridable-key-type %))]
@@ -80,12 +79,3 @@
     ;; resources/config/staging.edn
     (is (config-edn/valid-config? true (config-edn/read-config :staging)))
     (check-data-encrypted-with-correct-key (config-edn/read-config :staging))))
-
-(deftest env-overrides-accept-sidekick-names
-  (testing "the INSTANT_CONFIG_ name still works"
-    (with-redefs [env/getenv (partial env/lookup {"INSTANT_CONFIG_S3_ENDPOINT" "http://old:9000"})]
-      (is (= "http://old:9000" (:s3-endpoint (config-edn/env-overrides identity))))))
-  (testing "the SIDEKICK_CONFIG_ name wins"
-    (with-redefs [env/getenv (partial env/lookup {"INSTANT_CONFIG_S3_ENDPOINT" "http://old:9000"
-                                                   "SIDEKICK_CONFIG_S3_ENDPOINT" "http://new:9000"})]
-      (is (= "http://new:9000" (:s3-endpoint (config-edn/env-overrides identity)))))))

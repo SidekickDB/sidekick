@@ -115,7 +115,7 @@ const PEM_CONTENTS =
 const PEM_PATH = '/tmp/AuthKey_ABC123.p8';
 
 beforeEach(() => {
-  vi.stubEnv('INSTANT_CLI_API_URI', 'https://api.sidekick.test');
+  vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.sidekick.test');
   prompts = [];
   addedClients = [];
   logs = [];

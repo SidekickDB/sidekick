@@ -21,9 +21,9 @@ function App() {
           apiURI={'http://localhost:8888'}
           websocketURI={'ws://localhost:8888/runtime/session'}
           // @ts-expect-error
-          appId={import.meta.env.VITE_INSTANT_APP_ID}
+          appId={import.meta.env.VITE_SIDEKICK_APP_ID}
           // @ts-expect-error
-          adminToken={import.meta.env.VITE_INSTANT_ADMIN_TOKEN}
+          adminToken={import.meta.env.VITE_SIDEKICK_ADMIN_TOKEN}
         />
       </div>
       <div
@@ -40,9 +40,9 @@ function App() {
           apiURI={'http://localhost:8888'}
           websocketURI={'ws://localhost:8888/runtime/session'}
           // @ts-expect-error
-          appId={import.meta.env.VITE_INSTANT_APP_ID}
+          appId={import.meta.env.VITE_SIDEKICK_APP_ID}
           // @ts-expect-error
-          adminToken={import.meta.env.VITE_INSTANT_ADMIN_TOKEN}
+          adminToken={import.meta.env.VITE_SIDEKICK_ADMIN_TOKEN}
         />
       </div>
       <h1>Vite + React</h1>

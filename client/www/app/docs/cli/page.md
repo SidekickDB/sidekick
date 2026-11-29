@@ -144,16 +144,16 @@ Whenever you run a CLI command, we look up your app ID. You can either provide a
 Or store it in your `.env` file:
 
 ```yaml
-INSTANT_APP_ID=*****
+SIDEKICK_APP_ID=*****
 ```
 
-As a convenience, apart from `INSTANT_APP_ID`, we also check for:
+As a convenience, apart from `SIDEKICK_APP_ID`, we also check for:
 
-- `NEXT_PUBLIC_INSTANT_APP_ID` for next apps,
-- `PUBLIC_INSTANT_APP_ID` for svelte apps,
-- `VITE_INSTANT_APP_ID` for vite apps
-- `NUXT_PUBLIC_INSTANT_APP_ID` for nuxt apps
-- `EXPO_PUBLIC_INSTANT_APP_ID` for expo apps
+- `NEXT_PUBLIC_SIDEKICK_APP_ID` for next apps,
+- `PUBLIC_SIDEKICK_APP_ID` for svelte apps,
+- `VITE_SIDEKICK_APP_ID` for vite apps
+- `NUXT_PUBLIC_SIDEKICK_APP_ID` for nuxt apps
+- `EXPO_PUBLIC_SIDEKICK_APP_ID` for expo apps
 
 ## Where to save files
 
@@ -165,20 +165,20 @@ By default, SidekickDB will search for your `instant.schema.ts` and `instant.per
 
 If you'd like to save them in a custom location, you can set the following environment variables:
 
-- `INSTANT_SCHEMA_FILE_PATH` sets the location for your `instant.schema.ts` file.
-- `INSTANT_PERMS_FILE_PATH` sets the location for your `instant.perms.ts` file.
+- `SIDEKICK_SCHEMA_FILE_PATH` sets the location for your `instant.schema.ts` file.
+- `SIDEKICK_PERMS_FILE_PATH` sets the location for your `instant.perms.ts` file.
 
 ```yaml
 # in your .env file
-INSTANT_SCHEMA_FILE_PATH=./src/db/instant.schema.ts
-INSTANT_PERMS_FILE_PATH=./src/db/instant.perms.ts
+SIDEKICK_SCHEMA_FILE_PATH=./src/db/instant.schema.ts
+SIDEKICK_PERMS_FILE_PATH=./src/db/instant.perms.ts
 ```
 
 ## Authenticating in CI
 
 In CI or similar environments, you may want to handle authentication without having to go through a web-based validation step each time.
 
-In these cases, you can provide an `INSTANT_CLI_AUTH_TOKEN` environment variable.
+In these cases, you can provide an `SIDEKICK_CLI_AUTH_TOKEN` environment variable.
 
 To obtain a token for later use, run:
 
@@ -186,7 +186,7 @@ To obtain a token for later use, run:
 npx @sidekickdb/cli@latest login -p
 ```
 
-Instead of saving the token to your local device, the CLI will print it to your console. You can copy this token and provide it as `INSTANT_CLI_AUTH_TOKEN` later in your CI tool.
+Instead of saving the token to your local device, the CLI will print it to your console. You can copy this token and provide it as `SIDEKICK_CLI_AUTH_TOKEN` later in your CI tool.
 
 ## Init without creating files
 

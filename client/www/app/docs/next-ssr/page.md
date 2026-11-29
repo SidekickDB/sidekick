@@ -101,7 +101,7 @@ import schema from '../instant.schema';
 
 export const db = init({
   apiURI: '__API_URI__',
-  appId: process.env.NEXT_PUBLIC_INSTANT_APP_ID!,
+  appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
   schema,
   firstPartyPath: '/api/instant',
 });
@@ -120,7 +120,7 @@ Let's create a route handler under `app/api/instant/route.ts`:
 import { createInstantRouteHandler } from '@sidekickdb/react/nextjs';
 
 export const { POST } = createInstantRouteHandler({
-  appId: process.env.NEXT_PUBLIC_INSTANT_APP_ID!,
+  appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
 });
 ```
 
@@ -161,7 +161,7 @@ import { getUnverifiedUserFromInstantCookie } from "@sidekickdb/react/nextjs";
 import { InstantProvider } from "@/InstantProvider";
 
 export default async function RootLayout({ children }) {
-  const user = await getUnverifiedUserFromInstantCookie(process.env.NEXT_PUBLIC_INSTANT_APP_ID!);
+  const user = await getUnverifiedUserFromInstantCookie(process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!);
 
   return (
     <html>

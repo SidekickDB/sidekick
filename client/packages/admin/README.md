@@ -11,8 +11,8 @@ import { init, tx, id } from '@sidekickdb/admin';
 
 const adminDB = init({
   appId: 'my-instant-app-id',
-  apiURI: process.env.INSTANT_API_URI,
-  adminToken: process.env.INSTANT_APP_ADMIN_TOKEN,
+  apiURI: process.env.SIDEKICK_API_URI,
+  adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN,
 });
 
 const data = await adminDB.query(

@@ -250,13 +250,13 @@ function BackupRow({
   // The equivalent `sidekick-cli backup download` invocation, for scripting or
   // downloading outside the browser. When the dashboard isn't pointed at the
   // CLI's default (production) backend — i.e. dev, staging, or a self-hosted
-  // instance — prefix the exact apiURI via INSTANT_CLI_API_URI so the CLI hits
+  // instance — prefix the exact apiURI via SIDEKICK_CLI_API_URI so the CLI hits
   // the same server this dashboard does.
   const cliDownloadCommand = (() => {
     const cmd = `npx @sidekickdb/cli@latest backup download ${backup.id} --app ${app.id}`;
     return config.apiURI === 'https://api.instantdb.com'
       ? cmd
-      : `INSTANT_CLI_API_URI='${config.apiURI}' ${cmd}`;
+      : `SIDEKICK_CLI_API_URI='${config.apiURI}' ${cmd}`;
   })();
 
   async function copyCliDownloadCommand() {

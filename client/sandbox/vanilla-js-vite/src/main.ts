@@ -2,7 +2,7 @@ import './style.css';
 import { init as initAdmin } from '@sidekickdb/admin';
 import { User, init } from '@sidekickdb/core';
 
-const APP_ID = import.meta.env.VITE_INSTANT_APP_ID;
+const APP_ID = import.meta.env.VITE_SIDEKICK_APP_ID;
 const localPort = import.meta.env.VITE_LOCAL_SERVER_PORT || '8888';
 const apiURI = `http://localhost:${localPort}`;
 const db = init({
@@ -12,7 +12,7 @@ const db = init({
 
 // Required and initialize admin. This checks that the library
 // builds correctly in browser-only environments.
-initAdmin({ appId: import.meta.env.VITE_INSTANT_APP_ID!, apiURI });
+initAdmin({ appId: import.meta.env.VITE_SIDEKICK_APP_ID!, apiURI });
 
 const appEl = document.querySelector<HTMLDivElement>('#app')!;
 
