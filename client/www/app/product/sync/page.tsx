@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Content from './content';
 
-const title = 'Sync Engine - Instant';
+const title = 'Sync Engine - SidekickDB';
 const description =
-  'Make every feature feel instant, be collaborative, and work offline. No extra code required.';
+  'Make every feature feel immediate, be collaborative, and work offline. No extra code required.';
 
 export const metadata: Metadata = {
   title,

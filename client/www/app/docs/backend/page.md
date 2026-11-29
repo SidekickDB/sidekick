@@ -22,7 +22,7 @@ tweaks.
 ```javascript
 import { init, id } from '@sidekickdb/admin';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 const db = init({
   apiURI: '__API_URI__',
@@ -127,7 +127,7 @@ Subscriptions keep a live connection open on your backend. Be sure to close them
 import { init, id } from '@sidekickdb/admin';
 import schema from '../instant.schema.ts';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 const db = init({
   apiURI: '__API_URI__',
@@ -315,7 +315,7 @@ Here's a full example:
 import React, { useState } from 'react';
 import { init } from '@sidekickdb/react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = "__APP_ID__";
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });
 
@@ -502,7 +502,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Get the instant user from the cookie
+  // Get the SidekickDB user from the cookie
   const user = await getUnverifiedUserFromInstantCookie(process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!);
 
   return (

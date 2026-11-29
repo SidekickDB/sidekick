@@ -472,11 +472,8 @@ function Dashboard() {
 
   async function onDeleteApp(app: InstantApp) {
     successToast(
-      `${app.title} is marked for deletion. We will remove all data in 24 hours. ${
-        isSelfHosted
-          ? 'Contact your deployment administrator if you did not mean to do this.'
-          : 'Ping us on Discord if you did not mean to do this.'
-      }`,
+      // SidekickDB: only the self-hosted message; the other asked for upstream's Discord.
+      `${app.title} is marked for deletion. We will remove all data in 24 hours. Contact your deployment administrator if you did not mean to do this.`,
     );
     const _apps = apps.filter((a) => a.id !== app.id);
     if (dashResponse.data.workspace.type === 'personal') {
@@ -817,7 +814,7 @@ function Home({ app, token }: { app: InstantApp; token: string }) {
             Jump into our docs to start learning how to use SidekickDB.
           </HomeButton>
         </div>
-        {/* SidekickDB: no link to Instant's Discord. */}
+        {/* SidekickDB: no link to upstream's Discord. */}
       </div>
 
       {/* Your Public App ID Section */}

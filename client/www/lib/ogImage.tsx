@@ -45,7 +45,7 @@ export function Logo({ size = 64 }: { size?: number }) {
 export async function generateOgImage({
   title,
   section,
-  brand = 'instant',
+  brand = 'sidekickdb',
   layout = 'default',
 }: {
   title?: React.ReactNode;

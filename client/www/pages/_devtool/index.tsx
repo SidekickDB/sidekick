@@ -91,7 +91,7 @@ function DevtoolComp() {
               We didn't receive an app ID. Double check that you passed an{' '}
               <Code>appId</Code> paramater in your <Code>init</Code>. If you
               continue experiencing issues,{' '}
-              {/* SidekickDB: no mention of Instant's Discord. */}
+              {/* SidekickDB: no mention of upstream's Discord. */}
               contact your deployment administrator.
             </p>
             <Button
@@ -140,7 +140,7 @@ function DevtoolComp() {
                       </div>
                     </div>
                   ) : null}
-                  {/* SidekickDB: no link to Instant's Discord. */}
+                  {/* SidekickDB: no link to upstream's Discord. */}
                   <p>
                     We had some trouble loading your app. Contact your
                     deployment administrator with details.
@@ -306,7 +306,7 @@ function DevtoolWithData({
               </div>
             ) : null}
             <AppIdLabel appId={appId} />
-            {/* SidekickDB: no link to Instant's Discord. */}
+            {/* SidekickDB: no link to upstream's Discord. */}
             <p>
               We had some trouble connecting to the server. Contact your
               deployment administrator with details.

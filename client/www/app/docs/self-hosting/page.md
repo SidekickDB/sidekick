@@ -13,7 +13,7 @@ information on how to operate your self-hosted instance in conjunction with our 
 Choose a guide based on where you want to run SidekickDB:
 
 1. **Want to self host SidekickDB for side projects?** Use our [VPS](/docs/self-hosting/vps) guide to self-host SidekickDB starting at ~$30/mo.
-1. **Want to self host SidekickDB for your business?** If you're using SidekickDB for more serious projects, check out our [AWS](/docs/self-hosting/aws) guide for a setup modelled on the architecture upstream describes for Instant Cloud. You should expect to spend at least $600/mo.
+1. **Want to self host SidekickDB for your business?** If you're using SidekickDB for more serious projects, check out our [AWS](/docs/self-hosting/aws) guide for a setup modelled on the architecture upstream describes for its hosted service. You should expect to spend at least $600/mo.
 1. **Migrating from Instant Cloud?** Check out our [migration](/docs/self-hosting/migrate) guide.
 
 If you're an agent setting up self-hosting, you should first ask the user whether
