@@ -8,5 +8,6 @@ export default {
     "bundled, the .env handling in backendConfig.ts and env.ts for a starter that reads apiURI from process.env, " +
     "the next steps index.ts prints for it, its preview's single refresh per chat and error message " +
     "(refreshPreviewApp.ts, refresh-app/route.ts, preview/[subdomain]/page.tsx), and the User-Agent edit in " +
-    "examples/ai-chat/src/lib/mockModel.ts.",
+    "examples/ai-chat/src/lib/mockModel.ts. Keep SidekickDB's vite, @vitejs/plugin-react and " +
+    "@tanstack/devtools-vite ranges in the TanStack starters unless upstream's are newer.",
 };
