@@ -473,7 +473,11 @@
               :profile profile
               :invites invites
               :user {:id id :email email}}
-       superuser (assoc :sidekick_config_app_id sidekick-config-app-id)))))
+       superuser (assoc :sidekick_config_app_id sidekick-config-app-id
+                        ;; SidekickDB: whether temporary apps are on when no
+                        ;; `ephemeral-apps-enabled` flag is stored, for
+                        ;; Deployment Settings.
+                        :temporary_apps_default (config/temporary-apps-enabled-default))))))
 
 (defn me-get [req]
   (let [user (req->auth-user! req)]

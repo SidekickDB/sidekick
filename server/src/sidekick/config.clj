@@ -108,6 +108,55 @@
     {:total-ms (* 1000 seconds)
      :max-gap-ms 1000}))
 
+;; SidekickDB: whether temporary apps (POST /dash/apps/ephemeral) are allowed
+;; when the config app stores no `ephemeral-apps-enabled` flag; a stored flag
+;; always wins. SIDEKICK_TEMPORARY_APPS_ENABLED ("true" or "false") sets it in
+;; any mode. Unset, temporary apps are off in the self-hosted mode and on
+;; otherwise. `init` checks the value, so an invalid one stops the server at
+;; startup.
+(defn parse-temporary-apps-enabled
+  "true or false for \"true\" or \"false\" in any letter case; nil or blank
+   gives nil."
+  [value]
+  (when-let [v (some-> value string/trim not-empty string/lower-case)]
+    (case v
+      "true" true
+      "false" false
+      (throw (ex-info (str "SIDEKICK_TEMPORARY_APPS_ENABLED is " (pr-str value)
+                           ". Use \"true\" or \"false\", or leave it unset.")
+                      {:value value})))))
+
+(defn temporary-apps-enabled-default []
+  (let [v (parse-temporary-apps-enabled
+           (env/getenv "SIDEKICK_TEMPORARY_APPS_ENABLED"))]
+    (if (some? v)
+      v
+      (not (self-hosted?)))))
+
+;; SidekickDB: SIDEKICK_TEMPORARY_APPS_RATE_LIMIT (temporary apps per client
+;; address per hour) and SIDEKICK_TEMPORARY_APPS_MAX_COUNT (temporary apps at
+;; once) set those limits when the config app stores no flag for them; unset,
+;; the defaults in sidekick.flags apply. `init` checks both.
+(defn parse-temporary-apps-limit
+  "A positive whole number from `value` of the variable `var-name`; nil or
+   blank gives nil."
+  [var-name value]
+  (when-let [v (some-> value string/trim not-empty)]
+    (let [n (some-> (re-matches #"\d{1,9}" v) parse-long)]
+      (when-not (and n (pos? n))
+        (throw (ex-info (str var-name " is " (pr-str value)
+                             ". Use a whole number above 0, or leave it unset.")
+                        {:value value})))
+      n)))
+
+(defn temporary-apps-rate-limit []
+  (parse-temporary-apps-limit "SIDEKICK_TEMPORARY_APPS_RATE_LIMIT"
+                              (env/getenv "SIDEKICK_TEMPORARY_APPS_RATE_LIMIT")))
+
+(defn temporary-apps-max-count []
+  (parse-temporary-apps-limit "SIDEKICK_TEMPORARY_APPS_MAX_COUNT"
+                              (env/getenv "SIDEKICK_TEMPORARY_APPS_MAX_COUNT")))
+
 (defn runtime-mode-errors
   "Problems with the runtime mode setting, as messages. Empty when it is fine."
   []
@@ -720,6 +769,10 @@
   (query-cache-max-bytes)
   ;; SidekickDB: and on an invalid shutdown drain, not only when stopping
   (shutdown-drain-opts)
+  ;; SidekickDB: and on an invalid SIDEKICK_TEMPORARY_APPS_* setting
+  (temporary-apps-enabled-default)
+  (temporary-apps-rate-limit)
+  (temporary-apps-max-count)
   ;; instantiate the config-map so we can fail early if it's not
   ;; valid
   (let [config @config-map]

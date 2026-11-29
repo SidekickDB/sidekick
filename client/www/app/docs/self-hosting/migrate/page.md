@@ -21,7 +21,7 @@ create an app, query it, and write data.
 Before restoring your app:
 
 - [Configure an email provider](/docs/self-hosting#configure-email-with-postmark) so magic code emails work.
-- [Restrict dashboard signups](/docs/self-hosting#restrict-dashboard-signups) and [disable temporary apps](/docs/self-hosting#temporary-apps) to prevent unwanted app creation.
+- [Restrict dashboard signups](/docs/self-hosting#restrict-dashboard-signups) to prevent unwanted app creation. [Temporary apps](/docs/self-hosting#temporary-apps) are off by default; leave them off unless you need them.
 - Configure webhooks for your self-hosted app if your app uses them.
 
 If your app uses OAuth for end-user sign-in, recreate each OAuth provider on

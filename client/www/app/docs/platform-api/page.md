@@ -41,7 +41,7 @@ Let's see how to use them.
 
 First things first, let's create a temporary app.
 
-A temporary app is a SidekickDB app that deletes itself in 2 weeks. You can use it to run quick experiments or spin apps up for tests. Your server's operator can turn temporary apps off (see [Temporary Apps](/docs/self-hosting#temporary-apps)).
+A temporary app is a SidekickDB app that deletes itself in 2 weeks. You can use it to run quick experiments or spin apps up for tests. On a self-hosted server, temporary apps are off until the operator turns them on (see [Temporary Apps](/docs/self-hosting#temporary-apps)).
 
 You don't need to authenticate to create temporary apps, so they're a great way to get a sense of our tools.
 

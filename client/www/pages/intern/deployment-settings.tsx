@@ -12,6 +12,7 @@ import { useDashFetch } from '@/lib/hooks/useDashFetch';
 import { useIsHydrated } from '@/lib/hooks/useIsHydrated';
 import { errorToast, successToast } from '@/lib/toast';
 import { SidekickApp } from '@/lib/types';
+import { temporaryAppsEnabled } from '@/lib/temporaryApps';
 import { ChevronRightIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { id, init } from '@sidekickdb/react';
 import Head from 'next/head';
@@ -291,9 +292,11 @@ function NumericSettingField({
 function SidekickConfigSettingsContent({
   app,
   db,
+  temporaryAppsDefault,
 }: {
   app: SidekickApp;
   db: SidekickConfigDb;
+  temporaryAppsDefault: boolean;
 }) {
   const [newEmail, setNewEmail] = useState('');
   const [magicCodeRateLimitInput, setMagicCodeRateLimitInput] = useState(
@@ -329,9 +332,11 @@ function SidekickConfigSettingsContent({
     ? (storedMode as SignupMode)
     : 'open';
   const allowedEmails = stringListValue(dashboardSignupsValue.allowedEmails);
-  const ephemeralAppsEnabled =
-    flagBySetting.get(flagSettings.ephemeralAppsEnabled.setting)?.value !==
-    false;
+  // SidekickDB: the server's default applies unless true or false is stored.
+  const ephemeralAppsEnabled = temporaryAppsEnabled(
+    flagBySetting.get(flagSettings.ephemeralAppsEnabled.setting)?.value,
+    temporaryAppsDefault,
+  );
   const magicCodeRateLimit = integerValue(
     flagBySetting.get(flagSettings.magicCodeRateLimit.setting)?.value,
     defaults.magicCodeRateLimit,
@@ -682,7 +687,7 @@ function SidekickConfigSettingsContent({
 
       <SettingsSection
         title="Temporary apps"
-        description="Allow clients to create temporary apps without signing in. Enabled by default."
+        description={`Allow clients to create temporary apps without signing in. ${temporaryAppsDefault ? 'Enabled' : 'Disabled'} by default on this server.`}
       >
         <div className="flex items-center justify-between gap-4">
           <label
@@ -856,7 +861,13 @@ function SidekickConfigSettingsContent({
   );
 }
 
-function SidekickConfigSettings({ app }: { app: SidekickApp }) {
+function SidekickConfigSettings({
+  app,
+  temporaryAppsDefault,
+}: {
+  app: SidekickApp;
+  temporaryAppsDefault: boolean;
+}) {
   const [db, setDb] = useState<SidekickConfigDb | null>(null);
 
   useEffect(() => {
@@ -877,7 +888,13 @@ function SidekickConfigSettings({ app }: { app: SidekickApp }) {
     return <FullscreenLoading />;
   }
 
-  return <SidekickConfigSettingsContent app={app} db={db} />;
+  return (
+    <SidekickConfigSettingsContent
+      app={app}
+      db={db}
+      temporaryAppsDefault={temporaryAppsDefault}
+    />
+  );
 }
 
 function DeploymentSettingsContent() {
@@ -913,7 +930,13 @@ function DeploymentSettingsContent() {
     );
   }
 
-  return <SidekickConfigSettings key={configApp.id} app={configApp} />;
+  return (
+    <SidekickConfigSettings
+      key={configApp.id}
+      app={configApp}
+      temporaryAppsDefault={data.temporary_apps_default ?? true}
+    />
+  );
 }
 
 function DeploymentSettingsPage() {

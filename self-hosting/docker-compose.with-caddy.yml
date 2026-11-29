@@ -159,6 +159,13 @@ services:
       # Weight limit of each app's query cache, in bytes or with a k, m or g
       # suffix. Unset means a quarter of the server's maximum heap.
       SIDEKICK_QUERY_CACHE_MAX_BYTES: ${SIDEKICK_QUERY_CACHE_MAX_BYTES:-}
+      # SidekickDB: "true" allows temporary apps when Deployment Settings has
+      # never set them; a value saved there wins. Unset means off in the
+      # self-hosted mode. The two limits apply while they are on; flags saved
+      # in the config app win over them. See README.md, "Temporary apps".
+      SIDEKICK_TEMPORARY_APPS_ENABLED: ${SIDEKICK_TEMPORARY_APPS_ENABLED:-}
+      SIDEKICK_TEMPORARY_APPS_RATE_LIMIT: ${SIDEKICK_TEMPORARY_APPS_RATE_LIMIT:-}
+      SIDEKICK_TEMPORARY_APPS_MAX_COUNT: ${SIDEKICK_TEMPORARY_APPS_MAX_COUNT:-}
       STRIPE_API_KEY: ${STRIPE_API_KEY:-}
       POSTMARK_TOKEN: ${POSTMARK_TOKEN:-}
       POSTMARK_ACCOUNT_TOKEN: ${POSTMARK_ACCOUNT_TOKEN:-}
