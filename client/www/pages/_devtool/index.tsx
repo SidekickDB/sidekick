@@ -1,7 +1,7 @@
 import { TokenContext } from '@/lib/contexts';
 import { successToast } from '@/lib/toast';
 import { InstantApp } from '@/lib/types';
-import config, { isSelfHosted } from '@/lib/config';
+import config from '@/lib/config';
 import { useSchemaQuery } from '@/lib/hooks/explorer';
 import { jsonFetch } from '@/lib/fetch';
 import { APIResponse, signOut, useAuthToken, useTokenFetch } from '@/lib/auth';
@@ -91,9 +91,8 @@ function DevtoolComp() {
               We didn't receive an app ID. Double check that you passed an{' '}
               <Code>appId</Code> paramater in your <Code>init</Code>. If you
               continue experiencing issues,{' '}
-              {isSelfHosted
-                ? 'contact your deployment administrator.'
-                : 'ping us on Discord.'}
+              {/* SidekickDB: no mention of Instant's Discord. */}
+              contact your deployment administrator.
             </p>
             <Button
               className="w-full"
@@ -141,24 +140,11 @@ function DevtoolComp() {
                       </div>
                     </div>
                   ) : null}
-                  {isSelfHosted ? (
-                    <p>
-                      We had some trouble loading your app. Contact your
-                      deployment administrator with details.
-                    </p>
-                  ) : (
-                    <p>
-                      We had some trouble loading your app. Please ping us on{' '}
-                      <a
-                        className="font-bold text-blue-500"
-                        href="https://discord.com/invite/VU53p7uQcE"
-                        target="_blank"
-                      >
-                        discord
-                      </a>{' '}
-                      with details.
-                    </p>
-                  )}
+                  {/* SidekickDB: no link to Instant's Discord. */}
+                  <p>
+                    We had some trouble loading your app. Contact your
+                    deployment administrator with details.
+                  </p>
                   <Button
                     className="w-full"
                     size="mini"
@@ -320,24 +306,11 @@ function DevtoolWithData({
               </div>
             ) : null}
             <AppIdLabel appId={appId} />
-            {isSelfHosted ? (
-              <p>
-                We had some trouble connecting to the server. Contact your
-                deployment administrator with details.
-              </p>
-            ) : (
-              <p>
-                We had some trouble connecting to the server. Please ping us on{' '}
-                <a
-                  className="font-bold text-blue-500"
-                  href="https://discord.com/invite/VU53p7uQcE"
-                  target="_blank"
-                >
-                  discord
-                </a>{' '}
-                with details.
-              </p>
-            )}
+            {/* SidekickDB: no link to Instant's Discord. */}
+            <p>
+              We had some trouble connecting to the server. Contact your
+              deployment administrator with details.
+            </p>
             <Button
               className="w-full"
               size="mini"
