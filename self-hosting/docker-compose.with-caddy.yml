@@ -96,7 +96,7 @@ services:
       set -e;
       rc alias set local http://storage:9000 $$ACCESS_KEY $$SECRET_KEY;
       stale() { rc object list local/$$2 >/dev/null 2>&1 && ! rc object list local/$$1 >/dev/null 2>&1; };
-      if stale $$S3_BUCKET instant-bucket || stale $$S3_APP_BACKUPS_BUCKET instant-backups; then echo 'createbuckets: a bucket with the old default name exists and the configured one does not, so the files are still in the old bucket. Set S3_BUCKET and S3_APP_BACKUPS_BUCKET in .env to the names that hold your files, or copy the buckets first: see self-hosting/UPGRADE.md, Renaming the database, user and buckets.' >&2; exit 1; fi;
+      if stale $$S3_BUCKET instant-bucket || stale $$S3_APP_BACKUPS_BUCKET instant-backups; then echo 'createbuckets: a bucket with the old default name exists and the configured one does not, so the files are still in the old bucket. Set S3_BUCKET and S3_APP_BACKUPS_BUCKET in .env to the names that hold your files, or copy the buckets first: see https://github.com/SidekickDB/sidekick/blob/main/self-hosting/UPGRADE.md#renaming-the-database-user-and-buckets, Renaming the database, user and buckets.' >&2; exit 1; fi;
       rc bucket create --ignore-existing local/$$S3_BUCKET;
       rc bucket create --ignore-existing local/$$S3_APP_BACKUPS_BUCKET;
       printf '%s' '<CORSConfiguration><CORSRule><AllowedOrigin>*</AllowedOrigin><AllowedMethod>GET</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>*</AllowedHeader><ExposeHeader>ETag</ExposeHeader><ExposeHeader>Content-Length</ExposeHeader><ExposeHeader>Content-Type</ExposeHeader><ExposeHeader>Content-Disposition</ExposeHeader><MaxAgeSeconds>3600</MaxAgeSeconds></CORSRule></CORSConfiguration>' > /tmp/cors.xml;

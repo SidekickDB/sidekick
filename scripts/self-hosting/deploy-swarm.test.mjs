@@ -205,6 +205,11 @@ test('README documents creating server_config once', () => {
     assert.ok(readme.includes(want), `README.md lacks ${want}`);
 });
 
+// The refusals name the upgrade guide by its URL: an operator may have only
+// the script, not a checkout.
+const GUIDE =
+  'https://github.com/SidekickDB/sidekick/blob/main/self-hosting/UPGRADE.md';
+
 test('refuses while a stack with the old name runs', () => {
   // Spelled in two parts so that the rename leaves it alone.
   const old = 'ins' + 'tant';
@@ -212,6 +217,7 @@ test('refuses while a stack with the old name runs', () => {
   const r = run(stub, allSet);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /Swarm stack name and volumes/);
+  assert.ok(r.stderr.includes(`${GUIDE}#swarm-stack-name-and-volumes\n`));
   assert.equal(stub.read('deployed'), null);
   const ok = stubs({ secrets: 'server_config\n', stacks: `${old}x\nsidekick\n` });
   assert.equal(run(ok, allSet).status, 0);
@@ -229,6 +235,7 @@ test('refuses while an old volume has no copy under the new name', () => {
     const r = run(stub, allSet);
     assert.equal(r.status, 1, v);
     assert.match(r.stderr, new RegExp(`${old}_${v} and no sidekick_${v}`));
+    assert.ok(r.stderr.includes(`${GUIDE}#swarm-stack-name-and-volumes\n`));
     assert.equal(stub.read('deployed'), null);
   }
   // Copied: both names exist. A new swarm: no old volumes.
