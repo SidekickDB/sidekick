@@ -116,12 +116,12 @@
             (throw-send-error! e to)))))))
 
 (comment
-  (send! {:from "verify@dash-pm.instantdb.com"
-          :to "stopa@instantdb.com"
+  (send! {:from "verify@example.com"
+          :to "you@example.com"
           :subject "Sending a message from the REPL"
           :html (standard-body "<h1>Hello. This message is from the REPL")})
   ;; inactive recipient
-  (send! {:from "verify@dash-pm.instantdb.com"
+  (send! {:from "verify@example.com"
           :to "hello@hello.com"
           :subject "Sending a message from the REPL"
           :html (standard-body "<h1>Hello. This message is from the REPL")}))
@@ -150,7 +150,7 @@
 ;; XXX: We may want to extract this out if we end up having
 (def standard-body email/standard-body)
 
-;; SidekickDB: names SidekickDB (upstream names Instant).
+;; SidekickDB: names SidekickDB (upstream names its product).
 (def postmark-user-note "This SidekickDB server uses Postmark to send emails.  Please verify your custom sender address.")
 
 ;; Note, Postmark has TWO tokens - "Account" for admin, and "Server" for sending

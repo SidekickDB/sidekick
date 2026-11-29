@@ -1,5 +1,5 @@
 (ns sidekick.data.resolvers
-  "Instant's data model makes heavy use of uuids.
+  "SidekickDB's data model makes heavy use of uuids.
 
    When writing tests on data, it can be a bit tough to reason about what you're
    seeing, because much of the data is just uuids.

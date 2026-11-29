@@ -1,8 +1,8 @@
 /**
  * Clear Stripe-related data for a user (useful when switching between test/live mode).
  *
- * Usage:
- *   npx tsx scripts/clear-stripe-data.ts <email>
+ * Usage (SidekickDB: tsx loads no env file by itself):
+ *   npx tsx --env-file=.env.local scripts/clear-stripe-data.ts <email>
  */
 
 import { init } from "@sidekickdb/admin";
@@ -10,6 +10,8 @@ import schema from "../src/sidekick.schema";
 
 const adminDb = init({
   appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
+  // SidekickDB: your server's URL; there is no default server.
+  apiURI: process.env.NEXT_PUBLIC_SIDEKICK_API_URI,
   adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN!,
   schema,
 });
@@ -18,7 +20,7 @@ async function main() {
   const [email] = process.argv.slice(2);
 
   if (!email) {
-    console.log("Usage: npx tsx scripts/clear-stripe-data.ts <email>");
+    console.log("Usage: npx tsx --env-file=.env.local scripts/clear-stripe-data.ts <email>");
     process.exit(1);
   }
 

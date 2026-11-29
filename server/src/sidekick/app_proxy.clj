@@ -1,5 +1,5 @@
 (ns sidekick.app-proxy
-  "Routes requests for selected apps to alternate Instant backends.
+  "Routes requests for selected apps to alternate backends.
 
    This handler runs directly on Undertow, before Ring and Compojure, so it can
    proxy WebSocket upgrades and stream HTTP request bodies without first

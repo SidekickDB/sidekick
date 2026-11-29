@@ -152,7 +152,7 @@
 
   (add! {:app-id (UUID/fromString "3cc5c5c8-07df-42b2-afdc-6a04cbf0c40a")
          :service "custom-scheme"
-         :params ["expo-instant"]})
+         :params ["expo-sidekick"]})
 
   (get-all-for-app {:app-id (UUID/fromString "3cc5c5c8-07df-42b2-afdc-6a04cbf0c40a")})
 
@@ -163,7 +163,7 @@
               "https://random-website.com")
 
   (find-match (get-all-for-app {:app-id (UUID/fromString "3cc5c5c8-07df-42b2-afdc-6a04cbf0c40a")})
-              "expo-instant://")
+              "expo-sidekick://")
 
   (find-match (get-all-for-app {:app-id (UUID/fromString "3cc5c5c8-07df-42b2-afdc-6a04cbf0c40a")})
               ""))

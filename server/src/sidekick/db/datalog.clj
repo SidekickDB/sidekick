@@ -3608,7 +3608,7 @@
                                 {:attach-warnings? true})))))
 
 (defn query
-  "Executes a Datalog(ish) query over the given aurora `conn`, Instant `app_id`
+  "Executes a Datalog(ish) query over the given aurora `conn`, SidekickDB `app_id`
    and `patterns`
 
    All patterns are of the form [idx e a v], in that order.

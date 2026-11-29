@@ -361,11 +361,27 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
 - core `init()` requires `apiURI` (`MissingApiURIError`) and derives
   `websocketURI` from it (`client/packages/core/src/endpoints.ts`); the devtool
   loads nothing without `devtool.dashURI`.
-- The agent rules (`client/www/lib/intern/instant-rules.md` and its copies)
+- The agent rules (`client/www/lib/intern/sidekick-rules.md` and its copies)
   pass `apiURI` in the `init` samples, tell the agent to reuse the project's
   `apiURI`, and say where the CLI gets the server and dashboard URLs.
   `client/www/__tests__/docs-samples.test.ts` fails on a rules sample without
   `apiURI`.
+- `examples/stripe-*`, `examples/solidjs-vite-advanced` and
+  `examples/vercel-ai-sdk`, the examples `create-sidekick-app` does not
+  rewrite: every `init` and `new PlatformApi` in `src/lib/` and `scripts/`
+  passes `apiURI` from `NEXT_PUBLIC_SIDEKICK_API_URI`
+  (`VITE_SIDEKICK_API_URI` in the Solid one), also on the server side, so
+  each app has one value. The AI SDK preview page wraps the `init` it hands
+  to the generated code to add the same URL, so `src/prompts/system.txt` is
+  unchanged. Each `.env.example` and README names the variable, and the
+  Stripe READMEs and the usage lines in `scripts/` run the scripts with
+  `tsx --env-file=.env.local` (Node 20.6 or later). The Solid one's README
+  also says how to push the schema and sign in and names Vite's port, 5173,
+  and its `@sidekickdb/core` is `latest` like its `@sidekickdb/solidjs`
+  (upstream pins a 0.22 version SidekickDB never published). Resolving: each
+  code edit is a marked `SidekickDB:` line next to upstream's; on a conflict
+  keep upstream's change and the `apiURI` line, keep `latest`, and give a new
+  `init` or `PlatformApi` call upstream adds there the same variable.
 
 **Resolving:** keep SidekickDB's side of every endpoint default. If upstream adds
 a client, option or command that talks to a server, make it take the URL
@@ -800,6 +816,10 @@ a directory prefix or one file):
 | `client/packages/create-instant-app/` | `client/packages/create-sidekick-app/` |
 | `client/packages/create-instant-app/__tests__/e2e/create-instant-app.e2e.test.ts` | `client/packages/create-sidekick-app/__tests__/e2e/create-sidekick-app.e2e.test.ts` |
 | `client/www/app/docs/create-instant-app/` (route `/docs/create-instant-app`) | `client/www/app/docs/create-sidekick-app/` (route `/docs/create-sidekick-app`) |
+| `client/www/lib/intern/instant-rules.md` (the agent rules) | `client/www/lib/intern/sidekick-rules.md` |
+| `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md` |
+| `client/www/data/tutorial-snippets/todos-update-delete-instant.tsx` | `client/www/data/tutorial-snippets/todos-update-delete-sidekick.tsx` |
+| `client/sandbox/react-nextjs/app/api/{chat-instant,chat-instant-stream,instant}/` | `client/sandbox/react-nextjs/app/api/{chat-sidekick,chat-sidekick-stream,sidekick}/` (the routes are renamed only inside the sandbox app, `refsIn`) |
 | `server/src/instant/`, `server/test/instant/`, `server/src/java/instant/` | `server/src/sidekick/`, `server/test/sidekick/`, `server/src/java/sidekick/` (see "Server namespaces: `sidekick.*`") |
 | `instant.schema.*`, `instant.perms.*`, `instant.config.*`, `instant.email.*` anywhere under `client/` and `examples/` | `sidekick.schema.*`, `sidekick.perms.*`, `sidekick.config.*`, `sidekick.email.*` in the same directory |
 
@@ -812,7 +832,8 @@ names (the server's). Test data addresses at Instant's domain in
 `client/` and `examples/`).
 
 The normalizer rewrites references to a moved path (`packages/create-instant-app`,
-`/docs/create-instant-app`) in every file, also in the excluded directories
+`/docs/create-instant-app`) in every file (only under `refsIn` when a rule
+sets it), also in the excluded directories
 (`.github/`, `server/`, `self-hosting/`), where only the rules named in
 their own sections run besides it (environment variables, wire identifiers,
 server namespaces). The
@@ -1053,6 +1074,39 @@ and take its other changes in the file.
   "Build & Test packages" (step "Check svelte package") so a new type error
   fails the pull request. Take upstream's version of the file if it fixes the
   same errors; keep the step.
+- PR #169: `client/packages/webhooks/src/index.ts`: `validate` accepts the
+  `Sidekick-Signature` timestamp only as 1 to 12 ASCII digits (whole
+  seconds, as `server/src/sidekick/webhook_sender.clj` writes it) and rejects
+  it when it is more than the tolerance before or after `receivedAt`, each
+  case with its own message. For a key id that is not cached, `keyOfKid`
+  uses the last key set fetched successfully for the same `apiURI` while
+  that fetch is less than a minute old (`jwksKeys`), so a key the server
+  adds is found within a minute. An answer without a `keys` array counts as
+  a failed fetch. A lookup waits up to 5 s for fetches other lookups
+  started, and once for up to 5 s more for one that started while it waited;
+  it fetches itself only when no newer fetch has started and it has not used
+  that extra wait, and gives up after two failed fetches. Failed fetches are
+  not reused. Fetch starts per `apiURI` are limited to 3 at once and then
+  one every 8 s, which is at most 10 in any 60 s. No lookup waits longer
+  than 10 s in total, its own fetch included. A cached key is checked
+  against the published set again 10 minutes after its last confirmation:
+  dropped when the set no longer has its key id, replaced when the set has
+  different key material under it. When the set cannot be fetched it keeps
+  working for 6 hours after that confirmation, and for up to a minute after
+  the last failed recheck deliveries do not wait: the key is served and a
+  recheck runs in the background at most every 8 s; any successful fetch for
+  the `apiURI` ends this. The maps keyed by `apiURI` are `Map`s and a
+  null-prototype object. The built-in development key is not rechecked.
+  `validate` rejects a `tolerance` that is not a finite number of 0 or more,
+  and a `receivedAt` that is given but is not a valid Date. Keys are cached
+  per `apiURI`, then by key id. Tests in
+  `client/packages/webhooks/__tests__/src/signature.test.ts`.
+  `client/www/app/docs/webhooks/page.md` describes the two-sided timestamp
+  bound and the `tolerance` rule, and its four hand-written receivers
+  (Python, Go, Ruby, Java) also reject a timestamp more than the tolerance
+  in the future; a paragraph before the samples advises caching keys by
+  `kid`, refetching for an unknown `kid` at most about once a minute and
+  rechecking cached keys. Keep ours unless upstream makes the same checks.
 - PR #99: the example page, `client/www/app/examples/[slug]/page.tsx`,
   served only the slugs from `generateStaticParams` and looked each slug up
   in `appMetas` before reading its file. The examples gallery has since been
@@ -1061,6 +1115,12 @@ and take its other changes in the file.
   also leaves `/platform/oauth` alone. The server sends platform OAuth users
   to `/platform/oauth/start`, the consent page, and upstream's list sent it to
   `/dash`. Test `client/www/__tests__/self-hosted-redirects.test.ts`.
+- PR #175: `client/www/pages/_devtool/index.tsx`: the devtool window is `h-screen`
+  instead of `h-full`, and the Sandbox tab's wrapper is `flex flex-col`.
+  `#__next` has only a minimum height, so the `h-full` chain had no height
+  and the Sandbox code editor stayed about four lines high in the devtool at
+  any window size. The dashboard's own Sandbox page is unchanged. Take
+  upstream's version if it gives the devtool Sandbox a height.
 - PR #63: team invites (`dash/routes.clj`, `team-member-invite-email` and
   `team-member-invite-send-post`) and app-transfer invites
   (`superadmin/routes.clj`, `transfer-app-invite-email` and
@@ -1264,11 +1324,10 @@ does not release, add it to `unavailableProjectBases`.
 `create-sidekick-app` downloads no starter at run time:
 
 - `vercel-ai-sdk` is in `unavailableProjectBases`
-  (PR #58): not offered and not bundled. Its preview
-  (`refreshPreviewApp.ts` in the example) builds `new PlatformApi({})`
-  without `apiURI`, which throws `MissingApiURIError` on SidekickDB when the
-  module loads. The starter also needs a model key; it no longer has
-  pre-generated responses (see "Brand").
+  (PR #58): not offered and not bundled. The example passes `apiURI` now
+  (see "SDKs, CLI and MCP fail closed"), but it needs a model provider key:
+  it no longer has pre-generated responses (see "Brand"). Offering it again
+  is planned as a change of its own.
 - `client/packages/create-sidekick-app/src/projectBase.ts`: every offered base
   is `bundled: true`. Upstream bundles some and clones the rest from
   `instantdb/instant` when the tool runs.
@@ -1285,8 +1344,8 @@ does not release, add it to `unavailableProjectBases`.
 keep SidekickDB's repository in the fallback (a unit test fails when an
 offered base is not bundled). Keep `bun-react` on `latest` and delete
 `bun.lock` again if upstream changes it. Keep `vercel-ai-sdk` unavailable
-until the example works against a SidekickDB server with no request to an
-Instant-owned host; keep the `User-Agent` edit in `ai-chat`.
+until the change that offers it again lands; keep the `User-Agent` edit in
+`ai-chat`.
 
 ### Brand: READMEs, package descriptions, CLI text and starters
 
@@ -1411,9 +1470,8 @@ project as SidekickDB:
   only of upstream's hosted service say what a SidekickDB deployment needs:
   the sandbox READMEs create the app on the local backend,
   `client/sandbox/cli-nodejs/README.md` names `SIDEKICK_CLI_API_URI` for
-  `pull`, the Stripe READMEs name the CLI's server variables and the `apiURI`
-  the SDKs need, magic codes go through the deployment's email provider, and
-  the AI SDK README says the starter does not run yet. The auth pages
+  `pull`, the Stripe READMEs name the CLI's server variables, and magic
+  codes go through the deployment's email provider. The auth pages
   (`guest.tsx`, `googleloginbutton.tsx`, `oauth-extra-fields-google.tsx`,
   `sign-in-with-apple.tsx`, `firebase.tsx`) and
   `client/sandbox/vanilla-js-vite/src/main.ts` read their third-party test
@@ -1421,14 +1479,16 @@ project as SidekickDB:
   `.env.example`) and show `MissingEnv` or a message instead of loading a
   provider's script or calling it; the Expo sandbox's name, slug and scheme
   are `expo-sidekick`; the Stripe examples' metadata key is `sidekickUserId`.
-  The `ai-echo.tsx` page's names, labels and storage keys and the AI SDK
-  preview's `sidekickAppId` global are SidekickDB's; routes and the IndexedDB
-  name stay upstream's here. Resolving: prose is edited by hand; take
-  upstream's change to such a sentence and say SidekickDB again. Keep the env
-  reads and never take upstream's client IDs, keys or project IDs.
-  `scripts/upstream/check.mjs` fails on an added line under `client/sandbox/`
-  or `examples/` that holds such an identifier (a Google or Apple client ID, a
-  Clerk or Firebase key, upstream's Firebase project).
+  The `ai-echo.tsx` page's names, labels and storage keys, the AI SDK
+  preview's `sidekickAppId` global and the chat routes' Redis key prefixes
+  are SidekickDB's; the react-nextjs API routes are moved (see "Moved
+  paths"), and the IndexedDB name stays upstream's here. Resolving: prose is
+  edited by hand; take upstream's change to such a sentence and say
+  SidekickDB again. Keep the env reads and never take upstream's client IDs,
+  keys or project IDs. `scripts/upstream/check.mjs` fails on an added line
+  under `client/sandbox/` or `examples/` that holds such an identifier (a
+  Google or Apple client ID, a Clerk or Firebase key, upstream's Firebase
+  project).
 - `README.md`: the body is SidekickDB's own text. It links to the docs pages
   in `client/www/app/docs` as served at sidekickdb.co/docs and names
   self-hosting as the way to get started. InstantDB is named only in the
@@ -1512,7 +1572,7 @@ project as SidekickDB:
   titles, UI text and comments, and six of them no longer load Instant's logo
   from www.instantdb.com. The Expo title is "My SidekickDB App" in the starter
   and in `create-sidekick-app/src/scaffold.ts`, which replaces it. The agent
-  rules (`client/www/lib/intern/instant-rules.md` and its identical copies
+  rules (`client/www/lib/intern/sidekick-rules.md` and its identical copies
   `create-sidekick-app/template/rules/AGENTS.md` and `mcp/rules/AGENTS.md`) say "SidekickDB" and do not
   mention the Python SDK.
 - Docs links in what the CLI and `create-sidekick-app` print and write, the
@@ -1914,6 +1974,100 @@ is resolved in the file at the new path; then `git rm` the old path. When
 upstream adds a namespace directory, add it to `SERVER_NS_DIRS`. A namespace
 name built at run time (`(str "instant." x)`) is not seen by the rules: look
 for one with `git grep -n '"instant'` in `server/` after a sync.
+`check.mjs` fails on a `current_setting(` or `set_config(` of an `instant.*`
+Postgres setting whose prefix is not in `PG_SETTINGS`: add the prefix there.
+
+`SERVER_TEXT_RULES` rename three more names in the same files:
+`signing-instant` (and `:signing-instant`, `bucketed-signing-instant`,
+`example-signing-instant`) to `signing-time`, the uberjar
+`instant-standalone.jar` to `sidekick-standalone.jar`
+(`server/build.clj`, `server/Dockerfile.self-hosted`), and the brand in the
+expansion of ISN ("Instant Sequence Number" to "Sequence Number"; the acronym
+and `isn` stay). Other point-in-time words (`date-str->instant`,
+`pg-epoch-instant`, a local named `instant`) are not the product's name and
+stay.
+
+Removed from upstream's server, all for its hosted service:
+
+- `GET /dash/admin-debug-uri` (`dash/routes.clj`), the `:debug-uri` error
+  hint (`server/src/sidekick/util/http.clj`) and `span-uri`, `honeycomb-uri`
+  and `athena-query` in `server/src/sidekick/util/tracer.clj` (upstream's
+  debug page, Honeycomb team and Athena tables).
+- Defaults on upstream's hosts in `server/src/sidekick/config.clj`
+  (`dashboard-origin` and `server-origin` for `:prod`/`:staging`,
+  `cloudfront-s3-url`), `server/src/sidekick/email_router.clj`
+  (`sendgrid-froms`) and the founders email of `ping-for-outreach`;
+  `config_test.clj` checks the two files name no upstream host.
+- `server/src/sidekick/dash/get_a_db.clj` (the getadb.com service), its routes
+  `POST /dash/apps/get_a_db` and `GET /dash/apps/get_a_db/:app_id`, and the
+  `get-a-db-app?` branch of `claim-app-post` in
+  `server/src/sidekick/dash/routes.clj`, which claims ephemeral apps only.
+  `server/src/tasks.clj` keeps the creator migration 105 seeds among the
+  bundled users whose login is disabled.
+
+Server prose, visible strings (the index page, the config app's title, the
+task messages, the welcome-email and analytics scripts), the CloudWatch
+namespaces and the development host `dev.sidekick.localhost` are SidekickDB's
+text, edited by hand.
+
+**Resolving those:** keep the removed code removed (a modify/delete conflict:
+`git rm`); `server/test/sidekick/dash/removed_routes_test.clj` must pass. In a
+prose conflict keep SidekickDB's wording and take upstream's other changes.
+
+### Removed: upstream's own site services and company pages
+
+Upstream's site hosts services and pages of its company that SidekickDB does
+not run. Deleted, with nothing that stays using them:
+
+- `client/sandbox/react-nextjs/pages/play/hazelcast.tsx` and
+  `hazelcast-broadcast.tsx` (they framed the deleted recipes); and, left unused
+  by the deletions, `client/www/components/BrowserChrome.tsx`,
+  `components/select.tsx`, `components/new-landing/CopyToClipboardButton.tsx`,
+  `lib/cel.ts` and the dependencies `react-intersection-observer`,
+  `@marcbachmann/cel-js` and `@radix-ui/react-select`.
+- `client/www/app/about/` (upstream's company story) with
+  `client/www/components/about/`, `client/www/public/img/about/` and its links;
+  no SidekickDB about page.
+- `client/www/app/api/webhooks/config/route.ts` (posted to upstream's Discord)
+  and its variables in `client/www/.env.example`.
+- `client/www/app/getadb/` (the getadb.com micro-site, which provisions apps
+  on upstream's hosted service), `client/www/middleware.ts` (only the
+  getadb.com host rewrite), `client/www/public/img/getadb-ghostty.png`, the
+  getadb variable in `client/www/.env.example` and its entry in
+  `client/www/__tests__/self-hosted-network.test.tsx`.
+- `client/www/app/hiring/`, `client/www/public/img/hiring/`,
+  `client/www/app/privacy/` and `client/www/app/terms/` (upstream's careers,
+  privacy policy and terms), with their links in
+  `client/www/components/marketingUi.tsx` (also the `/status` link) and
+  `client/www/components/new-landing/Footer.tsx`, their sitemap entries
+  (`client/www/next-sitemap.config.js`) and their og-preview entries
+  (`client/www/app/intern/og-preview/page.tsx`). SidekickDB writes no policy
+  of its own here.
+- `client/www/app/recipes/`, `client/www/lib/recipes/`, `client/www/recipes.ts`
+  and `demoConfig` in `client/www/lib/config.ts` (they ran against upstream's
+  demo server), with the Recipes link.
+- `client/www/lib/intern/docs-feedback/` (upstream's hosted docs-feedback app)
+  and the marketing demos that used it: `components/new-landing/LiveStreamDemo.tsx`,
+  the Storage and Presence demos of `components/new-landing/BatteriesForAI.tsx`
+  and the Photos card of `app/product/storage/content.tsx`; the feedback
+  variables in `client/www/.env.example`, `client/Makefile` and
+  `client/turbo.json`, and the example in `client/README.md`.
+- `client/www/lib/intern/skills-frontmatter.md` (input of the deleted skills
+  workflow).
+- `client/www/public/img/icon/figma-make.svg`,
+  `client/www/public/img/landing/dog-post.jpg` and
+  `client/www/public/img/landing/stream-clip.mp4`: images only the deleted
+  getadb page and demos used (the hiring and about images and
+  `getadb-ghostty.png` are listed with their pages).
+
+The operator pages under `client/www/pages/intern/` (`paid.tsx`, `top.jsx`,
+`overview.tsx`, `investor_updates.tsx`) stay: they are operator views that
+read the operator's own server.
+
+**Resolving:** a sync reports a modify/delete conflict for a deleted file
+upstream changed: delete it again (`git rm`). In the edited files take
+upstream's other changes and keep the links, demos and cards out. The server
+side of getadb (`server/src/sidekick/dash/get_a_db.clj`) is not part of this.
 
 ### Upstream sync tooling
 
@@ -1936,7 +2090,7 @@ for the person reviewing the sync PR.
 | No new build-time or runtime contact with Instant services | The same lists, plus the report's flag when `client/www/next.config.js` changes. Also look for new fetches in build scripts and Dockerfiles before building images |
 | Wire `versions` keys unchanged | `check.mjs` fails if a session `versions` key (`'@instantdb/<pkg>': version` in `client/packages/*/src`) disappears or appears under `@sidekickdb/` |
 | Rename leftovers | `check.mjs` fails if a changed file still needs the normalizer or has a leftover (an old name the rules do not rewrite and the allowlist does not cover) |
-| LLM rules copies | `client/www/lib/intern/instant-rules.md`, `client/packages/create-sidekick-app/template/rules/AGENTS.md` and `client/packages/mcp/rules/AGENTS.md` must stay byte-identical |
+| LLM rules copies | `client/www/lib/intern/sidekick-rules.md`, `client/packages/create-sidekick-app/template/rules/AGENTS.md` and `client/packages/mcp/rules/AGENTS.md` must stay byte-identical |
 | SidekickDB's version is above the server's version minimums | `check.mjs` fails and names the minimum (file, line, enclosing def) if `version.ts` is not above every version string literal (`x.y.z`, optional `v` and `-dev`) in `server/src/sidekick/reactive/session.clj` and `server/src/sidekick/dash/routes.clj`, whatever its name or form, and if either file has no version literal. Not seen: a minimum assembled at runtime, written as a version map by hand, or defined in another server file |
 | Conflict markers | none left in changed files |
 | Licence and attribution | `LICENSE.md` unchanged; this file still accurate |
@@ -1972,8 +2126,9 @@ instructions.
   `scripts/upstream/rename.mjs` (`from` and `to`, directory prefixes with a
   trailing slash or one file; a file before its directory; or `match` and
   `to` for a file name wherever it is, with a rule in `PATH_RULES` for its
-  references) and `refs` if text
-  names the path in a shorter form than the rule's own paths, move the files
+  references) and `refs` if text names the path in a shorter form than the
+  rule's own paths (`refsIn`, a path prefix, limits those rewrites to the
+  files under it), move the files
   with `node scripts/upstream/normalize-rename.mjs --all`, and add the row to
   "Moved paths" under "JS package rename". The rule also covers excluded
   directories: a rule for `server/` moves files there and rewrites references

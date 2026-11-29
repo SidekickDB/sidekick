@@ -30,7 +30,7 @@ describe('learn tool', () => {
     const read = (p: string) =>
       readFileSync(new URL(p, import.meta.url), 'utf8');
     expect(read('../rules/AGENTS.md')).toBe(
-      read('../../../www/lib/intern/instant-rules.md'),
+      read('../../../www/lib/intern/sidekick-rules.md'),
     );
   });
 

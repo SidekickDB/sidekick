@@ -612,6 +612,48 @@ test("path rules: a docs link moved by docs-host gets the new route in one pass"
   assert.deepEqual(scanLeftovers(f, once.text), []);
 });
 
+test("path rules: refsIn keeps a route rename inside its app", () => {
+  assert.equal(
+    renamePath("client/sandbox/react-nextjs/app/api/instant/route.ts"),
+    "client/sandbox/react-nextjs/app/api/sidekick/route.ts",
+  );
+  assert.equal(
+    renamePath(
+      "client/sandbox/react-nextjs/app/api/chat-instant-stream/route.ts",
+    ),
+    "client/sandbox/react-nextjs/app/api/chat-sidekick-stream/route.ts",
+  );
+  const t =
+    "  firstPartyPath: '/api/instant',\n  api: '/api/chat-instant-stream',\n  api: '/api/chat-instant',\n";
+  assert.equal(
+    norm("client/sandbox/react-nextjs/app/play/ssr/db.ts", t),
+    "  firstPartyPath: '/api/sidekick',\n  api: '/api/chat-sidekick-stream',\n  api: '/api/chat-sidekick',\n",
+  );
+  // Elsewhere (the examples, the docs) the route keeps its name.
+  for (const f of [
+    "examples/ai-chat/src/lib/db.ts",
+    "client/www/app/docs/next-ssr/page.md",
+  ])
+    assert.equal(
+      norm(f, "  firstPartyPath: '/api/instant',\n"),
+      "  firstPartyPath: '/api/instant',\n",
+      f,
+    );
+});
+
+test("path rules: the agent rules file and its sandbox copy", () => {
+  assert.equal(
+    norm(
+      "client/www/scripts/gen-llm-rules.ts",
+      "const TEMPLATE_PATH = path.join(__dirname, '../lib/intern/instant-rules.md');\n",
+    ),
+    "const TEMPLATE_PATH = path.join(__dirname, '../lib/intern/sidekick-rules.md');\n",
+  );
+  // A longer name that ends the same is not the file.
+  const t = "see figma-make-instant-rules.md\n";
+  assert.equal(norm("client/www/a.md", t), t);
+});
+
 test("the client workspace's own package names", () => {
   assert.equal(
     norm("client/www/package.json", '{\n  "name": "instant-www",\n}\n'),
@@ -915,7 +957,7 @@ test("docs links get SidekickDB's host only in the listed paths", () => {
       "// Docs: https://sidekickdb.co/docs/permissions\n",
     ],
     [
-      "client/www/lib/intern/instant-rules.md",
+      "client/www/lib/intern/sidekick-rules.md",
       "- [Auth](https://www.instantdb.com/docs/auth/magic-codes.md): x\n",
       "- [Auth](https://sidekickdb.co/docs/auth/magic-codes.md): x\n",
     ],
@@ -963,8 +1005,6 @@ test("docs links get SidekickDB's host only in the listed paths", () => {
   for (const [f, t] of [
     ["self-hosting/README.md", "https://www.instantdb.com/docs/x\n"],
     // Files another card deletes or renames keep their links until then.
-    ["client/www/app/getadb/README.md", "https://www.instantdb.com/docs/x\n"],
-    ["client/www/recipes.ts", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/mcp/README.md", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/react/src/a.ts", "https://www.instantdb.com/docs/x\n"],
     ["client/packages/platform/src/other.ts", "https://instantdb.com/docs\n"],
@@ -1360,7 +1400,6 @@ test("server namespaces: java.time.Instant is never touched", () => {
     '      "epoch" (Instant/ofEpochMilli 0)',
     ';; {"google.com/.well-known/..." {:data {...}, :date #obj[java.time.Instant...]}',
     '  (.write w (str "#instant \\"" o "\\"")))',
-    "              :signing-instant (Instant/now)",
     "      (if-let [instant (try-parse-date-string parser s)]",
   ];
   for (const f of [
@@ -1452,4 +1491,51 @@ test("server namespaces: outside server/ only by directory or entry point", () =
   const t = "(ns " + "instant.core)\nserver/src/instant/core.clj\n";
   for (const f of ["UPSTREAM.md", "scripts/upstream/check.mjs"])
     assert.equal(normalizeText(f, t).text, t, f);
+});
+
+test("server text: signing-instant, the uberjar and the ISN expansion", () => {
+  // Lines from server/.
+  const cases = [
+    [
+      "              :signing-instant (Instant/now)",
+      "              :signing-time (Instant/now)",
+    ],
+    ["(defn bucketed-signing-instant", "(defn bucketed-signing-time"],
+    [
+      "  (let [signing-instant (bucketed-signing-instant)",
+      "  (let [signing-time (bucketed-signing-time)",
+    ],
+    [
+      "        example-signing-instant (Instant/parse s)",
+      "        example-signing-time (Instant/parse s)",
+    ],
+    [
+      "    -cp resources:target/instant-standalone.jar \\",
+      "    -cp resources:target/sidekick-standalone.jar \\",
+    ],
+    [
+      '(def uber-file "target/instant-standalone.jar")',
+      '(def uber-file "target/sidekick-standalone.jar")',
+    ],
+    [
+      ";; an Instant sequence number (isn), the Instant Sequence Number",
+      ";; a sequence number (isn), the Sequence Number",
+    ],
+  ];
+  for (const f of ["server/src/instant/a.clj", "server/Dockerfile.self-hosted"])
+    for (const [from, to] of cases)
+      assert.equal(norm(f, `${from}\n`), `${to}\n`, `${f}: ${from}`);
+  // Other point-in-time words and the JDK class stay; outside server/ and in
+  // migrations nothing changes.
+  for (const l of [
+    "  start-of-day-instant (.toInstant x)",
+    "(defn date-str->instant [s]",
+  ])
+    assert.equal(norm("server/src/instant/a.clj", `${l}\n`), `${l}\n`, l);
+  const isn = "   * Instant Sequence Number, signing-instant\n";
+  assert.equal(norm("client/packages/webhooks/src/index.ts", isn), isn);
+  assert.equal(
+    normalizeText("server/resources/migrations/9_x.up.sql", isn).text,
+    isn,
+  );
 });

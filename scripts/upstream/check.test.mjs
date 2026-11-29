@@ -9,12 +9,14 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   checkLlmRules,
+  checkPgSettings,
   checkWorkflows,
   hasReleaseGuard,
   isFalse,
   compareVersionsKeys,
   LLM_RULES,
   REMOVED_PATHS,
+  REMOVED_SITE_PATHS,
   removedPathFindings,
   runChecks,
   scanAddedLines,
@@ -410,8 +412,12 @@ test("files of upstream's deleted hosting fail if a sync brings them back", () =
     .stdout.split("\n")
     .filter(Boolean);
   assert.deepEqual(removedPathFindings(tracked), []);
-  for (const r of REMOVED_PATHS)
+  for (const r of [...REMOVED_PATHS, ...REMOVED_SITE_PATHS])
     assert.ok(!fs.existsSync(path.join(repo, r)), r);
+  assert.match(
+    removedPathFindings(["client/www/app/getadb/new/page.tsx"])[0],
+    /deleted from SidekickDB/,
+  );
 });
 
 test("schedule triggers fail anywhere", () => {
@@ -1176,4 +1182,34 @@ test("every agent rules copy must equal the canonical file", () => {
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("checkPgSettings reports a Postgres setting PG_SETTINGS does not know", () => {
+  const texts = {
+    "server/resources/migrations/1_x.up.sql":
+      "select current_setting('instant.wal_msg_app_id', true);\n" +
+      "select current_setting('instant.new_thing', true);\n",
+    "server/src/sidekick/x.clj":
+      '(set_config "instant.allow_system_catalog_app_attr_update" "true" true)\n' +
+      "select set_config('instant.other_setting', ?::text, true)\n",
+  };
+  const out = checkPgSettings("/nonexistent", texts);
+  assert.equal(out.length, 2, out.join("\n"));
+  assert.match(
+    out[0],
+    /^server\/resources\/migrations\/1_x\.up\.sql: Postgres setting instant\.new_thing /,
+  );
+  assert.match(
+    out[1],
+    /^server\/src\/sidekick\/x\.clj: Postgres setting instant\.other_setting /,
+  );
+});
+
+test("the repository's Postgres settings are all in PG_SETTINGS", () => {
+  assert.deepEqual(
+    checkPgSettings(
+      path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."),
+    ),
+    [],
+  );
 });

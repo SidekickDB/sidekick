@@ -38,7 +38,12 @@ import path from "node:path";
 import { checkServerMinimums } from "../../client/scripts/sidekick-release-npm.mjs";
 import { git, gitTry, lines, repoRoot } from "./git.mjs";
 import { normalizeFiles } from "./normalize-rename.mjs";
-import { isUntouched, movedFrom, renamePath } from "./rename.mjs";
+import {
+  isUntouched,
+  movedFrom,
+  PG_SETTINGS,
+  renamePath,
+} from "./rename.mjs";
 
 // ---------------------------------------------------------------------------
 // Workflow lockdown
@@ -104,15 +109,48 @@ export const REMOVED_PATHS = [
   "server/vector.yaml",
 ];
 
+// The same for upstream's own site services and company pages.
+export const REMOVED_SITE_PATHS = [
+  "client/sandbox/react-nextjs/pages/play/hazelcast-broadcast.tsx",
+  "client/sandbox/react-nextjs/pages/play/hazelcast.tsx",
+  "client/www/app/about/",
+  "client/www/app/api/webhooks/config/",
+  "client/www/app/getadb/",
+  "client/www/app/hiring/",
+  "client/www/app/privacy/",
+  "client/www/app/recipes/",
+  "client/www/app/terms/",
+  "client/www/components/BrowserChrome.tsx",
+  "client/www/components/about/",
+  "client/www/components/new-landing/CopyToClipboardButton.tsx",
+  "client/www/components/new-landing/LiveStreamDemo.tsx",
+  "client/www/components/select.tsx",
+  "client/www/lib/cel.ts",
+  "client/www/lib/intern/docs-feedback/",
+  "client/www/lib/intern/skills-frontmatter.md",
+  "client/www/lib/recipes/",
+  "client/www/middleware.ts",
+  "client/www/public/img/about/",
+  "client/www/public/img/getadb-ghostty.png",
+  "client/www/public/img/hiring/",
+  "client/www/public/img/icon/figma-make.svg",
+  "client/www/public/img/landing/dog-post.jpg",
+  "client/www/public/img/landing/stream-clip.mp4",
+  "client/www/recipes.ts",
+];
+
 /** Tracked files under a REMOVED_PATHS entry, as failures. */
-export function removedPathFindings(files, removed = REMOVED_PATHS) {
+export function removedPathFindings(
+  files,
+  removed = [...REMOVED_PATHS, ...REMOVED_SITE_PATHS],
+) {
   return files
     .filter((f) =>
       removed.some((r) => (r.endsWith("/") ? f.startsWith(r) : f === r)),
     )
     .map(
       (f) =>
-        `${f}: deleted from SidekickDB (upstream's own deploys and hosting); delete it again`,
+        `${f}: deleted from SidekickDB (upstream's own deploys, hosting, site services or company pages); delete it again`,
     );
 }
 
@@ -1087,7 +1125,7 @@ export function checkConflictMarkers(files, root) {
 
 // The canonical agent rules file first, then its committed copies.
 export const LLM_RULES = [
-  "client/www/lib/intern/instant-rules.md",
+  "client/www/lib/intern/sidekick-rules.md",
   "client/packages/create-sidekick-app/template/rules/AGENTS.md",
   "client/packages/mcp/rules/AGENTS.md",
 ];
@@ -1114,6 +1152,39 @@ export function checkOldPaths(root) {
       (f) =>
         `${f}: at a path SidekickDB moved; belongs at ${renamePath(f)} (PATH_RENAMES in scripts/upstream/rename.mjs; normalize-rename.mjs --all moves it)`,
     );
+}
+
+// Postgres settings under upstream's prefix that the server namespace rules
+// do not know (PG_SETTINGS in rename.mjs): a sync would rename the name in
+// Clojure while the migrations' triggers keep the old one. `texts` maps a
+// file to its text; read from the tracked server files when not given.
+const PG_SETTING_USE =
+  /\b(?:current_setting|set_config)\(\s*['"](instant\.[a-z0-9_]+)['"]/g;
+
+export function checkPgSettings(root, texts = null) {
+  if (!texts) {
+    texts = {};
+    const files = lines(
+      git(["ls-files", "-z", "--", "server"], { cwd: root }).replace(
+        /\0/g,
+        "\n",
+      ),
+    ).filter((f) => /\.(?:sql|clj|cljc)$/.test(f));
+    for (const f of files) {
+      const abs = path.join(root, f);
+      if (fs.existsSync(abs)) texts[f] = fs.readFileSync(abs, "utf8");
+    }
+  }
+  const out = [];
+  for (const [f, text] of Object.entries(texts))
+    for (const m of text.matchAll(PG_SETTING_USE)) {
+      const name = m[1].slice("instant.".length);
+      if (!PG_SETTINGS.some((p) => name.startsWith(p)))
+        out.push(
+          `${f}: Postgres setting ${m[1]} is not in PG_SETTINGS (scripts/upstream/rename.mjs): add its prefix, or the server namespace rules rename it in Clojure while the migrations keep it`,
+        );
+    }
+  return [...new Set(out)];
 }
 
 export function defaultBase(root) {
@@ -1170,6 +1241,7 @@ export function runChecks({
     ),
   );
   failures.push(...[...new Set(checkOldPaths(root))]);
+  failures.push(...checkPgSettings(root));
 
   const vk = compareVersionsKeys(
     versionsKeys(filesAt(base, root)),

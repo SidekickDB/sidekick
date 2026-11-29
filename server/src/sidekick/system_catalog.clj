@@ -237,7 +237,7 @@
               :index? true
               :on-delete :cascade)
    ;; Trick to get a unique key on multiple attrs We have to manually
-   ;; set it, but it would be nice if instant provided some sort of
+   ;; set it, but it would be nice if the database provided some sort of
    ;; computed column to do this automatically
    (make-attr "$oauthUserLinks" "sub+$oauthProvider"
               :unique? true
@@ -398,7 +398,7 @@
   "Want to add a new system catalog attribute?
 
    1. Find a good, unique ident name for it (etype + label). i.e: ['$users' 'fullName']
-   2. Head on over to instant-config, and update the flag to include your new ident name.
+   2. Head on over to the config app, and update the flag to include your new ident name.
 
    This will reserve the ident name, so users can't create that attribute.
 

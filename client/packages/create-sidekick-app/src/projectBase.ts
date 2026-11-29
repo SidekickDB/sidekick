@@ -102,8 +102,8 @@ export type ProjectBase = keyof typeof projectBaseConfig;
 
 // SidekickDB: starters that are not offered and not bundled. Their entries
 // above stay, so the code that handles them merges cleanly with upstream.
-// - vercel-ai-sdk: its preview builds PlatformApi without apiURI, which throws
-//   on SidekickDB (MissingApiURIError); it also needs a model key.
+// - vercel-ai-sdk: it needs a model provider key; offering it again is a
+//   change of its own.
 // The Python starter is deleted with the Python SDK.
 const unavailableProjectBases: ProjectBase[] = ['vercel-ai-sdk'];
 
