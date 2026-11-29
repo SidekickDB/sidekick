@@ -5,6 +5,8 @@
    [sidekick.config :as config]
    [sidekick.data.constants :refer [test-user-id]]
    [sidekick.db.app-backup-jobs :as app-backup-jobs]
+   [sidekick.flags :as flags]
+   [sidekick.jdbc.aurora :as aurora]
    [sidekick.model.app :as app-model]
    [sidekick.util.async :as ua]
    [sidekick.util.test :refer [sidekick-ex-data wait-for]]))
@@ -200,3 +202,25 @@
 (deftest uses-the-configured-backups-bucket
   (with-redefs [config/s3-app-backups-bucket-name "my-backups"]
     (is (= "my-backups" (backup/backups-bucket-name!)))))
+
+;; SidekickDB: the too-large message points to the server's administrator,
+;; never to a community invite link.
+(deftest refuses-apps-that-are-too-large-to-back-up
+  (with-redefs [config/s3-app-backups-bucket-name "my-backups"
+                flags/on-demand-backup-max-triples (constantly 10)]
+    (with-apps 1
+      (fn [[app]]
+        (doseq [[superuser-email expected]
+                [["owner@example.com" #"Contact your deployment administrator"]
+                 [nil #"Contact the administrator of this server"]]]
+          (testing (str "superuser email " (pr-str superuser-email))
+            (with-redefs [config/superuser-email (constantly superuser-email)]
+              (let [err (sidekick-ex-data
+                         (app-backup-jobs/assert-backup-allowed!
+                          (aurora/conn-pool :read) (:id app) 10))
+                    message (:sidekick.util.exception/message err)]
+                (is (= :sidekick.util.exception/validation-failed
+                       (:sidekick.util.exception/type err)))
+                (is (re-find #"too large to back up" message))
+                (is (re-find expected message))
+                (is (not (re-find #"(?i)discord|https?://" message)))))))))))

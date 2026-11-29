@@ -732,7 +732,10 @@ The self-hosted stack works without Instant infrastructure.
   memory flags upstream set in `server/docker-compose.yml`).
 - `server/src/sidekick/`: `config.clj` (no defaults in Instant's AWS account
   outside tests; blank values count as unset), `backup.clj`,
-  `db/app_backup_jobs.clj`, `core.clj`, `dash/routes.clj`, `email_router.clj`,
+  `db/app_backup_jobs.clj` (an app too large to back up from the dashboard
+  is sent to the server's administrator, not to upstream's Discord; the
+  docstring of `on-demand-backup-max-triples` in `flags.clj` says the same),
+  `core.clj`, `dash/routes.clj`, `email_router.clj`,
   `postmark.clj`, `sendgrid.clj` (no `instantdb.com` sender or reply-to
   defaults), and their tests.
 - `server/src/sidekick/dash/ephemeral_app.clj`: temporary apps are off by
