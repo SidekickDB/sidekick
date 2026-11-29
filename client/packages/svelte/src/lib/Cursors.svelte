@@ -63,7 +63,8 @@
   function onTouchMove(e: TouchEvent) {
     if (e.touches.length !== 1) return;
     const touch = e.touches[0];
-    if (touch.target instanceof Element) {
+    // SidekickDB: optional chain for noUncheckedIndexedAccess; length is 1 here, so touch is defined.
+    if (touch?.target instanceof Element) {
       if (!propagate) {
         e.stopPropagation();
       }
@@ -104,7 +105,8 @@
     style="position: absolute; top: 0; left: 0; bottom: 0; right: 0; overflow: hidden; pointer-events: none; user-select: none; z-index: {zIndex ?? defaultZ};"
   >
     {#each peers as [peerId, presence] (peerId)}
-      {@const cursor = presence[spaceId]}
+      <!-- SidekickDB: spaceId is a runtime presence key, so index presence as a record. -->
+      {@const cursor = (presence as Record<string, any>)[spaceId]}
       {#if cursor}
         <div
           style="position: absolute; top: 0; left: 0; bottom: 0; right: 0; transform: translate({cursor.xPercent}%, {cursor.yPercent}%); transform-origin: 0 0; transition: transform 100ms;"
