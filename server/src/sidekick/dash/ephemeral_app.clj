@@ -101,7 +101,8 @@
                             :config (->rate-limit-config limit)})]
         (ex/throw-rate-limited-until!
          (str "Too many temporary apps were created from your address. The limit is "
-              capacity " every " window-minutes " minutes (flag ephemeral-app-ip-rate-limit)."
+              capacity " every " window-minutes (if (= 1 window-minutes) " minute" " minutes")
+              " (flag ephemeral-app-ip-rate-limit)."
               " Try again in " (max 1 (ex/retry-after-seconds retry-at)) " seconds.")
          retry-at)))))
 

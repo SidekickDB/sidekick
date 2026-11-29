@@ -1,5 +1,5 @@
 import { Effect } from 'effect';
-import { PlatformApi } from '../context/platformApi.ts';
+import { PlatformApi, PlatformApiError } from '../context/platformApi.ts';
 import { BadArgsError } from '../errors.ts';
 import { initWithoutFilesDef } from '../index.ts';
 import type { OptsFromCommand } from '../index.ts';
@@ -33,10 +33,12 @@ export const initWithoutFilesCommand = (
 
     if (opts.temp) {
       const platform = yield* PlatformApi;
-      const app = yield* platform.use((api) =>
-        api.createTemporaryApp({
-          title: opts.title!,
-        }),
+      const app = yield* platform.use(
+        (api) =>
+          api.createTemporaryApp({
+            title: opts.title!,
+          }),
+        'Error creating temporary app',
       );
 
       console.error(`${chalk.green('Successfully created new app!')}\n`);
@@ -94,7 +96,12 @@ export const initWithoutFilesCommand = (
             {
               app: null,
               error: {
-                message: e.message,
+                // SidekickDB: include the server's reason, for example when
+                // temporary apps are turned off on the server.
+                message:
+                  e instanceof PlatformApiError && e.cause instanceof Error
+                    ? `${e.message}: ${e.cause.message}`
+                    : e.message,
               },
             },
             null,
