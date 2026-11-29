@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({
   promptResponses: [] as unknown[],
 }));
 
-// Mock at the SDK boundary: any `new InstantPlatformApi(...)` returns a stub
+// Mock at the SDK boundary: any `new SidekickPlatformApi(...)` returns a stub
 // whose `.webhooks(appId).manager` is the per-test fake manager, and whose
 // `getSchema` reflects state.namespaces (null → reject, simulating an auth /
 // network / missing-app failure that getRemoteNamespaces catches).

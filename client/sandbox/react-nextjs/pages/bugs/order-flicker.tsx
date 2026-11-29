@@ -1,4 +1,4 @@
-import { i, id, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { i, id, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import { useEffect } from 'react';
 import EphemeralAppPage, {
   ResetButton,
@@ -27,7 +27,7 @@ const perms = {
 };
 
 interface AppProps {
-  db: InstantReactAbstractDatabase<Schema>;
+  db: SidekickReactAbstractDatabase<Schema>;
   appId: string;
 }
 

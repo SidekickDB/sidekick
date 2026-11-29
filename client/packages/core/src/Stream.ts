@@ -1,7 +1,7 @@
 import uuid from './utils/id.ts';
 import { Logger } from './utils/log.ts';
 import { STATUS } from './Reactor.js';
-import { InstantError } from './InstantError.ts';
+import { SidekickError } from './SidekickError.ts';
 import { RuleParams } from './schemaTypes.ts';
 
 export type WritableStreamCtor = {
@@ -18,18 +18,18 @@ export type ReadableStreamCtor = {
   ): ReadableStream<R>;
 };
 
-export interface InstantWritableStream<T> extends WritableStream<T> {
+export interface SidekickWritableStream<T> extends WritableStream<T> {
   streamId: () => Promise<string>;
 }
 
-export interface InstantReadableStream<T> extends ReadableStream<T> {
+export interface SidekickReadableStream<T> extends ReadableStream<T> {
   streamId: () => Promise<string>;
 }
 
 type WriteStreamStartResult =
   | { type: 'ok'; streamId: string; offset: number }
   | { type: 'disconnect' }
-  | { type: 'error'; error: InstantError };
+  | { type: 'error'; error: SidekickError };
 
 type WriteStreamCbs = {
   onDisconnect: () => void;
@@ -65,18 +65,18 @@ function createWriteStream({
   }) => void;
   registerStream: (streamId: string, cbs: WriteStreamCbs) => void;
 }): {
-  stream: InstantWritableStream<string>;
+  stream: SidekickWritableStream<string>;
   closed: () => boolean;
   addCompleteCb: (cb: () => void) => void;
 } {
   const clientId = opts.clientId;
   let streamId_: string | null = null;
-  let error_: InstantError | null = null;
+  let error_: SidekickError | null = null;
   let controller_: WritableStreamDefaultController | null = null;
   const reconnectToken = uuid();
   let isDone: boolean = false;
   let closed: boolean = false;
-  const closeCbs: ((error?: InstantError) => void)[] = [];
+  const closeCbs: ((error?: SidekickError) => void)[] = [];
   const streamIdCbs: ((streamId: string) => void)[] = [];
   const completeCbs: (() => void)[] = [];
   let disconnected: boolean = false;
@@ -93,7 +93,7 @@ function createWriteStream({
     }
   }
 
-  function addCloseCb(cb: (error?: InstantError) => void) {
+  function addCloseCb(cb: (error?: SidekickError) => void) {
     closeCbs.push(cb);
     if (closed) {
       cb(error_ ?? undefined);
@@ -181,7 +181,7 @@ function createWriteStream({
     }
   }
 
-  function error(controller: WritableStreamDefaultController, e: InstantError) {
+  function error(controller: WritableStreamDefaultController, e: SidekickError) {
     error_ = e;
     markClosed();
     controller.error(e);
@@ -240,11 +240,11 @@ function createWriteStream({
     controller: WritableStreamDefaultController,
   ): string | null {
     if (isDone) {
-      error(controller, new InstantError('Stream has been closed.'));
+      error(controller, new SidekickError('Stream has been closed.'));
       return null;
     }
     if (!streamId_) {
-      error(controller, new InstantError('Stream has not been initialized.'));
+      error(controller, new SidekickError('Stream has not been initialized.'));
       return null;
     }
     return streamId_;
@@ -269,7 +269,7 @@ function createWriteStream({
         case 'ok': {
           const { streamId, offset } = result;
           if (offset !== 0) {
-            const e = new InstantError('Write stream is corrupted');
+            const e = new SidekickError('Write stream is corrupted');
             error(controller, e);
             return;
           }
@@ -303,7 +303,7 @@ function createWriteStream({
 
   class WStreamEnhanced
     extends WStream<string>
-    implements InstantWritableStream<string>
+    implements SidekickWritableStream<string>
   {
     constructor(
       sink?: UnderlyingSink<string>,
@@ -327,8 +327,8 @@ function createWriteStream({
           resolve(streamId);
           cleanup();
         };
-        const rejectCb = (e?: InstantError) => {
-          reject(e || new InstantError('Stream is closed.'));
+        const rejectCb = (e?: SidekickError) => {
+          reject(e || new SidekickError('Stream is closed.'));
           cleanup();
         };
 
@@ -405,7 +405,7 @@ type ReadStreamUpdate =
       content?: string;
       streamId: string;
     }
-  | { type: 'error'; error: InstantError }
+  | { type: 'error'; error: SidekickError }
   | { type: 'reconnect' };
 
 class StreamIterator<T> {
@@ -481,7 +481,7 @@ function createReadStream({
   }) => StreamIterator<ReadStreamUpdate>;
   cancelStream: (opts: { eventId: string }) => void;
 }): {
-  stream: InstantReadableStream<string>;
+  stream: SidekickReadableStream<string>;
   closed: () => boolean;
   addCloseCb: (cb: () => void) => void;
 } {
@@ -491,20 +491,20 @@ function createReadStream({
   const encoder = new TextEncoder();
   let eventId: string | null;
   let closed = false;
-  const closeCbs: ((error?: InstantError) => void)[] = [];
+  const closeCbs: ((error?: SidekickError) => void)[] = [];
   const streamIdCbs: ((streamId: string) => void)[] = [];
   // Resolved stream id from the server
   let streamId_: string | null = null;
-  let error_: InstantError | null = null;
+  let error_: SidekickError | null = null;
 
-  function markClosed(error?: InstantError) {
+  function markClosed(error?: SidekickError) {
     closed = true;
     for (const cb of closeCbs) {
       cb(error);
     }
   }
 
-  function addCloseCb(cb: (error?: InstantError) => void) {
+  function addCloseCb(cb: (error?: SidekickError) => void) {
     closeCbs.push(cb);
     return () => {
       const i = closeCbs.indexOf(cb);
@@ -529,7 +529,7 @@ function createReadStream({
 
   function error(
     controller: ReadableStreamDefaultController<string>,
-    e: InstantError,
+    e: SidekickError,
   ) {
     error_ = e;
     controller.error(e);
@@ -563,7 +563,7 @@ function createReadStream({
       }
 
       if (item.offset > seenOffset) {
-        error(controller, new InstantError('Stream is corrupted.'));
+        error(controller, new SidekickError('Stream is corrupted.'));
         canceled = true;
         return;
       }
@@ -592,7 +592,7 @@ function createReadStream({
           if (!res.ok) {
             fetchFailures++;
             if (fetchFailures > 10) {
-              error(controller, new InstantError('Unable to process stream.'));
+              error(controller, new SidekickError('Unable to process stream.'));
               return;
             }
             return { retry: true };
@@ -697,7 +697,7 @@ function createReadStream({
 
   class RStreamEnhanced
     extends RStream<string>
-    implements InstantReadableStream<string>
+    implements SidekickReadableStream<string>
   {
     constructor(
       source?: UnderlyingDefaultSource<string>,
@@ -724,8 +724,8 @@ function createReadStream({
           resolve(streamId);
           cleanup();
         };
-        const rejectCb = (e?: InstantError) => {
-          reject(e || new InstantError('Stream is closed.'));
+        const rejectCb = (e?: SidekickError) => {
+          reject(e || new SidekickError('Stream is closed.'));
           cleanup();
         };
 
@@ -836,7 +836,7 @@ type HandleRecieveErrorMsg = {
   type?: string;
 };
 
-export class InstantStream {
+export class SidekickStream {
   private trySend: TrySend;
   private WStream: WritableStreamCtor;
   private RStream: ReadableStreamCtor;
@@ -874,7 +874,7 @@ export class InstantStream {
     clientId: string;
     waitUntil?: (promise: Promise<any>) => void | null | undefined;
     ruleParams?: RuleParams | null | undefined;
-  }): InstantWritableStream<string> {
+  }): SidekickWritableStream<string> {
     const { stream, addCompleteCb } = createWriteStream({
       WStream: this.WStream,
       startStream: this.startWriteStream.bind(this),
@@ -1067,7 +1067,7 @@ export class InstantStream {
       } else {
         iterator.push({
           type: 'error',
-          error: new InstantError(msg.error),
+          error: new SidekickError(msg.error),
         });
       }
       iterator.close();
@@ -1133,7 +1133,7 @@ export class InstantStream {
         if (cb) {
           cb({
             type: 'error',
-            error: new InstantError(msg.message || 'Unknown error', msg.hint),
+            error: new SidekickError(msg.message || 'Unknown error', msg.hint),
           });
           delete this.startWriteStreamCbs[eventId];
         }
@@ -1145,7 +1145,7 @@ export class InstantStream {
         if (iterator) {
           iterator.push({
             type: 'error',
-            error: new InstantError(msg.message || 'Unknown error', msg.hint),
+            error: new SidekickError(msg.message || 'Unknown error', msg.hint),
           });
           iterator.close();
           delete this.readStreamIterators[eventId];

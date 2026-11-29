@@ -17,7 +17,7 @@ Use React UMD, ReactDOM UMD, Babel standalone, and the Instant React UMD.
 ```
 
 These scripts expose globals: `React`, `ReactDOM`, `Babel`, and
-`window.instantReact`.
+`window.sidekickReact`.
 
 Put JSX inside a Babel script. Do not use `import`, `export`, `type="module"`,
 JSX outside the Babel script, `@sidekickdb/core`, `window.instant`,
@@ -25,7 +25,7 @@ JSX outside the Babel script, `@sidekickdb/core`, `window.instant`,
 
 ```html
 <script type="text/babel" data-presets="react">
-  const { init, i, id } = instantReact;
+  const { init, i, id } = sidekickReact;
 </script>
 ```
 
@@ -44,7 +44,7 @@ Browser apps only need the app id. Pass a schema with `i.schema(...)`.
 
 ```html
 <script type="text/babel" data-presets="react">
-  const { init, i, id } = instantReact;
+  const { init, i, id } = sidekickReact;
   const APP_ID = '__SIDEKICK_APP_ID__';
 
   const schema = i.schema({
@@ -336,8 +336,8 @@ matching Instant docs page.
 
 - Scripts are loaded in this order: React, ReactDOM, Babel, Instant React
 - JSX code is inside `<script type="text/babel" data-presets="react">`
-- Instant is read from `window.instantReact`
-- `const { init, i, id } = instantReact`
+- Instant is read from `window.sidekickReact`
+- `const { init, i, id } = sidekickReact`
 - `const db = init({ appId: APP_ID, schema })`
 - React renders with `ReactDOM.createRoot(...).render(<App />)`
 - Hooks are only called inside React components or custom hooks

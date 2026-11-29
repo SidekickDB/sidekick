@@ -1,7 +1,7 @@
 <script lang="ts" generics="RoomSchema extends RoomSchemaShape, RoomType extends string & keyof RoomSchema">
   import type { RoomSchemaShape } from '@sidekickdb/core';
-  import type { InstantSvelteRoom } from './InstantSvelteRoom.svelte.js';
-  import { usePresence } from './InstantSvelteRoom.svelte.js';
+  import type { SidekickSvelteRoom } from './SidekickSvelteRoom.svelte.js';
+  import { usePresence } from './SidekickSvelteRoom.svelte.js';
   import type { Snippet } from 'svelte';
 
   let {
@@ -16,7 +16,7 @@
     propagate,
     zIndex,
   }: {
-    room: InstantSvelteRoom<any, RoomSchema, RoomType>;
+    room: SidekickSvelteRoom<any, RoomSchema, RoomType>;
     spaceId?: string;
     as?: string;
     className?: string;

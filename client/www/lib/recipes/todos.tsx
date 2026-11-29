@@ -1,7 +1,7 @@
 import { id } from '@sidekickdb/react';
 import { useRecipeDB } from './db';
 
-export default function InstantTodos() {
+export default function SidekickTodos() {
   const db = useRecipeDB();
   const { data, isLoading, error } = db.useQuery({ todos: {} });
 

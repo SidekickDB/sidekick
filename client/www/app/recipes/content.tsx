@@ -9,8 +9,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useIsHydrated } from '@/lib/hooks/useIsHydrated';
 import {
-  InstantReactWebDatabase,
-  InstantUnknownSchema,
+  SidekickReactWebDatabase,
+  SidekickUnknownSchema,
   init,
 } from '@sidekickdb/react';
 import { errorToast } from '@/lib/toast';
@@ -356,7 +356,7 @@ function RoomStatus({ db, appId }: { db: InstantDB; appId: string }) {
   );
 }
 
-type InstantDB = InstantReactWebDatabase<InstantUnknownSchema>;
+type InstantDB = SidekickReactWebDatabase<SidekickUnknownSchema>;
 
 function recipesUrl(appId: string) {
   return 'https://instantdb.com/recipes?app=' + appId;

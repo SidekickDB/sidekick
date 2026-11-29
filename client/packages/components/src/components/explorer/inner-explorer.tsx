@@ -25,7 +25,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { coerceToDate, tx } from '@sidekickdb/core';
-import { InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import {
   ColumnDef,
   ColumnSizingState,
@@ -241,7 +241,7 @@ function exportToJSON(
 }
 
 export const InnerExplorer: React.FC<{
-  db: InstantReactAbstractDatabase<any, any>;
+  db: SidekickReactAbstractDatabase<any, any>;
   namespaces: SchemaNamespace[];
 }> = ({ db, namespaces }) => {
   const { explorerState, history } = useExplorerState();

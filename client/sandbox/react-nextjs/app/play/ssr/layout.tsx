@@ -1,9 +1,9 @@
-import { InstantProvider } from './InstantProvider';
-import { getUnverifiedUserFromInstantCookie } from '@sidekickdb/react/nextjs';
+import { SidekickProvider } from './SidekickProvider';
+import { getUnverifiedUserFromSidekickCookie } from '@sidekickdb/react/nextjs';
 
 // (server page)
 export default async function ({ children }: { children: React.ReactNode }) {
-  const user = await getUnverifiedUserFromInstantCookie(
+  const user = await getUnverifiedUserFromSidekickCookie(
     process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
   );
 
@@ -13,7 +13,7 @@ export default async function ({ children }: { children: React.ReactNode }) {
 
   return (
     <div>
-      <InstantProvider user={user}>{children}</InstantProvider>
+      <SidekickProvider user={user}>{children}</SidekickProvider>
     </div>
   );
 }

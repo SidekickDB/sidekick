@@ -8,31 +8,31 @@ import { getBaseUrl } from './config.ts';
 
 export { getBaseUrl, getDashUrl } from './config.ts';
 
-export class InstantHttp extends Context.Tag(
-  'instant-cli/new/lib/http/InstantHttp',
+export class SidekickHttp extends Context.Tag(
+  'sidekick-cli/new/lib/http/SidekickHttp',
 )<
-  InstantHttp,
-  HttpClient.HttpClient.With<InstantHttpError | TimeoutException | RequestError>
+  SidekickHttp,
+  HttpClient.HttpClient.With<SidekickHttpError | TimeoutException | RequestError>
 >() {}
 
-export class InstantHttpAuthed extends Context.Tag(
-  'instant-cli/new/lib/http/InstantHttpAuthed',
+export class SidekickHttpAuthed extends Context.Tag(
+  'sidekick-cli/new/lib/http/SidekickHttpAuthed',
 )<
-  InstantHttpAuthed,
-  HttpClient.HttpClient.With<InstantHttpError | TimeoutException | RequestError>
+  SidekickHttpAuthed,
+  HttpClient.HttpClient.With<SidekickHttpError | TimeoutException | RequestError>
 >() {}
 
-export class InstantHttpError extends Data.TaggedError('InstantHttpError')<
+export class SidekickHttpError extends Data.TaggedError('SidekickHttpError')<
   {
     methodAndUrl: string;
-  } & typeof InstantTypicalHttpErrorResponse.Type
+  } & typeof SidekickTypicalHttpErrorResponse.Type
 > {}
 
 // Pipe on an http client to set the command header
 export const withCommand = (command: string) => {
   return (
     client: HttpClient.HttpClient.With<
-      InstantHttpError | TimeoutException | RequestError
+      SidekickHttpError | TimeoutException | RequestError
     >,
   ) =>
     client.pipe(
@@ -42,7 +42,7 @@ export const withCommand = (command: string) => {
     );
 };
 
-class InstantTypicalHttpErrorResponse extends Schema.Struct({
+class SidekickTypicalHttpErrorResponse extends Schema.Struct({
   message: Schema.String,
   type: Schema.String.pipe(Schema.optional),
   hint: Schema.Record({ key: Schema.String, value: Schema.Any }).pipe(
@@ -50,8 +50,8 @@ class InstantTypicalHttpErrorResponse extends Schema.Struct({
   ),
 }) {}
 
-export const InstantHttpLive = Layer.effect(
-  InstantHttp,
+export const SidekickHttpLive = Layer.effect(
+  SidekickHttp,
   Effect.gen(function* () {
     const client = yield* HttpClient.HttpClient;
     const baseUrl = yield* getBaseUrl;
@@ -72,11 +72,11 @@ export const InstantHttpLive = Layer.effect(
             Effect.gen(function* () {
               const jsonBody = yield* requestError.response.json.pipe(
                 Effect.andThen(
-                  Schema.decodeUnknown(InstantTypicalHttpErrorResponse),
+                  Schema.decodeUnknown(SidekickTypicalHttpErrorResponse),
                 ),
                 Effect.mapError(
                   (e) =>
-                    new InstantHttpError({
+                    new SidekickHttpError({
                       message:
                         'Error making request to ' + requestError.methodAndUrl,
                       type: e._tag,
@@ -94,7 +94,7 @@ export const InstantHttpLive = Layer.effect(
                 message = jsonBody.hint.message;
               }
 
-              return yield* new InstantHttpError({
+              return yield* new SidekickHttpError({
                 message: message,
                 methodAndUrl: requestError.methodAndUrl,
                 hint: jsonBody.hint,
@@ -108,10 +108,10 @@ export const InstantHttpLive = Layer.effect(
   }),
 );
 
-export const InstantHttpAuthedLive = Layer.effect(
-  InstantHttpAuthed,
+export const SidekickHttpAuthedLive = Layer.effect(
+  SidekickHttpAuthed,
   Effect.gen(function* () {
-    const http = yield* InstantHttp;
+    const http = yield* SidekickHttp;
     const authToken = yield* AuthToken;
     return http.pipe(
       HttpClient.mapRequestEffect((r) =>

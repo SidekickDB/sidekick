@@ -5,8 +5,8 @@
 >
 import { computed, toValue } from 'vue';
 import type { RoomSchemaShape } from '@sidekickdb/core';
-import { usePresence } from '../InstantVueRoom.js';
-import type { InstantVueRoom } from '../InstantVueRoom.js';
+import { usePresence } from '../SidekickVueRoom.js';
+import type { SidekickVueRoom } from '../SidekickVueRoom.js';
 import Cursor from './Cursor.vue';
 
 type CursorPresence = {
@@ -19,7 +19,7 @@ type CursorPresence = {
 
 const props = withDefaults(
   defineProps<{
-    room: InstantVueRoom<any, RoomSchema, RoomType>;
+    room: SidekickVueRoom<any, RoomSchema, RoomType>;
     spaceId?: string;
     as?: string;
     userCursorColor?: string;

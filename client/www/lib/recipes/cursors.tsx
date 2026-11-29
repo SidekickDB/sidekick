@@ -2,7 +2,7 @@ import { Cursors } from '@sidekickdb/react';
 import { useRecipeDB } from './db';
 import { useRef } from 'react';
 
-export default function InstantCursors() {
+export default function SidekickCursors() {
   const db = useRecipeDB();
   const room = db.room('cursors-example', '123');
   const color = useRef(randomDarkColor()).current;

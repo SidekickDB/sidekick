@@ -12,10 +12,10 @@ import {
   createStore,
   getAttrByFwdIdentName,
 } from '../../src/store';
-import { InstantDBAttr } from '../../src';
+import { SidekickDBAttr } from '../../src';
 
 const movieAttrsStore = new AttrsStoreClass(
-  movieAttrs as unknown as Record<string, InstantDBAttr>,
+  movieAttrs as unknown as Record<string, SidekickDBAttr>,
   null,
 );
 

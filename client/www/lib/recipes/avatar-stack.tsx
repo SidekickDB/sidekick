@@ -2,7 +2,7 @@ import { id } from '@sidekickdb/react';
 import { useRecipeDB } from './db';
 import { useRef } from 'react';
 
-export default function InstantAvatarStack() {
+export default function SidekickAvatarStack() {
   const db = useRecipeDB();
   const room = db.room('avatars-example', 'avatars-example-1234');
   const userId = useRef(id()).current;

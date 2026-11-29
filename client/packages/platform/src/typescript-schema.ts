@@ -419,7 +419,7 @@ function astToSchemaDef(ast: ParseResult<File>): GenericSchemaDef {
   return i.schema({ entities, links, rooms });
 }
 
-export function schemaTypescriptFileToInstantSchema(
+export function schemaTypescriptFileToSidekickSchema(
   content: string,
   sourceFilename: string = 'sidekick.schema.ts',
 ): GenericSchemaDef {

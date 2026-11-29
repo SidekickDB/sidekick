@@ -1,13 +1,13 @@
 import { HttpClientRequest, HttpClientResponse } from '@effect/platform';
 import { Effect, Schema } from 'effect';
 import { CurrentApp } from '../../../context/currentApp.ts';
-import { InstantHttpAuthed, withCommand } from '../../../lib/http.ts';
+import { SidekickHttpAuthed, withCommand } from '../../../lib/http.ts';
 import { getDefaultEmailTemplate, writeEmailTemplate } from './pull.ts';
 import { getEmailTemplateStatus } from './status.ts';
 
 export const authEmailResetCmd = Effect.fn(function* () {
   const { appId } = yield* CurrentApp;
-  const http = (yield* InstantHttpAuthed).pipe(withCommand('auth email reset'));
+  const http = (yield* SidekickHttpAuthed).pipe(withCommand('auth email reset'));
 
   const status = yield* getEmailTemplateStatus;
 

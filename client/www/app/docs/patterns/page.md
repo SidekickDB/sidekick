@@ -107,7 +107,7 @@ export default schema;
 Then the [permissions](/docs/permissions):
 
 ```typescript
-import type { InstantRules } from '@sidekickdb/react';
+import type { SidekickRules } from '@sidekickdb/react';
 // sidekick.perms.ts
 // And now we reference the `owner` link for todos to check the number
 // of todos a user has created.
@@ -119,7 +119,7 @@ const rules = {
       create: "size(data.ref('owner.ownedTodos.id')) <= 2",
     },
   },
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;
 ```

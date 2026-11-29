@@ -5,7 +5,7 @@ import {
   type WebhookAction,
   type WebhookPayload,
 } from '@sidekickdb/admin';
-import { i, id, type InstantReactWebDatabase } from '@sidekickdb/react';
+import { i, id, type SidekickReactWebDatabase } from '@sidekickdb/react';
 import { useEffect, useMemo, useState } from 'react';
 import config from '../../config';
 import EphemeralAppPage from '../../components/EphemeralAppPage';
@@ -74,7 +74,7 @@ function App({
   db,
   appId,
 }: {
-  db: InstantReactWebDatabase<Schema, any, any>;
+  db: SidekickReactWebDatabase<Schema, any, any>;
   appId: string;
 }) {
   const adminToken = useMemo(() => {

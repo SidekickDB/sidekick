@@ -14,7 +14,7 @@ import {
   User as FirebaseUser,
 } from 'firebase/auth';
 
-import { init, InstantReactWebDatabase } from '@sidekickdb/react';
+import { init, SidekickReactWebDatabase } from '@sidekickdb/react';
 import config from '../../config';
 import { MissingEnv } from '../../components/MissingEnv';
 
@@ -32,7 +32,7 @@ const auth = (
   firebaseConfigured ? getAuth(initializeApp(firebaseConfig)) : null
 ) as Auth;
 
-function App({ db }: { db: InstantReactWebDatabase<any> }) {
+function App({ db }: { db: SidekickReactWebDatabase<any> }) {
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
 
   const signInWithToken = async () => {
@@ -133,7 +133,7 @@ function App({ db }: { db: InstantReactWebDatabase<any> }) {
   );
 }
 
-function AuthForm({ db }: { db: InstantReactWebDatabase<any> }) {
+function AuthForm({ db }: { db: SidekickReactWebDatabase<any> }) {
   const [mode, setMode] = useState<'email' | 'phone'>('email');
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');

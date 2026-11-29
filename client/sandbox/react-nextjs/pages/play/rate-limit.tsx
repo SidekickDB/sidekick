@@ -1,8 +1,8 @@
 import {
   i,
   id,
-  InstantReactAbstractDatabase,
-  InstantRules,
+  SidekickReactAbstractDatabase,
+  SidekickRules,
 } from '@sidekickdb/react';
 import EphemeralAppPage from '../../components/EphemeralAppPage';
 import config from '../../config';
@@ -22,7 +22,7 @@ type _AppSchema = typeof _schema;
 interface AppSchema extends _AppSchema {}
 const schema: AppSchema = _schema;
 
-const defaultPerms: InstantRules<AppSchema> = {
+const defaultPerms: SidekickRules<AppSchema> = {
   todos: {
     allow: {
       view: 'rateLimit.viewTodos.limit(auth.id)',
@@ -169,7 +169,7 @@ function formatError(label: string, e: any): string {
 
 // ---- Todos UI ----
 
-function TodoApp({ db }: { db: InstantReactAbstractDatabase<typeof _schema> }) {
+function TodoApp({ db }: { db: SidekickReactAbstractDatabase<typeof _schema> }) {
   const [newTitle, setNewTitle] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
@@ -411,7 +411,7 @@ function SpamQueryButton({
   db,
   pushError,
 }: {
-  db: InstantReactAbstractDatabase<typeof _schema>;
+  db: SidekickReactAbstractDatabase<typeof _schema>;
   pushError: (msg: string) => void;
 }) {
   const [count, setCount] = useState(30);
@@ -496,7 +496,7 @@ function SpamButton({
   db,
   pushError,
 }: {
-  db: InstantReactAbstractDatabase<typeof _schema>;
+  db: SidekickReactAbstractDatabase<typeof _schema>;
   pushError: (msg: string) => void;
 }) {
   const [count, setCount] = useState(10);
@@ -641,7 +641,7 @@ function Example({
   db,
   appId,
 }: {
-  db: InstantReactAbstractDatabase<typeof _schema>;
+  db: SidekickReactAbstractDatabase<typeof _schema>;
   appId: string;
 }) {
   return (

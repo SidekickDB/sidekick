@@ -1,4 +1,4 @@
-export class InstantError extends Error {
+export class SidekickError extends Error {
   hint?: unknown;
   traceId?: string;
 
@@ -16,13 +16,13 @@ export class InstantError extends Error {
 
     // Maintain proper stack trace for where our error was thrown
     if (Error.captureStackTrace) {
-      Error.captureStackTrace(this, InstantError);
+      Error.captureStackTrace(this, SidekickError);
     }
 
-    this.name = 'InstantError';
+    this.name = 'SidekickError';
   }
 
   get [Symbol.toStringTag]() {
-    return 'InstantError';
+    return 'SidekickError';
   }
 }

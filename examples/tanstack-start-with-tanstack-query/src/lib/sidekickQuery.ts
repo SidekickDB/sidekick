@@ -14,11 +14,11 @@ import { InstaQLResponse } from "@sidekickdb/admin";
  * Uses JSON.stringify(query) as the query key
  * @example
  * ```ts
- * const { data, loading, error } = useInstantQuery({ todos: {} });
+ * const { data, loading, error } = useSidekickQuery({ todos: {} });
  * ```
  * @returns A TanstackQuery result object
  */
-export const useInstantQuery = <Q extends ValidQuery<Q, typeof schema>>(
+export const useSidekickQuery = <Q extends ValidQuery<Q, typeof schema>>(
   query: Q,
 ) => {
   const queryClient = useQueryClient();
@@ -57,11 +57,11 @@ export const useInstantQuery = <Q extends ValidQuery<Q, typeof schema>>(
  * Data will always be defined.
  * @example
  * ```ts
- * const { data } = useInstantSuspenseQuery({ todos: {} });
+ * const { data } = useSidekickSuspenseQuery({ todos: {} });
  * ```
  * @returns A TanstackQuery result object
  */
-export const useInstantSuspenseQuery = <Q extends ValidQuery<Q, typeof schema>>(
+export const useSidekickSuspenseQuery = <Q extends ValidQuery<Q, typeof schema>>(
   query: Q,
 ) => {
   const queryClient = useQueryClient();

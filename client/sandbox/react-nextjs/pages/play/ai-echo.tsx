@@ -278,11 +278,11 @@ function App({ appId }: { appId: string }) {
     if (typeof window === 'undefined') return true;
     return localStorage.getItem('ai-echo-resumable-enabled') !== 'false';
   });
-  const [instantEnabled, setInstantEnabled] = useState(() => {
+  const [sidekickEnabled, setSidekickEnabled] = useState(() => {
     if (typeof window === 'undefined') return true;
     return localStorage.getItem('ai-echo-instant-enabled') !== 'false';
   });
-  const [instantStreamEnabled, setInstantStreamEnabled] = useState(() => {
+  const [sidekickStreamEnabled, setSidekickStreamEnabled] = useState(() => {
     if (typeof window === 'undefined') return true;
     return localStorage.getItem('ai-echo-instant-stream-enabled') !== 'false';
   });
@@ -303,7 +303,7 @@ function App({ appId }: { appId: string }) {
     [],
   );
 
-  const instantTransport = useMemo(() => {
+  const sidekickTransport = useMemo(() => {
     if (!adminToken) return null;
     return new DefaultChatTransport({
       api: '/api/chat-instant',
@@ -315,7 +315,7 @@ function App({ appId }: { appId: string }) {
     });
   }, [appId, adminToken]);
 
-  const instantStreamTransport = useMemo(() => {
+  const sidekickStreamTransport = useMemo(() => {
     if (!adminToken) return null;
     return new DefaultChatTransport({
       api: '/api/chat-instant-stream',
@@ -341,7 +341,7 @@ function App({ appId }: { appId: string }) {
     [],
   );
 
-  const registerInstantStream = useCallback(
+  const registerSidekickStream = useCallback(
     (fns: { sendMessage: (opts: { text: string }) => void }) => {
       sendFnsRef.current[2] = fns.sendMessage;
     },
@@ -400,20 +400,20 @@ function App({ appId }: { appId: string }) {
         <div className="flex h-full flex-col">
           <button
             onClick={() =>
-              setInstantEnabled((v) => {
+              setSidekickEnabled((v) => {
                 localStorage.setItem('ai-echo-instant-enabled', String(!v));
                 return !v;
               })
             }
-            className={`mb-2 rounded px-2 py-1 text-xs ${instantEnabled ? 'bg-purple-200 hover:bg-purple-300' : 'bg-gray-200 hover:bg-gray-300'}`}
+            className={`mb-2 rounded px-2 py-1 text-xs ${sidekickEnabled ? 'bg-purple-200 hover:bg-purple-300' : 'bg-gray-200 hover:bg-gray-300'}`}
           >
-            {instantEnabled ? 'Disable' : 'Enable'} Instant
+            {sidekickEnabled ? 'Disable' : 'Enable'} Instant
           </button>
-          {instantEnabled && instantTransport ? (
+          {sidekickEnabled && sidekickTransport ? (
             <div className="min-h-0 flex-1">
               <ChatPanel
                 prefix="ai-echo-instant"
-                transport={instantTransport}
+                transport={sidekickTransport}
                 title="Instant Streams"
                 subtitle="InstantDB admin SDK write/read streams"
                 badgeColor="bg-purple-50 text-purple-700"
@@ -422,14 +422,14 @@ function App({ appId }: { appId: string }) {
             </div>
           ) : (
             <div className="flex flex-1 items-center justify-center rounded border text-gray-400">
-              {!instantTransport ? 'No admin token available' : 'Disabled'}
+              {!sidekickTransport ? 'No admin token available' : 'Disabled'}
             </div>
           )}
         </div>
         <div className="flex h-full flex-col">
           <button
             onClick={() =>
-              setInstantStreamEnabled((v) => {
+              setSidekickStreamEnabled((v) => {
                 localStorage.setItem(
                   'ai-echo-instant-stream-enabled',
                   String(!v),
@@ -437,24 +437,24 @@ function App({ appId }: { appId: string }) {
                 return !v;
               })
             }
-            className={`mb-2 rounded px-2 py-1 text-xs ${instantStreamEnabled ? 'bg-orange-200 hover:bg-orange-300' : 'bg-gray-200 hover:bg-gray-300'}`}
+            className={`mb-2 rounded px-2 py-1 text-xs ${sidekickStreamEnabled ? 'bg-orange-200 hover:bg-orange-300' : 'bg-gray-200 hover:bg-gray-300'}`}
           >
-            {instantStreamEnabled ? 'Disable' : 'Enable'} Instant Stream
+            {sidekickStreamEnabled ? 'Disable' : 'Enable'} Instant Stream
           </button>
-          {instantStreamEnabled && instantStreamTransport ? (
+          {sidekickStreamEnabled && sidekickStreamTransport ? (
             <div className="min-h-0 flex-1">
               <ChatPanel
                 prefix="ai-echo-instant-stream"
-                transport={instantStreamTransport}
+                transport={sidekickStreamTransport}
                 title="Instant Resumable Streams"
                 subtitle="InstantDB resumable-stream context"
                 badgeColor="bg-orange-50 text-orange-700"
-                onReady={registerInstantStream}
+                onReady={registerSidekickStream}
               />
             </div>
           ) : (
             <div className="flex flex-1 items-center justify-center rounded border text-gray-400">
-              {!instantStreamTransport
+              {!sidekickStreamTransport
                 ? 'No admin token available'
                 : 'Disabled'}
             </div>

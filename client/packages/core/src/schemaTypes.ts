@@ -368,7 +368,7 @@ export type RoomsFromDef<RDef extends RoomsDef> = {
 };
 
 export type RoomsOf<S> =
-  S extends InstantSchemaDef<any, any, infer RDef> ? RoomsFromDef<RDef> : never;
+  S extends SidekickSchemaDef<any, any, infer RDef> ? RoomsFromDef<RDef> : never;
 
 export type PresenceOf<
   S,
@@ -397,7 +397,7 @@ export interface RoomsDef {
   [RoomType: string]: RoomDef;
 }
 
-export class InstantSchemaDef<
+export class SidekickSchemaDef<
   Entities extends EntitiesDef,
   Links extends LinksDef<Entities>,
   Rooms extends RoomsDef,
@@ -430,7 +430,7 @@ export class InstantSchemaDef<
    */
   withRoomSchema<_RoomSchema extends RoomSchemaShape>() {
     type RDef = RoomDefFromShape<_RoomSchema>;
-    return new InstantSchemaDef<Entities, Links, RDef>(
+    return new SidekickSchemaDef<Entities, Links, RDef>(
       this.entities,
       this.links,
       {} as RDef,
@@ -444,7 +444,7 @@ export class InstantSchemaDef<
  *
  * @see https://sidekickdb.co/docs/modeling-data
  */
-export class InstantGraph<
+export class SidekickGraph<
   Entities extends EntitiesDef,
   Links extends LinksDef<Entities>,
   RoomSchema extends RoomSchemaShape = {},
@@ -456,7 +456,7 @@ export class InstantGraph<
   ) {}
 
   withRoomSchema<_RoomSchema extends RoomSchemaShape>() {
-    return new InstantGraph<Entities, Links, _RoomSchema>(
+    return new SidekickGraph<Entities, Links, _RoomSchema>(
       this.entities,
       this.links,
     );
@@ -521,14 +521,14 @@ type EntityDefFromShape<Shape, K extends keyof Shape> = EntityDef<
 export type BackwardsCompatibleSchema<
   Shape extends { [k: string]: any },
   RoomSchema extends RoomSchemaShape = {},
-> = InstantSchemaDef<
+> = SidekickSchemaDef<
   { [K in keyof Shape]: EntityDefFromShape<Shape, K> },
   UnknownLinks<EntitiesDef>,
   RoomDefFromShape<RoomSchema>
 >;
 
 // ----------
-// InstantUnknownSchema
+// SidekickUnknownSchema
 
 export type UnknownEntity = EntityDef<
   {
@@ -564,13 +564,13 @@ export interface UnknownRooms {
   };
 }
 
-export class InstantUnknownSchemaDef extends InstantSchemaDef<
+export class SidekickUnknownSchemaDef extends SidekickSchemaDef<
   UnknownEntities,
   UnknownLinks<UnknownEntities>,
   UnknownRooms
 > {}
 
-export type InstantUnknownSchema = InstantUnknownSchemaDef;
+export type SidekickUnknownSchema = SidekickUnknownSchemaDef;
 
 export type CreateParams<
   Schema extends IContainEntitiesAndLinks<any, any>,

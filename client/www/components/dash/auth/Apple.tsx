@@ -4,11 +4,11 @@ import { TokenContext } from '@/lib/contexts';
 import { Button, Copyable, TextInput, TextArea } from '@/components/ui';
 import * as Collapsible from '@radix-ui/react-collapsible';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import { addProvider, addClient, findName, updateClient } from './shared';
 import {
-  InstantApp,
-  InstantIssue,
+  SidekickApp,
+  SidekickIssue,
   OAuthClient,
   OAuthServiceProvider,
 } from '@/lib/types';
@@ -28,7 +28,7 @@ function AppleCredentialsEditor({
   client,
   onUpdateClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   onUpdateClient: (client: OAuthClient) => void;
 }) {
@@ -91,7 +91,7 @@ function AppleCredentialsEditor({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) ||
+        messageFromSidekickError(e as SidekickIssue) ||
         'Error updating credentials.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
@@ -212,7 +212,7 @@ export function AppleClient({
   client,
   onUpdateClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   onUpdateClient: (client: OAuthClient) => void;
 }) {
@@ -246,7 +246,7 @@ export function AddClientExpanded({
   onCancel,
   usedClientNames,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   provider: OAuthServiceProvider | undefined;
   onAddProvider: (provider: OAuthServiceProvider) => void;
   onAddClient: (client: OAuthClient) => void;
@@ -321,7 +321,7 @@ export function AddClientExpanded({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) || 'Error creating client.';
+        messageFromSidekickError(e as SidekickIssue) || 'Error creating client.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
       setIsLoading(false);

@@ -6,7 +6,7 @@ import { GlobalOpts } from '../../../context/globalOpts.ts';
 import { runUIEffect } from '../../../lib/ui.ts';
 import { UI } from '../../../ui/index.ts';
 import chalk from 'chalk';
-import { InstantHttpAuthed, withCommand } from '../../../lib/http.ts';
+import { SidekickHttpAuthed, withCommand } from '../../../lib/http.ts';
 import { CurrentApp } from '../../../context/currentApp.ts';
 
 export const authClientDeleteCmd = Effect.fn(function* (
@@ -51,7 +51,7 @@ export const authClientDeleteCmd = Effect.fn(function* (
 });
 
 const deleteOauthClient = Effect.fn(function* (clientDatabaseId: string) {
-  const http = (yield* InstantHttpAuthed).pipe(
+  const http = (yield* SidekickHttpAuthed).pipe(
     withCommand('auth client delete'),
   );
   const { appId } = yield* CurrentApp;

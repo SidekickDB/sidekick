@@ -462,15 +462,15 @@ app.post('/custom_endpoint', async (req, res) => {
 
 Sometimes you want to get the logged in user in the backend without needing to explicitly pass in the refresh token from the frontend. Here's how you can do it.
 
-SidekickDB provides a `createInstantRouteHandler` function that generates a web standard endpoint that can be used to sync the refresh token to a cookie that your server can read.
+SidekickDB provides a `createSidekickRouteHandler` function that generates a web standard endpoint that can be used to sync the refresh token to a cookie that your server can read.
 
 To use it in Next.js:
 
 ```typescript {% showCopy=true %}
-// src/app/api/instant/route.ts
-import { createInstantRouteHandler } from '@sidekickdb/react/nextjs';
+// src/app/api/sidekick/route.ts
+import { createSidekickRouteHandler } from '@sidekickdb/react/nextjs';
 
-export const { POST } = createInstantRouteHandler({
+export const { POST } = createSidekickRouteHandler({
   appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
 });
 ```
@@ -485,16 +485,16 @@ import { init } from '@sidekickdb/react';
 export const db = init({
   apiURI: '__API_URI__',
   appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
-  firstPartyPath: '/api/instant', // the endpoint that you registered the route handler at.
+  firstPartyPath: '/api/sidekick', // the endpoint that you registered the route handler at.
   schema,
   useDateObjects: true,
 });
 ```
 
-If using Next.js, you can call getUnverifiedUserFromInstantCookie with the app ID to retrieve the user in any server component or route handler.
+If using Next.js, you can call getUnverifiedUserFromSidekickCookie with the app ID to retrieve the user in any server component or route handler.
 
 ```typescript
-import { getUnverifiedUserFromInstantCookie } from "@sidekickdb/react/nextjs";
+import { getUnverifiedUserFromSidekickCookie } from "@sidekickdb/react/nextjs";
 
 // This is a server component!
 export default async function RootLayout({
@@ -503,7 +503,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // Get the SidekickDB user from the cookie
-  const user = await getUnverifiedUserFromInstantCookie(process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!);
+  const user = await getUnverifiedUserFromSidekickCookie(process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!);
 
   return (
     <html lang="en">

@@ -1,6 +1,6 @@
 // Docs: https://www.instantdb.com/docs/permissions
 
-import type { InstantRules } from '@sidekickdb/react';
+import type { SidekickRules } from '@sidekickdb/react';
 
 const rules = {
   $streams: {
@@ -88,6 +88,6 @@ const rules = {
       $default: 'false',
     },
   },
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;

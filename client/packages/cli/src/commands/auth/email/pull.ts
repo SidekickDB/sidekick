@@ -9,7 +9,7 @@ import { writeTypescript } from '../../../lib/pullSchema.ts';
 import { promptOk } from '../../../lib/ui.ts';
 import { getEmailTemplateStatus, type EmailTemplateInfo } from './status.ts';
 import type { authEmailPullDef, OptsFromCommand } from '../../../index.ts';
-import { InstantHttp } from '../../../lib/http.ts';
+import { SidekickHttp } from '../../../lib/http.ts';
 import { getAppName } from '../../../util/getAppName.ts';
 import type { EmailConfig } from '../../../lib/email.ts';
 import { failOnOldConfigFiles } from '../../../util/oldConfigFiles.ts';
@@ -89,7 +89,7 @@ const DefaultEmailTemplateSchema = Schema.Struct({
 });
 
 export const getDefaultEmailTemplate = Effect.gen(function* () {
-  const http = yield* InstantHttp;
+  const http = yield* SidekickHttp;
   const template = yield* http
     .get('/dash/default-email-template')
     .pipe(

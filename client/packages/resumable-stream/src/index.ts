@@ -1,4 +1,4 @@
-import { Config, init, InstantError, requireApiURI } from '@sidekickdb/admin';
+import { Config, init, SidekickError, requireApiURI } from '@sidekickdb/admin';
 
 export interface CreateResumableStreamContextOptions {
   /**
@@ -177,7 +177,7 @@ export function createResumableStreamContext(
       await readStream.streamId();
     } catch (e) {
       if (
-        e instanceof InstantError &&
+        e instanceof SidekickError &&
         (e.hint as any)?.errors?.[0]?.message === 'Stream is missing.'
       ) {
         return undefined;

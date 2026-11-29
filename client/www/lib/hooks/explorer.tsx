@@ -1,4 +1,4 @@
-import { InstantReactWebDatabase } from '@sidekickdb/react';
+import { SidekickReactWebDatabase } from '@sidekickdb/react';
 import { useEffect, useState } from 'react';
 import { DBAttr, SchemaNamespace } from '@/lib/types';
 import { dbAttrsToExplorerSchema } from '@/lib/schema';
@@ -13,7 +13,7 @@ export type SearchFilterOp =
 export type SearchFilter = [string, SearchFilterOp, any];
 
 // HOOKS
-export function useSchemaQuery(db: InstantReactWebDatabase<any>) {
+export function useSchemaQuery(db: SidekickReactWebDatabase<any>) {
   const [state, setState] = useState<
     | {
         namespaces: SchemaNamespace[];

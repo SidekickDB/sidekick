@@ -4,12 +4,12 @@ import config from '@/lib/config';
 import {
   AuthorizedOrigin,
   AuthorizedOriginService,
-  InstantApp,
-  InstantIssue,
+  SidekickApp,
+  SidekickIssue,
 } from '@/lib/types';
 import { jsonFetch } from '@/lib/fetch';
 import { TokenContext } from '@/lib/contexts';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import {
   BlockHeading,
   Button,
@@ -86,7 +86,7 @@ export function AuthorizedOriginsForm({
   app,
   onAddOrigin,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   onAddOrigin: (origin: AuthorizedOrigin) => void;
 }) {
   const token = useContext(TokenContext);
@@ -161,7 +161,7 @@ export function AuthorizedOriginsForm({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) || 'Error creating origin.';
+        messageFromSidekickError(e as SidekickIssue) || 'Error creating origin.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
       setIsLoading(false);
@@ -297,7 +297,7 @@ export function AuthorizedOriginRow({
   origin,
   onRemoveOrigin,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   origin: AuthorizedOrigin;
   onRemoveOrigin: (origin: AuthorizedOrigin) => void;
 }) {
@@ -317,7 +317,7 @@ export function AuthorizedOriginRow({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) || 'Error removing origin.';
+        messageFromSidekickError(e as SidekickIssue) || 'Error removing origin.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
       setIsLoading(false);
@@ -370,7 +370,7 @@ export function AuthorizedOrigins({
   onAddOrigin,
   onRemoveOrigin,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   origins: AuthorizedOrigin[];
   onAddOrigin: (origin: AuthorizedOrigin) => void;
   onRemoveOrigin: (origin: AuthorizedOrigin) => void;

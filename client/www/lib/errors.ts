@@ -1,6 +1,6 @@
 import { capitalize } from 'lodash';
 
-import { InstantIssue } from './types';
+import { SidekickIssue } from './types';
 
 const friendlyName = (s: string) => {
   return s.replaceAll(/[_-]/g, ' ');
@@ -11,8 +11,8 @@ const friendlyNameFromIn = (inArr: string[]) => {
 };
 
 /* Standardize error messages from the server */
-export const messageFromInstantError = (
-  e: InstantIssue,
+export const messageFromSidekickError = (
+  e: SidekickIssue,
 ): string | undefined => {
   const body = e.body;
   if (!body) return;

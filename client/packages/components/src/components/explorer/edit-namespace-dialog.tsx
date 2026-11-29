@@ -1,6 +1,6 @@
 import React from 'react';
 import { id } from '@sidekickdb/core';
-import { InstantReactWebDatabase } from '@sidekickdb/react';
+import { SidekickReactWebDatabase } from '@sidekickdb/react';
 import {
   useEffect,
   useMemo,
@@ -41,8 +41,8 @@ import {
 import {
   CheckedDataType,
   DBAttr,
-  InstantIndexingJob,
-  InstantIndexingJobInvalidTriple,
+  SidekickIndexingJob,
+  SidekickIndexingJobInvalidTriple,
   SchemaAttr,
   SchemaNamespace,
 } from '@lib/types';
@@ -72,7 +72,7 @@ export function EditNamespaceDialog({
   screen,
   onScreenChange,
 }: {
-  db: InstantReactWebDatabase<any>;
+  db: SidekickReactWebDatabase<any>;
   namespace: SchemaNamespace;
   namespaces: SchemaNamespace[];
   onClose: (p?: { ok: boolean }) => void;
@@ -351,7 +351,7 @@ function AddAttrForm({
   attrType,
   onAttrTypeChange,
 }: {
-  db: InstantReactWebDatabase<any>;
+  db: SidekickReactWebDatabase<any>;
   namespace: SchemaNamespace;
   namespaces: SchemaNamespace[];
   onClose: () => void;
@@ -612,7 +612,7 @@ function AddAttrForm({
   );
 }
 
-function jobWorkingStatus(job: InstantIndexingJob | null) {
+function jobWorkingStatus(job: SidekickIndexingJob | null) {
   if (
     !job ||
     (job.job_status !== 'processing' && job.job_status !== 'waiting')
@@ -640,9 +640,9 @@ function InvalidTriplesSample({
   attr,
   onClickSample,
 }: {
-  indexingJob: InstantIndexingJob | null;
+  indexingJob: SidekickIndexingJob | null;
   attr: SchemaAttr;
-  onClickSample: (triple: InstantIndexingJobInvalidTriple) => void;
+  onClickSample: (triple: SidekickIndexingJobInvalidTriple) => void;
 }) {
   if (!indexingJob?.invalid_triples_sample?.length) {
     return;
@@ -685,7 +685,7 @@ function IndexingJobError({
   attr,
   onClose,
 }: {
-  indexingJob?: InstantIndexingJob | null;
+  indexingJob?: SidekickIndexingJob | null;
   attr: SchemaAttr;
   onClose: () => void;
 }) {
@@ -1114,7 +1114,7 @@ async function updateRequired({
   attr: SchemaAttr;
   isRequired: boolean;
   authToken: string | undefined;
-  setIndexingJob: (job: InstantIndexingJob) => void;
+  setIndexingJob: (job: SidekickIndexingJob) => void;
   apiURI: string;
   stopFetchLoop: MutableRefObject<null | (() => void)>;
 }) {
@@ -1175,7 +1175,7 @@ async function updateRequired({
 
 type BlobConstraintControlComponent<V> = (props: {
   pendingJob?: PendingJob;
-  runningJob?: InstantIndexingJob;
+  runningJob?: SidekickIndexingJob;
   value: V;
   setValue: (v: V) => void;
   disabled: boolean;
@@ -1555,7 +1555,7 @@ function EditAttrForm({
   onClose,
   constraints,
 }: {
-  db: InstantReactWebDatabase<any>;
+  db: SidekickReactWebDatabase<any>;
   attr: SchemaAttr;
   onClose: () => void;
   constraints: SystemConstraints;
@@ -1588,7 +1588,7 @@ function EditAttrForm({
   const [isRequired, setIsRequired] = useState(attr.isRequired || false);
   const [wasRequired, _] = useState(isRequired);
 
-  const [indexingJob, setIndexingJob] = useState<InstantIndexingJob | null>(
+  const [indexingJob, setIndexingJob] = useState<SidekickIndexingJob | null>(
     null,
   );
 

@@ -1,4 +1,4 @@
-import { id, init, InstantError } from '@sidekickdb/admin';
+import { id, init, SidekickError } from '@sidekickdb/admin';
 
 const apiURI =
   process.env.NEXT_PUBLIC_SIDEKICK_API_URI || 'http://localhost:8888';
@@ -44,7 +44,7 @@ export const POST = async (req: Request) => {
     const status = webhookConfig?.[0]?.nextStatusCode ?? 200;
     return Response.json({ ok: status === 200, status }, { status });
   } catch (err) {
-    if (err instanceof InstantError) {
+    if (err instanceof SidekickError) {
       console.warn('[webhooks] rejected', err.message, err.hint);
       return Response.json(
         { ok: false, error: err.message, details: err.hint },

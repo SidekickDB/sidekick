@@ -1,4 +1,4 @@
-import { PlatformApi as InstantPlatformApi } from '@sidekickdb/platform';
+import { PlatformApi as SidekickPlatformApi } from '@sidekickdb/platform';
 import { Data, Effect } from 'effect';
 import { getBaseUrl } from '../lib/http.ts';
 
@@ -8,11 +8,11 @@ export class PlatformApiError extends Data.TaggedError('PlatformApiError')<{
 }> {}
 
 export class PlatformApi extends Effect.Service<PlatformApi>()(
-  'instant-cli/new/context/platformApi',
+  'sidekick-cli/new/context/platformApi',
   {
     effect: Effect.gen(function* () {
       const origin = yield* getBaseUrl;
-      const apiClient = new InstantPlatformApi({
+      const apiClient = new SidekickPlatformApi({
         apiURI: origin,
       });
 

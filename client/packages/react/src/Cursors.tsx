@@ -5,7 +5,7 @@ import {
   type TouchEvent,
   type CSSProperties,
 } from 'react';
-import { type InstantReactRoom } from '@sidekickdb/react-common';
+import { type SidekickReactRoom } from '@sidekickdb/react-common';
 import type { RoomSchemaShape } from '@sidekickdb/core';
 
 export function Cursors<
@@ -24,7 +24,7 @@ export function Cursors<
   zIndex,
 }: {
   spaceId?: string;
-  room: InstantReactRoom<any, RoomSchema, RoomType>;
+  room: SidekickReactRoom<any, RoomSchema, RoomType>;
   style?: React.CSSProperties;
   userCursorColor?: string;
   as?: any;

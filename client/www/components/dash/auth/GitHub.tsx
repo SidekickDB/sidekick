@@ -11,8 +11,8 @@ import {
 } from '@/components/ui';
 import { TokenContext } from '@/lib/contexts';
 import {
-  InstantApp,
-  InstantIssue,
+  SidekickApp,
+  SidekickIssue,
   OAuthClient,
   OAuthServiceProvider,
 } from '@/lib/types';
@@ -25,7 +25,7 @@ import {
   OAuthCredentialsEditor,
 } from './shared';
 import { errorToast } from '@/lib/toast';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 
 import { useDarkMode } from '../DarkModeToggle';
 import { defaultOAuthCallbackURL } from '@/lib/config';
@@ -49,7 +49,7 @@ export function AddGitHubClientForm({
   onCancel,
   usedClientNames,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   provider: OAuthServiceProvider;
   onAddClient: (client: OAuthClient) => void;
   onCancel: () => void;
@@ -102,7 +102,7 @@ export function AddGitHubClientForm({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) || 'Error creating client.';
+        messageFromSidekickError(e as SidekickIssue) || 'Error creating client.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
       setIsLoading(false);
@@ -196,7 +196,7 @@ export function GitHubClient({
   client,
   onUpdateClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   onUpdateClient: (client: OAuthClient) => void;
 }) {

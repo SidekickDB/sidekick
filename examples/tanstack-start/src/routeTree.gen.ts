@@ -11,7 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ApiInstantRouteImport } from './routes/api/instant'
+import { Route as ApiSidekickRouteImport } from './routes/api/sidekick'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -23,40 +23,40 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiInstantRoute = ApiInstantRouteImport.update({
-  id: '/api/instant',
-  path: '/api/instant',
+const ApiSidekickRoute = ApiSidekickRouteImport.update({
+  id: '/api/sidekick',
+  path: '/api/sidekick',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/api/instant': typeof ApiInstantRoute
+  '/api/sidekick': typeof ApiSidekickRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/api/instant': typeof ApiInstantRoute
+  '/api/sidekick': typeof ApiSidekickRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/api/instant': typeof ApiInstantRoute
+  '/api/sidekick': typeof ApiSidekickRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/api/instant'
+  fullPaths: '/' | '/login' | '/api/sidekick'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/api/instant'
-  id: '__root__' | '/' | '/login' | '/api/instant'
+  to: '/' | '/login' | '/api/sidekick'
+  id: '__root__' | '/' | '/login' | '/api/sidekick'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
-  ApiInstantRoute: typeof ApiInstantRoute
+  ApiSidekickRoute: typeof ApiSidekickRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,11 +75,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/instant': {
-      id: '/api/instant'
-      path: '/api/instant'
-      fullPath: '/api/instant'
-      preLoaderRoute: typeof ApiInstantRouteImport
+    '/api/sidekick': {
+      id: '/api/sidekick'
+      path: '/api/sidekick'
+      fullPath: '/api/sidekick'
+      preLoaderRoute: typeof ApiSidekickRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -88,7 +88,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
-  ApiInstantRoute: ApiInstantRoute,
+  ApiSidekickRoute: ApiSidekickRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,6 +1,6 @@
 import { validate as isUuid } from 'uuid';
 import { demoConfig } from '@/lib/config';
-import { InstantApp } from '@/lib/types';
+import { SidekickApp } from '@/lib/types';
 
 export const recipesAppIdStorageKey = 'recipes-appId';
 
@@ -10,7 +10,7 @@ export const provisionErrorMessage =
 const defaultAppTitle = 'Instant Example App';
 
 type EphemeralAppResult =
-  | { ok: true; json: { app: InstantApp } }
+  | { ok: true; json: { app: SidekickApp } }
   | { ok: false; json: null };
 
 export async function provisionEphemeralApp(): Promise<EphemeralAppResult> {
@@ -24,7 +24,7 @@ export async function provisionEphemeralApp(): Promise<EphemeralAppResult> {
         title: defaultAppTitle,
       }),
     });
-    const json: { app: InstantApp } = await r.json();
+    const json: { app: SidekickApp } = await r.json();
     return r.ok ? { ok: true, json } : { ok: false, json: null };
   } catch {
     return { ok: false, json: null };
@@ -45,7 +45,7 @@ export async function verifyEphemeralApp({
         'Content-Type': 'application/json',
       },
     });
-    const json: { app: InstantApp } = await r.json();
+    const json: { app: SidekickApp } = await r.json();
     return r.ok ? { ok: true, json } : { ok: false, json: null };
   } catch {
     return { ok: false, json: null };

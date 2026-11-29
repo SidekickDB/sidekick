@@ -1,7 +1,7 @@
 import {
   coerceQuery,
   QueryValidationError,
-  type InstantCoreDatabase,
+  type SidekickCoreDatabase,
   type ValidQuery,
 } from './index.ts';
 import {
@@ -10,7 +10,7 @@ import {
   Cursor,
   Order,
 } from './queryTypes.ts';
-import { InstantSchemaDef } from './schemaTypes.ts';
+import { SidekickSchemaDef } from './schemaTypes.ts';
 import { assert } from './utils/error.ts';
 
 //   Example for {order: {value: "asc"}}
@@ -111,7 +111,7 @@ const readCanLoadNextPage = (forwardChunks: Map<string, Chunk>) => {
 };
 
 const reverseOrder = <
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Entity extends keyof Schema['entities'],
 >(
   order?: Order<Schema, Entity>,
@@ -133,7 +133,7 @@ const reverseOrder = <
 };
 
 const resolveOrder = <
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Entity extends keyof Schema['entities'],
 >(
   order?: Order<Schema, Entity>,
@@ -169,7 +169,7 @@ const normalizeChunks = (
 const PRE_BOOTSTRAP_CURSOR: Cursor = ['bootstrap', 'bootstrap', 'bootstrap', 1];
 
 export type InfiniteQueryCallbackResponse<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Query extends Record<string, any>,
   UseDatesLocal extends boolean,
 > =
@@ -185,11 +185,11 @@ export type InfiniteQueryCallbackResponse<
     };
 
 export const subscribeInfiniteQuery = <
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean,
 >(
-  db: InstantCoreDatabase<Schema, UseDates>,
+  db: SidekickCoreDatabase<Schema, UseDates>,
   fullQuery: Q,
   cb: (resp: InfiniteQueryCallbackResponse<Schema, Q, UseDates>) => void,
   opts?: InstaQLOptions,
@@ -526,11 +526,11 @@ export const subscribeInfiniteQuery = <
 };
 
 export const getInfiniteQueryInitialSnapshot = <
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean,
 >(
-  db: InstantCoreDatabase<Schema, UseDates>,
+  db: SidekickCoreDatabase<Schema, UseDates>,
   fullQuery: Q | null,
   opts?: InstaQLOptions,
 ):

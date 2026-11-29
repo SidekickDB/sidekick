@@ -16,7 +16,7 @@ function CustomCursor({ name }: { name: string }) {
   );
 }
 
-export default function InstantCursors() {
+export default function SidekickCursors() {
   const db = useRecipeDB();
   const room = db.room('cursors-example', '124');
   const userId = useRef(id()).current;

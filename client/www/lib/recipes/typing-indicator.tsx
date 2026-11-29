@@ -2,7 +2,7 @@ import { id } from '@sidekickdb/react';
 import { useRecipeDB } from './db';
 import { useRef } from 'react';
 
-export default function InstantTypingIndicator() {
+export default function SidekickTypingIndicator() {
   const db = useRecipeDB();
   const room = db.room('typing-indicator-example', '1234');
   const userId = useRef(id()).current;

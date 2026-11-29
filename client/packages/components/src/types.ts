@@ -56,9 +56,9 @@ export const relationshipConstraintsInverse: Record<string, RelationshipKinds> =
   );
 // COPIED FROM www/lib/types!!!!!!!!!!! LOOK OUT
 
-import { InstantIssue } from '@sidekickdb/core';
+import { SidekickIssue } from '@sidekickdb/core';
 
-export type InstantApp = {
+export type SidekickApp = {
   id: string;
   pro: boolean;
   title: string;
@@ -66,8 +66,8 @@ export type InstantApp = {
   admin_token: string;
   rules: object | null;
   user_app_role: 'owner' | 'admin' | 'collaborator';
-  members: InstantMember[] | null;
-  invites: InstantAppInvite | null;
+  members: SidekickMember[] | null;
+  invites: SidekickAppInvite | null;
   magic_code_email_template: {
     id: string;
     name: string;
@@ -78,13 +78,13 @@ export type InstantApp = {
   org: { id: string; title: string } | null;
 };
 
-export type InstantMember = {
+export type SidekickMember = {
   id: string;
   email: string;
   role: 'admin' | 'collaborator';
 };
 
-type InstantMemberInvite = {
+type SidekickMemberInvite = {
   id: string;
   type: 'app' | 'org';
   foreign_key: string;
@@ -93,7 +93,7 @@ type InstantMemberInvite = {
   inviter_email: string;
 };
 
-export type InstantAppInvite = {
+export type SidekickAppInvite = {
   id: string;
   email: string;
   status: 'pending' | 'accepted' | 'revoked';
@@ -102,7 +102,7 @@ export type InstantAppInvite = {
   expired: boolean;
 }[];
 
-export type InstantIndexingJobInvalidTriple = {
+export type SidekickIndexingJobInvalidTriple = {
   entity_id: string;
   value: any;
   json_type:
@@ -114,7 +114,7 @@ export type InstantIndexingJobInvalidTriple = {
     | 'array'
     | 'date';
 };
-export type InstantIndexingJob = {
+export type SidekickIndexingJob = {
   id: string;
   app_id: string;
   attr_id: string;
@@ -151,7 +151,7 @@ export type InstantIndexingJob = {
   updated_at: string;
   done_at: string;
   invalid_unique_value: any;
-  invalid_triples_sample: InstantIndexingJobInvalidTriple[] | null | undefined;
+  invalid_triples_sample: SidekickIndexingJobInvalidTriple[] | null | undefined;
 };
 
 export type OrgSummary = {
@@ -163,8 +163,8 @@ export type OrgSummary = {
 };
 
 export type DashResponse = {
-  apps: InstantApp[];
-  invites?: InstantMemberInvite[];
+  apps: SidekickApp[];
+  invites?: SidekickMemberInvite[];
   user: {
     email: string;
     id: string;
@@ -324,8 +324,8 @@ export type OAuthAppsResponse = {
   apps: OAuthApp[];
 };
 
-// re-export InstantIssue from the core library
-export { type InstantIssue };
+// re-export SidekickIssue from the core library
+export { type SidekickIssue };
 
 export type HasDefault<T> = {
   user: T | undefined;

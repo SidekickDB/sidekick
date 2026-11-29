@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createInstantRouteHandler } from "@sidekickdb/react";
+import { createSidekickRouteHandler } from "@sidekickdb/react";
 
 const appId = process.env.VITE_SIDEKICK_APP_ID!;
 
-const handler = createInstantRouteHandler({
+const handler = createSidekickRouteHandler({
   appId,
 });
 
-export const Route = createFileRoute("/api/instant")({
+export const Route = createFileRoute("/api/sidekick")({
   server: {
     handlers: {
       POST: async ({ request }) => {

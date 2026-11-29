@@ -1,7 +1,7 @@
 import useSWR from 'swr';
 import { APIResponse, optimisticUpdate, useAuthToken } from '../auth';
 import config from '../config';
-import { InstantApp } from '../types';
+import { SidekickApp } from '../types';
 import { useDashFetch } from './useDashFetch';
 import { Role } from '@/pages/dash';
 
@@ -16,7 +16,7 @@ export type OrgInvite = {
 
 type ApiOrgResponse = {
   id: string;
-  apps: InstantApp[];
+  apps: SidekickApp[];
   org: {
     id: string;
     title: string;
@@ -37,7 +37,7 @@ export type OrgWorkspace = {
   type: 'org';
 } & ApiOrgResponse;
 
-export type Workspace = { type: 'personal'; apps: InstantApp[] } | OrgWorkspace;
+export type Workspace = { type: 'personal'; apps: SidekickApp[] } | OrgWorkspace;
 
 const getOrgDetails = async (params: {
   orgId: string;

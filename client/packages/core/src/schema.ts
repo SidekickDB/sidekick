@@ -1,7 +1,7 @@
 import {
   EntityDef,
   DataAttrDef,
-  InstantSchemaDef,
+  SidekickSchemaDef,
   type EntitiesDef,
   type AttrsDefs,
   type EntitiesWithLinks,
@@ -31,7 +31,7 @@ function graph<
   EntitiesWithoutLinks extends EntitiesDef,
   const Links extends LinksDef<EntitiesWithoutLinks>,
 >(entities: EntitiesWithoutLinks, links: Links) {
-  return new InstantSchemaDef(
+  return new SidekickSchemaDef(
     enrichEntitiesWithLinks<EntitiesWithoutLinks, Links>(entities, links),
     // (XXX): LinksDef<any> stems from TypeScript’s inability to reconcile the
     // type EntitiesWithLinks<EntitiesWithoutLinks, Links> with
@@ -167,7 +167,7 @@ function schema<
 }) {
   const linksDef = (links ?? {}) as Links;
   const roomsDef = (rooms ?? {}) as Rooms;
-  return new InstantSchemaDef(
+  return new SidekickSchemaDef(
     enrichEntitiesWithLinks<EntitiesWithoutLinks, Links>(entities, linksDef),
     // (XXX): LinksDef<any> stems from TypeScript's inability to reconcile the
     // type EntitiesWithLinks<EntitiesWithoutLinks, Links> with

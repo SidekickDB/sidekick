@@ -31,7 +31,7 @@ The client directory is a pnpm monorepo managed with Turbo. It contains the Side
 
 ### Framework SDKs
 
-- **`react/`** (`@sidekickdb/react`) - React hooks and components. Includes Next.js SSR support via `/next-ssr` export (`HydrationStreamProvider`, `InstantNextDatabase`, `InstantSuspenseProvider`).
+- **`react/`** (`@sidekickdb/react`) - React hooks and components. Includes Next.js SSR support via `/next-ssr` export (`HydrationStreamProvider`, `SidekickNextDatabase`, `SidekickSuspenseProvider`).
 - **`react-common/`** (`@sidekickdb/react-common`) - Shared hooks/logic between React and React Native.
 - **`react-native/`** (`@sidekickdb/react-native`) - React Native client with AsyncStorage and NetInfo integration.
 - **`react-native-mmkv/`** (`@sidekickdb/react-native-mmkv`) - MMKV storage adapter for React Native.

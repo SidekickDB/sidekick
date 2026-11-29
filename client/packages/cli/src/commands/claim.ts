@@ -3,14 +3,14 @@ import chalk from 'chalk';
 import { Effect } from 'effect';
 import { CurrentApp } from '../context/currentApp.ts';
 import { BadArgsError } from '../errors.ts';
-import { InstantHttpAuthed } from '../lib/http.ts';
+import { SidekickHttpAuthed } from '../lib/http.ts';
 
 export const claimCommand = Effect.gen(function* () {
   const { appId, adminToken } = yield* CurrentApp;
 
   yield* Effect.log(`Found app: ${appId}`);
 
-  const http = yield* InstantHttpAuthed;
+  const http = yield* SidekickHttpAuthed;
 
   if (!adminToken) {
     return yield* BadArgsError.make({ message: 'Missing app admin token' });

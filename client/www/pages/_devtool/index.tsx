@@ -1,6 +1,6 @@
 import { TokenContext } from '@/lib/contexts';
 import { successToast } from '@/lib/toast';
-import { InstantApp } from '@/lib/types';
+import { SidekickApp } from '@/lib/types';
 import config from '@/lib/config';
 import { useSchemaQuery } from '@/lib/hooks/explorer';
 import { jsonFetch } from '@/lib/fetch';
@@ -33,7 +33,7 @@ import {
 } from '@/components/dash/MainDashLayout';
 import { Explorer } from '@sidekickdb/components';
 
-type InstantReactClient = ReturnType<typeof init>;
+type SidekickReactClient = ReturnType<typeof init>;
 
 const Devtool = asClientOnlyPage(DevtoolComp);
 
@@ -193,7 +193,7 @@ function DevtoolWithData({
       }
     | {
         state: 'ready';
-        db: InstantReactClient;
+        db: SidekickReactClient;
       }
   >({ state: 'pending' });
 
@@ -387,7 +387,7 @@ function DevtoolWindow({
   app,
   children,
 }: {
-  app?: InstantApp;
+  app?: SidekickApp;
   children: React.ReactNode;
 }) {
   const isLocalHost =
@@ -452,8 +452,8 @@ function DevtoolContent({
   adminToken,
   dashResponse,
 }: {
-  connection: { state: 'ready'; db: InstantReactClient };
-  app: InstantApp;
+  connection: { state: 'ready'; db: SidekickReactClient };
+  app: SidekickApp;
   appId: string;
   adminToken: string;
   tab: string;
@@ -507,7 +507,7 @@ function Admin({
   app,
 }: {
   dashResponse: FetchedDash;
-  app: InstantApp;
+  app: SidekickApp;
 }) {
   const token = useContext(TokenContext);
   const [clearAppOk, updateClearAppOk] = useState(false);

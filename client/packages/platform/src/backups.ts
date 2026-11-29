@@ -1,4 +1,4 @@
-import { InstantAPIError, version as coreVersion } from '@sidekickdb/core';
+import { SidekickAPIError, version as coreVersion } from '@sidekickdb/core';
 import type { WithAuth } from '@sidekickdb/webhooks';
 import version from './version.ts';
 import {
@@ -137,12 +137,12 @@ function authHeaders(token: string): Record<string, string> {
   };
 }
 
-async function apiError(res: Response): Promise<InstantAPIError> {
+async function apiError(res: Response): Promise<SidekickAPIError> {
   const body = await res.text();
   try {
-    return new InstantAPIError({ status: res.status, body: JSON.parse(body) });
+    return new SidekickAPIError({ status: res.status, body: JSON.parse(body) });
   } catch (_e) {
-    return new InstantAPIError({
+    return new SidekickAPIError({
       status: res.status,
       body: { type: undefined, message: body },
     });

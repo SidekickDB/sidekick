@@ -1,6 +1,6 @@
 import type {
-  InstantReactWebDatabase,
-  InstantUnknownSchema,
+  SidekickReactWebDatabase,
+  SidekickUnknownSchema,
 } from '@sidekickdb/react';
 
-export type InstantDB = InstantReactWebDatabase<InstantUnknownSchema>;
+export type InstantDB = SidekickReactWebDatabase<SidekickUnknownSchema>;

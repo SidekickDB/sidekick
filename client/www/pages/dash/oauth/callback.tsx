@@ -3,9 +3,9 @@ import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { Button, Content, ScreenHeading } from '@/components/ui';
 import { exchangeOAuthCodeForToken } from '@/lib/auth';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import config, { cliOauthParamName } from '@/lib/config';
-import { InstantIssue } from '@/lib/types';
+import { SidekickIssue } from '@/lib/types';
 import { usePostHog } from 'posthog-js/react';
 import { Toaster } from '@sidekickdb/components';
 import { useDarkMode } from '@/components/dash/DarkModeToggle';
@@ -140,7 +140,7 @@ export default function OAuthCallback() {
             router.push(finalPath);
           })
           .catch((res) => {
-            const error = messageFromInstantError(res as InstantIssue);
+            const error = messageFromSidekickError(res as SidekickIssue);
 
             setState({
               type: 'error',

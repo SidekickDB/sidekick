@@ -2,7 +2,7 @@ import { test, expect, describe, vi, beforeEach } from 'vitest';
 import { Effect, Layer, Logger } from 'effect';
 import { GlobalOpts } from '../src/context/globalOpts.ts';
 import { CurrentApp } from '../src/context/currentApp.ts';
-import { InstantHttpAuthed } from '../src/lib/http.ts';
+import { SidekickHttpAuthed } from '../src/lib/http.ts';
 
 // -- mocks --
 
@@ -74,7 +74,7 @@ const { authOriginListCmd } = await import(
 
 let logs: string[] = [];
 
-type TestContext = GlobalOpts | CurrentApp | InstantHttpAuthed;
+type TestContext = GlobalOpts | CurrentApp | SidekickHttpAuthed;
 
 const run = (
   cmd: Effect.Effect<void, any, TestContext>,
@@ -86,7 +86,7 @@ const run = (
         Layer.mergeAll(
           Layer.succeed(GlobalOpts, { yes }),
           Layer.succeed(CurrentApp, { appId: 'test-app', source: 'env' }),
-          Layer.succeed(InstantHttpAuthed, {} as any),
+          Layer.succeed(SidekickHttpAuthed, {} as any),
           Logger.replace(
             Logger.defaultLogger,
             Logger.make(({ message }) => {

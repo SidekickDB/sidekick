@@ -3,12 +3,12 @@
 
 import type {
   Cursor,
-  InstantObject,
+  SidekickObject,
   InstaQLParams,
   InstaQLResponse,
   ValidQuery,
 } from './queryTypes.ts';
-import { InstantUnknownSchema } from './schemaTypes.ts';
+import { SidekickUnknownSchema } from './schemaTypes.ts';
 
 /**
  * The purpose of these sanity checks:
@@ -20,9 +20,9 @@ import { InstantUnknownSchema } from './schemaTypes.ts';
  *  * the api is more vebose than this
  */
 
-export function dummyQuery<Q extends ValidQuery<Q, InstantUnknownSchema>>(
+export function dummyQuery<Q extends ValidQuery<Q, SidekickUnknownSchema>>(
   _query: Q,
-): InstaQLResponse<InstantUnknownSchema, Q> {
+): InstaQLResponse<SidekickUnknownSchema, Q> {
   return 1 as any;
 }
 
@@ -172,12 +172,12 @@ const sanityCheckQueries = () => {
 };
 const sanityCheckSchemalessResponses = () => {
   // Simple Response
-  const r1: { users: InstantObject[] } = dummyQuery({ users: {} });
+  const r1: { users: SidekickObject[] } = dummyQuery({ users: {} });
   // Nested Response
-  const r2: { users: ({ posts: InstantObject[] } & InstantObject)[] } =
+  const r2: { users: ({ posts: SidekickObject[] } & SidekickObject)[] } =
     dummyQuery({ users: { posts: {} } });
   // $ are ignored
-  const r3: { users: ({ posts: InstantObject[] } & InstantObject)[] } =
+  const r3: { users: ({ posts: SidekickObject[] } & SidekickObject)[] } =
     dummyQuery({
       users: {
         $: { where: { foo: 1 } },

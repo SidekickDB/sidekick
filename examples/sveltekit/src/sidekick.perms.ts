@@ -1,6 +1,6 @@
 // Docs: https://sidekickdb.co/docs/permissions
 
-import type { InstantRules } from "@sidekickdb/svelte";
+import type { SidekickRules } from "@sidekickdb/svelte";
 
 const rules = {
   /**
@@ -19,6 +19,6 @@ const rules = {
    *   bind: {"isOwner": "auth.id != null && auth.id == data.ownerId"},
    * },
    */
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;

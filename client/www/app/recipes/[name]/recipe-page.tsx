@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  InstantReactWebDatabase,
-  InstantUnknownSchema,
+  SidekickReactWebDatabase,
+  SidekickUnknownSchema,
   init,
 } from '@sidekickdb/react';
 import { Toaster } from '@sidekickdb/components';
@@ -21,7 +21,7 @@ import {
   provisionErrorMessage,
 } from '@/lib/recipes/ephemeralApp';
 
-type InstantDB = InstantReactWebDatabase<InstantUnknownSchema>;
+type InstantDB = SidekickReactWebDatabase<SidekickUnknownSchema>;
 
 export default function RecipePage({ name }: { name: string }) {
   return (

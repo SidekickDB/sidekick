@@ -102,7 +102,7 @@ The one-liner for handling an incoming webhook. It:
 Pass it a Web [`Request`](https://developer.mozilla.org/en-US/docs/Web/API/Request) (Next.js App Router, Cloudflare Workers, Deno, Bun, Hono, etc.):
 
 ```ts
-// app/api/instant-webhook/route.ts
+// app/api/sidekick-webhook/route.ts
 import { init } from '@sidekickdb/admin';
 import schema from '@/sidekick.schema';
 
@@ -150,7 +150,7 @@ The adapter picks up the raw body from, in order: `opts.body`, `req.rawBody`, `r
 Next.js Pages Router:
 
 ```ts
-// pages/api/instant-webhook.ts
+// pages/api/sidekick-webhook.ts
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 export const config = { api: { bodyParser: false } };

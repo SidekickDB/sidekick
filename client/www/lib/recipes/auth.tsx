@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useRecipeDB } from './db';
 
-export default function InstantAuth() {
+export default function SidekickAuth() {
   const db = useRecipeDB();
 
   return (

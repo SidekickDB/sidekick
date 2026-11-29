@@ -92,7 +92,7 @@ function autoTransform(code: string): string {
   const lines = code.split('\n');
   const result: string[] = [];
   let lastImportIndex = -1;
-  let hasInstantImport = false;
+  let hasSidekickImport = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -110,7 +110,7 @@ function autoTransform(code: string): string {
 
     // Add `init` to @sidekickdb/react import
     if (trimmed.match(/^import\s+\{.*\}\s+from\s+['"]@sidekickdb\/react['"]/)) {
-      hasInstantImport = true;
+      hasSidekickImport = true;
       const replaced = line.replace(
         /import\s+\{([^}]+)\}\s+from\s+(['"]@sidekickdb\/react['"])/,
         (match, imports, from) => {
@@ -141,7 +141,7 @@ function autoTransform(code: string): string {
   }
 
   // If no @sidekickdb/react import was found, add one
-  if (!hasInstantImport && lastImportIndex >= 0) {
+  if (!hasSidekickImport && lastImportIndex >= 0) {
     result.splice(
       lastImportIndex + 1,
       0,

@@ -1,7 +1,7 @@
 import { Effect, Option, Schema } from 'effect';
 import jsonDiff from 'json-diff';
 import { readLocalPermsFile } from '../old.js';
-import { InstantHttpAuthed, withCommand } from './http.ts';
+import { SidekickHttpAuthed, withCommand } from './http.ts';
 import {
   HttpClient,
   HttpClientRequest,
@@ -28,7 +28,7 @@ export const pushPerms = Effect.gen(function* () {
   yield* failOnOldConfigFiles(['perms']);
   yield* Effect.log('Planning perms...');
   const { appId } = yield* CurrentApp;
-  const http = yield* InstantHttpAuthed;
+  const http = yield* SidekickHttpAuthed;
 
   const permsFile = yield* Effect.tryPromise(readLocalPermsFile).pipe(
     Effect.flatMap(Option.fromNullable),

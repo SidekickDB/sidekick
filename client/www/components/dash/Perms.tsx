@@ -24,9 +24,9 @@ import { TokenContext } from '@/lib/contexts';
 import { useTokenFetch } from '@/lib/auth';
 import { jsonFetch } from '@/lib/fetch';
 import { errorToast, successToast } from '@/lib/toast';
-import { InstantApp, SchemaNamespace } from '@/lib/types';
+import { SidekickApp, SchemaNamespace } from '@/lib/types';
 import { HomeButton } from '@/pages/dash';
-import { InstantReactWebDatabase } from '@sidekickdb/react';
+import { SidekickReactWebDatabase } from '@sidekickdb/react';
 import { FetchedDash, useFetchedDash } from './MainDashLayout';
 import permsJsonSchema from '@/lib/permsJsonSchema';
 import { useDarkMode } from './DarkModeToggle';
@@ -43,8 +43,8 @@ export function Perms({
   db,
   namespaces,
 }: {
-  app: InstantApp;
-  db: InstantReactWebDatabase<any>;
+  app: SidekickApp;
+  db: SidekickReactWebDatabase<any>;
   namespaces: SchemaNamespace[] | null;
 }) {
   const [errorRes, setErrorRes] = useState<{

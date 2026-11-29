@@ -1,4 +1,4 @@
-import { init, InstantError } from '@sidekickdb/admin';
+import { init, SidekickError } from '@sidekickdb/admin';
 
 const API_URI =
   process.env.SIDEKICK_WEBHOOKS_API_URI || 'https://api.instantdb.com';
@@ -187,7 +187,7 @@ export const POST = async (req: Request) => {
     await db.webhooks.processRequest(handlers, req);
     return Response.json({ ok: true });
   } catch (err) {
-    if (err instanceof InstantError) {
+    if (err instanceof SidekickError) {
       console.warn('[webhooks/config] rejected', err.message, err.hint);
       return Response.json(
         { ok: false, error: err.message, details: err.hint },

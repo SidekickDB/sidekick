@@ -1,7 +1,7 @@
 import { useRecipeDB } from './db';
 import { RefObject, createRef, useRef } from 'react';
 
-export default function InstantTopics() {
+export default function SidekickTopics() {
   const db = useRecipeDB();
   const room = db.room('topics-example', '123');
   const publishEmoji = db.rooms.usePublishTopic(room, 'emoji');

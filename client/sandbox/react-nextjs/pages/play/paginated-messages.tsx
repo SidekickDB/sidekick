@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { id, i, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { id, i, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import EphemeralAppPage from '../../components/EphemeralAppPage';
 
 const schema = i.schema({
@@ -17,7 +17,7 @@ type CursorPagination =
   | { first: number; after?: [string, string, any, number] }
   | { last: number; before?: [string, string, any, number] };
 
-function Messages({ db }: { db: InstantReactAbstractDatabase<typeof schema> }) {
+function Messages({ db }: { db: SidekickReactAbstractDatabase<typeof schema> }) {
   const [page, setPage] = useState(1);
   const [inputValue, setInputValue] = useState('');
   const [cursors, setCursors] = useState<CursorPagination>({ first: pageSize });

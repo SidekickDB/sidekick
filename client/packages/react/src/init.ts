@@ -1,10 +1,10 @@
 import type {
-  InstantConfig,
-  InstantSchemaDef,
-  InstantUnknownSchema,
+  SidekickConfig,
+  SidekickSchemaDef,
+  SidekickUnknownSchema,
 } from '@sidekickdb/core';
 
-import InstantReactWebDatabase from './InstantReactWebDatabase.ts';
+import SidekickReactWebDatabase from './SidekickReactWebDatabase.ts';
 import version from './version.ts';
 
 /**
@@ -28,23 +28,23 @@ import version from './version.ts';
  *  // To learn more: https://sidekickdb.co/docs/modeling-data
  */
 export function init<
-  Schema extends InstantSchemaDef<any, any, any> = InstantUnknownSchema,
+  Schema extends SidekickSchemaDef<any, any, any> = SidekickUnknownSchema,
   UseDates extends boolean = false,
 >(
   // Allows config with missing `useDateObjects`, but keeps `UseDates`
-  // as a non-nullable in the InstantConfig type.
-  config: Omit<InstantConfig<Schema, UseDates>, 'useDateObjects'> & {
+  // as a non-nullable in the SidekickConfig type.
+  config: Omit<SidekickConfig<Schema, UseDates>, 'useDateObjects'> & {
     useDateObjects?: UseDates;
   },
-): InstantReactWebDatabase<Schema, UseDates, InstantConfig<Schema, UseDates>> {
+): SidekickReactWebDatabase<Schema, UseDates, SidekickConfig<Schema, UseDates>> {
   const configStrict = {
     ...config,
     useDateObjects: (config.useDateObjects ?? false) as UseDates,
   };
-  return new InstantReactWebDatabase<
+  return new SidekickReactWebDatabase<
     Schema,
     UseDates,
-    InstantConfig<Schema, UseDates>
+    SidekickConfig<Schema, UseDates>
   >(configStrict, {
     '@sidekickdb/react': version,
   });

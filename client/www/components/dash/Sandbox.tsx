@@ -1,5 +1,5 @@
 import { id, init as initAdmin, lookup, tx } from '@sidekickdb/admin';
-import { init as initCore, InstantUnknownSchema } from '@sidekickdb/core';
+import { init as initCore, SidekickUnknownSchema } from '@sidekickdb/core';
 import Json from '@uiw/react-json-view';
 import { darkTheme } from '@uiw/react-json-view/dark';
 import { lightTheme } from '@uiw/react-json-view/light';
@@ -17,7 +17,7 @@ import {
 import config from '@/lib/config';
 import useLocalStorage from '@/lib/hooks/useLocalStorage';
 import { attrsToSchema, dbAttrsToExplorerSchema } from '@/lib/schema';
-import { DBAttr, InstantApp, SchemaNamespace } from '@/lib/types';
+import { DBAttr, SidekickApp, SchemaNamespace } from '@/lib/types';
 import {
   Combobox,
   ComboboxInput,
@@ -31,7 +31,7 @@ import {
   PlusIcon,
   TrashIcon,
 } from '@heroicons/react/24/outline';
-import { InstantReactWebDatabase } from '@sidekickdb/react';
+import { SidekickReactWebDatabase } from '@sidekickdb/react';
 import { Editor, Monaco, type OnMount } from '@monaco-editor/react';
 
 import clsx from 'clsx';
@@ -47,10 +47,10 @@ import { useDarkMode } from './DarkModeToggle';
 import { Save } from 'lucide-react';
 import { infoToast, errorToast } from '@/lib/toast';
 import { useSavedQueryState } from '@/lib/hooks/useSavedQueryState';
-import { addInstantLibs } from '@/lib/monaco';
+import { addSidekickLibs } from '@/lib/monaco';
 import { parsePermsJSON } from '@/lib/parsePermsJSON';
 import {
-  apiSchemaToInstantSchemaDef,
+  apiSchemaToSidekickSchemaDef,
   generateSchemaTypescriptFile,
 } from '@sidekickdb/platform';
 import permsJsonSchema from '@/lib/permsJsonSchema';
@@ -88,8 +88,8 @@ export function Sandbox({
   attrs,
   namespaces,
 }: {
-  app: InstantApp;
-  db: InstantReactWebDatabase<any>;
+  app: SidekickApp;
+  db: SidekickReactWebDatabase<any>;
   attrs: Record<string, DBAttr> | null;
   namespaces: SchemaNamespace[] | null;
 }) {
@@ -769,7 +769,7 @@ export function Sandbox({
                     );
 
                     // Load better types
-                    await addInstantLibs(monaco);
+                    await addSidekickLibs(monaco);
 
                     monacoRef.current = monaco;
                     setIsMonacoLoaded(true);
@@ -1181,7 +1181,7 @@ function EmailInput({
   setEmail,
   onEnter,
 }: {
-  db: InstantReactWebDatabase<InstantUnknownSchema>;
+  db: SidekickReactWebDatabase<SidekickUnknownSchema>;
   email: string;
   setEmail: (email: string) => void;
   onEnter: () => void;
@@ -1328,10 +1328,10 @@ const baseTsTypes = /* ts */ `
 type InstantDB = {
   transact: (steps) => Promise<number>;
   query: (iql, opts?: { ruleParams?: Record<string, any> }) => Promise<any>;
-  tx: InstantTx;
+  tx: SidekickTx;
 };
 
-type InstantTx = {
+type SidekickTx = {
   [namespace: string]: {
     [id: string]: {
       create: (v: Record<string, any>) => any;
@@ -1350,7 +1350,7 @@ type InstantTx = {
 
 declare global {
   var db: InstantDB;
-  var tx: InstantTx;
+  var tx: SidekickTx;
   function id(): string;
   function lookup(key: string, value: string): string;
 }
@@ -1360,7 +1360,7 @@ export {};
 
 // Generates the `sidekick.schema.ts` file from the attrs
 const schemaTs = (attrs: Record<string, DBAttr>) => {
-  const schema = apiSchemaToInstantSchemaDef(
+  const schema = apiSchemaToSidekickSchemaDef(
     attrsToSchema(Object.values(attrs)),
   );
 
@@ -1376,7 +1376,7 @@ import {
 } from '@sidekickdb/core';
 import schema, { type AppSchema } from './sidekick.schema';
 
-type InstantTx = TxChunk<AppSchema>;
+type SidekickTx = TxChunk<AppSchema>;
 
 type InstantDB = {
   query<Q extends ValidQuery<Q, AppSchema>>(
@@ -1386,12 +1386,12 @@ type InstantDB = {
   transact: (
     inputChunks: TransactionChunk<any, any> | TransactionChunk<any, any>[],
   ) => Promise<number>;
-  tx: InstantTx;
+  tx: SidekickTx;
 };
 
 declare global {
   var db: InstantDB;
-  var tx: InstantTx;
+  var tx: SidekickTx;
   function id(): string;
   function lookup(key: string, value: string): string;
 }

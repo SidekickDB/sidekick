@@ -1,20 +1,20 @@
 import { ComponentType } from 'react';
-import InstantTodos from '@/lib/recipes/todos';
-import InstantAuth from '@/lib/recipes/auth';
-import InstantCursors from '@/lib/recipes/cursors';
-import InstantCustomCursors from '@/lib/recipes/custom-cursors';
-import InstantTopics from '@/lib/recipes/reactions';
-import InstantTypingIndicator from '@/lib/recipes/typing-indicator';
-import InstantAvatarStack from '@/lib/recipes/avatar-stack';
-import InstantMergeTileGame from '@/lib/recipes/merge-tile-game';
+import SidekickTodos from '@/lib/recipes/todos';
+import SidekickAuth from '@/lib/recipes/auth';
+import SidekickCursors from '@/lib/recipes/cursors';
+import SidekickCustomCursors from '@/lib/recipes/custom-cursors';
+import SidekickTopics from '@/lib/recipes/reactions';
+import SidekickTypingIndicator from '@/lib/recipes/typing-indicator';
+import SidekickAvatarStack from '@/lib/recipes/avatar-stack';
+import SidekickMergeTileGame from '@/lib/recipes/merge-tile-game';
 
 export const recipeComponents: Record<string, ComponentType> = {
-  todos: InstantTodos,
-  auth: InstantAuth,
-  cursors: InstantCursors,
-  'custom-cursors': InstantCustomCursors,
-  reactions: InstantTopics,
-  'typing-indicator': InstantTypingIndicator,
-  'avatar-stack': InstantAvatarStack,
-  'merge-tile-game': InstantMergeTileGame,
+  todos: SidekickTodos,
+  auth: SidekickAuth,
+  cursors: SidekickCursors,
+  'custom-cursors': SidekickCustomCursors,
+  reactions: SidekickTopics,
+  'typing-indicator': SidekickTypingIndicator,
+  'avatar-stack': SidekickAvatarStack,
+  'merge-tile-game': SidekickMergeTileGame,
 };

@@ -279,7 +279,7 @@ const connectionLines = [
 ];
 
 // Centered at app vertical center (y=172)
-const instantToAppLines = ['M 325 165 L 545 165', 'M 325 180 L 545 180'];
+const sidekickToAppLines = ['M 325 165 L 545 165', 'M 325 180 L 545 180'];
 
 // ─── Component ──────────────────────────────────────────
 
@@ -319,7 +319,7 @@ export function ArchDiagramAnimated() {
   const linesOut = !isIdle;
   const isConverging = ['converge', 'instant', 'instant-lines'].includes(phase);
   const showInstant = ['instant', 'instant-lines'].includes(phase);
-  const showInstantLines = phase === 'instant-lines';
+  const showSidekickLines = phase === 'instant-lines';
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -329,14 +329,14 @@ export function ArchDiagramAnimated() {
         <motion.button
           onClick={isIdle ? activate : linesOut ? reset : undefined}
           animate={
-            showInstantLines
+            showSidekickLines
               ? { rotate: [0, -4, 4, -2, 2, 0], scale: [1, 1.08, 1] }
               : isIdle
                 ? { rotate: [0, -1.5, 1.5, -0.5, 0], scale: 1 }
                 : { rotate: 0, scale: 1 }
           }
           transition={
-            showInstantLines
+            showSidekickLines
               ? { duration: 0.6, ease: 'easeOut' }
               : isIdle
                 ? {
@@ -487,7 +487,7 @@ export function ArchDiagramAnimated() {
         </AnimatePresence>
 
         {/* Lines from the database to the app */}
-        {instantToAppLines.map((d, i) => (
+        {sidekickToAppLines.map((d, i) => (
           <path
             key={`instant-line-${i}`}
             d={d}
@@ -496,8 +496,8 @@ export function ArchDiagramAnimated() {
             strokeWidth={1.5}
             strokeLinejoin="round"
             style={{
-              opacity: showInstantLines ? 1 : 0,
-              transition: showInstantLines
+              opacity: showSidekickLines ? 1 : 0,
+              transition: showSidekickLines
                 ? `opacity 0.5s ease-out ${i * 0.1}s`
                 : 'opacity 0.3s ease-in',
             }}

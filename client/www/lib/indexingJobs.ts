@@ -1,6 +1,6 @@
 import useSWRSubscription from 'swr/subscription';
 import config from './config';
-import { CheckedDataType, InstantIndexingJob } from './types';
+import { CheckedDataType, SidekickIndexingJob } from './types';
 
 export async function createJob(
   {
@@ -11,11 +11,11 @@ export async function createJob(
   }: {
     appId: string;
     attrId: string;
-    jobType: InstantIndexingJob['job_type'];
+    jobType: SidekickIndexingJob['job_type'];
     checkedDataType?: CheckedDataType | null | undefined;
   },
   token: string,
-): Promise<InstantIndexingJob> {
+): Promise<SidekickIndexingJob> {
   const res = await fetch(`${config.apiURI}/dash/apps/${appId}/indexing-jobs`, {
     method: 'POST',
     headers: {
@@ -52,7 +52,7 @@ export function jobFetchLoop(appId: string, jobId: string, token: string) {
   };
 
   const start = async (
-    cb: (data: InstantIndexingJob | null, error?: Error) => void,
+    cb: (data: SidekickIndexingJob | null, error?: Error) => void,
   ) => {
     while (!stopped && !errored) {
       try {
@@ -78,8 +78,8 @@ export function jobFetchLoop(appId: string, jobId: string, token: string) {
 
   return {
     start: async (
-      cb: (data: InstantIndexingJob | null, error?: Error) => void,
-    ): Promise<InstantIndexingJob> => {
+      cb: (data: SidekickIndexingJob | null, error?: Error) => void,
+    ): Promise<SidekickIndexingJob> => {
       return start(cb);
     },
     stop: () => {
@@ -109,10 +109,10 @@ export function useJobSubscription({
   return { data, error };
 }
 
-export function jobIsErrored(job: InstantIndexingJob) {
+export function jobIsErrored(job: SidekickIndexingJob) {
   return job.job_status === 'errored';
 }
 
-export function jobIsCompleted(job: InstantIndexingJob) {
+export function jobIsCompleted(job: SidekickIndexingJob) {
   return job.job_status === 'completed' || job.job_status === 'errored';
 }
