@@ -57,7 +57,7 @@ sidekick.webhook-sender-test was left out; 124 a run timed out; 130
 interrupted.
 
 Measured on an Apple-silicon laptop (Docker in OrbStack, cache warm, setup
-included): whole suite about 2.5 minutes; --all-shards about 5 minutes; one
+included): whole suite about 3 minutes; --all-shards about 5 minutes; one
 small namespace under a minute. The first run also downloads the images and
 the dependencies into the cache volumes (about 11 minutes here).
 
@@ -290,7 +290,10 @@ run_once() {
     cat "$TMP/prepare.log" >&2
     die "\"Prepare database\" failed"
   fi
-  grep -E '^[0-9]+/[ud] ' "$TMP/prepare.log" | tail -n 3 || true
+  # The last migration applied, then what was undone and applied again.
+  awk '/^[0-9]+\/u / && !d { last = $0 }
+       /^[0-9]+\/d / && !d { print last; d = 1 }
+       d && /^[0-9]+\/[ud] /' "$TMP/prepare.log"
 
   printf '%s\n' "$TEST_ENV" > "$TMP/test.env"
   [ -z "$shard" ] || printf 'NODE_INDEX=%s\nNODE_COUNT=%s\n' "$shard" "$NODE_COUNT" >> "$TMP/test.env"
