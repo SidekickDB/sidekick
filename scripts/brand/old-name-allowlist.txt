@@ -40,8 +40,8 @@ text | client/packages/** | @instantdb/[a-z-]+|'@instantdb' | wire | the CLI's l
 done-text | server/** | @instantdb/[a-z-]+ | wire | server/flags-config and server/Makefile
 
 ## browser storage: card "Remove Instant: browser and device storage names, with migration"
-text | client/packages/** | instant[_-](\$\{|user_)|'instant_user_'|__instant[A-Za-z_:]* | browser storage | store, cookie and flag names
-text | client/www/public/publicSelfHostedVariables.js | __instantConfig | browser storage | the window.__instantConfig runtime global
+done-text | client/packages/** | instant[_-](\$\{|user_)|'instant_user_'|__instant[A-Za-z_:]* | browser storage | store, cookie and flag names
+done-text | client/www/public/publicSelfHostedVariables.js | __instantConfig | browser storage | the window.__instantConfig runtime global
 
 ## SQL: card "Remove Instant: SQL objects, Postgres settings and stack defaults, with migration"
 text | server/** | \binstant_[a-z_]+ | SQL | tables, indexes, type and constraint

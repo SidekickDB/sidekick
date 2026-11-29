@@ -5,6 +5,7 @@ import {
   StoreInterface,
   StoreInterfaceStoreName,
 } from './utils/PersistedObject.ts';
+import { entriesToMove } from './storeMove.ts';
 
 // Any time these are updates to the data format or new stores are added,
 // the version must be updated.
@@ -114,7 +115,7 @@ async function moveKvEntry5To6(
 }
 
 async function upgrade5To6(appId: string, v6Db: IDBDatabase): Promise<void> {
-  const v5db = await existingDb(`instant_${appId}_5`);
+  const v5db = await existingDb(oldDbName(appId, 5));
   if (!v5db) {
     return;
   }
@@ -178,6 +179,143 @@ async function upgrade5To6(appId: string, v6Db: IDBDatabase): Promise<void> {
     v6Tx.onerror = (e) => reject(e);
     v6Tx.onabort = (e) => reject(e);
   });
+  // SidekickDB: closed so that moveOldDbs can delete it.
+  v5db.close();
+}
+
+// SidekickDB: the database names of clients from before the rename. Each page
+// load moves the data of an old database that exists into this client's
+// database and then deletes the old one (storeMove.ts says how the data
+// merges).
+const oldDbName = (appId: string, v: number) => `instant_${appId}_${v}`;
+
+// Like existingDb, but closes the connection when the database did not exist,
+// so that the empty database the open created can be deleted.
+function openIfExists(name: string): Promise<IDBDatabase | null> {
+  return new Promise((resolve) => {
+    let created = false;
+    const request = indexedDB.open(name);
+    request.onupgradeneeded = () => {
+      created = true;
+      request.transaction?.abort();
+      request.result.close();
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => {
+      if (created) void deleteDb(name).then(() => resolve(null));
+      else resolve(null);
+    };
+  });
+}
+
+async function dbExists(name: string): Promise<boolean> {
+  if (typeof indexedDB.databases === 'function') {
+    try {
+      return (await indexedDB.databases()).some((d) => d.name === name);
+    } catch (_e) {}
+  }
+  const db = await openIfExists(name);
+  db?.close();
+  return !!db;
+}
+
+function deleteDb(name: string): Promise<void> {
+  return new Promise((resolve) => {
+    const request = indexedDB.deleteDatabase(name);
+    request.onsuccess = () => resolve();
+    request.onerror = (event) => {
+      logErrorCb(`Could not delete the old database ${name}`)(event);
+      resolve();
+    };
+    // Another tab still has it open; the browser deletes it once that tab
+    // closes the connection.
+    request.onblocked = () => resolve();
+  });
+}
+
+function readAll(db: IDBDatabase): Promise<Map<string, Array<[string, any]>>> {
+  const names = storeNames.filter((n) => db.objectStoreNames.contains(n));
+  const result = new Map<string, Array<[string, any]>>();
+  if (!names.length) return Promise.resolve(result);
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(names, 'readonly');
+    for (const name of names) {
+      const entries: Array<[string, any]> = [];
+      result.set(name, entries);
+      const cursorReq = tx.objectStore(name).openCursor();
+      cursorReq.onsuccess = () => {
+        const cursor = cursorReq.result;
+        if (cursor) {
+          entries.push([cursor.key as string, cursor.value]);
+          cursor.continue();
+        }
+      };
+    }
+    tx.oncomplete = () => resolve(result);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+// Merges the old database into `db` in one transaction: it commits whole or
+// not at all.
+async function moveOldDb(name: string, db: IDBDatabase): Promise<void> {
+  const oldDb = await openIfExists(name);
+  if (!oldDb) return;
+  let old: Map<string, Array<[string, any]>>;
+  try {
+    old = await readAll(oldDb);
+  } finally {
+    oldDb.close();
+  }
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([...storeNames], 'readwrite');
+    for (const storeName of storeNames) {
+      const oldEntries = old.get(storeName);
+      if (!oldEntries?.length) continue;
+      const store = tx.objectStore(storeName);
+      const keysReq = store.getAllKeys();
+      const metaReq = store.get(META_KEY);
+      const pendingReq = store.get('pendingMutations');
+      // Requests in a transaction complete in order.
+      pendingReq.onsuccess = () => {
+        const values = {
+          [META_KEY]: metaReq.result,
+          pendingMutations: pendingReq.result,
+        };
+        const writes = entriesToMove(
+          storeName,
+          oldEntries,
+          new Set(keysReq.result as string[]),
+          (k) => values[k],
+        );
+        for (const [k, v] of writes) {
+          store.put(v, k);
+        }
+      };
+    }
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+async function moveOldDbs(
+  appId: string,
+  db: IDBDatabase,
+  created: boolean,
+): Promise<void> {
+  const v6 = oldDbName(appId, 6);
+  const v5 = oldDbName(appId, 5);
+  if (await dbExists(v6)) {
+    await moveOldDb(v6, db);
+    await deleteDb(v6);
+    // The old client moved version 5 into version 6 when it created it.
+    if (await dbExists(v5)) await deleteDb(v5);
+  } else if (created && (await dbExists(v5))) {
+    await upgrade5To6(appId, db);
+    await deleteDb(v5);
+  }
 }
 
 // We create many IndexedDBStorage instances that talk to the same
@@ -185,6 +323,9 @@ async function upgrade5To6(appId: string, v6Db: IDBDatabase): Promise<void> {
 // the upgrade promises so that we wait until upgrade finishes before
 // we start writing.
 const upgradePromises = new Map();
+// SidekickDB: databases created on this page. The connection that created one
+// is not always the first to open, so this is not per connection.
+const createdDbs = new Set<string>();
 
 export default class IndexedDBStorage extends StoreInterface {
   dbName: string;
@@ -195,7 +336,7 @@ export default class IndexedDBStorage extends StoreInterface {
 
   constructor(appId: string, storeName: StoreInterfaceStoreName) {
     super(appId, storeName);
-    this.dbName = `instant_${appId}_${version}`;
+    this.dbName = `sidekick_${appId}_${version}`;
     this._storeName = storeName;
     this._appId = appId;
     this._dbPromise = this._init();
@@ -208,7 +349,6 @@ export default class IndexedDBStorage extends StoreInterface {
         reject(new Error('IndexedDB is not available in this environment'));
         return;
       }
-      let requiresUpgrade = false;
       let upgradeFailed = false;
       const request = indexedDB.open(this.dbName, 1);
 
@@ -239,24 +379,23 @@ export default class IndexedDBStorage extends StoreInterface {
         db.onversionchange = () => {
           db.close();
         };
-        if (!requiresUpgrade) {
-          const p = upgradePromises.get(this.dbName);
-          if (!p) {
-            resolve(db);
-          } else {
-            p.then(() => resolve(db)).catch(() => resolve(db));
-          }
-        } else {
-          const p = upgrade5To6(this._appId, db).catch((e) => {
-            logErrorCb('Error upgrading store from version 5 to 6.')(e);
+        // SidekickDB: the first connection of a page moves the old
+        // databases (moveOldDbs); every connection waits for it.
+        let p = upgradePromises.get(this.dbName);
+        if (!p) {
+          const created = createdDbs.has(this.dbName);
+          p = moveOldDbs(this._appId, db, created).catch((e) => {
+            logErrorCb(
+              'Could not move the data from the old database. It is kept and moved on the next page load.',
+            )(e);
           });
           upgradePromises.set(this.dbName, p);
-          p.then(() => resolve(db)).catch(() => resolve(db));
         }
+        p.then(() => resolve(db)).catch(() => resolve(db));
       };
 
       request.onupgradeneeded = (event) => {
-        requiresUpgrade = true;
+        createdDbs.add(this.dbName);
         if (!this._upgradeStore(event)) {
           upgradeFailed = true;
           const target = event.target as IDBOpenDBRequest | null;

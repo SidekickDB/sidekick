@@ -1,14 +1,66 @@
-import { StoreInterface, StoreInterfaceStoreName } from '@sidekickdb/core';
+import {
+  moveStore,
+  StoreInterface,
+  StoreInterfaceStoreName,
+} from '@sidekickdb/core';
+import { deleteDatabaseAsync } from 'expo-sqlite';
 import { SQLiteStorage } from 'expo-sqlite/kv-store';
+
+function asMoveSource(store: SQLiteStorage) {
+  return {
+    getAllKeys: () => store.getAllKeysAsync(),
+    async getItem(k: string) {
+      const item = await store.getItemAsync(k);
+      return item === null ? null : JSON.parse(item);
+    },
+  };
+}
+
+// SidekickDB: one-time migration of the database stored under the old name
+// (moveStore in @sidekickdb/core says how it merges). Opening a database
+// creates its file, so the old one is only looked for while the new one is
+// still empty, and then deleted.
+async function moveOldStore(
+  storeName: StoreInterfaceStoreName,
+  store: SQLiteStorage,
+  oldName: string,
+): Promise<void> {
+  try {
+    if ((await store.getAllKeysAsync()).length) return;
+  } catch (_e) {
+    return;
+  }
+  const old = new SQLiteStorage(oldName);
+  await moveStore(
+    storeName,
+    asMoveSource(old),
+    {
+      ...asMoveSource(store),
+      multiSet: (pairs) =>
+        store.multiSet(pairs.map(([k, v]) => [k, JSON.stringify(v)])),
+    },
+    async () => {
+      await old.closeAsync();
+      await deleteDatabaseAsync(oldName);
+    },
+  );
+}
 
 export default class Store extends StoreInterface {
   _store: SQLiteStorage;
+  _moved: Promise<void>;
   constructor(appId: string, storeName: StoreInterfaceStoreName) {
     super(appId, storeName);
-    this._store = new SQLiteStorage(`instant-${appId}-${storeName}`);
+    this._store = new SQLiteStorage(`sidekick-${appId}-${storeName}`);
+    this._moved = moveOldStore(
+      storeName,
+      this._store,
+      `instant-${appId}-${storeName}`,
+    );
   }
 
   async getItem(k: string) {
+    await this._moved;
     const item = await this._store.getItemAsync(k);
     if (item === null) {
       return null;
@@ -17,20 +69,24 @@ export default class Store extends StoreInterface {
   }
 
   async setItem(k: string, v: any) {
+    await this._moved;
     await this._store.setItemAsync(k, JSON.stringify(v));
   }
 
   async multiSet(keyValuePairs: Array<[string, any]>) {
+    await this._moved;
     await this._store.multiSet(
       keyValuePairs.map(([k, v]) => [k, JSON.stringify(v)]),
     );
   }
 
   async removeItem(k: string) {
+    await this._moved;
     await this._store.removeItemAsync(k);
   }
 
   async getAllKeys() {
+    await this._moved;
     return this._store.getAllKeysAsync();
   }
 }
