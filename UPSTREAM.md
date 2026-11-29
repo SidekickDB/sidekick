@@ -2198,13 +2198,18 @@ and `isn` stay).
 The point-in-time word is "time" (`time-word`, `time-local`,
 `time-keyword`): `date-str->time`, `time->timestamp`, `time-gt`,
 `parse-time`, `pg-epoch-time`, a local named `time`, and `:time` as a
-key (`:date` as the type an error map expects). The print tag of
+key (`:date` as the type an error map expects); `time-word` and
+`time-local` rename symbols in Clojure files only, not prose or the contents
+of a string. The print tag of
 `java.time.Instant` is `#sidekick/time` (`time-tag`, `util/date.clj` and
 `resources/data_readers.clj`); nothing prints a value with it and reads it
 back. The JDK class itself stays. Addresses at upstream's domain in REPL
-blocks, docstrings, sample data and test fixtures are at `example.com`
+`(comment ...)` forms, `;` comments and docstrings, in `server/test/` and
+in `server/resources/sample_triples/` are at `example.com`
 (`example-address`; `dev-resources/zeneca-backup.zip` is binary: an upstream
-change to it is redone by hand). Links to upstream's pull requests and issues
+change to it is redone by hand). An address in live code is left as it is:
+the old-name gate and `check.mjs` report it, and it is replaced by hand with
+the operator's setting. Links to upstream's pull requests and issues
 in comments read "upstream pull request #N" (`upstream-links`). Also by rule
 (`stream-names`, `server-misc-names`): the app stream's gRPC call
 `subscribe-to-stream` and its flag `:stream-credits` (read from the config
@@ -2337,14 +2342,20 @@ the new names. `STACK_RULES` rename the defaults and the stack name in
 `self-hosting/`. `PATH_RENAMES` move the model files. The OAuth redirect's
 URL parameters are `_sidekick_oauth_redirect` and `_sidekick_extra_fields_id`
 on both sides (`server/src/sidekick/runtime/routes.clj`,
-`client/packages/core/src/Reactor.js`; wire rule `oauth-url-params`); a
-sign-in in flight across the upgrade fails once.
+`client/packages/core/src/Reactor.js`; wire rule `oauth-url-params`). Apps
+that use the web OAuth redirect sign-in move to the `@sidekickdb/*` packages
+of the same release when the server is upgraded: an older SDK against the new
+server, or the new SDK against an older server, does not see the parameter,
+and the sign-in does not complete and shows no error. A sign-in in flight
+across the upgrade fails once.
 
 `server/resources/migrations/128_sidekick_seed_user_emails.up.sql` sets the
 addresses of the six users that migrations 34, 61, 62, 63 and 105 seed to
 addresses on `sidekick.invalid` (reserved, never delivers), each row only
 when both its id and its old address match; the down migration sets the old
 ones back the same way. Those applied migrations keep the old addresses.
+`SIDEKICK_SUPERUSER_EMAIL` must not be one of the six old addresses: after the
+migration no user has it.
 
 **Resolving:** names need nothing: the normalizer renames upstream's side. An
 upstream migration from 127 on gets a version number SidekickDB already uses

@@ -426,6 +426,114 @@ export const SERVER_NS_RULES = [
   },
 ];
 
+// Where in a Clojure file a match is: in a string (and whether it is a
+// docstring), in a `;` comment, in a top-level `(comment ...)` form. The
+// state at the start of each line is computed once per file (normalizeText);
+// a rule reads it for the position in the line it is applied to. A string
+// after the name of a `def` is its value, so `def` has no docstring here.
+const CLJ_DEF_HEADS = new Set([
+  "ns",
+  "defn",
+  "defn-",
+  "defmacro",
+  "defmulti",
+  "defprotocol",
+]);
+
+function cljStart() {
+  return {
+    depth: 0,
+    head: "",
+    elem: -1,
+    token: false,
+    str: false,
+    doc: false,
+    comment: false,
+    meta: false,
+  };
+}
+
+function cljScan(s, text, end = text.length) {
+  for (let i = 0; i < end; i++) {
+    const c = text[i];
+    if (s.str) {
+      if (c === "\\") i++;
+      else if (c === '"') s.str = false;
+      continue;
+    }
+    if (s.comment) {
+      if (c === "\n") s.comment = false;
+      continue;
+    }
+    if (c === ";") s.comment = true;
+    else if (c === "\\") {
+      i++;
+      s.token = true;
+    } else if (c === '"') {
+      if (s.depth === 1) s.elem++;
+      s.str = true;
+      s.doc = s.depth === 1 && s.elem === 2 && CLJ_DEF_HEADS.has(s.head);
+      s.token = false;
+    } else if ("([{".includes(c)) {
+      if (s.depth === 0) {
+        s.head = "";
+        s.elem = -1;
+      } else if (s.depth === 1) s.elem++;
+      s.depth++;
+      s.token = false;
+    } else if (")]}".includes(c)) {
+      if (s.depth > 0) s.depth--;
+      s.token = false;
+    } else if (/[\s,]/.test(c)) s.token = false;
+    else if (s.depth === 1) {
+      // Metadata (^:private, ^String) is not an element.
+      if (!s.token) s.meta = c === "^";
+      if (!s.token && !s.meta) s.elem++;
+      if (s.elem === 0 && !s.meta) s.head += c;
+      s.token = true;
+    }
+  }
+  return s;
+}
+
+function cljLineStates(lines) {
+  const s = cljStart();
+  return lines.map((line) => {
+    const at = { ...s };
+    cljScan(s, line);
+    return at;
+  });
+}
+
+let CLJ = { file: "", line: null };
+
+// The position `at` of `seg`, the line being renamed in a Clojure file.
+function cljPosition(seg, at) {
+  if (!CLJ.line) return null;
+  const s = cljScan({ ...CLJ.line }, seg, at);
+  return {
+    string: s.str,
+    docstring: s.str && s.doc,
+    comment: s.comment,
+    commentForm: s.depth > 0 && s.head === "comment",
+  };
+}
+
+// An address in a REPL `(comment ...)` form, a `;` comment or a docstring,
+// in a test, or in sample data; not one in live code, which the old-name
+// gate and check.mjs report.
+function exampleAddressAllowed(seg, at) {
+  if (/^server\/(test|resources\/sample_triples)\//.test(CLJ.file)) return true;
+  const p = cljPosition(seg, at);
+  return !!p && (p.comment || p.docstring || p.commentForm);
+}
+
+// A symbol: not in a string or a comment.
+function inCljCode(seg, at) {
+  const p = cljPosition(seg, at);
+  return !!p && !p.string && !p.comment;
+}
+
 // Other names in server/ (not in applied migrations) that carry the old name
 // where a rule can tell: the point-in-time word in `signing-instant` (the
 // time an S3 URL is signed for), the server's uberjar, and the brand in the
@@ -528,10 +636,12 @@ export const SERVER_TEXT_RULES = [
   },
   {
     id: "example-address",
-    // Addresses at upstream's domain in REPL blocks, docstrings, sample data
-    // and test fixtures: the same mailbox at example.com.
+    // Addresses at upstream's domain in REPL `(comment ...)` forms, `;`
+    // comments, docstrings, tests and sample data: the same mailbox at
+    // example.com. One in live code is left for the old-name gate and
+    // check.mjs to report.
     re: /(?<=[\w.+-]@(?:[\w-]+\.)*)instantdb\.com(?![\w.-])/g,
-    to: "example.com",
+    to: (m, at, seg) => (exampleAddressAllowed(seg, at) ? "example.com" : m),
   },
   {
     id: "upstream-links",
@@ -561,16 +671,19 @@ export const SERVER_TEXT_RULES = [
     id: "time-word",
     // The point-in-time word in function and local names: date-str->instant,
     // instant->timestamp, timestamp->instant, instant-gt, parse-instant,
-    // pg-epoch-instant, instant-for-bucket. Not "near-instant" (prose).
+    // pg-epoch-instant, instant-for-bucket. Symbols in Clojure files only,
+    // not prose or string contents.
     re: /(?<=->|[a-z]-)(?<!near-)instant(?![\w-]|->)|(?<![\w-])instant(?=->|-(?:gte?|lte?|for-bucket)(?![\w-]))/g,
-    to: "time",
+    to: (m, at, seg) => (inCljCode(seg, at) ? "time" : m),
+    only: (file) => file.endsWith(".clj"),
   },
   {
     id: "time-local",
     // A local named instant, in Clojure: [instant], (.getNano instant).
-    // Not an option's value (-d instant: SQL_RULES).
+    // Not an option's value (-d instant: SQL_RULES), not prose or string
+    // contents.
     re: /(?<=[[(]|[\w.;)\]] |^\s*)(?<!-\w )instant(?=[\] )\r\n]|$)/g,
-    to: "time",
+    to: (m, at, seg) => (inCljCode(seg, at) ? "time" : m),
     only: (file) => file.endsWith(".clj"),
   },
   {
@@ -1895,6 +2008,10 @@ export function normalizeText(file, text) {
   file = toPosix(file);
   if (isUntouched(file)) return { text, changes: [] };
   NAMES = sdkNameContext(text, file);
+  const cljStates = /\.clj[cs]?$/.test(file)
+    ? cljLineStates(splitLines(text))
+    : null;
+  CLJ = { file, line: null };
   // Excluded paths get only the environment variables and path references,
   // in WIRE_DIRS also the wire identifiers, in server/ the server
   // namespaces (serverNsRulesFor), and in server/ and self-hosting/ the SQL
@@ -1916,6 +2033,7 @@ export function normalizeText(file, text) {
       : null;
   const changes = [];
   const out = lines.map((line, i) => {
+    CLJ.line = cljStates?.[i] ?? null;
     if (!mayNeedRename(line)) return line;
     if (lineIsProtected(file, line)) return line;
     const orig = line;

@@ -26,7 +26,8 @@ text | server/resources/migrations/** | - | permanent | applied migrations are h
 text | scripts/bench/self-hosted/results/** | - | permanent | recorded benchmark results
 text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b | permanent | the JDK class java.time.Instant
 text | server/** | \bInstant/\.[a-zA-Z]+|/ofInstant\b|\{:tag Instant\}|(?:print-method|add-encoder) Instant\b|"timestamptz" Instant\b|^\s*Instant$ | permanent | the JDK class java.time.Instant (method and type forms) (planner, 2026-11-29)
-text | server/test/sidekick/** | #"(?:@\[\\w\.-\]\*)?instantdb\\\.com" | permanent | tests that fail if upstream's host comes back (planner, 2026-11-29)
+text | server/test/sidekick/config_test.clj | #"(?:@\[\\w\.-\]\*)?instantdb\\\.com" | permanent | tests that fail if upstream's host comes back (planner, 2026-11-29)
+text | server/test/sidekick/superadmin/routes_test.clj | #"instantdb\\\.com" | permanent | tests that fail if upstream's host comes back (planner, 2026-11-29)
 text | client/www/app/docs/self-hosting/migrate/page.md | Instant Cloud | permanent | the migration guide names the service users move from (planner, 2026-11-29)
 text | client/www/app/docs/self-hosting/page.md | Instant Cloud | permanent | links the migration guide (planner, 2026-11-29)
 text | client/www/data/docsNavigation.js | Instant Cloud | permanent | the migration guide's navigation title (planner, 2026-11-29)

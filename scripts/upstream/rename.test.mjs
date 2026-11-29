@@ -2397,21 +2397,61 @@ test("server operator-visible names: gRPC, Hazelcast, tracer, log prefix, spans,
     assert.equal(norm(f, `${l}\n`), `${l}\n`, l);
 });
 
+test("server leftovers: addresses only in REPL forms, comments, docstrings, tests and sample data", () => {
+  const src = "server/src/sidekick/a.clj";
+  const repl = [
+    "(comment",
+    '  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))',
+    '  (send! {:from {:email "verify@auth-sg.instantdb.com"}',
+    '          :to [{:email "stopa@instantdb.com"}]}))',
+    "",
+  ].join("\n");
+  assert.equal(norm(src, repl), repl.replaceAll("instantdb.com", "example.com"));
+  const docAndComment = [
+    "(defn ^:private transact!",
+    '  "Example: [:add-triple id email \\"stopa@instantdb.com\\"]"',
+    "  [x]",
+    "  ;; signs in as alex@instantdb.com",
+    "  x)",
+    "",
+  ].join("\n");
+  assert.equal(
+    norm(src, docAndComment),
+    docAndComment.replaceAll("instantdb.com", "example.com"),
+  );
+  // Live code keeps upstream's address, for the gate and check.mjs.
+  const live = [
+    "(def ephemeral-creator-email",
+    '  "hello+ephemeralapps@instantdb.com")',
+    "(defn ping! [m]",
+    '  (postmark/send! {:from "Assistant <hello@pm.instantdb.com>"',
+    '                  :to "founders@instantdb.com" :html m}))',
+    "",
+  ].join("\n");
+  assert.equal(norm(src, live), live);
+  assert.equal(
+    norm("server/test/sidekick/a_test.clj", '(def e "stopa@instantdb.com")\n'),
+    '(def e "stopa@example.com")\n',
+  );
+  assert.equal(
+    norm(
+      "server/resources/sample_triples/zeneca.json",
+      '  ["2", "users/email", "stopa+magic-code@instantdb.com"],\n',
+    ),
+    '  ["2", "users/email", "stopa+magic-code@example.com"],\n',
+  );
+  // The time word: symbols only, not prose or string contents.
+  for (const l of [
+    ";; Sends the email from an instant user to the app",
+    '  "Uses the instant app id as the key"',
+    '(comment (def p "expo-instant"))',
+  ])
+    assert.equal(norm(src, `${l}\n`), `${l}\n`, l);
+});
+
 test("server leftovers: addresses, links, the time word and other names", () => {
   // Lines from server/.
   const cases = [
-    [
-      '  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))',
-      '  (def u (sidekick-user-model/get-by-email {:email "stopa@example.com"}))',
-    ],
-    [
-      '  (send! {:from {:email "verify@auth-sg.instantdb.com"}',
-      '  (send! {:from {:email "verify@auth-sg.example.com"}',
-    ],
-    [
-      '  ["2", "users/email", "stopa+magic-code@instantdb.com"],',
-      '  ["2", "users/email", "stopa+magic-code@example.com"],',
-    ],
     [
       "   https://github.com/instantdb/instant/pull/869 is fully deployed\"",
       "   upstream pull request #869 is fully deployed\"",
