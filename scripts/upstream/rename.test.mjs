@@ -1632,7 +1632,7 @@ test("the server's own sender verification is under server, on every side", () =
     [
       "server/src/sidekick/dash/routes.clj",
       "    (response/ok {:instant {:verified? instant-verified?}",
-      "    (response/ok {:server {:verified? instant-verified?}",
+      "    (response/ok {:server {:verified? server-verified?}",
     ],
     [
       "client/www/lib/hooks/useCustomSenderVerification.ts",
@@ -1663,4 +1663,37 @@ test("the server's own sender verification is under server, on every side", () =
     "  instant: Schema.Struct({",
   ])
     assert.equal(norm("client/packages/core/src/a.ts", `${l}\n`), `${l}\n`, l);
+});
+
+test("server internal names: exact names only, the log prefix and time words stay", () => {
+  const f = "server/src/sidekick/a.clj";
+  for (const [from, to] of [
+    ["(defn- instant-ex->bad-request [instant-ex]", "(defn- sidekick-ex->bad-request [sidekick-ex]"],
+    ["(defn handle-instant-exception [e]", "(defn handle-sidekick-exception [e]"],
+    [
+      "{postmark-id :postmark_id sender-email :email instant-verified? :verification_verified}",
+      "{postmark-id :postmark_id sender-email :email server-verified? :verification_verified}",
+    ],
+    ["(defn instant-verified-sender?", "(defn server-verified-sender?"],
+    ['      "_instant_date_eq_dyn_int"', '      "_sidekick_date_eq_dyn_int"'],
+    ["(def instant-date-eq-fn-binding", "(def sidekick-date-eq-fn-binding"],
+  ])
+    assert.equal(norm(f, `${from}\n`), `${to}\n`, from);
+  for (const l of [
+    // The log prefix, wherever [ comes right before it.
+    '     (throw (ex-info (str "[instant-exception] " message)',
+    '  (is (re-find #"\\[instant-exception\\] Record not found" msg))',
+    '  "Socket error [instant-exception] for session"',
+    // Other names that only contain the words.
+    "  :foo-instant-error",
+    "  instant-errors instant-exceptions",
+    "  instant-date-equal foo_instant_date_eq x_instant_date_eq_dyn_int_y",
+    // Point-in-time words and the JDK class.
+    "(defn date-str->instant [s]",
+    "  ([^Instant now {:keys [expires_at]}]",
+    '  (.write w (str "#instant \\"" o "\\"")))',
+    "                    :value-type :instant",
+    '(def ^{:tag Instant} pg-epoch-instant (Instant/parse "2000-01-01T00:00:00Z"))',
+  ])
+    assert.equal(norm(f, `${l}\n`), `${l}\n`, l);
 });

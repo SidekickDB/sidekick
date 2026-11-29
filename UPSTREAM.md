@@ -779,6 +779,9 @@ Old names that stay on purpose (the allowlist and guards in
 `scripts/upstream/rename.mjs`):
 
 - Effect `Context.Tag` ids such as `instant-cli/new/...` (internal, `GUARDS`).
+- in `server/`: the log prefix `[instant-exception]` (`server/src/sidekick/util/exception.clj`)
+  and span names such as `instant-ex/bad-request` (`server/src/sidekick/util/http.clj`):
+  log searches and trace queries use them (`internal-ex` leaves them).
 
 The CLI has no legacy-project support: it does not detect, alias or rewrite
 `@instantdb/*` packages, and it ships no `instant-cli` binary (the
@@ -883,6 +886,8 @@ those; upstream's names are not read anywhere:
 | User-Agent `InstantDB Webhook Sender` | `SidekickDB Webhook Sender` | `server/src/sidekick/webhook_sender.clj` | webhook receivers |
 | User-Agent `InstantDB OAuth` | `SidekickDB OAuth` | `server/src/sidekick/auth/oauth.clj` | OAuth providers |
 | error `Instant Signature did not validate` | `Sidekick Signature did not validate` | `@sidekickdb/webhooks` (`validate`, also compared in the same file) | receivers that match on the message |
+| `/dash` response key `instant_config_app_id` | `sidekick_config_app_id` | `server/src/sidekick/dash/routes.clj` (`dash-get`) | dashboard (`client/www/lib/configApp.ts`, deployment settings page) |
+| sender-verification response key `instant` (this server's own verification of a custom sender) | `server` | `server/src/sidekick/dash/routes.clj` (`sender-verification-get`) | dashboard (`client/www/lib/senderVerification.ts`, `components/dash/auth/Email.tsx`), CLI (`src/lib/email.ts`, `auth email status`, `auth email verify`) |
 
 `@sidekickdb/webhooks` pins no signing key for upstream's hosted server
 (`knownKeys` keeps only the `http://localhost:8888` development key); every
@@ -891,8 +896,16 @@ other server's key comes from its JWKS endpoint. The wire rules also run in
 they rename the header names, the two server User-Agents
 (`webhook_sender.clj`, `auth/oauth.clj`), the source values in the
 docstring of `util/posthog.clj` and, in `.clj` files under `server/src/` and
-`server/test/`, the session keys, and nothing else. `check.mjs` fails on a
-client session key under upstream's name and on one that disappears.
+`server/test/`, the session keys, and the two response keys above
+(`config-app-key`, `sender-verification-key`; `sender-verification-schema`
+renames the CLI's schema field in `client/packages/cli/src/lib/email.ts`).
+`check.mjs` fails on a client session key under upstream's name and on one
+that disappears. `sidekick-cli auth email status --json` prints the
+sender-verification response as it is, so a script that read
+`.verification.instant["verified?"]` reads `.verification.server["verified?"]`
+now; a dashboard or CLI against a server of another release says the releases
+differ (`missingConfigAppMessage`, `serverVerifiedSender`,
+`decodeVerification`).
 
 ### Configuration names: `SIDEKICK_*` and `sidekick.*`
 
@@ -1993,7 +2006,9 @@ and `isn` stay). Other point-in-time words (`date-str->instant`,
 stay.
 
 They also rename internal names that nothing stores or sends:
-`config/instant-config-app-id` (`sidekick-config-app-id`), `instant-ex`,
+`config/instant-config-app-id` (`sidekick-config-app-id`), `instant-verified?`
+and `instant-verified-sender?` (`server-verified?`, `server-verified-sender?`),
+`instant-ex`,
 `find-instant-exception` and the other `instant-ex`/`instant-exception`/
 `instant-error` names (`sidekick-...`; not the log prefix
 `[instant-exception]` or span names such as `instant-ex/bad-request`), the

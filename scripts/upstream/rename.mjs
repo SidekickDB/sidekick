@@ -405,9 +405,21 @@ export const SERVER_TEXT_RULES = [
     // handle-instant-exception, ::instant-exception, instant-error. Not the
     // log prefix "[instant-exception]" or span names such as
     // "instant-ex/bad-request", which log searches use.
-    re: /(?<![\w-])((?:[a-z0-9]+-)*)instant-(ex|exception|error)(?![\w/])/g,
+    // Only these names: an optional find-/handle- prefix, then ex, ex-data,
+    // ex->..., exception or error. "[instant-exception]" (also escaped in a
+    // regex) is the log prefix and stays.
+    re: /(?<![\w-])(find-|handle-)?instant-(ex-data|ex|exception|error)(?![\w/]|-(?!>))/g,
     to: (m, prefix, word, at, str) =>
-      str.slice(at - 2, at) === '"[' ? m : `${prefix}sidekick-${word}`,
+      word === "exception" && !prefix && /\[$/.test(str.slice(0, at))
+        ? m
+        : `${prefix || ""}sidekick-${word}`,
+  },
+  {
+    id: "verified-names",
+    // The server's own verification of a custom sender: instant-verified?
+    // (dash/routes.clj) and instant-verified-sender? (magic_code_auth.clj).
+    re: /(?<![\w-])instant-verified(-sender)?\?/g,
+    to: "server-verified$1?",
   },
   {
     id: "internal-alias",
@@ -422,8 +434,13 @@ export const SERVER_TEXT_RULES = [
     // DataKey field (instant-attr, .instant_attr) and the date function of
     // the InstaQL topic compiler (instant_date_eq, _instant_date_eq_dyn_int,
     // instant-date-eq-fn-decl).
-    re: /\binstant([-_])attr\b|instant([-_])date([-_])eq/g,
-    to: (_m, a, b, c) => (a ? `checked${a}attr` : `sidekick${b}date${c}eq`),
+    re: /\binstant([-_])attr\b|(?<![\w-])instant([-_])date([-_])eq(?=$|[^\w-]|-fn-(?:decl|binding)\b)|(?<=\b_)instant(_date_eq_dyn_int)\b/g,
+    to: (_m, a, b, c, d) =>
+      a
+        ? `checked${a}attr`
+        : d
+          ? `sidekick${d}`
+          : `sidekick${b}date${c}eq`,
   },
 ];
 
