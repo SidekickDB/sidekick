@@ -3,6 +3,10 @@
 // 1. Import SidekickDB
 import { init, tx, id, User } from '@sidekickdb/react';
 import config from '../../config';
+import { MissingEnv } from '../../components/MissingEnv';
+
+// SidekickDB: test accounts come from .env, not upstream's.
+const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 import Link from 'next/link';
 // 2. Import Google login button
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
@@ -40,11 +44,14 @@ function App() {
 function LoginPopup() {
   const [error, setError] = useState<string | null>(null);
   const [nonce] = useState(crypto.randomUUID());
+  if (!googleClientId) {
+    return <MissingEnv names={['NEXT_PUBLIC_GOOGLE_CLIENT_ID']} />;
+  }
   return (
     <div className="w-6 p-4">
       <GoogleOAuthProvider
         // 4a. Use your google client id
-        clientId="292083552505-vvdg13drvp8sn49acmi52lcbd163jk64.apps.googleusercontent.com"
+        clientId={googleClientId}
         // 4b. Include the nonce on the provider
         nonce={nonce}
       >

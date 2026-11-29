@@ -77,9 +77,16 @@ function renderSignInPage() {
     renderMagicCodePage(email);
   });
   const nonce = crypto.randomUUID();
+  // SidekickDB: the Google client comes from .env, not upstream's.
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
+  const googleButton = document.getElementById('google-one-tap')!;
+  if (!googleClientId) {
+    googleButton.textContent =
+      "Set VITE_GOOGLE_CLIENT_ID in this sandbox's .env to try Google sign-in.";
+    return;
+  }
   window.google.accounts.id.initialize({
-    client_id:
-      '873926401300-t33oit5b8j5n0gl1nkk9fee6lvuiaia0.apps.googleusercontent.com',
+    client_id: googleClientId,
     callback: (response: any) => {
       db.auth.signInWithIdToken({
         idToken: response.credential,
