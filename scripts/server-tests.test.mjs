@@ -16,12 +16,15 @@ const workflow = fs.readFileSync(path.join(root, '.github/workflows/clojure.yml'
 const config = fs.readFileSync(path.join(root, 'server/src/sidekick/config.clj'), 'utf8');
 const job = workflow.slice(workflow.indexOf('\n  clj-check:'));
 
-// Values the runs must carry, read from clojure.yml.
-const pgImage = job.match(/^ +image: *(\S+) *$/m)[1];
-const java = job.match(/^ +java-version: *'(\d+)'/m)[1];
-const testDatabaseUrl = job.match(/- name: Run Clojure tests\n[\s\S]*?DATABASE_URL: "([^"]*)"/)[1];
-const prepDatabaseUrl = job.match(/- name: Prepare database\n[\s\S]*?DATABASE_URL: "([^"]*)"/)[1];
-const nodeCount = job.match(/NODE_COUNT: "(\d+)"/)[1];
+// Values the runs must carry, read from clojure.yml. A value missing here
+// leaves it undefined, so the script's own message says what is missing.
+const read = (re) => job.match(re)?.[1];
+const pgImage = read(/^ +image: *(\S+) *$/m);
+const java = read(/^ +java-version: *'(\d+)'/m);
+const testDatabaseUrl = read(/- name: Run Clojure tests\n[\s\S]*?DATABASE_URL: "([^"]*)"/);
+const prepDatabaseUrl = read(/- name: Prepare database\n[\s\S]*?DATABASE_URL: "([^"]*)"/);
+const nodeCount = read(/NODE_COUNT: "(\d+)"/);
+const migrateVersion = read(/download\/(v[0-9.]+)\//);
 
 // Records every call in $DOCKER_LOG, with the files given to --env-file, and
 // answers like a run whose steps all pass. STUB_RESULT=timeout or oom makes
@@ -128,7 +131,7 @@ for (const [name, docker] of [['a docker that fails', failingDocker], ['no docke
     const lines = res.stdout.split('\n');
     for (const line of [
       `Postgres image: ${pgImage}`,
-      `migrate image: migrate/migrate:${job.match(/download\/(v[0-9.]+)\//)[1]}`,
+      `migrate image: migrate/migrate:${migrateVersion}`,
       `DATABASE_URL=${prepDatabaseUrl}`,
       `DATABASE_URL=${testDatabaseUrl}`,
       `Test image: clojure:temurin-${java}-tools-deps-trixie`,
