@@ -10,13 +10,30 @@ const platformApi = new PlatformApi({
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
+// SidekickDB: one refresh per chat at a time in this process, so overlapping
+// requests for a chat share one temporary app instead of creating one each.
+// Two server processes can still race; the server's sweep removes the
+// temporary app that lost.
+const refreshesInFlight = new Map<string, Promise<string | null>>();
+
 /**
  * Checks if the previewApp for a chat is missing or expiring soon,
  * and provisions a new one if needed.
  *
  * Returns the appId of the (possibly new) preview app, or null if chat not found.
  */
-export async function refreshPreviewAppIfNeeded(chatId: string) {
+export function refreshPreviewAppIfNeeded(chatId: string) {
+  let refresh = refreshesInFlight.get(chatId);
+  if (!refresh) {
+    refresh = refreshPreviewApp(chatId).finally(() =>
+      refreshesInFlight.delete(chatId),
+    );
+    refreshesInFlight.set(chatId, refresh);
+  }
+  return refresh;
+}
+
+async function refreshPreviewApp(chatId: string) {
   const data = await adminDb.query({
     chats: {
       $: { where: { id: chatId } },

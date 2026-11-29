@@ -153,6 +153,13 @@ const main = async () => {
   `);
   }
 
+  // SidekickDB: what the AI SDK starter needs besides the app.
+  if (project.base === 'vercel-ai-sdk') {
+    console.log(`  Before you chat, set OPENAI_API_KEY (or ANTHROPIC_API_KEY with a claude-… AI_MODEL) in .env.
+  The preview creates a temporary app for each chat. Temporary apps are off by default on self-hosted servers; operators can enable them in Deployment Settings.
+`);
+  }
+
   process.stdout.write(SHOW_CURSOR);
   process.exit(0);
 };

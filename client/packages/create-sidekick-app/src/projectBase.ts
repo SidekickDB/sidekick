@@ -88,7 +88,8 @@ export const projectBaseConfig = {
   'vercel-ai-sdk': {
     appIdEnvName: 'NEXT_PUBLIC_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb(), adminDb('initAdmin')],
-    bundled: false,
+    // SidekickDB: bundled, so that no starter is downloaded at run time.
+    bundled: true,
   },
   'ai-chat': {
     appIdEnvName: 'NEXT_PUBLIC_SIDEKICK_APP_ID',
@@ -102,10 +103,8 @@ export type ProjectBase = keyof typeof projectBaseConfig;
 
 // SidekickDB: starters that are not offered and not bundled. Their entries
 // above stay, so the code that handles them merges cleanly with upstream.
-// - vercel-ai-sdk: it needs a model provider key; offering it again is a
-//   change of its own.
-// The Python starter is deleted with the Python SDK.
-const unavailableProjectBases: ProjectBase[] = ['vercel-ai-sdk'];
+// None today; the Python starter is deleted with the Python SDK.
+const unavailableProjectBases: ProjectBase[] = [];
 
 export const projectBases = (
   Object.keys(projectBaseConfig) as ProjectBase[]

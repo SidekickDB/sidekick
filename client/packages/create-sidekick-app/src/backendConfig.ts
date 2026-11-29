@@ -8,6 +8,12 @@ import {
 
 const normalizeAPIURI = (apiURI: string) => apiURI.replace(/\/+$/, '');
 
+// SidekickDB: a starter file that reads its server URL from an environment
+// variable keeps reading it, so the whole starter (vercel-ai-sdk's preview
+// too) uses one value; applyBackendConfig writes the variable to .env.
+const apiURIEnvName = (contents: string) =>
+  contents.match(/apiURI: process\.env\.(\w+)/)?.[1];
+
 const sidekickConfigContents = (apiURI: string, dashURI?: string) => {
   const entries = [
     `  apiURI: ${JSON.stringify(apiURI)},`,
@@ -51,7 +57,7 @@ const injectInitConfig = ({
 }: {
   contents: string;
   initializer: string;
-  apiURI: string;
+  apiURI?: string;
   websocketURI?: string;
   dashURI?: string;
 }) => {
@@ -61,7 +67,7 @@ const injectInitConfig = ({
   }
 
   const config = [
-    `  apiURI: ${JSON.stringify(apiURI)},`,
+    apiURI ? `  apiURI: ${JSON.stringify(apiURI)},` : null,
     websocketURI ? `  websocketURI: ${JSON.stringify(websocketURI)},` : null,
     dashURI
       ? `  devtool: {\n    dashURI: ${JSON.stringify(dashURI)},\n  },`
@@ -69,6 +75,11 @@ const injectInitConfig = ({
   ]
     .filter(Boolean)
     .join('\n');
+  // SidekickDB: nothing to add to a file that reads its server URL from the
+  // environment and gets no devtool config.
+  if (!config) {
+    return contents;
+  }
 
   return contents.replace(initStart, `${initStart}\n${config}`);
 };
@@ -80,11 +91,14 @@ const injectBackendConfig = (
   websocketURI: string,
   dashURI?: string,
 ) => {
+  // SidekickDB: see apiURIEnvName.
+  const readsAPIURIFromEnv = apiURIEnvName(contents) !== undefined;
   return injectInitConfig({
     contents,
     initializer: file.initializer,
-    apiURI,
-    websocketURI: file.websocket ? websocketURI : undefined,
+    apiURI: readsAPIURIFromEnv ? undefined : apiURI,
+    websocketURI:
+      file.websocket && !readsAPIURIFromEnv ? websocketURI : undefined,
     dashURI: file.injectDevtoolConfig ? dashURI : undefined,
   });
 };
@@ -103,6 +117,7 @@ export const applyBackendConfig = (
     const contents = fs.readFileSync(filePath, 'utf8');
     return {
       filePath,
+      envName: apiURIEnvName(contents),
       contents: injectBackendConfig(
         file,
         contents,
@@ -115,6 +130,14 @@ export const applyBackendConfig = (
 
   for (const update of updates) {
     fs.writeFileSync(update.filePath, update.contents);
+  }
+
+  const envNames = new Set(updates.flatMap((u) => u.envName ?? []));
+  for (const envName of envNames) {
+    fs.appendFileSync(
+      path.join(projectDir, '.env'),
+      `${envName}=${normalizedAPIURI}\n`,
+    );
   }
 
   fs.writeFileSync(

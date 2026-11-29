@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { applyBackendConfig, websocketURIFromAPIURI } from './backendConfig.js';
+import { applyEnvFile } from './env.js';
 import {
   bundledProjectBases,
   projectBaseConfig,
@@ -148,11 +149,50 @@ describe('applyBackendConfig', () => {
 });
 
 describe('project base backend config', () => {
-  // SidekickDB: these starters depend on upstream's hosted services.
-  it.each(['vercel-ai-sdk'] as const)('does not offer or bundle %s', (base) => {
-    expect(projectBases).not.toContain(base);
-    expect(bundledProjectBases).not.toContain(base);
-    expect(projectBaseConfig[base]).toBeDefined();
+  // SidekickDB: the starter and its preview read the server URL from
+  // NEXT_PUBLIC_SIDEKICK_API_URI, so the scaffold sets that variable instead
+  // of adding a second apiURI to its files.
+  it('offers vercel-ai-sdk with one server URL in .env', () => {
+    expect(projectBases).toContain('vercel-ai-sdk');
+    expect(bundledProjectBases).toContain('vercel-ai-sdk');
+
+    const dir = createTempDir();
+    for (const file of projectBaseConfig['vercel-ai-sdk'].backendConfigFiles) {
+      fs.copySync(
+        path.join(examplesDir, 'vercel-ai-sdk', file.path),
+        path.join(dir, file.path),
+      );
+    }
+
+    applyBackendConfig(
+      'vercel-ai-sdk',
+      dir,
+      'http://localhost:8888/',
+      'http://localhost:3000',
+    );
+    applyEnvFile('vercel-ai-sdk', dir, 'app-id', 'admin-token');
+
+    const clientContents = fs.readFileSync(
+      path.join(dir, 'src/lib/db.ts'),
+      'utf8',
+    );
+    const adminContents = fs.readFileSync(
+      path.join(dir, 'src/lib/adminDb.ts'),
+      'utf8',
+    );
+    for (const contents of [clientContents, adminContents]) {
+      expect(contents.match(/apiURI:/g)).toHaveLength(1);
+      expect(contents).toContain(
+        'apiURI: process.env.NEXT_PUBLIC_SIDEKICK_API_URI,',
+      );
+      expect(contents).not.toContain('websocketURI');
+    }
+    expect(clientContents).toContain('dashURI: "http://localhost:3000"');
+    expect(fs.readFileSync(path.join(dir, '.env'), 'utf8')).toBe(
+      'NEXT_PUBLIC_SIDEKICK_API_URI=http://localhost:8888\n' +
+        'NEXT_PUBLIC_SIDEKICK_APP_ID=app-id\n' +
+        'SIDEKICK_APP_ADMIN_TOKEN=admin-token',
+    );
   });
 
   // SidekickDB: a base that is offered but not bundled would be downloaded
