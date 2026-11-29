@@ -1646,7 +1646,7 @@ export function inSideqlClientScope(file) {
   return inList(SIDEQL_CLIENT_PATHS, toPosix(file));
 }
 
-// The exported names "sideql-identifier" renames: every type with the name
+// The names "sideql-identifier" renames: every exported type with the name
 // in front in the tree when the rule was written. Another one (a type
 // upstream adds) is left and reported ("sideql-name"): add it here and to
 // the table of renamed exports in UPSTREAM.md, so the upgrade notes name it.
@@ -1657,6 +1657,9 @@ export const SIDEQL_IDENTIFIERS = [
   "InstaQLQueryParams", "InstaQLQueryResult", "InstaQLQuerySubqueryParams",
   "InstaQLResponse", "InstaQLResult", "InstaQLSubqueryParams",
   "InstaQLSubscriptionState",
+  // Upstream's about page, deleted in SidekickDB (removed-site-pages): so
+  // that a sync renames them quietly instead of reporting them.
+  "InstaMLCode", "InstaMLDemo",
 ];
 const SIDEQL_NAMES = new Set(SIDEQL_IDENTIFIERS);
 const SIDEQL_IDENTIFIER_RE = /(?<![\w$])Insta(?:QL|ML)(?=[A-Z])[\w$]*/g;

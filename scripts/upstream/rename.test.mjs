@@ -2856,6 +2856,14 @@ test("SideQL client: a new exported type is reported, not renamed", () => {
     scanLeftovers(f, "export type SideQLResult = {};\n"),
     [],
   );
+  // Upstream's about page, deleted here, is renamed quietly.
+  const about = "client/www/components/about/InstaMLDemo.tsx";
+  const demo = "export function InstaMLDemo() { return <InstaMLCode />; }\n";
+  assert.equal(
+    norm(about, demo),
+    "export function SideMLDemo() { return <SideMLCode />; }\n",
+  );
+  assert.deepEqual(scanLeftovers(about, demo), []);
 });
 
 test("SideQL client: core's modules and tests move", () => {

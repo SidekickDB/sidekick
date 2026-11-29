@@ -2661,7 +2661,9 @@ new (every other exported name is unchanged; no alias keeps the old names):
 svelte's and vue's `./dist/cli` entry re-exports core and carries the same
 core names. The other names in `SIDEQL_IDENTIFIERS` (`InstaQLQueryResult`,
 `InstaQLQuerySubqueryParams`, `InstaQLQueryEntityLinksResult`,
-`InstaQLEntitySubqueryResult`, `InstaQLSubqueryParams`) are internal to core.
+`InstaQLEntitySubqueryResult`, `InstaQLSubqueryParams`) are internal to core;
+`InstaMLCode` and `InstaMLDemo` are in upstream's about page, which SidekickDB
+deleted, so a sync renames them quietly.
 
 **Resolving:** names need nothing once their step is done: the normalizer
 renames upstream's side. A spelling the rules do not cover (a new identifier
