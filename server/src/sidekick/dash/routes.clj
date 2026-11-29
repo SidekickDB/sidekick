@@ -181,8 +181,7 @@
 (defn ping-for-outreach [user-id]
   (when (config/prod?)
     (let [{user-id :id email :email} (instant-user-model/get-by-id! {:id user-id})
-          outreach (outreach-model/get-by-user-id {:user-id user-id})
-          turn (rand-nth ["Stopa" "Joe"])]
+          outreach (outreach-model/get-by-user-id {:user-id user-id})]
       (if outreach
         (log/infof "ignoring outreach for user = %s" user-id)
         (do
@@ -190,18 +189,8 @@
           (discord/send!
            config/discord-signups-channel-id
            (str "🎉 A new user signed up! Say hi to " "`" email "`"))
-          (postmark/send!
-           {:from "Instant Assistant <hello@pm.instantdb.com>"
-            :to "founders@instantdb.com"
-            :reply-to email
-            :subject (str "New sign up! " email " -- turn: " turn)
-            :html
-            (str
-             "<div>
-                <p>Hey hey! We just got a new sign up</p>
-                <p>Email: <a href=\"mailto:" email "\">" email "</a></p>
-                <p>" turn ", it's on you to send the ping :). Research and let's find out why they're peeking at Instant!</p>
-              </div>")}))))))
+          ;; SidekickDB: no email to upstream's founders about the sign-up.
+          nil)))))
 
 (comment
   (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))

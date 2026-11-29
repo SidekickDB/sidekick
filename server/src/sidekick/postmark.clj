@@ -116,12 +116,12 @@
             (throw-send-error! e to)))))))
 
 (comment
-  (send! {:from "verify@dash-pm.instantdb.com"
-          :to "stopa@instantdb.com"
+  (send! {:from "verify@example.com"
+          :to "you@example.com"
           :subject "Sending a message from the REPL"
           :html (standard-body "<h1>Hello. This message is from the REPL")})
   ;; inactive recipient
-  (send! {:from "verify@dash-pm.instantdb.com"
+  (send! {:from "verify@example.com"
           :to "hello@hello.com"
           :subject "Sending a message from the REPL"
           :html (standard-body "<h1>Hello. This message is from the REPL")}))

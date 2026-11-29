@@ -404,12 +404,11 @@
 
 (defn dashboard-origin
   ([] (dashboard-origin {:env (get-env)}))
-  ([{:keys [env]}]
+  ;; SidekickDB: no default on upstream's hosts for :prod and :staging
+  ;; (upstream: its www and staging sites); set SIDEKICK_DASHBOARD_URL.
+  ([_opts]
    (or (System/getenv "SIDEKICK_DASHBOARD_URL")
-       (case env
-         :prod "https://www.instantdb.com"
-         :staging "https://staging.instantdb.com"
-         "http://localhost:3000"))))
+       "http://localhost:3000")))
 
 ;; The load-balancer listener's SNS topic and SQS queue prefix have no
 ;; defaults: we must never subscribe to a topic in someone else's AWS
@@ -588,12 +587,9 @@
   (when (= :dev (get-env))
     @hostname))
 
-(def cloudfront-s3-url
-  (case (get-env)
-    :prod {"instant-storage" "https://files.instantdb.com"}
-    :dev {"instantdb-test-bucket" "https://files-dev.instantdb.com"}
-    :staging {"instant-storage-staging" "https://files-staging.instantdb.com"}
-    {}))
+;; SidekickDB: no CloudFront hosts (upstream: its own distributions for its
+;; buckets, also in :dev, which a self-hosted server runs as).
+(def cloudfront-s3-url {})
 
 (def cloudfront-signing-key
   (delay (when-let [{:keys [key-id private-key]} (-> @config-map
@@ -628,11 +624,10 @@
         8887)))
 
 (def server-origin
+  ;; SidekickDB: no default on upstream's API hosts for :prod and :staging;
+  ;; set SIDEKICK_BACKEND_URL.
   (or (System/getenv "SIDEKICK_BACKEND_URL")
-      (case (get-env)
-        :prod "https://api.instantdb.com"
-        :staging "https://api-staging.instantdb.com"
-        (str "http://localhost:" (get-server-port)))))
+      (str "http://localhost:" (get-server-port))))
 
 (defn secure-cookies?
   "Whether cookies the server sets are marked Secure. Upstream: outside :dev.
