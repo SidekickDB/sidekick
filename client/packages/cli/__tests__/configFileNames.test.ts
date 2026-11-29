@@ -29,9 +29,6 @@ beforeEach(() => {
   vi.stubEnv('SIDEKICK_SCHEMA_FILE_PATH', undefined);
   vi.stubEnv('SIDEKICK_PERMS_FILE_PATH', undefined);
   vi.stubEnv('SIDEKICK_EMAIL_FILE_PATH', undefined);
-  vi.stubEnv('INSTANT_SCHEMA_FILE_PATH', undefined);
-  vi.stubEnv('INSTANT_PERMS_FILE_PATH', undefined);
-  vi.stubEnv('INSTANT_EMAIL_FILE_PATH', undefined);
 });
 
 afterEach(() => {
