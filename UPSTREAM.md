@@ -1300,13 +1300,17 @@ project as SidekickDB:
   and `favicon-96x96.svg` are the tile at those sizes; the PNG favicons,
   touch icons and tiles are rendered from `brand/mark.svg` by
   `scripts/brand/render-icons.sh` (same names and pixel sizes);
-  `img/icon/logo_with_text.svg`, Instant's wordmark, is deleted. The
+  `img/icon/logo_with_text.svg` and `public/readmes/logo_with_text_*.svg`
+  (Instant's wordmark with its mark) and `public/img/og_preview.png`
+  (Instant's old social image) are deleted; nothing referenced them. The
   self-hosted dashboard image copies the linked icons (`favicon-*`,
-  `apple-touch-icon-*`, `mstile-*`) in `client/Dockerfile.www`, and
+  `apple-touch-icon-*`, `mstile-*`) in `client/Dockerfile.www`, the
+  self-hosted docs header (`components/docs/DocsHeaderNav.jsx`) shows the
+  wordmark, and
   `app/docs/devtool/page.md` shows a new screenshot of the button. Resolving:
   keep SidekickDB's mark; if upstream changes a file in `img/icon`, keep
-  SidekickDB's (rerun the script for a PNG), keep `logo_with_text.svg`
-  deleted, and give a new copy of Instant's mark the same treatment.
+  SidekickDB's (rerun the script for a PNG), keep those files deleted (a
+  modify/delete conflict: `git rm` them), and give a new copy of Instant's mark the same treatment.
 - `client/packages/mcp/src/index.ts`: the `learn` tool (`src/learn.ts`)
   names SidekickDB and returns the text of `client/packages/mcp/rules/AGENTS.md`,
   a committed copy of the agent rules that `client/www/scripts/gen-llm-rules.ts`
@@ -1594,8 +1598,9 @@ chrome present the product as SidekickDB.
   Instant Cloud" names upstream's service and stays); the dead
   `components/DocsPage.jsx` says "SidekickDB Docs" too. Page titles and
   descriptions in the front matter say SidekickDB. Self-hosted, the docs
-  header (`components/docs/DocsHeaderNav.jsx`, used by `Layout.jsx`) is the
-  plain text "SidekickDB" linking to `/dash` instead of upstream's marketing
+  header (`components/docs/DocsHeaderNav.jsx`, used by `Layout.jsx`) is
+  SidekickDB's wordmark (`brand/wordmark-on-light.svg`, inline) linking to
+  `/dash` instead of upstream's marketing
   `BareNav`, and `lib/docs-og-metadata-loader.js` emits no `og:image`
   (the dashboard does not serve `/api/docs-og`). `scripts/gen-llms-txt.ts`
   titles `llms.txt` "SidekickDB" and links each page's Markdown copy

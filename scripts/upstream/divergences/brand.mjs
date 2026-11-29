@@ -35,5 +35,7 @@ export default {
     "caller upstream adds uses SidekickDB/sidekick with no fallback number and hides the count when it is unavailable. " +
     "Square mark: keep SidekickDB's (brand/mark*.svg) in core/src/devtool.ts, www/public/img/icon, lib/ogImage.tsx, " +
     "the react-nextjs sandbox and public/readmes/compression.svg; rerun scripts/brand/render-icons.sh for a PNG, keep " +
-    "img/icon/logo_with_text.svg deleted, keep the icon links in app/layout.tsx and FavIconMeta.",
+    "img/icon/logo_with_text.svg, public/readmes/logo_with_text_*.svg and public/img/og_preview.png deleted (a " +
+    "modify/delete conflict: git rm it), keep the icon links in app/layout.tsx and FavIconMeta " +
+    "and the inline wordmark in components/docs/DocsHeaderNav.jsx.",
 };
