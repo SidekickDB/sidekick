@@ -10,7 +10,7 @@ import { getStartContext } from "@tanstack/start-storage-context";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { adminDb } from "./lib/adminDb";
 import { User, ValidQuery } from "@sidekickdb/react";
-import { AppSchema } from "./instant.schema";
+import { AppSchema } from "./sidekick.schema";
 import { clientDb } from "./lib/db";
 
 export interface RouterContext {

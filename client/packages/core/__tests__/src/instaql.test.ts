@@ -344,7 +344,7 @@ test.each([
             {
               and: [
                 { or: [{ handle: 'stopa' }, { handle: 'joe' }] },
-                { email: 'stopa@instantdb.com' },
+                { email: 'stopa@example.com' },
               ],
             },
           ],
@@ -622,7 +622,7 @@ test('objects are created by etype', () => {
       $: { where: { handle: 'stopa' } },
     },
   }).data.users[0];
-  expect(stopa.email).toEqual('stopa@instantdb.com');
+  expect(stopa.email).toEqual('stopa@example.com');
   const chunk = tx.not_users[stopa.id].update({
     email: 'this-should-not-change-users-stopa@gmail.com',
   });
@@ -633,7 +633,7 @@ test('objects are created by etype', () => {
       $: { where: { handle: 'stopa' } },
     },
   }).data.users[0];
-  expect(newStopa.email).toEqual('stopa@instantdb.com');
+  expect(newStopa.email).toEqual('stopa@example.com');
 });
 
 test('create and update triples in one tx', () => {
@@ -678,7 +678,7 @@ test('object values', () => {
       $: { where: { handle: 'stopa' } },
     },
   }).data.users[0];
-  expect(stopa.email).toEqual('stopa@instantdb.com');
+  expect(stopa.email).toEqual('stopa@example.com');
   const chunk = tx.users[stopa.id].update({
     jsonField: { hello: 'world' },
     otherJsonField: { world: 'hello' },
@@ -864,7 +864,7 @@ test('Leading queries should ignore the start cursor', () => {
   function storeWithBob() {
     const chunk = tx.users[randomUUID()].update({
       fullName: 'bob',
-      email: 'bob@instantdb.com',
+      email: 'bob@example.com',
       handle: 'bob',
       createdAt: '2025-09-05 18:53:07.993689',
     });
@@ -969,7 +969,7 @@ test('Leading queries should ignore the end cursor for optimistic adds', () => {
   // Optimistically add a new user with a createdAt AFTER the end cursor
   const chunk = tx.users[randomUUID()].update({
     fullName: 'New User',
-    email: 'new@instantdb.com',
+    email: 'new@example.com',
     handle: 'newuser',
     createdAt: '2025-09-05 18:53:07.993689',
   });

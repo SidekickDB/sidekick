@@ -12,7 +12,7 @@ You can add rate limiting to your app with the `rateLimit` object in the [permis
 Rate limits are configured in the `$rateLimits` key of your permissions. Each rate limit has a name and a configuration with a `limits` array.
 
 ```tsx {% showCopy=true %}
-// instant.perms.ts
+// sidekick.perms.ts
 import type { InstantRules } from '@sidekickdb/react';
 
 const rules = {

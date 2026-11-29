@@ -12,7 +12,7 @@ SIDEKICK_CLI_DASH_URI=https://dash.sidekick.example.com \
 npx @sidekickdb/cli init
 ```
 
-There is no default server: set `SIDEKICK_CLI_API_URI` (or `apiURI` in `instant.config.ts`) to your SidekickDB server, and `SIDEKICK_CLI_DASH_URI` (or `dashURI`) to its dashboard for commands such as `login`.
+There is no default server: set `SIDEKICK_CLI_API_URI` (or `apiURI` in `sidekick.config.ts`) to your SidekickDB server, and `SIDEKICK_CLI_DASH_URI` (or `dashURI`) to its dashboard for commands such as `login`.
 
 ## Get Started
 

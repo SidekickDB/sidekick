@@ -125,7 +125,7 @@ Subscriptions keep a live connection open on your backend. Be sure to close them
 
 ```typescript {% showCopy=true %}
 import { init, id } from '@sidekickdb/admin';
-import schema from '../instant.schema.ts';
+import schema from '../sidekick.schema.ts';
 
 // SidekickDB app
 const APP_ID = '__APP_ID__';

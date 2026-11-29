@@ -1,7 +1,7 @@
 import { id, type InstaQLEntity } from "@sidekickdb/solidjs";
 import { createSignal, For, Show, type Component } from "solid-js";
 import { db } from "./lib/db";
-import type { AppSchema } from "./instant.schema";
+import type { AppSchema } from "./sidekick.schema";
 
 type Todo = InstaQLEntity<AppSchema, "todos">;
 

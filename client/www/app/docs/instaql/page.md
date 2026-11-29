@@ -1180,7 +1180,7 @@ const { isLoading, error, data } = db.useQuery(query);
 As your app grows, you may want to start enforcing types. When you're ready you can write a [schema](/docs/modeling-data). If your schema includes `goals` and `todos` for example:
 
 ```typescript
-// instant.schema.ts
+// sidekick.schema.ts
 
 import { i } from '@sidekickdb/react';
 
@@ -1230,7 +1230,7 @@ For example, you could define your `query` upfront:
 
 ```typescript
 import { InstaQLParams } from '@sidekickdb/react';
-import { AppSchema } from '../instant.schema.ts';
+import { AppSchema } from '../sidekick.schema.ts';
 
 // `query` typechecks against our schema!
 const query = {
@@ -1242,7 +1242,7 @@ Or you can define your result type:
 
 ```typescript
 import { InstaQLResult } from '@sidekickdb/react';
-import { AppSchema } from '../instant.schema.ts';
+import { AppSchema } from '../sidekick.schema.ts';
 
 type GoalsTodosResult = InstaQLResult<AppSchema, { goals: { todos: {} } }>;
 ```
@@ -1251,7 +1251,7 @@ Or you can extract a particular entity:
 
 ```typescript
 import { InstaQLEntity } from '@sidekickdb/react';
-import { AppSchema } from '../instant.schema.ts';
+import { AppSchema } from '../sidekick.schema.ts';
 
 type Todo = InstaQLEntity<AppSchema, 'todos'>;
 ```

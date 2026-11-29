@@ -1,6 +1,6 @@
 import { adminDb } from '@/lib/adminDb';
 import { PlatformApi } from '@sidekickdb/platform';
-import schema from '@/instant.schema';
+import schema from '@/sidekick.schema';
 import { id as createId } from '@sidekickdb/core';
 
 // SidekickDB: the same server as src/lib/adminDb.ts; there is no default.

@@ -9,7 +9,7 @@
 
 import { init } from "@sidekickdb/admin";
 import Stripe from "stripe";
-import schema from "../src/instant.schema";
+import schema from "../src/sidekick.schema";
 
 const adminDb = init({
   appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,

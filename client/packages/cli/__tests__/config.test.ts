@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 describe('dashboard URL configuration', () => {
-  it('reads dashURI from instant.config.ts', async () => {
+  it('reads dashURI from sidekick.config.ts', async () => {
     mocks.readInstantConfigFile.mockResolvedValue({
       dashURI: 'https://dash.instant.example',
     });
@@ -41,7 +41,7 @@ describe('dashboard URL configuration', () => {
     );
   });
 
-  it('prefers SIDEKICK_CLI_DASH_URI over instant.config.ts', async () => {
+  it('prefers SIDEKICK_CLI_DASH_URI over sidekick.config.ts', async () => {
     vi.stubEnv('SIDEKICK_CLI_DASH_URI', 'https://dash.env.example');
     mocks.readInstantConfigFile.mockResolvedValue({
       dashURI: 'https://dash.config.example',
@@ -69,7 +69,7 @@ describe('API URL configuration', () => {
       missingApiUrlMessage,
     );
     expect(missingApiUrlMessage).toContain('SIDEKICK_CLI_API_URI');
-    expect(missingApiUrlMessage).toContain('instant.config.ts');
+    expect(missingApiUrlMessage).toContain('sidekick.config.ts');
   });
 
   it('treats a blank SIDEKICK_CLI_API_URI as unset', async () => {
@@ -80,7 +80,7 @@ describe('API URL configuration', () => {
     );
   });
 
-  it('falls back to instant.config.ts when SIDEKICK_CLI_API_URI is blank', async () => {
+  it('falls back to sidekick.config.ts when SIDEKICK_CLI_API_URI is blank', async () => {
     vi.stubEnv('SIDEKICK_CLI_API_URI', ' ');
     mocks.readInstantConfigFile.mockResolvedValue({
       apiURI: 'https://api.config.example',
@@ -99,7 +99,7 @@ describe('API URL configuration', () => {
     );
   });
 
-  it('reads apiURI from instant.config.ts', async () => {
+  it('reads apiURI from sidekick.config.ts', async () => {
     mocks.readInstantConfigFile.mockResolvedValue({
       apiURI: 'https://api.config.example',
     });
@@ -149,7 +149,7 @@ describe('dashboard URL without configuration', () => {
 });
 
 describe('indexing job dashboard links', () => {
-  it('reads dashURI from instant.config.ts', async () => {
+  it('reads dashURI from sidekick.config.ts', async () => {
     const { readDashOrigin } = await import('../src/old.js');
     mocks.readInstantConfigFile.mockResolvedValue({
       dashURI: 'https://dash.config.example',

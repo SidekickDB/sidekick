@@ -421,7 +421,7 @@ function astToSchemaDef(ast: ParseResult<File>): GenericSchemaDef {
 
 export function schemaTypescriptFileToInstantSchema(
   content: string,
-  sourceFilename: string = 'instant.schema.ts',
+  sourceFilename: string = 'sidekick.schema.ts',
 ): GenericSchemaDef {
   const ast = parse(content, {
     sourceFilename,
