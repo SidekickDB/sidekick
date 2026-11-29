@@ -217,9 +217,9 @@ export const ReasoningContent = memo(
       )}
       {...props}
     >
-      <Streamdown plugins={streamdownPlugins} {...props}>
-        {children}
-      </Streamdown>
+      {/* SidekickDB: the props belong to CollapsibleContent; Streamdown's
+          types reject some of them (`dir`). */}
+      <Streamdown plugins={streamdownPlugins}>{children}</Streamdown>
     </CollapsibleContent>
   ),
 );
