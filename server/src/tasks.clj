@@ -126,6 +126,8 @@
    "hello+ephemeralappsdev@instantdb.com"
    "hello+ephemeralapps@instantdb.com"
    "stopa@instantdb.com"
+   ;; SidekickDB: upstream's getadb service is removed, but migration 105
+   ;; still seeds its creator, so that login stays disabled.
    "hello+getadbapps@instantdb.com"])
 
 (defn- disable-self-hosted-bundled-user-logins! []

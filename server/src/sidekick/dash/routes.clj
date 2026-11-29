@@ -10,7 +10,6 @@
             [sidekick.backup :as backup]
             [sidekick.dash.admin :as dash-admin]
             [sidekick.dash.ephemeral-app :as ephemeral-app]
-            [sidekick.dash.get-a-db :as get-a-db]
             [sidekick.db.app-backup-jobs :as app-backup-jobs]
             [sidekick.db.app-restore-jobs :as app-restore-jobs]
             [sidekick.db.indexing-jobs :as indexing-jobs]
@@ -411,31 +410,8 @@
     (assert-admin-email! email)
     (response/ok {:apps (dash-admin/get-storage-metrics)})))
 
-(defn admin-debug-uri-get [req]
-  (let [{:keys [email]} (req->auth-user! req)
-        _ (assert-admin-email! email)
-        trace-id (ex/get-param! req [:params :trace-id] string-util/coerce-non-blank-str)
-        span-id (ex/get-param! req [:params :span-id] string-util/coerce-non-blank-str)]
-
-    ;; Make sure our trace-id and span-id are valid
-    (try
-      (crypt-util/hex-string->bytes trace-id)
-      (catch Exception _
-        (ex/throw+ {::ex/type ::ex/param-malformed
-                    ::ex/message "Invalid trace id"
-                    ::ex/hint {:trace-id trace-id}})))
-    (try
-      (crypt-util/hex-string->bytes span-id)
-      (catch Exception _
-        (ex/throw+ {::ex/type ::ex/param-malformed
-                    ::ex/message "Invalid span id"
-                    ::ex/hint {:span-id span-id}})))
-
-    (response/ok {:urls [{:label "View trace in Honeycomb"
-                          :url (tracer/honeycomb-uri {:trace-id trace-id
-                                                      :span-id span-id})}
-                         (merge {:label "Search trace in Athena"}
-                                (tracer/athena-query {:trace-id trace-id}))]})))
+;; SidekickDB: upstream's admin-debug-uri-get (GET /dash/admin-debug-uri, links
+;; from an error's trace to upstream's Honeycomb and Athena) is removed.
 
 ;; ---
 ;; Restore
@@ -807,21 +783,20 @@
                                                :client_id :created_at])})))
 
 (defn claim-app-post
-  "Users can claim two kinds of apps:
+  "Users can claim ephemeral apps.
 
-  1. Ephemeral Apps
-  2. Apps made by getadb.com"
+  SidekickDB: upstream also lets users claim the apps its getadb.com service
+  created; that service's code is removed."
   [req]
   (let [app-id (ex/get-param! req [:params :app_id] uuid-util/coerce)
         token (ex/get-param! req [:body :token] uuid-util/coerce)
         {user-id :id user-email :email} (req->auth-user! req)
         {app-creator-id :creator_id} (app-model/get-by-id! {:id app-id})
 
-        ephemeral-app? (= (:id @ephemeral-app/ephemeral-creator) app-creator-id)
-        get-a-db-app? (= (:id @get-a-db/get-a-db-creator) app-creator-id)]
+        ephemeral-app? (= (:id @ephemeral-app/ephemeral-creator) app-creator-id)]
     (ex/assert-permitted!
      :claimable-app?
-     app-id (or ephemeral-app? get-a-db-app?))
+     app-id ephemeral-app?)
     ;; make sure the request comes with a valid admin token
     (app-admin-token-model/fetch! {:app-id app-id :token token})
     (app-model/change-creator! {:id app-id
@@ -829,7 +804,6 @@
     (posthog/capture! user-email
                       "app:claim"
                       {:ephemeral-app? ephemeral-app?
-                       :get-a-db-app? get-a-db-app?
                        :app-id  (str app-id)
                        :user-id (str user-id)
                        :$email  user-email
@@ -2647,7 +2621,6 @@
   (GET "/dash/investor_updates" [] admin-investor-updates-get)
   (GET "/dash/overview/daily" [] admin-overview-daily-get)
   (GET "/dash/overview/minute" [] admin-overview-minute-get)
-  (GET "/dash/admin-debug-uri" [] admin-debug-uri-get)
   (POST "/dash/restores/zip" [] restore-zip-post)
   (GET "/dash/restore-jobs" [] restore-jobs-get)
   (GET "/dash/restore-jobs/:id" [] restore-job-get)
@@ -2674,8 +2647,6 @@
   (POST "/dash/apps/ephemeral/:app_id/claim" [] claim-app-post)
   (POST "/dash/apps/:app_id/claim" [] claim-app-post)
 
-  (GET "/dash/apps/get_a_db/:app_id" [] get-a-db/http-get-handler)
-  (POST "/dash/apps/get_a_db" [] get-a-db/http-post-handler)
 
   (GET "/dash/apps/:app_id/auth" [] dash-apps-auth-get)
   (POST "/dash/apps/:app_id/authorized_redirect_origins" [] authorized-redirect-origins-post)

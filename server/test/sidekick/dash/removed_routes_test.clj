@@ -5,7 +5,10 @@
    [clojure.string :as string]
    [clojure.test :refer [deftest is testing]]
    [sidekick.core :as core]
-   [sidekick.dash.routes :as dash-routes])
+   [sidekick.dash.routes :as dash-routes]
+   [sidekick.util.exception :as ex]
+   [sidekick.util.http :as http-util]
+   [sidekick.util.tracer :as tracer])
   (:import
    (java.security MessageDigest)))
 
@@ -60,3 +63,32 @@
             uuid (distinct (re-seq uuid-re (slurp f)))]
       (is (not= removed-key-sha256 (sha256 uuid))
           (str (.getPath f) " contains the removed access key")))))
+
+;; upstream's getadb.com service and the debug page of its own dashboard: the
+;; routes, the namespace and the error hint that linked to the page are removed.
+(deftest getadb-and-debug-uri-are-gone
+  (doseq [[method uri] [[:post "/dash/apps/get_a_db"]
+                        [:get "/dash/apps/get_a_db/00000000-0000-0000-0000-000000000000"]
+                        [:get "/dash/admin-debug-uri"]]]
+    (testing (str (name method) " " uri " matches no route")
+      (is (nil? (dash-routes/routes {:request-method method
+                                     :uri uri
+                                     :headers {}})))))
+  (testing "the getadb namespace is not on the classpath"
+    (is (nil? (io/resource "sidekick/dash/get_a_db.clj"))))
+  (testing "no tracer function builds a debug page link"
+    (is (nil? (resolve 'sidekick.util.tracer/span-uri))))
+  (testing "an internal error's hint has no :debug-uri"
+    (let [handler (http-util/wrap-errors
+                   (fn [_] (ex/throw+ {::ex/type ::ex/socket-error
+                                       ::ex/message "boom"
+                                       ::ex/hint {:a 1}})))
+          crash (http-util/wrap-errors (fn [_] (throw (Exception. "boom"))))]
+      (tracer/with-span! {:name "removed-routes-test"}
+        (let [{:keys [status body]} (handler {})]
+          (is (= 500 status))
+          (is (= {:a 1} (:hint body))))
+        (let [{:keys [status body]} (crash {})]
+          (is (= 500 status))
+          (is (not (contains? body :hint)))
+          (is (= :unknown (:type body))))))))
