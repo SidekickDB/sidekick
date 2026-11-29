@@ -1,4 +1,4 @@
-import { HttpBody, HttpClientResponse } from '@effect/platform';
+import { HttpBody } from '@effect/platform';
 import { Effect, Schema } from 'effect';
 import { CurrentApp } from '../context/currentApp.ts';
 import { BadArgsError } from '../errors.ts';
@@ -66,7 +66,7 @@ export const submitVerification = Effect.fn(function* (code: string) {
   );
 });
 
-const VerificationSchema = Schema.Struct({
+export const VerificationSchema = Schema.Struct({
   server: Schema.Struct({
     'verified?': Schema.Boolean.pipe(Schema.NullishOr),
   }),
@@ -83,14 +83,26 @@ const VerificationSchema = Schema.Struct({
   }).pipe(Schema.NullishOr),
 });
 
+// SidekickDB: a response this CLI cannot read (for example one without the
+// `server` key, from a server of another release) says so instead of
+// printing a schema error.
+export const decodeVerification = (body: unknown) =>
+  Schema.decodeUnknown(VerificationSchema)(body).pipe(
+    Effect.mapError(
+      () =>
+        new BadArgsError({
+          message:
+            'The server answered the sender verification request in a form this CLI does not read. Use a CLI from the same release as the server.',
+        }),
+    ),
+  );
+
 export const getVerification = Effect.gen(function* () {
   const http = yield* InstantHttpAuthed;
   const { appId } = yield* CurrentApp;
 
-  const response = yield* http
+  const body = yield* http
     .get(`/dash/apps/${appId}/sender-verification`)
-    .pipe(
-      Effect.flatMap(HttpClientResponse.schemaBodyJson(VerificationSchema)),
-    );
-  return response;
+    .pipe(Effect.flatMap((res) => res.json));
+  return yield* decodeVerification(body);
 });

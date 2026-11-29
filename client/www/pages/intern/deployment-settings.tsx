@@ -19,6 +19,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { ReactNode, useEffect, useState } from 'react';
 import { validate as isUuid } from 'uuid';
+import { configAppOf, missingConfigAppMessage } from '@/lib/configApp';
 
 type SignupMode = 'open' | 'restricted' | 'closed';
 
@@ -894,9 +895,7 @@ function DeploymentSettingsContent() {
   }
 
   const data = dashResponse.data;
-  const configApp = data.apps.find(
-    (app) => app.id === data.sidekick_config_app_id,
-  );
+  const configApp = configAppOf(data);
 
   if (!data.superuser) {
     return (
@@ -910,11 +909,7 @@ function DeploymentSettingsContent() {
   // before the key was renamed) gets its own message.
   if (!configApp) {
     return (
-      <p className="text-sm text-red-600">
-        {data.sidekick_config_app_id
-          ? 'The config app is not available for this account.'
-          : 'The server did not send its config app id (sidekick_config_app_id). Run the dashboard and the server from the same release.'}
-      </p>
+      <p className="text-sm text-red-600">{missingConfigAppMessage(data)}</p>
     );
   }
 

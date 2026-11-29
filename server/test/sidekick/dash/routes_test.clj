@@ -1287,6 +1287,23 @@
 ;; ---
 ;; Claiming apps
 
+;; SidekickDB: the superuser's /dash response names the config app under
+;; sidekick_config_app_id, which the dashboard's deployment settings page reads.
+(deftest dash-response-names-the-config-app
+  (with-user
+    (fn [u]
+      (with-empty-app
+        (:id u)
+        (fn [app]
+          (with-redefs [config/sidekick-config-app-id (:id app)]
+            (let [resp (http/get (str config/server-origin "/dash")
+                                 {:headers {:Authorization (str "Bearer " (:refresh-token u))}
+                                  :as :json})]
+              (is (= 200 (:status resp)))
+              (is (true? (get-in resp [:body :superuser])))
+              (is (= (str (:id app)) (get-in resp [:body :sidekick_config_app_id])))
+              (is (not (contains? (:body resp) (keyword (str "inst" "ant_config_app_id"))))))))))))
+
 (deftest claim-ephemeral-app-by-app-route
   (with-user
     (fn [u]
