@@ -2606,6 +2606,116 @@ test("OAuth URL parameters: server and client", () => {
   );
 });
 
+test("SideQL wire keys: refresh-ok computations, server and clients", () => {
+  // Clients read the keys as strings; a span name is not a key.
+  assert.equal(
+    norm(
+      "client/packages/core/src/Reactor.js",
+      "          const q = x['instaql-query'];\n          const result = x['instaql-result'];\n",
+    ),
+    "          const q = x['sideql-query'];\n          const result = x['sideql-result'];\n",
+  );
+  assert.equal(
+    norm(
+      "client/packages/admin/src/subscribe.ts",
+      "            data: msg.computations[0]['instaql-result'],\n",
+    ),
+    "            data: msg.computations[0]['sideql-result'],\n",
+  );
+  assert.equal(
+    norm(
+      "client/packages/core/src/model/instaqlResult.js",
+      " * Marshall instaql-result into list of triples. Instaql-result may have\n",
+    ),
+    " * Marshall sideql-result into list of triples. Sideql-result may have\n",
+  );
+  const span = '  (tracer/with-span! {:name "instaql-query-reactive!"\n';
+  assert.equal(norm("server/src/instant/reactive/query.clj", span), span);
+
+  // The map the server sends, from upstream's path; the spam trace keeps its
+  // attribute names, and the store attributes are untouched.
+  const session = "server/src/instant/reactive/session.clj";
+  assert.equal(
+    norm(
+      session,
+      [
+        "    {:instaql-query query",
+        "     :instaql-query-hash forms-hash",
+        "     :instaql-result instaql-result",
+        "     :result-meta result-meta",
+        "     :instaql-topic? instaql-topic?}))",
+        "    (doseq [{:keys [instaql-query instaql-query-hash duration-ms instaql-topic?]} spam]",
+        "                                         :instaql-query instaql-query",
+        "                                         :instaql-query-hash instaql-query-hash",
+        "                                         :instaql-topic? instaql-topic?}}))",
+        "   {:keys [instaql-query/query instaql-query/return-type",
+        "        {:keys [instaql-result result-meta result-changed? instaql-topic?]}",
+        "",
+      ].join("\n"),
+    ),
+    [
+      "    {:sideql-query query",
+      "     :sideql-query-hash forms-hash",
+      "     :sideql-result instaql-result",
+      "     :result-meta result-meta",
+      "     :sideql-topic? instaql-topic?}))",
+      "    (doseq [{:keys [duration-ms] instaql-query :sideql-query instaql-query-hash :sideql-query-hash instaql-topic? :sideql-topic?} spam]",
+      "                                         :instaql-query instaql-query",
+      "                                         :instaql-query-hash instaql-query-hash",
+      "                                         :instaql-topic? instaql-topic?}}))",
+      "   {:keys [instaql-query/query instaql-query/return-type",
+      "        {:keys [instaql-result result-meta result-changed? instaql-topic?]}",
+      "",
+    ].join("\n"),
+  );
+
+  // The server reads its config app through refresh-ok too.
+  assert.equal(
+    norm(
+      "server/src/instant/flags_impl.clj",
+      "    (doseq [{:keys [instaql-query\n                    instaql-result]}\n                    (query->transform instaql-query)\n",
+    ),
+    "    (doseq [{:keys [sideql-query\n                    sideql-result]}\n                    (query->transform sideql-query)\n",
+  );
+
+  // The session tests: readers of a computation, not of the store or of the
+  // result of instaql-query-reactive!.
+  assert.equal(
+    norm(
+      "server/test/instant/reactive/session_test.clj",
+      [
+        "                (is (some? (:instaql-result computation)))",
+        "                            (-> computation :instaql-result first :data :datalog-result :join-rows first))))",
+        "                                          (map (juxt :instaql-query identity)))",
+        "                    computation (first (filter (comp #{q-fast} :instaql-query)",
+        "       (map (juxt :instaql-query :datalog-query))",
+        "              (is (nil? (get-in @*instaql-query-results* [sess-id q :instaql-result])))",
+        "                 (set (map :instaql-query/query",
+        "",
+      ].join("\n"),
+    ),
+    [
+      "                (is (some? (:sideql-result computation)))",
+      "                            (-> computation :sideql-result first :data :datalog-result :join-rows first))))",
+      "                                          (map (juxt :sideql-query identity)))",
+      "                    computation (first (filter (comp #{q-fast} :sideql-query)",
+      "       (map (juxt :instaql-query :datalog-query))",
+      "              (is (nil? (get-in @*instaql-query-results* [sess-id q :instaql-result])))",
+      "                 (set (map :instaql-query/query",
+      "",
+    ].join("\n"),
+  );
+
+  // The same keywords elsewhere in server/ are internal (step 3).
+  for (const [file, line] of [
+    ["server/src/instant/reactive/store.clj", "                              :instaql-query q\n"],
+    ["server/src/instant/reactive/query.clj", "        {:instaql-result (when materialize?\n"],
+    ["server/src/instant/model/app_user.clj", "             :instaql-result\n"],
+    ["server/src/instant/reactive/session.clj", "                                     :instaql-query q\n"],
+  ])
+    assert.equal(norm(file, line), line);
+});
+
 test("path rule: migration 58's file names", () => {
   for (const d of ["up", "down"])
     assert.equal(
