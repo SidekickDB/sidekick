@@ -61,7 +61,6 @@ text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to ups
 text | client/README.md | - | visible text | prose
 text | client/www/** | - | visible text | dashboard, site and docs
 text | client/sandbox/** | - | visible text | sandbox apps
-text | examples/** | - | visible text | examples
 
 ## paths: card "Remove Instant: paths, Instant-only infrastructure and leftovers"
 text | .github/** | - | paths | Instant-only workflows, action and image names
