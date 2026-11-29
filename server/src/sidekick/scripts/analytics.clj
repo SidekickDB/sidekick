@@ -141,7 +141,7 @@
   (let [report-date (date/numeric-date-str (LocalDate/now))]
     {:from "assistant@pm.instantdb.com"
      :to "stopa@instantdb.com, joe@instantdb.com"
-     :subject (str "Instant Summary: " report-date)
+     :subject (str "SidekickDB Summary: " report-date)
      :html (postmark/standard-body (html-body (build-data)))}))
 
 (defn period []

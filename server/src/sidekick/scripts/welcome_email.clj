@@ -40,29 +40,29 @@
    (sql/select :welcome-email-users conn set-welcome-users-query)))
 
 (def html-body-personal
-  "<p>Hey there! Welcome to Instant! Full disclosure: this is an automated
+  "<p>Hey there! Welcome to SidekickDB! Full disclosure: this is an automated
 email, but if you respond, a real human (likely Joe or Stopa, the
 founders) will read it and get back to you!</p>
-<p>How’s your experience with Instant been so far? Any feedback to
+<p>How’s your experience with SidekickDB been so far? Any feedback to
 share?</p>")
 
 (def text-body-personal
-  "Hey there! Welcome to Instant! Full disclosure: this is an automated email, but
+  "Hey there! Welcome to SidekickDB! Full disclosure: this is an automated email, but
 if you respond, a real human (likely Joe or Stopa, the founders) will read it and get back to you!
 
-How's your experience with Instant been so far? Any feedback to share?")
+How's your experience with SidekickDB been so far? Any feedback to share?")
 
 (def html-body-business
-  "<p>Hey there! Welcome to Instant! Full disclosure: this is an automated
+  "<p>Hey there! Welcome to SidekickDB! Full disclosure: this is an automated
 email, but if you respond, a real human (likely Joe or Stopa, the
 founders) will read it and get back to you!</p>
-<p>Were you thinking of using Instant for your company? How's your experience been so far? If you're up for it, we'd love to talk :)</p>")
+<p>Were you thinking of using SidekickDB for your company? How's your experience been so far? If you're up for it, we'd love to talk :)</p>")
 
 (def text-body-business
-  "Hey there! Welcome to Instant! Full disclosure: this is an automated email, but
+  "Hey there! Welcome to SidekickDB! Full disclosure: this is an automated email, but
 if you respond, a real human (likely Joe or Stopa, the founders) will read it and get back to you!
 
-Were you thinking of using Instant for your company? How's your experience been so far? If you're up for it, we'd love to talk :)")
+Were you thinking of using SidekickDB for your company? How's your experience been so far? If you're up for it, we'd love to talk :)")
 
 (defn personal-email? [email]
   (let [personal-domains #{"gmail.com" "yahoo.com" "hotmail.com" "outlook.com" "aol.com"
@@ -99,7 +99,7 @@ Were you thinking of using Instant for your company? How's your experience been 
                    (postmark/send! {:from "founders@pm.instantdb.com"
                                     :to to
                                     :reply-to "founders@instantdb.com"
-                                    :subject "Welcome to Instant!"
+                                    :subject "Welcome to SidekickDB!"
                                     :html html
                                     :text text})
                    (catch Exception e

@@ -310,8 +310,8 @@
                                    :returning :*}))))
 
 (defn create-client-secret-by-client-id-and-app-id!
-  "Creates a new client secret for an oauth client id and the Instant app id.
-   Uses the instant app id as a check that the user has permission to
+  "Creates a new client secret for an oauth client id and the SidekickDB app id.
+   Uses the SidekickDB app id as a check that the user has permission to
    delete the secret."
   ([params]
    (create-client-secret-by-client-id-and-app-id! (aurora/conn-pool :write) params))
@@ -338,7 +338,7 @@
       :secret-value client-secret})))
 
 (defn delete-client-secret-by-id-and-app-id!
-  "Deletes a client secret by its id and the Instant app id. Uses the instant app id
+  "Deletes a client secret by its id and the SidekickDB app id. Uses the SidekickDB app id
    as a check that the user has permission to delete the secret."
   ([params]
    (delete-client-secret-by-id-and-app-id! (aurora/conn-pool :write) params))

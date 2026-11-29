@@ -204,15 +204,15 @@
                                     (tracer/record-exception-span! e {:name "instant-ex/bad-request"}))
                                   (response/bad-request bad-request)))
 
+            ;; SidekickDB: no :debug-uri in the hint (upstream links to its debug page).
             instant-ex (do (tracer/add-exception! instant-ex {:escaping? false})
                            (response/internal-server-error
                             (cond-> {:type (keyword (name type))
                                      :message message
-                                     :hint (assoc hint :debug-uri (tracer/span-uri))}
+                                     :hint hint}
                               trace-id (assoc :trace-id trace-id))))
             :else (do (tracer/add-exception! e {:escaping? false})
                       (response/internal-server-error
                        (cond-> {:type :unknown
-                                :message "Something went wrong. Sorry about this!"
-                                :hint {:debug-uri (tracer/span-uri)}}
+                                :message "Something went wrong. Sorry about this!"}
                          trace-id (assoc :trace-id trace-id))))))))))

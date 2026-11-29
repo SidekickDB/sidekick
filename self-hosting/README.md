@@ -141,6 +141,12 @@ encrypted, so never regenerate or replace the secret of a running deployment.
   start on empty buckets.
 - The server now runs in the self-hosted runtime mode by default. See
   [Runtime mode](#runtime-mode) for what changes and how to switch it off.
+- The server's namespaces are `sidekick.*`: the image starts `sidekick.core`,
+  and metric and log names that were `instant.*` are `sidekick.*` (for
+  example `sidekick.server.active-connections`), so update any alert or
+  dashboard on them. With two replicas in `swarm.yml`, stop both for this
+  upgrade instead of a rolling update; see
+  [Upgrading across the server namespace rename](#upgrading-across-the-server-namespace-rename).
 - The server container now has a memory limit (`SERVER_MEMORY_LIMIT`, default
   `2g`) and the heap is 60% of it. Before, there was no limit and the heap
   could grow to a quarter of the host's memory. On a host with more than about
@@ -565,11 +571,6 @@ second apart. Clients reconnect on their own and send again any changes that
 were not yet acknowledged, so a restart reaches them as reconnects spread over
 that time instead of all at once.
 
-Upgrading across the release that renamed the server namespaces to
-`sidekick.*`: stop every replica first (`docker service scale <stack>_server=0`
-for `swarm.yml`) instead of a rolling update, since replicas of the two
-releases cannot share tasks over Hazelcast.
-
 Set `SIDEKICK_SHUTDOWN_DRAIN_SECONDS` to a whole number of seconds from 0 to
 3600 to change it; `0` closes every connection at once. Any other value stops
 the server at startup with a message naming the variable (earlier versions
@@ -579,6 +580,16 @@ After the drain the server waits up to 20 seconds for open requests and then
 stops its background jobs, so keep the drain below about 35 seconds or raise
 `stop_grace_period` with it. Outside the self-hosted mode, an unset value keeps
 upstream's drain: 1 second in development and 4 minutes otherwise.
+
+### Upgrading across the server namespace rename
+
+Upgrading across the release that renamed the server namespaces to
+`sidekick.*`: stop every replica first (`docker service scale <stack>_server=0`
+for `swarm.yml`) instead of a rolling update, since replicas of the two
+releases cannot share tasks over Hazelcast. Deploying the new release
+(`deploy-swarm.sh` or `docker stack deploy`) sets the replica count from
+`swarm.yml` again. A single server (`docker-compose.yml`) only needs the new
+image.
 
 ## Startup and DNS
 

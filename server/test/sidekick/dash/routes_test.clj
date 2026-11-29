@@ -4,7 +4,6 @@
    [clojure.test :refer [deftest is testing use-fixtures]]
    [sidekick.config :as config]
    [sidekick.dash.ephemeral-app :as ephemeral-app]
-   [sidekick.dash.get-a-db :as get-a-db]
    [sidekick.dash.routes :as routes]
    [sidekick.fixtures :refer [random-email with-empty-app with-org with-pro-app with-startup-org with-free-org with-user]]
    [sidekick.jdbc.aurora :as aurora]
@@ -15,7 +14,6 @@
    [sidekick.model.app-oauth-client :as app-oauth-client-model]
    [sidekick.model.app-user :as app-user-model]
    [sidekick.model.shared-oauth-client :refer [shared-credentials-user-limit]]
-   [sidekick.model.sidekick-personal-access-token :as sidekick-personal-access-token-model]
    [sidekick.model.sidekick-stripe-customer :as stripe-customer-model]
    [sidekick.model.org-members :as org-members]
    [sidekick.postmark :as postmark]
@@ -1282,51 +1280,12 @@
                 (is (empty? @postmark-calls))))))))))
 
 ;; ---
-;; get-a-db
+;; Claiming apps
 
-(defn- with-pat
-  "Mints a PAT on the given user, runs f with the token string, always cleans up."
-  [user f]
-  (let [{:keys [id token]} (sidekick-personal-access-token-model/create!
-                            {:user-id (:id user) :name "test-pat"})]
-    (try (f token)
-         (finally (sidekick-personal-access-token-model/delete-by-id!
-                   {:id id :user-id (:id user)})))))
-
-(deftest get-a-db-create-allowed-with-creator-pat
-  (with-pat @get-a-db/get-a-db-creator
-    (fn [token]
-      (let [resp (http/post (str config/server-origin "/dash/apps/get_a_db")
-                            {:headers {:Authorization (str "Bearer " token)
-                                       :Content-Type "application/json"}
-                             :as :json
-                             :body (->json {:title "test-get-a-db"})})
-            app-id (parse-uuid (get-in resp [:body :app :id]))]
-        (try
-          (is (= 200 (:status resp)))
-          (is (= (:id @get-a-db/get-a-db-creator)
-                 (:creator_id (app-model/get-by-id! {:id app-id}))))
-          (finally (app-model/delete-immediately-by-id! {:id app-id})))))))
-
-(deftest get-a-db-create-denied-with-other-pat
+(deftest claim-ephemeral-app-by-app-route
   (with-user
     (fn [u]
-      (with-pat u
-        (fn [token]
-          (let [resp (http/post (str config/server-origin "/dash/apps/get_a_db")
-                                {:throw-exceptions false
-                                 :headers {:Authorization (str "Bearer " token)
-                                           :Content-Type "application/json"}
-                                 :as :json
-                                 :body (->json {:title "test-get-a-db"})})]
-            (is (= 400 (:status resp)))
-            (is (= "permission-denied"
-                   (-> resp :body <-json (get "type"))))))))))
-
-(deftest claim-get-a-db-app
-  (with-user
-    (fn [u]
-      (let [{app-id :id admin-token :admin-token} (get-a-db/create! {:title "claim-me"})]
+      (let [{app-id :id admin-token :admin-token} (ephemeral-app/create! {:title "claim-me"})]
         (try
           (let [resp (http/post (str config/server-origin "/dash/apps/" app-id "/claim")
                                 {:headers {:Authorization (str "Bearer " (:refresh-token u))

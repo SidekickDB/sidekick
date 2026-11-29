@@ -118,7 +118,7 @@
                    (.dimensions (ucoll/array-of Dimension dimensions))
                    (.build)))
         request (-> (PutMetricDataRequest/builder)
-                    (.namespace "Instant/JVM")
+                    (.namespace "SidekickDB/JVM")
                     (.metricData (ucoll/array-of MetricDatum data))
                     (.build))]
     (.putMetricData client ^PutMetricDataRequest request)))

@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import {
   checkLlmRules,
   checkMigrationVersions,
+  checkPgSettings,
   checkWorkflows,
   hasReleaseGuard,
   isFalse,
@@ -1167,4 +1168,34 @@ test("two migrations with one version number fail", () => {
   assert.equal(found.length, 2);
   assert.match(found[0], /version 127 up is used by sidekick_names, upstream_change/);
   assert.match(found[1], /version 127 down is used by sidekick_names, upstream_change/);
+});
+
+test("checkPgSettings reports a Postgres setting PG_SETTINGS does not know", () => {
+  const texts = {
+    "server/resources/migrations/1_x.up.sql":
+      "select current_setting('instant.wal_msg_app_id', true);\n" +
+      "select current_setting('instant.new_thing', true);\n",
+    "server/src/sidekick/x.clj":
+      '(set_config "instant.allow_system_catalog_app_attr_update" "true" true)\n' +
+      "select set_config('instant.other_setting', ?::text, true)\n",
+  };
+  const out = checkPgSettings("/nonexistent", texts);
+  assert.equal(out.length, 2, out.join("\n"));
+  assert.match(
+    out[0],
+    /^server\/resources\/migrations\/1_x\.up\.sql: Postgres setting instant\.new_thing /,
+  );
+  assert.match(
+    out[1],
+    /^server\/src\/sidekick\/x\.clj: Postgres setting instant\.other_setting /,
+  );
+});
+
+test("the repository's Postgres settings are all in PG_SETTINGS", () => {
+  assert.deepEqual(
+    checkPgSettings(
+      path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."),
+    ),
+    [],
+  );
 });

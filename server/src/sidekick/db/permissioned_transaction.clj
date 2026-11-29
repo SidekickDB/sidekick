@@ -100,7 +100,7 @@
 
      *Note*: we special case $files, so _even admins can't update_ those columns. 
      This is because $files includes information like `file size`, 
-     which only Instant can set."
+     which only the server can set."
   [ctx tx-step-maps]
   (doseq [{:keys [op etype] :as tx-step} tx-step-maps
           :when (and etype (string/starts-with? etype "$"))

@@ -129,7 +129,7 @@
       (format "%s minute%s" minutes (if (> minutes 1) "s" "")))))
 
 (defn instant-verified-sender?
-  "Whether `sender-email` is verified at the Instant (app) level for `app-id`."
+  "Whether `sender-email` is verified at the app level for `app-id`."
   [app-id sender-email]
   (when-let [sender (app-email-sender-model/get-by-email {:email sender-email})]
     (boolean (:verified (app-email-verification/get-by-app-and-sender
@@ -144,7 +144,7 @@
 (defn send-test!
   "Sends a one-off test of the magic-code email to `to`, rendering the given
    (possibly unsaved) subject/body with sample template params. Falls back to
-   the default sender unless the custom sender is verified with both Instant
+   the default sender unless the custom sender is verified with both this server
    (checked here) and Postmark (handled by the fallback below)."
   [{:keys [app to subject body sender-email sender-name]}]
   (let [template-params {:user_email to
