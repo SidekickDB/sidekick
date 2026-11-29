@@ -493,6 +493,74 @@ test("platform: the OAuth popup window is sidekick_oauth_*", () => {
   assert.equal(norm("client/packages/platform/src/a.ts", word), word);
 });
 
+test("client packages: the product's name in prose, samples and test data", () => {
+  const f = "client/packages/webhooks/src/index.ts";
+  for (const [from, to] of [
+    ["   * Listen for connection status changes to Instant. This is useful", "   * Listen for connection status changes to SidekickDB. This is useful"],
+    ["  /** Where Instant POSTs event payloads to. */", "  /** Where the server POSTs event payloads to. */"],
+    ["   * Instant disables the webhook (e.g. after", "   * the server disables the webhook (e.g. after"],
+    ["// Updates instantly", "// Updates in real time"],
+    ["<!-- * Updates instantly -->", "<!-- * Updates in real time -->"],
+    ["    <title>Instant React UMD standalone example/test</title>", "    <title>SidekickDB React UMD standalone example/test</title>"],
+    ["  // https://github.com/instantdb/instant/pull/505", "  // upstream pull request #505"],
+    ["  appId: 'my-instant-app-id',", "  appId: 'my-sidekick-app-id',"],
+    ["npx create-expo-app instant-rn-demo", "npx create-expo-app sidekick-rn-demo"],
+    ["  redirectUri: 'https://example.com/oauth/instant/redirect',", "  redirectUri: 'https://example.com/oauth/sidekick/redirect',"],
+    ["router.post('/webhooks/instant', async (ctx) => {", "router.post('/webhooks/sidekick', async (ctx) => {"],
+    ["  @Post('instant')", "  @Post('sidekick')"],
+    ["  url: 'https://example.com/instant',", "  url: 'https://example.com/sidekick',"],
+    ['      "@instant/react": "/dist/standalone/index.mjs",', '      "@sidekickdb/react": "/dist/standalone/index.mjs",'],
+    ["  const u = 'https://api.instant.example/x';", "  const u = 'https://api.sidekick.example/x';"],
+    ["  ['wss://instant.example', 'instant.example'],", "  ['wss://sidekick.example', 'sidekick.example'],"],
+    ["  element.className = 'instant-devtool-toggler';", "  element.className = 'sidekick-devtool-toggler';"],
+    ["  const { config: configDir } = envPaths('instantdb-prod');", "  const { config: configDir } = envPaths('sidekick');"],
+  ])
+    assert.equal(norm(f, `${from}\n`), `${to}\n`, from);
+  // The private link is dropped, the comment around it stays.
+  assert.equal(
+    norm(
+      "client/packages/core/src/store.ts",
+      "    // possible to enter a state.\n    // See: https://github.com/jsventures/instant-local/pull/132 for details.\n    // For now, we no-op.\n",
+    ),
+    "    // possible to enter a state.\n    // For now, we no-op.\n",
+  );
+  // Only in the client packages, and only the phrases and names listed:
+  // other sentences are left (and caught by the old-name check).
+  for (const [file, t] of [
+    ["client/www/a.ts", "// Listen for connection status changes to Instant.\n"],
+    ["examples/a/README.md", "appId: 'my-instant-app-id',\n"],
+    [f, "// Instant does something new.\n"],
+    [f, "const x = instantly(1);\n"],
+    [f, "url: 'https://example.com/instant/other',\n"],
+  ])
+    assert.equal(norm(file, t), t, t);
+});
+
+test("client packages: names one file holds", () => {
+  for (const [f, from, to] of [
+    ["client/packages/cli/__tests__/authOriginManagement.test.ts", "  ['project', 'instant-preview'],", "  ['project', 'sidekick-preview'],"],
+    ["client/packages/cli/__tests__/authOriginManagement.test.ts", "  ['scheme', 'instant://'],", "  ['scheme', 'sidekick://'],"],
+    ["client/packages/cli/__tests__/authOriginManagement.test.ts", "      { service: 'custom-scheme', params: ['instant'] },", "      { service: 'custom-scheme', params: ['sidekick'] },"],
+    ["client/packages/cli/__tests__/authOriginManagement.test.ts", "    expect(s).toContain('Origin added: instant://');", "    expect(s).toContain('Origin added: sidekick://');"],
+    ["client/packages/mcp/package.json", '    "instant-mcp": "./dist/index.js"', '    "sidekick-mcp": "./dist/index.js"'],
+    ["client/packages/core/src/utils/dates.ts", "function zenecaDateStrToInstant(s) {", "function zenecaDateStrToDate(s) {"],
+    ["client/packages/core/src/utils/dates.ts", "    const instant = tryParseDateString(parser, s);", "    const date = tryParseDateString(parser, s);"],
+    ["client/packages/core/src/utils/dates.ts", "      dateStrToInstant(x) || jsonStrToInstant(x);", "      dateStrToDate(x) || jsonStrToDate(x);"],
+    ["client/www/components/product/database/ArchDiagramAnimated.tsx", "type Phase = 'converge' | 'instant' | 'instant-lines';", "type Phase = 'converge' | 'sidekick' | 'sidekick-lines';"],
+    ["client/www/components/product/database/ArchDiagramAnimated.tsx", "  const showInstant = phase === 'instant';", "  const showSidekick = phase === 'sidekick';"],
+    ["client/www/components/product/database/ArchDiagramAnimated.tsx", "  key={`instant-line-${i}`}", "  key={`sidekick-line-${i}`}"],
+  ])
+    assert.equal(norm(f, `${from}\n`), `${to}\n`, from);
+  // The same text elsewhere is not these files' names.
+  for (const [f, t] of [
+    ["client/packages/cli/src/a.ts", "  ['project', 'instant-preview'],\n"],
+    ["client/packages/core/src/a.ts", "    const instant = parse(s);\n"],
+    ["client/packages/admin/package.json", '    "instant-mcp": "./dist/index.js"\n'],
+    ["client/www/components/a.tsx", "  const showInstant = phase === 'instant';\n"],
+  ])
+    assert.equal(norm(f, t), t, t);
+});
+
 test("test data: addresses at Instant's domain use example.com", () => {
   assert.equal(
     norm(
@@ -834,11 +902,11 @@ test("the benchmark's check of the old docs route keeps the route", () => {
 });
 
 test("allowlisted lines keep old names", () => {
-  const t = "  // https://github.com/instantdb/instant/pull/505 @instantdb/react\n";
-  assert.equal(norm("client/packages/cli/src/index.ts", t), t);
+  const t = "rc bucket remove --force local/instant-bucket\n";
+  assert.equal(norm("self-hosting/README.md", t), t);
   assert.equal(
-    norm("client/packages/other/src/a.ts", t),
-    "  // https://github.com/instantdb/instant/pull/505 @sidekickdb/react\n",
+    norm("self-hosting/other.md", t),
+    "rc bucket remove --force local/sidekick-bucket\n",
   );
 });
 
@@ -1018,7 +1086,7 @@ test("the script-tag (UMD) global is sidekick", () => {
     ["client/www/app/getadb/a.md", "`@sidekickdb/core`, `window.instant`,", "`@sidekickdb/core`, `window.sidekick`,"],
     // Not the word, a variable, or another package's config.
     ["client/www/a.md", "const instant = 1; instant.foo; 'instant';", "const instant = 1; instant.foo; 'instant';"],
-    ["client/packages/core/src/utils/dates.ts", "      return instant;", "      return instant;"],
+    ["client/packages/core/src/store.ts", "      return instant;", "      return instant;"],
     ["client/www/app/docs/a/page.md", "GRANT rds_replication TO instant;", "GRANT rds_replication TO instant;"],
     ["examples/x/vite.config.ts", "      name: 'instant',", "      name: 'instant',"],
   ])
@@ -1461,14 +1529,6 @@ test("upstream GitHub links repo-link leaves alone are leftovers", () => {
     ),
     [],
   );
-  // The one allowlisted citation of an upstream pull request.
-  assert.deepEqual(
-    scanLeftovers(
-      "client/packages/cli/src/index.ts",
-      "  // https://github.com/instantdb/instant/pull/505\n",
-    ),
-    [],
-  );
 });
 
 test("every DOCS_HOST_PENDING entry still names a tracked file", () => {
@@ -1809,7 +1869,7 @@ test("server namespaces: outside server/ only by directory or entry point", () =
   // file name is the config-file rule's).
   for (const l of [
     "      const db = instant.connect({",
-    "    expect(() => websocketURIFromAPIURI('instant.example')).toThrow(",
+    "    expect(() => websocketURIFromAPIURI('instant.dev')).toThrow(",
     "const x = instant.config;",
     "examples/app/src/instant/db.ts",
   ])
