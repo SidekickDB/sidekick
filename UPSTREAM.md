@@ -1600,6 +1600,12 @@ does not release, add it to `unavailableProjectBases`.
 - `examples/bun-react`: `@sidekickdb/react` is `latest`, and `bun.lock` is
   deleted: it resolved upstream's packages, and the tool deletes lockfiles
   from a new project anyway.
+- `examples/tanstack-start/package.json` and
+  `examples/tanstack-start-with-tanstack-query/package.json`: `vite` is
+  `^8.0.4`, `@vitejs/plugin-react` `^6.0.1` and `@tanstack/devtools-vite`
+  `^0.8.7`. `@tanstack/react-start` 1.169 and later needs vite 8, and its
+  range picks those versions, so upstream's vite 7 ranges fail `npm install`
+  with a peer conflict.
 - `examples/vercel-ai-sdk/src/app/preview/[subdomain]/page.tsx`: the preview
   component is derived with `useMemo` instead of set from an effect
   (`react-hooks/set-state-in-effect`), and an unused `eslint-disable` line is
@@ -1621,6 +1627,8 @@ upstream's change to those files and keep the marked lines); keep the
 `User-Agent` edit in `ai-chat`. Keep SidekickDB's pinned versions in the
 starters' `package.json` unless upstream's are newer and the starter still
 installs, type-checks, builds, lints and passes its Prettier check with them.
+Keep SidekickDB's `vite`, `@vitejs/plugin-react` and `@tanstack/devtools-vite`
+ranges in the two TanStack starters unless upstream's are newer.
 
 ### Brand: READMEs, package descriptions, CLI text and starters
 
