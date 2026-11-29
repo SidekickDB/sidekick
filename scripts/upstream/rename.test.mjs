@@ -2834,8 +2834,8 @@ test("SideQL client: only in step 4's paths", () => {
     "scripts/bench/self-hosted/browser.mjs",
   ]) {
     assert.equal(
-      norm(file, "InstaQL query, InstaQLResponse, instaql_query\n"),
-      "SideQL query, SideQLResponse, sideql_query\n",
+      norm(file, "InstaQL query, InstaQLResponse, an `instaql_query`, an instaql op\n"),
+      "SideQL query, SideQLResponse, a `sideql_query`, a sideql op\n",
       file,
     );
   }
