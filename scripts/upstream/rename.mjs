@@ -1521,6 +1521,43 @@ export const CLIENT_TEXT_RULES = [
   },
 ];
 
+// Upstream's tagline and upstream's people in shipped text, one exact
+// phrase per rule: the agent rules' "(Modern Firebase)", the SDK's fallback
+// error text, and the example user in the docs, the site's terminal prompt
+// and the admin SDK's docs comment, who is the persona Ava of the landing
+// demos.
+export const BRAND_TEXT_RULES = [
+  {
+    id: "upstream-tagline",
+    re: /(?<=client-side database) \(Modern Firebase\)(?= with )/g,
+    to: "",
+  },
+  {
+    id: "upstream-people",
+    re: /(?<='Uh-oh, something went wrong\. )Ping Joe & Stopa\.(?=')/g,
+    to: "Please try again.",
+    only: inPackages,
+  },
+  {
+    id: "upstream-people-docs",
+    re: /(?<=nickname: ')nezaj(?=')/g,
+    to: "ava",
+    only: (file) => file.startsWith("client/www/app/docs/"),
+  },
+  {
+    id: "upstream-people-prompt",
+    re: /(?<=\{ text: ')nezaj(?=', color: )/g,
+    to: "ava",
+    only: onlyFile("client/www/components/product/database/CLIPushCard.tsx"),
+  },
+  {
+    id: "upstream-people-email",
+    re: /(?<=db\.asUser\(\{email: ")stopa(?=@example\.com"\}\))/g,
+    to: "ava",
+    only: onlyFile("client/packages/admin/src/index.ts"),
+  },
+];
+
 // A rule that moves a link's host to SidekickDB's goes here or in
 // PACKAGE_JSON_RULES, never after PATH_RULES (see there).
 const COMMON_RULES = [
@@ -1763,6 +1800,7 @@ const COMMON_RULES = [
     only: isDocsHostPath,
   },
   ...CLIENT_TEXT_RULES,
+  ...BRAND_TEXT_RULES,
 ];
 
 // Rules that rewrite a path or the create-app name, also inside a link. They
@@ -1944,6 +1982,7 @@ const TRIGGER = new RegExp(
     String.raw`instant\??[.:\[]`,
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
     ...CLIENT_TEXT_RULES.map((r) => r.re.source),
+    ...BRAND_TEXT_RULES.map((r) => r.re.source),
   ].join("|"),
 );
 

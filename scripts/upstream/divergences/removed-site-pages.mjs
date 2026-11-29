@@ -16,5 +16,7 @@ export default {
     "REMOVED_SITE_PATHS deleted. Delete again public/img/landing/{stopa.jpg,joe.jpg,daniel.png,drew.jpg}; " +
     "in the new-landing demos and product/storage/content.tsx keep the personas Ava, Ben, Mia and Leo with " +
     "the avatar-*.svg initials avatars and take upstream's other changes; a new upstream demo persona with a " +
-    "photo gets the same treatment.",
+    "photo gets the same treatment. Upstream's people's names and handles in docs, SDK messages and doc comments get the " +
+    "same personas (the upstream-people* rules in rename.mjs rewrite the known lines; a new one is written by hand); test data and " +
+    "server comments keep upstream's handles.",
 };
