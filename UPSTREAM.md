@@ -1321,8 +1321,10 @@ project as SidekickDB:
   `apple-touch-icon-*`, `mstile-*`) in `client/Dockerfile.www`, the
   self-hosted docs header (`components/docs/DocsHeaderNav.jsx`) shows the
   wordmark, and
-  `app/docs/devtool/page.md` shows a new screenshot of the button. Resolving:
-  keep SidekickDB's mark; if upstream changes a file in `img/icon`, keep
+  `app/docs/devtool/page.md` shows new screenshots of the button
+  and of the devtool's explorer and sandbox (`client/www/public/img/docs/devtool-*`,
+  real renders against a local server with made-up data). Resolving:
+  keep SidekickDB's mark and these screenshots; if upstream changes a file in `img/icon`, keep
   SidekickDB's (rerun the script for a PNG), keep those files deleted (a
   modify/delete conflict: `git rm` them), and give a new copy of Instant's mark the same treatment.
 - `client/packages/mcp/src/index.ts`: the `learn` tool (`src/learn.ts`)
