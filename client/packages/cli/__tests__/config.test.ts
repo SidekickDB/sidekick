@@ -19,9 +19,9 @@ import {
 } from '../src/lib/config.ts';
 
 beforeEach(() => {
-  vi.stubEnv('INSTANT_CLI_API_URI', undefined);
-  vi.stubEnv('INSTANT_CLI_DASH_URI', undefined);
-  vi.stubEnv('INSTANT_CLI_DEV', undefined);
+  vi.stubEnv('SIDEKICK_CLI_API_URI', undefined);
+  vi.stubEnv('SIDEKICK_CLI_DASH_URI', undefined);
+  vi.stubEnv('SIDEKICK_CLI_DEV', undefined);
   mocks.readInstantConfigFile.mockResolvedValue({});
 });
 
@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 describe('dashboard URL configuration', () => {
-  it('reads dashURI from sidekick.config.ts', async () => {
+  it('reads dashURI from instant.config.ts', async () => {
     mocks.readInstantConfigFile.mockResolvedValue({
       dashURI: 'https://dash.instant.example',
     });
@@ -41,8 +41,8 @@ describe('dashboard URL configuration', () => {
     );
   });
 
-  it('prefers INSTANT_CLI_DASH_URI over sidekick.config.ts', async () => {
-    vi.stubEnv('INSTANT_CLI_DASH_URI', 'https://dash.env.example');
+  it('prefers SIDEKICK_CLI_DASH_URI over instant.config.ts', async () => {
+    vi.stubEnv('SIDEKICK_CLI_DASH_URI', 'https://dash.env.example');
     mocks.readInstantConfigFile.mockResolvedValue({
       dashURI: 'https://dash.config.example',
     });
@@ -55,7 +55,7 @@ describe('dashboard URL configuration', () => {
 
 describe('OAuth callback URL configuration', () => {
   it('uses the configured API URL', async () => {
-    vi.stubEnv('INSTANT_CLI_API_URI', 'https://api.instant.example/');
+    vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.instant.example/');
 
     await expect(Effect.runPromise(getOAuthCallbackUrl)).resolves.toBe(
       'https://api.instant.example/runtime/oauth/callback',
@@ -68,20 +68,20 @@ describe('API URL configuration', () => {
     await expect(Effect.runPromise(getBaseUrl)).rejects.toThrow(
       missingApiUrlMessage,
     );
-    expect(missingApiUrlMessage).toContain('INSTANT_CLI_API_URI');
-    expect(missingApiUrlMessage).toContain('sidekick.config.ts');
+    expect(missingApiUrlMessage).toContain('SIDEKICK_CLI_API_URI');
+    expect(missingApiUrlMessage).toContain('instant.config.ts');
   });
 
-  it('treats a blank INSTANT_CLI_API_URI as unset', async () => {
-    vi.stubEnv('INSTANT_CLI_API_URI', '   ');
+  it('treats a blank SIDEKICK_CLI_API_URI as unset', async () => {
+    vi.stubEnv('SIDEKICK_CLI_API_URI', '   ');
 
     await expect(Effect.runPromise(getBaseUrl)).rejects.toThrow(
       missingApiUrlMessage,
     );
   });
 
-  it('falls back to sidekick.config.ts when INSTANT_CLI_API_URI is blank', async () => {
-    vi.stubEnv('INSTANT_CLI_API_URI', ' ');
+  it('falls back to instant.config.ts when SIDEKICK_CLI_API_URI is blank', async () => {
+    vi.stubEnv('SIDEKICK_CLI_API_URI', ' ');
     mocks.readInstantConfigFile.mockResolvedValue({
       apiURI: 'https://api.config.example',
     });
@@ -91,15 +91,15 @@ describe('API URL configuration', () => {
     );
   });
 
-  it('uses INSTANT_CLI_API_URI unchanged', async () => {
-    vi.stubEnv('INSTANT_CLI_API_URI', 'https://api.env.example/');
+  it('uses SIDEKICK_CLI_API_URI unchanged', async () => {
+    vi.stubEnv('SIDEKICK_CLI_API_URI', 'https://api.env.example/');
 
     await expect(Effect.runPromise(getBaseUrl)).resolves.toBe(
       'https://api.env.example/',
     );
   });
 
-  it('reads apiURI from sidekick.config.ts', async () => {
+  it('reads apiURI from instant.config.ts', async () => {
     mocks.readInstantConfigFile.mockResolvedValue({
       apiURI: 'https://api.config.example',
     });
@@ -110,7 +110,7 @@ describe('API URL configuration', () => {
   });
 
   it('uses the local server in CLI dev mode', async () => {
-    vi.stubEnv('INSTANT_CLI_DEV', 'true');
+    vi.stubEnv('SIDEKICK_CLI_DEV', 'true');
 
     await expect(Effect.runPromise(getBaseUrl)).resolves.toBe(
       'http://localhost:8888',
@@ -123,11 +123,11 @@ describe('dashboard URL without configuration', () => {
     await expect(Effect.runPromise(getDashUrl)).rejects.toThrow(
       missingDashUrlMessage,
     );
-    expect(missingDashUrlMessage).toContain('INSTANT_CLI_DASH_URI');
+    expect(missingDashUrlMessage).toContain('SIDEKICK_CLI_DASH_URI');
   });
 
-  it('treats a blank INSTANT_CLI_DASH_URI as unset', async () => {
-    vi.stubEnv('INSTANT_CLI_DASH_URI', '   ');
+  it('treats a blank SIDEKICK_CLI_DASH_URI as unset', async () => {
+    vi.stubEnv('SIDEKICK_CLI_DASH_URI', '   ');
 
     await expect(Effect.runPromise(getDashUrl)).rejects.toThrow(
       missingDashUrlMessage,
@@ -140,7 +140,7 @@ describe('dashboard URL without configuration', () => {
   });
 
   it('uses the local dashboard in CLI dev mode', async () => {
-    vi.stubEnv('INSTANT_CLI_DEV', 'true');
+    vi.stubEnv('SIDEKICK_CLI_DEV', 'true');
 
     await expect(Effect.runPromise(getDashUrl)).resolves.toBe(
       'http://localhost:3000',
@@ -149,7 +149,7 @@ describe('dashboard URL without configuration', () => {
 });
 
 describe('indexing job dashboard links', () => {
-  it('reads dashURI from sidekick.config.ts', async () => {
+  it('reads dashURI from instant.config.ts', async () => {
     const { readDashOrigin } = await import('../src/old.js');
     mocks.readInstantConfigFile.mockResolvedValue({
       dashURI: 'https://dash.config.example',

@@ -1,10 +1,10 @@
 import { init } from '@sidekickdb/admin';
 import schema from '../../play/ssr/sidekick.schema';
 
-const appId = process.env.NEXT_PUBLIC_INSTANT_APP_ID;
+const appId = process.env.NEXT_PUBLIC_SIDEKICK_APP_ID;
 
 if (!appId) {
-  console.warn('warning: NEXT_PUBLIC_INSTANT_APP_ID is not set');
+  console.warn('warning: NEXT_PUBLIC_SIDEKICK_APP_ID is not set');
 }
 
 const db = init({

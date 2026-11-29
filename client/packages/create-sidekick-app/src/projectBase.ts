@@ -33,65 +33,65 @@ const adminDb = (initializer = 'init'): BackendConfigFile => ({
 
 export const projectBaseConfig = {
   'next-js-app-dir': {
-    appIdEnvName: 'NEXT_PUBLIC_INSTANT_APP_ID',
+    appIdEnvName: 'NEXT_PUBLIC_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb()],
     bundled: true,
   },
   'vite-react': {
-    appIdEnvName: 'VITE_INSTANT_APP_ID',
+    appIdEnvName: 'VITE_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb()],
     bundled: true,
   },
   'vite-vanilla': {
-    appIdEnvName: 'VITE_INSTANT_APP_ID',
+    appIdEnvName: 'VITE_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb()],
     bundled: true,
   },
   expo: {
-    appIdEnvName: 'EXPO_PUBLIC_INSTANT_APP_ID',
+    appIdEnvName: 'EXPO_PUBLIC_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb('lib/db.ts', { injectDevtoolConfig: false })],
     bundled: true,
   },
   'tanstack-start': {
-    appIdEnvName: 'VITE_INSTANT_APP_ID',
+    appIdEnvName: 'VITE_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb(), adminDb()],
     bundled: true,
   },
   'tanstack-start-with-tanstack-query': {
-    appIdEnvName: 'VITE_INSTANT_APP_ID',
+    appIdEnvName: 'VITE_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb(), adminDb()],
     // SidekickDB: bundled, so that no starter is downloaded at run time.
     bundled: true,
   },
   'bun-react': {
-    appIdEnvName: 'BUN_PUBLIC_INSTANT_APP_ID',
+    appIdEnvName: 'BUN_PUBLIC_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb()],
     // SidekickDB: bundled, so that no starter is downloaded at run time.
     bundled: true,
   },
   'solidjs-vite': {
-    appIdEnvName: 'VITE_INSTANT_APP_ID',
+    appIdEnvName: 'VITE_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb()],
     // SidekickDB: bundled, so that no starter is downloaded at run time.
     bundled: true,
   },
   sveltekit: {
-    appIdEnvName: 'VITE_INSTANT_APP_ID',
+    appIdEnvName: 'VITE_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb()],
     bundled: true,
   },
   'vue-vite': {
-    appIdEnvName: 'VITE_INSTANT_APP_ID',
+    appIdEnvName: 'VITE_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb()],
     bundled: true,
   },
   'vercel-ai-sdk': {
-    appIdEnvName: 'NEXT_PUBLIC_INSTANT_APP_ID',
+    appIdEnvName: 'NEXT_PUBLIC_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb(), adminDb('initAdmin')],
     bundled: false,
   },
   'ai-chat': {
-    appIdEnvName: 'NEXT_PUBLIC_INSTANT_APP_ID',
+    appIdEnvName: 'NEXT_PUBLIC_SIDEKICK_APP_ID',
     backendConfigFiles: [clientDb(), adminDb()],
     // SidekickDB: bundled, so that no starter is downloaded at run time.
     bundled: true,

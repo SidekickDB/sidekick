@@ -274,7 +274,7 @@ function Login() {
     {
       // The unique name you gave the OAuth client when you
       // registered it on the SidekickDB dashboard
-      clientId: 'YOUR_INSTANT_AUTH_CLIENT_NAME',
+      clientId: 'YOUR_SIDEKICK_AUTH_CLIENT_NAME',
       redirectUri: makeRedirectUri(),
     },
     discovery,

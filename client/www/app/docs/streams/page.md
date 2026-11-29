@@ -171,8 +171,8 @@ import { init, id } from '@sidekickdb/admin';
 
 const db = init({
   apiURI: '__API_URI__',
-  appId: process.env.INSTANT_APP_ID,
-  adminToken: process.env.INSTANT_APP_ADMIN_TOKEN,
+  appId: process.env.SIDEKICK_APP_ID,
+  adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN,
 });
 
 export async function POST(req) {
@@ -278,8 +278,8 @@ export async function POST(req: Request) {
       const streamContext = createResumableStreamContext({
         apiURI: '__API_URI__',
         waitUntil: after,
-        appId: process.env.INSTANT_APP_ID,
-        adminToken: process.env.INSTANT_APP_ADMIN_TOKEN,
+        appId: process.env.SIDEKICK_APP_ID,
+        adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN,
       });
       await streamContext.createNewResumableStream(streamId, () => stream);
 
@@ -315,8 +315,8 @@ export async function GET(
   const streamContext = createResumableStreamContext({
     apiURI: '__API_URI__',
     waitUntil: after,
-    appId: process.env.INSTANT_APP_ID,
-    adminToken: process.env.INSTANT_APP_ADMIN_TOKEN,
+    appId: process.env.SIDEKICK_APP_ID,
+    adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN,
   });
 
   return new Response(
@@ -480,7 +480,7 @@ import schema from '@/sidekick.schema';
 
 export const db = init({
   apiURI: '__API_URI__',
-  appId: process.env.NEXT_PUBLIC_INSTANT_APP_ID!,
+  appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
   schema,
   firstPartyPath: '/api/instant',
 });
@@ -491,7 +491,7 @@ export const db = init({
 import { createInstantRouteHandler } from '@sidekickdb/react/nextjs';
 
 export const { POST } = createInstantRouteHandler({
-  appId: process.env.NEXT_PUBLIC_INSTANT_APP_ID!,
+  appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
 });
 ```
 
@@ -502,8 +502,8 @@ import schema from '@/sidekick.schema';
 
 export const db = init({
   apiURI: '__API_URI__',
-  appId: process.env.NEXT_PUBLIC_INSTANT_APP_ID!,
-  adminToken: process.env.INSTANT_APP_ADMIN_TOKEN!,
+  appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
+  adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN!,
   schema,
 });
 ```

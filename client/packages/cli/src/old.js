@@ -17,19 +17,19 @@ import { link } from './logging.ts';
 import { Effect, Option } from 'effect';
 import { getOptionalDashUrl } from './lib/config.ts';
 
-const verbose = Boolean(process.env.INSTANT_CLI_VERBOSE);
+const verbose = Boolean(process.env.SIDEKICK_CLI_VERBOSE);
 
 function error(firstArg, ...rest) {
   console.error(chalk.red('[error]') + ' ' + firstArg, ...rest);
 }
 
 const potentialAdminTokenEnvs = {
-  default: 'INSTANT_APP_ADMIN_TOKEN',
-  short: 'INSTANT_ADMIN_TOKEN',
+  default: 'SIDEKICK_APP_ADMIN_TOKEN',
+  short: 'SIDEKICK_ADMIN_TOKEN',
 };
 
 // No default dashboard: links are only printed when one is configured
-// (INSTANT_CLI_DASH_URI, dashURI in sidekick.config.ts, or INSTANT_CLI_DEV).
+// (SIDEKICK_CLI_DASH_URI, dashURI in instant.config.ts, or SIDEKICK_CLI_DEV).
 export async function readDashOrigin() {
   try {
     return Option.getOrNull(await Effect.runPromise(getOptionalDashUrl));
@@ -458,8 +458,8 @@ async function readConfigAuthToken(apiURI, allowAdminToken = true) {
     return options.token;
   }
 
-  if (process.env.INSTANT_CLI_AUTH_TOKEN) {
-    return process.env.INSTANT_CLI_AUTH_TOKEN;
+  if (process.env.SIDEKICK_CLI_AUTH_TOKEN) {
+    return process.env.SIDEKICK_CLI_AUTH_TOKEN;
   }
 
   if (allowAdminToken) {

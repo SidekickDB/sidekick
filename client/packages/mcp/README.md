@@ -26,7 +26,7 @@ pnpm install
 pnpm build-packages
 ```
 
-Then run `node client/packages/mcp/dist/index.js --token <token> --api-url <your-sidekick-server-url>` (or set `INSTANT_API_URL`). The server URL is required: there is no default server.
+Then run `node client/packages/mcp/dist/index.js --token <token> --api-url <your-sidekick-server-url>` (or set `SIDEKICK_API_URL`). The server URL is required: there is no default server.
 
 For editor-specific instructions, see the [Using SidekickDB with LLMs](https://sidekickdb.co/docs/using-llms) page in the docs.
 
@@ -42,7 +42,7 @@ develop against this server locally.
 npx @modelcontextprotocol/inspector node ./dist/index.js --token <token> --api-url http://localhost:8888
 
 # Or alternatively via environment variables
-INSTANT_ACCESS_TOKEN=<token> INSTANT_API_URL=http://localhost:8888 npx @modelcontextprotocol/inspector node ./dist/index.js
+SIDEKICK_ACCESS_TOKEN=<token> SIDEKICK_API_URL=http://localhost:8888 npx @modelcontextprotocol/inspector node ./dist/index.js
 ```
 
 If you're using Claude Code you can add the mcp server directly after building:
@@ -79,14 +79,14 @@ You can also configure your editor to connect to your local MCP. Here's an examp
 ### HTTP mode
 
 The HTTP mode with OAuth is upstream's hosted setup. SidekickDB does not run
-it; it needs `INSTANT_API_URL` and the settings in `.env.example`.
+it; it needs `SIDEKICK_API_URL` and the settings in `.env.example`.
 
 ```bash
 cp .env.example .env
 ```
 
 Fill in all of the environment variables for your new `.env` file, add
-`INSTANT_API_URL` and set `SERVER_TYPE=http`. Then build and start it from
+`SIDEKICK_API_URL` and set `SERVER_TYPE=http`. Then build and start it from
 `client/packages/mcp`:
 
 ```bash

@@ -12,7 +12,7 @@ SidekickDB's streams have no dependency on Redis and they never expire.
 
 ## Usage
 
-You can provide your `appId`, `adminToken` and `apiURI` as arguments to `createResumableStreamContext` or export `INSTANT_APP_ID`, `INSTANT_APP_ADMIN_TOKEN` and `INSTANT_API_URI`. The server URL is required: there is no default server.
+You can provide your `appId`, `adminToken` and `apiURI` as arguments to `createResumableStreamContext` or export `SIDEKICK_APP_ID`, `SIDEKICK_APP_ADMIN_TOKEN` and `SIDEKICK_API_URI`. The server URL is required: there is no default server.
 
 ### Idempotent API
 
@@ -22,9 +22,9 @@ import { after } from 'next/server';
 
 const streamContext = createResumableStreamContext({
   waitUntil: after,
-  appId: YOUR_INSTANT_APP_ID, // or export INSTANT_APP_ID
-  adminToken: YOUR_INSTANT_APP_ADMIN_TOKEN, // or export INSTANT_APP_ADMIN_TOKEN
-  apiURI: YOUR_SIDEKICK_SERVER_URL, // or export INSTANT_API_URI
+  appId: YOUR_SIDEKICK_APP_ID, // or export SIDEKICK_APP_ID
+  adminToken: YOUR_SIDEKICK_APP_ADMIN_TOKEN, // or export SIDEKICK_APP_ADMIN_TOKEN
+  apiURI: YOUR_SIDEKICK_SERVER_URL, // or export SIDEKICK_API_URI
 });
 
 export async function GET(
@@ -54,9 +54,9 @@ import { after } from 'next/server';
 
 const streamContext = createResumableStreamContext({
   waitUntil: after,
-  appId: YOUR_INSTANT_APP_ID, // or export INSTANT_APP_ID
-  adminToken: YOUR_INSTANT_APP_ADMIN_TOKEN, // or export INSTANT_APP_ADMIN_TOKEN
-  apiURI: YOUR_SIDEKICK_SERVER_URL, // or export INSTANT_API_URI
+  appId: YOUR_SIDEKICK_APP_ID, // or export SIDEKICK_APP_ID
+  adminToken: YOUR_SIDEKICK_APP_ADMIN_TOKEN, // or export SIDEKICK_APP_ADMIN_TOKEN
+  apiURI: YOUR_SIDEKICK_SERVER_URL, // or export SIDEKICK_API_URI
 });
 
 export async function POST(

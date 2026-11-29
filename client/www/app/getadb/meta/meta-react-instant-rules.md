@@ -29,7 +29,7 @@ JSX outside the Babel script, `@sidekickdb/core`, `window.instant`,
 </script>
 ```
 
-Do not put `INSTANT_ADMIN_TOKEN` in browser code.
+Do not put `SIDEKICK_ADMIN_TOKEN` in browser code.
 
 # Browser Runtime
 
@@ -45,7 +45,7 @@ Browser apps only need the app id. Pass a schema with `i.schema(...)`.
 ```html
 <script type="text/babel" data-presets="react">
   const { init, i, id } = instantReact;
-  const APP_ID = '__INSTANT_APP_ID__';
+  const APP_ID = '__SIDEKICK_APP_ID__';
 
   const schema = i.schema({
     entities: {

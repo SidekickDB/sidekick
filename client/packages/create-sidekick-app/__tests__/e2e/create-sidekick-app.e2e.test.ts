@@ -41,7 +41,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
       }
     });
 
-    it('creates .env file with INSTANT_APP_ID', async () => {
+    it('creates .env file with SIDEKICK_APP_ID', async () => {
       const t = await createTestDir();
       try {
         const result = await runCreateInstantApp(['env-test-app', '--yes'], {
@@ -52,7 +52,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
 
         const projectDir = join(t.dir, 'env-test-app');
         const envContents = await readFile(join(projectDir, '.env'), 'utf-8');
-        expect(envContents).toMatch(/INSTANT_APP_ID=.+/);
+        expect(envContents).toMatch(/SIDEKICK_APP_ID=.+/);
       } finally {
         await t.cleanup();
       }
@@ -159,7 +159,7 @@ describe.concurrent('create-sidekick-app e2e', { timeout: 120_000 }, () => {
         ).resolves.toBeUndefined();
 
         const envContents = await readFile(join(projectDir, '.env'), 'utf-8');
-        expect(envContents).toMatch(/VITE_INSTANT_APP_ID=.+/);
+        expect(envContents).toMatch(/VITE_SIDEKICK_APP_ID=.+/);
       } finally {
         await t.cleanup();
       }

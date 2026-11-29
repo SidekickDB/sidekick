@@ -27,8 +27,8 @@ import schema from './sidekick.schema';
 // to use db.webhooks.manager.* — or any other admin-SDK feature that requires
 // auth, like writes or impersonation.
 const db = init({
-  appId: process.env.INSTANT_APP_ID!,
-  apiURI: process.env.INSTANT_API_URI!,
+  appId: process.env.SIDEKICK_APP_ID!,
+  apiURI: process.env.SIDEKICK_API_URI!,
   schema,
 });
 
@@ -47,7 +47,7 @@ import schema from './sidekick.schema';
 // other platform-SDK feature). When provided, the platform SDK refreshes the
 // OAuth token transparently for manager calls.
 const api = new PlatformApi({
-  apiURI: process.env.INSTANT_API_URI!,
+  apiURI: process.env.SIDEKICK_API_URI!,
   auth: { token: accessToken },
 });
 
@@ -65,16 +65,16 @@ import schema from './sidekick.schema';
 // For receiving only (validate / processRequest / processPayload), the
 // adminToken is optional — you just need appId + schema for typed handlers.
 const webhooks = new Webhooks<typeof schema>({
-  appId: process.env.INSTANT_APP_ID!,
-  apiURI: process.env.INSTANT_API_URI!,
+  appId: process.env.SIDEKICK_APP_ID!,
+  apiURI: process.env.SIDEKICK_API_URI!,
   schema,
 });
 
 // To also manage webhooks (manager.create, manager.list, …) pass adminToken.
 const webhooksWithManager = new Webhooks<typeof schema>({
-  appId: process.env.INSTANT_APP_ID!,
-  apiURI: process.env.INSTANT_API_URI!,
-  adminToken: process.env.INSTANT_APP_ADMIN_TOKEN!,
+  appId: process.env.SIDEKICK_APP_ID!,
+  apiURI: process.env.SIDEKICK_API_URI!,
+  adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN!,
   schema,
 });
 ```
@@ -107,8 +107,8 @@ import { init } from '@sidekickdb/admin';
 import schema from '@/sidekick.schema';
 
 const db = init({
-  appId: process.env.INSTANT_APP_ID!,
-  apiURI: process.env.INSTANT_API_URI!,
+  appId: process.env.SIDEKICK_APP_ID!,
+  apiURI: process.env.SIDEKICK_API_URI!,
   schema,
 });
 

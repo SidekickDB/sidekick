@@ -42,9 +42,9 @@ export function runCli(
       {
         env: {
           ...process.env,
-          INSTANT_CLI_API_URI: apiUrl ?? '',
+          SIDEKICK_CLI_API_URI: apiUrl ?? '',
           DOTENV_CONFIG_PATH: '/dev/null',
-          INSTANT_CLI_AUTH_TOKEN: '',
+          SIDEKICK_CLI_AUTH_TOKEN: '',
           HOME: sandboxHome,
           XDG_CONFIG_HOME: join(sandboxHome, '.config'),
           XDG_DATA_HOME: join(sandboxHome, '.local', 'share'),
@@ -104,7 +104,7 @@ export async function createTestProject(
   );
 
   if (opts.appId) {
-    await writeFile(join(dir, '.env'), `INSTANT_APP_ID=${opts.appId}\n`);
+    await writeFile(join(dir, '.env'), `SIDEKICK_APP_ID=${opts.appId}\n`);
   }
 
   if (opts.schemaFile) {

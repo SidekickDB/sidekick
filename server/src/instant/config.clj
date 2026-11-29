@@ -53,8 +53,8 @@
 
 (defn test? [] (= :test (get-env)))
 
-;; SidekickDB runtime mode. INSTANT_RUNTIME_MODE (or SIDEKICK_RUNTIME_MODE,
-;; which wins) is "self-hosted" or "default". The self-hosting compose files
+;; SidekickDB runtime mode. SIDEKICK_RUNTIME_MODE is "self-hosted" or
+;; "default". The self-hosting compose files
 ;; and server/Dockerfile.self-hosted set "self-hosted"; anything else that
 ;; starts the server, including development and the tests, leaves it unset,
 ;; which means "default": today's behaviour. get-env is not affected, so a
@@ -65,7 +65,7 @@
 (defn runtime-mode-value
   "The configured runtime mode, trimmed and lower-cased, or nil when unset."
   []
-  (some-> (env/getenv "INSTANT_RUNTIME_MODE") string/trim not-empty string/lower-case))
+  (some-> (env/getenv "SIDEKICK_RUNTIME_MODE") string/trim not-empty string/lower-case))
 
 (defn self-hosted?
   "True in the self-hosted runtime mode."
@@ -79,9 +79,9 @@
   (and (dev?) (not (self-hosted?))))
 
 ;; SidekickDB: how long `instant.core/stop` spreads the closing of WebSockets
-;; over. INSTANT_SHUTDOWN_DRAIN_SECONDS (or SIDEKICK_SHUTDOWN_DRAIN_SECONDS)
-;; sets it in any mode. Unset, a self-hosted server drains for 20 s, and nil
-;; leaves upstream's drain (1 s in :dev, 4 minutes otherwise) to the caller.
+;; over. SIDEKICK_SHUTDOWN_DRAIN_SECONDS sets it in any mode. Unset, a
+;; self-hosted server drains for 20 s, and nil leaves upstream's drain (1 s in
+;; :dev, 4 minutes otherwise) to the caller.
 ;; `init` checks the value, so an invalid one stops the server at startup.
 (def default-self-hosted-drain-seconds 20)
 
@@ -94,8 +94,8 @@
   (when-let [value (some-> value string/trim not-empty)]
     (let [seconds (some-> (re-matches #"\d{1,4}" value) parse-long)]
       (when-not (and seconds (<= seconds max-shutdown-drain-seconds))
-        (throw (ex-info (str (env/describe "INSTANT_SHUTDOWN_DRAIN_SECONDS")
-                             " is " (pr-str value) ". Use a whole number of"
+        (throw (ex-info (str "SIDEKICK_SHUTDOWN_DRAIN_SECONDS is " (pr-str value)
+                             ". Use a whole number of"
                              " seconds from 0 to " max-shutdown-drain-seconds
                              ", or leave it unset.")
                         {:value value})))
@@ -103,7 +103,7 @@
 
 (defn shutdown-drain-opts []
   (when-let [seconds (or (parse-shutdown-drain-seconds
-                          (env/getenv "INSTANT_SHUTDOWN_DRAIN_SECONDS"))
+                          (env/getenv "SIDEKICK_SHUTDOWN_DRAIN_SECONDS"))
                          (when (self-hosted?) default-self-hosted-drain-seconds))]
     {:total-ms (* 1000 seconds)
      :max-gap-ms 1000}))
@@ -114,11 +114,11 @@
   (let [v (runtime-mode-value)]
     (cond
       (and v (not (contains? runtime-modes v)))
-      [(str (env/describe "INSTANT_RUNTIME_MODE") " is \"" v "\". "
+      [(str "SIDEKICK_RUNTIME_MODE is \"" v "\". "
             "Use \"self-hosted\" or \"default\", or leave it unset.")]
 
       (and (= "self-hosted" v) (#{:prod :staging} (get-env)))
-      [(str (env/describe "INSTANT_RUNTIME_MODE") " is \"self-hosted\", "
+      [(str "SIDEKICK_RUNTIME_MODE is \"self-hosted\", "
             "which cannot be combined with PRODUCTION=true or STAGING=true.")]
 
       :else [])))
@@ -133,10 +133,10 @@
 
 (defn nrepl-enabled?
   "nREPL starts in the default mode, and in the self-hosted mode only when
-   INSTANT_NREPL (or SIDEKICK_NREPL) is \"true\"."
+   SIDEKICK_NREPL is \"true\"."
   []
   (or (not (self-hosted?))
-      (= "true" (some-> (env/getenv "INSTANT_NREPL") string/trim string/lower-case))))
+      (= "true" (some-> (env/getenv "SIDEKICK_NREPL") string/trim string/lower-case))))
 
 (defn using-swarm? []
   (some? (System/getenv "SWARM_SERVICE_NAME")))
@@ -150,17 +150,16 @@
   #uuid "24a4d71b-7bb2-4630-9aee-01146af26239")
 
 (defn superuser-email
-  "The self-hosted deployment operator's email (INSTANT_SUPERUSER_EMAIL),
+  "The self-hosted deployment operator's email (SIDEKICK_SUPERUSER_EMAIL),
    normalized. nil when unset (or blank), e.g. on the hosted deployment.
    Throws when set to something that isn't a valid email."
   []
-  (when-let [value (some-> (env/getenv "INSTANT_SUPERUSER_EMAIL")
+  (when-let [value (some-> (System/getenv "SIDEKICK_SUPERUSER_EMAIL")
                            string/trim
                            not-empty)]
     (or (email/coerce value)
         (throw (ex-info
-                (str (env/describe "INSTANT_SUPERUSER_EMAIL")
-                     " must be a valid email address.")
+                "SIDEKICK_SUPERUSER_EMAIL must be a valid email address."
                 {:value value})))))
 
 (defonce instance-id
@@ -245,35 +244,35 @@
 ;; sends that need that sender fail (see instant.email-router) and the server
 ;; warns at boot (see `startup-warnings`).
 (defn email-reply-to []
-  (non-blank-env "INSTANT_EMAIL_REPLY_TO"))
+  (non-blank-env "SIDEKICK_EMAIL_REPLY_TO"))
 
 (def email-sender-env-vars
-  {:dashboard "INSTANT_DASHBOARD_EMAIL_SENDER_EMAIL"
-   :app "INSTANT_APP_EMAIL_SENDER_EMAIL"
-   :team "INSTANT_TEAM_EMAIL_SENDER_EMAIL"})
+  {:dashboard "SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL"
+   :app "SIDEKICK_APP_EMAIL_SENDER_EMAIL"
+   :team "SIDEKICK_TEAM_EMAIL_SENDER_EMAIL"})
 
 (defn dashboard-email-sender []
   ;; SidekickDB: the default sender name is SidekickDB (upstream: Instant).
-  {:name (or (non-blank-env "INSTANT_DASHBOARD_EMAIL_SENDER_NAME")
+  {:name (or (non-blank-env "SIDEKICK_DASHBOARD_EMAIL_SENDER_NAME")
              "SidekickDB")
    :email (non-blank-env (:dashboard email-sender-env-vars))})
 
 (defn app-email-sender []
-  {:name (non-blank-env "INSTANT_APP_EMAIL_SENDER_NAME")
+  {:name (non-blank-env "SIDEKICK_APP_EMAIL_SENDER_NAME")
    :email (non-blank-env (:app email-sender-env-vars))})
 
 (defn team-email-sender []
   ;; SidekickDB: the default sender name is SidekickDB (upstream: Instant).
-  {:name (or (non-blank-env "INSTANT_TEAM_EMAIL_SENDER_NAME")
+  {:name (or (non-blank-env "SIDEKICK_TEAM_EMAIL_SENDER_NAME")
              "SidekickDB")
    :email (non-blank-env (:team email-sender-env-vars))})
 
 (defn email-provider
   "Explicit email-provider override for self-hosted deployments
-   (INSTANT_EMAIL_PROVIDER = \"postmark\" | \"sendgrid\" | \"resend\"). Wins over token
+   (SIDEKICK_EMAIL_PROVIDER = \"postmark\" | \"sendgrid\" | \"resend\"). Wins over token
    auto-detection when set. nil when unset."
   []
-  (some-> (env/getenv "INSTANT_EMAIL_PROVIDER")
+  (some-> (System/getenv "SIDEKICK_EMAIL_PROVIDER")
           string/trim
           string/lower-case
           not-empty
@@ -328,7 +327,7 @@
   "1235713531018612896")
 
 (def instant-on-instant-app-id
-  (when-let [app-id (env/getenv "INSTANT_ON_INSTANT_APP_ID")]
+  (when-let [app-id (System/getenv "SIDEKICK_ON_SIDEKICK_APP_ID")]
     (parse-uuid app-id)))
 
 (def webhook-signing-key* (delay (-> @config-map
@@ -406,7 +405,7 @@
 (defn dashboard-origin
   ([] (dashboard-origin {:env (get-env)}))
   ([{:keys [env]}]
-   (or (env/getenv "INSTANT_DASHBOARD_URL")
+   (or (System/getenv "SIDEKICK_DASHBOARD_URL")
        (case env
          :prod "https://www.instantdb.com"
          :staging "https://staging.instantdb.com"
@@ -485,17 +484,16 @@
 (defn get-google-oauth-client
   ([]
    (get-google-oauth-client
-    (env/getenv "INSTANT_DASHBOARD_GOOGLE_OAUTH_CLIENT_ID")
-    (env/getenv "INSTANT_DASHBOARD_GOOGLE_OAUTH_CLIENT_SECRET")))
+    (System/getenv "SIDEKICK_DASHBOARD_GOOGLE_OAUTH_CLIENT_ID")
+    (System/getenv "SIDEKICK_DASHBOARD_GOOGLE_OAUTH_CLIENT_SECRET")))
   ([client-id client-secret]
    (cond
      (every? string/blank? [client-id client-secret])
      (-> @config-map :google-oauth-client)
 
      (some string/blank? [client-id client-secret])
-     (throw (ex-info (str (env/describe "INSTANT_DASHBOARD_GOOGLE_OAUTH_CLIENT_ID") " and "
-                          (env/describe "INSTANT_DASHBOARD_GOOGLE_OAUTH_CLIENT_SECRET")
-                          " must be set together")
+     (throw (ex-info (str "SIDEKICK_DASHBOARD_GOOGLE_OAUTH_CLIENT_ID and "
+                          "SIDEKICK_DASHBOARD_GOOGLE_OAUTH_CLIENT_SECRET must be set together")
                      {}))
 
      :else
@@ -509,7 +507,7 @@
   (some? (get-google-oauth-client)))
 
 ;; DNS-over-HTTPS resolvers for the SSRF-guarded HTTP client (webhooks, OAuth
-;; discovery and JWKS). INSTANT_DNS_OVER_HTTPS_URLS is a comma-separated list of
+;; discovery and JWKS). SIDEKICK_DNS_OVER_HTTPS_URLS is a comma-separated list of
 ;; DoH endpoints, or "system" to use the system resolver only.
 (def default-dns-over-https-urls
   ["https://cloudflare-dns.com/dns-query"
@@ -530,15 +528,14 @@
                             (remove string/blank?)
                             vec)]
               (when (empty? urls)
-                (throw (ex-info (str (env/describe "INSTANT_DNS_OVER_HTTPS_URLS")
-                                     " has no DNS-over-HTTPS URL in it: "
+                (throw (ex-info (str "SIDEKICK_DNS_OVER_HTTPS_URLS has no DNS-over-HTTPS URL in it: "
                                      (pr-str value)
                                      ". Use a comma-separated list of URLs, or \"system\".")
                                 {:value value})))
               urls))))
 
 (defn dns-over-https-urls []
-  (parse-dns-over-https-urls (env/getenv "INSTANT_DNS_OVER_HTTPS_URLS")))
+  (parse-dns-over-https-urls (env/getenv "SIDEKICK_DNS_OVER_HTTPS_URLS")))
 
 (defn shared-oauth-clients []
   (-> @config-map :shared-oauth-clients))
@@ -584,7 +581,7 @@
 
     (seq (missing-email-sender-env-vars))
     (conj (str "An email provider is configured, but "
-               (string/join ", " (map env/describe (missing-email-sender-env-vars)))
+               (string/join ", " (missing-email-sender-env-vars))
                " is not set. Emails from that sender will fail until it is set."))))
 
 (def wal-history-prefix
@@ -631,7 +628,7 @@
         8887)))
 
 (def server-origin
-  (or (env/getenv "INSTANT_BACKEND_URL")
+  (or (System/getenv "SIDEKICK_BACKEND_URL")
       (case (get-env)
         :prod "https://api.instantdb.com"
         :staging "https://api-staging.instantdb.com"
@@ -639,7 +636,7 @@
 
 (defn secure-cookies?
   "Whether cookies the server sets are marked Secure. Upstream: outside :dev.
-   Self-hosted: when the server is reached over https (INSTANT_BACKEND_URL),
+   Self-hosted: when the server is reached over https (SIDEKICK_BACKEND_URL),
    so a plain-http deployment keeps working."
   []
   (if (self-hosted?)
@@ -689,7 +686,7 @@
 
 ;; SidekickDB: the default weight limit of each app's datalog query cache
 ;; (reactive/store.clj). Upstream fixes it at 500 MiB, most of the heap the
-;; self-hosted stack gives the server. INSTANT_QUERY_CACHE_MAX_BYTES sets it;
+;; self-hosted stack gives the server. SIDEKICK_QUERY_CACHE_MAX_BYTES sets it;
 ;; unset, it is a quarter of the maximum heap, at most upstream's 500 MiB.
 (def upstream-query-cache-max-bytes (* 1024 1024 500))
 
@@ -708,15 +705,15 @@
                               "m" (* 1024 1024)
                               "g" (* 1024 1024 1024))))]
       (when-not (and bytes (pos? bytes) (<= bytes Long/MAX_VALUE))
-        (throw (ex-info (str (env/describe "INSTANT_QUERY_CACHE_MAX_BYTES")
-                             " is " (pr-str value) ". Use a positive number of"
+        (throw (ex-info (str "SIDEKICK_QUERY_CACHE_MAX_BYTES is " (pr-str value)
+                             ". Use a positive number of"
                              " bytes, optionally with a k, m or g suffix (512m).")
                         {:value value})))
       (long bytes))
     (min (quot max-heap 4) upstream-query-cache-max-bytes)))
 
 (defn query-cache-max-bytes []
-  (parse-query-cache-max-bytes (env/getenv "INSTANT_QUERY_CACHE_MAX_BYTES")
+  (parse-query-cache-max-bytes (env/getenv "SIDEKICK_QUERY_CACHE_MAX_BYTES")
                                (Runtime/.maxMemory (Runtime/getRuntime))))
 
 (defn init []

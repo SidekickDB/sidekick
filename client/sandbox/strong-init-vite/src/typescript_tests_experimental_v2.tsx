@@ -14,7 +14,7 @@ import schema, { AppSchema } from '../sidekick.schema.v2';
 // Core
 
 const coreDB = core_init({
-  appId: import.meta.env.VITE_INSTANT_APP_ID,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID,
   schema,
 });
 
@@ -48,7 +48,7 @@ coreDB.tx.messages[id()]
 // React
 
 const reactDB = react_init({
-  appId: import.meta.env.VITE_INSTANT_APP_ID,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID,
   schema,
 });
 
@@ -122,7 +122,7 @@ function ReactNormalApp() {
 // React-Native
 
 const reactNativeDB = react_native({
-  appId: import.meta.env.VITE_INSTANT_APP_ID,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID,
   schema: schema,
 });
 
@@ -172,8 +172,8 @@ function ReactNativeNormalApp() {
 // Admin
 
 const adminDB = admin_init({
-  appId: import.meta.env.VITE_INSTANT_APP_ID!,
-  adminToken: import.meta.env.VITE_INSTANT_ADMIN_TOKEN!,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID!,
+  adminToken: import.meta.env.VITE_SIDEKICK_ADMIN_TOKEN!,
   schema,
 });
 

@@ -1,7 +1,7 @@
 import './style.css';
 import { init, i, id } from '@sidekickdb/core';
 
-const APP_ID = import.meta.env.VITE_INSTANT_APP_ID;
+const APP_ID = import.meta.env.VITE_SIDEKICK_APP_ID;
 const localPort = import.meta.env.VITE_LOCAL_SERVER_PORT || '8888';
 
 const preEl = document.createElement('pre');

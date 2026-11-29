@@ -115,14 +115,14 @@ describe.skipIf(!apiUrl).concurrent('CLI e2e', { timeout: 30_000 }, () => {
           ['init', '--temp', '--title', 'e2e-init-temp', '--yes'],
           {
             cwd: project.dir,
-            env: { INSTANT_CLI_AUTH_TOKEN: adminToken },
+            env: { SIDEKICK_CLI_AUTH_TOKEN: adminToken },
           },
         );
 
         expect(result.exitCode).toBe(0);
 
         const envContents = await readFile(join(project.dir, '.env'), 'utf-8');
-        expect(envContents).toMatch(/INSTANT_APP_ID=.+/);
+        expect(envContents).toMatch(/SIDEKICK_APP_ID=.+/);
       } finally {
         await project.cleanup();
       }
@@ -141,8 +141,8 @@ describe.skipIf(!apiUrl).concurrent('CLI e2e', { timeout: 30_000 }, () => {
         const result = await runCli(['push', 'schema', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
@@ -165,16 +165,16 @@ describe.skipIf(!apiUrl).concurrent('CLI e2e', { timeout: 30_000 }, () => {
         await runCli(['push', 'schema', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
         const result = await runCli(['push', 'schema', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
@@ -197,7 +197,7 @@ describe.skipIf(!apiUrl).concurrent('CLI e2e', { timeout: 30_000 }, () => {
           ['push', 'schema', '--app', appId, '--yes'],
           {
             cwd: project.dir,
-            env: { INSTANT_CLI_AUTH_TOKEN: adminToken },
+            env: { SIDEKICK_CLI_AUTH_TOKEN: adminToken },
           },
         );
 
@@ -245,8 +245,8 @@ export default _schema;
       const seedResult = await runCli(['push', 'schema', '--yes'], {
         cwd: project1.dir,
         env: {
-          INSTANT_CLI_AUTH_TOKEN: adminToken,
-          INSTANT_APP_ID: appId,
+          SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+          SIDEKICK_APP_ID: appId,
         },
       });
       expect(seedResult.exitCode).toBe(0);
@@ -263,8 +263,8 @@ export default _schema;
           {
             cwd: project2.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -276,8 +276,8 @@ export default _schema;
         await runCli(['pull', 'schema', '--yes'], {
           cwd: pullProject.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
@@ -304,8 +304,8 @@ export default _schema;
         const result = await runCli(['push', 'perms', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
@@ -326,8 +326,8 @@ export default _schema;
         const result = await runCli(['push', 'perms', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
@@ -351,8 +351,8 @@ export default _schema;
         const result = await runCli(['push', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
@@ -372,8 +372,8 @@ export default _schema;
         const result = await runCli(['pull', 'schema', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
@@ -401,8 +401,8 @@ export default _schema;
       const pushResult = await runCli(['push', 'schema', '--yes'], {
         cwd: pushProject.dir,
         env: {
-          INSTANT_CLI_AUTH_TOKEN: adminToken,
-          INSTANT_APP_ID: appId,
+          SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+          SIDEKICK_APP_ID: appId,
         },
       });
       expect(pushResult.exitCode).toBe(0);
@@ -414,8 +414,8 @@ export default _schema;
         const pullResult = await runCli(['pull', 'schema', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
         expect(pullResult.exitCode).toBe(0);
@@ -447,8 +447,8 @@ export default _schema;
       const pushResult = await runCli(['push', 'perms', '--yes'], {
         cwd: pushProject.dir,
         env: {
-          INSTANT_CLI_AUTH_TOKEN: adminToken,
-          INSTANT_APP_ID: appId,
+          SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+          SIDEKICK_APP_ID: appId,
         },
       });
       expect(pushResult.exitCode).toBe(0);
@@ -460,8 +460,8 @@ export default _schema;
         await runCli(['pull', 'perms', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
@@ -490,8 +490,8 @@ export default _schema;
       const pushResult = await runCli(['push', '--yes'], {
         cwd: pushProject.dir,
         env: {
-          INSTANT_CLI_AUTH_TOKEN: adminToken,
-          INSTANT_APP_ID: appId,
+          SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+          SIDEKICK_APP_ID: appId,
         },
       });
       expect(pushResult.exitCode).toBe(0);
@@ -503,8 +503,8 @@ export default _schema;
         const result = await runCli(['pull', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
@@ -539,8 +539,8 @@ export default _schema;
         const pushResult = await runCli(['push', 'schema', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
         expect(pushResult.exitCode).toBe(0);
@@ -555,8 +555,8 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -584,8 +584,8 @@ export default _schema;
         const pushResult = await runCli(['push', 'schema', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
         expect(pushResult.exitCode).toBe(0);
@@ -603,8 +603,8 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -629,8 +629,8 @@ export default _schema;
         const pushResult = await runCli(['push', 'schema', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
         expect(pushResult.exitCode).toBe(0);
@@ -640,8 +640,8 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -665,7 +665,7 @@ export default _schema;
           ['push', 'schema', '--app', appId, '--yes'],
           {
             cwd: project.dir,
-            env: { INSTANT_CLI_AUTH_TOKEN: adminToken },
+            env: { SIDEKICK_CLI_AUTH_TOKEN: adminToken },
           },
         );
         expect(pushResult.exitCode).toBe(0);
@@ -674,7 +674,7 @@ export default _schema;
           ['query', '--admin', '--app', appId, JSON.stringify({ posts: {} })],
           {
             cwd: project.dir,
-            env: { INSTANT_CLI_AUTH_TOKEN: adminToken },
+            env: { SIDEKICK_CLI_AUTH_TOKEN: adminToken },
           },
         );
 
@@ -694,8 +694,8 @@ export default _schema;
         const result = await runCli(['query', '--admin', 'not valid json'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
@@ -713,8 +713,8 @@ export default _schema;
         const result = await runCli(['query', '--admin', '{ $users: {} }'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
@@ -737,8 +737,8 @@ export default _schema;
         const pushResult = await runCli(['push', 'schema', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
         expect(pushResult.exitCode).toBe(0);
@@ -750,8 +750,8 @@ export default _schema;
         const result = await runCli(['query', JSON.stringify({ posts: {} })], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
 
@@ -780,8 +780,8 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -804,10 +804,10 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: '',
-              INSTANT_APP_ADMIN_TOKEN: '',
-              INSTANT_ADMIN_TOKEN: '',
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: '',
+              SIDEKICK_APP_ADMIN_TOKEN: '',
+              SIDEKICK_ADMIN_TOKEN: '',
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -831,8 +831,8 @@ export default _schema;
         const pushResult = await runCli(['push', 'schema', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
         expect(pushResult.exitCode).toBe(0);
@@ -850,8 +850,8 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -877,8 +877,8 @@ export default _schema;
         const pushResult = await runCli(['push', 'schema', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
         expect(pushResult.exitCode).toBe(0);
@@ -897,8 +897,8 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -951,8 +951,8 @@ export default _schema;
         const pushResult = await runCli(['push', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
         expect(pushResult.exitCode).toBe(0);
@@ -981,8 +981,8 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -1001,8 +1001,8 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -1022,8 +1022,8 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -1071,8 +1071,8 @@ export default _schema;
         const pushResult = await runCli(['push', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
         expect(pushResult.exitCode).toBe(0);
@@ -1105,8 +1105,8 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -1155,8 +1155,8 @@ export default _schema;
         const pushResult = await runCli(['push', '--yes'], {
           cwd: project.dir,
           env: {
-            INSTANT_CLI_AUTH_TOKEN: adminToken,
-            INSTANT_APP_ID: appId,
+            SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+            SIDEKICK_APP_ID: appId,
           },
         });
         expect(pushResult.exitCode).toBe(0);
@@ -1182,8 +1182,8 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -1197,8 +1197,8 @@ export default _schema;
           {
             cwd: project.dir,
             env: {
-              INSTANT_CLI_AUTH_TOKEN: adminToken,
-              INSTANT_APP_ID: appId,
+              SIDEKICK_CLI_AUTH_TOKEN: adminToken,
+              SIDEKICK_APP_ID: appId,
             },
           },
         );
@@ -1223,7 +1223,7 @@ export default _schema;
 
     it('shows not logged in without token', async () => {
       const result = await runCli(['info'], {
-        env: { INSTANT_CLI_AUTH_TOKEN: '' },
+        env: { SIDEKICK_CLI_AUTH_TOKEN: '' },
       });
 
       const output = result.stdout + result.stderr;
@@ -1245,9 +1245,9 @@ export default _schema;
     it('fails when not logged in', async () => {
       const result = await runCli(['claim'], {
         env: {
-          INSTANT_CLI_AUTH_TOKEN: '',
-          INSTANT_APP_ID: 'fake-app-id',
-          INSTANT_APP_ADMIN_TOKEN: 'fake-token',
+          SIDEKICK_CLI_AUTH_TOKEN: '',
+          SIDEKICK_APP_ID: 'fake-app-id',
+          SIDEKICK_APP_ADMIN_TOKEN: 'fake-token',
         },
       });
 
@@ -1257,9 +1257,9 @@ export default _schema;
     it('fails when no app ID in env', async () => {
       const result = await runCli(['claim'], {
         env: {
-          INSTANT_CLI_AUTH_TOKEN: 'some-token',
-          INSTANT_APP_ID: '',
-          INSTANT_APP_ADMIN_TOKEN: '',
+          SIDEKICK_CLI_AUTH_TOKEN: 'some-token',
+          SIDEKICK_APP_ID: '',
+          SIDEKICK_APP_ADMIN_TOKEN: '',
         },
       });
 

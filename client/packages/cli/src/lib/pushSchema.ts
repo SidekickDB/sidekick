@@ -78,12 +78,12 @@ export const pushSchema = (
     });
     if (!localSchemaFile || !localSchemaFile?.schema) {
       return yield* ReadSchemaFileError.make({
-        message: `We couldn't find your ${chalk.yellow('`sidekick.schema.ts`')} file. Make sure it's in the root directory. (Hint: You can use an INSTANT_SCHEMA_FILE_PATH environment variable to specify it.)`,
+        message: `We couldn't find your ${chalk.yellow('`instant.schema.ts`')} file. Make sure it's in the root directory. (Hint: You can use an SIDEKICK_SCHEMA_FILE_PATH environment variable to specify it.)`,
       });
     }
     if (localSchemaFile.schema?.constructor?.name !== 'InstantSchemaDef') {
       return yield* SchemaValidationError.make({
-        message: `We couldn't find your schema export.\nIn your ${chalk.yellow('`sidekick.schema.ts`')} file, make sure you ${chalk.green('`export default schema`')}`,
+        message: `We couldn't find your schema export.\nIn your ${chalk.yellow('`instant.schema.ts`')} file, make sure you ${chalk.green('`export default schema`')}`,
       });
     }
 

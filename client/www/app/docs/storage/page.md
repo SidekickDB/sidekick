@@ -89,7 +89,7 @@ import React from 'react';
 
 type InstantFile = InstaQLEntity<AppSchema, '$files'>
 
-const APP_ID = process.env.NEXT_PUBLIC_INSTANT_APP_ID;
+const APP_ID = process.env.NEXT_PUBLIC_SIDEKICK_APP_ID;
 
 const db = init({ apiURI: '__API_URI__', appId: APP_ID, schema });
 

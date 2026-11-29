@@ -60,8 +60,8 @@ import schema from './sidekick.schema';
 
 const db = init({
   apiURI: '__API_URI__',
-  appId: process.env.INSTANT_APP_ID!,
-  adminToken: process.env.INSTANT_APP_ADMIN_TOKEN!,
+  appId: process.env.SIDEKICK_APP_ID!,
+  adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN!,
   schema,
 });
 
@@ -88,7 +88,7 @@ import schema from '@/sidekick.schema';
 
 const db = init({
   apiURI: '__API_URI__',
-  appId: process.env.INSTANT_APP_ID!,
+  appId: process.env.SIDEKICK_APP_ID!,
   schema,
 });
 
@@ -134,8 +134,8 @@ export const config = { api: { bodyParser: false } };
 
 const db = init({
   apiURI: '__API_URI__',
-  appId: process.env.INSTANT_APP_ID!,
-  adminToken: process.env.INSTANT_APP_ADMIN_TOKEN!,
+  appId: process.env.SIDEKICK_APP_ID!,
+  adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN!,
   schema,
 });
 
@@ -183,7 +183,7 @@ app.post(
   async (req, res) => {
     const db = init({
       apiURI: '__API_URI__',
-      appId: process.env.INSTANT_APP_ID!,
+      appId: process.env.SIDEKICK_APP_ID!,
       schema,
     });
 

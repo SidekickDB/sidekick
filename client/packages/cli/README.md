@@ -7,12 +7,12 @@ Part of [SidekickDB](https://github.com/SidekickDB/sidekick), an independent con
 Welcome to SidekickDB's command line tool. You can create apps, write schema, and push permissions.
 
 ```javascript
-INSTANT_CLI_API_URI=https://sidekick.example.com \
-INSTANT_CLI_DASH_URI=https://dash.sidekick.example.com \
+SIDEKICK_CLI_API_URI=https://sidekick.example.com \
+SIDEKICK_CLI_DASH_URI=https://dash.sidekick.example.com \
 npx @sidekickdb/cli init
 ```
 
-There is no default server: set `INSTANT_CLI_API_URI` (or `apiURI` in `sidekick.config.ts`) to your SidekickDB server, and `INSTANT_CLI_DASH_URI` (or `dashURI`) to its dashboard for commands such as `login`.
+There is no default server: set `SIDEKICK_CLI_API_URI` (or `apiURI` in `instant.config.ts`) to your SidekickDB server, and `SIDEKICK_CLI_DASH_URI` (or `dashURI`) to its dashboard for commands such as `login`.
 
 ## Get Started
 
@@ -42,7 +42,7 @@ make dev
 
 # Now go into a place where you can test out the CLI in your terminal
 cd client/sandbox/cli-nodejs
-INSTANT_CLI_DEV=1 npx @sidekickdb/cli ...
+SIDEKICK_CLI_DEV=1 npx @sidekickdb/cli ...
 ```
 
 ## Testing local builds

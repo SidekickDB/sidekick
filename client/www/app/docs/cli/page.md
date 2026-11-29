@@ -37,8 +37,8 @@ npx @sidekickdb/cli@latest init
 
 This will guide you through picking a SidekickDB app and generate two files for you:
 
-- `sidekick.schema.ts` defines your application's data model.
-- `sidekick.perms.ts` defines your permission rules.
+- `instant.schema.ts` defines your application's data model.
+- `instant.perms.ts` defines your permission rules.
 
 If you want to quickly spin up a temporary app (for experiments or testing), you can use the `--temp` flag:
 
@@ -48,11 +48,11 @@ npx @sidekickdb/cli@latest init --temp
 
 This will create an ephemeral app that automatically deletes itself after 24 hours. You can later transfer a temporary app to your account with `npx @sidekickdb/cli claim`.
 
-To learn how to change `sidekick.schema.ts`, check out our [Modeling Data](/docs/modeling-data). For `sidekick.perms.ts`, check out the [permissions](/docs/permissions) page.
+To learn how to change `instant.schema.ts`, check out our [Modeling Data](/docs/modeling-data). For `instant.perms.ts`, check out the [permissions](/docs/permissions) page.
 
 ## Push
 
-When you're ready to publish your changes to `sidekick.schema.ts`, run:
+When you're ready to publish your changes to `instant.schema.ts`, run:
 
 ```shell {% showCopy=true %}
 npx @sidekickdb/cli@latest push schema
@@ -60,7 +60,7 @@ npx @sidekickdb/cli@latest push schema
 
 This will evaluate your schema, compare it with production, and migrate your data model.
 
-Similarly, when you change `sidekick.perms.ts`, you can run:
+Similarly, when you change `instant.perms.ts`, you can run:
 
 ```shell {% showCopy=true %}
 npx @sidekickdb/cli@latest push perms
@@ -68,7 +68,7 @@ npx @sidekickdb/cli@latest push perms
 
 ## Renaming fields
 
-When you rename an attribute or link in your `sidekick.schema.ts` and push, the CLI needs to know whether you intend to **rename** the existing field or **delete** the old one and **create** a new one. By default, `push` will prompt you interactively:
+When you rename an attribute or link in your `instant.schema.ts` and push, the CLI needs to know whether you intend to **rename** the existing field or **delete** the old one and **create** a new one. By default, `push` will prompt you interactively:
 
 ```
 Is posts.creator created or renamed from another attr?
@@ -106,7 +106,7 @@ Sometimes, you change your schema or rules from your Explorer. If you want to `p
 npx @sidekickdb/cli@latest pull
 ```
 
-This will generate new `sidekick.schema.ts` and `sidekick.perms.ts` files, based on your production state.
+This will generate new `instant.schema.ts` and `instant.perms.ts` files, based on your production state.
 
 ## Query
 
@@ -144,20 +144,20 @@ Whenever you run a CLI command, we look up your app ID. You can either provide a
 Or store it in your `.env` file:
 
 ```yaml
-INSTANT_APP_ID=*****
+SIDEKICK_APP_ID=*****
 ```
 
-As a convenience, apart from `INSTANT_APP_ID`, we also check for:
+As a convenience, apart from `SIDEKICK_APP_ID`, we also check for:
 
-- `NEXT_PUBLIC_INSTANT_APP_ID` for next apps,
-- `PUBLIC_INSTANT_APP_ID` for svelte apps,
-- `VITE_INSTANT_APP_ID` for vite apps
-- `NUXT_PUBLIC_INSTANT_APP_ID` for nuxt apps
-- `EXPO_PUBLIC_INSTANT_APP_ID` for expo apps
+- `NEXT_PUBLIC_SIDEKICK_APP_ID` for next apps,
+- `PUBLIC_SIDEKICK_APP_ID` for svelte apps,
+- `VITE_SIDEKICK_APP_ID` for vite apps
+- `NUXT_PUBLIC_SIDEKICK_APP_ID` for nuxt apps
+- `EXPO_PUBLIC_SIDEKICK_APP_ID` for expo apps
 
 ## Where to save files
 
-By default, SidekickDB will search for your `sidekick.schema.ts` and `sidekick.perms.ts` files in:
+By default, SidekickDB will search for your `instant.schema.ts` and `instant.perms.ts` files in:
 
 1. The `root` directory: `./`
 2. The `src` directory: `./src`
@@ -165,20 +165,20 @@ By default, SidekickDB will search for your `sidekick.schema.ts` and `sidekick.p
 
 If you'd like to save them in a custom location, you can set the following environment variables:
 
-- `INSTANT_SCHEMA_FILE_PATH` sets the location for your `sidekick.schema.ts` file.
-- `INSTANT_PERMS_FILE_PATH` sets the location for your `sidekick.perms.ts` file.
+- `SIDEKICK_SCHEMA_FILE_PATH` sets the location for your `instant.schema.ts` file.
+- `SIDEKICK_PERMS_FILE_PATH` sets the location for your `instant.perms.ts` file.
 
 ```yaml
 # in your .env file
-INSTANT_SCHEMA_FILE_PATH=./src/db/sidekick.schema.ts
-INSTANT_PERMS_FILE_PATH=./src/db/sidekick.perms.ts
+SIDEKICK_SCHEMA_FILE_PATH=./src/db/instant.schema.ts
+SIDEKICK_PERMS_FILE_PATH=./src/db/instant.perms.ts
 ```
 
 ## Authenticating in CI
 
 In CI or similar environments, you may want to handle authentication without having to go through a web-based validation step each time.
 
-In these cases, you can provide an `INSTANT_CLI_AUTH_TOKEN` environment variable.
+In these cases, you can provide an `SIDEKICK_CLI_AUTH_TOKEN` environment variable.
 
 To obtain a token for later use, run:
 
@@ -186,11 +186,11 @@ To obtain a token for later use, run:
 npx @sidekickdb/cli@latest login -p
 ```
 
-Instead of saving the token to your local device, the CLI will print it to your console. You can copy this token and provide it as `INSTANT_CLI_AUTH_TOKEN` later in your CI tool.
+Instead of saving the token to your local device, the CLI will print it to your console. You can copy this token and provide it as `SIDEKICK_CLI_AUTH_TOKEN` later in your CI tool.
 
 ## Init without creating files
 
-Sometimes you want to create a SidekickDB app without generating `sidekick.schema.ts` and `sidekick.perms.ts` or modifying your .env files. You can do this by running:
+Sometimes you want to create a SidekickDB app without generating `instant.schema.ts` and `instant.perms.ts` or modifying your .env files. You can do this by running:
 
 ```shell {% showCopy=true %}
 npx @sidekickdb/cli@latest init-without-files --title "Hello World"
@@ -252,7 +252,7 @@ npx @sidekickdb/cli@latest auth origin add \
 
 ## Magic Code Templates
 
-You can manage your email templates for sending magic codes by using an `sidekick.email.ts` file in your codebase.
+You can manage your email templates for sending magic codes by using an `instant.email.ts` file in your codebase.
 
 To create the file and pull in the current configuration:
 
@@ -303,7 +303,7 @@ Note: {code} is required in both the subject and body.
 Commands to manage the email template:
 
 ```shell
-# Save your changes to `sidekick.email.ts`
+# Save your changes to `instant.email.ts`
 npx @sidekickdb/cli@latest auth email push
 
 # View the status of the email configuration and verification

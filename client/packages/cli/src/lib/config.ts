@@ -14,21 +14,19 @@ const HttpUrl = Schema.URL.pipe(
 
 export const missingApiUrlMessage =
   'No SidekickDB server URL configured. Set the SIDEKICK_CLI_API_URI ' +
-  'environment variable (for example SIDEKICK_CLI_API_URI=https://sidekick.example.com; ' +
-  'its older name, INSTANT_CLI_API_URI, works too) ' +
+  'environment variable (for example SIDEKICK_CLI_API_URI=https://sidekick.example.com) ' +
   'or add `apiURI` to sidekick.config.ts. SidekickDB has no default server.';
 
 export const missingDashUrlMessage =
   'No SidekickDB dashboard URL configured. Set the SIDEKICK_CLI_DASH_URI ' +
-  'environment variable (for example SIDEKICK_CLI_DASH_URI=https://dash.sidekick.example.com; ' +
-  'its older name, INSTANT_CLI_DASH_URI, works too) ' +
+  'environment variable (for example SIDEKICK_CLI_DASH_URI=https://dash.sidekick.example.com) ' +
   'or add `dashURI` to sidekick.config.ts. SidekickDB has no default dashboard.';
 
 export const getBaseUrl = Effect.gen(function* () {
-  const setEnv = yield* Config.string('INSTANT_CLI_API_URI').pipe(
+  const setEnv = yield* Config.string('SIDEKICK_CLI_API_URI').pipe(
     Config.option,
   );
-  const dev = yield* Config.boolean('INSTANT_CLI_DEV').pipe(
+  const dev = yield* Config.boolean('SIDEKICK_CLI_DEV').pipe(
     Config.withDefault(false),
   );
 
@@ -43,7 +41,7 @@ export const getBaseUrl = Effect.gen(function* () {
       Effect.mapError(() =>
         BadArgsError.make({
           message:
-            'Invalid apiURI in sidekick.config.ts. Expected a valid HTTP(S) URL.',
+            'Invalid apiURI in instant.config.ts. Expected a valid HTTP(S) URL.',
         }),
       ),
     );
@@ -62,14 +60,14 @@ export const getOAuthCallbackUrl = getBaseUrl.pipe(
 );
 
 /**
- * Dashboard URL from INSTANT_CLI_DASH_URI, sidekick.config.ts or
- * INSTANT_CLI_DEV, or `Option.none()` when none of them is set.
+ * Dashboard URL from SIDEKICK_CLI_DASH_URI, instant.config.ts or
+ * SIDEKICK_CLI_DEV, or `Option.none()` when none of them is set.
  */
 export const getOptionalDashUrl = Effect.gen(function* () {
-  const setEnv = yield* Config.string('INSTANT_CLI_DASH_URI').pipe(
+  const setEnv = yield* Config.string('SIDEKICK_CLI_DASH_URI').pipe(
     Config.option,
   );
-  const dev = yield* Config.boolean('INSTANT_CLI_DEV').pipe(
+  const dev = yield* Config.boolean('SIDEKICK_CLI_DEV').pipe(
     Config.withDefault(false),
   );
 
@@ -84,7 +82,7 @@ export const getOptionalDashUrl = Effect.gen(function* () {
       Effect.mapError(() =>
         BadArgsError.make({
           message:
-            'Invalid dashURI in sidekick.config.ts. Expected a valid HTTP(S) URL.',
+            'Invalid dashURI in instant.config.ts. Expected a valid HTTP(S) URL.',
         }),
       ),
     );

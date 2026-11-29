@@ -38,18 +38,18 @@ export class AppNotFoundError extends Data.TaggedError('AppNotFoundError')<{
 }> {}
 
 export const potentialEnvs: Record<string, string> = {
-  catchall: 'INSTANT_APP_ID',
-  next: 'NEXT_PUBLIC_INSTANT_APP_ID',
-  svelte: 'PUBLIC_INSTANT_APP_ID',
-  vite: 'VITE_INSTANT_APP_ID',
-  expo: 'EXPO_PUBLIC_INSTANT_APP_ID',
-  nuxt: 'NUXT_PUBLIC_INSTANT_APP_ID',
-  bun: 'BUN_PUBLIC_INSTANT_APP_ID',
+  catchall: 'SIDEKICK_APP_ID',
+  next: 'NEXT_PUBLIC_SIDEKICK_APP_ID',
+  svelte: 'PUBLIC_SIDEKICK_APP_ID',
+  vite: 'VITE_SIDEKICK_APP_ID',
+  expo: 'EXPO_PUBLIC_SIDEKICK_APP_ID',
+  nuxt: 'NUXT_PUBLIC_SIDEKICK_APP_ID',
+  bun: 'BUN_PUBLIC_SIDEKICK_APP_ID',
 };
 
 const potentialAdminTokenEnvs = {
-  default: 'INSTANT_APP_ADMIN_TOKEN',
-  short: 'INSTANT_ADMIN_TOKEN',
+  default: 'SIDEKICK_APP_ADMIN_TOKEN',
+  short: 'SIDEKICK_ADMIN_TOKEN',
 } as const;
 
 // TODO: add sidekick.config.ts support

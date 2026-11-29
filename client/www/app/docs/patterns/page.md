@@ -326,7 +326,7 @@ for production.
 // lib/db.ts
 import { init } from '@sidekickdb/react';
 
-const APP_ID = process.env.NEXT_PUBLIC_INSTANT_APP_ID;
+const APP_ID = process.env.NEXT_PUBLIC_SIDEKICK_APP_ID;
 
 export const db = init({ apiURI: '__API_URI__', appId: APP_ID });
 ```
@@ -335,10 +335,10 @@ Then in your environment files:
 
 ```bash
 # .env.local
-NEXT_PUBLIC_INSTANT_APP_ID=your-local-app-id
+NEXT_PUBLIC_SIDEKICK_APP_ID=your-local-app-id
 
 # .env.production
-NEXT_PUBLIC_INSTANT_APP_ID=your-production-app-id
+NEXT_PUBLIC_SIDEKICK_APP_ID=your-production-app-id
 ```
 
 When developing new features that require schema or permission changes, you can
@@ -400,8 +400,8 @@ import { init, tx } from '@sidekickdb/admin';
 
 const db = init({
   apiURI: '__API_URI__',
-  appId: process.env.INSTANT_APP_ID!,
-  adminToken: process.env.INSTANT_ADMIN_TOKEN!,
+  appId: process.env.SIDEKICK_APP_ID!,
+  adminToken: process.env.SIDEKICK_ADMIN_TOKEN!,
 });
 
 async function backfillDefaults() {

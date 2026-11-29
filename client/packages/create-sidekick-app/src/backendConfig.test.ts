@@ -42,13 +42,13 @@ describe('websocketURIFromAPIURI', () => {
 
   it('rejects non-HTTP URIs', () => {
     expect(() => websocketURIFromAPIURI('ftp://instant.example')).toThrow(
-      'INSTANT_CLI_API_URI must be a valid HTTP(S) URL',
+      'SIDEKICK_CLI_API_URI must be a valid HTTP(S) URL',
     );
   });
 
   it('rejects malformed URIs', () => {
     expect(() => websocketURIFromAPIURI('instant.example')).toThrow(
-      'INSTANT_CLI_API_URI must be a valid HTTP(S) URL',
+      'SIDEKICK_CLI_API_URI must be a valid HTTP(S) URL',
     );
   });
 });
