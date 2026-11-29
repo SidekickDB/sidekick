@@ -81,7 +81,7 @@ export function toAppBackup(row: AppBackupResponse): AppBackup {
 /** Suggested filename for a backup archive. */
 export function backupZipName(backup: AppBackup): string {
   const safe = backup.backupAt.toISOString().replace(/[:.]/g, '-');
-  return `instant-backup-${safe}.zip`;
+  return `sidekick-backup-${safe}.zip`;
 }
 
 /**

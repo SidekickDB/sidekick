@@ -683,7 +683,7 @@ export const backupDownloadDef = backup
   .option('--latest', 'Download the most recent backup')
   .option(
     '-o --out <path>',
-    'Output zip path. Defaults to instant-backup-<timestamp>.zip',
+    'Output zip path. Defaults to sidekick-backup-<timestamp>.zip',
   )
   .action((backupId, opts) => {
     return runCommandEffect(
