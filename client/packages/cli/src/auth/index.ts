@@ -3,10 +3,6 @@ import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import envPaths from 'env-paths';
 
-// SidekickDB: no hosted backend, so only a localhost token from before
-// tokens were stored per backend is carried over.
-const LOCAL_API_URI = 'http://localhost:8888';
-
 function normalizeApiURI(apiURI: string) {
   const url = new URL(apiURI);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
@@ -30,15 +26,6 @@ function getAuthConfigFilePath(apiURI: string) {
   return join(configDir, 'auth', backendKey);
 }
 
-function getLegacyAuthConfigFilePath(apiURI: string) {
-  const normalizedApiURI = normalizeApiURI(apiURI);
-  if (normalizedApiURI !== LOCAL_API_URI) {
-    return null;
-  }
-
-  return join(envPaths('instantdb-dev').config, 'a');
-}
-
 async function readFileOrNull(filePath: string) {
   try {
     return (await readFile(filePath, 'utf8')).trim();
@@ -50,37 +37,14 @@ async function readFileOrNull(filePath: string) {
   }
 }
 
+// SidekickDB: tokens are stored per backend only; there is no older
+// location to read.
 export async function readAuthToken(apiURI: string) {
-  const authConfigFilePath = getAuthConfigFilePath(apiURI);
-  const authToken = await readFileOrNull(authConfigFilePath);
-  if (authToken) {
-    return authToken;
-  }
-
-  const legacyPath = getLegacyAuthConfigFilePath(apiURI);
-  if (!legacyPath) {
-    return null;
-  }
-
-  const legacyAuthToken = await readFileOrNull(legacyPath);
-  if (!legacyAuthToken) {
-    return null;
-  }
-
-  await writeAuthTokenFile(authConfigFilePath, legacyAuthToken).catch(
-    () => undefined,
-  );
-  return legacyAuthToken;
+  return (await readFileOrNull(getAuthConfigFilePath(apiURI))) || null;
 }
 
 export async function writeAuthToken(apiURI: string, authToken: string) {
-  const authConfigFilePath = getAuthConfigFilePath(apiURI);
-  await writeAuthTokenFile(authConfigFilePath, authToken);
-
-  const legacyPath = getLegacyAuthConfigFilePath(apiURI);
-  if (legacyPath) {
-    await writeAuthTokenFile(legacyPath, authToken).catch(() => undefined);
-  }
+  await writeAuthTokenFile(getAuthConfigFilePath(apiURI), authToken);
 }
 
 async function writeAuthTokenFile(filePath: string, authToken: string) {
@@ -89,13 +53,7 @@ async function writeAuthTokenFile(filePath: string, authToken: string) {
 }
 
 export async function removeAuthToken(apiURI: string) {
-  const authConfigFilePath = getAuthConfigFilePath(apiURI);
-  const legacyPath = getLegacyAuthConfigFilePath(apiURI);
-  const paths = legacyPath
-    ? [authConfigFilePath, legacyPath]
-    : [authConfigFilePath];
-  const removed = await Promise.all(paths.map(removeFileIfExists));
-  return removed.some(Boolean);
+  return removeFileIfExists(getAuthConfigFilePath(apiURI));
 }
 
 async function removeFileIfExists(filePath: string) {

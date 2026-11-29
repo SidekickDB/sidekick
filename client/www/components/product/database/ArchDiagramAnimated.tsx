@@ -317,7 +317,9 @@ export function ArchDiagramAnimated() {
 
   const isIdle = phase === 'idle';
   const linesOut = !isIdle;
-  const isConverging = ['converge', 'sidekick', 'sidekick-lines'].includes(phase);
+  const isConverging = ['converge', 'sidekick', 'sidekick-lines'].includes(
+    phase,
+  );
   const showSidekick = ['sidekick', 'sidekick-lines'].includes(phase);
   const showSidekickLines = phase === 'sidekick-lines';
 

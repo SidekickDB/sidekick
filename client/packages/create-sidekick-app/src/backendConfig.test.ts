@@ -148,7 +148,7 @@ describe('applyBackendConfig', () => {
 });
 
 describe('project base backend config', () => {
-  // SidekickDB: these starters depend on Instant's services.
+  // SidekickDB: these starters depend on upstream's hosted services.
   it.each(['vercel-ai-sdk'] as const)('does not offer or bundle %s', (base) => {
     expect(projectBases).not.toContain(base);
     expect(bundledProjectBases).not.toContain(base);
