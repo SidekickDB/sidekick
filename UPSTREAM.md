@@ -1567,6 +1567,12 @@ does not release, add it to `unavailableProjectBases`.
 - `examples/bun-react`: `@sidekickdb/react` is `latest`, and `bun.lock` is
   deleted: it resolved upstream's packages, and the tool deletes lockfiles
   from a new project anyway.
+- `examples/tanstack-start/package.json` and
+  `examples/tanstack-start-with-tanstack-query/package.json`: `vite` is
+  `^8.0.4`, `@vitejs/plugin-react` `^6.0.1` and `@tanstack/devtools-vite`
+  `^0.8.7`. `@tanstack/react-start` 1.169 and later needs vite 8, and its
+  range picks those versions, so upstream's vite 7 ranges fail `npm install`
+  with a peer conflict.
 - `examples/vercel-ai-sdk/src/lib/refreshPreviewApp.ts`: one refresh per chat
   at a time in the process, so overlapping requests create one temporary app;
   `src/app/api/refresh-app/route.ts` answers a refused creation with the
@@ -1581,7 +1587,9 @@ offered base is not bundled). Keep `bun-react` on `latest` and delete
 bundled, the `.env` handling for a starter that reads `apiURI` from the
 environment, and the preview's single refresh and error message (take
 upstream's change to those files and keep the marked lines); keep the
-`User-Agent` edit in `ai-chat`.
+`User-Agent` edit in `ai-chat`. Keep SidekickDB's `vite`,
+`@vitejs/plugin-react` and `@tanstack/devtools-vite` ranges in the two
+TanStack starters unless upstream's are newer.
 
 ### Brand: READMEs, package descriptions, CLI text and starters
 
