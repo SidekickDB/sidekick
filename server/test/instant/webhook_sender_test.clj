@@ -124,7 +124,7 @@
               url (str "http://127.0.0.1.nip.io:" (.getPort server) "/hook")
               _ (webhook-sender/send-webhook url (random-uuid) 0 body-bytes)
               recorded (.takeRequest server)
-              sig-header (.. recorded (getHeaders) (get "Instant-Signature"))
+              sig-header (.. recorded (getHeaders) (get "Sidekick-Signature"))
               {:strs [t kid v1]} (into {} (for [pair (string/split sig-header #",")
                                                 :let [[k v] (string/split pair #"=" 2)]]
                                             [k v]))
@@ -136,14 +136,20 @@
               pub-key (jwk->public-key jwk)
               sig-bytes (crypt-util/hex-string->bytes v1)
               recorded-body (.. recorded (getBody) (utf8))
-              verifier (doto (Signature/getInstance "Ed25519")
-                         (.initVerify pub-key)
-                         (.update (.getBytes (str t "." recorded-body)
-                                             StandardCharsets/UTF_8)))]
+              verifies? (fn [message]
+                          (.verify (doto (Signature/getInstance "Ed25519")
+                                     (.initVerify pub-key)
+                                     (.update (.getBytes ^String message
+                                                         StandardCharsets/UTF_8)))
+                                   sig-bytes))]
           (is (= body recorded-body))
-          (is (= "InstantDB Webhook Sender"
+          (is (= "SidekickDB Webhook Sender"
                  (.. recorded (getHeaders) (get "User-Agent"))))
-          (is (.verify verifier sig-bytes)))
+          ;; SidekickDB: the signature goes only in Sidekick-Signature.
+          (is (nil? (.. recorded (getHeaders) (get (str "Inst" "ant-Signature")))))
+          (is (verifies? (str t "." recorded-body)))
+          (is (not (verifies? (str t "." recorded-body " "))))
+          (is (not (verifies? (str (inc (parse-long t)) "." recorded-body)))))
         (finally
           (.close server))))))
 

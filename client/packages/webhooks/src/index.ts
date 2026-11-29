@@ -358,19 +358,9 @@ export type WebhookHelpers<Schema extends InstantSchemaDef<any, any, any>> = {
   ) => WebhookHandlers<Schema>;
 };
 
-const knownKeys = {
-  'https://api.instantdb.com': {
-    keys: [
-      {
-        kty: 'OKP',
-        crv: 'Ed25519',
-        alg: 'EdDSA',
-        use: 'sig',
-        kid: '1034696293',
-        x: 'N-C41432STKAKkXAWmeIOXMnZcGRR1b9u1L3bTVqI_o',
-      },
-    ],
-  },
+// SidekickDB: only the local development key is pinned. Every other server's
+// keys come from its own JWKS endpoint (fetchJwks).
+const knownKeys: Record<string, { keys: any[] }> = {
   'http://localhost:8888': {
     keys: [
       {
@@ -483,7 +473,7 @@ function parseSignatureHeader(h: string): {
   }
 
   if (missingKeys.length || !t || !kid || !v1) {
-    throw new InstantError('Invalid Instant-Signature header.', {
+    throw new InstantError('Invalid Sidekick-Signature header.', {
       header: h,
       missingKeys,
     });
@@ -530,7 +520,7 @@ async function jsonReject(
 const defaultJsonFetch: JsonFetch = async (input, init) => {
   const headers = {
     ...(init?.headers || {}),
-    'Instant-Core-Version': coreVersion,
+    'Sidekick-Core-Version': coreVersion,
   };
   const res = await fetch(input, { ...init, headers });
   if (res.status === 200) {
@@ -926,7 +916,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
   }
 
   /**
-   * Verifies an `Instant-Signature` header against a body and returns the
+   * Verifies a `Sidekick-Signature` header against a body and returns the
    * parsed {@link WebhookBody} (containing the `payloadUrl` and a JWT
    * `token` for fetching the records).
    *
@@ -962,7 +952,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
     const verified = await verify(alg, key, hexToUint8Array(v1), message);
 
     if (!verified) {
-      throw new InstantError('Instant Signature did not validate', {
+      throw new InstantError('Sidekick Signature did not validate', {
         header: signatureHeader,
       });
     }
@@ -982,7 +972,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
   }
 
   /**
-   * Pulls the `Instant-Signature` header and body from a `Request` and
+   * Pulls the `Sidekick-Signature` header and body from a `Request` and
    * delegates to {@link validate}. Throws if the header is missing.
    */
   async validateRequest(
@@ -995,9 +985,9 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
       | null
       | undefined,
   ): Promise<WebhookBody> {
-    const signatureHeader = req.headers.get('instant-signature');
+    const signatureHeader = req.headers.get('sidekick-signature');
     if (!signatureHeader) {
-      throw new InstantError('Request is missing Instant-Signature header');
+      throw new InstantError('Request is missing Sidekick-Signature header');
     }
     return this.validate(signatureHeader, () => req.text(), opts);
   }
@@ -1296,7 +1286,7 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
       if (
         bodyWasReserialized &&
         e instanceof InstantError &&
-        e.message === 'Instant Signature did not validate'
+        e.message === 'Sidekick Signature did not validate'
       ) {
         throw new InstantError(
           'Webhook signature did not validate. The request body was re-serialized from a parsed JSON object, which can produce different bytes than the server signed. Configure this route to receive the raw request body instead of parsed JSON.',
