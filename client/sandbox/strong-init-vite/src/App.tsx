@@ -1,5 +1,5 @@
 import { id, init } from '@sidekickdb/react';
-import schema from '../instant.schema.v2';
+import schema from '../sidekick.schema.v2';
 
 const db = init({
   appId: import.meta.env.VITE_SIDEKICK_APP_ID,

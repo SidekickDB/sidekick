@@ -71,7 +71,7 @@ describe('applyBackendConfig', () => {
         '  appId: "app-id",\n' +
         '});\n',
     );
-    expect(fs.readFileSync(path.join(dir, 'instant.config.ts'), 'utf8')).toBe(
+    expect(fs.readFileSync(path.join(dir, 'sidekick.config.ts'), 'utf8')).toBe(
       `export default {
   apiURI: "http://localhost:8888",
 };
@@ -79,7 +79,7 @@ describe('applyBackendConfig', () => {
     );
   });
 
-  it('adds the dashboard URI to the client and instant.config.ts', () => {
+  it('adds the dashboard URI to the client and sidekick.config.ts', () => {
     const dir = createTempDir();
     const filePath = path.join(dir, 'src/lib/db.ts');
     fs.outputFileSync(filePath, 'export const db = init({\n});\n');
@@ -100,7 +100,7 @@ describe('applyBackendConfig', () => {
         '  },\n' +
         '});\n',
     );
-    expect(fs.readFileSync(path.join(dir, 'instant.config.ts'), 'utf8')).toBe(
+    expect(fs.readFileSync(path.join(dir, 'sidekick.config.ts'), 'utf8')).toBe(
       `export default {
   apiURI: "https://api.instant.example",
   dashURI: "https://dash.instant.example",
@@ -143,7 +143,7 @@ describe('applyBackendConfig', () => {
       applyBackendConfig('tanstack-start', dir, 'https://instant.example'),
     ).toThrow('Could not find init({ in scaffolded database file');
     expect(fs.readFileSync(clientPath, 'utf8')).toBe(clientContents);
-    expect(fs.pathExistsSync(path.join(dir, 'instant.config.ts'))).toBe(false);
+    expect(fs.pathExistsSync(path.join(dir, 'sidekick.config.ts'))).toBe(false);
   });
 });
 

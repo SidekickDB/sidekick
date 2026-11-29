@@ -115,7 +115,7 @@ export default function Auth() {
                   tabs={[
                     {
                       key: 'code',
-                      label: 'instant.perms.ts',
+                      label: 'sidekick.perms.ts',
                       language: 'typescript',
                     },
                   ]}

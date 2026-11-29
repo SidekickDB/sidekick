@@ -1,4 +1,4 @@
-import schema, { AppSchema } from "@/instant.schema";
+import schema, { AppSchema } from "@/sidekick.schema";
 import { ValidQuery } from "@sidekickdb/react";
 import {
   useQueryClient,

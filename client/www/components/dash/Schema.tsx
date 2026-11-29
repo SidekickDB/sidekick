@@ -81,7 +81,7 @@ export function Schema({ attrs }: { attrs: Record<string, DBAttr> | null }) {
       </div>
       <div className="flex w-full flex-1 flex-col justify-start">
         <div className="flex items-center justify-between gap-4 border-b bg-gray-50 px-4 py-2 dark:border-b-neutral-600 dark:bg-neutral-800">
-          <div className="font-mono text-sm">instant.schema.ts</div>
+          <div className="font-mono text-sm">sidekick.schema.ts</div>
 
           <div className="flex items-center gap-2">
             <Label>Package</Label>

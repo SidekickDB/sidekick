@@ -272,7 +272,7 @@ export function PermissionsDemo() {
       >
         <div className="flex items-center border-b border-gray-200/60 px-3 py-1.5">
           <span className="text-xs font-medium" style={{ color: c.text }}>
-            instant.perms.ts
+            sidekick.perms.ts
           </span>
         </div>
         <pre

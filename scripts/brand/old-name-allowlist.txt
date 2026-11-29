@@ -36,7 +36,7 @@ done-text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_
 ## wire: card "Remove Instant: wire identifiers (headers, session keys, channel, User-Agent)"
 done-text | ** | [Xx]-[Ii]nstant-[A-Za-z-]+ | wire | request and response headers
 done-text | ** | [Ii]nstant-(Signature|[A-Za-z]+-[Vv]ersion) | wire | signature and version headers
-text | client/packages/** | @instantdb/[a-z-]+|'@instantdb' | wire | the CLI's legacy-project detection and aliasing
+done-text | client/packages/** | @instantdb/[a-z-]+|'@instantdb' | wire | the CLI's legacy-project detection and aliasing
 done-text | server/** | @instantdb/[a-z-]+ | wire | server/flags-config and server/Makefile
 
 ## browser storage: card "Remove Instant: browser and device storage names, with migration"
@@ -48,8 +48,8 @@ text | server/** | \binstant_[a-z_]+ | SQL | tables, indexes, type and constrain
 text | self-hosting/** | :-instant\b|instant-bucket|instant-backups|instant-backup- | SQL | database and bucket defaults
 
 ## SDK types and config files: card "Remove Instant: SDK types Instant* and config files instant.* to Sidekick names"
-path | ** | instant\.(schema|perms|config|email)\. | SDK types and config files | config file names
-text | ** | instant\.(schema|perms|config|email) | SDK types and config files | config file names
+done-path | ** | instant\.(schema|perms|config|email)\. | SDK types and config files | config file names
+done-text | ** | instant\.(schema|perms|config|email) | SDK types and config files | config file names
 text | client/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
 text | examples/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
 path | examples/** | - | SDK types and config files | starter routes and helper file names

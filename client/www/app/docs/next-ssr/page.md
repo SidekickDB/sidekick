@@ -97,7 +97,7 @@ Instead of importing from `@sidekickdb/react`, you’ll import from `@sidekickdb
 ```typescript {% showCopy=true lineHighlight="2,8" %}
 // src/lib/db.ts
 import { init } from '@sidekickdb/react/nextjs';
-import schema from '../instant.schema';
+import schema from '../sidekick.schema';
 
 export const db = init({
   apiURI: '__API_URI__',

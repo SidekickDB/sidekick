@@ -52,7 +52,7 @@ const potentialAdminTokenEnvs = {
   short: 'SIDEKICK_ADMIN_TOKEN',
 } as const;
 
-// TODO: add instant.config.ts support
+// TODO: add sidekick.config.ts support
 export const CurrentAppLive = (args: {
   appId?: string;
   coerce?: boolean;
@@ -70,7 +70,7 @@ export const CurrentAppLive = (args: {
             source: 'flag' as const,
           };
         } else {
-          // Check for instant.config.ts
+          // Check for sidekick.config.ts
           const config = yield* Effect.tryPromise(() =>
             readInstantConfigFile(),
           );
@@ -82,7 +82,7 @@ export const CurrentAppLive = (args: {
           const nameMatch = config?.apps?.[args.appId];
           if (!nameMatch?.id) {
             return yield* BadArgsError.make({
-              message: 'App ID not found in app inside instant.config.ts',
+              message: 'App ID not found in app inside sidekick.config.ts',
             });
           }
           if (nameMatch) {

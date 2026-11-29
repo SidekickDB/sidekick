@@ -1,5 +1,5 @@
 import { init, id, tx } from "@sidekickdb/solidjs";
-import schema from "../instant.schema";
+import schema from "../sidekick.schema";
 
 export { id, tx };
 

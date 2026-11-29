@@ -6,6 +6,6 @@ export default {
     "upstream's side, so a variable needs nothing. Server: SidekickDB's own settings read through env/getenv " +
     "(sidekick.util.env), upstream's through System/getenv. A variable upstream adds to the compose files is passed " +
     "as SIDEKICK_X: ${SIDEKICK_X:-default}; one added to swarm.yml also goes into STACK_VARS in deploy-swarm.sh. " +
-    "CLI: keep withSidekickFileNames in findConfigCandidates.ts and the sidekick.config source in instantConfig.ts; " +
-    "a new instant.* file kind must be added to LEGACY_CONFIG_FILE. Take upstream's other changes.",
+    "The CLI reads only sidekick.* files (the config file rules in rename.mjs rename upstream's side); a new " +
+    "instant.* file kind is added to those rules. Take upstream's other changes.",
 };
