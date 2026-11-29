@@ -1,7 +1,7 @@
 // Runs, with a stand-in for the storage client `rc`, the createbuckets script
 // of each compose file and swarm.yml: it stops before creating anything when
 // a bucket with the old default name exists and the configured one does not,
-// and creates the buckets otherwise. Also runs the README's check for the
+// and creates the buckets otherwise. Also runs UPGRADE.md's check for the
 // database, user and bucket names that .env does not set ("Upgrading an
 // existing deployment"), exactly as written.
 // Run with: node --test scripts/self-hosting/stack-names.test.mjs
@@ -135,7 +135,7 @@ test('createbuckets creates the buckets otherwise', () => {
 // list indentation removed.
 function readmeCheck() {
   const readme = fs.readFileSync(
-    path.join(root, 'self-hosting/README.md'),
+    path.join(root, 'self-hosting/UPGRADE.md'),
     'utf8',
   );
   const start = readme.indexOf('The defaults of the database, its user and');
@@ -148,7 +148,7 @@ function readmeCheck() {
     .join('\n');
 }
 
-test('the README check prints the names .env does not set', () => {
+test('the UPGRADE.md check prints the names .env does not set', () => {
   const cmd = readmeCheck();
   for (const [env, want] of [
     ['', 'POSTGRES_USER POSTGRES_DB S3_BUCKET S3_APP_BACKUPS_BUCKET'],

@@ -946,7 +946,7 @@ export const ALLOWLIST = [
   // The upgrade steps from before the SQL rename name the old database,
   // buckets and swarm stack (STACK_RULES would rename them).
   [
-    "self-hosting/README.md",
+    "self-hosting/UPGRADE.md",
     /^`instant`, `instant`, `instant-bucket` and `instant-backups` to `sidekick`,|rc bucket remove --force local\/instant-bucket|docker service ps instant_server` shows no running task|docker service scale instant_server=0 instant_www=0|docker exec -i \$\(docker ps -q -f name=instant_postgres\)`|the defaults were `instant`, `instant`, `instant-bucket` and|^\s*`instant-backups`\), or do the rename first\.|use `instant_postgres` and `instant_server` instead|runs the `instant_(?:postgres|storage)` task|^\s*(?:pg|st)=\$\(docker ps -q -f name=instant_(?:postgres|storage)\)/,
     "upgrade steps that name the old names",
   ],
