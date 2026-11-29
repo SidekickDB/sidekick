@@ -876,9 +876,27 @@ On the server, `server/src/instant/util/env.clj` has only `getenv`
 (`System/getenv`). SidekickDB's own settings in `config.clj` are read through
 it so that tests can replace it; upstream's reads stay `System/getenv`.
 
+For now, a variable set under its old name (also behind a framework prefix) is
+named in a warning, never read and never logged with its value: by the server
+at startup (`server/src/instant/old_env_names.clj`, called from `-main` in
+`core.clj` before `config/init`), by the dashboard's start script in
+`client/Dockerfile.www`, and by the CLI (`src/util/oldEnvNames.ts`, called
+from `loadEnv.ts`, after `.env` is loaded). Compose does not pass an old name
+to the containers, so `self-hosting/README.md` ("Upgrading an existing
+deployment") has a command that prints the old names left in `.env`, tested by
+`scripts/self-hosting/old-names.test.mjs`. Each spells the old prefix so that
+the rename rule leaves it alone. All of it is removed once deployments run with
+only `SIDEKICK_*` names.
+
 The CLI's and create-sidekick-app's config files are `sidekick.config`,
 `sidekick.schema`, `sidekick.perms` and `sidekick.email`; they read and write
 only those names (see "Moved paths").
+A project that has no `sidekick.*` file of a kind but an old-named one at one
+of the same places stops with a message that names both files and exits with
+1 (`push`, `pull`, `init`, the email commands, and every command that reads
+the config file): `src/util/oldConfigFiles.ts` in the CLI checks only that the
+old file exists and never reads it; an explicit path is used as given. It
+spells the old prefix so that the rename rules leave it alone, and it stays.
 
 **Resolving:** a variable needs nothing: the normalizer gives both sides the
 `SIDEKICK_` name. When upstream adds one to the compose files, pass it as
@@ -1603,8 +1621,9 @@ dropped;
 if upstream changes `start-python/page.md`, keep it deleted (a modify/delete
 conflict: `git rm` it); remove a new link to
 Discord, essays, pricing, recipes or the examples gallery; never invent a
-URL. Identifiers, environment variables and API names stay upstream's;
-header names are SidekickDB's (rename.mjs `WIRE_RULES`) and config file names
+URL. Identifiers (`InstantError`, `init`) and API names stay upstream's for
+now; header names are SidekickDB's (rename.mjs `WIRE_RULES`), environment
+variables are `SIDEKICK_*` (see "Configuration names") and config file names
 are `sidekick.*` (see "Moved paths").
 
 ### Removed: Instant's essays, archived emails, timeline and demo video
