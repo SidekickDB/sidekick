@@ -21,7 +21,7 @@
    [sidekick.model.app-user-magic-code :as app-user-magic-code-model]
    [sidekick.model.app-user-oauth-link :as app-user-oauth-link-model]
    [sidekick.model.app-user-refresh-token :as app-user-refresh-token-model]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.reactive.query :refer [collect-instaql-results-for-client]]
    [sidekick.reactive.receive-queue :as receive-queue]
    [sidekick.reactive.session :as session]
@@ -81,9 +81,9 @@
     (response/ok {:sent true})))
 
 (comment
-  (def instant-user (instant-user-model/get-by-email
+  (def sidekick-user (sidekick-user-model/get-by-email
                      {:email "stopa@instantdb.com"}))
-  (def app (first (app-model/get-all-for-user {:user-id (:id instant-user)})))
+  (def app (first (app-model/get-all-for-user {:user-id (:id sidekick-user)})))
   (def runtime-user (app-user-model/get-by-email {:app-id (:id app)
                                                   :email "stopa@instantdb.com"}))
 
@@ -111,9 +111,9 @@
                   :created (:created result)})))
 
 (comment
-  (def instant-user (instant-user-model/get-by-email
+  (def sidekick-user (sidekick-user-model/get-by-email
                      {:email "stopa@instantdb.com"}))
-  (def app (first (app-model/get-all-for-user {:user-id (:id instant-user)})))
+  (def app (first (app-model/get-all-for-user {:user-id (:id sidekick-user)})))
   (def runtime-user (app-user-model/get-by-email {:app-id (:id app)
                                                   :email "stopa@instantdb.com"}))
 

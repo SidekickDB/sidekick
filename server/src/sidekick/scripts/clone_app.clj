@@ -10,7 +10,7 @@
    [sidekick.util.tracer :as tracer]
    [sidekick.util.uuid :as uuid-util]
    [sidekick.comment :as comment]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.model.app :as app-model]
    [honey.sql :as hsql]
    [next.jdbc :as next-jdbc]
@@ -604,8 +604,8 @@
       (assert-table-column-counts control-conn)
       (let [source-app (app-model/get-by-id! control-conn {:id source-app-id})
             dest-title (normalize-dest-title (:title source-app) dest-title)]
-        (instant-user-model/get-by-id! control-conn {:id temporary-creator-id})
-        (instant-user-model/get-by-id! control-conn {:id dest-creator-id})
+        (sidekick-user-model/get-by-id! control-conn {:id temporary-creator-id})
+        (sidekick-user-model/get-by-id! control-conn {:id dest-creator-id})
         (next-jdbc/with-transaction [tx control-conn]
           (create-job! tx {:job-id job-id
                            :source-app-id source-app-id
@@ -733,8 +733,8 @@
               _ (tracer/init)
               db-config (config/db-url->config db-url)]
           (with-open [conn (next-jdbc/get-connection db-config)]
-            (let [temporary-user (instant-user-model/get-by-email conn {:email temporary-email})
-                  dest-user (instant-user-model/get-by-email conn {:email dest-email})]
+            (let [temporary-user (sidekick-user-model/get-by-email conn {:email temporary-email})
+                  dest-user (sidekick-user-model/get-by-email conn {:email dest-email})]
               (when-not temporary-user
                 (throw (ex-info (format "No user found for temporary email: %s" temporary-email)
                                 {:email temporary-email})))
@@ -753,14 +753,14 @@
 
 (comment
   (def zeneca-app (comment/zeneca-app!))
-  (def u (instant-user-model/get-by-email {:email "stepan.p@gmail.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stepan.p@gmail.com"}))
   (def db-config (config/get-aurora-config))
 
   (app-model/change-creator! {:id (:id zeneca-app)
                               :new-creator-id (:id u)})
 
   (with-open [conn (next-jdbc/get-connection db-config)]
-    (get-column-count conn "instant_users"))
+    (get-column-count conn "sidekick_users"))
 
   (with-open [conn (next-jdbc/get-connection db-config)]
     (assert-table-column-counts conn))

@@ -1,8 +1,8 @@
-(ns sidekick.model.instant-user-magic-code
+(ns sidekick.model.sidekick-user-magic-code
   (:require
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.util.string :refer [rand-num-str]]
    [sidekick.util.exception :as ex])
   (:import
@@ -17,7 +17,7 @@
   ([params] (create! (aurora/conn-pool :write) params))
   ([conn {:keys [id code user-id]}]
    (sql/execute-one! conn
-                     ["INSERT INTO instant_user_magic_codes (id, code, user_id) VALUES (?::uuid, ?, ?::uuid)"
+                     ["INSERT INTO sidekick_user_magic_codes (id, code, user_id) VALUES (?::uuid, ?, ?::uuid)"
                       id code user-id])))
 
 (defn expired?
@@ -29,21 +29,21 @@
   ([params] (consume! (aurora/conn-pool :write) params))
   ([conn {:keys [email code] :as params}]
    (let [m (sql/execute-one! conn
-                             ["DELETE FROM instant_user_magic_codes
-                                 USING instant_users
+                             ["DELETE FROM sidekick_user_magic_codes
+                                 USING sidekick_users
                                WHERE
-                                 instant_user_magic_codes.user_id = instant_users.id AND
-                                 instant_user_magic_codes.code = ? AND
-                                 instant_users.email = ?
-                               RETURNING instant_user_magic_codes.*"
+                                 sidekick_user_magic_codes.user_id = sidekick_users.id AND
+                                 sidekick_user_magic_codes.code = ? AND
+                                 sidekick_users.email = ?
+                               RETURNING sidekick_user_magic_codes.*"
                               code email])]
-     (ex/assert-record! m :instant-user-magic-code {:args [params]})
+     (ex/assert-record! m :sidekick-user-magic-code {:args [params]})
      (when (expired? m)
-       (ex/throw-expiration-err! :instant-user-magic-code {:args [params]}))
+       (ex/throw-expiration-err! :sidekick-user-magic-code {:args [params]}))
      m)))
 
 (comment
-  (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
   (def m (create! {:id (UUID/randomUUID)
                    :code (rand-code)
                    :user-id (:id u)}))

@@ -1,4 +1,4 @@
-(ns sidekick.model.instant-user
+(ns sidekick.model.sidekick-user
   (:require
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
@@ -44,7 +44,7 @@
   ([conn {:keys [id email google-sub]}]
    (sql/execute-one! ::create!
                      conn
-                     ["INSERT INTO instant_users (id, email, google_sub) VALUES (?::uuid, ?, ?)"
+                     ["INSERT INTO sidekick_users (id, email, google_sub) VALUES (?::uuid, ?, ?)"
                       id email google-sub])))
 
 (defn update-email!
@@ -53,7 +53,7 @@
    (with-cache-invalidation id
      (sql/execute-one! ::update-email!
                        conn
-                       ["UPDATE instant_users set email = ? where id = ?::uuid"
+                       ["UPDATE sidekick_users set email = ? where id = ?::uuid"
                         email id]))))
 
 (defn update-google-sub!
@@ -62,7 +62,7 @@
    (with-cache-invalidation id
      (sql/execute-one! ::update-google-sub!
                        conn
-                       ["UPDATE instant_users set google_sub = ? where id = ?::uuid"
+                       ["UPDATE sidekick_users set google_sub = ? where id = ?::uuid"
                         google-sub id]))))
 
 (defn get-by-id
@@ -70,20 +70,20 @@
   ([conn {:keys [id]}]
    (sql/select-one ::get-by-id
                    conn
-                   ["SELECT * FROM instant_users WHERE id = ?::uuid" id])))
+                   ["SELECT * FROM sidekick_users WHERE id = ?::uuid" id])))
 
 (defn get-by-id!
   ([params]
-   (ex/assert-record! (get-by-id params) :instant-user {:args [params]}))
+   (ex/assert-record! (get-by-id params) :sidekick-user {:args [params]}))
   ([conn params]
-   (ex/assert-record! (get-by-id conn params) :instant-user {:args [params]})))
+   (ex/assert-record! (get-by-id conn params) :sidekick-user {:args [params]})))
 
 (defn get-by-app-id* [conn app-id]
   (sql/select-one ::get-by-app-id*
                   conn
                   ["SELECT
                     iu.*, a.id app_id
-                    FROM instant_users iu
+                    FROM sidekick_users iu
                     JOIN apps a
                         ON iu.id = a.creator_id
                         or iu.id = (select m.user_id
@@ -115,14 +115,14 @@
    (sql/select-one
     ::get-by-refresh-token
     conn
-    ["SELECT instant_users.*
-     FROM instant_users
-     JOIN instant_user_refresh_tokens ON instant_users.id = instant_user_refresh_tokens.user_id
-     WHERE instant_user_refresh_tokens.id = ?::uuid"
+    ["SELECT sidekick_users.*
+     FROM sidekick_users
+     JOIN sidekick_user_refresh_tokens ON sidekick_users.id = sidekick_user_refresh_tokens.user_id
+     WHERE sidekick_user_refresh_tokens.id = ?::uuid"
      refresh-token])))
 
 (defn get-by-refresh-token! [params]
-  (ex/assert-record! (get-by-refresh-token params) :instant-user {:args [(select-keys params [:auth?])]}))
+  (ex/assert-record! (get-by-refresh-token params) :sidekick-user {:args [(select-keys params [:auth?])]}))
 
 (defn get-by-personal-access-token
   ([params] (get-by-personal-access-token (aurora/conn-pool :read) params))
@@ -130,22 +130,22 @@
    (sql/select-one
     ::get-by-personal-access-token
     conn
-    ["SELECT instant_users.*
-      FROM instant_users
-      JOIN instant_personal_access_tokens
-      ON instant_users.id = instant_personal_access_tokens.user_id
-      WHERE instant_personal_access_tokens.lookup_key = ?::bytea"
+    ["SELECT sidekick_users.*
+      FROM sidekick_users
+      JOIN sidekick_personal_access_tokens
+      ON sidekick_users.id = sidekick_personal_access_tokens.user_id
+      WHERE sidekick_personal_access_tokens.lookup_key = ?::bytea"
      (crypt-util/str->sha256 (token-util/personal-access-token-value personal-access-token))])))
 
 (defn get-by-personal-access-token! [params]
-  (ex/assert-record! (get-by-personal-access-token params) :instant-user {}))
+  (ex/assert-record! (get-by-personal-access-token params) :sidekick-user {}))
 
 (defn get-by-email
   ([params] (get-by-email (aurora/conn-pool :read) params))
   ([conn {:keys [email]}]
    (sql/select-one ::get-by-email
                    conn
-                   ["SELECT * FROM instant_users WHERE email = ?"
+                   ["SELECT * FROM sidekick_users WHERE email = ?"
                     email])))
 
 (defn get-by-email-or-google-sub
@@ -153,7 +153,7 @@
   ([conn {:keys [email google-sub]}]
    (sql/select ::get-by-email-or-google-sub
                conn
-               ["SELECT * FROM instant_users where email = ? or google_sub = ?"
+               ["SELECT * FROM sidekick_users where email = ? or google_sub = ?"
                 email google-sub])))
 
 (defn delete-by-email!
@@ -161,7 +161,7 @@
   ([conn {:keys [email]}]
    (let [res (sql/execute-one! ::delete-by-email!
                                conn
-                               ["DELETE FROM instant_users WHERE email = ?" email])]
+                               ["DELETE FROM sidekick_users WHERE email = ?" email])]
      (evict-user-id-from-cache (:id res))
      res)))
 

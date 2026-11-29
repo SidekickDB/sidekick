@@ -14,7 +14,7 @@
    [sidekick.model.app-oauth-client :as app-oauth-client-model]
    [sidekick.model.app-user :as app-user-model]
    [sidekick.model.shared-oauth-client :refer [shared-credentials-user-limit]]
-   [sidekick.model.instant-stripe-customer :as stripe-customer-model]
+   [sidekick.model.sidekick-stripe-customer :as stripe-customer-model]
    [sidekick.model.org-members :as org-members]
    [sidekick.postmark :as postmark]
    [sidekick.resend :as resend]
@@ -916,7 +916,7 @@
                          (:count
                           (sql/select-one
                            (aurora/conn-pool :read)
-                           ["SELECT count(*)::int AS count FROM instant_subscriptions WHERE app_id = ?::uuid AND source = 'self-hosted'"
+                           ["SELECT count(*)::int AS count FROM sidekick_subscriptions WHERE app_id = ?::uuid AND source = 'self-hosted'"
                             (:id app)])))))))))))))
 
 (deftest new-apps-require-self-hosted-pro-activation
@@ -963,7 +963,7 @@
                              (:count
                               (sql/select-one
                                (aurora/conn-pool :read)
-                               ["SELECT count(*)::int AS count FROM instant_subscriptions WHERE org_id = ?::uuid AND source = 'self-hosted'"
+                               ["SELECT count(*)::int AS count FROM sidekick_subscriptions WHERE org_id = ?::uuid AND source = 'self-hosted'"
                                 (:id org)])))))))))))))))
 
 (deftest transfer-app-to-org
@@ -1016,7 +1016,7 @@
                 ;; does the customer have a credit
                 (let [sub-id (:stripe_subscription_id
                               (sql/select-one (aurora/conn-pool :read)
-                                              ["select * from instant_subscriptions s join orgs o on o.subscription_id = s.id where o.id = ?::uuid" (:id org)]))]
+                                              ["select * from sidekick_subscriptions s join orgs o on o.subscription_id = s.id where o.id = ?::uuid" (:id org)]))]
                   (is (neg? (stripe/customer-balance-by-subscription sub-id))))))))
         (testing "the org gets no credit if they haven't paid anything"
           (with-pro-app
@@ -1044,7 +1044,7 @@
                 ;; does the customer have a credit
                 (let [sub-id (:stripe_subscription_id
                               (sql/select-one (aurora/conn-pool :read)
-                                              ["select * from instant_subscriptions s join orgs o on o.subscription_id = s.id where o.id = ?::uuid" (:id org)]))]
+                                              ["select * from sidekick_subscriptions s join orgs o on o.subscription_id = s.id where o.id = ?::uuid" (:id org)]))]
                   (is (neg? (stripe/customer-balance-by-subscription sub-id))))))))))))
 
 (deftest members-transfer-for-paid-orgs

@@ -9,7 +9,7 @@
             [sidekick.data.constants :refer [test-user-id]]
             [sidekick.jdbc.sql :as sql]
             [sidekick.model.app :as app-model]
-            [sidekick.model.instant-user :as instant-user-model]
+            [sidekick.model.sidekick-user :as sidekick-user-model]
             [sidekick.util.tracer :as tracer]
             [lambdaisland.uri :as uri]
             [next.jdbc :as next-jdbc]
@@ -124,7 +124,7 @@
          conn
          ["INSERT INTO user_flags (id, user_id, flag_name)
            SELECT gen_random_uuid(), id, 'dashboard-login-disabled'
-           FROM instant_users
+           FROM sidekick_users
            WHERE email = ?
            ON CONFLICT (user_id, flag_name) DO NOTHING"
           user-email]))
@@ -132,10 +132,10 @@
         (sql/execute-one!
          conn
          ["DELETE FROM user_flags
-           USING instant_users
-           WHERE user_flags.user_id = instant_users.id
+           USING sidekick_users
+           WHERE user_flags.user_id = sidekick_users.id
              AND user_flags.flag_name = 'dashboard-login-disabled'
-             AND instant_users.email = ?"
+             AND sidekick_users.email = ?"
           configured-superuser-email])))))
 
 (defn bootstrap-config-app! []
@@ -144,15 +144,15 @@
      ::bootstrap-config-app-lock
      conn
      ["SELECT pg_advisory_xact_lock(hashtext(?))"
-      "instant-config-bootstrap"])
+      "sidekick-config-bootstrap"])
     (let [email (config/superuser-email)
           user (if email
-                 (or (instant-user-model/get-by-email conn {:email email})
-                     (instant-user-model/create!
+                 (or (sidekick-user-model/get-by-email conn {:email email})
+                     (sidekick-user-model/create!
                       conn
                       {:id (random-uuid)
                        :email email}))
-                 (instant-user-model/get-by-id! conn {:id test-user-id}))
+                 (sidekick-user-model/get-by-id! conn {:id test-user-id}))
           app (app-model/get-by-id conn {:id config/sidekick-config-app-id})]
       (cond
         (nil? app)

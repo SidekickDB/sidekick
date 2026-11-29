@@ -29,7 +29,7 @@
                    ["SELECT
                       DATE_TRUNC('day', (u.created_at at time zone 'UTC') at time zone 'America/Los_Angeles')::date AS signup_date,
                       COUNT(u.id) AS signup_count
-                    FROM instant_users u
+                    FROM sidekick_users u
                 WHERE DATE_TRUNC('day', (u.created_at at time zone 'UTC') at time zone 'America/Los_Angeles')::date = DATE(?)
                   AND u.email NOT IN (SELECT unnest(?::text[]))
                 GROUP BY 1
@@ -49,7 +49,7 @@
                   COUNT(DISTINCT a.id) AS distinct_apps
                 FROM daily_app_transactions dat
                 JOIN apps a ON dat.app_id = a.id
-                JOIN instant_users u ON a.creator_id = u.id
+                JOIN sidekick_users u ON a.creator_id = u.id
                 WHERE dat.is_active
                   AND dat.date = DATE(?)
                   AND u.email NOT IN (SELECT unnest(?::text[]))

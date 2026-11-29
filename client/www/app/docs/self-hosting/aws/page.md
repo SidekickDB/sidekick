@@ -73,15 +73,15 @@ Create a database and login for SidekickDB. The login needs the RDS replication
 role:
 
 ```sql
-CREATE ROLE instant LOGIN PASSWORD 'replace-with-a-generated-password';
-GRANT rds_replication TO instant;
-CREATE DATABASE instant OWNER instant;
+CREATE ROLE sidekick LOGIN PASSWORD 'replace-with-a-generated-password';
+GRANT rds_replication TO sidekick;
+CREATE DATABASE sidekick OWNER sidekick;
 ```
 
 Use the Aurora writer endpoint in `DATABASE_URL`:
 
 ```shell
-DATABASE_URL=postgresql://instant:PERCENT_ENCODED_PASSWORD@WRITER_ENDPOINT:5432/instant
+DATABASE_URL=postgresql://sidekick:PERCENT_ENCODED_PASSWORD@WRITER_ENDPOINT:5432/sidekick
 ```
 
 Each backend opens `CONNECTION_POOL_SIZE` database connections. Make sure
@@ -99,7 +99,7 @@ Set these values on every backend server:
 
 ```shell
 AWS_REGION=your-region
-S3_BUCKET=instant-bucket
+S3_BUCKET=sidekick-bucket
 AWS_ACCESS_KEY_ID=replace-with-the-storage-access-key
 AWS_SECRET_ACCESS_KEY=replace-with-the-storage-secret-key
 ```
@@ -152,14 +152,14 @@ At minimum, configure:
 
 ```
 WAL_HISTORY_STORAGE=pg
-DATABASE_URL=postgresql://instant:PERCENT_ENCODED_PASSWORD@WRITER_ENDPOINT:5432/instant
+DATABASE_URL=postgresql://sidekick:PERCENT_ENCODED_PASSWORD@WRITER_ENDPOINT:5432/sidekick
 CONNECTION_POOL_SIZE=20
 
 SIDEKICK_BACKEND_URL=https://api.example.com
 SIDEKICK_DASHBOARD_URL=https://dash.example.com
 
 AWS_REGION=your-region
-S3_BUCKET=instant-bucket
+S3_BUCKET=sidekick-bucket
 AWS_ACCESS_KEY_ID=replace-with-the-storage-access-key
 AWS_SECRET_ACCESS_KEY=replace-with-the-storage-secret-key
 

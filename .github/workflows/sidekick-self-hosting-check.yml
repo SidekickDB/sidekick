@@ -85,6 +85,14 @@ jobs:
       - name: Test the image build's retry helper
         run: node --test scripts/self-hosting/dockerfile-retry.test.mjs
 
+      # Every test in scripts/self-hosting, so that one added later runs too:
+      # among them stack-names.test.mjs, which runs the createbuckets script of
+      # each stack file with a stand-in rc (it stops when only a bucket with
+      # the old default name exists) and the README check for the database,
+      # user and bucket names .env does not set.
+      - name: All self-hosting script tests
+        run: node --test scripts/self-hosting/*.test.mjs
+
       - name: Render the compose files
         run: |
           node scripts/self-hosting/render-check.mjs \

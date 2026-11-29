@@ -87,5 +87,36 @@ EOF
   exit 1
 fi
 
+# SidekickDB: the stack used to be deployed as `instant`. Deploying under the
+# new name next to it would start a second stack on new, empty volumes, so
+# stop and point at the steps that move the data first.
 # shellcheck disable=SC2086
-printf '%s\n' "$config" | ssh $SSH_HOST 'docker stack deploy -c - instant'
+stacks=$(ssh $SSH_HOST 'docker stack ls --format "{{.Name}}"')
+if printf '%s\n' "$stacks" | grep -qx instant; then
+  cat >&2 <<EOF
+The swarm on $SSH_HOST runs a stack named instant, the name this script used
+before. Deploying would start a second stack, sidekick, on new and empty
+volumes. Move the data first: see "Swarm stack name and volumes" in
+self-hosting/README.md. Then run this script again.
+EOF
+  exit 1
+fi
+# The same when the old stack is gone but its volumes were not copied: an
+# old-named volume without its new-named copy. This sees the volumes of the
+# node SSH_HOST reaches only; volumes on other nodes are the operator's check.
+# shellcheck disable=SC2086
+volumes=$(ssh $SSH_HOST 'docker volume ls -q')
+for v in backend-db storage_data; do
+  if printf '%s\n' "$volumes" | grep -qx "instant_$v" &&
+    ! printf '%s\n' "$volumes" | grep -qx "sidekick_$v"; then
+    cat >&2 <<EOF
+$SSH_HOST has the volume instant_$v and no sidekick_$v. The stack sidekick
+would start on a new, empty $v. Copy the volume first: see "Swarm stack name
+and volumes" in self-hosting/README.md. Then run this script again.
+EOF
+    exit 1
+  fi
+done
+
+# shellcheck disable=SC2086
+printf '%s\n' "$config" | ssh $SSH_HOST 'docker stack deploy -c - sidekick'

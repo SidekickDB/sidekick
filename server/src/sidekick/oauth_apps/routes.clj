@@ -147,8 +147,8 @@
                                          (not code-challenge-method))
                                 ["The code_challenge_method param must be provided when code_challenge is provided"]))
 
-          {oauth-app :instant_oauth_apps
-           oauth-client :instant_oauth_app_clients}
+          {oauth-app :sidekick_oauth_apps
+           oauth-client :sidekick_oauth_app_clients}
           (oauth-app-model/get-client-and-app-by-client-id! {:client-id client-id})
 
           _ (tracer/add-data! {:attributes {:oauth-app-id (:id oauth-app)
@@ -221,7 +221,7 @@
         redirect (oauth-app-model/claim-redirect! {:redirect-id redirect-id
                                                    :user-id (:id user)})
 
-        {oauth-app :instant_oauth_apps}
+        {oauth-app :sidekick_oauth_apps}
         (oauth-app-model/get-client-and-app-by-client-id! {:client-id (:client_id redirect)})
 
         _ (tracer/add-data! {:attributes {:oauth-app-id (:id oauth-app)
@@ -270,8 +270,8 @@
           redirect (oauth-app-model/grant-redirect! {:redirect-id redirect-id
                                                      :grant-token grant-token})]
       (try
-        (let [{oauth-app :instant_oauth_apps
-               oauth-client :instant_oauth_app_clients}
+        (let [{oauth-app :sidekick_oauth_apps
+               oauth-client :sidekick_oauth_app_clients}
               (oauth-app-model/get-client-and-app-by-client-id! {:client-id (:client_id redirect)})
 
               _ (tracer/add-data! {:attributes {:oauth-app-id (:id oauth-app)

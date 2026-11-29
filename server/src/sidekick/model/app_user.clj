@@ -7,7 +7,7 @@
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
    [sidekick.model.app :as app-model]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.model.app-user-refresh-token :refer [hash-token]]
    [sidekick.model.rule :as rule-model]
    [sidekick.reactive.query :refer [instaql-query-reactive!]]
@@ -295,7 +295,7 @@
                    (str primary-user-id)]])))))
 
 (comment
-  (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
   (def a (first (app-model/get-all-for-user {:user-id (:id u)})))
   (create! {:id (UUID/randomUUID) :email "testinguser@gmail.com" :app-id (:id a)})
   (delete-by-email! {:email "testinguser@gmail.com"

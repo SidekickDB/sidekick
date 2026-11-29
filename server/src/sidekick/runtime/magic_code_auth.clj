@@ -12,7 +12,7 @@
    [sidekick.model.app-user :as app-user-model]
    [sidekick.model.app-user-magic-code :as app-user-magic-code-model]
    [sidekick.model.app-user-refresh-token :as app-user-refresh-token-model]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.postmark :as postmark]
    [sidekick.rate-limit :as rate-limit]
    [sidekick.reactive.ephemeral :as eph]
@@ -247,9 +247,9 @@
      :sent-email email-res}))
 
 (comment
-  (def instant-user (instant-user-model/get-by-email
+  (def sidekick-user (sidekick-user-model/get-by-email
                      {:email "stopa@instantdb.com"}))
-  (def app (first (app-model/get-all-for-user {:user-id (:id instant-user)})))
+  (def app (first (app-model/get-all-for-user {:user-id (:id sidekick-user)})))
   (def runtime-user (app-user-model/get-by-email {:app-id (:id app)
                                                   :email "stopa@instantdb.com"}))
 
@@ -321,9 +321,9 @@
       (assoc user :refresh_token refresh-token-id :created created?))))
 
 (comment
-  (def instant-user (instant-user-model/get-by-email
+  (def sidekick-user (sidekick-user-model/get-by-email
                      {:email "stopa@instantdb.com"}))
-  (def app (first (app-model/get-all-for-user {:user-id (:id instant-user)})))
+  (def app (first (app-model/get-all-for-user {:user-id (:id sidekick-user)})))
   (def runtime-user (app-user-model/get-by-email {:app-id (:id app)
                                                   :email "stopa@instantdb.com"}))
   (def m

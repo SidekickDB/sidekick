@@ -3,8 +3,8 @@
    [sidekick.config :as config]
    [sidekick.discord :as discord]
    [sidekick.model.app :as app-model]
-   [sidekick.model.instant-subscription :as instant-subscription-model]
-   [sidekick.model.instant-user :as instant-user-model]
+   [sidekick.model.sidekick-subscription :as sidekick-subscription-model]
+   [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.model.org :as org-model]
    [sidekick.plans :as plans]
    [sidekick.postmark :as postmark]
@@ -27,7 +27,7 @@
                    msg)))
 
 (defn ping-js-on-new-customer [{:keys [user-id org-id app-id]}]
-  (let [{email :email} (instant-user-model/get-by-id {:id user-id})
+  (let [{email :email} (sidekick-user-model/get-by-id {:id user-id})
         title (cond app-id
                     (:title (app-model/get-by-id {:id app-id}))
                     org-id
@@ -53,11 +53,11 @@
            </div>")}))))
 
 (comment
-  (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
   (ping-js-on-new-customer (:id u)))
 
 (defn ping-js-on-churned-customer [{:keys [user-id org-id app-id]}]
-  (let [{email :email} (instant-user-model/get-by-id {:id user-id})
+  (let [{email :email} (sidekick-user-model/get-by-id {:id user-id})
         title (cond app-id
                     (:title (app-model/get-by-id {:id app-id}))
                     org-id
@@ -83,7 +83,7 @@
            </div>")}))))
 
 (defn ping-on-paid-app-tranferred-to-org [{:keys [user-id transfer-org-id app-id]}]
-  (let [{email :email} (instant-user-model/get-by-id {:id user-id})
+  (let [{email :email} (sidekick-user-model/get-by-id {:id user-id})
         app-title (:title (app-model/get-by-id {:id app-id}))
         org-title (:title (org-model/get-by-id {:id transfer-org-id}))
         message (format "Paid app `%s` by `%s` transferred to unpaid app in paid org `%s`."
@@ -120,12 +120,12 @@
         :org-subscription-id org-subscription-id}))))
 
 (comment
-  (def u (instant-user-model/get-by-email {:email "stopa@instantdb.com"}))
+  (def u (sidekick-user-model/get-by-email {:email "stopa@instantdb.com"}))
   (ping-js-on-churned-customer (:id u)))
 
 (defn- processed-event?
   [event-id]
-  (instant-subscription-model/get-by-event-id {:event-id event-id}))
+  (sidekick-subscription-model/get-by-event-id {:event-id event-id}))
 
 (defn handle-stripe-webhook-event
   [{:keys [id type data] :as _event}]
@@ -152,7 +152,7 @@
           "checkout.session.completed"
           (let [{:keys [user-id app-id org-id]} shared
                 opts (assoc shared :subscription-type-id subscription-type-id)]
-            (instant-subscription-model/create! opts)
+            (sidekick-subscription-model/create! opts)
             (ping-js-on-new-customer {:user-id user-id
                                       :app-id app-id
                                       :org-id org-id})
@@ -166,9 +166,9 @@
           (let [opts (assoc shared :subscription-type-id plans/FREE_SUBSCRIPTION_TYPE)
                 {:keys [user-id app-id org-id]} opts]
             (when (and app-id (app-model/get-by-id {:id app-id}))
-              (instant-subscription-model/create! opts))
+              (sidekick-subscription-model/create! opts))
             (when (and org-id (org-model/get-by-id  {:id org-id}))
-              (instant-subscription-model/create! opts))
+              (sidekick-subscription-model/create! opts))
             (case (get-in data [:object :metadata :cancel-reason])
               "transfer-app-to-org"
               (ping-on-paid-app-tranferred-to-org {:user-id user-id
@@ -191,7 +191,7 @@
                         :org-id (some-> data
                                         :object
                                         :metadata
-                                        :instant_org_id
+                                        :sidekick_org_id
                                         (parse-uuid))
                         :email (get-in data [:object :email])}]
               (tracer/add-data! {:attributes opts})

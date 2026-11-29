@@ -757,7 +757,7 @@ test("environment variables: INSTANT_* and prefixed forms, also in excluded path
       "`${name}=${appId}\\nINSTANT_APP_ADMIN_TOKEN=${token}`",
       "Every INSTANT_* variable; '__INSTANT_APP_ID__'",
       "INSTANT_ON_INSTANT_APP_ID",
-      "MYINSTANT_X, instant_users and Instant_X stay",
+      "MYINSTANT_X, instant_x and Instant_X stay",
     ].join("\n") + "\n";
   const want =
     [
@@ -768,7 +768,7 @@ test("environment variables: INSTANT_* and prefixed forms, also in excluded path
       "`${name}=${appId}\\nSIDEKICK_APP_ADMIN_TOKEN=${token}`",
       "Every SIDEKICK_* variable; '__SIDEKICK_APP_ID__'",
       "SIDEKICK_ON_SIDEKICK_APP_ID",
-      "MYINSTANT_X, instant_users and Instant_X stay",
+      "MYINSTANT_X, instant_x and Instant_X stay",
     ].join("\n") + "\n";
   for (const f of [
     "client/packages/cli/src/a.ts",
@@ -1507,8 +1507,8 @@ test("server namespaces: the source directories move", () => {
   for (const [from, to] of [
     ["server/src/instant/core.clj", "server/src/sidekick/core.clj"],
     [
-      "server/src/instant/model/instant_user.clj",
-      "server/src/sidekick/model/instant_user.clj",
+      "server/src/instant/model/app_user.clj",
+      "server/src/sidekick/model/app_user.clj",
     ],
     ["server/test/instant/test_core.clj", "server/test/sidekick/test_core.clj"],
     [
@@ -1535,8 +1535,8 @@ test("server namespaces: ns forms, requires, symbols, keywords, imports", () => 
     // Split so that `git grep "(ns instant\."` finds no namespace left.
     ["(ns " + "instant.core", "(ns sidekick.core"],
     [
-      "   [instant.model.instant-user :as instant-user-model]",
-      "   [sidekick.model.instant-user :as instant-user-model]",
+      "   [instant.model.app-user :as app-user-model]",
+      "   [sidekick.model.app-user :as app-user-model]",
     ],
     [
       "   (instant.grpc InvalidatorSubscribe PackedWalRecord SlotDisconnect)",
@@ -1736,22 +1736,12 @@ test("server namespaces: java.time.Instant is never touched", () => {
 
 test("server namespaces: names that only look like namespaces stay", () => {
   const keep = [
-    // Postgres settings (renamed with the SQL objects).
-    "                                 select set_config('instant.wal_msg_app_id', ?::text, true) as app_id_config,",
-    '               {:select [[[:set_config "instant.allow_system_catalog_app_attr_update" "true" true]]]}))',
-    '      (doseq [setting ["instant.allow_system_catalog_app_attr_delete"',
-    // The same settings in the other spellings a Clojure file can use.
-    "  (set-config :instant.wal_msg_app_id app-id)",
-    "  (pg-setting 'instant.allow_system_catalog_app_ident_update)",
-    "  select current_setting(instant.wal_msg_log_to_table)",
-    '  "instant.wal_msg_new_setting"',
-    // SQL identifiers, hosts, emails, other names.
-    "  select id from instant_users where email = ?",
+    // Hosts, emails, other names. SQL names and Postgres settings are
+    // renamed by SQL_RULES (see "SQL names" below).
     '    :prod {"instant-storage" "https://files.instantdb.com"}',
     '  (str "instant-clone-" (subs (str (random-uuid)) 0 12)))',
     '  "/etc/sysctl.d/99-instant.conf":',
     "  - image: ghcr.io/instantdb/server",
-    '      DATABASE_URL: "postgresql://instant:pass@postgres:5432/instant"',
     // The CLI's config files.
     "Copy instant.schema.ts and instant.perms.ts, or instant.config.ts.",
   ];
@@ -1816,6 +1806,211 @@ test("server namespaces: outside server/ only by directory or entry point", () =
   const t = "(ns " + "instant.core)\nserver/src/instant/core.clj\n";
   for (const f of ["UPSTREAM.md", "scripts/upstream/check.mjs"])
     assert.equal(normalizeText(f, t).text, t, f);
+});
+
+test("SQL names: tables, namespaces, aliases, settings and locks in server/", () => {
+  const cases = [
+    [
+      "  select id from instant_users where email = ?",
+      "  select id from sidekick_users where email = ?",
+    ],
+    [
+      "   [instant.model.instant-user :as instant-user-model]",
+      "   [sidekick.model.sidekick-user :as sidekick-user-model]",
+    ],
+    [
+      "(ns instant.model.instant-user-test",
+      "(ns sidekick.model.sidekick-user-test",
+    ],
+    [
+      "    {:delete-from :instant-oauth-app-client-secrets :where [:= :id id]}",
+      "    {:delete-from :sidekick-oauth-app-client-secrets :where [:= :id id]}",
+    ],
+    [
+      "  :from :instant_user_oauth_refresh_tokens",
+      "  :from :sidekick_user_oauth_refresh_tokens",
+    ],
+    [
+      "  [:cast status :instant_oauth_app_redirect_status]",
+      "  [:cast status :sidekick_oauth_app_redirect_status]",
+    ],
+    [
+      "(defn get-by-instant-user-id [{:keys [user-id]}]",
+      "(defn get-by-sidekick-user-id [{:keys [user-id]}]",
+    ],
+    [
+      '  {:name "oauth/updating-email-for-instant_user"}',
+      '  {:name "oauth/updating-email-for-sidekick_user"}',
+    ],
+    [
+      "  (ex/assert-record! login :instant-cli-login {})",
+      "  (ex/assert-record! login :sidekick-cli-login {})",
+    ],
+    [
+      '   opts {"metadata" {"instant_user_id" id}}',
+      '   opts {"metadata" {"sidekick_user_id" id}}',
+    ],
+    [
+      "        (get-in event [:data :object :metadata :instant_org_id])",
+      "        (get-in event [:data :object :metadata :sidekick_org_id])",
+    ],
+    // Postgres settings, in every spelling a Clojure file can use.
+    [
+      "  select set_config('instant.wal_msg_app_id', ?::text, true) as app_id_config,",
+      "  select set_config('sidekick.wal_msg_app_id', ?::text, true) as app_id_config,",
+    ],
+    [
+      '  {:select [[[:set_config "instant.allow_system_catalog_app_attr_update" "true" true]]]}',
+      '  {:select [[[:set_config "sidekick.allow_system_catalog_app_attr_update" "true" true]]]}',
+    ],
+    [
+      "  (set-config :instant.wal_msg_app_id app-id)",
+      "  (set-config :sidekick.wal_msg_app_id app-id)",
+    ],
+    [
+      "  select current_setting(instant.wal_msg_log_to_table)",
+      "  select current_setting(sidekick.wal_msg_log_to_table)",
+    ],
+    [
+      '  ["SELECT pg_advisory_xact_lock(hashtext(?))" "instant-config-bootstrap"]',
+      '  ["SELECT pg_advisory_xact_lock(hashtext(?))" "sidekick-config-bootstrap"]',
+    ],
+    [
+      "  (hashtext 'instant-system-catalog-migration')",
+      "  (hashtext 'sidekick-system-catalog-migration')",
+    ],
+    // The development database.
+    [
+      '                "jdbc:postgresql://localhost:5432/instant")]',
+      '                "jdbc:postgresql://localhost:5432/sidekick")]',
+    ],
+    [
+      '      DATABASE_URL: "postgresql://instant:pass@postgres:5432/instant"',
+      '      DATABASE_URL: "postgresql://sidekick:pass@postgres:5432/sidekick"',
+    ],
+    [
+      '\tmigrate -database "postgresql://localhost:5432/instant?sslmode=disable" up',
+      '\tmigrate -database "postgresql://localhost:5432/sidekick?sslmode=disable" up',
+    ],
+    ["      POSTGRES_USER: instant", "      POSTGRES_USER: sidekick"],
+    [
+      '      test: ["CMD", "pg_isready", "-U", "instant"]',
+      '      test: ["CMD", "pg_isready", "-U", "sidekick"]',
+    ],
+    ["\tpsql -h localhost -d instant", "\tpsql -h localhost -d sidekick"],
+  ];
+  for (const [before, after] of cases)
+    assert.equal(norm("server/src/instant/a.clj", `${before}\n`), `${after}\n`);
+  // Names that are not the renamed SQL objects stay.
+  for (const l of [
+    // A URL parameter the client reads (a wire name).
+    '  (assoc params :_instant_oauth_redirect "true")',
+    '  (str "instant-clone-" id)',
+    "  (date-str->instant s)",
+  ])
+    assert.equal(norm("server/src/instant/a.clj", `${l}\n`), `${l}\n`, l);
+});
+
+test("SQL names: migrations before the rename are history, later ones are renamed", () => {
+  const sql = [
+    "select current_setting('instant.wal_msg_app_id', true);",
+    "alter table instant_users add column x text;",
+  ].join("\n");
+  const renamed = [
+    "select current_setting('sidekick.wal_msg_app_id', true);",
+    "alter table sidekick_users add column x text;",
+  ].join("\n");
+  for (const f of [
+    "server/resources/migrations/01_bootstrap.up.sql",
+    "server/resources/migrations/126_indexing_jobs_available_index.down.sql",
+    // It renames the old names, so it names them.
+    "server/resources/migrations/127_sidekick_names.up.sql",
+    "server/resources/migrations/127_sidekick_names.down.sql",
+  ])
+    assert.equal(normalizeText(f, sql).text, sql, f);
+  for (const f of [
+    "server/resources/migrations/127_upstream_change.up.sql",
+    "server/resources/migrations/131_later.down.sql",
+  ])
+    assert.equal(norm(f, sql), renamed, f);
+});
+
+test("SQL names: the model files move to their table's new name", () => {
+  for (const [from, to] of [
+    [
+      "server/src/instant/model/instant_user.clj",
+      "server/src/sidekick/model/sidekick_user.clj",
+    ],
+    [
+      "server/src/sidekick/model/instant_user.clj",
+      "server/src/sidekick/model/sidekick_user.clj",
+    ],
+    [
+      "server/src/instant/model/instant_personal_access_token.clj",
+      "server/src/sidekick/model/sidekick_personal_access_token.clj",
+    ],
+    [
+      "server/test/instant/model/instant_user_test.clj",
+      "server/test/sidekick/model/sidekick_user_test.clj",
+    ],
+  ]) {
+    assert.equal(renamePath(from), to);
+    assert.ok(movedFrom(from), from);
+  }
+  // Other models keep their name.
+  assert.equal(
+    renamePath("server/src/instant/model/app_user.clj"),
+    "server/src/sidekick/model/app_user.clj",
+  );
+});
+
+test("stack names: database, user, buckets and the swarm stack in self-hosting/", () => {
+  const cases = [
+    [
+      "      POSTGRES_USER: ${POSTGRES_USER:-instant}",
+      "      POSTGRES_USER: ${POSTGRES_USER:-sidekick}",
+    ],
+    [
+      '      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-instant}"]',
+      '      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-sidekick}"]',
+    ],
+    [
+      '      DATABASE_URL: "postgresql://${POSTGRES_USER:-instant}:${POSTGRES_PASSWORD:-pass}@postgres:5432/${POSTGRES_DB:-instant}?sslmode=disable"',
+      '      DATABASE_URL: "postgresql://${POSTGRES_USER:-sidekick}:${POSTGRES_PASSWORD:-pass}@postgres:5432/${POSTGRES_DB:-sidekick}?sslmode=disable"',
+    ],
+    ["POSTGRES_DB=instant", "POSTGRES_DB=sidekick"],
+    [
+      "      S3_BUCKET: ${S3_BUCKET:-instant-bucket}",
+      "      S3_BUCKET: ${S3_BUCKET:-sidekick-bucket}",
+    ],
+    [
+      "S3_APP_BACKUPS_BUCKET=instant-backups",
+      "S3_APP_BACKUPS_BUCKET=sidekick-backups",
+    ],
+    [
+      "printf '%s\\n' \"$config\" | ssh $SSH_HOST 'docker stack deploy -c - instant'",
+      "printf '%s\\n' \"$config\" | ssh $SSH_HOST 'docker stack deploy -c - sidekick'",
+    ],
+    [
+      "  docker stack deploy -c swarm.yml -c swarm.postgres-port.yml instant",
+      "  docker stack deploy -c swarm.yml -c swarm.postgres-port.yml sidekick",
+    ],
+    [
+      "`docker service scale instant_server=0`, then name=instant_postgres",
+      "`docker service scale sidekick_server=0`, then name=sidekick_postgres",
+    ],
+  ];
+  for (const [before, after] of cases)
+    assert.equal(
+      norm("self-hosting/docker-compose.yml", `${before}\n`),
+      `${after}\n`,
+    );
+  // Outside self-hosting/ and server/, the stack rules do not run.
+  const l = "S3_BUCKET=instant-bucket\n";
+  assert.equal(
+    normalizeText("client/www/app/docs/self-hosting/aws/page.md", l).text,
+    l,
+  );
 });
 
 test("server text: signing-instant, the uberjar and the ISN expansion", () => {
