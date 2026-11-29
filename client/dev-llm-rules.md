@@ -89,7 +89,6 @@ Next.js 15+ app serving the SidekickDB dashboard and docs.
 - **`markdoc/`** - Custom Markdoc rendering config
 - **`styles/`** - Global styles and Tailwind config
 - **`scripts/`** - Build scripts (`gen-llm-rules.ts`, `gen-md-docs.ts`, `index-docs.ts`)
-- **`_examples/`** - Example code content
 - **`data/tutorial-snippets/`** - Tutorial code snippets
 - **`public/`** - Static assets (images, fonts, marketing assets, LLM rules)
 
