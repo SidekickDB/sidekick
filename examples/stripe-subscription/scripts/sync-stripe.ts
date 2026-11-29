@@ -1,8 +1,8 @@
 /**
  * Sync subscription data from Stripe to SidekickDB.
  *
- * Usage:
- *   pnpm tsx scripts/sync-stripe.ts [email]
+ * Usage (SidekickDB: tsx loads no env file by itself):
+ *   npx tsx --env-file=.env.local scripts/sync-stripe.ts [email]
  *
  * If email is provided, syncs only that user. Otherwise syncs all users with a Stripe customer ID.
  */
@@ -13,6 +13,8 @@ import schema from "../src/sidekick.schema";
 
 const adminDb = init({
   appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
+  // SidekickDB: your server's URL; there is no default server.
+  apiURI: process.env.NEXT_PUBLIC_SIDEKICK_API_URI,
   adminToken: process.env.SIDEKICK_APP_ADMIN_TOKEN!,
   schema,
 });

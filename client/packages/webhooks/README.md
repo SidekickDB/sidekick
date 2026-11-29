@@ -134,8 +134,8 @@ export async function POST(req: Request) {
 
 Options:
 
-- `tolerance` — max signature age in seconds (default `300`). Protects against replays; raising this weakens that.
-- `receivedAt` — override the "now" used when checking signature age. Mostly useful in tests.
+- `tolerance` — how far, in seconds, the signature timestamp may be before or after `receivedAt` (default `300`). Must be a finite number, `0` or more; anything else throws. Protects against replays; raising this weakens that.
+- `receivedAt` — override the "now" used when checking the signature timestamp. Must be a valid `Date`; anything else throws, and leaving it out (or `null`) means now. Mostly useful in tests.
 
 Handler resolution is most-specific-wins: `namespace` + `action` → that namespace's `$default` → top-level `$default`. Records with no matching handler are skipped.
 
@@ -225,7 +225,11 @@ Same resolution rules and concurrency model as `processRequest`: handlers run in
 
 ## `validate(signatureHeader, body, opts?)`
 
-Parses a `Sidekick-Signature` header, verifies it against the body, and returns the `{ payloadUrl, token }` you'd use to fetch the records. Throws if the signature doesn't validate, is older than `opts.tolerance` (default 300 seconds), or the body isn't the expected shape.
+Parses a `Sidekick-Signature` header, verifies it against the body, and returns the `{ payloadUrl, token }` you'd use to fetch the records. Throws if the signature doesn't validate, its timestamp is not whole seconds or is more than `opts.tolerance` (default 300 seconds) before or after the time it was received, or the body isn't the expected shape.
+
+<!-- SidekickDB: how signing keys are looked up. -->
+
+The public signing keys come from your server's `/.well-known/webhooks/jwks.json`. A key is cached once it has been found there and checked against that set again 10 minutes after it was last confirmed: if the server no longer publishes it, it is dropped and the delivery is rejected. If the set cannot be fetched, the cached key keeps working for 6 hours after its last confirmation, then deliveries signed with it are rejected until a fetch succeeds. For a key id that is not cached, a key set fetched successfully in the last minute is reused, so after the server starts signing with a new key, deliveries signed with it can fail for up to a minute. SidekickDB retries a failed delivery after a minute or more, so the retry normally finds the new key. Fetches of the key set are limited per server; when the keys cannot be fetched (the server did not answer in time, or the limit was reached), validation throws an error ending in `try again later`, or the fetch error. In either case, answer with a non-2xx status other than `410` (a `410` stops deliveries to the webhook) and the delivery is retried.
 
 ```ts
 const { payloadUrl, token } = await db.webhooks.validate(
