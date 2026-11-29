@@ -6,7 +6,6 @@
    [sidekick.config :as config]
    [sidekick.flags :as flags]
    [sidekick.util.coll :as ucoll]
-   [sidekick.util.env :as env]
    [sidekick.util.logfmt :as logfmt])
   (:import
    (sidekick SpanTrackException)
@@ -226,7 +225,7 @@
     (= "postmark/send-disabled" name)))
 
 (def log-spans?
-  (not= "false" (env/getenv "INSTANT_LOG_SPANS")))
+  (not= "false" (System/getenv "SIDEKICK_LOG_SPANS")))
 
 (defn should-log? [^SpanData span]
   (if-let [app-id (-> span .getAttributes (.get app-id-attr-key))]

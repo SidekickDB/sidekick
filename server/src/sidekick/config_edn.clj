@@ -4,8 +4,7 @@
             [clojure.spec.alpha :as s]
             [clojure.string]
             [clojure.walk :as w]
-            [clojure.tools.logging :as log]
-            [sidekick.util.env :as env])
+            [clojure.tools.logging :as log])
   (:import (org.apache.commons.codec.binary Hex)))
 
 (defn hex-encoded? [^String s]
@@ -178,22 +177,21 @@
 
 (defn config-env-var-name
   "The env var that overrides `config-key`, e.g. :s3-endpoint ->
-   INSTANT_CONFIG_S3_ENDPOINT. It can also be set under its SIDEKICK_ name,
-   SIDEKICK_CONFIG_S3_ENDPOINT, which wins (see sidekick.util.env)."
+   SIDEKICK_CONFIG_S3_ENDPOINT."
   [config-key]
-  (str "INSTANT_CONFIG_"
+  (str "SIDEKICK_CONFIG_"
        (-> (name config-key)
            (clojure.string/upper-case)
            (clojure.string/replace "-" "_"))))
 
 (defn env-overrides
-  "Reads INSTANT_CONFIG_* env vars for every string-valued config key, so any
+  "Reads SIDEKICK_CONFIG_* env vars for every string-valued config key, so any
    such setting in the edn file can be overridden from the environment. Secrets
    are obfuscated so they read back like the decrypted config."
   [obfuscate]
   (reduce (fn [acc k]
             (if-let [t (overridable-key-type k)]
-              (if-let [v (env/getenv (config-env-var-name k))]
+              (if-let [v (System/getenv (config-env-var-name k))]
                 (assoc acc k (if (= t :secret) (obfuscate v) v))
                 acc)
               acc))
@@ -234,5 +232,5 @@
                                 obfuscate))))
       (s/conform ::config config-edn))
      ;; Any string-valued config key can be overridden from the environment
-     ;; via INSTANT_CONFIG_<SNAKE_CASE_KEY>.
+     ;; via SIDEKICK_CONFIG_<SNAKE_CASE_KEY>.
      (env-overrides obfuscate))))

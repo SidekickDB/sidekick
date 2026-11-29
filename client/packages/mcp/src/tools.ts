@@ -1,12 +1,12 @@
 import { PlatformApi } from '@sidekickdb/platform';
 
 // There is no default server. The stdio server sets this from `--api-url`;
-// otherwise INSTANT_API_URL is used.
+// otherwise SIDEKICK_API_URL is used.
 let configuredApiURL: string | undefined;
 
 export const missingApiURLMessage =
   'No SidekickDB server URL configured. Pass --api-url to the MCP server ' +
-  'or set the INSTANT_API_URL environment variable, for example ' +
+  'or set the SIDEKICK_API_URL environment variable, for example ' +
   '--api-url https://sidekick.example.com. SidekickDB has no default server.';
 
 export function setApiURL(apiURL: string) {
@@ -14,11 +14,11 @@ export function setApiURL(apiURL: string) {
 }
 
 /**
- * SidekickDB: the first of `apiURL` and INSTANT_API_URL that is set, or
+ * SidekickDB: the first of `apiURL` and SIDEKICK_API_URL that is set, or
  * undefined. A blank value counts as unset.
  */
 export function resolveApiURL(apiURL: string | undefined): string | undefined {
-  return [apiURL, process.env.INSTANT_API_URL].find((v) => v?.trim());
+  return [apiURL, process.env.SIDEKICK_API_URL].find((v) => v?.trim());
 }
 
 export function getApiURL(): string {

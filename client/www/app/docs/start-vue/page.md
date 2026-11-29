@@ -49,7 +49,7 @@ import schema from '../instant.schema';
 
 export const db = init({
   apiURI: '__API_URI__',
-  appId: import.meta.env.VITE_INSTANT_APP_ID!,
+  appId: import.meta.env.VITE_SIDEKICK_APP_ID!,
   schema,
   useDateObjects: true,
 });

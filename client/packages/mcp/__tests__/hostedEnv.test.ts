@@ -7,11 +7,11 @@ afterEach(() => {
 });
 
 // Starting the module runs the hosted (SSE) server, which reads
-// INSTANT_API_URL first and exits when it is missing.
+// SIDEKICK_API_URL first and exits when it is missing.
 async function startHosted(apiURL: string) {
   vi.stubEnv('SERVER_TYPE', 'http');
   vi.stubEnv('HONEYCOMB_API_KEY', '');
-  vi.stubEnv('INSTANT_API_URL', apiURL);
+  vi.stubEnv('SIDEKICK_API_URL', apiURL);
   const exited = new Promise<void>((resolve) => {
     vi.spyOn(process, 'exit').mockImplementation((() => {
       resolve();
@@ -28,20 +28,20 @@ const timeout = 30_000;
 
 describe('MCP hosted server configuration', () => {
   test(
-    'fails when INSTANT_API_URL is missing',
+    'fails when SIDEKICK_API_URL is missing',
     async () => {
       expect(await startHosted('')).toContain(
-        'Missing environment variable INSTANT_API_URL',
+        'Missing environment variable SIDEKICK_API_URL',
       );
     },
     timeout,
   );
 
   test(
-    'fails the same way when INSTANT_API_URL is blank',
+    'fails the same way when SIDEKICK_API_URL is blank',
     async () => {
       expect(await startHosted('   ')).toContain(
-        'Missing environment variable INSTANT_API_URL',
+        'Missing environment variable SIDEKICK_API_URL',
       );
     },
     timeout,

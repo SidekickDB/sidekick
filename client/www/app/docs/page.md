@@ -61,7 +61,7 @@ import schema from '../instant.schema';
 
 export const db = init({
   apiURI: '__API_URI__',
-  appId: process.env.NEXT_PUBLIC_INSTANT_APP_ID!,
+  appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
   schema,
   useDateObjects: true,
 });

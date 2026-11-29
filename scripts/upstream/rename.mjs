@@ -60,7 +60,8 @@ function vendoredHint(name) {
 }
 
 // ---------------------------------------------------------------------------
-// Paths that are never rewritten (and never scanned for leftovers).
+// Paths that are never rewritten (and never scanned for leftovers), except
+// by the environment-variable rule (ENV_RULE) and the path rules.
 
 // Directory prefixes, relative to the repository root, with trailing slash.
 export const EXCLUDED_DIRS = [
@@ -220,6 +221,27 @@ export const PATH_REF_RULES = PATH_RENAMES.flatMap((r) =>
     }),
   ),
 );
+
+// ---------------------------------------------------------------------------
+// Environment variables: INSTANT_* and its prefixed forms
+// (NEXT_PUBLIC_INSTANT_APP_ID, VITE_INSTANT_APP_ID, ...) become SIDEKICK_*.
+// The old names are not read anywhere any more. This rule also runs in the
+// excluded directories (server/, self-hosting/, .github/), where it is the
+// only rule besides the path references; not in UNTOUCHED files or applied
+// migrations.
+
+export const ENV_RULE = {
+  id: "env-var",
+  re: /(?<![A-Z0-9])INSTANT_/g,
+  to: "SIDEKICK_",
+};
+
+// Applied migrations are history.
+const MIGRATIONS_DIR = "server/resources/migrations/";
+
+function envRuleApplies(file) {
+  return !file.startsWith(MIGRATIONS_DIR);
+}
 
 // ---------------------------------------------------------------------------
 // Server namespaces: upstream's Clojure namespaces instant.* are sidekick.*
@@ -722,6 +744,7 @@ function rulesFor(file) {
   const rules = COMMON_RULES.filter((r) => !r.only || r.only(file)).map((r) =>
     r.perFile ? { ...r, to: r.to(file) } : r,
   );
+  if (envRuleApplies(file)) rules.push(ENV_RULE);
   if (path.posix.basename(file) === "package.json") {
     for (const r of PACKAGE_JSON_RULES)
       if (!r.only || r.only(file)) rules.push(r);
@@ -738,6 +761,7 @@ const TRIGGER = new RegExp(
     "instantdb",
     "instant-cli",
     "instant-app",
+    "INSTANT_",
     String.raw`instant[.;/\\\s]`,
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
   ].join("|"),
@@ -801,10 +825,15 @@ export function isBinary(buf) {
 export function normalizeText(file, text) {
   file = toPosix(file);
   if (isUntouched(file)) return { text, changes: [] };
-  // Excluded paths get only the server namespaces and the path references.
+  // Excluded paths get only the environment variables, the server namespaces
+  // and the path references.
   const excluded = isExcluded(file);
   const rules = excluded
-    ? [...serverNsRulesFor(file), ...PATH_REF_RULES]
+    ? [
+        ...(envRuleApplies(file) ? [ENV_RULE] : []),
+        ...serverNsRulesFor(file),
+        ...PATH_REF_RULES,
+      ]
     : rulesFor(file);
   const lines = splitLines(text);
   const sections =

@@ -5,7 +5,6 @@
    [sidekick.util.async :as ua]
    [sidekick.util.crypt :as crypt]
    [sidekick.util.defrecord :refer [defrecord-once]]
-   [sidekick.util.env :as env]
    [sidekick.util.exception :as ex]
    [sidekick.util.tracer :as tracer])
   (:import
@@ -41,7 +40,7 @@
   (let [parsed-url (HttpUrl/parse url)]
     (when-not parsed-url
       (throw (ex-info (str "Invalid DNS-over-HTTPS URL in "
-                           (env/describe "INSTANT_DNS_OVER_HTTPS_URLS") ": " url)
+                           "SIDEKICK_DNS_OVER_HTTPS_URLS: " url)
                       {:url url})))
     (.. (DnsOverHttps$Builder.)
         (client (.. (OkHttpClient$Builder.)
@@ -73,7 +72,7 @@
 
 (defn resolve-hostname
   "Resolves with the DoH clients, or with the system resolver when there are
-   none (INSTANT_DNS_OVER_HTTPS_URLS=system).
+   none (SIDEKICK_DNS_OVER_HTTPS_URLS=system).
 
    A failed DoH lookup is final: it never falls back to the system resolver.
    Public DoH cannot resolve names that exist only inside the network

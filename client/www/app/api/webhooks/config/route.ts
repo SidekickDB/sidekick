@@ -1,14 +1,14 @@
 import { init, InstantError } from '@sidekickdb/admin';
 
 const API_URI =
-  process.env.INSTANT_WEBHOOKS_API_URI || 'https://api.instantdb.com';
+  process.env.SIDEKICK_WEBHOOKS_API_URI || 'https://api.instantdb.com';
 
 const getDb = () => {
-  if (!process.env.INSTANT_CONFIG_APP_ID) {
-    throw new Error('INSTANT_CONFIG_APP_ID is not set');
+  if (!process.env.SIDEKICK_CONFIG_APP_ID) {
+    throw new Error('SIDEKICK_CONFIG_APP_ID is not set');
   }
   return init({
-    appId: process.env.INSTANT_CONFIG_APP_ID,
+    appId: process.env.SIDEKICK_CONFIG_APP_ID,
     apiURI: API_URI,
   });
 };

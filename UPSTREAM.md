@@ -133,8 +133,7 @@ The script:
 3. re-merges each conflicted file from its three index stages with
    `git merge-file --diff3`, after applying the rename to the base, SidekickDB and
    upstream versions. Conflicts that came only from the rename disappear. What
-   remains is shown with diff3 markers (`<<<<<<< SidekickDB`,
-   `||||||| last synced upstream`, `>>>>>>> upstream`). Excluded paths such as
+   remains is shown with diff3 markers (`   `||||||| last synced upstream`, `>>>>>>> upstream`). Excluded paths such as
    `.github/` get the same markers and only the moved-path references renamed;
 4. keeps SidekickDB's version when upstream's version of a conflicted file is
    one SidekickDB already had since the last sync. This happens when upstream
@@ -347,9 +346,9 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
 - About 80 files under `client/packages/*` (sources, tests and READMEs), plus
   `client/sandbox/react-nextjs/pages/play/explorer.tsx` and three dashboard
   files that pass the URL explicitly.
-- PR #53: a blank server URL counts as unset: `INSTANT_CLI_API_URI` and
-  `INSTANT_CLI_DASH_URI` in `client/packages/cli/src/lib/config.ts`,
-  `--api-url` and `INSTANT_API_URL` in `client/packages/mcp/src/tools.ts`
+- PR #53: a blank server URL counts as unset: `SIDEKICK_CLI_API_URI` and
+  `SIDEKICK_CLI_DASH_URI` in `client/packages/cli/src/lib/config.ts`,
+  `--api-url` and `SIDEKICK_API_URL` in `client/packages/mcp/src/tools.ts`
   (`resolveApiURL`) and `client/packages/mcp/src/index.ts`. In hosted mode
   MCP's `ensureEnv` treats a blank variable as missing. `readEnv` in
   `client/packages/resumable-stream/src/index.ts` does the same for the app
@@ -358,11 +357,11 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
   resumable-stream.
 - admin, platform (`PlatformApi`, OAuth helpers), webhooks and the components
   `<Explorer>` require `apiURI`; resumable-stream falls back only to
-  `INSTANT_API_URI`.
-- CLI and create-sidekick-app need `INSTANT_CLI_API_URI` (or `apiURI` in
-  `instant.config.ts`, or `INSTANT_CLI_DEV` for localhost) and fail otherwise;
-  dashboard commands need `INSTANT_CLI_DASH_URI` / `dashURI`.
-- MCP uses `--api-url` or `INSTANT_API_URL`, and hosted mode requires it.
+  `SIDEKICK_API_URI`.
+- CLI and create-sidekick-app need `SIDEKICK_CLI_API_URI` (or `apiURI` in
+  `instant.config.ts`, or `SIDEKICK_CLI_DEV` for localhost) and fail otherwise;
+  dashboard commands need `SIDEKICK_CLI_DASH_URI` / `dashURI`.
+- MCP uses `--api-url` or `SIDEKICK_API_URL`, and hosted mode requires it.
 - core `init()` requires `apiURI` (`MissingApiURIError`) and derives
   `websocketURI` from it (`client/packages/core/src/endpoints.ts`); the devtool
   loads nothing without `devtool.dashURI`.
@@ -553,7 +552,7 @@ The self-hosted stack works without Instant infrastructure.
 - PR #13, server: `auth/jwt.clj` and `auth/oauth.clj` prefetch Google's JWKS
   and discovery document at boot only when
   `config/dashboard-google-oauth-configured?`; both still fetch on first use.
-  `config.clj` reads `INSTANT_DNS_OVER_HTTPS_URLS` (`parse-dns-over-https-urls`:
+  `config.clj` reads `SIDEKICK_DNS_OVER_HTTPS_URLS` (`parse-dns-over-https-urls`:
   a comma-separated list of DoH endpoints, or `system`; unset means Cloudflare
   and Google; an invalid value fails at startup). `webhook_sender.clj` takes
   its resolvers from that setting; a failed DoH lookup never falls back to the
@@ -578,7 +577,7 @@ The self-hosted stack works without Instant infrastructure.
 - PR #84: the default weight limit of each app's datalog query cache in
   `reactive/store.clj` is `config/query-cache-max-bytes`, a quarter of the
   maximum heap, at most upstream's fixed 500 MiB, so it is smaller only on
-  heaps under 2 GiB. `INSTANT_QUERY_CACHE_MAX_BYTES` sets it; an invalid value
+  heaps under 2 GiB. `SIDEKICK_QUERY_CACHE_MAX_BYTES` sets it; an invalid value
   fails in `config/init`. The `:datalog-cache-max-weight` flag still wins.
   The compose files, `swarm.yml`, `deploy-swarm.sh`, `.env.example` and
   `README.md` carry the variable; tests in `config_test.clj`. If upstream
@@ -593,13 +592,11 @@ The self-hosted stack works without Instant infrastructure.
   `sidekick-self-hosting-check.yml`) runs the script with stand-ins for
   `docker` and `ssh` and fails when `swarm.yml` reads a variable it does not
   pass.
-- PR #14 passes `INSTANT_DASHBOARD_GOOGLE_OAUTH_CLIENT_ID` to `www` in the
+- PR #14 passes `SIDEKICK_DASHBOARD_GOOGLE_OAUTH_CLIENT_ID` to `www` in the
   compose files.
 - PR #21: no required `:?` inside a default in the compose files. Compose 2.38
   evaluates the inner `:?` of `${A:-${B:?...}}` even when `A` is set, so every
-  required variable is a plain `${VAR:?message}`. Nested `:-` defaults, such
-  as the `SIDEKICK_*` aliases `${SIDEKICK_X:-${INSTANT_X:-default}}` (PR #19),
-  render correctly on 2.38.2 and 5.8.0 and stay; the render check asserts them. `scripts/self-hosting/render-check.mjs`
+  required variable is a plain `${VAR:?message}`. `scripts/self-hosting/render-check.mjs`
   and `.github/workflows/sidekick-self-hosting-check.yml` render the compose
   files and `swarm.yml` for each way `.env` can be filled, on the runner's
   Compose and on a pinned current release; `check.mjs` lists the workflow in
@@ -712,8 +709,7 @@ The self-hosted stack works without Instant infrastructure.
   the flag; if upstream adds `-c` flags, add them next to it.
 
 **Resolving:** keep the `storage` service, the required `STORAGE_*` variables
-(plain `${VAR:?message}`, never a `:?` inside a default; nested `:-` defaults
-such as the `SIDEKICK_*` aliases are fine), the CORS rule, the checksum
+(plain `${VAR:?message}`, never a `:?` inside a default), the CORS rule, the checksum
 setting, the healthchecks and the unpublished Postgres port (127.0.0.1 in
 `docker-compose.yml`, none in `swarm.yml`), the `127.0.0.1:` prefix on
 every port in `server/docker-compose-dev.yml`, the `pg_dump` in
@@ -731,7 +727,7 @@ Keep the required `POSTGRES_PASSWORD` and the memory and `JAVA_OPTS` defaults
 consider the same change in the default `JAVA_OPTS`. In `jwt.clj` and
 `oauth.clj` keep the `dashboard-google-oauth-configured?` condition around the
 boot prefetch and take upstream's other changes. In `config.clj` and
-`webhook_sender.clj` keep `INSTANT_DNS_OVER_HTTPS_URLS` and keep a failed DoH
+`webhook_sender.clj` keep `SIDEKICK_DNS_OVER_HTTPS_URLS` and keep a failed DoH
 lookup final (no system fallback); if upstream changes the resolvers, port
 the change into that form.
 
@@ -757,12 +753,12 @@ Old names that stay on purpose (the allowlist and guards in
   `loadConfig.ts`, `findConfigCandidates.ts`, `legacyPackageCompat.test.ts`);
 - the `instant-cli` binary alias in `client/packages/cli/package.json`.
 
-Never renamed (excluded paths): `server/` (including `server/flags-config`),
-`self-hosting/`, `.github/`, `LICENSE.md`, `UPSTREAM.md`,
-`scripts/upstream/`, lockfiles (pnpm
-regenerates `client/pnpm-lock.yaml`; the `examples/` lockfiles still resolve the
-published upstream packages and are left alone until `@sidekickdb/*` is
-published).
+Never renamed (excluded paths; environment variables and moved paths are the
+exceptions, see "Configuration names" and "Moved paths"): `server/`
+(including `server/flags-config`), `self-hosting/`, `.github/`, `LICENSE.md`,
+`UPSTREAM.md`, `scripts/upstream/`, lockfiles (pnpm regenerates
+`client/pnpm-lock.yaml`; the `examples/` lockfiles still resolve the published
+upstream packages and are left alone until `@sidekickdb/*` is published).
 
 Replaying the normalizer over the tree before PR #7 reproduces PR #7 exactly in
 589 of the 630 files it changed besides `client/pnpm-lock.yaml`. The other 41
@@ -824,51 +820,49 @@ below), and normalize again.
 
 ### Configuration names: `SIDEKICK_*` and `sidekick.*`
 
-Every `INSTANT_*` variable can also be set as `SIDEKICK_*`, and the CLI's
-`instant.config`, `instant.schema`, `instant.perms` and `instant.email` files
-can be named `sidekick.*`. The SidekickDB name wins when both exist; a blank
-`SIDEKICK_*` value counts as unset. The source keeps upstream's `INSTANT_*`
-names, and the alias lives in one place per component:
+Environment variables are named `SIDEKICK_*` where upstream has `INSTANT_*`,
+also behind a framework prefix (`NEXT_PUBLIC_SIDEKICK_APP_ID` for
+`NEXT_PUBLIC_INSTANT_APP_ID`, `VITE_SIDEKICK_APP_ID`, `EXPO_PUBLIC_...`), in
+every component: the server (also `SIDEKICK_CONFIG_*`, the overrides of the
+config file), the dashboard, the compose files and `swarm.yml`, the CLI,
+create-sidekick-app and the `.env` it writes, MCP, the SDKs, the docs, the
+examples and the workflows. The old names are not read anywhere: there is no
+fallback.
 
-- Dashboard: `client/Dockerfile.www` (start script) and
-  `client/www/lib/config.ts`.
-- Self-hosting: the three compose files use
-  `${SIDEKICK_X:-${INSTANT_X:-default}}` and still pass `INSTANT_X` to the
-  container, so both names work with any server image. `deploy-swarm.sh` does
-  the same in shell. `swarm.yml` reads only `INSTANT_*`: `docker stack` does not
-  expand a nested default. `.env.example` and `README.md` use the `SIDEKICK_*`
-  names.
-- `client/packages/resumable-stream/src/index.ts` (`readEnv`).
-- Server: `server/src/sidekick/util/env.clj`. `env/getenv` replaces
-  `System/getenv` wherever an `INSTANT_*` variable is read (`config.clj`,
-  `config_edn.clj`, `util/logging_exporter.clj`), and `env/describe` names the
-  variable in messages (`config.clj`, `email_router.clj`, `webhook_sender.clj`).
-- create-sidekick-app: `src/envAliases.ts` (imported first in `src/index.ts`),
-  `src/utils/appConfig.ts`.
-- CLI: `src/util/envAliases.ts` copies `SIDEKICK_` variables onto their
-  `INSTANT_` names, called from `src/util/loadEnv.ts`;
-  `src/util/findConfigCandidates.ts` (`withSidekickFileNames`) and
-  `src/util/instantConfig.ts` look for `sidekick.*` files first.
+<<<<<<< HEAD
+The rule `ENV_RULE` (`env-var`) in `scripts/upstream/rename.mjs` does the
+rename, so a sync renames upstream's side, including a variable upstream
+adds. It runs in every file the normalizer touches and also in `server/`,
+`self-hosting/` and `.github/`, but not in `server/resources/migrations/` or
+the untouched files. A test that checks that an old name is not read spells
+it in two parts (`'INSTANT' + '_'`), so the rule leaves it alone.
 
-Files the CLI creates keep the `instant.*` names, and a new `.env` gets the
-`INSTANT_*` names. The MCP server has no aliases.
+On the server, `server/src/sidekick/util/env.clj` has only `getenv`
+(`System/getenv`). SidekickDB's own settings in `config.clj` are read through
+it so that tests can replace it; upstream's reads stay `System/getenv`.
 
-**Resolving:** keep upstream's `INSTANT_*` name in the source and keep the
-lookup. When upstream adds a variable: on the server read it with
-`env/getenv`; in the compose files give it the nested form; in the CLI nothing
-is needed. When upstream adds an `instant.*` file kind to the CLI, add it to
-`LEGACY_CONFIG_FILE` in `findConfigCandidates.ts`.
+The CLI's `instant.config`, `instant.schema`, `instant.perms` and
+`instant.email` files can be named `sidekick.*`, and the `sidekick.*` file wins
+when both exist: `src/util/findConfigCandidates.ts` (`withSidekickFileNames`)
+and `src/util/instantConfig.ts` in the CLI, `src/utils/appConfig.ts` in
+create-sidekick-app. Files the CLI creates keep the `instant.*` names.
+
+**Resolving:** a variable needs nothing: the normalizer gives both sides the
+`SIDEKICK_` name. When upstream adds one to the compose files, pass it as
+`SIDEKICK_X: ${SIDEKICK_X:-default}`; to `swarm.yml`, also add it to
+`STACK_VARS` in `deploy-swarm.sh`. When upstream adds an `instant.*` file kind
+to the CLI, add it to `LEGACY_CONFIG_FILE` in `findConfigCandidates.ts`.
 
 ### Self-hosted runtime mode
 
-`INSTANT_RUNTIME_MODE` / `SIDEKICK_RUNTIME_MODE` = `self-hosted` | `default`
+`SIDEKICK_RUNTIME_MODE` = `self-hosted` | `default`
 (`config.clj`: `runtime-mode-value`, `self-hosted?`, `dev-only?`,
 `runtime-mode-errors`, `exit-on-startup-error?`, `nrepl-enabled?`,
 `secure-cookies?`). `get-env` is unchanged, so a self-hosted server still runs
 as `:dev`. The compose files and `server/Dockerfile.self-hosted` set
 `self-hosted`; a bare server start, the tests and upstream's own images stay
-`default`. The compose files and `swarm.yml` also pass `INSTANT_NREPL` (or `SIDEKICK_NREPL`) to the server,
-and `deploy-swarm.sh` forwards it.
+`default`. The compose files and `swarm.yml` also pass `SIDEKICK_NREPL` to the
+server, and `deploy-swarm.sh` forwards it.
 
 Changes outside `config.clj`, each one small on purpose:
 
@@ -880,7 +874,7 @@ Changes outside `config.clj`, each one small on purpose:
   `reactive/session.clj` and `model/app_stream.clj`.
 - `core.clj` `stop`: the WebSocket drain comes from
   `config/shutdown-drain-opts` when it returns one (self-hosted, 20 s, or
-  `INSTANT_SHUTDOWN_DRAIN_SECONDS`), else upstream's `dev?` choice; covered by
+  `SIDEKICK_SHUTDOWN_DRAIN_SECONDS`), else upstream's `dev?` choice; covered by
   `shutdown_drain_test.clj`. `config/init` checks the value, so an invalid
   one fails at startup.
 - `db/hint_testing.clj`: queueing is a no-op until `start` runs.

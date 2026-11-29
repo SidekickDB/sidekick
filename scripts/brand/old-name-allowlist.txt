@@ -27,7 +27,7 @@ text | scripts/bench/self-hosted/results/*.json | - | permanent | recorded bench
 text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b | permanent | the JDK class java.time.Instant
 
 ## environment variables: card "Remove Instant: INSTANT_* environment variables to SIDEKICK_*"
-text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
+done-text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
 
 ## wire: card "Remove Instant: wire identifiers (headers, session keys, channel, User-Agent)"
 text | ** | [Xx]-[Ii]nstant-[A-Za-z-]+ | wire | request and response headers

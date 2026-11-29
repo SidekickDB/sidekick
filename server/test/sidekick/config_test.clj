@@ -39,9 +39,9 @@
                      :s3-region "eu-west-1"}]
     (doseq [blank ["" "  "]]
       (testing (str "a blank value " (pr-str blank) " counts as unset")
-        (with-redefs [env/getenv (partial env/lookup {"S3_ENDPOINT" blank
-                                                      "S3_PUBLIC_ENDPOINT" blank
-                                                      "AWS_REGION" blank})]
+        (with-redefs [env/getenv (partial get {"S3_ENDPOINT" blank
+                                               "S3_PUBLIC_ENDPOINT" blank
+                                               "AWS_REGION" blank})]
           (with-redefs [config/config-map (delay file-config)]
             (is (= "http://file:9000" (config/s3-endpoint)))
             (is (= "http://file-public:9000" (config/s3-public-endpoint)))
@@ -52,36 +52,19 @@
             (is (= "us-east-1" (config/s3-region)))))))
 
     (testing "a set value wins over the config file"
-      (with-redefs [env/getenv (partial env/lookup {"S3_ENDPOINT" " http://storage:9000 "
-                                                    "S3_PUBLIC_ENDPOINT" "http://localhost:9000"
-                                                    "AWS_REGION" "us-west-2"})
+      (with-redefs [env/getenv (partial get {"S3_ENDPOINT" " http://storage:9000 "
+                                             "S3_PUBLIC_ENDPOINT" "http://localhost:9000"
+                                             "AWS_REGION" "us-west-2"})
                     config/config-map (delay file-config)]
         (is (= "http://storage:9000" (config/s3-endpoint)))
         (is (= "http://localhost:9000" (config/s3-public-endpoint)))
         (is (= "us-west-2" (config/s3-region)))))
 
     (testing "a blank public endpoint falls back to S3_ENDPOINT"
-      (with-redefs [env/getenv (partial env/lookup {"S3_ENDPOINT" "http://storage:9000"
-                                                    "S3_PUBLIC_ENDPOINT" ""})
+      (with-redefs [env/getenv (partial get {"S3_ENDPOINT" "http://storage:9000"
+                                             "S3_PUBLIC_ENDPOINT" ""})
                     config/config-map (delay {})]
         (is (= "http://storage:9000" (config/s3-public-endpoint)))))))
-
-(deftest sidekick-env-names-test
-  (let [vars {"SIDEKICK_EMAIL_REPLY_TO" "new@example.com"
-              "INSTANT_EMAIL_REPLY_TO" "old@example.com"
-              "INSTANT_EMAIL_PROVIDER" "Resend"
-              "SIDEKICK_DNS_OVER_HTTPS_URLS" "system"
-              "SIDEKICK_APP_EMAIL_SENDER_NAME" "  "
-              "INSTANT_APP_EMAIL_SENDER_NAME" "Old name"}]
-    (with-redefs [env/getenv (partial env/lookup vars)]
-      (testing "the SIDEKICK_ name wins"
-        (is (= "new@example.com" (config/email-reply-to))))
-      (testing "the INSTANT_ name still works"
-        (is (= :resend (config/email-provider))))
-      (testing "a variable set only under its SIDEKICK_ name"
-        (is (= [] (config/dns-over-https-urls))))
-      (testing "a blank SIDEKICK_ value falls back to the INSTANT_ one"
-        (is (= "Old name" (:name (config/app-email-sender))))))))
 
 (deftest no-instant-aws-account-fallbacks-test
   (testing "config has no resources in Instant's AWS account as defaults"
@@ -105,13 +88,13 @@
                       (slurp (io/resource "sidekick/config.clj"))))))
 
   (testing "senders and reply-to are unset unless configured"
-    (when-not (env/getenv "INSTANT_EMAIL_REPLY_TO")
+    (when-not (env/getenv "SIDEKICK_EMAIL_REPLY_TO")
       (is (nil? (config/email-reply-to))))
-    (when-not (env/getenv "INSTANT_DASHBOARD_EMAIL_SENDER_EMAIL")
+    (when-not (env/getenv "SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL")
       (is (nil? (:email (config/dashboard-email-sender)))))
-    (when-not (env/getenv "INSTANT_APP_EMAIL_SENDER_EMAIL")
+    (when-not (env/getenv "SIDEKICK_APP_EMAIL_SENDER_EMAIL")
       (is (nil? (:email (config/app-email-sender)))))
-    (when-not (env/getenv "INSTANT_TEAM_EMAIL_SENDER_EMAIL")
+    (when-not (env/getenv "SIDEKICK_TEAM_EMAIL_SENDER_EMAIL")
       (is (nil? (:email (config/team-email-sender)))))))
 
 (deftest missing-email-sender-env-vars-test
@@ -124,8 +107,8 @@
 
     (testing "unset senders are reported when a provider is configured"
       (with-redefs [config/email-send-enabled? (constantly true)]
-        (is (= ["INSTANT_APP_EMAIL_SENDER_EMAIL"
-                "INSTANT_TEAM_EMAIL_SENDER_EMAIL"]
+        (is (= ["SIDEKICK_APP_EMAIL_SENDER_EMAIL"
+                "SIDEKICK_TEAM_EMAIL_SENDER_EMAIL"]
                (config/missing-email-sender-env-vars)))))))
 
 (deftest startup-warnings-test
@@ -148,8 +131,8 @@
   (testing "a provider without a sender is reported"
     (with-redefs [config/email-send-enabled? (constantly true)
                   config/missing-email-sender-env-vars
-                  (constantly ["INSTANT_DASHBOARD_EMAIL_SENDER_EMAIL"])]
-      (is (some #(re-find #"SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL \(or INSTANT_DASHBOARD_EMAIL_SENDER_EMAIL\) is not set" %)
+                  (constantly ["SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL"])]
+      (is (some #(re-find #"SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL is not set" %)
                 (config/startup-warnings))))))
 
 (deftest dashboard-google-oauth-configured-test
@@ -173,10 +156,10 @@
             " https://a.example/dns-query, ,https://b.example/dns-query "))))
   (testing "a value with no endpoint is rejected, not read as system"
     (is (thrown-with-msg? clojure.lang.ExceptionInfo
-                          #"INSTANT_DNS_OVER_HTTPS_URLS"
+                          #"SIDEKICK_DNS_OVER_HTTPS_URLS"
                           (config/parse-dns-over-https-urls ",")))
     (is (thrown-with-msg? clojure.lang.ExceptionInfo
-                          #"INSTANT_DNS_OVER_HTTPS_URLS"
+                          #"SIDEKICK_DNS_OVER_HTTPS_URLS"
                           (config/parse-dns-over-https-urls " , , ")))))
 
 (deftest parse-query-cache-max-bytes-test
@@ -207,10 +190,8 @@
             v)))))
 
 (deftest query-cache-max-bytes-test
-  (testing "the SIDEKICK_ name wins"
-    (with-redefs [env/getenv (partial env/lookup
-                                      {"SIDEKICK_QUERY_CACHE_MAX_BYTES" "64m"
-                                       "INSTANT_QUERY_CACHE_MAX_BYTES" "1g"})]
+  (testing "a set value"
+    (with-redefs [env/getenv (partial get {"SIDEKICK_QUERY_CACHE_MAX_BYTES" "64m"})]
       (is (= (* 64 1024 1024) (config/query-cache-max-bytes)))))
   (testing "unset, a quarter of this JVM's heap, at most 500 MiB"
     (with-redefs [env/getenv (constantly nil)]

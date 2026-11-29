@@ -95,16 +95,16 @@ function App({ db }: { db: InstantReactWebDatabase<any> }) {
 }
 
 function Wrapper() {
-  const appId = process.env.NEXT_PUBLIC_INSTANT_WITH_CLERK_APP_ID;
+  const appId = process.env.NEXT_PUBLIC_SIDEKICK_WITH_CLERK_APP_ID;
   const clerkPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
   if (!appId || !clerkPublishableKey) {
     return (
       <div>
-        Make sure to add `NEXT_PUBLIC_INSTANT_WITH_CLERK_APP_ID` and
+        Make sure to add `NEXT_PUBLIC_SIDEKICK_WITH_CLERK_APP_ID` and
         `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` to your .env file:
         <pre>
-          NEXT_PUBLIC_INSTANT_WITH_CLERK_APP_ID="YOUR_APP_ID"
+          NEXT_PUBLIC_SIDEKICK_WITH_CLERK_APP_ID="YOUR_APP_ID"
           NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="YOUR_CLERK_KEY"
         </pre>
       </div>

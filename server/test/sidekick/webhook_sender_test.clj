@@ -320,7 +320,7 @@
   (let [executor (java.util.concurrent.Executors/newVirtualThreadPerTaskExecutor)]
     (try
       (is (thrown-with-msg? clojure.lang.ExceptionInfo
-                            #"INSTANT_DNS_OVER_HTTPS_URLS"
+                            #"SIDEKICK_DNS_OVER_HTTPS_URLS"
                             (webhook-sender/make-dns-clients executor ["not a url"])))
       (finally
         (.shutdownNow executor)))))

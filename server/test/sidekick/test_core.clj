@@ -290,8 +290,8 @@
                               junit/reporter]
                   :test-results-dir "target/test-results"}
           global-fixture-fn (circleci.test/make-global-fixture config)
-          timings-app-id (System/getenv "INSTANT_TIMINGS_APP_ID")
-          timings-admin-token (System/getenv "INSTANT_TIMINGS_ADMIN_TOKEN")
+          timings-app-id (System/getenv "SIDEKICK_TIMINGS_APP_ID")
+          timings-admin-token (System/getenv "SIDEKICK_TIMINGS_ADMIN_TOKEN")
           ns-groups (group-by (comp :ns meta) test-vars)]
 
       (when (empty? test-vars)

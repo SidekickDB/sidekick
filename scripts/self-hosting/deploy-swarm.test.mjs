@@ -1,8 +1,8 @@
 // Runs self-hosting/deploy-swarm.sh with stand-ins for `docker` and `ssh`, so
 // nothing is rendered by Docker and nothing leaves this machine. Checks that
-// the script passes every variable swarm.yml reads, that SIDEKICK_* names win,
-// and that it deploys only when the server_config secret exists and never
-// creates or replaces it. Run with: node --test scripts/self-hosting/
+// the script passes every variable swarm.yml reads, that the names from
+// before the rename are not read, and that it deploys only when the
+// server_config secret exists and never creates or replaces it. Run with: node --test scripts/self-hosting/
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -102,8 +102,8 @@ test('swarm.yml variables are found', () => {
     'POSTGRES_PASSWORD',
     'POSTMARK_TOKEN',
     'POSTMARK_ACCOUNT_TOKEN',
-    'INSTANT_TEAM_EMAIL_SENDER_EMAIL',
-    'INSTANT_NREPL',
+    'SIDEKICK_TEAM_EMAIL_SENDER_EMAIL',
+    'SIDEKICK_NREPL',
     'S3_BUCKET',
     'SERVER_IMAGE',
   ])
@@ -124,17 +124,25 @@ test('passes every variable swarm.yml reads, and nothing else', () => {
   assert.deepEqual(extra, [], 'passed although swarm.yml does not read them');
 });
 
-test('SIDEKICK_* names win over INSTANT_* names', () => {
-  const instant = swarmVars.filter((v) => v.startsWith('INSTANT_'));
-  assert.ok(instant.length > 0);
-  const sidekick = Object.fromEntries(
-    instant.map((v) => [`SIDEKICK_${v.slice(8)}`, `sidekick-${v}`]),
-  );
+test('the names from before the rename are not read', () => {
+  // Spelled in two parts so that the rename leaves it alone.
+  const oldPrefix = 'INSTANT' + '_';
+  const renamed = swarmVars.filter((v) => v.startsWith('SIDEKICK_'));
+  assert.ok(renamed.length > 0);
+  const env = { ...allSet };
+  for (const v of renamed) {
+    delete env[v];
+    env[oldPrefix + v.slice('SIDEKICK_'.length)] = `old-${v}`;
+  }
   const stub = stubs({ secrets: 'server_config\n' });
-  const r = run(stub, { ...allSet, ...sidekick });
+  const r = run(stub, env);
   assert.equal(r.status, 0, r.stderr);
-  const env = stackEnv(stub);
-  for (const v of instant) assert.equal(env[v], `sidekick-${v}`, v);
+  const passed = stackEnv(stub);
+  for (const v of renamed) assert.equal(passed[v], '', v);
+  assert.deepEqual(
+    Object.keys(passed).filter((k) => k.startsWith(oldPrefix)),
+    [],
+  );
 });
 
 test('existing server_config: deploys the rendered config, secret untouched', () => {
