@@ -21,15 +21,7 @@ path | server/** | - | server | server namespaces and their files
 text | server/** | - | server | server code, tests and agent rules
 
 ## client: card "SideQL rename 4/5: client packages, exported SDK types, CLI, starters and sandbox"
-path | client/packages/** | - | client | the core package's source and test files
-text | client/packages/** | - | client | SDK types, functions, CLI and comments
-text | client/sandbox/** | - | client | the sandbox apps
-text | client/www/lib/** | - | client | the dashboard's code and agent rules
-text | client/www/components/** | - | client | the dashboard's components
-text | client/www/pages/** | - | client | the dashboard's pages
-text | client/dev-llm-rules.md | - | client | the client agent rules
-text | examples/** | - | client | the starters
-text | scripts/bench/** | - | client | the benchmark harness
+# No entries left: the client tree is renamed.
 
 ## docs: card "SideQL rename 5/5: docs pages and URLs (no redirect), docs links, final gate"
 path | client/www/app/** | - | docs | the docs pages' directories

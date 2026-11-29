@@ -894,6 +894,7 @@ a directory prefix or one file):
 | `client/www/lib/intern/instant-rules.md` (the agent rules) | `client/www/lib/intern/sidekick-rules.md` |
 | `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md`, which is deleted (`REMOVED_SITE_PATHS`): an upstream change to it is moved there and then fails the removed-paths check; `git rm` it |
 | `client/www/data/tutorial-snippets/todos-update-delete-instant.tsx` | `client/www/data/tutorial-snippets/todos-update-delete-sidekick.tsx` |
+| `client/packages/core/src/{instaql.ts,instaml.ts,instatx.ts,model/instaqlResult.js}`, `client/packages/core/__tests__/src/{instaql.test.ts,instaql.bench.ts,instaqlInference.test.ts,instaml.test.ts}` | the same with `sideql`, `sideml`, `sidetx` (`sideql.ts`, `sidetx.ts`, `model/sideqlResult.js`, `sideqlInference.test.ts`, ...; see "SideQL rename") |
 | `client/sandbox/react-nextjs/app/api/{chat-instant,chat-instant-stream}/` | `client/sandbox/react-nextjs/app/api/{chat-sidekick,chat-sidekick-stream}/` (the routes are renamed only inside the sandbox app, `refsIn`; its `api/instant` route handler moves like the starters', below) |
 | `server/resources/migrations/58_instant_oauth_provider.{up,down}.sql` | `server/resources/migrations/58_sidekick_oauth_provider.{up,down}.sql` (contents unchanged; golang-migrate records only the version) |
 | `server/src/instant/`, `server/test/instant/`, `server/src/java/instant/` | `server/src/sidekick/`, `server/test/sidekick/`, `server/src/java/sidekick/` (see "Server namespaces: `sidekick.*`") |
@@ -2610,7 +2611,8 @@ The rename lands in five steps:
    rename").
 3. The server: namespaces, files, span names and error text.
 4. The client packages, the exported SDK types, the CLI, the starters and the
-   sandbox.
+   sandbox. Done: `SIDEQL_CLIENT_RULES` in `scripts/upstream/rename.mjs`
+   (see "Step 4: the client tree" below).
 5. The docs pages and their URLs, the docs links, and the check's last
    allowances.
 
@@ -2625,6 +2627,41 @@ of these names, in any letter case, appears in a tracked path or line that
 globs only (it never spells a name), one heading per step; each step deletes
 its entries once they cover nothing, until only `UPSTREAM.md` and
 `scripts/upstream/` (history and the sync tooling) are left.
+
+Step 4: the client tree. `SIDEQL_CLIENT_RULES` run in `client/packages/`,
+`client/sandbox/`, `client/www/lib/`, `client/www/components/`,
+`client/www/pages/`, `client/dev-llm-rules.md`, `examples/` and
+`scripts/bench/` (`inSideqlClientScope`); `server/` and the docs pages are
+steps 3 and 5:
+
+| Rule | Renames |
+|---|---|
+| `sideql-identifier` | the exported types listed in `SIDEQL_IDENTIFIERS` (table below); another `InstaQL...` or `InstaML...` type is left and reported as a `sideql-name` leftover: add it to the list and to the table |
+| `sideql-article` | "an InstaQL ..." to "a SideQL ..." |
+| `sideql-word` | every other spelling, also inside a longer name: `InstaQL`, `InstaML`, `instaql`, `Instaql` (`opToInstaqlOp`), `instaml`, `instatx`, `InstaReddit`, the module names (`./instaql.ts`, `instatx.d.ts`, which the dashboard's editor loads by name), the docs links (`/docs/instaql`, `/docs/instaml.md`, anchors kept) and the CLI, MCP and dashboard wording ("SideQL query") |
+
+Core's modules and their tests move (`PATH_RENAMES`, see "Moved paths" under
+"JS package rename"). The exported types of the published packages, old and
+new (every other exported name is unchanged; no alias keeps the old names):
+
+| Upstream | SidekickDB | Exported from |
+|---|---|---|
+| `InstaQLEntity` | `SideQLEntity` | core, admin, react, react-native, solidjs, svelte, vue |
+| `InstaQLEntitySubquery` | `SideQLEntitySubquery` | core, admin, react, react-native, solidjs, svelte, vue |
+| `InstaQLResult` | `SideQLResult` | core, admin, react, react-native, solidjs, svelte, vue |
+| `InstaQLFields` | `SideQLFields` | core, admin, react, solidjs, svelte, vue |
+| `InstaQLParams` | `SideQLParams` | core, admin, react, solidjs, svelte, vue |
+| `InstaQLResponse` | `SideQLResponse` | core, admin |
+| `InstaQLLifecycleState` | `SideQLLifecycleState` | core |
+| `InstaQLOptions` | `SideQLOptions` | core |
+| `InstaQLQueryEntityResult` | `SideQLQueryEntityResult` | core |
+| `InstaQLQueryParams` | `SideQLQueryParams` | core |
+| `InstaQLSubscriptionState` | `SideQLSubscriptionState` | core |
+
+svelte's and vue's `./dist/cli` entry re-exports core and carries the same
+core names. The other names in `SIDEQL_IDENTIFIERS` (`InstaQLQueryResult`,
+`InstaQLQuerySubqueryParams`, `InstaQLQueryEntityLinksResult`,
+`InstaQLEntitySubqueryResult`, `InstaQLSubqueryParams`) are internal to core.
 
 **Resolving:** names need nothing once their step is done: the normalizer
 renames upstream's side. A spelling the rules do not cover (a new identifier

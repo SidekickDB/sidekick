@@ -87,6 +87,15 @@ need them: start with [README.md](README.md).
   (reading 'forEach')`, and an admin `subscribeQuery` receives
   results with no data. An app on the new packages behaves the same way
   against an earlier server.
+- The query language is now called SideQL and the transaction language
+  SideML. The packages export the query types only under their new names,
+  with no alias for the old ones: `SideQLEntity`, `SideQLEntitySubquery`,
+  `SideQLResult`, `SideQLFields`, `SideQLParams`, `SideQLResponse`,
+  `SideQLLifecycleState`, `SideQLOptions`, `SideQLQueryEntityResult`,
+  `SideQLQueryParams` and `SideQLSubscriptionState`. Rename each import of
+  such a type to the name with the `SideQL` prefix; TypeScript reports every
+  one still to rename. The CLI's `query` command, the MCP server's tools and
+  the dashboard's query inspector say "SideQL query".
 - Postgres now runs with JIT off; see [Postgres JIT](README.md#postgres-jit).
   The setting is a flag in the container's command, so it applies when the
   Postgres container restarts with the new file: `docker compose up -d`
