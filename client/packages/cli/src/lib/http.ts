@@ -69,7 +69,7 @@ export const SidekickHttpLive = Layer.effect(
       ),
       HttpClient.transformResponse((r) => r.pipe(Effect.timeout('5 minutes'))),
       HttpClient.filterStatusOk, // makes non 2xx http codes error
-      // parses the non 2xx errors into known instant error shape
+      // parses the non 2xx errors into known SidekickDB error shape
       HttpClient.transformResponse((r) =>
         r.pipe(
           Effect.catchTag('ResponseError', (requestError) =>

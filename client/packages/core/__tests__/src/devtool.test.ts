@@ -16,9 +16,9 @@ describe('getDevtoolSrc', () => {
     expect(
       getDevtoolSrc('app-id', {
         ...defaultConfig,
-        dashURI: 'https://dash.instant.example/',
+        dashURI: 'https://dash.sidekick.example/',
       }),
-    ).toBe('https://dash.instant.example/_devtool?appId=app-id');
+    ).toBe('https://dash.sidekick.example/_devtool?appId=app-id');
   });
 });
 

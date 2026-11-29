@@ -9,7 +9,7 @@ Welcome to SidekickDB's Svelte SDK.
 ```svelte
 <!-- ༼ つ ◕_◕ ༽つ Real-time Chat -->
 <!-- ---------------------------------- -->
-<!-- * Updates instantly -->
+<!-- * Updates in real time -->
 <!-- * Multiplayer -->
 <!-- * Works offline -->
 

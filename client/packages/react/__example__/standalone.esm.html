@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Instant React ESM standalone example/test</title>
+    <title>SidekickDB React ESM standalone example/test</title>
   </head>
   <body>
     <script type="importmap">
       {
         "imports": {
-          "@instant/react": "/dist/standalone/index.mjs",
+          "@sidekickdb/react": "/dist/standalone/index.mjs",
           "react": "https://esm.sh/react",
           "react-dom": "https://esm.sh/react-dom"
         }
@@ -18,7 +18,7 @@
     <!-- make sure to run `build:standalone` first! -->
     <!-- easiest way to test this is with `python3 -m http.server` in the root directory of this project -->
     <script type="module">
-      import { init } from "@instant/react";
+      import { init } from "@sidekickdb/react";
 
       const query = {};
 

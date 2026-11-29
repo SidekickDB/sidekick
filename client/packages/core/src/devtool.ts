@@ -95,7 +95,7 @@ function createIframe(src: string) {
   const element = document.createElement('iframe');
 
   element.src = src;
-  element.className = 'instant-devtool-iframe';
+  element.className = 'sidekick-devtool-iframe';
   Object.assign(element.style, {
     width: '100%',
     height: '100%',
@@ -121,7 +121,7 @@ function createToggler(
   `;
   const element = document.createElement('button');
   element.innerHTML = logoSVG;
-  element.className = 'instant-devtool-toggler';
+  element.className = 'sidekick-devtool-toggler';
   Object.assign(element.style, {
     // pos
     position: 'fixed',
@@ -185,7 +185,7 @@ function createIframeContainer(config: StrictDevtoolConfig) {
     zIndex: '999990',
   } as Partial<CSSStyleDeclaration>);
   element.style.display = 'none';
-  element.className = 'instant-devtool-container';
+  element.className = 'sidekick-devtool-container';
   function isVisible() {
     return element.style.display !== 'none';
   }

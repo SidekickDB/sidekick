@@ -15,7 +15,7 @@
   },
   "type": "module",
   "bin": {
-    "instant-mcp": "./dist/index.js"
+    "sidekick-mcp": "./dist/index.js"
   },
   "files": [
     "dist",

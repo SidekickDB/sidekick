@@ -23,7 +23,7 @@ export interface CreateResumableStreamContextOptions {
    */
   apiURI?: string;
   /**
-   * Enable verbose logging from the underlying instant connection
+   * Enable verbose logging from the underlying SidekickDB connection
    */
   verbose?: boolean;
 }

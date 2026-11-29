@@ -17,6 +17,7 @@
 ## permanent: stays for good (licence, upstream syncing, history, the JDK)
 text | NOTICE | - | permanent | Apache-2.0 attribution
 text | README.md | It is not affiliated with or endorsed by Instant\.|Apache-2\.0 InstantDB code | permanent | the one attribution line
+text | client/packages/*/README.md | It is not affiliated with or endorsed by Instant\.|Apache-2\.0 InstantDB code | permanent | the attribution line of each published package
 text | UPSTREAM.md | - | permanent | names upstream while syncing continues
 text | scripts/upstream/** | - | permanent | the sync tooling names upstream
 text | .claude/** | - | permanent | the upstream write guard and the agent rules name upstream
@@ -31,6 +32,9 @@ text | client/www/app/docs/self-hosting/page.md | Instant Cloud | permanent | li
 text | client/www/data/docsNavigation.js | Instant Cloud | permanent | the migration guide's navigation title (planner, 2026-11-29)
 text | client/www/app/docs/webhooks/page.md | java\.time\.Instant|Instant\.now\( | permanent | the JDK class in the Java sample (planner, 2026-11-29)
 text | .github/workflows/sidekick-self-hosted-bench.yml | /docs/create-instant-app | permanent | the benchmark checks that the old docs route stays gone (planner, 2026-11-29)
+text | client/packages/core/vitest.config.ts | instantdb\.com | permanent | the test network guard refuses upstream's host (planner, 2026-11-29)
+text | client/scripts/network-guard.cjs | instantdb\.com | permanent | the test network guard refuses upstream's host (planner, 2026-11-29)
+text | client/packages/webhooks/__tests__/src/signature.test.ts | \['Instant', 'Signature'\]|\['instant', 'db'\] | permanent | the tests that the old header and upstream's host are refused (planner, 2026-11-29)
 
 ## environment variables: card "Remove Instant: INSTANT_* environment variables to SIDEKICK_*"
 done-text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
@@ -42,6 +46,7 @@ done-text | client/packages/** | @instantdb/[a-z-]+|'@instantdb' | wire | the CL
 done-text | server/** | @instantdb/[a-z-]+ | wire | server/flags-config and server/Makefile
 
 ## migrations: card "Remove Instant: empty the gate allowlist to the permanent exceptions"
+text | client/packages/** | 'INSTANT' | migrations | one-time: the old-variable warning and its tests; removed with the warning
 text | client/packages/core/src/IndexedDBStorage.ts | `instant_\$\{appId\}_\$\{v\}` | migrations | one-time migration: the IndexedDB name of earlier releases
 text | client/packages/core/src/createRouteHandler.ts | `instant_user_\$\{appId\}` | migrations | one-time migration: the auth cookie of earlier releases, expired
 text | client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, moved
@@ -68,12 +73,11 @@ done-text | ** | instant\.(schema|perms|config|email) | SDK types and config fil
 done-text | client/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
 done-text | examples/** | [A-Za-z0-9_]*Instant(?!DB\b)[A-Z][A-Za-z0-9_]* | SDK types and config files | identifiers
 done-path | client/packages/** | [Ii]nstant(?!-app/) | SDK types and config files | source file names
-text | client/packages/** | - | SDK types and config files | identifiers, globals, comments and messages
+done-text | client/packages/core/src/Reactor.js | _instant_(oauth_redirect|extra_fields_id) | SDK types and config files | the OAuth URL parameters; renamed together with the server (card "server namespaces")
 
 ## visible text: card "Remove Instant: visible text and links (dashboard, docs, examples, sandbox)"
 text | ** | [a-z0-9.-]*instantdb\.com | visible text | hosts
 done-text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to upstream repositories
-text | client/www/** | - | visible text | dashboard, site and docs
 
 ## paths: card "Remove Instant: paths, Instant-only infrastructure and leftovers"
 text | self-hosting/** | - | paths | other self-hosting text

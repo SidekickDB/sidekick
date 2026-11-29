@@ -11,8 +11,8 @@ Welcome to SidekickDB's React Native MMKV interface.
 ### Create an app with expo
 
 ```shell
-npx create-expo-app instant-rn-demo
-cd instant-rn-demo
+npx create-expo-app sidekick-rn-demo
+cd sidekick-rn-demo
 ```
 
 ### Install SidekickDB
@@ -38,7 +38,7 @@ npx expo prebuild
 ```javascript
 // ༼ つ ◕_◕ ༽つ Real-time Chat
 // ----------------------------------
-// * Updates instantly
+// * Updates in real time
 // * Multiplayer
 // * Works offline
 

@@ -848,12 +848,6 @@ export const ALLOWLIST = [
     /^\s*if stale \$+S3_BUCKET instant-bucket \|\| stale \$+S3_APP_BACKUPS_BUCKET instant-backups; then /,
     "the old default bucket names, to stop on a stale deployment",
   ]),
-  // A code comment citing the upstream pull request that explains the hack.
-  [
-    "client/packages/cli/src/index.ts",
-    /^\s*\/\/ https:\/\/github\.com\/instantdb\/instant\/pull\/505\b/,
-    "upstream pull request cited in a comment",
-  ],
 ];
 
 // Keyed by the path a file has in SidekickDB: an entry written with a path
@@ -1272,6 +1266,148 @@ function unlessForeign(id, to) {
       foreignNameContext(file, args.at(-1), args.at(-2), id, m) ? m : to(m);
 }
 
+// The rest of the old name in the client packages' text (and one component
+// of the site), one exact phrase or name per entry so a new upstream
+// sentence is reported, not guessed at: the product named in comments, docs
+// comments and READMEs, sample names, test data, the CLI's login-token
+// directory, the MCP binary, the devtool's CSS classes and the date
+// parsers' names.
+const inPackages = (file) => file.startsWith("client/packages/");
+const onlyFile = (name) => (file) => file === name;
+
+// Phrase -> replacement, matched as written (case included).
+export const CLIENT_PROSE = {
+  "This uses Instant's built-in email provider":
+    "This uses the server's built-in email provider",
+  "Get instant user from Request": "Get the SidekickDB user from a Request",
+  "registered it with Instant": "registered it with SidekickDB",
+  "connection status changes to Instant": "connection status changes to SidekickDB",
+  "values for Instant route handler": "values for SidekickDB route handler",
+  "for Instant's first-party route handler":
+    "for SidekickDB's first-party route handler",
+  "`id`, Instant will default to": "`id`, SidekickDB will default to",
+  "Whether Instant will currently deliver":
+    "Whether the server will currently deliver",
+  "Where Instant POSTs": "Where the server POSTs",
+  "endpoint that Instant POSTs to": "endpoint that the server POSTs to",
+  "Instant disables the webhook": "the server disables the webhook",
+  "endpoint Instant will POST events to": "endpoint the server will POST events to",
+  "signing keys from instant,": "signing keys from the server,",
+  "webhook requests from Instant,": "webhook requests from the server,",
+  "Base URL for the Instant API.": "Base URL for the SidekickDB API.",
+  "Fetches Instant's JWK set": "Fetches the server's JWK set",
+  "and let Instant retry the event": "and let the server retry the event",
+  "for Instant's webhook body shape": "for SidekickDB's webhook body shape",
+  "access the Instant platform API": "access the SidekickDB platform API",
+  "on the Instant dashboard.": "on the SidekickDB dashboard.",
+  "from the Instant dashboard.": "from the SidekickDB dashboard.",
+  "drives InstantDB’s browser-only": "drives SidekickDB’s browser-only",
+  "Connect to Instant</button>": "Connect to SidekickDB</button>",
+  "for modifying InstantDB": "for modifying SidekickDB",
+  "a format the InstantDB platform": "a format the SidekickDB platform",
+  "the instant API schema format": "the SidekickDB API schema format",
+  "the underlying instant connection": "the underlying SidekickDB connection",
+  "searching for instant sdk": "searching for SidekickDB sdk",
+  "known instant error shape": "known SidekickDB error shape",
+  "is the default instant-owned email": "is the server's default email",
+  "<title>Instant Core ": "<title>SidekickDB Core ",
+  "<title>Instant React ": "<title>SidekickDB React ",
+  "describe('Instant origins'": "describe('SidekickDB origins'",
+  "Updates instantly": "Updates in real time",
+  // The English word in two book descriptions of the test data.
+  "The instant Wall Street Journal": "The immediate Wall Street Journal",
+  "came to me in an instant,": "came to me in a moment,",
+  // Upstream's pull request in a comment, without its repository's address.
+  "// https://github.com/instantdb/instant/pull/505": "// upstream pull request #505",
+};
+
+export const CLIENT_TEXT_RULES = [
+  {
+    id: "client-prose",
+    re: new RegExp(Object.keys(CLIENT_PROSE).map(escapeRe).join("|"), "g"),
+    to: (m) => CLIENT_PROSE[m],
+    only: inPackages,
+  },
+  {
+    id: "private-link",
+    // A link to upstream's private repository in core's store.ts: the
+    // comment around it explains the case.
+    re: /^\s*\/\/ See: https:\/\/github\.com\/jsventures\/instant-local\/pull\/132 for details\.\r?\n/g,
+    to: "",
+    only: inPackages,
+  },
+  {
+    id: "sample-name",
+    // Names in READMEs and docs comments: my-sidekick-app-id,
+    // sidekick-rn-demo, oauth/sidekick/redirect, /webhooks/sidekick,
+    // @Post('sidekick'), https://example.com/sidekick.
+    re: /(?<=my-)instant(?=-app-id(?![\w-]))|(?<![\w-])instant(?=-rn-demo(?![\w-]))|(?<=oauth\/)instant(?=\/redirect(?![\w-]))|(?<=\/webhooks\/)instant(?=['"])|(?<=@Post\(['"])instant(?=['"]\))|(?<=https:\/\/example\.com\/)instant(?=['"])/g,
+    to: "sidekick",
+    only: inPackages,
+  },
+  {
+    id: "sample-import-map",
+    // The import-map key of react's standalone ESM example.
+    re: /(?<=["'])@instant\/(?=react["'])/g,
+    to: "@sidekickdb/",
+    only: inPackages,
+  },
+  {
+    id: "test-host",
+    // Test hosts: instant.example, api.instant.example, dash.instant.example.
+    re: /(?<=[/.'"`])instant(?=\.example(?![\w-]))/g,
+    to: "sidekick",
+    only: inPackages,
+  },
+  {
+    id: "test-origin",
+    // The Vercel project, Netlify site and custom scheme in the CLI's
+    // origin tests.
+    re: /(?<=['" ])instant(?=-(?:preview|netlify)['"]|:\/\/|'\])/g,
+    to: "sidekick",
+    only: onlyFile("client/packages/cli/__tests__/authOriginManagement.test.ts"),
+  },
+  {
+    id: "cli-token-dir",
+    // The directory the CLI keeps its login tokens in (env-paths).
+    re: /(?<=envPaths\(['"])instantdb-prod(?=['"]\))/g,
+    to: "sidekick",
+    only: inPackages,
+  },
+  {
+    id: "mcp-bin",
+    // The MCP server's binary.
+    re: /(?<=")instant-mcp(?=")/g,
+    to: "sidekick-mcp",
+    only: onlyFile("client/packages/mcp/package.json"),
+  },
+  {
+    id: "devtool-class",
+    // The devtool's CSS classes (sidekick-devtool-iframe, -toggler,
+    // -container).
+    re: /(?<=['"])instant(?=-devtool-)/g,
+    to: "sidekick",
+    only: inPackages,
+  },
+  {
+    id: "date-parser",
+    // core's date parsers return a Date: *ToInstant -> *ToDate, the local
+    // `instant` -> `date`.
+    re: /(?<=[a-z0-9])ToInstant(?![\w$])|(?<![\w$.])instant(?![\w$])/g,
+    to: (m) => (m === "instant" ? "date" : "ToDate"),
+    only: onlyFile("client/packages/core/src/utils/dates.ts"),
+  },
+  {
+    id: "diagram-phase",
+    // The animation phases of the site's architecture diagram.
+    re: /(?<=['`])instant(?=['-])|(?<=show)Instant(?![\w$])/g,
+    to: (m) => (m === "Instant" ? "Sidekick" : "sidekick"),
+    only: onlyFile(
+      "client/www/components/product/database/ArchDiagramAnimated.tsx",
+    ),
+  },
+];
+
 // A rule that moves a link's host to SidekickDB's goes here or in
 // PACKAGE_JSON_RULES, never after PATH_RULES (see there).
 const COMMON_RULES = [
@@ -1513,6 +1649,7 @@ const COMMON_RULES = [
     to: "https://github.com/SidekickDB/sidekick",
     only: isDocsHostPath,
   },
+  ...CLIENT_TEXT_RULES,
 ];
 
 // Rules that rewrite a path or the create-app name, also inside a link. They
@@ -1693,6 +1830,7 @@ const TRIGGER = new RegExp(
     String.raw`instant(?:[\]),]|$)`,
     String.raw`instant\??[.:\[]`,
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
+    ...CLIENT_TEXT_RULES.map((r) => r.re.source),
   ].join("|"),
 );
 

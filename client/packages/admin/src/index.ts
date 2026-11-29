@@ -521,7 +521,7 @@ class Auth<Schema extends SidekickSchemaDef<any, any, any>> {
 
   /**
    * Sends a magic code to the user with the given email.
-   * This uses Instant's built-in email provider.
+   * This uses the server's built-in email provider.
    *
    * @example
    *   // Send an email to user with magic code
@@ -790,7 +790,7 @@ class Auth<Schema extends SidekickSchemaDef<any, any, any>> {
   }
 
   /**
-   * Get instant user from Request
+   * Get the SidekickDB user from a Request
    *
    * Reads cookies and gets a validated user
    * @param req The request containing a cookie synced with createSidekickRouteHandler

@@ -11,10 +11,10 @@ export type SidekickRouteHandlerPayloadByType = {
   };
 };
 
-/** Known `type` values for Instant route handler request bodies. */
+/** Known `type` values for SidekickDB route handler request bodies. */
 export type SidekickRouteHandlerType = keyof SidekickRouteHandlerPayloadByType;
 
-/** A valid request body for Instant's first-party route handler protocol. */
+/** A valid request body for SidekickDB's first-party route handler protocol. */
 export type SidekickRouteHandlerBody<
   Type extends SidekickRouteHandlerType = SidekickRouteHandlerType,
 > = {
