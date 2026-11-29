@@ -30,10 +30,10 @@ list as supported. Fixes are made on `main` only.
 
 ## Scope
 
-This policy covers the code in this repository. SidekickDB is an independent
-continuation of InstantDB. This policy is not a channel for reporting issues in
-Instant's own hosted service or in its repository.
+This policy covers the code in this repository. It is not a channel for
+reporting issues in other projects or in hosted services SidekickDB does not
+run.
 
-Reports about code inherited from InstantDB are welcome here, including when
-the bug also affects InstantDB; SidekickDB decides how and when InstantDB is
-told.
+Reports about code inherited from upstream (see [UPSTREAM.md](./UPSTREAM.md))
+are welcome here, including when the bug also affects upstream; SidekickDB
+decides how and when upstream is told.

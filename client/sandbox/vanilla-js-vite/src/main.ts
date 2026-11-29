@@ -135,7 +135,7 @@ if (!APP_ID) {
   <p>
     Take a look at the
     <a
-      href="https://github.com/instantdb/instant/tree/main/client/sandbox/vanilla-js-vite"
+      href="https://github.com/SidekickDB/sidekick/tree/main/client/sandbox/vanilla-js-vite"
     >
       <code>sandbox/vanilla-js-vite</code> README
     </a>

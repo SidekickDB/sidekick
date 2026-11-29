@@ -1,6 +1,7 @@
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
-  siteUrl: 'https://instantdb.com',
+  // SidekickDB: the site's own domain.
+  siteUrl: 'https://sidekickdb.co',
   generateRobotsTxt: false,
   generateIndexSitemap: false,
 

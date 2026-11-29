@@ -411,7 +411,7 @@ unless they start with `client/`):
   and static files at the top level or in `selfHostedStaticDirs`. Everything
   else goes to `/dash`: every `/api` route (so the docs `og:image`,
   `/api/docs-og`, does not load), `/opengraph-image`, `/pricing`, and
-  `/status` and `/discord`, whose redirects to Instant's site are left out.
+  `/status` and `/discord`, which have no redirects to Instant's site.
   Tested in `__tests__/self-hosted-redirects.test.ts`; the benchmark workflow
   checks the built image on pull requests that change these files.
 - **No actions the self-hosted server refuses** (PR #121):
@@ -972,11 +972,9 @@ and take its other changes in the file.
   it passes 30 s once `jit_optimize_above_cost` is crossed is inferred, not
   measured. Keep the setting if upstream rewrites the "Prepare database" step.
 - PR #99: the example page, `client/www/app/examples/[slug]/page.tsx`,
-  serves only the slugs from `generateStaticParams` (`dynamicParams = false`)
-  and answers 404 for any other. `getExampleAppBySlug` in
-  `client/www/lib/examples/server.ts` looks the slug up in `appMetas` before
-  reading its file (`isExampleSlug`). Test
-  `client/www/__tests__/examples.test.ts`.
+  served only the slugs from `generateStaticParams` and looked each slug up
+  in `appMetas` before reading its file. The examples gallery has since been
+  removed (see "Brand"), with this page and its test.
 - PR #92: the self-hosted catch-all redirect in `client/www/next.config.js`
   also leaves `/platform/oauth` alone. The server sends platform OAuth users
   to `/platform/oauth/start`, the consent page, and upstream's list sent it to
@@ -1218,6 +1216,12 @@ project as SidekickDB:
   lines of `self-hosting/README.md` and `.env.example`: "SidekickDB" where the
   product is meant, "upstream" where Instant's hosted service is. Table,
   database, stack and variable names are upstream's.
+- `client/README.md`: title and first lines, and each line that named Instant
+  (the `www/` description, the homepage, the client logs, the publishing steps
+  with `SidekickDB/sidekick` and `sidekick-release-npm.yml`, the feedback app,
+  the questions line pointing at this repository's issues), each with a
+  `SidekickDB:` comment. The `api.instantdb.com` default it describes is not
+  changed yet.
 - `client/packages/*/README.md` of the 17 published packages: a plain-text
   header (package name, one line on the relation to InstantDB) instead of
   Instant's logo, badges and link row; docs links to
@@ -1233,8 +1237,8 @@ project as SidekickDB:
   invited feedback on upstream's Discord now point at this repository's issue
   tracker, and `client/packages/components/src/config.ts` no longer exports
   `discordInviteUrl`, `discordOAuthAppsFeedbackInviteUrl` and
-  `bugsAndQuestionsInviteUrl` (nothing imported them from the package; the
-  dashboard keeps its own copies in `client/www/lib/config.ts`).
+  `bugsAndQuestionsInviteUrl` (nothing imported them from the package);
+  `client/www/lib/config.ts` no longer has its copies either.
   The CLI's "unexpected job type" error (`client/packages/cli/src/old.js`)
   asks for an issue here instead of a message on upstream's Discord.
 - `client/packages/mcp/src/index.ts`: the `learn` tool (`src/learn.ts`)
@@ -1253,10 +1257,45 @@ project as SidekickDB:
   `learn` bullet in `using-llms/page.md` says what it returns. Resolving: keep
   `learn.ts`, the copy and the host swap; write upstream's README changes into
   SidekickDB's text by hand.
+- `client/sandbox/*/README.md` and links in the sandbox, the site and the
+  examples. Rule-driven: the `docs-host` and `repo-link` rules in
+  `scripts/upstream/rename.mjs` cover all of `client/www/`, `client/sandbox/`
+  and `examples/` (`DOCS_HOST_PATHS`) except the files in
+  `DOCS_HOST_PENDING`, which other changes delete or rename; `repo-link`
+  points upstream's repository, `tree/main` and `blob/main` links at
+  `SidekickDB/sidekick` and leaves links to its pull requests, issues and
+  other repositories alone. By hand, each with a `SidekickDB:` comment: the
+  sandbox READMEs show no Instant logo and send questions to this
+  repository's issues instead of Instant's Discord; the sveltekit sandbox's
+  docs card reads "SidekickDB Docs" without Instant's logo; sample addresses
+  are at example.com. On the site: no link to Instant's Discord or X account
+  (`lib/config.ts` invite constants, `components/marketingUi.tsx`,
+  `components/new-landing/Footer.tsx`, `app/tutorial/content.tsx`,
+  `pages/_devtool/index.tsx`, `pages/dash/index.tsx`,
+  `pages/debug-uri/[trace-id]/[span-id].tsx`, `pages/platform/oauth/start.tsx`,
+  `components/dash/OAuthApps.tsx`, where the hosted branch is dropped and the
+  self-hosted text stays), no footer contact address, no `docs.`,
+  `status.instantdb.com` or `/discord` redirects in `next.config.js`, and
+  `next-sitemap.config.js` uses `https://sidekickdb.co`. The examples
+  gallery is removed (`client/www/app/examples/`, `lib/examples/`,
+  `_examples/`, `public/img/showcase/`, `__tests__/examples.test.ts`, its
+  links in the nav, footer and Open Graph preview, and the `/examples?tab=`
+  redirect): its entries linked to Instant's `instant-examples` repository or
+  were third-party tutorials built on Instant's hosted service. If upstream
+  changes these files, keep them deleted. The Open Graph preview shows
+  sidekickdb.co, the permissions demo on the about page uses the origin
+  sidekickdb.co, the admin SDK page's HTTP samples call `$API_URI`, and
+  `examples/stripe-one-off/.env.example` names the SidekickDB dashboard.
+  Not yet changed: default API hosts in code, the "ping us on Discord" texts
+  in hosted-only branches of the dashboard, the dev hosts in
+  `client/sandbox/react-nextjs/README.md`, and the files in
+  `DOCS_HOST_PENDING`. Resolving: keep SidekickDB's links and text; remove a
+  new Instant logo, Discord or X link or instantdb.com link, never invent a
+  URL; drop a path from `DOCS_HOST_PENDING` once its file is gone.
 - `README.md`: the body is SidekickDB's own text. It links to the docs pages
-  in `client/www/app/docs` as served at sidekickdb.co/docs, names
-  self-hosting as the way to get started and credits InstantDB's authors for
-  the design.
+  in `client/www/app/docs` as served at sidekickdb.co/docs and names
+  self-hosting as the way to get started. InstantDB is named only in the
+  attribution line.
 - `client/www/app/layout.tsx` and `client/www/pages/_app.tsx` (`FavIconMeta`)
   link no favicons, touch icons or tiles and set the application name
   "SidekickDB"; Instant's files stay in `public/img/icon` until a SidekickDB
@@ -1279,14 +1318,15 @@ project as SidekickDB:
   hint shows the host of the server's OAuth callback. The two docs links
   (`Schema.tsx`, the devtool help) are relative `/docs/...` links like the
   dashboard's others, the placeholders are at example.com, and the "Join the
-  community" Discord button on an app's home page is hidden when self-hosted.
+  community" Discord button on an app's home page is removed.
   Only the structural edits carry a `SidekickDB:` comment. Left as upstream's:
   identifiers (`type InstantDB` in `Sandbox.tsx`, `InstantIssue`,
   `X-Instant-*`), comments, hosted-only branches and the hosted check in
   `Backups.tsx`. Resolving: keep SidekickDB's text and give a string upstream
   adds to these pages the same treatment; if upstream adds icons back to
   `metadata` or `FavIconMeta`, drop them.
-- `CONTRIBUTING.md`: SidekickDB's own; upstream has none.
+- `CONTRIBUTING.md`: SidekickDB's own; upstream has none. It names upstream
+  only as "upstream", like `SECURITY.md`.
 - PR #61: what `sidekick-cli` and `create-sidekick-app` print.
   `create-sidekick-app/src/utils/title.ts` shows a plain-text title, not
   upstream's logo banner. Printed strings in `client/packages/cli/src` and
@@ -1306,20 +1346,23 @@ project as SidekickDB:
   mention the Python SDK.
 - Docs links in what the CLI and `create-sidekick-app` print and write, the
   headers `platform/src/perms.ts` and `schema.ts` generate (and their tests),
-  the agent rules and the 12 starters under `examples/` point at
+  the MCP server, everything under `client/www/`, `client/sandbox/` and
+  `examples/` except the files in `DOCS_HOST_PENDING` point at
   `https://sidekickdb.co/docs/...` with upstream's path, anchor and `.md`
   suffix. Other instantdb.com links there are removed: "get started for free
   at https://instantdb.com" in `examples/vercel-ai-sdk/src/prompts/system.txt`.
   The `docs-host` rule in `scripts/upstream/rename.mjs` (paths in
   `DOCS_HOST_PATHS`) rewrites such links, so `sync.mjs` applies it to every
   side of a conflict and `check.mjs` to upstream's new lines; any other
-  instantdb.com link in those paths is an `instant-site-link` leftover.
+  instantdb.com link in those paths is an `instant-site-link` leftover, and
+  any `github.com/instantdb/` link `repo-link` does not rewrite an
+  `upstream-repo-link` leftover (the rename tool's `ALLOWLIST` keeps the one
+  upstream pull request cited in `client/packages/cli/src/index.ts`).
   `api.instantdb.com` is a different host and is not touched here. To
   resolve such a leftover, remove the link or name the user's SidekickDB
-  dashboard in words; never invent a URL. If upstream adds a starter that
-  `create-sidekick-app` offers, add it to `DOCS_HOST_PATHS`.
-- `self-hosting/README.md`, `client/README.md`, `server/README.md`: title and
-  first lines.
+  dashboard in words; never invent a URL. A new starter under `examples/` is
+  covered already.
+- `self-hosting/README.md`, `server/README.md`: title and first lines.
 
 **Resolving:** keep SidekickDB's text. When upstream changes what a README
 says (a new API, a new SDK, a changed command), write that change into
@@ -1785,8 +1828,7 @@ instructions.
   `scripts/upstream/check.mjs`.
 - After changing the rules, run `node --test scripts/upstream/*.test.mjs` and
   `node scripts/upstream/normalize-rename.mjs --all --check`. On `main` the
-  second must report no leftovers and no files to change (apart from
-  `client/www/recipes.ts` until its fix merges). CI runs the tests
+  second must report no leftovers and no files to change. CI runs the tests
   (`sidekick-checks.yml`) but not the normalizer check; run that by hand.
 - The old-name check: `scripts/brand/check-old-name.mjs` (run by
   `sidekick-checks.yml`) fails when "instant", in any letter case, appears in a

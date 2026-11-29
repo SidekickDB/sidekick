@@ -37,12 +37,12 @@
       </a>
       <a
         target="_blank"
-        href="https://www.instantdb.com/docs"
+        href="https://sidekickdb.co/docs"
         rel="noopener noreferrer"
         class="border shadow flex flex-col py-8 gap-2 hover:bg-neutral-100 items-center justify-center font-semibold border-neutral-200 rounded"
       >
-        <img src="https://www.instantdb.com/img/icon/logo-512.svg" width={34} alt="InstantDB logo" />
-        Instant Docs
+        <!-- SidekickDB: no Instant logo. -->
+        SidekickDB Docs
       </a>
     </div>
   </div>

@@ -234,7 +234,7 @@ export default function Database() {
               <p className="mt-6 text-base text-gray-500">
                 Instant is{' '}
                 <Link
-                  href="https://github.com/instantdb/instant"
+                  href="https://github.com/SidekickDB/sidekick"
                   className="underline hover:text-gray-700"
                 >
                   100% Open Source
