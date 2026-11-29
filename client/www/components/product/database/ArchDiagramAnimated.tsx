@@ -371,7 +371,7 @@ export function ArchDiagramAnimated() {
                 transition={{ duration: 0.25 }}
               >
                 <span>🎉</span>
-                With Instant
+                With SidekickDB
               </motion.span>
             ) : (
               <motion.span
@@ -397,7 +397,7 @@ export function ArchDiagramAnimated() {
                     fill="white"
                   />
                 </svg>
-                Add Instant
+                Add SidekickDB
               </motion.span>
             )}
           </AnimatePresence>
@@ -456,7 +456,7 @@ export function ArchDiagramAnimated() {
         {/* App screen (always visible) */}
         <AppScreen />
 
-        {/* Instant logo */}
+        {/* Site icon */}
         <AnimatePresence>
           {showInstant && (
             <motion.g
@@ -492,7 +492,7 @@ export function ArchDiagramAnimated() {
           )}
         </AnimatePresence>
 
-        {/* Lines from Instant to App */}
+        {/* Lines from the database to the app */}
         {instantToAppLines.map((d, i) => (
           <path
             key={`instant-line-${i}`}

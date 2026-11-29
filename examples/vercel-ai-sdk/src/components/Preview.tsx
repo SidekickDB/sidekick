@@ -12,7 +12,6 @@ type PreviewProps = {
   onStop?: () => void;
   chatId: string;
   modelId?: string;
-  matchedPrompt?: string;
   expiresAt?: string | number;
 };
 
@@ -23,7 +22,6 @@ export function Preview({
   onStop,
   chatId,
   modelId,
-  matchedPrompt,
   expiresAt,
 }: PreviewProps) {
   const [view, setView] = useState<'preview' | 'code'>(
@@ -242,22 +240,10 @@ export function Preview({
 
       {modelId && (
         <div className="shrink-0 space-y-0.5 border-t bg-[var(--bg)]/50 px-4 py-2 font-mono text-xs text-[var(--muted)]">
+          {/* SidekickDB: no pre-generated model to describe. */}
           <p>
-            <span className="opacity-50">model:</span>{' '}
-            {modelId === 'mock-model' ? 'pre-generated' : modelId}
+            <span className="opacity-50">model:</span> {modelId}
           </p>
-          {modelId === 'mock-model' && matchedPrompt && (
-            <p className="truncate" title={matchedPrompt}>
-              <span className="opacity-50">generated from prompt:</span>{' '}
-              {matchedPrompt}
-            </p>
-          )}
-          {modelId === 'mock-model' && (
-            <p className="opacity-50">
-              Add an OPENAI_API_KEY or ANTHROPIC_API_KEY to your .env to
-              generate with a real model
-            </p>
-          )}
         </div>
       )}
     </div>

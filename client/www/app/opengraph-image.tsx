@@ -7,7 +7,7 @@ export const contentType = 'image/png';
 
 export default async function Image() {
   return generateOgImage({
-    brand: 'instant',
+    brand: 'sidekickdb',
     title: 'The best backend for AI-coded apps',
   });
 }

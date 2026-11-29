@@ -48,7 +48,7 @@ const STEPS: Step[] = [
   {
     title: 'A conflict arises',
     description:
-      'Alyssa paints blue, Louis paints red. Thanks to optimistic updates, both see their own color instantly. In the background their changes are sent over to the server. Now the question is who wins?',
+      'Alyssa paints blue, Louis paints red. Thanks to optimistic updates, both see their own color right away. In the background their changes are sent over to the server. Now the question is who wins?',
     alyssa: { serverUpdate: GRAY, pendingMut: BLUE },
     louis: { serverUpdate: GRAY, pendingMut: RED },
     serverBall: GRAY,
