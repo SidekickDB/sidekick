@@ -89,8 +89,10 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      # Loaded into the local Docker only. Reads the layer cache of the image
-      # release workflow and of earlier runs of this one.
+      # Loaded into the local Docker only. Reads and writes server-ci, the
+      # builder layer cache shared with the e2e and benchmark builds
+      # (mode=max, so the dependency layer is kept), and reads the cache of
+      # the image release workflow.
       - name: Build the server image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -101,9 +103,9 @@ jobs:
           provenance: false
           tags: sidekick-smoke/server:local
           cache-from: |
-            type=gha,scope=two-node-smoke-server
+            type=gha,scope=server-ci
             type=gha,scope=server-amd64
-          cache-to: type=gha,scope=two-node-smoke-server,mode=min
+          cache-to: type=gha,scope=server-ci,mode=max,ignore-error=true
 
       - name: Run the two-node smoke test
         env:

@@ -112,10 +112,14 @@ for (const shell of shells) {
   });
 }
 
-test('the three dependency steps run through the helper, commands unchanged', () => {
-  const runs = dockerfile.match(/^RUN .*clojure .*$/gm);
+// Each clojure command runs through the helper; joined with &&, the first
+// one that still fails ends the RUN with its exit status.
+test('the dependency steps run through the helper, commands unchanged', () => {
+  const runs = dockerfile
+    .replace(/ \\\n\s*/g, ' ')
+    .match(/^RUN .*clojure .*$/gm);
   assert.deepEqual(runs, [
-    'RUN retry clojure -P',
+    'RUN retry clojure -P && retry clojure -P -X:deps && retry clojure -P -T:build',
     'RUN retry clojure -X:deps tree',
     'RUN retry clojure -T:build uber',
   ]);

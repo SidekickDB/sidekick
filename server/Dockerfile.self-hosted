@@ -11,8 +11,8 @@ RUN echo '0c41063a2fefb53a31bc1bc236899955f759c5103dc0495489cdd74bf8f114bb  linu
 RUN chmod +x linux-install.sh
 RUN ./linux-install.sh
 
-# SidekickDB: Maven Central sometimes answers 429 Too Many Requests. The three
-# dependency steps below run up to three times, 30 seconds apart; the last
+# SidekickDB: Maven Central sometimes answers 429 Too Many Requests. Each
+# dependency command below runs up to three times, 30 seconds apart; the last
 # failure fails the build with the command's own exit status. Builder stage
 # only, so the image does not contain it. Tested by
 # scripts/self-hosting/dockerfile-retry.test.mjs.
@@ -38,7 +38,13 @@ EOF
 
 COPY deps.edn .
 
-RUN retry clojure -P
+# SidekickDB: this layer depends only on deps.edn, so it also fetches the
+# tools of the later steps (the CLI's :deps tool for `-X:deps tree`,
+# tools.build for `-T:build uber`). From the layer cache, those steps then
+# fetch nothing.
+RUN retry clojure -P && \
+    retry clojure -P -X:deps && \
+    retry clojure -P -T:build
 
 COPY . .
 
