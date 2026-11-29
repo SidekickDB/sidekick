@@ -26,8 +26,9 @@ Now you can run and test the cli tool!
 <!-- SidekickDB: there is no hosted server; name the one to pull from. -->
 
 ```bash
-# Pull the schema and permissions from your app on a SidekickDB server
-# (set SIDEKICK_CLI_API_URI to its URL first, in the shell or in .env)
+# Pull the schema and permissions from an app on another SidekickDB server
+# (set SIDEKICK_CLI_API_URI to that server and SIDEKICK_APP_ID to its app ID,
+# in the shell or in .env)
 pnpm exec sidekick-cli pull
 
 # Pull the schema and permissions from your app on the local backend
