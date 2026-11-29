@@ -1013,7 +1013,13 @@ export function compareVersionsKeys(before, after) {
   const unscoped = (keys) =>
     new Set([...keys].map((k) => k.replace(/ @[a-z]+\//, " ")));
   const afterKeys = unscoped(after);
-  const beforeKeys = unscoped(before);
+  // A file SidekickDB moved (PATH_RENAMES) keeps its keys at the new path.
+  const beforeKeys = new Set(
+    [...unscoped(before)].map((k) => {
+      const at = k.indexOf(" ");
+      return renamePath(k.slice(0, at)) + k.slice(at);
+    }),
+  );
   for (const k of after) {
     if (k.includes(" @instantdb/"))
       failures.push(
