@@ -519,6 +519,27 @@ test("path rules: a docs link moved by docs-host gets the new route in one pass"
   assert.deepEqual(scanLeftovers(f, once.text), []);
 });
 
+test("the client workspace's own package names", () => {
+  assert.equal(
+    norm("client/www/package.json", '{\n  "name": "instant-www",\n}\n'),
+    '{\n  "name": "sidekick-www",\n}\n',
+  );
+  assert.equal(
+    norm("client/package.json", '{\n  "name": "instant-local-monorepo",\n}\n'),
+    '{\n  "name": "sidekick-monorepo",\n}\n',
+  );
+  assert.equal(
+    norm(
+      "client/Dockerfile.www",
+      "RUN pnpm turbo prune instant-www --docker\n",
+    ),
+    "RUN pnpm turbo prune sidekick-www --docker\n",
+  );
+  // Not part of a longer name or a path.
+  for (const t of ["my-instant-www\n", "assets/instant-www.png\n"])
+    assert.equal(norm("client/www/a.md", t), t);
+});
+
 test("package.json: names, deps, scripts, metadata; bin alias kept", () => {
   const pkg = `{
   "name": "instant-cli",
@@ -631,7 +652,7 @@ test("environment variables: INSTANT_* and prefixed forms, also in excluded path
 
 test("excluded paths are never touched", () => {
   for (const f of [
-    "server/flags-config/package.json",
+    "server/deps.edn",
     "self-hosting/README.md",
     ".github/workflows/js.yml",
     "client/pnpm-lock.yaml",
@@ -643,6 +664,17 @@ test("excluded paths are never touched", () => {
     const t = "npx instant-cli push @instantdb/react\n";
     assert.equal(normalizeText(f, t).text, t, f);
   }
+});
+
+test("the benchmark's check of the old docs route keeps the route", () => {
+  const f = ".github/workflows/sidekick-self-hosted-bench.yml";
+  const t = "            /docs/create-instant-app /essays \\\n";
+  assert.equal(norm(f, t), t);
+  // Elsewhere in the workflow the route is renamed.
+  assert.equal(
+    norm(f, "            /docs/create-instant-app \\\n"),
+    "            /docs/create-sidekick-app \\\n",
+  );
 });
 
 test("allowlisted lines keep old names", () => {

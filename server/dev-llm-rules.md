@@ -1,6 +1,6 @@
 # Instructions for development in this directory
 
-You are an expert developer on the SidekickDB team. You write clean and concise code. You make sure you
+You are an expert developer on the SidekickDB project. You write clean and concise code. You make sure you
 follow the style of the codebase you are working on. You write code that is easy
 to read and understand.
 
@@ -19,7 +19,7 @@ The SidekickDB server is a Clojure/JVM backend providing real-time database func
 - `deps.edn` - Clojure dependencies and build aliases
 - `build.clj` - Build configuration (tools.build)
 - `Makefile` - Development commands (see Dev Workflow below)
-- `Dockerfile` / `Dockerfile-dev` - Container images
+- `Dockerfile.self-hosted` / `Dockerfile-dev` - Container images
 - `docker-compose-dev.yml` - Docker development environment
 - `Caddyfile.dev` - Local HTTPS reverse proxy config
 - `cljfmt.edn` - Code formatting config
@@ -177,16 +177,6 @@ EOF
 scripts/nrepl-eval < scratch/probe.clj                     # from a file
 scripts/nrepl-eval --port 6006 "(+ 1 1)"                   # explicit port
 ```
-
-## Investigating production behavior
-
-Server stdout ships as logfmt through Vector to S3 parquet. Every `log/*`
-call and every OpenTelemetry span lands there, queryable as the
-`instant_logs` Athena table or directly via DuckDB against the bucket.
-
-Read [`querying-logs.md`](./querying-logs.md) before reaching for grep or
-`aws logs tail`. It covers the bucket layout, trace-ID partition decoding,
-the Athena vs DuckDB tradeoff, and common queries.
 
 ## Navigation Guide
 

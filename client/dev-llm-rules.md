@@ -1,18 +1,18 @@
 # Instructions for development in this directory
 
-You are an expert developer on the InstantDB team. You write clean and concise code. You make sure you
+You are an expert developer on the SidekickDB project. You write clean and concise code. You make sure you
 follow the style of the codebase you are working on. You write code that is easy
 to read and understand.
 
-# About InstantDB aka Instant
+# About SidekickDB
 
-Instant is a client-side database (Modern Firebase) with built-in queries, transactions, auth, permissions, storage, real-time, and offline support.
+SidekickDB is a client-side database (Modern Firebase) with built-in queries, transactions, auth, permissions, storage, real-time, and offline support.
 
-# InstantDB Client Directory Layout
+# SidekickDB Client Directory Layout
 
 ## Overview
 
-The client directory is a pnpm monorepo managed with Turbo. It contains the InstantDB client SDKs, a Next.js web application (instantdb.com), and development sandboxes.
+The client directory is a pnpm monorepo managed with Turbo. It contains the SidekickDB client SDKs, a Next.js web application (the dashboard and docs), and development sandboxes.
 
 ## Root Configuration
 
@@ -41,17 +41,17 @@ The client directory is a pnpm monorepo managed with Turbo. It contains the Inst
 
 ### Tools and Utilities
 
-- **`admin/`** (`@sidekickdb/admin`) - Server-side admin SDK for backend access to Instant.
+- **`admin/`** (`@sidekickdb/admin`) - Server-side admin SDK for backend access to SidekickDB.
 - **`platform/`** (`@sidekickdb/platform`) - Platform package for managing apps, schemas, permissions, and migrations. Used by CLI and internal tools.
 - **`cli/`** (`@sidekickdb/cli`) - Command-line tool for project init, schema management, and config.
-- **`create-sidekick-app/`** (`create-sidekick-app`) - Scaffolding tool for new Instant projects.
+- **`create-sidekick-app/`** (`create-sidekick-app`) - Scaffolding tool for new SidekickDB projects.
 - **`components/`** (`@sidekickdb/components`) - Reusable UI components including the database Explorer (Monaco Editor, dnd-kit, Radix UI).
-- **`mcp/`** (`@sidekickdb/mcp`) - MCP server enabling AI assistants to manage Instant apps.
+- **`mcp/`** (`@sidekickdb/mcp`) - MCP server enabling AI assistants to manage SidekickDB apps.
 - **`resumable-stream/`** (`@sidekickdb/resumable-stream`) - Drop-in replacement for Vercel's resumable-stream for Next.js streaming.
 
 ## Web Application (`/www/`)
 
-Next.js 15+ app serving instantdb.com (dashboard, docs, marketing).
+Next.js 15+ app serving the SidekickDB dashboard and docs.
 
 ### Pages (`/www/pages/`)
 
@@ -89,7 +89,6 @@ Next.js 15+ app serving instantdb.com (dashboard, docs, marketing).
 - **`markdoc/`** - Custom Markdoc rendering config
 - **`styles/`** - Global styles and Tailwind config
 - **`scripts/`** - Build scripts (`gen-llm-rules.ts`, `gen-md-docs.ts`, `index-docs.ts`)
-- **`_examples/`** - Example code content
 - **`data/tutorial-snippets/`** - Tutorial code snippets
 - **`public/`** - Static assets (images, fonts, marketing assets, LLM rules)
 

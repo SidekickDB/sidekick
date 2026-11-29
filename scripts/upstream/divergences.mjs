@@ -43,6 +43,20 @@ for (const f of DIVERGENCE_FILES) {
 const SPLIT = {
   1: (file) => (file.startsWith(".github/") ? "ci-lockdown" : "own-fixes"),
   14: (file) => (file.startsWith("self-hosting/") ? "selfhost" : "dashboard"),
+  // Deletes upstream's hosting, and also renames the workspace names and
+  // brands the agent rules and self-hosting guides.
+  152: (file) =>
+    /^(client\/(package\.json|www\/package\.json|Dockerfile\.www)|examples\/[^/]+\/pnpm-lock\.yaml)$/.test(
+      file,
+    )
+      ? "rename"
+      : file === "server/dev-postgres/Makefile"
+        ? "selfhost"
+        : /^((client\/|server\/)?dev-llm-rules\.md|Makefile|dev-llm-docs\/.*|self-hosting\/(UPGRADE_DB\.md|README\.md|\.env\.example))$/.test(
+            file,
+          )
+        ? "brand"
+        : "removed-hosting",
 };
 
 /**

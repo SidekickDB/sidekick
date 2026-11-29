@@ -49,24 +49,84 @@ import {
 // Workflow lockdown
 
 // Jobs that must stay disabled (job-level `if:` starting with `false`).
-export const DISABLED_JOBS = {
-  "clojure.yml": ["publish-image", "publish-eb"],
+export const DISABLED_JOBS = {};
+
+// Steps inside enabled jobs that must stay disabled.
+export const DISABLED_STEPS = {};
+
+// Instant's own deploys and services, deleted from SidekickDB. A sync that
+// brings one back (upstream changed it, the merge kept it) fails.
+export const REMOVED_WORKFLOWS = [
+  "publish-self-hosted-images.yml",
+  "sync-instant-skills.yml",
+];
+export const REMOVED_ACTIONS = [".github/actions/elastic-beanstalk"];
+export const REMOVED_JOBS = {
+  "clojure.yml": ["vector-test", "publish-image", "publish-eb"],
   "js.yml": [
-    "publish-docs",
     "deploy-remote-mcp",
+    "publish-docs",
     "publish-experimental-package",
     "publish-packages",
     "vercel-preview",
     "vercel-prod-deploy",
     "vercel-staging-deploy",
   ],
-  "publish-self-hosted-images.yml": ["build", "publish"],
-  "sync-instant-skills.yml": ["sync"],
 };
+// Files and directories (trailing slash) of upstream's own deploys and
+// hosting, deleted from SidekickDB. A tracked file there fails, also one
+// upstream adds after the deletion.
+export const REMOVED_PATHS = [
+  "client/Dockerfile.mcp",
+  "client/fly.toml",
+  "client/packages/cli/pnpm-lock.yaml",
+  "server/.ebextensions/",
+  "server/.elasticbeanstalk/",
+  "server/.platform/",
+  "server/Dockerfile",
+  "server/athena/",
+  "server/config/ecr/",
+  "server/docker-compose.yml",
+  "server/flags-config/",
+  "server/infra/",
+  "server/refinery/",
+  "server/scripts/aws_tunnel.sh",
+  "server/scripts/deploy_jvm_autoscaling.clj",
+  "server/scripts/eb_deploy.clj",
+  "server/scripts/export.sh",
+  "server/scripts/export/",
+  "server/scripts/host-diagnostics.md",
+  "server/scripts/host_diagnostics.py",
+  "server/scripts/install_host_diagnostics.sh",
+  "server/scripts/jmc_tunnel.sh",
+  "server/scripts/manual_deploy.sh",
+  "server/scripts/mirror_vector.sh",
+  "server/scripts/prod_connection_string.sh",
+  "server/scripts/prod_ssh.sh",
+  "server/scripts/prod_tunnel.sh",
+  "server/scripts/tail_web.sh",
+  "server/scripts/tests/",
+  "server/vector.yaml",
+];
 
-// Steps inside enabled jobs that must stay disabled.
-export const DISABLED_STEPS = {
-  "clojure.yml": [["detect_changes", "Fetch timings"]],
+/** Tracked files under a REMOVED_PATHS entry, as failures. */
+export function removedPathFindings(files, removed = REMOVED_PATHS) {
+  return files
+    .filter((f) =>
+      removed.some((r) => (r.endsWith("/") ? f.startsWith(r) : f === r)),
+    )
+    .map(
+      (f) =>
+        `${f}: deleted from SidekickDB (upstream's own deploys and hosting); delete it again`,
+    );
+}
+
+export const REMOVED_STEPS = {
+  "clojure.yml": [
+    ["detect_changes", "Fetch timings"],
+    ["clj-check", "Get timings"],
+    ["lint", "Test host diagnostics"],
+  ],
 };
 
 // Steps that may run only behind the network guard (PR #9). Each must be
@@ -96,10 +156,7 @@ export const GUARDED_SCRIPTS = [
 ];
 
 // Workflows whose only trigger may be workflow_dispatch.
-export const DISPATCH_ONLY = [
-  "publish-self-hosted-images.yml",
-  "sync-instant-skills.yml",
-];
+export const DISPATCH_ONLY = [];
 
 // Only image names or a quoted variable may follow, so `|| true` and the like
 // cannot turn the check off.
@@ -598,13 +655,23 @@ function union(a, b, key = (x) => JSON.stringify(x)) {
   return [...out.values()];
 }
 
-export function checkWorkflows(root, learned = { jobs: {}, steps: {} }) {
+export function checkWorkflows(
+  root,
+  learned = { jobs: {}, steps: {} },
+  { dispatchOnly = DISPATCH_ONLY } = {},
+) {
   const failures = [];
   const warnings = [];
   const dir = path.join(root, ".github/workflows");
   const files = fs.existsSync(dir)
     ? fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))
     : [];
+  for (const f of REMOVED_WORKFLOWS.filter((f) => files.includes(f)))
+    failures.push(
+      `.github/workflows/${f}: deleted from SidekickDB (Instant's own service); delete it again`,
+    );
+  for (const a of REMOVED_ACTIONS.filter((a) => fs.existsSync(path.join(root, a))))
+    failures.push(`${a}: deleted from SidekickDB (Instant's own deploy); delete it again`);
   for (const f of Object.keys(DISABLED_JOBS)) {
     if (!files.includes(f))
       warnings.push(
@@ -674,7 +741,21 @@ export function checkWorkflows(root, learned = { jobs: {}, steps: {} }) {
       if (t === "workflow_run")
         warnings.push(`${rel}: has a workflow_run trigger, review it`);
     }
-    if (DISPATCH_ONLY.includes(f)) {
+    for (const name of REMOVED_JOBS[f] || [])
+      if (jobs.some((x) => x.name === name))
+        failures.push(
+          `${rel}: job "${name}" is deleted from SidekickDB (Instant's own service); delete it again`,
+        );
+    for (const [jobName, stepName] of REMOVED_STEPS[f] || [])
+      if (
+        jobs
+          .find((x) => x.name === jobName)
+          ?.steps.some((x) => x.name === stepName)
+      )
+        failures.push(
+          `${rel}: step "${stepName}" in job "${jobName}" is deleted from SidekickDB (Instant's timings app or hosting); delete it again`,
+        );
+    if (dispatchOnly.includes(f)) {
       const extra = triggers.filter((t) => t !== "workflow_dispatch");
       if (extra.length)
         failures.push(
@@ -683,6 +764,7 @@ export function checkWorkflows(root, learned = { jobs: {}, steps: {} }) {
     }
     for (const name of union(DISABLED_JOBS[f], learned.jobs[f])) {
       const j = jobs.find((x) => x.name === name);
+      if (!j && (REMOVED_JOBS[f] || []).includes(name)) continue;
       if (!j)
         warnings.push(
           `${rel}: expected disabled job "${name}" not found (renamed upstream?)`,
@@ -698,6 +780,13 @@ export function checkWorkflows(root, learned = { jobs: {}, steps: {} }) {
     )) {
       const j = jobs.find((x) => x.name === jobName);
       const s = j?.steps.find((x) => x.name === stepName);
+      if (
+        !s &&
+        (REMOVED_STEPS[f] || []).some(
+          ([a, b]) => a === jobName && b === stepName,
+        )
+      )
+        continue;
       if (!s)
         warnings.push(
           `${rel}: expected disabled step "${stepName}" in job "${jobName}" not found`,
@@ -1095,6 +1184,11 @@ export function runChecks({
   }
 
   failures.push(...checkLlmRules(root));
+  failures.push(
+    ...removedPathFindings(
+      lines(git(["ls-files", "-z"], { cwd: root }).replace(/\0/g, "\n")),
+    ),
+  );
   failures.push(...[...new Set(checkOldPaths(root))]);
   failures.push(...checkPgSettings(root));
 

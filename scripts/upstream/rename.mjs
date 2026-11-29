@@ -66,7 +66,7 @@ function vendoredHint(name) {
 
 // Directory prefixes, relative to the repository root, with trailing slash.
 export const EXCLUDED_DIRS = [
-  "server/", // includes server/flags-config
+  "server/",
   "self-hosting/",
   ".github/",
   "scripts/upstream/", // this tooling names the old identifiers on purpose
@@ -442,6 +442,12 @@ export const ALLOWLIST = [
     /^\s*"instant-cli": "bin\/index\.js"/,
     "instant-cli binary alias",
   ],
+  // The benchmark checks that the old docs route is gone.
+  [
+    ".github/workflows/sidekick-self-hosted-bench.yml",
+    /^\s+\/docs\/create-instant-app \/essays \\\s*$/,
+    "old route expected to 404",
+  ],
   // A code comment citing the upstream pull request that explains the hack.
   [
     "client/packages/cli/src/index.ts",
@@ -727,7 +733,13 @@ const COMMON_RULES = [
     re: /\b(npm|pnpm|yarn|bun) (create|init) instant-app\b/g,
     to: "$1 $2 sidekick-app",
   },
-
+  {
+    id: "workspace-name",
+    // The client workspace's own, unpublished package names: the dashboard
+    // and site (client/www) and the workspace root (client/package.json).
+    re: /(?<![\w@/.-])instant-(www|local-monorepo)(?![\w-])/g,
+    to: (_m, name) => (name === "www" ? "sidekick-www" : "sidekick-monorepo"),
+  },
   {
     id: "docs-host",
     // Docs links in what the CLI and create-sidekick-app print and write, the
@@ -895,6 +907,8 @@ const TRIGGER = new RegExp(
     "instantdb",
     "instant-cli",
     "instant-app",
+    "instant-www",
+    "instant-local-monorepo",
     "// Instant app",
     "INSTANT_",
     String.raw`instant[.;/\\\s]`,

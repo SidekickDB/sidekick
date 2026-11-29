@@ -21,7 +21,7 @@ COPY --from=dependencies /monorepo/node_modules ./node_modules
 
 COPY . .
 RUN corepack enable pnpm;
-RUN pnpm turbo prune instant-www --docker
+RUN pnpm turbo prune sidekick-www --docker
 
 FROM node:${NODE_VERSION} AS builder
 WORKDIR /monorepo
@@ -59,7 +59,7 @@ COPY --from=builder /monorepo/www/.next/standalone ./
 # Copy static assets and public files
 COPY --from=builder /monorepo/www/.next/static ./www/.next/static
 # SidekickDB: only the public files the dashboard and the docs load. The rest of
-# public/ is Instant's website (marketing images, Instant's icons, the
+# public/ is upstream's website (marketing images, its icons, the
 # sitemap). A new file the dashboard loads must be
 # added here, and its folder to selfHostedStaticDirs in www/next.config.js.
 # docs, docs.md and llm-rules are written by the build (prebuild), llms.txt and
@@ -67,6 +67,9 @@ COPY --from=builder /monorepo/www/.next/static ./www/.next/static
 COPY --from=builder /monorepo/www/public/fonts ./www/public/fonts
 COPY --from=builder /monorepo/www/public/img/docs ./www/public/img/docs
 COPY --from=builder /monorepo/www/public/img/*.svg ./www/public/img/
+# SidekickDB: the favicons, touch icons and tiles that pages/_app.tsx and
+# app/layout.tsx link (SidekickDB's mark), not the rest of img/icon.
+COPY --from=builder /monorepo/www/public/img/icon/favicon-* /monorepo/www/public/img/icon/apple-touch-icon-* /monorepo/www/public/img/icon/mstile-* ./www/public/img/icon/
 COPY --from=builder /monorepo/www/public/docs ./www/public/docs
 COPY --from=builder /monorepo/www/public/llm-rules ./www/public/llm-rules
 # SidekickDB: the code editor (Monaco and the @sidekickdb/core types), written by
