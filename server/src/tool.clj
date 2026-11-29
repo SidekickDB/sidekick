@@ -148,26 +148,26 @@
     (.append s "}")
     (.toString s)))
 
-;; ISN is a Clojure deftype in instant.isn; we can't :import it here because
-;; tool.clj loads before instant.isn. Check by class name instead.
+;; ISN is a Clojure deftype in sidekick.isn; we can't :import it here because
+;; tool.clj loads before sidekick.isn. Check by class name instead.
 (defn isn?
   [v]
   (and (some? v)
-       (= "instant.isn.ISN" (.getName ^Class (class v)))))
+       (= "sidekick.isn.ISN" (.getName ^Class (class v)))))
 
 (defn webhook-attempt?
   [v]
   (and (some? v)
-       (= "instant.webhook_sender.WebhookAttempt" (.getName ^Class (class v)))))
+       (= "sidekick.webhook_sender.WebhookAttempt" (.getName ^Class (class v)))))
 
-;; Delegate to the reflection-free version in instant.jdbc.sql. tool.clj can't
-;; :import ISN (loaded before instant.isn) and can't :require instant.jdbc.sql
+;; Delegate to the reflection-free version in sidekick.jdbc.sql. tool.clj can't
+;; :import ISN (loaded before sidekick.isn) and can't :require sidekick.jdbc.sql
 ;; eagerly for the same reason, so resolve at first call.
 (def ^:private sql-isn->composite-str
-  (delay (requiring-resolve 'instant.jdbc.sql/isn->composite-str)))
+  (delay (requiring-resolve 'sidekick.jdbc.sql/isn->composite-str)))
 
 (def ^:private sql-webhook-attempt->composite-str
-  (delay (requiring-resolve 'instant.jdbc.sql/webhook-attempt->composite-str)))
+  (delay (requiring-resolve 'sidekick.jdbc.sql/webhook-attempt->composite-str)))
 
 (defn isn->composite-str
   "Serializes an ISN as the Postgres composite literal (slot_num,lsn)."
@@ -442,7 +442,7 @@
 
    (start-portal!)
    ;; all tap> calls will be sent to portal
-   (tap> @instant.reactive.store/store)
+   (tap> @sidekick.reactive.store/store)
 
    For a guide, see:
    https://www.youtube.com/watch?v=Tj-iyDo3bq0"
@@ -492,8 +492,8 @@
                          slurp
                          clojure.edn/read-string
                          :database-cluster-id)
-         rds-cluster-id->db-config# (requiring-resolve 'instant.aurora-config/rds-cluster-id->db-config)
-         start-pool# (requiring-resolve 'instant.jdbc.aurora/start-pool)
+         rds-cluster-id->db-config# (requiring-resolve 'sidekick.aurora-config/rds-cluster-id->db-config)
+         start-pool# (requiring-resolve 'sidekick.jdbc.aurora/start-pool)
          application-name# (uri/query-encode (.getHostName (InetAddress/getLocalHost)))]
      (with-open [~conn-name ^HikariDataSource (start-pool# 1 (rds-cluster-id->db-config# cluster-id# application-name#))]
        ~@body)))

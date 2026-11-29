@@ -129,7 +129,7 @@ every package is already published fails and asks for a version bump.
 - Plain `vX.Y.Z` only, no `-next.0` or other suffix, and above `v0.22.75`. The
   server decides which protocol features a client gets from the core package
   version it reports in the session's `versions` map
-  (`server/src/instant/reactive/session.clj`) and cannot parse suffixed
+  (`server/src/sidekick/reactive/session.clj`) and cannot parse suffixed
   versions, so such clients silently lose batched messages, skip-attrs and
   presence patches. `scripts/sidekick-release-npm.mjs`
   refuses other versions.
@@ -137,8 +137,8 @@ every package is already published fails and asks for a version bump.
   SidekickDB's and does not follow upstream's version: at an upstream sync,
   keep SidekickDB's value.
 - The version must stay above every minimum the server compares client
-  versions against (`server/src/instant/reactive/session.clj` and
-  `cli-min-version` in `server/src/instant/dash/routes.clj`). An upstream sync
+  versions against (`server/src/sidekick/reactive/session.clj` and
+  `cli-min-version` in `server/src/sidekick/dash/routes.clj`). An upstream sync
   can raise one. `scripts/sidekick-release-npm.test.mjs` reads them from the
   server source and fails if the checked-in version is not above all of them;
   the release workflow runs that test before it builds, and

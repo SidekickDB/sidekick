@@ -53,8 +53,8 @@ export const RELEASE_ENVIRONMENT = "npm-release";
 
 // The server turns protocol features on by comparing the core package version
 // the client reports (session `versions` map) against fixed minimums, and its parser only
-// accepts `x.y.z` or `x.y.z-dev` (server/src/instant/reactive/session.clj,
-// server/src/instant/util/semver.clj). A lower or unparseable version
+// accepts `x.y.z` or `x.y.z-dev` (server/src/sidekick/reactive/session.clj,
+// server/src/sidekick/util/semver.clj). A lower or unparseable version
 // silently drops batch-messages, skip-attrs and patch-presence, so SidekickDB
 // keeps upstream's numbering and releases plain versions above this floor.
 export const SERVER_FEATURE_FLOOR = [0, 22, 75];
@@ -93,12 +93,12 @@ export function readVersion(clientDir = CLIENT_DIR) {
 // the server's version minimums above it without touching version.ts.
 // scripts/upstream/check.mjs runs checkServerMinimums on every sync.
 export const SERVER_MIN_VERSION_FILES = [
-  "server/src/instant/reactive/session.clj",
-  "server/src/instant/dash/routes.clj",
+  "server/src/sidekick/reactive/session.clj",
+  "server/src/sidekick/dash/routes.clj",
 ];
 
 // The server ties no meaning to a minimum's name, so every version string
-// literal in these files (what instant.util.semver accepts: x.y.z, optional
+// literal in these files (what sidekick.util.semver accepts: x.y.z, optional
 // v and -dev) counts as a minimum, whatever form holds it. Comments and
 // character literals are skipped. A file with no version literal is an error.
 // Not seen: a minimum assembled at runtime, written as a version map by

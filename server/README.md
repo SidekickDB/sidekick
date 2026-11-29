@@ -99,7 +99,7 @@ Run `sudo caddy trust` to allow caddy to add its cert to your keychain.
 
 Run `caddy run --config Caddyfile.dev`
 
-In `src/instant/config.clj`, change `server-origin` to
+In `src/sidekick/config.clj`, change `server-origin` to
 
 ```
 https://dev.instantdb.com:9888
@@ -125,7 +125,7 @@ Run `./scripts/install_dev_certs.sh`
 
 After that, certs from `dev-resources/certs` will be picked up by server automatically.
 
-In `src/instant/config.clj`, change `server-origin` to
+In `src/sidekick/config.clj`, change `server-origin` to
 
 ```
 https://dev.instantdb.com:8889
@@ -135,7 +135,7 @@ Server https address is https://dev.instantdb.com:8889
 
 # Config
 
-If you want to make any changes to your configuration, update the `resources/config/override.edn` file that was created when you ran `make docker-compose` or `make bootstrap-oss`. `src/instant/config_edn.clj` has a spec that describes the data for the file, or you can look at `resources/config/dev.edn` for an example.
+If you want to make any changes to your configuration, update the `resources/config/override.edn` file that was created when you ran `make docker-compose` or `make bootstrap-oss`. `src/sidekick/config_edn.clj` has a spec that describes the data for the file, or you can look at `resources/config/dev.edn` for an example.
 
 # Questions?
 
