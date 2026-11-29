@@ -521,7 +521,7 @@ export const ALLOWLIST = [
     "one-time migration: old debug flag",
   ],
   [
-    "client/packages/react/src/next-ssr/getUserFromInstantCookie.ts",
+    "client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts",
     /^\s*const oldName = 'instant_user_' \+ appId;\s*$/,
     "one-time migration: old auth cookie",
   ],

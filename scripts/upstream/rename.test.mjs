@@ -878,7 +878,7 @@ test("storage names: databases, keys, cookie, flags and globals", () => {
     [
       "client/packages/core/src/utils/flags.ts",
       "  instantLogs = !!window.localStorage.getItem('__instantLogging');\n",
-      "  instantLogs = !!window.localStorage.getItem('__sidekickLogging');\n",
+      "  sidekickLogs = !!window.localStorage.getItem('__sidekickLogging');\n",
     ],
     [
       "client/www/lib/config.ts",
@@ -902,7 +902,7 @@ test("storage names: databases, keys, cookie, flags and globals", () => {
   for (const [file, t] of [
     ["server/src/instant/model/instant_user.clj", "from instant_user_refresh_tokens\n"],
     ["client/www/a.ts", "const x = my_instant_${y};\n"],
-    ["client/www/a.ts", "const instantLogs = 1;\n"],
+    ["client/www/a.ts", "const x = instant_logs;\n"],
     ["client/www/a.ts", "select * from instant_user_refresh_tokens;\n"],
   ])
     assert.equal(norm(file, t), t, file);
@@ -920,7 +920,7 @@ test("storage names: the one-time migration lines keep the old names", () => {
     ],
     ["client/packages/core/src/utils/flags.ts", "    const oldKey = '__instantLogging';\n"],
     [
-      "client/packages/react/src/next-ssr/getUserFromInstantCookie.ts",
+      "client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts",
       "  const oldName = 'instant_user_' + appId;\n",
     ],
     [
@@ -1051,8 +1051,6 @@ test("SDK identifiers: what stays", () => {
     "return dateStrToInstant(s) ?? zonedDateTimeStrToInstant(s);",
     // The product name on its own.
     "Built on InstantDB's engine; type InstantDB = any;",
-    // Globals and storage keys (the storage card's).
-    "globalThis.__instantDbStore; localStorage.getItem('__instantLogging');",
     // Upper case and environment variables are other rules'.
     "INSTANTLY",
   ])

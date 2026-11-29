@@ -42,7 +42,7 @@ done-text | server/** | @instantdb/[a-z-]+ | wire | server/flags-config and serv
 ## migrations: card "Remove Instant: empty the gate allowlist to the permanent exceptions"
 text | client/packages/core/src/IndexedDBStorage.ts | `instant_\$\{appId\}_\$\{v\}` | migrations | one-time migration: the IndexedDB name of earlier releases
 text | client/packages/core/src/createRouteHandler.ts | `instant_user_\$\{appId\}` | migrations | one-time migration: the auth cookie of earlier releases, expired
-text | client/packages/react/src/next-ssr/getUserFromInstantCookie.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, moved
+text | client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, moved
 text | client/packages/admin/src/index.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, read
 text | client/packages/core/src/utils/flags.ts | '__instantLogging' | migrations | one-time migration: the debug flag of earlier releases
 text | client/packages/components/src/components/explorer/query-inspector.tsx | '__instant:' | migrations | one-time migration: the explorer keys of earlier releases
@@ -71,7 +71,6 @@ text | client/packages/** | - | SDK types and config files | identifiers, global
 text | ** | [a-z0-9.-]*instantdb\.com | visible text | hosts
 text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to upstream repositories
 text | client/www/** | - | visible text | dashboard, site and docs
-text | client/sandbox/** | - | visible text | sandbox apps
 
 ## paths: card "Remove Instant: paths, Instant-only infrastructure and leftovers"
 text | .github/** | - | paths | Instant-only workflows, action and image names
