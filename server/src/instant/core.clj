@@ -200,9 +200,9 @@
       ;; `add-security-headers`.
       (some-> (handler request)
               (update :headers merge
-                      {"X-Instant-Server-Hostname" @config/hostname
-                       "X-Instant-Server-Port" (str (config/get-server-port))
-                       "Access-Control-Expose-Headers" "X-Instant-Server-Hostname, X-Instant-Server-Port"})))))
+                      {"X-Sidekick-Server-Hostname" @config/hostname
+                       "X-Sidekick-Server-Port" (str (config/get-server-port))
+                       "Access-Control-Expose-Headers" "X-Sidekick-Server-Hostname, X-Sidekick-Server-Port"})))))
 
 (defn not-found [_req]
   (response/not-found {:message "Oops! We couldn't match this route."}))
