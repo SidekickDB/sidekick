@@ -84,7 +84,7 @@ function _defaultHandlerWithSchema() {
 // ---------- Without a schema ----------
 
 function _typedRecordNoSchemaCreate() {
-  // Helpers default to InstantUnknownSchema when no schema is given.
+  // Helpers default to SidekickUnknownSchema when no schema is given.
   const { typedHandlers } = Webhooks.helpers();
   typedHandlers('$users', 'create', (record) => {
     type Namespace = typeof record.namespace;

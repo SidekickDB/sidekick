@@ -8,11 +8,11 @@ import chalk from 'chalk';
 import stripAnsi from 'strip-ansi';
 
 // Hack to prevent using @sidekickdb/core as a dependency for cli
-type InstantDBAttr = Parameters<typeof convertTxSteps>[1][0];
+type SidekickDBAttr = Parameters<typeof convertTxSteps>[1][0];
 
 const renderLinkUpdate = (
   tx: MigrationTxTypes['update-attr'],
-  possiblePrevAttrs?: InstantDBAttr[],
+  possiblePrevAttrs?: SidekickDBAttr[],
 ): string => {
   if (tx.partialAttr['value-type'] !== 'ref') {
     throw new Error('Invalid value type for link update');
@@ -181,7 +181,7 @@ const isRename = (step: MigrationTxSpecific<'update-attr'>) => {
 
 export const renderSchemaPlan = (
   planSteps: SuperMigrationTx[],
-  prevAttrs?: InstantDBAttr[],
+  prevAttrs?: SidekickDBAttr[],
 ): string[] => {
   const result: string[] = [];
 

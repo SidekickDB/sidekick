@@ -4,8 +4,8 @@ import { TokenContext } from '@/lib/contexts';
 import { jsonFetch } from '@/lib/fetch';
 import { useContext, useState } from 'react';
 import { loadStripe } from '@stripe/stripe-js/pure';
-import { messageFromInstantError } from '@/lib/errors';
-import { InstantIssue } from '@sidekickdb/core';
+import { messageFromSidekickError } from '@/lib/errors';
+import { SidekickIssue } from '@sidekickdb/core';
 import { errorToast } from '@/lib/toast';
 import { friendlyUsage, GB_1, GB_10, GB_250, ProgressBar } from '../Billing';
 import { useFetchedDash } from '../MainDashLayout';
@@ -43,7 +43,7 @@ async function createPortalSession(orgId: string, token: string) {
     })
     .catch((err) => {
       const message =
-        messageFromInstantError(err as InstantIssue) || stripeErrorMessage();
+        messageFromSidekickError(err as SidekickIssue) || stripeErrorMessage();
       const friendlyMessage = friendlyErrorMessage('dash-billing', message);
       errorToast(friendlyMessage);
       console.error(err);
@@ -70,7 +70,7 @@ async function createCheckoutSession(orgId: string, token: string) {
     })
     .catch((err) => {
       const message =
-        messageFromInstantError(err as InstantIssue) || stripeErrorMessage();
+        messageFromSidekickError(err as SidekickIssue) || stripeErrorMessage();
       const friendlyMessage = friendlyErrorMessage('dash-billing', message);
       errorToast(friendlyMessage);
       console.error(err);
@@ -129,7 +129,7 @@ export const OrgBilling = () => {
       ]);
     } catch (err) {
       const message =
-        messageFromInstantError(err as InstantIssue) ||
+        messageFromSidekickError(err as SidekickIssue) ||
         'Failed to activate the included Startup plan.';
       errorToast(friendlyErrorMessage('dash-billing', message));
     } finally {

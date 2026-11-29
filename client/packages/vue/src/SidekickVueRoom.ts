@@ -2,17 +2,23 @@ import {
   type PresenceOpts,
   type PresenceResponse,
   type RoomSchemaShape,
-  InstantCoreDatabase,
-  InstantSchemaDef,
+  SidekickCoreDatabase,
+  SidekickSchemaDef,
 } from '@sidekickdb/core';
+
+import { shallowRef, watchEffect, toValue } from 'vue';
+import type { Ref, ShallowRef, MaybeRefOrGetter, ComputedRef } from 'vue';
+
+import { tryOnScopeDispose } from './utils.js';
 
 // ------
 // Types
 
-export type PresenceHandle<
-  PresenceShape,
-  Keys extends keyof PresenceShape,
-> = PresenceResponse<PresenceShape, Keys> & {
+export type PresenceHandle<PresenceShape, Keys extends keyof PresenceShape> = {
+  [K in keyof PresenceResponse<PresenceShape, Keys>]: ShallowRef<
+    PresenceResponse<PresenceShape, Keys>[K]
+  >;
+} & {
   publishPresence: (data: Partial<PresenceShape>) => void;
 };
 
@@ -24,10 +30,16 @@ export type TypingIndicatorOpts = {
 };
 
 export type TypingIndicatorHandle<PresenceShape> = {
-  active: PresenceShape[];
+  active: Ref<PresenceShape[]>;
   setActive(active: boolean): void;
+  /**
+   * Listener keys are lowercased (`onKeydown`, not `onKeyDown`) so that
+   * Vue's `v-bind` spread hyphenates them correctly to native DOM events
+   * (`keydown`). With camelCase Vue would emit a non-existent `key-down`
+   * listener and the indicator would never fire.
+   */
   inputProps: {
-    onKeyDown: (e: KeyboardEvent) => void;
+    onKeydown: (e: KeyboardEvent) => void;
     onBlur: () => void;
   };
 };
@@ -52,24 +64,25 @@ export function useTopicEffect<
   RoomType extends keyof RoomSchema,
   TopicType extends keyof RoomSchema[RoomType]['topics'],
 >(
-  room: InstantSvelteRoom<any, RoomSchema, RoomType>,
+  room: SidekickVueRoom<any, RoomSchema, RoomType>,
   topic: TopicType,
   onEvent: (
     event: RoomSchema[RoomType]['topics'][TopicType],
     peer: RoomSchema[RoomType]['presence'],
   ) => any,
 ): void {
-  $effect(() => {
+  watchEffect((onCleanup) => {
+    const type = toValue(room.type);
+    const id = toValue(room.id);
     const unsub = room.core._reactor.subscribeTopic(
-      room.type,
-      room.id,
+      type,
+      id,
       topic,
       (event: any, peer: any) => {
         onEvent(event, peer);
       },
     );
-
-    return unsub;
+    onCleanup(unsub);
   });
 }
 
@@ -87,18 +100,20 @@ export function usePublishTopic<
   RoomType extends keyof RoomSchema,
   TopicType extends keyof RoomSchema[RoomType]['topics'],
 >(
-  room: InstantSvelteRoom<any, RoomSchema, RoomType>,
+  room: SidekickVueRoom<any, RoomSchema, RoomType>,
   topic: TopicType,
 ): (data: RoomSchema[RoomType]['topics'][TopicType]) => void {
-  $effect(() => {
-    const unsub = room.core._reactor.joinRoom(room.type as string, room.id);
-    return unsub;
+  watchEffect((onCleanup) => {
+    const type = toValue(room.type) as string;
+    const id = toValue(room.id);
+    const unsub = room.core._reactor.joinRoom(type, id);
+    onCleanup(unsub);
   });
 
   return (data: RoomSchema[RoomType]['topics'][TopicType]) => {
     room.core._reactor.publishTopic({
-      roomType: room.type,
-      roomId: room.id,
+      roomType: toValue(room.type),
+      roomId: toValue(room.id),
       topic,
       data,
     });
@@ -114,47 +129,60 @@ export function usePublishTopic<
  * @see https://sidekickdb.co/docs/presence-and-topics
  * @example
  *  const room = db.room('chat', roomId);
- *  const presence = db.rooms.usePresence(room, { keys: ["name", "avatar"] });
- *  // presence.peers, presence.isLoading, presence.publishPresence
+ *  const { peers, isLoading, publishPresence } = db.rooms.usePresence(room, { keys: ["name", "avatar"] });
  */
 export function usePresence<
   RoomSchema extends RoomSchemaShape,
   RoomType extends keyof RoomSchema,
   Keys extends keyof RoomSchema[RoomType]['presence'],
 >(
-  room: InstantSvelteRoom<any, RoomSchema, RoomType>,
+  room: SidekickVueRoom<any, RoomSchema, RoomType>,
   opts: PresenceOpts<RoomSchema[RoomType]['presence'], Keys> = {},
 ): PresenceHandle<RoomSchema[RoomType]['presence'], Keys> {
-  const initial = (room.core._reactor.getPresence(room.type, room.id, opts) ?? {
+  const initial = (room.core._reactor.getPresence(
+    toValue(room.type),
+    toValue(room.id),
+    opts,
+  ) ?? {
     peers: {},
     isLoading: true,
   }) as PresenceResponse<RoomSchema[RoomType]['presence'], Keys>;
 
-  let result: PresenceHandle<RoomSchema[RoomType]['presence'], Keys> = $state({
-    ...initial,
-    publishPresence: (data: Partial<RoomSchema[RoomType]['presence']>) => {
-      room.core._reactor.publishPresence(room.type, room.id, data);
-    },
-  });
+  const peers = shallowRef(initial.peers);
+  const isLoading = shallowRef(initial.isLoading);
+  const user = shallowRef<any>((initial as any).user);
+  const error = shallowRef<any>((initial as any).error);
 
-  $effect(() => {
+  watchEffect((onCleanup) => {
+    const type = toValue(room.type);
+    const id = toValue(room.id);
     const unsub = room.core._reactor.subscribePresence(
-      room.type,
-      room.id,
+      type,
+      id,
       opts,
       (data: any) => {
-        result.peers = data.peers;
-        result.isLoading = data.isLoading;
-        if ('user' in data) {
-          (result as any).user = data.user;
-        }
+        peers.value = data.peers;
+        isLoading.value = data.isLoading;
+        if ('user' in data) user.value = data.user;
+        if ('error' in data) error.value = data.error;
       },
     );
-
-    return unsub;
+    onCleanup(unsub);
   });
 
-  return result;
+  return {
+    peers,
+    isLoading,
+    user,
+    error,
+    publishPresence: (data: Partial<RoomSchema[RoomType]['presence']>) => {
+      room.core._reactor.publishPresence(
+        toValue(room.type),
+        toValue(room.id),
+        data,
+      );
+    },
+  } as PresenceHandle<RoomSchema[RoomType]['presence'], Keys>;
 }
 
 /**
@@ -169,29 +197,22 @@ export function useSyncPresence<
   RoomSchema extends RoomSchemaShape,
   RoomType extends keyof RoomSchema,
 >(
-  room: InstantSvelteRoom<any, RoomSchema, RoomType>,
-  data: Partial<RoomSchema[RoomType]['presence']>,
-  deps?: any[],
+  room: SidekickVueRoom<any, RoomSchema, RoomType>,
+  data: MaybeRefOrGetter<Partial<RoomSchema[RoomType]['presence']>>,
 ): void {
-  $effect(() => {
-    const unsub = room.core._reactor.joinRoom(
-      room.type as string,
-      room.id,
-      data,
-    );
-    return unsub;
+  watchEffect((onCleanup) => {
+    const type = toValue(room.type) as string;
+    const id = toValue(room.id);
+    const unsub = room.core._reactor.joinRoom(type, id, toValue(data));
+    onCleanup(unsub);
   });
 
-  $effect(() => {
-    if (deps) {
-      // Track deps by reading them
-      deps.forEach((d) => {
-        if (typeof d === 'function') d();
-      });
-    } else {
-      JSON.stringify(data);
-    }
-    room.core._reactor.publishPresence(room.type, room.id, data);
+  watchEffect(() => {
+    room.core._reactor.publishPresence(
+      toValue(room.type),
+      toValue(room.id),
+      toValue(data),
+    );
   });
 }
 
@@ -205,39 +226,42 @@ export function useSyncPresence<
  * @example
  *  const room = db.room('chat', roomId);
  *  const typing = db.rooms.useTypingIndicator(room, 'chat-input');
- *  // typing.active, typing.setActive(bool), typing.inputProps
+ *  // typing.active.value, typing.setActive(bool), typing.inputProps
  */
 export function useTypingIndicator<
   RoomSchema extends RoomSchemaShape,
   RoomType extends keyof RoomSchema,
 >(
-  room: InstantSvelteRoom<any, RoomSchema, RoomType>,
+  room: SidekickVueRoom<any, RoomSchema, RoomType>,
   inputName: string,
   opts: TypingIndicatorOpts = {},
 ): TypingIndicatorHandle<RoomSchema[RoomType]['presence']> {
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
-  const presence = rooms.usePresence(room, {
+  const presence = usePresence(room, {
     keys: [inputName] as (keyof RoomSchema[RoomType]['presence'])[],
   });
 
-  let _active: RoomSchema[RoomType]['presence'][] = $state([]);
+  const active = shallowRef<RoomSchema[RoomType]['presence'][]>([]);
 
-  $effect(() => {
+  watchEffect(() => {
     if (opts?.writeOnly) {
-      _active = [];
+      active.value = [];
       return;
     }
-    // Read presence to track it
-    const _peers = presence.peers;
-    const presenceSnapshot = room.core._reactor.getPresence(room.type, room.id);
-    _active = Object.values(presenceSnapshot?.peers ?? {}).filter(
+    // Track peers so we re-run when presence updates
+    presence.peers.value;
+    const snapshot = room.core._reactor.getPresence(
+      toValue(room.type),
+      toValue(room.id),
+    );
+    active.value = Object.values(snapshot?.peers ?? {}).filter(
       (p: any) => p[inputName] === true,
     );
   });
 
   const setActive = (isActive: boolean) => {
-    room.core._reactor.publishPresence(room.type, room.id, {
+    room.core._reactor.publishPresence(toValue(room.type), toValue(room.id), {
       [inputName]: isActive ? true : null,
     } as Partial<RoomSchema[RoomType]['presence']>);
 
@@ -247,27 +271,25 @@ export function useTypingIndicator<
     }
 
     if (!isActive) return;
-
     if (opts?.timeout === null || opts?.timeout === 0) return;
 
     timeoutId = setTimeout(() => {
-      room.core._reactor.publishPresence(room.type, room.id, {
+      room.core._reactor.publishPresence(toValue(room.type), toValue(room.id), {
         [inputName]: null,
       } as Partial<RoomSchema[RoomType]['presence']>);
     }, opts?.timeout ?? defaultActivityStopTimeout);
   };
 
-  $effect(() => {
-    return () => {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-        timeoutId = null;
-      }
-      setActive(false);
-    };
+  tryOnScopeDispose(() => {
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+    // Clear sticky typing state on unmount, even when timeout is disabled.
+    setActive(false);
   });
 
-  const onKeyDown = (e: KeyboardEvent) => {
+  const onKeydown = (e: KeyboardEvent) => {
     const isEnter = opts?.stopOnEnter && e.key === 'Enter';
     const isActive = !isEnter;
     setActive(isActive);
@@ -278,11 +300,9 @@ export function useTypingIndicator<
   };
 
   return {
-    get active() {
-      return _active;
-    },
+    active,
     setActive,
-    inputProps: { onKeyDown, onBlur },
+    inputProps: { onKeydown, onBlur },
   };
 }
 
@@ -300,19 +320,19 @@ export const rooms = {
 // ------------
 // Class
 
-export class InstantSvelteRoom<
-  Schema extends InstantSchemaDef<any, any, any>,
+export class SidekickVueRoom<
+  Schema extends SidekickSchemaDef<any, any, any>,
   RoomSchema extends RoomSchemaShape,
   RoomType extends keyof RoomSchema,
 > {
-  core: InstantCoreDatabase<Schema, boolean>;
-  type: RoomType;
-  id: string;
+  core: SidekickCoreDatabase<Schema, boolean>;
+  type: ComputedRef<RoomType> | RoomType;
+  id: ComputedRef<string> | string;
 
   constructor(
-    core: InstantCoreDatabase<Schema, boolean>,
-    type: RoomType,
-    id: string,
+    core: SidekickCoreDatabase<Schema, boolean>,
+    type: ComputedRef<RoomType> | RoomType,
+    id: ComputedRef<string> | string,
   ) {
     this.core = core;
     this.type = type;

@@ -1,10 +1,10 @@
 'use client';
 
 import { User } from '@sidekickdb/react';
-import { InstantSuspenseProvider } from '@sidekickdb/react/nextjs';
+import { SidekickSuspenseProvider } from '@sidekickdb/react/nextjs';
 import { db } from './db';
 
-export const InstantProvider = ({
+export const SidekickProvider = ({
   children,
   user,
 }: {
@@ -12,8 +12,8 @@ export const InstantProvider = ({
   user: User | null;
 }) => {
   return (
-    <InstantSuspenseProvider user={user} db={db}>
+    <SidekickSuspenseProvider user={user} db={db}>
       {children}
-    </InstantSuspenseProvider>
+    </SidekickSuspenseProvider>
   );
 };

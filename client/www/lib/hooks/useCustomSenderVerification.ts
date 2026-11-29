@@ -1,7 +1,7 @@
 // Manages state for verification of custom sender email addresses for Auth.
 
 import { useContext, useState } from 'react';
-import { InstantApp } from '../types';
+import { SidekickApp } from '../types';
 import useSWR from 'swr';
 import useSWRMutation from 'swr/mutation';
 import { TokenContext } from '../contexts';
@@ -62,7 +62,7 @@ function verifySenderVerificationCode({
   );
 }
 
-export const useCustomSenderVerification = (app: InstantApp) => {
+export const useCustomSenderVerification = (app: SidekickApp) => {
   const template = app.magic_code_email_template;
   const token = useContext(TokenContext);
 
@@ -123,7 +123,7 @@ export const useCustomSenderVerification = (app: InstantApp) => {
 
   return {
     raw: resp,
-    instantVerified: resp.data?.instant?.['verified?'] ?? true,
+    sidekickVerified: resp.data?.instant?.['verified?'] ?? true,
     postmarkVerified: resp.data?.verification?.Confirmed ?? false,
     loading: resp.isValidating,
     refetch: resp.mutate,

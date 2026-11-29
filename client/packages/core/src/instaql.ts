@@ -2,7 +2,7 @@ import { query as datalogQuery } from './datalog.js';
 import { uuidCompare } from './utils/id.ts';
 import { stringCompare } from './utils/strings.ts';
 import * as s from './store.ts';
-import { InstantDBAttr } from './attrTypes.ts';
+import { SidekickDBAttr } from './attrTypes.ts';
 import { Cursor } from './queryTypes.ts';
 import { warningEnabled } from './warningToggle.ts';
 
@@ -48,7 +48,7 @@ class AttrNotFoundError extends Error {
   }
 }
 
-function idAttr(attrsStore: s.AttrsStore, ns: string): InstantDBAttr {
+function idAttr(attrsStore: s.AttrsStore, ns: string): SidekickDBAttr {
   const attr = s.getPrimaryKeyAttr(attrsStore, ns);
 
   if (!attr) {
@@ -90,7 +90,7 @@ function refAttrPat(
   etype: string,
   level: number,
   label: string,
-): [string, number, Pat, InstantDBAttr, boolean] {
+): [string, number, Pat, SidekickDBAttr, boolean] {
   const fwdAttr = s.getAttrByFwdIdentName(attrsStore, etype, label);
   const revAttr = s.getAttrByReverseIdentName(attrsStore, etype, label);
   const attr = fwdAttr || revAttr;
@@ -149,7 +149,7 @@ function makeLikeMatcher(caseSensitive: boolean, pattern: string) {
   };
 }
 
-function parseValue(attr: InstantDBAttr, v: any) {
+function parseValue(attr: SidekickDBAttr, v: any) {
   if (
     typeof v !== 'object' ||
     v.hasOwnProperty('$in') ||
@@ -675,7 +675,7 @@ function objectAttrs(
   attrsStore: s.AttrsStore,
   etype,
   dq,
-): Map<string, InstantDBAttr> | undefined {
+): Map<string, SidekickDBAttr> | undefined {
   if (!Array.isArray(dq.fields)) {
     return s.getBlobAttrs(attrsStore, etype);
   }

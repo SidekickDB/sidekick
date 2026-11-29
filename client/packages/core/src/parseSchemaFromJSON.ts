@@ -1,9 +1,9 @@
 import { i } from './schema.ts';
-import { DataAttrDef, InstantSchemaDef } from './schemaTypes.ts';
+import { DataAttrDef, SidekickSchemaDef } from './schemaTypes.ts';
 
 export const parseSchemaFromJSON = (
   s: any,
-): InstantSchemaDef<any, any, any> => {
+): SidekickSchemaDef<any, any, any> => {
   // Parse entities
   const entities: Record<string, any> = {};
 

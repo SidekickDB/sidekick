@@ -1,11 +1,11 @@
 import {
   id,
   init as core_init,
-  InstantQuery,
-  InstantEntity,
-  InstantQueryResult,
-  InstantSchema,
-  InstantSchemaDatabase,
+  SidekickQuery,
+  SidekickEntity,
+  SidekickQueryResult,
+  SidekickSchema,
+  SidekickSchemaDatabase,
 } from '@sidekickdb/core';
 import { init as react_init } from '@sidekickdb/react';
 import { init as react_native_init } from '@sidekickdb/react-native';
@@ -37,7 +37,7 @@ const coreDB = core_init({
   appId: import.meta.env.VITE_SIDEKICK_APP_ID,
   schema: graph.withRoomSchema<Rooms>(),
 });
-type CoreSchema = InstantSchema<typeof coreDB>;
+type CoreSchema = SidekickSchema<typeof coreDB>;
 const coreSchema: CoreSchema = graph.withRoomSchema<Rooms>();
 
 // rooms
@@ -67,20 +67,20 @@ coreDB.tx.messages[id()]
 // type helpers
 type CoreDB = typeof coreDB;
 const s = graph.withRoomSchema<Rooms>();
-type FromSchemaDatabase = InstantSchemaDatabase<typeof s>;
+type FromSchemaDatabase = SidekickSchemaDatabase<typeof s>;
 const fromSchemaDBWorks: FromSchemaDatabase = coreDB;
 
 const coreMessagesQuery = {
   messages: {
     creator: {},
   },
-} satisfies InstantQuery<CoreDB>;
+} satisfies SidekickQuery<CoreDB>;
 
-type CoreMessage = InstantEntity<CoreDB, 'messages'>;
+type CoreMessage = SidekickEntity<CoreDB, 'messages'>;
 let coreMessage: CoreMessage = 1 as any;
 coreMessage.content;
 
-type CoreMessageWithCreator = InstantEntity<
+type CoreMessageWithCreator = SidekickEntity<
   CoreDB,
   'messages',
   { creator: {} }
@@ -88,7 +88,7 @@ type CoreMessageWithCreator = InstantEntity<
 let coreMessageWithCreator: CoreMessageWithCreator = 1 as any;
 coreMessageWithCreator.creator?.id;
 
-type MessageCreatorResult = InstantQueryResult<
+type MessageCreatorResult = SidekickQueryResult<
   CoreDB,
   typeof coreMessagesQuery
 >;
@@ -148,20 +148,20 @@ function ReactNormalApp() {
 
 // type helpers
 type ReactDB = typeof reactDB;
-type ReactSchema = InstantSchema<typeof reactDB>;
+type ReactSchema = SidekickSchema<typeof reactDB>;
 const reactSchema: ReactSchema = graph.withRoomSchema<Rooms>();
 
 const reactMessagesQuery = {
   messages: {
     creator: {},
   },
-} satisfies InstantQuery<ReactDB>;
+} satisfies SidekickQuery<ReactDB>;
 
-type ReactMessage = InstantEntity<ReactDB, 'messages'>;
+type ReactMessage = SidekickEntity<ReactDB, 'messages'>;
 let reactMessage: ReactMessage = 1 as any;
 reactMessage.content;
 
-type ReactMessageWithCreator = InstantEntity<
+type ReactMessageWithCreator = SidekickEntity<
   ReactDB,
   'messages',
   { creator: {} }
@@ -169,7 +169,7 @@ type ReactMessageWithCreator = InstantEntity<
 let reactMessageWithCreator: ReactMessageWithCreator = 1 as any;
 reactMessageWithCreator.creator?.id;
 
-type ReactMessageCreatorResult = InstantQueryResult<
+type ReactMessageCreatorResult = SidekickQueryResult<
   ReactDB,
   typeof reactMessagesQuery
 >;
@@ -218,20 +218,20 @@ function ReactNativeNormalApp() {
 
 // type helpers
 type ReactNativeDB = typeof reactNativeDB;
-type ReactNativeSchema = InstantSchema<typeof reactNativeDB>;
+type ReactNativeSchema = SidekickSchema<typeof reactNativeDB>;
 const rnSchema: ReactNativeSchema = graph.withRoomSchema<Rooms>();
 
 const reactNativeMessagesQuery = {
   messages: {
     creator: {},
   },
-} satisfies InstantQuery<ReactNativeDB>;
+} satisfies SidekickQuery<ReactNativeDB>;
 
-type ReactNativeMessage = InstantEntity<ReactNativeDB, 'messages'>;
+type ReactNativeMessage = SidekickEntity<ReactNativeDB, 'messages'>;
 let reactNativeMessage: ReactNativeMessage = 1 as any;
 reactNativeMessage.content;
 
-type ReactNativeMessageWithCreator = InstantEntity<
+type ReactNativeMessageWithCreator = SidekickEntity<
   ReactNativeDB,
   'messages',
   { creator: {} }
@@ -239,7 +239,7 @@ type ReactNativeMessageWithCreator = InstantEntity<
 let reactNativeMessageWithCreator: ReactNativeMessageWithCreator = 1 as any;
 reactNativeMessageWithCreator.creator?.id;
 
-type ReactNativeMessageCreatorResult = InstantQueryResult<
+type ReactNativeMessageCreatorResult = SidekickQueryResult<
   ReactNativeDB,
   typeof reactNativeMessagesQuery
 >;
@@ -281,13 +281,13 @@ const adminMessagesQuery = {
   messages: {
     creator: {},
   },
-} satisfies InstantQuery<AdminDB>;
+} satisfies SidekickQuery<AdminDB>;
 
-type AdminMessage = InstantEntity<AdminDB, 'messages'>;
+type AdminMessage = SidekickEntity<AdminDB, 'messages'>;
 let adminMessage: AdminMessage = 1 as any;
 adminMessage.content;
 
-type AdminMessageWithCreator = InstantEntity<
+type AdminMessageWithCreator = SidekickEntity<
   AdminDB,
   'messages',
   { creator: {} }
@@ -295,7 +295,7 @@ type AdminMessageWithCreator = InstantEntity<
 let adminMessageWithCreator: AdminMessageWithCreator = 1 as any;
 adminMessageWithCreator.creator?.id;
 
-type AdminMessageCreatorResult = InstantQueryResult<
+type AdminMessageCreatorResult = SidekickQueryResult<
   AdminDB,
   typeof adminMessagesQuery
 >;

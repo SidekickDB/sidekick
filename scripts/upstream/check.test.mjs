@@ -285,6 +285,16 @@ test("versions keys: upstream's name or a removed key fails, a new one is report
   ]);
   // The rename itself: base under upstream's name, tree under SidekickDB's.
   assert.deepEqual(compareVersionsKeys(upstream, before).failures, []);
+  // A file SidekickDB moved keeps its keys at the new path.
+  const moved = compareVersionsKeys(
+    versionsKeys([
+      ["client/packages/vue/src/InstantVueDatabase.ts", "  '@sidekickdb/vue': version,\n"],
+    ]),
+    versionsKeys([
+      ["client/packages/vue/src/SidekickVueDatabase.ts", "  '@sidekickdb/vue': version,\n"],
+    ]),
+  );
+  assert.deepEqual(moved, { failures: [], info: [] });
 });
 
 test("a new enabled job that publishes fails; gated it passes", () => {

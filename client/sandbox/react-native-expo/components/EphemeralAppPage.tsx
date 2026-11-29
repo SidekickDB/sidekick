@@ -9,28 +9,28 @@ import {
 } from 'react-native';
 import {
   init,
-  InstantReactNativeDatabase,
-  InstantSchemaDef,
+  SidekickReactNativeDatabase,
+  SidekickSchemaDef,
   Config,
-  InstantUnknownSchema,
+  SidekickUnknownSchema,
 } from '@sidekickdb/react-native';
 import config from '../app/config';
 
 interface ProvisionEphemeralAppParams<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean = false,
 > {
   perms?: any;
   schema?: Schema;
   onCreateApp?: (
-    db: InstantReactNativeDatabase<Schema, UseDates>,
+    db: SidekickReactNativeDatabase<Schema, UseDates>,
   ) => Promise<void>;
 }
 
 // (TODO): This is identical to what we have in the react sandbox epehemeral
 // app page. Might be nice to share this code between the two packages.
 async function provisionEphemeralApp<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
 >({ perms, schema, onCreateApp }: ProvisionEphemeralAppParams<Schema>) {
   const body: any = { title: 'Example app' };
   if (perms) {
@@ -59,16 +59,16 @@ async function provisionEphemeralApp<
 }
 
 interface EphemeralAppPageProps<
-  Schema extends InstantSchemaDef<any, any, any> = InstantUnknownSchema,
+  Schema extends SidekickSchemaDef<any, any, any> = SidekickUnknownSchema,
   UseDates extends boolean = false,
 > {
   schema?: Schema;
   perms?: any;
   onCreateApp?: (
-    db: InstantReactNativeDatabase<Schema, UseDates>,
+    db: SidekickReactNativeDatabase<Schema, UseDates>,
   ) => Promise<void>;
   Component: React.ComponentType<{
-    db: InstantReactNativeDatabase<Schema, UseDates>;
+    db: SidekickReactNativeDatabase<Schema, UseDates>;
     appId: string;
     onReset?: () => void;
   }>;
@@ -76,7 +76,7 @@ interface EphemeralAppPageProps<
 }
 
 function EphemeralAppPage<
-  Schema extends InstantSchemaDef<any, any, any> = InstantUnknownSchema,
+  Schema extends SidekickSchemaDef<any, any, any> = SidekickUnknownSchema,
 >({
   schema,
   perms,

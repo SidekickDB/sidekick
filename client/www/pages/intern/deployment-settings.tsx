@@ -11,7 +11,7 @@ import { TokenContext } from '@/lib/contexts';
 import { useDashFetch } from '@/lib/hooks/useDashFetch';
 import { useIsHydrated } from '@/lib/hooks/useIsHydrated';
 import { errorToast, successToast } from '@/lib/toast';
-import { InstantApp } from '@/lib/types';
+import { SidekickApp } from '@/lib/types';
 import { temporaryAppsEnabled } from '@/lib/temporaryApps';
 import { ChevronRightIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { id, init } from '@sidekickdb/react';
@@ -29,7 +29,7 @@ type ConfigFlag = {
   value?: unknown;
 };
 
-type InstantConfigDb = ReturnType<typeof init>;
+type SidekickConfigDb = ReturnType<typeof init>;
 
 const flagSettings = {
   dashboardSignups: {
@@ -288,13 +288,13 @@ function NumericSettingField({
   );
 }
 
-function InstantConfigSettingsContent({
+function SidekickConfigSettingsContent({
   app,
   db,
   temporaryAppsDefault,
 }: {
-  app: InstantApp;
-  db: InstantConfigDb;
+  app: SidekickApp;
+  db: SidekickConfigDb;
   temporaryAppsDefault: boolean;
 }) {
   const [newEmail, setNewEmail] = useState('');
@@ -860,14 +860,14 @@ function InstantConfigSettingsContent({
   );
 }
 
-function InstantConfigSettings({
+function SidekickConfigSettings({
   app,
   temporaryAppsDefault,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   temporaryAppsDefault: boolean;
 }) {
-  const [db, setDb] = useState<InstantConfigDb | null>(null);
+  const [db, setDb] = useState<SidekickConfigDb | null>(null);
 
   useEffect(() => {
     const db = init({
@@ -888,7 +888,7 @@ function InstantConfigSettings({
   }
 
   return (
-    <InstantConfigSettingsContent
+    <SidekickConfigSettingsContent
       app={app}
       db={db}
       temporaryAppsDefault={temporaryAppsDefault}
@@ -932,7 +932,7 @@ function DeploymentSettingsContent() {
   }
 
   return (
-    <InstantConfigSettings
+    <SidekickConfigSettings
       key={configApp.id}
       app={configApp}
       temporaryAppsDefault={data.temporary_apps_default ?? true}

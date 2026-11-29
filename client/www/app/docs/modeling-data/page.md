@@ -428,7 +428,7 @@ To prevent changes to your schema on the fly, simply add these permissions to yo
 
 ```typescript
 // sidekick.perms.ts
-import type { InstantRules } from '@sidekickdb/react';
+import type { SidekickRules } from '@sidekickdb/react';
 
 const rules = {
   attrs: {
@@ -436,7 +436,7 @@ const rules = {
       $default: 'false',
     },
   },
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;
 ```

@@ -1,17 +1,17 @@
 import { create } from 'mutative';
 import { immutableDeepMerge } from './utils/object.js';
 import { coerceToDate } from './utils/dates.ts';
-import { InstantDBAttr } from './attrTypes.ts';
+import { SidekickDBAttr } from './attrTypes.ts';
 import { LinkIndex } from './utils/linkIndex.ts';
 
 type Triple = [string, string, any, number];
-type Attrs = Record<string, InstantDBAttr>;
+type Attrs = Record<string, SidekickDBAttr>;
 
 interface AttrIndexes {
-  blobAttrs: Map<string, Map<string, InstantDBAttr>>;
-  primaryKeys: Map<string, InstantDBAttr>;
-  forwardIdents: Map<string, Map<string, InstantDBAttr>>;
-  revIdents: Map<string, Map<string, InstantDBAttr>>;
+  blobAttrs: Map<string, Map<string, SidekickDBAttr>>;
+  primaryKeys: Map<string, SidekickDBAttr>;
+  forwardIdents: Map<string, Map<string, SidekickDBAttr>>;
+  revIdents: Map<string, Map<string, SidekickDBAttr>>;
 }
 
 export type Store = {
@@ -49,24 +49,25 @@ export interface AttrsStore {
   attrs: Attrs;
   linkIndex: LinkIndex | null;
   resetAttrIndexes(): void;
-  addAttr(attr: InstantDBAttr): void;
+  addAttr(attr: SidekickDBAttr): void;
   deleteAttr(attrId: string): void;
-  updateAttr(partialAttr: Partial<InstantDBAttr> & { id: string }): void;
-  getAttr(id: string): InstantDBAttr | undefined;
-  blobAttrs: Map<string, Map<string, InstantDBAttr>>;
-  primaryKeys: Map<string, InstantDBAttr>;
-  forwardIdents: Map<string, Map<string, InstantDBAttr>>;
-  revIdents: Map<string, Map<string, InstantDBAttr>>;
+  updateAttr(partialAttr: Partial<SidekickDBAttr> & { id: string }): void;
+  getAttr(id: string): SidekickDBAttr | undefined;
+  blobAttrs: Map<string, Map<string, SidekickDBAttr>>;
+  primaryKeys: Map<string, SidekickDBAttr>;
+  forwardIdents: Map<string, Map<string, SidekickDBAttr>>;
+  revIdents: Map<string, Map<string, SidekickDBAttr>>;
   toJSON(): AttrsStoreJson;
 }
 
 export class AttrsStoreClass implements AttrsStore {
   public attrs: Attrs;
   public linkIndex: LinkIndex | null;
-  private _blobAttrs: Map<string, Map<string, InstantDBAttr>> | null = null;
-  private _primaryKeys: Map<string, InstantDBAttr> | null = null;
-  private _forwardIdents: Map<string, Map<string, InstantDBAttr>> | null = null;
-  private _revIdents: Map<string, Map<string, InstantDBAttr>> | null = null;
+  private _blobAttrs: Map<string, Map<string, SidekickDBAttr>> | null = null;
+  private _primaryKeys: Map<string, SidekickDBAttr> | null = null;
+  private _forwardIdents: Map<string, Map<string, SidekickDBAttr>> | null =
+    null;
+  private _revIdents: Map<string, Map<string, SidekickDBAttr>> | null = null;
   constructor(attrs: Attrs, linkIndex: LinkIndex | null) {
     this.attrs = attrs;
     this.linkIndex = linkIndex;
@@ -79,7 +80,7 @@ export class AttrsStoreClass implements AttrsStore {
     this._revIdents = null;
   }
 
-  public addAttr(attr: InstantDBAttr) {
+  public addAttr(attr: SidekickDBAttr) {
     this.attrs[attr.id] = attr;
     this.resetAttrIndexes();
   }
@@ -89,18 +90,18 @@ export class AttrsStoreClass implements AttrsStore {
     this.resetAttrIndexes();
   }
 
-  public updateAttr(partialAttr: Partial<InstantDBAttr> & { id: string }) {
+  public updateAttr(partialAttr: Partial<SidekickDBAttr> & { id: string }) {
     const attr = this.attrs[partialAttr.id];
     if (!attr) return;
     this.attrs[partialAttr.id] = { ...attr, ...partialAttr };
     this.resetAttrIndexes();
   }
 
-  public getAttr(id: string): InstantDBAttr | undefined {
+  public getAttr(id: string): SidekickDBAttr | undefined {
     return this.attrs[id];
   }
 
-  get blobAttrs(): Map<string, Map<string, InstantDBAttr>> {
+  get blobAttrs(): Map<string, Map<string, SidekickDBAttr>> {
     if (this._blobAttrs) {
       return this._blobAttrs;
     }
@@ -114,7 +115,7 @@ export class AttrsStoreClass implements AttrsStore {
     return this._blobAttrs;
   }
 
-  get primaryKeys(): Map<string, InstantDBAttr> {
+  get primaryKeys(): Map<string, SidekickDBAttr> {
     if (this._primaryKeys) {
       return this._primaryKeys;
     }
@@ -129,7 +130,7 @@ export class AttrsStoreClass implements AttrsStore {
     return this._primaryKeys;
   }
 
-  get forwardIdents(): Map<string, Map<string, InstantDBAttr>> {
+  get forwardIdents(): Map<string, Map<string, SidekickDBAttr>> {
     if (this._forwardIdents) {
       return this._forwardIdents;
     }
@@ -143,7 +144,7 @@ export class AttrsStoreClass implements AttrsStore {
     return this._forwardIdents;
   }
 
-  get revIdents(): Map<string, Map<string, InstantDBAttr>> {
+  get revIdents(): Map<string, Map<string, SidekickDBAttr>> {
     if (this._revIdents) {
       return this._revIdents;
     }
@@ -164,19 +165,19 @@ export class AttrsStoreClass implements AttrsStore {
   }
 }
 
-function hasEA(attr: InstantDBAttr) {
+function hasEA(attr: SidekickDBAttr) {
   return attr['cardinality'] === 'one';
 }
 
-function isRef(attr: InstantDBAttr) {
+function isRef(attr: SidekickDBAttr) {
   return attr['value-type'] === 'ref';
 }
 
-export function isBlob(attr: InstantDBAttr) {
+export function isBlob(attr: SidekickDBAttr) {
   return attr['value-type'] === 'blob';
 }
 
-function getAttr(attrs: Attrs, attrId: string): InstantDBAttr | undefined {
+function getAttr(attrs: Attrs, attrId: string): SidekickDBAttr | undefined {
   return attrs[attrId];
 }
 
@@ -213,7 +214,7 @@ function setInMap(m: Map<any, any>, path: any[], value: any) {
   }
 }
 
-function isDateAttr(attr: InstantDBAttr) {
+function isDateAttr(attr: SidekickDBAttr) {
   return attr['checked-data-type'] === 'date';
 }
 
@@ -248,7 +249,7 @@ function createTripleIndexes(
   return { eav, aev, vae };
 }
 
-function createAttrIndexes(attrs: Record<string, InstantDBAttr>): AttrIndexes {
+function createAttrIndexes(attrs: Record<string, SidekickDBAttr>): AttrIndexes {
   const blobAttrs = new Map();
   const primaryKeys = new Map();
   const forwardIdents = new Map();
@@ -410,7 +411,7 @@ export function retractTriple(
 let _seed = 0;
 function getCreatedAt(
   store: Store,
-  attr: InstantDBAttr,
+  attr: SidekickDBAttr,
   triple: Triple,
 ): Number {
   const [eid, aid, v] = triple;
@@ -609,7 +610,7 @@ function resetIndexMap(store: Store, attrsStore, newTriples: Triple[]) {
   });
 }
 
-function addAttr(attrsStore: AttrsStore, [attr]: [InstantDBAttr]) {
+function addAttr(attrsStore: AttrsStore, [attr]: [SidekickDBAttr]) {
   attrsStore.addAttr(attr);
 }
 
@@ -627,7 +628,7 @@ function deleteAttr(store: Store, attrsStore: AttrsStore, [id]: [string]) {
 function updateAttr(
   store: Store,
   attrsStore: AttrsStore,
-  [partialAttr]: [Partial<InstantDBAttr> & { id: string }],
+  [partialAttr]: [Partial<SidekickDBAttr> & { id: string }],
 ) {
   const attr = attrsStore.getAttr(partialAttr.id);
   if (!attr) return;
@@ -817,7 +818,7 @@ export function getTriples(store, [e, a, v]) {
 
 export function getAsObject(
   store: Store,
-  attrs: Map<string, InstantDBAttr> | undefined,
+  attrs: Map<string, SidekickDBAttr> | undefined,
   e: string,
 ) {
   const obj = {};

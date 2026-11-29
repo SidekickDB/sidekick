@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { init, i, type InstantSchemaDef } from '@sidekickdb/solidjs';
+import { init, i, type SidekickSchemaDef } from '@sidekickdb/solidjs';
 import config from './config';
 
 const STORAGE_KEY = 'sb-solid-vite-ephemeral-app';
@@ -25,7 +25,7 @@ const perms = {
 
 type AppSchema = typeof schema;
 
-async function provisionEphemeralApp(schema: InstantSchemaDef<any, any, any>) {
+async function provisionEphemeralApp(schema: SidekickSchemaDef<any, any, any>) {
   const r = await fetch(`${config.apiURI}/dash/apps/ephemeral`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

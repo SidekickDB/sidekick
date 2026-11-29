@@ -121,6 +121,6 @@ function printDotEnvInfo(
   }
 }
 
-function appDashUrl(id: string, instantOrigin: string) {
-  return `${instantOrigin}/dash?s=main&t=home&app=${id}`;
+function appDashUrl(id: string, sidekickOrigin: string) {
+  return `${sidekickOrigin}/dash?s=main&t=home&app=${id}`;
 }

@@ -12,9 +12,9 @@ import { useAuthedFetch } from '@/lib/auth';
 import { errorToast, successToast } from '@/lib/toast';
 import {
   AppsSubscriptionResponse,
-  InstantApp,
-  InstantIssue,
-  InstantMember,
+  SidekickApp,
+  SidekickIssue,
+  SidekickMember,
   OrgSummary,
 } from '@/lib/types';
 
@@ -40,7 +40,7 @@ import { HomeButton, isMinRole, Role, TabContent } from '@/pages/dash';
 import { Workspace } from '@/lib/hooks/useWorkspace';
 import Link from 'next/link';
 import { formatCredit } from '../dash/org-management/OrgBilling';
-import { messageFromInstantError } from '@/lib/errors';
+import { messageFromSidekickError } from '@/lib/errors';
 import { ActivateSelfHostedPlanButton } from '@/components/dash/ActivateSelfHostedPlan';
 
 // A top-level section header: bold title plus an optional one-line muted
@@ -190,7 +190,7 @@ export function Admin({
   nav,
   workspace,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   onDelete: () => void;
   role: Role;
   nav: (p: { s: string; t?: string; app?: string }) => void;
@@ -202,7 +202,7 @@ export function Admin({
   const [isDeletingApp, setIsDeletingApp] = useState(false);
   const [clearAppOk, updateClearAppOk] = useState(false);
   const [isClearingApp, setIsClearingApp] = useState(false);
-  const [editMember, setEditMember] = useState<InstantMember | null>();
+  const [editMember, setEditMember] = useState<SidekickMember | null>();
   const [hideAdminToken, setHideAdminToken] = useState(true);
   const [isRegeneratingToken, setIsRegeneratingToken] = useState(false);
   const clearDialog = useDialog();
@@ -772,7 +772,7 @@ function InviteTeamMemberDialog({
   app,
 }: {
   onClose: () => void;
-  app: InstantApp;
+  app: SidekickApp;
 }) {
   const dashResponse = useFetchedDash();
   const [email, setEmail] = useState('');
@@ -854,7 +854,7 @@ function InviteTeamMemberDialog({
   );
 }
 
-function ReadOnlyModeRow({ app }: { app: InstantApp }) {
+function ReadOnlyModeRow({ app }: { app: SidekickApp }) {
   const dashResponse = useFetchedDash();
   const token = useContext(TokenContext);
   const confirmDialog = useDialog();
@@ -875,7 +875,7 @@ function ReadOnlyModeRow({ app }: { app: InstantApp }) {
           body: { status: newStatus },
         },
       );
-      const update = (d: { apps?: InstantApp[] } | undefined) => {
+      const update = (d: { apps?: SidekickApp[] } | undefined) => {
         const _app = d?.apps?.find((a) => a.id === app.id);
         if (!_app) return;
 
@@ -951,7 +951,7 @@ function ReadOnlyModeRow({ app }: { app: InstantApp }) {
   );
 }
 
-const TransferApp = ({ app }: { app: InstantApp }) => {
+const TransferApp = ({ app }: { app: SidekickApp }) => {
   const dash = useFetchedDash();
   const orgs =
     dash.data.orgs?.filter((org) => org.id !== dash.data.currentWorkspaceId) ||
@@ -962,7 +962,7 @@ const TransferApp = ({ app }: { app: InstantApp }) => {
   const token = useContext(TokenContext);
 
   async function transfer(
-    { app, org }: { app: InstantApp; org: OrgSummary },
+    { app, org }: { app: SidekickApp; org: OrgSummary },
     token: string,
   ) {
     try {
@@ -989,7 +989,7 @@ const TransferApp = ({ app }: { app: InstantApp }) => {
       confirmationModal.onClose();
     } catch (e) {
       errorToast(
-        `Error transferring app. ${messageFromInstantError(e as InstantIssue)}`,
+        `Error transferring app. ${messageFromSidekickError(e as SidekickIssue)}`,
       );
     } finally {
       setIsLoading(false);

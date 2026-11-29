@@ -18,7 +18,7 @@ const toArray = <T>(value: Arrayable<T>): T[] =>
  * projects without node_modules. All @sidekickdb packages re-export
  * schema types from core, so a single core alias covers them all.
  */
-function getInstantAliases(): Record<string, string> | null {
+function getSidekickAliases(): Record<string, string> | null {
   try {
     const require = createRequire(import.meta.url);
     const corePackageJson = require.resolve('@sidekickdb/core/package.json');
@@ -78,7 +78,7 @@ export async function loadConfig<T>(
 
   let res;
   if (needsAliases) {
-    const alias = getInstantAliases();
+    const alias = getSidekickAliases();
     res = await _loadConfig(alias ? withAliases(opts, alias) : opts);
   } else {
     res = await _loadConfig(opts);

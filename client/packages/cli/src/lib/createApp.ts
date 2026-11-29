@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Data, Effect, Schema } from 'effect';
-import { InstantHttpAuthed } from './http.ts';
+import { SidekickHttpAuthed } from './http.ts';
 import { HttpClientRequest, HttpClientResponse } from '@effect/platform';
 
 export class CreateAppError extends Data.TaggedError('CreateAppError')<{
@@ -9,7 +9,7 @@ export class CreateAppError extends Data.TaggedError('CreateAppError')<{
 
 export const createApp = Effect.fn(
   function* (title: string, orgId?: string) {
-    const http = yield* InstantHttpAuthed;
+    const http = yield* SidekickHttpAuthed;
     const id = randomUUID();
     const token = randomUUID();
     const app = { id, title, admin_token: token, org_id: orgId };

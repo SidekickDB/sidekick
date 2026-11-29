@@ -3,8 +3,8 @@ import {
   type PresenceOpts,
   type PresenceResponse,
   type RoomSchemaShape,
-  InstantCoreDatabase,
-  InstantSchemaDef,
+  SidekickCoreDatabase,
+  SidekickSchemaDef,
 } from '@sidekickdb/core';
 
 import {
@@ -64,7 +64,7 @@ export function useTopicEffect<
   RoomType extends string & keyof RoomSchema,
   TopicType extends keyof RoomSchema[RoomType]['topics'],
 >(
-  room: InstantReactRoom<any, RoomSchema, RoomType>,
+  room: SidekickReactRoom<any, RoomSchema, RoomType>,
   topic: TopicType,
   onEvent: (
     event: RoomSchema[RoomType]['topics'][TopicType],
@@ -108,7 +108,7 @@ export function usePublishTopic<
   RoomType extends string & keyof RoomSchema,
   TopicType extends keyof RoomSchema[RoomType]['topics'],
 >(
-  room: InstantReactRoom<any, RoomSchema, RoomType>,
+  room: SidekickReactRoom<any, RoomSchema, RoomType>,
   topic: TopicType,
 ): (data: RoomSchema[RoomType]['topics'][TopicType]) => void {
   useEffect(() => room.core._reactor.joinRoom(room.type, room.id), [room.id]);
@@ -150,7 +150,7 @@ export function usePresence<
   RoomType extends string & keyof RoomSchema,
   Keys extends keyof RoomSchema[RoomType]['presence'],
 >(
-  room: InstantReactRoom<any, RoomSchema, RoomType>,
+  room: SidekickReactRoom<any, RoomSchema, RoomType>,
   opts: PresenceOpts<RoomSchema[RoomType]['presence'], Keys> = {},
 ): PresenceHandle<RoomSchema[RoomType]['presence'], Keys> {
   const [state, setState] = useState<
@@ -206,7 +206,7 @@ export function useSyncPresence<
   RoomSchema extends RoomSchemaShape,
   RoomType extends string & keyof RoomSchema,
 >(
-  room: InstantReactRoom<any, RoomSchema, RoomType>,
+  room: SidekickReactRoom<any, RoomSchema, RoomType>,
   data: Partial<RoomSchema[RoomType]['presence']>,
   deps?: any[],
 ): void {
@@ -242,7 +242,7 @@ export function useTypingIndicator<
   RoomSchema extends RoomSchemaShape,
   RoomType extends string & keyof RoomSchema,
 >(
-  room: InstantReactRoom<any, RoomSchema, RoomType>,
+  room: SidekickReactRoom<any, RoomSchema, RoomType>,
   inputName: string,
   opts: TypingIndicatorOpts = {},
 ): TypingIndicatorHandle<RoomSchema[RoomType]['presence']> {
@@ -321,19 +321,19 @@ export const rooms = {
 // ------------
 // Class
 
-export class InstantReactRoom<
-  Schema extends InstantSchemaDef<any, any, any>,
+export class SidekickReactRoom<
+  Schema extends SidekickSchemaDef<any, any, any>,
   RoomSchema extends RoomSchemaShape,
   RoomType extends string & keyof RoomSchema,
 > {
-  core: InstantCoreDatabase<Schema, boolean>;
+  core: SidekickCoreDatabase<Schema, boolean>;
   /** @deprecated use `core` instead */
-  _core: InstantCoreDatabase<Schema, boolean>;
+  _core: SidekickCoreDatabase<Schema, boolean>;
   type: RoomType;
   id: string;
 
   constructor(
-    core: InstantCoreDatabase<Schema, boolean>,
+    core: SidekickCoreDatabase<Schema, boolean>,
     type: RoomType,
     id: string,
   ) {

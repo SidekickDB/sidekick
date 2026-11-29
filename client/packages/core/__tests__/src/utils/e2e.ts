@@ -1,10 +1,10 @@
 import { test as baseTest } from 'vitest';
 import {
   init,
-  InstantConfig,
-  InstantCoreDatabase,
-  InstantRules,
-  InstantSchemaDef,
+  SidekickConfig,
+  SidekickCoreDatabase,
+  SidekickRules,
+  SidekickSchemaDef,
 } from '../../../src';
 import { worker } from './msw';
 
@@ -24,19 +24,19 @@ const apiUrl = __SIDEKICK_E2E_API_URI__;
 const websocketURI = `${apiUrl.replace(/^http/, 'ws')}/runtime/session`;
 
 // Make a factory function that returns a typed test instance
-export function makeE2ETest<Schema extends InstantSchemaDef<any, any, any>>({
+export function makeE2ETest<Schema extends SidekickSchemaDef<any, any, any>>({
   schema,
   rules,
   config,
 }: {
   schema?: Schema;
   rules?: {
-    code: InstantRules;
+    code: SidekickRules;
   };
-  config?: Partial<InstantConfig<Schema, any>>;
+  config?: Partial<SidekickConfig<Schema, any>>;
 }) {
   return baseTest.extend<{
-    db: InstantCoreDatabase<Schema, false>;
+    db: SidekickCoreDatabase<Schema, false>;
     appId: string;
     adminToken: string;
     worker: typeof worker;

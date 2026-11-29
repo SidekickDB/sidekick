@@ -2,9 +2,9 @@ import type { User } from './clientTypes.ts';
 
 /**
  * Known payloads sent to `firstPartyPath` and handled by
- * `createInstantRouteHandler`.
+ * `createSidekickRouteHandler`.
  */
-export type InstantRouteHandlerPayloadByType = {
+export type SidekickRouteHandlerPayloadByType = {
   'sync-user': {
     appId: string;
     user: User | null;
@@ -12,13 +12,13 @@ export type InstantRouteHandlerPayloadByType = {
 };
 
 /** Known `type` values for Instant route handler request bodies. */
-export type InstantRouteHandlerType = keyof InstantRouteHandlerPayloadByType;
+export type SidekickRouteHandlerType = keyof SidekickRouteHandlerPayloadByType;
 
 /** A valid request body for Instant's first-party route handler protocol. */
-export type InstantRouteHandlerBody<
-  Type extends InstantRouteHandlerType = InstantRouteHandlerType,
+export type SidekickRouteHandlerBody<
+  Type extends SidekickRouteHandlerType = SidekickRouteHandlerType,
 > = {
   [KnownType in Type]: {
     type: KnownType;
-  } & InstantRouteHandlerPayloadByType[KnownType];
+  } & SidekickRouteHandlerPayloadByType[KnownType];
 }[Type];

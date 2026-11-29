@@ -2,7 +2,7 @@ import { HttpClientResponse } from '@effect/platform';
 import { Effect, Schema } from 'effect';
 import type { appDeleteDef, OptsFromCommand } from '../../index.ts';
 import { GlobalOpts } from '../../context/globalOpts.ts';
-import { InstantHttpAuthed, withCommand } from '../../lib/http.ts';
+import { SidekickHttpAuthed, withCommand } from '../../lib/http.ts';
 import { runUIEffect } from '../../lib/ui.ts';
 import { UI } from '../../ui/index.ts';
 import { BadArgsError } from '../../errors.ts';
@@ -28,7 +28,7 @@ const getEnvAppId = () => {
 export const appDeleteCommand = Effect.fn(function* (
   opts: OptsFromCommand<typeof appDeleteDef>,
 ) {
-  const http = (yield* InstantHttpAuthed).pipe(withCommand('app delete'));
+  const http = (yield* SidekickHttpAuthed).pipe(withCommand('app delete'));
   const { yes } = yield* GlobalOpts;
   const targetApp = opts.app ?? getEnvAppId();
 

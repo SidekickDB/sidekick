@@ -1,5 +1,5 @@
 import type { RoomHandle } from '@sidekickdb/core';
-import { i, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { i, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import EphemeralAppPage from '../../components/EphemeralAppPage';
 
@@ -19,7 +19,11 @@ type Schema = typeof schema;
 const ROOM_TYPE = 'presence-demo';
 const ROOM_ID = 'test-room';
 
-function PresenceTracker({ db }: { db: InstantReactAbstractDatabase<Schema> }) {
+function PresenceTracker({
+  db,
+}: {
+  db: SidekickReactAbstractDatabase<Schema>;
+}) {
   const [isJoined, setIsJoined] = useState(false);
   const [updates, setUpdates] = useState<unknown[]>([]);
   const roomRef = useRef<RoomHandle<any, any> | null>(null);
@@ -189,7 +193,7 @@ function App({
   db,
   appId,
 }: {
-  db: InstantReactAbstractDatabase<Schema>;
+  db: SidekickReactAbstractDatabase<Schema>;
   appId: string;
 }) {
   return (

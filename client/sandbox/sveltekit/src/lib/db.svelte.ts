@@ -1,4 +1,4 @@
-import { init, i, type InstantSchemaDef } from '@sidekickdb/svelte';
+import { init, i, type SidekickSchemaDef } from '@sidekickdb/svelte';
 import config from './config';
 
 const STORAGE_KEY = 'sb-sveltekit-ephemeral-app';
@@ -29,7 +29,7 @@ const perms = {
 
 export type AppSchema = typeof schema;
 
-async function provisionEphemeralApp(schema: InstantSchemaDef<any, any, any>) {
+async function provisionEphemeralApp(schema: SidekickSchemaDef<any, any, any>) {
   const r = await fetch(`${config.apiURI}/dash/apps/ephemeral`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

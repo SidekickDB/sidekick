@@ -5,22 +5,22 @@ import {
   i,
 
   // error
-  InstantAPIError,
+  SidekickAPIError,
 
   // sync table enums
   SyncTableCallbackEventType,
-  setInstantWarningsEnabled,
+  setSidekickWarningsEnabled,
 
   // types
   type QueryResponse,
-  type InstantQuery,
-  type InstantQueryResult,
-  type InstantSchema,
-  type InstantObject,
-  type InstantEntity,
-  type InstantSchemaDatabase,
-  type InstantUnknownSchemaDef,
-  type IInstantDatabase,
+  type SidekickQuery,
+  type SidekickQueryResult,
+  type SidekickSchema,
+  type SidekickObject,
+  type SidekickEntity,
+  type SidekickSchemaDatabase,
+  type SidekickUnknownSchemaDef,
+  type ISidekickDatabase,
   type User,
   type AuthState,
   type Query,
@@ -40,8 +40,8 @@ import {
   type EntitiesDef,
   type EntitiesWithLinks,
   type EntityDef,
-  type InstantGraph,
-  type InstantConfig,
+  type SidekickGraph,
+  type SidekickConfig,
   type LinkAttrDef,
   type LinkDef,
   type LinksDef,
@@ -58,10 +58,10 @@ import {
   type TopicOf,
   type RoomHandle,
   type TransactionChunk,
-  type InstantUnknownSchema,
-  type InstantSchemaDef,
+  type SidekickUnknownSchema,
+  type SidekickSchemaDef,
   type BackwardsCompatibleSchema,
-  type InstantRules,
+  type SidekickRules,
   type UpdateParams,
   type LinkParams,
   type CreateParams,
@@ -92,18 +92,18 @@ import {
   type SyncTableLoadFromStorage,
   type SyncTableSetupError,
   StoreInterface,
-  createInstantRouteHandler,
-  type InstantRouteHandlerPayloadByType,
-  type InstantRouteHandlerType,
-  type InstantRouteHandlerBody,
+  createSidekickRouteHandler,
+  type SidekickRouteHandlerPayloadByType,
+  type SidekickRouteHandlerType,
+  type SidekickRouteHandlerBody,
   type StoreInterfaceStoreName,
-  InstantWritableStream,
-  InstantReadableStream,
+  SidekickWritableStream,
+  SidekickReadableStream,
   type Logger,
 } from '@sidekickdb/core';
 
-import { InstantReactAbstractDatabase } from '@sidekickdb/react-common';
-import InstantReactWebDatabase from './InstantReactWebDatabase.ts';
+import { SidekickReactAbstractDatabase } from '@sidekickdb/react-common';
+import SidekickReactWebDatabase from './SidekickReactWebDatabase.ts';
 import { init, init_experimental } from './init.ts';
 import { Cursors } from './Cursors.tsx';
 
@@ -113,39 +113,39 @@ export {
   lookup,
   init,
   init_experimental,
-  InstantReactWebDatabase,
+  SidekickReactWebDatabase,
   Cursors,
   i,
 
   // error
-  InstantAPIError,
+  SidekickAPIError,
 
   // internal
-  InstantReactAbstractDatabase,
+  SidekickReactAbstractDatabase,
 
   // sync table enums
   SyncTableCallbackEventType,
 
   // warnings
-  setInstantWarningsEnabled,
+  setSidekickWarningsEnabled,
 
   // types
   type Config,
-  type InstantConfig,
-  type InstantUnknownSchemaDef,
+  type SidekickConfig,
+  type SidekickUnknownSchemaDef,
   type Query,
   type QueryResponse,
-  type InstantObject,
+  type SidekickObject,
   type User,
   type AuthState,
   type ConnectionStatus,
   type AppStatusState,
-  type InstantQuery,
-  type InstantQueryResult,
-  type InstantSchema,
-  type InstantEntity,
-  type InstantSchemaDatabase,
-  type IInstantDatabase,
+  type SidekickQuery,
+  type SidekickQueryResult,
+  type SidekickSchema,
+  type SidekickEntity,
+  type SidekickSchemaDatabase,
+  type ISidekickDatabase,
   type InstaQLParams,
   type ValidQuery,
   type InstaQLFields,
@@ -160,7 +160,7 @@ export {
   type EntitiesDef,
   type EntitiesWithLinks,
   type EntityDef,
-  type InstantGraph,
+  type SidekickGraph,
   type LinkAttrDef,
   type LinkDef,
   type LinksDef,
@@ -176,10 +176,10 @@ export {
   type TopicsOf,
   type TopicOf,
   type RoomHandle,
-  type InstantUnknownSchema,
-  type InstantSchemaDef,
+  type SidekickUnknownSchema,
+  type SidekickSchemaDef,
   type BackwardsCompatibleSchema,
-  type InstantRules,
+  type SidekickRules,
   type UpdateParams,
   type LinkParams,
   type CreateParams,
@@ -200,8 +200,8 @@ export {
   // stream types
   type CreateReadStreamOpts,
   type CreateWriteStreamOpts,
-  type InstantWritableStream,
-  type InstantReadableStream,
+  type SidekickWritableStream,
+  type SidekickReadableStream,
 
   // custom store
   StoreInterface,
@@ -217,10 +217,10 @@ export {
   type SyncTableSetupError,
 
   // Server helper
-  createInstantRouteHandler,
-  type InstantRouteHandlerPayloadByType,
-  type InstantRouteHandlerType,
-  type InstantRouteHandlerBody,
+  createSidekickRouteHandler,
+  type SidekickRouteHandlerPayloadByType,
+  type SidekickRouteHandlerType,
+  type SidekickRouteHandlerBody,
 
   // logger
   type Logger,

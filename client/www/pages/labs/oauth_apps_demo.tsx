@@ -15,7 +15,7 @@ import { i } from '@sidekickdb/core';
 import { asClientOnlyPage, useReadyRouter } from '@/components/clientOnlyPage';
 import { useAuthToken, useTokenFetch } from '@/lib/auth';
 import Auth from '@/components/dash/Auth';
-import { InstantApp, OAuthAppClient } from '@/lib/types';
+import { SidekickApp, OAuthAppClient } from '@/lib/types';
 import { createApp } from '@/components/dash/Onboarding';
 import { v4 } from 'uuid';
 import {
@@ -302,9 +302,9 @@ function CreateAppStep({
   reset,
   onCreateApp,
 }: {
-  app: InstantApp | null;
+  app: SidekickApp | null;
   reset: () => Promise<void>;
-  onCreateApp: (app: InstantApp) => void;
+  onCreateApp: (app: SidekickApp) => void;
 }) {
   const token = useAuthToken()!;
 
@@ -317,7 +317,7 @@ function CreateAppStep({
             title: 'Platfom OAuth App Demo',
             admin_token: v4(),
           });
-          onCreateApp(resp.app as InstantApp);
+          onCreateApp(resp.app as SidekickApp);
         }}
       >
         Create app
@@ -346,7 +346,7 @@ function CreateOAuthClientStep({
 
   onCreateClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   clientAndSecret:
     | { client: OAuthAppClient; secretValue: string }
     | null
@@ -826,7 +826,7 @@ function CreateAuthorizationUrlStep({
 
 function Authed() {
   const token = useAuthToken()!;
-  const [app, setApp] = useState<null | InstantApp>(null);
+  const [app, setApp] = useState<null | SidekickApp>(null);
   const [client, setClient] = useState<null | {
     client: OAuthAppClient;
     secretValue: string;

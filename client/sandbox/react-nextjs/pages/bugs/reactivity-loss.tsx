@@ -1,4 +1,4 @@
-import { i, id, init, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { i, id, init, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import { useState } from 'react';
 import EphemeralAppPage from '../../components/EphemeralAppPage';
 
@@ -25,7 +25,7 @@ const schema = i.schema({
 
 type AppSchema = typeof schema;
 
-function App({ db }: { db: InstantReactAbstractDatabase<typeof schema> }) {
+function App({ db }: { db: SidekickReactAbstractDatabase<typeof schema> }) {
   const [logs, setLogs] = useState<string[]>([]);
   const log = (msg: string) =>
     setLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);

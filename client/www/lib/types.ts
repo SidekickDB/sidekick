@@ -1,8 +1,8 @@
-import { InstantIssue } from '@sidekickdb/core';
+import { SidekickIssue } from '@sidekickdb/core';
 
 export type AppStatus = 'active' | 'read-only' | 'disabled';
 
-export type InstantApp = {
+export type SidekickApp = {
   id: string;
   pro: boolean;
   title: string;
@@ -12,8 +12,8 @@ export type InstantApp = {
   rules: object | null;
   rules_version: number | null;
   user_app_role: 'owner' | 'admin' | 'collaborator';
-  members: InstantMember[] | null;
-  invites: InstantAppInvite | null;
+  members: SidekickMember[] | null;
+  invites: SidekickAppInvite | null;
   magic_code_email_template: {
     id: string;
     name: string;
@@ -23,31 +23,31 @@ export type InstantApp = {
   } | null;
   magic_code_expiry_minutes: number | null;
   org: { id: string; title: string } | null;
-  webhooks: InstantWebhook[];
+  webhooks: SidekickWebhook[];
 };
 
-export type InstantWebhookAction = 'create' | 'update' | 'delete';
-export type InstantWebhookStatus = 'active' | 'disabled';
+export type SidekickWebhookAction = 'create' | 'update' | 'delete';
+export type SidekickWebhookStatus = 'active' | 'disabled';
 
-export type InstantWebhook = {
+export type SidekickWebhook = {
   id: string;
   sink: { url: string };
   namespaces: string[] | null;
-  actions: InstantWebhookAction[];
-  status: InstantWebhookStatus;
+  actions: SidekickWebhookAction[];
+  status: SidekickWebhookStatus;
   disabled_reason: string | null;
   created_at: string;
   updated_at: string;
 };
 
-export type InstantWebhookEventStatus =
+export type SidekickWebhookEventStatus =
   | 'pending'
   | 'processing'
   | 'success'
   | 'error'
   | 'failed';
 
-export type InstantWebhookAttempt = {
+export type SidekickWebhookAttempt = {
   'attempt-at': string | null;
   'duration-ms': number | null;
   'success?': boolean | null;
@@ -57,40 +57,40 @@ export type InstantWebhookAttempt = {
   'error-message': string | null;
 };
 
-export type InstantWebhookEvent = {
+export type SidekickWebhookEvent = {
   isn: string;
-  status: InstantWebhookEventStatus;
-  attempts: InstantWebhookAttempt[] | null;
+  status: SidekickWebhookEventStatus;
+  attempts: SidekickWebhookAttempt[] | null;
   next_attempt_after: string | null;
   created_at: string;
   updated_at: string;
 };
 
-export type InstantWebhookEventsPage = {
-  events: InstantWebhookEvent[];
+export type SidekickWebhookEventsPage = {
+  events: SidekickWebhookEvent[];
   pageInfo: {
     endCursor: string | null;
     hasNextPage: boolean;
   };
 };
 
-export type InstantWebhookPayloadAction = 'create' | 'update' | 'delete';
+export type SidekickWebhookPayloadAction = 'create' | 'update' | 'delete';
 
-export type InstantWebhookPayloadRecord = {
+export type SidekickWebhookPayloadRecord = {
   namespace: string;
   id: string;
-  action: InstantWebhookPayloadAction;
+  action: SidekickWebhookPayloadAction;
   before: Record<string, unknown> | null;
   after: Record<string, unknown> | null;
   idempotencyKey: string;
 };
 
-export type InstantWebhookPayload = {
-  data: InstantWebhookPayloadRecord[] | null;
+export type SidekickWebhookPayload = {
+  data: SidekickWebhookPayloadRecord[] | null;
   idempotencyKey: string;
 };
 
-export type InstantAppBackup = {
+export type SidekickAppBackup = {
   id: string;
   isn: string;
   backup_at: string;
@@ -101,7 +101,7 @@ export type InstantAppBackup = {
   expires_at: string | null;
 };
 
-export type InstantAppBackupJob = {
+export type SidekickAppBackupJob = {
   id: string;
   app_id: string;
   app_backup_id: string | null;
@@ -114,13 +114,13 @@ export type InstantAppBackupJob = {
   done_at: string | null;
 };
 
-export type InstantMember = {
+export type SidekickMember = {
   id: string;
   email: string;
   role: 'admin' | 'collaborator';
 };
 
-type InstantMemberInvite = {
+type SidekickMemberInvite = {
   id: string;
   type: 'app' | 'org';
   foreign_key: string;
@@ -129,7 +129,7 @@ type InstantMemberInvite = {
   inviter_email: string;
 };
 
-export type InstantAppInvite = {
+export type SidekickAppInvite = {
   id: string;
   email: string;
   status: 'pending' | 'accepted' | 'revoked';
@@ -138,7 +138,7 @@ export type InstantAppInvite = {
   expired: boolean;
 }[];
 
-export type InstantIndexingJobInvalidTriple = {
+export type SidekickIndexingJobInvalidTriple = {
   entity_id: string;
   value: any;
   json_type:
@@ -150,7 +150,7 @@ export type InstantIndexingJobInvalidTriple = {
     | 'array'
     | 'date';
 };
-export type InstantIndexingJob = {
+export type SidekickIndexingJob = {
   id: string;
   app_id: string;
   attr_id: string;
@@ -187,7 +187,7 @@ export type InstantIndexingJob = {
   updated_at: string;
   done_at: string;
   invalid_unique_value: any;
-  invalid_triples_sample: InstantIndexingJobInvalidTriple[] | null | undefined;
+  invalid_triples_sample: SidekickIndexingJobInvalidTriple[] | null | undefined;
 };
 
 export type OrgSummary = {
@@ -199,11 +199,11 @@ export type OrgSummary = {
 };
 
 export type DashResponse = {
-  apps: InstantApp[];
+  apps: SidekickApp[];
   instant_config_app_id?: string;
   // SidekickDB: sent to the superuser; see Deployment Settings.
   temporary_apps_default?: boolean;
-  invites?: InstantMemberInvite[];
+  invites?: SidekickMemberInvite[];
   superuser: boolean;
   user: {
     email: string;
@@ -369,5 +369,5 @@ export type OAuthAppsResponse = {
   apps: OAuthApp[];
 };
 
-// re-export InstantIssue from the core library
-export { type InstantIssue };
+// re-export SidekickIssue from the core library
+export { type SidekickIssue };
