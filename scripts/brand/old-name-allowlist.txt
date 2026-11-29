@@ -46,10 +46,20 @@ done-text | server/** | @instantdb/[a-z-]+ | wire | server/flags-config and serv
 
 ## migrations: card "Remove Instant: empty the gate allowlist to the permanent exceptions"
 text | client/packages/** | 'INSTANT' | migrations | one-time: the old-variable warning and its tests; removed with the warning
+text | client/packages/core/src/IndexedDBStorage.ts | `instant_\$\{appId\}_\$\{v\}` | migrations | one-time migration: the IndexedDB name of earlier releases
+text | client/packages/core/src/createRouteHandler.ts | `instant_user_\$\{appId\}` | migrations | one-time migration: the auth cookie of earlier releases, expired
+text | client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, moved
+text | client/packages/admin/src/index.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, read
+text | client/packages/core/src/utils/flags.ts | '__instantLogging' | migrations | one-time migration: the debug flag of earlier releases
+text | client/packages/components/src/components/explorer/query-inspector.tsx | '__instant:' | migrations | one-time migration: the explorer keys of earlier releases
+text | client/packages/react-native/src/Storage.native.ts | `instant_\$\{appId\}_\$\{version\}_\$\{dbName\}_` | migrations | one-time migration: the AsyncStorage keys of earlier releases
+text | client/packages/react-native-mmkv/src/index.ts | `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the MMKV instance of earlier releases
+text | client/packages/expo-sqlite/src/index.ts | oldStoreName = `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the Expo SQLite database of earlier releases
+text | client/www/lib/config.ts | \^__instant\(\?=__\|:\) | migrations | one-time migration: the dashboard's localStorage keys of earlier releases
 
 ## browser storage: card "Remove Instant: browser and device storage names, with migration"
-text | client/packages/** | instant[_-](\$\{|user_)|'instant_user_'|__instant[A-Za-z_:]* | browser storage | store, cookie and flag names
-text | client/www/public/publicSelfHostedVariables.js | __instantConfig | browser storage | the window.__instantConfig runtime global
+done-text | client/packages/** | instant[_-](\$\{|user_)|'instant_user_'|__instant[A-Za-z_:]* | browser storage | store, cookie and flag names
+done-text | client/www/public/publicSelfHostedVariables.js | __instantConfig | browser storage | the window.__instantConfig runtime global
 
 ## SQL: card "Remove Instant: SQL objects, Postgres settings and stack defaults, with migration"
 done-text | server/** | \binstant_[a-z_]+ | SQL | tables, indexes, type and constraint
@@ -66,9 +76,7 @@ text | client/packages/** | - | SDK types and config files | identifiers, global
 ## visible text: card "Remove Instant: visible text and links (dashboard, docs, examples, sandbox)"
 text | ** | [a-z0-9.-]*instantdb\.com | visible text | hosts
 text | ** | github\.com/instantdb[A-Za-z0-9/_.#-]* | visible text | links to upstream repositories
-text | client/README.md | - | visible text | prose
 text | client/www/** | - | visible text | dashboard, site and docs
-text | client/sandbox/** | - | visible text | sandbox apps
 
 ## paths: card "Remove Instant: paths, Instant-only infrastructure and leftovers"
 text | self-hosting/** | - | paths | other self-hosting text

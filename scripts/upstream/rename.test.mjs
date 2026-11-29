@@ -933,6 +933,111 @@ test("no legacy-project support is kept", () => {
   );
 });
 
+test("storage names: databases, keys, cookie, flags and globals", () => {
+  const cases = [
+    [
+      "client/packages/core/src/IndexedDBStorage.ts",
+      "    this.dbName = `instant_${appId}_${version}`;\n",
+      "    this.dbName = `sidekick_${appId}_${version}`;\n",
+    ],
+    [
+      "client/packages/core/src/IndexedDBStorage.ts",
+      "  const v5db = await existingDb(`instant_${appId}_5`);\n",
+      "  const v5db = await existingDb(`sidekick_${appId}_5`);\n",
+    ],
+    [
+      "client/packages/react-native-mmkv/src/index.ts",
+      "      id: `instant-${appId}-${storeName}`,\n",
+      "      id: `sidekick-${appId}-${storeName}`,\n",
+    ],
+    [
+      "client/packages/admin/src/index.ts",
+      "    const cookieName = 'instant_user_' + this.config.appId;\n",
+      "    const cookieName = 'sidekick_user_' + this.config.appId;\n",
+    ],
+    [
+      "client/packages/core/src/utils/flags.ts",
+      "  instantLogs = !!window.localStorage.getItem('__instantLogging');\n",
+      "  sidekickLogs = !!window.localStorage.getItem('__sidekickLogging');\n",
+    ],
+    [
+      "client/www/lib/config.ts",
+      "    return window.__instantConfig?.apiURI;\n",
+      "    return window.__sidekickConfig?.apiURI;\n",
+    ],
+    [
+      "client/www/components/Dev.tsx",
+      "          getLocal(`__instant__flag__${k}`) ?? false,\n",
+      "          getLocal(`__sidekick__flag__${k}`) ?? false,\n",
+    ],
+    [
+      "client/www/components/dash/explorer/QueryInspector.tsx",
+      "const SAVED_QUERIES_CACHE_KEY = '__instant:explorer-saved-queries';\n",
+      "const SAVED_QUERIES_CACHE_KEY = '__sidekick:explorer-saved-queries';\n",
+    ],
+  ];
+  for (const [file, before, after] of cases)
+    assert.equal(norm(file, before), after, file);
+  // Not the SQL tables (the SQL rules' in server/) and not other words.
+  for (const [file, t] of [
+    ["client/www/a.ts", "const x = my_instant_${y};\n"],
+    ["client/www/a.ts", "const x = instant_logs;\n"],
+    ["client/www/a.ts", "select * from instant_user_refresh_tokens;\n"],
+  ])
+    assert.equal(norm(file, t), t, file);
+});
+
+test("storage names: the one-time migration lines keep the old names", () => {
+  const lines = [
+    [
+      "client/packages/core/src/IndexedDBStorage.ts",
+      "const oldDbName = (appId: string, v: number) => `instant_${appId}_${v}`;\n",
+    ],
+    [
+      "client/packages/core/src/createRouteHandler.ts",
+      "const oldCookieName = (appId: string) => `instant_user_${appId}`;\n",
+    ],
+    ["client/packages/core/src/utils/flags.ts", "    const oldKey = '__instantLogging';\n"],
+    [
+      "client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts",
+      "  const oldName = 'instant_user_' + appId;\n",
+    ],
+    [
+      "client/packages/admin/src/index.ts",
+      "    const oldCookieName = 'instant_user_' + this.config.appId;\n",
+    ],
+    [
+      "client/packages/components/src/components/explorer/query-inspector.tsx",
+      "    const oldKey = key.replace(/^__sidekick:/, '__instant:');\n",
+    ],
+    [
+      "client/packages/react-native/src/Storage.native.ts",
+      "    const old = new PrefixedKeys(`instant_${appId}_${version}_${dbName}_`);\n",
+    ],
+    [
+      "client/packages/react-native-mmkv/src/index.ts",
+      "    const oldId = `instant-${appId}-${storeName}`;\n",
+    ],
+    [
+      "client/packages/expo-sqlite/src/index.ts",
+      "    const oldStoreName = `instant-${appId}-${storeName}`;\n",
+    ],
+  ];
+  for (const [file, t] of lines) {
+    assert.equal(norm(file, t), t, file);
+    // The same line elsewhere is renamed.
+    assert.notEqual(norm("client/packages/other/src/a.ts", t), t, file);
+  }
+  // Upstream's own store name in the same file is not protected.
+  assert.equal(
+    norm(
+      "client/packages/expo-sqlite/src/index.ts",
+      "      `instant-${appId}-${storeName}`,\n",
+    ),
+    "      `sidekick-${appId}-${storeName}`,\n",
+  );
+});
+
 test("CRLF line endings are preserved", () => {
   assert.equal(
     norm("client/a.md", "a @instantdb/core\r\nb\r\n"),
@@ -1036,8 +1141,6 @@ test("SDK identifiers: what stays", () => {
     "return dateStrToInstant(s) ?? zonedDateTimeStrToInstant(s);",
     // The product name on its own.
     "Built on InstantDB's engine; type InstantDB = any;",
-    // Globals and storage keys (the storage card's).
-    "globalThis.__instantDbStore; localStorage.getItem('__instantLogging');",
     // Upper case and environment variables are other rules'.
     "INSTANTLY",
   ])

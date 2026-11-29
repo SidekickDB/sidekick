@@ -800,11 +800,15 @@ Runner forms: `npx @sidekickdb/cli`, `pnpm dlx --package=@sidekickdb/cli sidekic
 
 Old names that stay on purpose: the lines in the `ALLOWLIST` of
 `scripts/upstream/rename.mjs` (the benchmark's check that an old route is
-gone, the self-hosting upgrade steps and stale-bucket checks), and what the identifier
+gone, the self-hosting upgrade steps and stale-bucket checks, the one-time
+migration lines that read the storage names of earlier releases to move their
+data, see "Storage names" below and `client/packages/core/src/storeMove.ts`),
+the dashboard's move of its localStorage keys (`moveOldLocalStorageKeys` in
+`client/www/lib/config.ts`, which no rule touches), and what the identifier
 rules leave by design (see "SDK identifiers" below: the English word,
-`InstantDB` on its own, the `__instant*` globals and storage keys). `GUARDS`
-is empty. An `ALLOWLIST` entry protects its file also after `PATH_RENAMES`
-moves it (the entry may name the old or the new path).
+`InstantDB` on its own). `GUARDS` is empty. An `ALLOWLIST` entry protects its
+file also after `PATH_RENAMES` moves it (the entry may name the old or the new
+path).
 
 The CLI has no legacy-project support: it does not detect, alias or rewrite
 `@instantdb/*` packages, and it ships no `instant-cli` binary (the
@@ -918,7 +922,8 @@ starters' route handler moves from `api/instant` to `api/sidekick`
 (`firstPartyPath`, the route files, TanStack's generated route tree). The
 rule leaves the English word and a point in time (`instantly`,
 `dateStrToInstant`: no capital follows), `InstantDB` on its own, and the
-`__instant*` globals and storage keys (storage card). The MCP server's
+`__instant*` globals and storage keys (the storage rules rename those, see
+"Storage names"). The MCP server's
 entities are renamed too (`sidekickTokens`); it is private and holds no
 deployed data. The CLI's Effect tag
 ids are `sidekick-cli/new/...` (`cli-effect-tag`).
@@ -1009,6 +1014,47 @@ sender-verification response as it is, so a script that read
 now; a dashboard or CLI against a server of another release says the releases
 differ (`missingConfigAppMessage`, `serverVerifiedSender`,
 `decodeVerification`).
+
+Storage names (`storage-name` and `storage-dunder` in
+`scripts/upstream/rename.mjs`, under `client/`): what the clients keep on
+users' devices.
+
+| Upstream | SidekickDB | Where |
+|---|---|---|
+| IndexedDB `instant_<appId>_6` (and `_5`) | `sidekick_<appId>_6` | core (`IndexedDBStorage.ts`), sandbox |
+| AsyncStorage keys `instant_<appId>_5_<store>_<key>` | `sidekick_<appId>_5_<store>_<key>` | react-native (`Storage.native.ts`) |
+| MMKV instance, Expo SQLite database `instant-<appId>-<store>` | `sidekick-<appId>-<store>` | react-native-mmkv, expo-sqlite |
+| cookie `instant_user_<appId>` | `sidekick_user_<appId>` | core route handler, react (`next-ssr`), admin (`getUserFromRequest`) |
+| localStorage `__instantLogging`, `__instant__flag__*`, `__instant__authTokens`, `__instant:explorer-*` | `__sidekick...` | core, components, dashboard |
+| globals `__instantDbStore`, `__instantDbSchemaHashStore`, `window.__instantConfig`, `__instant_patchFirefoxClicks` | `__sidekick...` | core, dashboard, `client/Dockerfile.www` |
+
+Each store moves what an earlier release stored under the old name when it
+opens (`client/packages/core/src/storeMove.ts`): it copies the keys the new
+store lacks and joins the queues of pending transactions. An old store is
+deleted only after every key was read and copied (on devices also read back),
+or was invalid JSON; one that cannot be opened or read is kept for the next
+start. Pending transactions of another user than the one now signed in are
+left out. In the browser the move runs on every page load, `kv` first, in
+chunks of 100 entries that are removed from the old database once copied;
+each open or listing it waits for is bounded at 2 s, after which it stops for
+that load without deleting. The old database is then deleted through an
+upgrade that waits for other tabs to close it and aborts if one wrote to it
+since. Version 5 is looked for until a marker in the new `kv` store says it
+was moved or absent; next to version 6 it is deleted unread (upstream's
+upgrade copied it into version 6 and kept it, so its pending transactions are
+stale and were sent). AsyncStorage, MMKV and Expo SQLite look for the old
+store on every start. An old store that a client of an earlier
+release writes again (another tab, a downgrade) is merged the same way. The
+route handler expires the old cookie, the SSR helper moves it where cookies
+can be set, and `getUserFromRequest` reads it while it is the only one. The
+lines that name the old stores are in `ALLOWLIST`; they go when the owner
+removes the migration. **Resolving:** an upstream change to these stores is
+merged into the files as they are; keep the move in `IndexedDBStorage.ts`
+(`moveOldDbs`) and in the device stores. Upstream's `upgrade5To6`,
+`upgradeQuerySubs5To6`, `moveKvEntry5To6` and `existingDb` are deleted here;
+an upstream edit to them is resolved by dropping it. If upstream raises the IndexedDB `version`, its
+upgrade from version 6 reads `sidekick_<appId>_6` (the rule renames it), and
+`moveOldDbs` still reads the old name's version 6.
 
 ### Configuration names: `SIDEKICK_*` and `sidekick.*`
 

@@ -129,7 +129,7 @@ const dashboardGoogleOAuth = Boolean(
 
 fs.writeFileSync(
   '/app/www/public/publicSelfHostedVariables.js',
-  `window.__instantConfig = ${JSON.stringify({ apiURI, dashboardGoogleOAuth })};\n`,
+  `window.__sidekickConfig = ${JSON.stringify({ apiURI, dashboardGoogleOAuth })};\n`,
 );
 NODE
 

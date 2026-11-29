@@ -709,6 +709,54 @@ export const ALLOWLIST = [
     /^\s+\/docs\/create-instant-app \/essays \\\s*$/,
     "old route expected to 404",
   ],
+  // One-time migrations: the old names of what the clients store on users'
+  // devices, read once to move the data to the new names (storage-name,
+  // storage-dunder).
+  [
+    "client/packages/core/src/IndexedDBStorage.ts",
+    /^const oldDbName = \(appId: string, v: number\) => `instant_\$\{appId\}_\$\{v\}`;\s*$/,
+    "one-time migration: old IndexedDB name",
+  ],
+  [
+    "client/packages/core/src/createRouteHandler.ts",
+    /^const oldCookieName = \(appId: string\) => `instant_user_\$\{appId\}`;\s*$/,
+    "one-time migration: old auth cookie",
+  ],
+  [
+    "client/packages/core/src/utils/flags.ts",
+    /^\s*const oldKey = '__instantLogging';\s*$/,
+    "one-time migration: old debug flag",
+  ],
+  [
+    "client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts",
+    /^\s*const oldName = 'instant_user_' \+ appId;\s*$/,
+    "one-time migration: old auth cookie",
+  ],
+  [
+    "client/packages/admin/src/index.ts",
+    /^\s*const oldCookieName = 'instant_user_' \+ this\.config\.appId;\s*$/,
+    "one-time migration: old auth cookie",
+  ],
+  [
+    "client/packages/components/src/components/explorer/query-inspector.tsx",
+    /^\s*const oldKey = key\.replace\(\/\^__sidekick:\/, '__instant:'\);\s*$/,
+    "one-time migration: old explorer keys",
+  ],
+  [
+    "client/packages/react-native/src/Storage.native.ts",
+    /^\s*const old = new PrefixedKeys\(`instant_\$\{appId\}_\$\{version\}_\$\{dbName\}_`\);\s*$/,
+    "one-time migration: old AsyncStorage keys",
+  ],
+  [
+    "client/packages/react-native-mmkv/src/index.ts",
+    /^\s*const oldId = `instant-\$\{appId\}-\$\{storeName\}`;\s*$/,
+    "one-time migration: old MMKV instance",
+  ],
+  [
+    "client/packages/expo-sqlite/src/index.ts",
+    /^\s*const oldStoreName = `instant-\$\{appId\}-\$\{storeName\}`;\s*$/,
+    "one-time migration: old Expo SQLite database",
+  ],
   // The upgrade steps from before the SQL rename name the old database,
   // buckets and swarm stack (STACK_RULES would rename them).
   [
@@ -1395,6 +1443,25 @@ const COMMON_RULES = [
     to: "$1 $2 sidekick-app",
   },
   {
+    id: "storage-name",
+    // Names the clients keep data under on users' devices: the IndexedDB
+    // database and AsyncStorage keys (instant_${...}), the MMKV and Expo
+    // SQLite stores (instant-${...}) and the auth cookie (instant_user_...).
+    // The lines that move data from the old names are in ALLOWLIST.
+    re: /(?<![\w$.\/-])instant(?=[_-]\$\{|_user_(?:\$\{|'))/g,
+    to: "sidekick",
+    only: (file) => file.startsWith("client/"),
+  },
+  {
+    id: "storage-dunder",
+    // localStorage keys and window globals: __instantLogging,
+    // __instant__flag__, __instant:explorer-..., __instantConfig,
+    // __instantDbStore, __instant_patchFirefoxClicks.
+    re: /(?<![\w$])__instant(?=[A-Z_:])/g,
+    to: "__sidekick",
+    only: (file) => file.startsWith("client/"),
+  },
+  {
     id: "workspace-name",
     // The client workspace's own, unpublished package names: the dashboard
     // and site (client/www) and the workspace root (client/package.json).
@@ -1668,6 +1735,9 @@ const TRIGGER = new RegExp(
     String.raw`window\.instant`,
     "api/instant",
     "INSTANT_",
+    "__instant",
+    "instant_user_",
+    String.raw`instant[_-]\$\{`,
     String.raw`instant[.;/\\\s]`,
     // SQL_RULES and STACK_RULES: instant_users, instant-bucket, :-instant}.
     String.raw`instant[-_}"'?]`,

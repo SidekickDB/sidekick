@@ -13,8 +13,20 @@ import { attrsToSchema } from '@lib/schema';
 import { apiSchemaToSidekickSchemaDef } from '@sidekickdb/platform';
 import { useExplorerProps } from '.';
 
-const SAVED_QUERIES_CACHE_KEY = '__instant:explorer-saved-queries';
-const QUERY_HISTORY_CACHE_KEY = '__instant:explorer-query-history';
+const SAVED_QUERIES_CACHE_KEY = '__sidekick:explorer-saved-queries';
+const QUERY_HISTORY_CACHE_KEY = '__sidekick:explorer-query-history';
+
+// SidekickDB: one-time migration of a key stored under the old name. A key
+// already stored under the new name is kept.
+function moveOldKey(key: string) {
+  try {
+    const oldKey = key.replace(/^__sidekick:/, '__instant:');
+    const old = localStorage.getItem(oldKey);
+    if (old === null) return;
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, old);
+    localStorage.removeItem(oldKey);
+  } catch (e) {}
+}
 
 type CachedQueryItem = {
   ts: number;
@@ -28,6 +40,8 @@ class QueryInspectorCache {
   constructor(appId: string) {
     this.savedQueriesCacheKey = `${SAVED_QUERIES_CACHE_KEY}:${appId}`;
     this.queryHistoryCacheKey = `${QUERY_HISTORY_CACHE_KEY}:${appId}`;
+    moveOldKey(this.savedQueriesCacheKey);
+    moveOldKey(this.queryHistoryCacheKey);
   }
 
   get(key: string) {
