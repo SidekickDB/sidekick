@@ -53,7 +53,7 @@ export function useEphemeralApp({
       )
     ) {
       if (app?.id) {
-        const dbName = `instant_${app.id}_5`;
+        const dbName = `sidekick_${app.id}_6`;
         const deleteRequest = indexedDB.deleteDatabase(dbName);
         deleteRequest.onsuccess = () => {
           console.log(`Deleted IndexedDB database: ${dbName}`);

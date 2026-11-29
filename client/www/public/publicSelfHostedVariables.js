@@ -1,1 +1,1 @@
-window.__instantConfig = window.__instantConfig || {};
+window.__sidekickConfig = window.__sidekickConfig || {};

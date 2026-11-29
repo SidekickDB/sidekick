@@ -7,27 +7,42 @@ type CreateRouteHandlerConfig = {
   appId: string;
 };
 
+// SidekickDB: the cookie's name before the rename. A request that still
+// carries it gets it expired (one-time migration).
+const oldCookieName = (appId: string) => `instant_user_${appId}`;
+
+function hasCookie(req: Request, name: string): boolean {
+  return (req.headers.get('cookie') ?? '')
+    .split(';')
+    .some((c) => c.trim().startsWith(name + '='));
+}
+
 function createUserSyncResponse(
   config: CreateRouteHandlerConfig,
   user: SidekickRouteHandlerPayloadByType['sync-user']['user'],
+  req: Request,
 ) {
+  const headers = new Headers({ 'Content-Type': 'application/json' });
   if (user && user.refresh_token) {
-    return new Response(JSON.stringify({ ok: true }), {
-      headers: {
-        'Content-Type': 'application/json',
-        // 7 day expiry
-        'Set-Cookie': `instant_user_${config.appId}=${encodeURIComponent(JSON.stringify(user))}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800`,
-      },
-    });
+    // 7 day expiry
+    headers.append(
+      'Set-Cookie',
+      `sidekick_user_${config.appId}=${encodeURIComponent(JSON.stringify(user))}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800`,
+    );
   } else {
-    return new Response(JSON.stringify({ ok: true }), {
-      headers: {
-        'Content-Type': 'application/json',
-        // remove the cookie (some browsers)
-        'Set-Cookie': `instant_user_${config.appId}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=-1`,
-      },
-    });
+    // remove the cookie (some browsers)
+    headers.append(
+      'Set-Cookie',
+      `sidekick_user_${config.appId}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=-1`,
+    );
   }
+  if (hasCookie(req, oldCookieName(config.appId))) {
+    headers.append(
+      'Set-Cookie',
+      `${oldCookieName(config.appId)}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=-1`,
+    );
+  }
+  return new Response(JSON.stringify({ ok: true }), { headers });
 }
 
 function errorResponse(status: number, message: string) {
@@ -59,7 +74,7 @@ export const createSidekickRouteHandler = (
 
       switch (body.type) {
         case 'sync-user':
-          return createUserSyncResponse(config, body.user ?? null);
+          return createUserSyncResponse(config, body.user ?? null, req);
         default:
           return errorResponse(400, `Unknown type: ${body.type}`);
       }

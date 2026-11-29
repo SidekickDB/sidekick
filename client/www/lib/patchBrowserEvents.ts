@@ -34,11 +34,11 @@ export function patchFirefoxClicks() {
     return;
   }
 
-  if ((window as any).__instant_patchFirefoxClicks) {
+  if ((window as any).__sidekick_patchFirefoxClicks) {
     return;
   }
 
-  (window as any).__instant_patchFirefoxClicks = true;
+  (window as any).__sidekick_patchFirefoxClicks = true;
 
   let lastTarget: EventTarget | null = null;
 
@@ -70,7 +70,7 @@ export function patchFirefoxClicks() {
   document.addEventListener('click', handleClick, { capture: true });
 
   return () => {
-    (window as any).__instant_patchFirefoxClicks = false;
+    (window as any).__sidekick_patchFirefoxClicks = false;
     document.removeEventListener('mouseup', handleMouseUp, { capture: true });
     document.removeEventListener('click', handleClick, { capture: true });
   };
