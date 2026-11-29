@@ -48,13 +48,13 @@ disposable machine, not a workstation with other Docker workloads.
 On GitHub: **Actions → Two-node smoke test → Run workflow**. The `restart`
 input also restarts node A after the first pass and runs the checks again.
 It also runs on pull requests that change `self-hosting/` (other than
-Markdown files), the server's clustering code (`server/src/instant/reactive/ephemeral.clj`,
+Markdown files), the server's clustering code (`server/src/sidekick/reactive/ephemeral.clj`,
 `reactive/invalidator.clj`, `util/hazelcast.clj`, `grpc*.clj`, `config.clj`,
 `model/app_stream.clj`),
 the system catalog migration that both nodes run at startup
-(`server/src/instant/system_catalog_migration.clj`),
-the server's startup (`server/src/instant/core.clj`), the database and WAL
-code (`server/src/instant/jdbc/`),
+(`server/src/sidekick/system_catalog_migration.clj`),
+the server's startup (`server/src/sidekick/core.clj`), the database and WAL
+code (`server/src/sidekick/jdbc/`),
 `server/deps.edn` (Hazelcast and gRPC versions), the self-hosted Dockerfile,
 the shared client helper
 (`scripts/bench/self-hosted/client.mjs`), this directory or the workflow. The job summary
@@ -78,7 +78,7 @@ file publishes Postgres on `127.0.0.1:8890`; those ports must be free.
 
 - `deploy.replicas: 2`, as in `swarm.yml`;
 - `SWARM_SERVICE_NAME=server`, as in `swarm.yml`. This selects the swarm
-  branch of `init-hz` in `server/src/instant/reactive/ephemeral.clj`: it
+  branch of `init-hz` in `server/src/sidekick/reactive/ephemeral.clj`: it
   resolves `tasks.server`, gives Hazelcast every address it gets as a TCP/IP
   member on port 5701, and uses its own address among them as its public
   address. gRPC between nodes goes to that address on port 5801;

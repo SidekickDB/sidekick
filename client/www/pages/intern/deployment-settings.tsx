@@ -64,7 +64,7 @@ const flagSettings = {
   },
 } as const;
 
-// Keep these in sync with the fallback values in server/src/instant/flags.clj.
+// Keep these in sync with the fallback values in server/src/sidekick/flags.clj.
 const defaults = {
   magicCodeRateLimit: 20,
   magicCodeExpiry: 1440,

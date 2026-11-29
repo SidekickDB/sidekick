@@ -57,7 +57,7 @@ esac
 server_dir="$(dirname "$script_dir")"
 
 clj_args=(
-  -M -m instant.scripts.clone-app
+  -M -m sidekick.scripts.clone-app
   --database-url "$dest_db_url"
   --app-id "$app_id"
   --temporary-email "$temporary_email"
