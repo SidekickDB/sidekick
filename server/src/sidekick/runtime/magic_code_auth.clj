@@ -128,7 +128,7 @@
         (format "%s hour%s" hours (if (> hours 1) "s" "")))
       (format "%s minute%s" minutes (if (> minutes 1) "s" "")))))
 
-(defn instant-verified-sender?
+(defn server-verified-sender?
   "Whether `sender-email` is verified at the app level for `app-id`."
   [app-id sender-email]
   (when-let [sender (app-email-sender-model/get-by-email {:email sender-email})]
@@ -153,7 +153,7 @@
                          :expiration (friendly-expiration app)}
         {default-sender-email :email} (config/app-email-sender)
         from-email (if (and (seq sender-email)
-                            (instant-verified-sender? (:id app) sender-email)
+                            (server-verified-sender? (:id app) sender-email)
                             (postmark-sends-from? sender-email))
                      sender-email
                      default-sender-email)
