@@ -140,7 +140,7 @@ function Main({ files }: { files: File[] }) {
       saveAppId(provisionRes.json.app.id);
     } else {
       // 4. the backend is probably down
-      errorToast(provisionErrorMessage);
+      errorToast(provisionRes.message ?? provisionErrorMessage);
     }
   }
 

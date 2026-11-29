@@ -3,11 +3,15 @@
    [chime.core :as chime-core]
    [sidekick.config :as config]
    [sidekick.flags :as flags]
+   [sidekick.jdbc.aurora :as aurora]
+   [sidekick.jdbc.sql :as sql]
    [sidekick.model.app :as app-model]
    [sidekick.model.app-admin-token :as app-admin-token-model]
    [sidekick.model.instant-user :as instant-user-model]
    [sidekick.model.rule :as rule-model]
    [sidekick.model.schema :as schema-model]
+   [sidekick.rate-limit :as rate-limit]
+   [sidekick.reactive.ephemeral :as eph]
    [sidekick.util.date :as date]
    [sidekick.util.exception :as ex]
    [sidekick.util.lang :as lang]
@@ -16,6 +20,7 @@
    [sidekick.util.tracer :as tracer]
    [sidekick.util.uuid :as uuid-util]
    [ring.util.http-response :as response]
+   [next.jdbc :as next-jdbc]
    [clojure.walk :as w])
   (:import
    (java.time Period ZonedDateTime)
@@ -56,17 +61,95 @@
 ;; -----------
 ;; HTTP Handler
 
+;; SidekickDB: creating temporary apps can be turned off (the default on a
+;; self-hosted server, see config/temporary-apps-enabled-default). While it is
+;; on, each client IP may create `ephemeral-app-ip-rate-limit` apps per window
+;; and at most `ephemeral-apps-max-count` temporary apps exist at once.
+(def disabled-message
+  (str "Temporary apps are turned off on this server. An operator can turn"
+       " them on in Deployment Settings, Temporary apps."))
+
+(defn assert-enabled! []
+  (when-not (flags/ephemeral-apps-enabled?)
+    (ex/throw+ {::ex/type ::ex/permission-denied
+                ::ex/message disabled-message
+                ::ex/hint {:expected :ephemeral-app-creation
+                           :setting "ephemeral-apps-enabled"}})))
+
+;; Shares the per-IP buckets machinery across apps, like the backup limit in
+;; sidekick.dash.routes; the bucket name keeps the two apart.
+(def ip-rate-limit-app-id #uuid "00000000-0000-0000-0000-000000000000")
+
+(defn ->rate-limit-config [{:keys [capacity window-minutes]}]
+  {"limits" [{"capacity" capacity
+              "refill" {"period" (str window-minutes " minutes")
+                        "amount" capacity
+                        "type" "greedy"}}]})
+
+(defn check-ip-rate-limit!
+  "Takes one token from the client IP's bucket, or throws a rate-limited
+   error that names the limit. No-op when the rate limiter isn't running
+   (e.g. tests)."
+  [ip]
+  (when-let [rate-limiter (when ip (eph/get-rate-limit))]
+    (let [{:keys [capacity window-minutes] :as limit} (flags/ephemeral-app-ip-rate-limit)]
+      (when-let [retry-at (rate-limit/consume-user-rate-limit-retry-at
+                           rate-limiter
+                           {:app-id ip-rate-limit-app-id
+                            :bucket-name "ephemeral-app-ip"
+                            :bucket-key ip
+                            :config (->rate-limit-config limit)})]
+        (ex/throw-rate-limited-until!
+         (str "Too many temporary apps were created from your address. The limit is "
+              capacity " every " window-minutes " minutes (flag ephemeral-app-ip-rate-limit)."
+              " Try again in " (max 1 (ex/retry-after-seconds retry-at)) " seconds.")
+         retry-at)))))
+
+(defn count-live
+  "Temporary apps that exist now: owned by the temporary-app creator and not
+   deleted."
+  [conn]
+  (:count (sql/select-one ::count-live
+                          conn
+                          ["SELECT count(*) AS count FROM apps
+                             WHERE creator_id = ?::uuid
+                               AND deletion_marked_at IS NULL"
+                           (:id @ephemeral-creator)])))
+
+(defn create-within-cap!
+  "Like `create!`, but throws a validation error that names the limit when
+   `ephemeral-apps-max-count` temporary apps already exist. A transaction-level
+   advisory lock makes the count and the insert one step across concurrent
+   requests and server nodes."
+  [{:keys [title]}]
+  (let [max-count (flags/ephemeral-apps-max-count)]
+    (next-jdbc/with-transaction [conn (aurora/conn-pool :write)]
+      (sql/execute-one! ::create-within-cap-lock
+                        conn
+                        ["SELECT pg_advisory_xact_lock(hashtext(?))"
+                         "sidekick-ephemeral-apps-max-count"])
+      (when (>= (count-live conn) max-count)
+        (ex/throw+ {::ex/type ::ex/validation-failed
+                    ::ex/message (str "This server already has its maximum of " max-count
+                                      " temporary apps (flag ephemeral-apps-max-count)."
+                                      " Try again after older temporary apps expire.")
+                    ::ex/hint {:data-type :ephemeral-app
+                               :max-count max-count}}))
+      (app-model/create! conn {:id (random-uuid)
+                               :title title
+                               :creator-id (:id @ephemeral-creator)
+                               :admin-token (random-uuid)}))))
+
 (defn http-post-handler [req]
-  (ex/assert-permitted! :ephemeral-app-creation
-                        nil
-                        (flags/ephemeral-apps-enabled?))
+  (assert-enabled!)
+  (check-ip-rate-limit! (posthog/extract-client-ip req))
   (let [title (ex/get-param! req [:body :title] string-util/coerce-non-blank-str)
         schema (get-in req [:body :schema])
         rules-code (ex/get-optional-param! req [:body :rules :code] w/stringify-keys)
         _ (when rules-code
             (ex/assert-valid! :rule rules-code (rule-model/validation-errors
                                                 rules-code)))
-        app (create! {:title title})]
+        app (create-within-cap! {:title title})]
     (when rules-code
       (rule-model/put! {:app-id (:id app)
                         :code rules-code}))

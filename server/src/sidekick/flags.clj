@@ -448,7 +448,9 @@
      (get-in (query-result) [:flags key] not-found))))
 
 (defn ephemeral-apps-enabled? []
-  (flag :ephemeral-apps-enabled true))
+  ;; SidekickDB: with no stored flag the default is
+  ;; config/temporary-apps-enabled-default (off in the self-hosted mode).
+  (flag :ephemeral-apps-enabled (config/temporary-apps-enabled-default)))
 
 (defn scoped-write-plan-enabled? [app-id shape]
   ;; JSON flag: {"app-uuid" {"bitcoin-prices" true}}. Removing an app or
@@ -630,6 +632,22 @@
    {\"capacity\": 2, \"windowMinutes\": 5} to tune without a deploy."
   []
   (rate-limit (flag :on-demand-backup-ip-rate-limit) 2 5))
+
+;; SidekickDB: limits on creating temporary apps (POST /dash/apps/ephemeral)
+;; while they are enabled.
+(defn ephemeral-app-ip-rate-limit
+  "Per-IP throttle for creating temporary apps, as
+   {:capacity n :window-minutes m} (default 200 per 60 minutes). Set the flag
+   to a JSON object like {\"capacity\": 200, \"windowMinutes\": 60}."
+  []
+  (rate-limit (flag :ephemeral-app-ip-rate-limit) 200 60))
+
+(defn ephemeral-apps-max-count
+  "How many temporary apps may exist at once (default 1000). Set the flag to
+   a positive integer."
+  []
+  (let [v (flag :ephemeral-apps-max-count)]
+    (if (pos-int? v) v 1000)))
 
 (defn use-cloudfront-signed-url? [app-id]
   (when-not (toggled? :disable-cloudfront-signed-urls-globally)

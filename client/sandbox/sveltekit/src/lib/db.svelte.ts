@@ -63,7 +63,8 @@ async function getOrCreateApp(): Promise<EphemeralApp> {
   }
 
   const res = await provisionEphemeralApp(schema);
-  if (!res.app) throw new Error('Could not create ephemeral app');
+  if (!res.app)
+    throw new Error(res.message ?? 'Could not create ephemeral app');
   const app: EphemeralApp = res.app;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(app));
   return app;

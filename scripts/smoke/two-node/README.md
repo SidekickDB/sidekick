@@ -89,7 +89,9 @@ file publishes Postgres on `127.0.0.1:8890`; those ports must be free.
   and mounted read-only into both nodes, where `swarm.yml` mounts the
   `server_config` secret. The shared `server_config` volume of the compose
   file is not used;
-- one loopback port per node, so each client talks to one node.
+- one loopback port per node, so each client talks to one node;
+- `SIDEKICK_TEMPORARY_APPS_ENABLED=true`: the smoke test creates temporary
+  apps, which are off by default in the self-hosted mode.
 
 So discovery, membership and presence run the same code path as in a swarm
 deployment: the same server image, environment, startup script and ports.

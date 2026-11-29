@@ -155,9 +155,22 @@ Existing dashboard users can always sign in.
 
 ### Temporary Apps
 
-SidekickDB supports spinning up temporary apps without authentication. Because these apps do not require a dashboard account, the signup restrictions above do not apply to them. Anyone who can reach your backend API can create temporary apps by default.
+SidekickDB supports spinning up temporary apps without authentication, for example with `create-sidekick-app` or the CLI before you log in. Because these apps do not require a dashboard account, the signup restrictions above do not apply to them.
 
-To disable temporary app creation, open **Deployment Settings** and turn off **Allow temporary app creation** under **Temporary apps**.
+Temporary apps are off by default on a self-hosted server. To enable them, open **Deployment Settings** and turn on **Allow temporary app creation** under **Temporary apps**. You can also set this in your `.env`:
+
+```shell
+SIDEKICK_TEMPORARY_APPS_ENABLED=true
+```
+
+A value saved in **Deployment Settings** always takes precedence over the variable.
+
+When temporary apps are enabled, SidekickDB limits how many can be created:
+
+- **Per client address**: 200 every 60 minutes. Change it with the `ephemeral-app-ip-rate-limit` flag, for example `{"capacity": 200, "windowMinutes": 60}`.
+- **In total**: at most 1000 temporary apps at once. Change it with the `ephemeral-apps-max-count` flag.
+
+You can edit both flags in the config app from **Deployment Settings**, under **Advanced settings**.
 
 ### Configure the SidekickDB CLI
 

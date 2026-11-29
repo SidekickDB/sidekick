@@ -171,6 +171,11 @@ export type AppTokenResponse = {
   approach: 'ephemeral' | 'import' | 'create';
 };
 
+// SidekickDB: a server can refuse temporary apps (turned off, or a limit
+// reached). Its message says why; logging in creates a regular app instead.
+export const temporaryAppLoginHint =
+  "To create a regular app instead, run 'npx @sidekickdb/cli login' and try again.";
+
 const createPermissiveEphemeralApp = async (
   title: string,
   metadata?: ScaffoldMetadata,
@@ -198,6 +203,8 @@ const createPermissiveEphemeralApp = async (
       },
     },
     metadata,
+  }).catch((e: Error) => {
+    throw new Error(`${e.message}\n${temporaryAppLoginHint}`);
   });
   return { appId: response.app.id, adminToken: response.app['admin-token'] };
 };

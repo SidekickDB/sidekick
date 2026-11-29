@@ -16,6 +16,9 @@ services:
       # resolves tasks.<SWARM_SERVICE_NAME> and gives Hazelcast every address
       # as a TCP/IP member on port 5701.
       SWARM_SERVICE_NAME: server
+      # The smoke test creates temporary apps, which are off by default in the
+      # self-hosted mode.
+      SIDEKICK_TEMPORARY_APPS_ENABLED: "true"
     networks:
       default:
         # Swarm answers tasks.server with every replica's address. Docker's

@@ -82,7 +82,7 @@ function Main({ name }: { name: string }) {
     if (provisionRes.ok) {
       saveAppId(provisionRes.json.app.id);
     } else {
-      errorToast(provisionErrorMessage);
+      errorToast(provisionRes.message ?? provisionErrorMessage);
     }
   }
 

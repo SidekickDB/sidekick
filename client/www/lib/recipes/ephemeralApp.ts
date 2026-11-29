@@ -9,9 +9,11 @@ export const provisionErrorMessage =
 
 const defaultAppTitle = 'Instant Example App';
 
+// SidekickDB: `message` is the server's reason when it refuses a temporary
+// app (for example when temporary apps are turned off on the server).
 type EphemeralAppResult =
   | { ok: true; json: { app: InstantApp } }
-  | { ok: false; json: null };
+  | { ok: false; json: null; message?: string };
 
 export async function provisionEphemeralApp(): Promise<EphemeralAppResult> {
   try {
@@ -24,8 +26,10 @@ export async function provisionEphemeralApp(): Promise<EphemeralAppResult> {
         title: defaultAppTitle,
       }),
     });
-    const json: { app: InstantApp } = await r.json();
-    return r.ok ? { ok: true, json } : { ok: false, json: null };
+    const json = await r.json();
+    return r.ok
+      ? { ok: true, json }
+      : { ok: false, json: null, message: json?.message };
   } catch {
     return { ok: false, json: null };
   }

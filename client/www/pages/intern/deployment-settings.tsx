@@ -290,9 +290,11 @@ function NumericSettingField({
 function InstantConfigSettingsContent({
   app,
   db,
+  temporaryAppsDefault,
 }: {
   app: InstantApp;
   db: InstantConfigDb;
+  temporaryAppsDefault: boolean;
 }) {
   const [newEmail, setNewEmail] = useState('');
   const [magicCodeRateLimitInput, setMagicCodeRateLimitInput] = useState(
@@ -328,9 +330,14 @@ function InstantConfigSettingsContent({
     ? (storedMode as SignupMode)
     : 'open';
   const allowedEmails = stringListValue(dashboardSignupsValue.allowedEmails);
-  const ephemeralAppsEnabled =
-    flagBySetting.get(flagSettings.ephemeralAppsEnabled.setting)?.value !==
-    false;
+  // SidekickDB: with no stored flag, the server's default applies (off on a
+  // self-hosted server unless SIDEKICK_TEMPORARY_APPS_ENABLED is true).
+  const storedEphemeralAppsEnabled = flagBySetting.get(
+    flagSettings.ephemeralAppsEnabled.setting,
+  );
+  const ephemeralAppsEnabled = storedEphemeralAppsEnabled
+    ? storedEphemeralAppsEnabled.value !== false
+    : temporaryAppsDefault;
   const magicCodeRateLimit = integerValue(
     flagBySetting.get(flagSettings.magicCodeRateLimit.setting)?.value,
     defaults.magicCodeRateLimit,
@@ -681,7 +688,7 @@ function InstantConfigSettingsContent({
 
       <SettingsSection
         title="Temporary apps"
-        description="Allow clients to create temporary apps without signing in. Enabled by default."
+        description={`Allow clients to create temporary apps without signing in. ${temporaryAppsDefault ? 'Enabled' : 'Disabled'} by default on this server.`}
       >
         <div className="flex items-center justify-between gap-4">
           <label
@@ -855,7 +862,13 @@ function InstantConfigSettingsContent({
   );
 }
 
-function InstantConfigSettings({ app }: { app: InstantApp }) {
+function InstantConfigSettings({
+  app,
+  temporaryAppsDefault,
+}: {
+  app: InstantApp;
+  temporaryAppsDefault: boolean;
+}) {
   const [db, setDb] = useState<InstantConfigDb | null>(null);
 
   useEffect(() => {
@@ -876,7 +889,13 @@ function InstantConfigSettings({ app }: { app: InstantApp }) {
     return <FullscreenLoading />;
   }
 
-  return <InstantConfigSettingsContent app={app} db={db} />;
+  return (
+    <InstantConfigSettingsContent
+      app={app}
+      db={db}
+      temporaryAppsDefault={temporaryAppsDefault}
+    />
+  );
 }
 
 function DeploymentSettingsContent() {
@@ -914,7 +933,13 @@ function DeploymentSettingsContent() {
     );
   }
 
-  return <InstantConfigSettings key={configApp.id} app={configApp} />;
+  return (
+    <InstantConfigSettings
+      key={configApp.id}
+      app={configApp}
+      temporaryAppsDefault={data.temporary_apps_default ?? true}
+    />
+  );
 }
 
 function DeploymentSettingsPage() {

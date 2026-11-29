@@ -58,7 +58,9 @@ Playwright image for the browser check, at the playwright version in
    containers run the image IDs built in step 1 (their local tags would
    otherwise resolve to Docker Hub).
 4. Per sample (at least 3 per mode; with several `--modes` the samples
-   alternate, each with `SIDEKICK_RUNTIME_MODE` set in its env file):
+   alternate, each with `SIDEKICK_RUNTIME_MODE` set in its env file, and
+   `SIDEKICK_TEMPORARY_APPS_ENABLED=true`, since the workload creates
+   temporary apps):
    - `down -v`, then `up -d` on fresh volumes, and polls every 250 ms:
      server `GET /` (the compose healthcheck target), `/health/system` WAL ok,
      compose health of server and dashboard; plus the bootstrap JVM's share

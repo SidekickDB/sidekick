@@ -198,7 +198,7 @@ function AppPage<
         }
       } else {
         console.log(res);
-        setError('Could not create app.');
+        setError(res.message ?? 'Could not create app.');
       }
     } catch (e) {
       setError((e as Error).message);

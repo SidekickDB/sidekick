@@ -323,6 +323,8 @@ In the self-hosted mode:
   server hostname and port.
 - OAuth cookies are marked `Secure` when `SIDEKICK_BACKEND_URL` is `https`. A
   plain-`http` deployment such as `http://localhost:8888` keeps working.
+- Temporary apps are off until you turn them on; see
+  [Temporary apps](#temporary-apps).
 - **A startup error stops the server** (exit code 1) instead of leaving it
   running half-initialised. `EXIT_ON_ERROR=false` keeps the old behaviour.
   With a restart policy (`restart: always`, or a swarm service) this shows as
@@ -332,6 +334,40 @@ In the self-hosted mode:
 
 To switch it off, set `SIDEKICK_RUNTIME_MODE=default` in `.env` (or pass
 `-e SIDEKICK_RUNTIME_MODE=default` to `docker run`) and recreate the server.
+
+## Temporary apps
+
+Temporary apps are apps created without signing in, for example by
+`create-sidekick-app` and `@sidekickdb/cli` without a login, by
+`PlatformApi.createTemporaryApp` and by the docs examples. They expire after
+14 days. In the self-hosted mode they are off by default, and a request for
+one gets a message saying that they are turned off on this server.
+
+To turn them on, open **Deployment Settings** in the dashboard and switch on
+**Allow temporary app creation** under **Temporary apps**, or set
+`SIDEKICK_TEMPORARY_APPS_ENABLED=true` in `.env` and recreate the server. A
+value saved in Deployment Settings always wins over the variable, in both
+directions. Any value other than `true`, `false` or empty stops the server at
+startup.
+
+While they are on, two limits apply. Both can be changed in the config app's
+`flags` (Deployment Settings, **Advanced settings**) without a restart:
+
+| Limit | Default | Flag (`setting`) and `value` |
+|---|---|---|
+| Temporary apps created per client address | 200 per 60 minutes | `ephemeral-app-ip-rate-limit`, `{"capacity": 200, "windowMinutes": 60}` |
+| Temporary apps that exist at once | 1000 | `ephemeral-apps-max-count`, a positive integer |
+
+A request over the first limit gets HTTP 429 with the time to wait; one over
+the second gets HTTP 400 until older temporary apps expire. The client address
+is the `X-Forwarded-For` header, which the Caddy setup
+(`docker-compose.with-caddy.yml`) sets to the caller's address. Behind another
+proxy, make sure it sets that header itself rather than passing on the
+caller's.
+
+Upgrading: a deployment that saved the setting in Deployment Settings keeps
+that value. One that never changed it has temporary apps off after the
+upgrade; turn them on as above if you use them.
 
 ## Restarts and rolling updates
 

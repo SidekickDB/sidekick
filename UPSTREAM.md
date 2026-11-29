@@ -714,6 +714,21 @@ The self-hosted stack works without Instant infrastructure.
   `db/app_backup_jobs.clj`, `core.clj`, `dash/routes.clj`, `email_router.clj`,
   `postmark.clj`, `sendgrid.clj` (no `instantdb.com` sender or reply-to
   defaults), and their tests.
+- `server/src/sidekick/dash/ephemeral_app.clj`: temporary apps are off by
+  default in the self-hosted mode. `flags.clj` takes the default of
+  `ephemeral-apps-enabled` from `config/temporary-apps-enabled-default`
+  (`SIDEKICK_TEMPORARY_APPS_ENABLED`, else off when self-hosted, else on);
+  a stored flag wins. While on, `POST /dash/apps/ephemeral` has a per-IP
+  bucket4j limit (`ephemeral-app-ip-rate-limit`) and a cap on live temporary
+  apps (`ephemeral-apps-max-count`, counted under an advisory lock), and the
+  refusal names the setting. `dash/routes.clj` sends
+  `temporary_apps_default` to the superuser for
+  `client/www/pages/intern/deployment-settings.tsx`. `create-sidekick-app`
+  (`src/login.ts`), the docs recipes and the sandboxes show the server's
+  message; the compose files, `swarm.yml`, `deploy-swarm.sh` and
+  `.env.example` pass the variable; the e2e, two-node smoke and benchmark
+  stacks set it. At a sync, keep the default, the limits and the message, and
+  port upstream's changes to the handler into this form.
 - PR #94: the Postgres `command:` of the three compose files and `swarm.yml`
   ends with `-c jit=off` (`README.md`, "Postgres JIT"). Upstream leaves JIT
   on. `render-check.mjs` asserts the flag and the two-node smoke test fails

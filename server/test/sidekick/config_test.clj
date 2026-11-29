@@ -198,3 +198,23 @@
       (is (= (min (quot (Runtime/.maxMemory (Runtime/getRuntime)) 4)
                   (* 500 1024 1024))
              (config/query-cache-max-bytes))))))
+
+(deftest temporary-apps-enabled-default-test
+  (testing "unset: off in the self-hosted mode, on otherwise"
+    (with-redefs [env/getenv (partial get {"SIDEKICK_RUNTIME_MODE" "self-hosted"})]
+      (is (false? (config/temporary-apps-enabled-default))))
+    (with-redefs [env/getenv (constantly nil)]
+      (is (true? (config/temporary-apps-enabled-default)))))
+  (testing "the variable wins in either mode"
+    (with-redefs [env/getenv (partial get {"SIDEKICK_RUNTIME_MODE" "self-hosted"
+                                           "SIDEKICK_TEMPORARY_APPS_ENABLED" " True "})]
+      (is (true? (config/temporary-apps-enabled-default))))
+    (with-redefs [env/getenv (partial get {"SIDEKICK_TEMPORARY_APPS_ENABLED" "false"})]
+      (is (false? (config/temporary-apps-enabled-default)))))
+  (testing "blank is unset, anything else is rejected"
+    (is (nil? (config/parse-temporary-apps-enabled " ")))
+    (doseq [v ["yes" "1" "on"]]
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo
+                            #"SIDEKICK_TEMPORARY_APPS_ENABLED"
+                            (config/parse-temporary-apps-enabled v))
+          v))))

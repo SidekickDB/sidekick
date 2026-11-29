@@ -108,6 +108,31 @@
     {:total-ms (* 1000 seconds)
      :max-gap-ms 1000}))
 
+;; SidekickDB: whether temporary apps (POST /dash/apps/ephemeral) are allowed
+;; when the config app stores no `ephemeral-apps-enabled` flag; a stored flag
+;; always wins. SIDEKICK_TEMPORARY_APPS_ENABLED ("true" or "false") sets it in
+;; any mode. Unset, temporary apps are off in the self-hosted mode and on
+;; otherwise. `init` checks the value, so an invalid one stops the server at
+;; startup.
+(defn parse-temporary-apps-enabled
+  "true or false for \"true\" or \"false\" in any letter case; nil or blank
+   gives nil."
+  [value]
+  (when-let [v (some-> value string/trim not-empty string/lower-case)]
+    (case v
+      "true" true
+      "false" false
+      (throw (ex-info (str "SIDEKICK_TEMPORARY_APPS_ENABLED is " (pr-str value)
+                           ". Use \"true\" or \"false\", or leave it unset.")
+                      {:value value})))))
+
+(defn temporary-apps-enabled-default []
+  (let [v (parse-temporary-apps-enabled
+           (env/getenv "SIDEKICK_TEMPORARY_APPS_ENABLED"))]
+    (if (some? v)
+      v
+      (not (self-hosted?)))))
+
 (defn runtime-mode-errors
   "Problems with the runtime mode setting, as messages. Empty when it is fine."
   []
@@ -723,6 +748,8 @@
   (query-cache-max-bytes)
   ;; SidekickDB: and on an invalid shutdown drain, not only when stopping
   (shutdown-drain-opts)
+  ;; SidekickDB: and on an invalid SIDEKICK_TEMPORARY_APPS_ENABLED
+  (temporary-apps-enabled-default)
   ;; instantiate the config-map so we can fail early if it's not
   ;; valid
   (let [config @config-map]
