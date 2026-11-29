@@ -1,4 +1,4 @@
-(ns sidekick.db.instaql-test
+(ns sidekick.db.sideql-test
   (:require
    [clojure.string :as string]
    [clojure.test :as test :refer [are deftest is testing]]
@@ -6,7 +6,7 @@
    [sidekick.data.constants :as constants]
    [sidekick.data.resolvers :as resolvers]
    [sidekick.db.datalog :as d]
-   [sidekick.db.instaql :as iq]
+   [sidekick.db.sideql :as iq]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.db.model.triple :as triple-model]
    [sidekick.db.transaction :as tx]
@@ -20,12 +20,12 @@
    [sidekick.model.app-file :as app-file]
    [sidekick.model.app-user :as app-user-model]
    [sidekick.model.rule :as rule-model]
-   [sidekick.reactive.query :refer [collect-instaql-results-for-client]]
+   [sidekick.reactive.query :refer [collect-sideql-results-for-client]]
    [sidekick.storage.s3 :as s3-storage]
    [sidekick.util.aws-signature :as aws-sig]
    [sidekick.util.coll :as ucoll]
    [sidekick.util.exception :as ex]
-   [sidekick.util.instaql :refer [instaql-nodes->object-tree]]
+   [sidekick.util.sideql :refer [sideql-nodes->object-tree]]
    [sidekick.util.test :refer [sidekick-ex-data pretty-perm-q with-sketches stuid]]
    [sidekick.reactive.ephemeral :as eph]
    [sidekick.reactive.store :as rs]
@@ -176,7 +176,7 @@
         (spit file (z/root-string updated-zloc))))))
 
 (defmacro is-pretty-eq?
-  "InstaQL will execute in parallel.
+  "SideQL will execute in parallel.
 
    This means that it _is_ possible for nodes
    to come in different order.
@@ -227,7 +227,7 @@
                  (validation-err ctx {:users {:$ {:forgot-where ["foo"]}}})))
           (is (= '{:expected vector?, :in [0 :option-map :where-conds 0 1 :in]}
                  (validation-err ctx {:users {:$ {:where {:handle {:in {}}}}}})))
-          (is (= '{:expected sidekick.db.instaql/where-value-valid-keys?,
+          (is (= '{:expected sidekick.db.sideql/where-value-valid-keys?,
                    :in [0 :option-map :where-conds 0 1]}
                  (validation-err ctx {:users {:$ {:where {:handle {:is "stopa"}}}}})))
           (is (= '{:expected uuid?
@@ -455,7 +455,7 @@
                        [:add-triple post-id date-aid date-num]])
         (testing "If we search for the exact underlying value, we will find it"
           (let [ctx (make-ctx app)
-                {:strs [posts]} (instaql-nodes->object-tree
+                {:strs [posts]} (sideql-nodes->object-tree
                                  ctx
                                  (iq/query ctx {:posts {:$ {:where {:date date-num}}}}))]
 
@@ -463,7 +463,7 @@
                    (map (fn [x] (get x "date")) posts)))))
         (testing "If we search for the value, but formatted differently, we will not find it"
           (let [ctx (make-ctx app)
-                {:strs [posts]} (instaql-nodes->object-tree
+                {:strs [posts]} (sideql-nodes->object-tree
                                  ctx
                                  (iq/query ctx {:posts {:$ {:where {:date
                                                                     (.toString
@@ -498,7 +498,7 @@
                        [:add-triple post-id date-aid date-num]])
         (testing "If we search for the exact underlying value, we will find it"
           (let [ctx (make-ctx app)
-                {:strs [posts]} (instaql-nodes->object-tree
+                {:strs [posts]} (sideql-nodes->object-tree
                                  ctx
                                  (iq/query ctx {:posts {:$ {:where {:date date-num}}}}))]
 
@@ -506,7 +506,7 @@
                    (map (fn [x] (get x "date")) posts)))))
         (testing "If we search for the value, but formatted differently, we will _still_ find it"
           (let [ctx (make-ctx app)
-                {:strs [posts]} (instaql-nodes->object-tree
+                {:strs [posts]} (sideql-nodes->object-tree
                                  ctx
                                  (iq/query ctx {:posts {:$ {:where {:date
                                                                     (.toString
@@ -765,14 +765,14 @@
                                     :page-info
                                     :start-cursor)
                   get-handles (fn [pagination-params]
-                                (as-> (instaql-nodes->object-tree
+                                (as-> (sideql-nodes->object-tree
                                        ctx
                                        (iq/query ctx {:users {:$ pagination-params}})) %
                                   (get % "users")
                                   (mapv #(get % "handle") %)))
                   get-page-info (fn [pagination-params]
                                   (-> (iq/query ctx {:users {:$ pagination-params}})
-                                      collect-instaql-results-for-client
+                                      collect-sideql-results-for-client
                                       first
                                       :data
                                       :page-info
@@ -1058,7 +1058,7 @@
                                     :page-info
                                     :start-cursor)
                   get-handles (fn [pagination-params]
-                                (as-> (instaql-nodes->object-tree
+                                (as-> (sideql-nodes->object-tree
                                        ctx
                                        (iq/query ctx {:users {:$ pagination-params}})) %
                                   (get % "users")
@@ -1066,7 +1066,7 @@
                                   (set %)))
                   get-page-info (fn [pagination-params]
                                   (-> (iq/query ctx {:users {:$ pagination-params}})
-                                      collect-instaql-results-for-client
+                                      collect-sideql-results-for-client
                                       first
                                       :data
                                       :page-info
@@ -1161,7 +1161,7 @@
             run-query (fn [q]
                         (let [ctx (make-ctx)]
                           (->> (iq/permissioned-query ctx q)
-                               (instaql-nodes->object-tree ctx)
+                               (sideql-nodes->object-tree ctx)
                                (#(get % "etype"))
                                (map #(parse-uuid (get % "id"))))))]
         (tx/transact! (aurora/conn-pool :write)
@@ -1287,7 +1287,7 @@
             run-query (fn [q]
                         (let [ctx (make-ctx)]
                           (->> (iq/permissioned-query ctx q)
-                               (instaql-nodes->object-tree ctx)
+                               (sideql-nodes->object-tree ctx)
                                (#(get % "etype"))
                                (map #(parse-uuid (get % "id"))))))
             cursor (fn [label value]
@@ -1382,7 +1382,7 @@
                  :app-id (:id app)
                  :attrs (attr-model/get-by-app-id (:id app))}
             get-handles (fn [pagination-params]
-                          (as-> (instaql-nodes->object-tree
+                          (as-> (sideql-nodes->object-tree
                                  ctx
                                  (iq/query ctx {:users {:$ pagination-params}})) %
                             (get % "users")
@@ -1422,7 +1422,7 @@
                   (let [qr (iq/query ctx {:users {:$ {:limit 1
                                                       :order {:email order}
                                                       :after next-after}}})
-                        handle (-> (instaql-nodes->object-tree ctx qr)
+                        handle (-> (sideql-nodes->object-tree ctx qr)
                                    (get "users")
                                    first
                                    (get "handle"))
@@ -1453,7 +1453,7 @@
   (with-empty-app
     (fn [{app-id :id :as _app}]
       (let [get-handles-ordered (fn [pagination-params]
-                                  (as-> (instaql-nodes->object-tree
+                                  (as-> (sideql-nodes->object-tree
                                          {:db {:conn-pool (aurora/conn-pool :read)}
                                           :app-id app-id
                                           :attrs (attr-model/get-by-app-id app-id)}
@@ -2432,7 +2432,7 @@
                                    :app-id (:id app)
                                    :attrs attrs})]
                         (->> (iq/query ctx q)
-                             (instaql-nodes->object-tree ctx)
+                             (sideql-nodes->object-tree ctx)
                              (resolvers/walk-friendly r))))]
     {:r r
      :add-links add-links
@@ -2765,7 +2765,7 @@
             run-query (fn [q]
                         (let [ctx (make-ctx)]
                           (->> (iq/permissioned-query ctx q)
-                               (instaql-nodes->object-tree ctx)
+                               (sideql-nodes->object-tree ctx)
                                (#(get % "etype"))
                                (map #(get % "label"))
                                set)))
@@ -3106,7 +3106,7 @@
   (with-zeneca-app
     (fn [app _r]
       (let [ctx (make-ctx app)
-            run (fn [q] (instaql-nodes->object-tree ctx (iq/query ctx q)))]
+            run (fn [q] (sideql-nodes->object-tree ctx (iq/query ctx q)))]
         (testing "an or that starts an or branch, after an earlier pattern"
           ;; a AND (b OR ((c OR d) AND e)) used to fail with an ambiguous column
           (is (= ["stopa"]
@@ -3146,7 +3146,7 @@
                 run-query (fn [return-field q]
                             (let [ctx (make-ctx)]
                               (->> (iq/permissioned-query ctx q)
-                                   (instaql-nodes->object-tree ctx)
+                                   (sideql-nodes->object-tree ctx)
                                    (#(get % "etype"))
                                    (map #(get % (name return-field)))
                                    set)))
@@ -3271,7 +3271,7 @@
             run-query (fn [return-field q]
                         (let [ctx (make-ctx)]
                           (->> (iq/permissioned-query ctx q)
-                               (instaql-nodes->object-tree ctx)
+                               (sideql-nodes->object-tree ctx)
                                (#(get % "etype"))
                                (map #(get % (name return-field)))
                                set)))]
@@ -3333,12 +3333,12 @@
       (let [ctx (make-ctx app)
             uid #uuid "1b27ab60-d8b6-4327-93a2-5e9a296e9f02"
             query-pretty (partial query-pretty ctx r)]
-        (is (= (instaql-nodes->object-tree
+        (is (= (sideql-nodes->object-tree
                 ctx
                 (iq/query ctx
                           {:users {:$ {:where {:bookshelves {:$not uid}}
                                        :order {:handle "desc"}}}}))
-               (instaql-nodes->object-tree
+               (sideql-nodes->object-tree
                 ctx
                 (iq/query ctx
                           {:users {:$ {:order {:handle "desc"}}}}))))
@@ -3407,7 +3407,7 @@
                                          [:add-triple id (:handle attr-ids) "b"]])))]
           (with-sketches app
             (testing "query on unique attr"
-              (let [{:keys [patterns]} (iq/instaql-query->patterns
+              (let [{:keys [patterns]} (iq/sideql-query->patterns
                                         (make-ctx)
                                         {:user {:$ {:where {:handle "a"}}}})
                     explain (d/explain (make-ctx) patterns)
@@ -3462,7 +3462,7 @@
             run-query (fn [return-field q]
                         (let [ctx (make-ctx)]
                           (->> (iq/query ctx q)
-                               (instaql-nodes->object-tree ctx)
+                               (sideql-nodes->object-tree ctx)
                                (#(get % "etype"))
                                (map #(get % (name return-field))))))
             _ (tx/transact! (aurora/conn-pool :write)
@@ -3563,7 +3563,7 @@
                  :app-id (:id app)
                  :attrs (attr-model/get-by-app-id (:id app))}]
         (is (= [0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15]
-               (-> (instaql-nodes->object-tree
+               (-> (sideql-nodes->object-tree
                     ctx
                     (iq/query ctx
                               {:users
@@ -3575,7 +3575,7 @@
                    (get "bookshelves")
                    (#(map (fn [x] (get x "order")) %)))))
         (is (= [15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0]
-               (-> (instaql-nodes->object-tree
+               (-> (sideql-nodes->object-tree
                     ctx
                     (iq/query ctx
                               {:users
@@ -3594,7 +3594,7 @@
                  :app-id (:id app)
                  :attrs (attr-model/get-by-app-id (:id app))}]
         (is (= [[0 1 2 3 4 5 6 7 8 9 10] [0 1]]
-               (-> (instaql-nodes->object-tree
+               (-> (sideql-nodes->object-tree
                     ctx
                     (iq/query ctx
                               {:users
@@ -3608,7 +3608,7 @@
                                        (get u "bookshelves")))
                           %)))))
         (is (= [15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0]
-               (-> (instaql-nodes->object-tree
+               (-> (sideql-nodes->object-tree
                     ctx
                     (iq/query ctx
                               {:users
@@ -4332,7 +4332,7 @@
     (fn [app r]
       (let [ctx (make-ctx app)
             {:keys [patterns]}
-            (iq/instaql-query->patterns
+            (iq/sideql-query->patterns
              ctx
              {:users {:$ {:where {:handle {:in ["stopa" "joe"]}
                                   :bookshelves.books.title "The Count of Monte Cristo"}}
@@ -4401,7 +4401,7 @@
                                      :attrs attrs
                                      :admin? admin?})]
                           (->> (iq/permissioned-query ctx q)
-                               (instaql-nodes->object-tree ctx))))]
+                               (sideql-nodes->object-tree ctx))))]
         (tx/transact! (aurora/conn-pool :write)
                       (attr-model/get-by-app-id (:id app))
                       (:id app)
@@ -4806,7 +4806,7 @@
 
             ctx (make-ctx)]
         (is (= 3
-               (-> (instaql-nodes->object-tree
+               (-> (sideql-nodes->object-tree
                     ctx
                     (iq/query ctx
                               {:conversations {:$ {:where {:messages.time {:$gte 0}}}}}))
@@ -4814,7 +4814,7 @@
                    count)))
 
         (is (= 2
-               (-> (instaql-nodes->object-tree
+               (-> (sideql-nodes->object-tree
                     ctx
                     (iq/query ctx
                               {:conversations {:$ {:limit 2
@@ -4823,7 +4823,7 @@
                    count)))
 
         (is (= 2
-               (-> (instaql-nodes->object-tree
+               (-> (sideql-nodes->object-tree
                     ctx
                     (iq/query ctx
                               {:conversations {:$ {:limit 2
@@ -4834,7 +4834,7 @@
 
         (testing "arbitrary ordering"
           (is (= 2
-                 (-> (instaql-nodes->object-tree
+                 (-> (sideql-nodes->object-tree
                       ctx
                       (iq/query ctx
                                 {:conversations {:$ {:limit 2
@@ -4951,7 +4951,7 @@
         (is (= 2 @query-count))))))
 
 (defn query-object-tree [ctx q]
-  (instaql-nodes->object-tree ctx (iq/query ctx q)))
+  (sideql-nodes->object-tree ctx (iq/query ctx q)))
 
 (deftest files
   (with-zeneca-app
@@ -5122,7 +5122,7 @@
             (let [ctx {:db {:conn-pool conn}
                        :app-id (:id app)
                        :attrs (attr-model/get-by-app-id (:id app))}
-                  {:keys [patterns]} (iq/instaql-query->patterns ctx
+                  {:keys [patterns]} (iq/sideql-query->patterns ctx
                                                                  {:users {:$ {:where {:handle "a"}}}})
                   explain (d/explain ctx patterns)
                   warnings (loop [msgs []
@@ -5155,7 +5155,7 @@
             run-query (fn [return-field q]
                         (let [ctx (make-ctx)]
                           (->> (iq/permissioned-query ctx q)
-                               (instaql-nodes->object-tree ctx)
+                               (sideql-nodes->object-tree ctx)
                                (#(get % "etype"))
                                (map #(get % (name return-field)))
                                set)))]

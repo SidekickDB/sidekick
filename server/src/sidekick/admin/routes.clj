@@ -4,7 +4,7 @@
    [datascript.core :refer [squuid]]
    [sidekick.admin.model :as admin-model]
    [sidekick.db.datalog :as d]
-   [sidekick.db.instaql :as iq]
+   [sidekick.db.sideql :as iq]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.db.permissioned-transaction :as permissioned-tx]
    [sidekick.flags :as flags]
@@ -29,7 +29,7 @@
    [sidekick.util.email :as email]
    [sidekick.util.exception :as ex]
    [sidekick.util.http :as http-util]
-   [sidekick.util.instaql :refer [instaql-nodes->object-tree]]
+   [sidekick.util.sideql :refer [sideql-nodes->object-tree]]
    [sidekick.util.json :refer [->json <-json]]
    [sidekick.util.request :refer [*request-info*]]
    [sidekick.util.string :as string-util]
@@ -164,7 +164,7 @@
                     :versions (-> req :body :versions)}
                    perms)
         nodes (iq/permissioned-query ctx query)
-        result (instaql-nodes->object-tree ctx nodes)]
+        result (sideql-nodes->object-tree ctx nodes)]
     (response/ok result)))
 
 (defn query-sse [req]
@@ -256,7 +256,7 @@
                                    origin-override (assoc :origin origin-override))]
           (iq/permissioned-query-check ctx query rules-override))
 
-        result (instaql-nodes->object-tree ctx nodes)]
+        result (sideql-nodes->object-tree ctx nodes)]
     (response/ok {:check-results check-results :result result :rule-wheres rule-wheres})))
 
 (comment

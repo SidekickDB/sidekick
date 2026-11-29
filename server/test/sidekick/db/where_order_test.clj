@@ -1,9 +1,9 @@
 (ns sidekick.db.where-order-test
   (:require [clojure.test :refer [deftest is testing]]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.fixtures :refer [with-empty-app]]
             [sidekick.flags :as flags]
-            [sidekick.util.instaql :as instaql-util]
+            [sidekick.util.sideql :as sideql-util]
             [sidekick.util.test :as test-util]))
 
 (defn where-keys [o]
@@ -18,8 +18,8 @@
            (where-keys (iq/add-where-order o {"prices" ["source.id" "timestamp" "missing"]}))))
     (testing "the rest of the query is untouched"
       (is (= o (iq/add-where-order o {"prices" ["timestamp"]})))
-      (is (= (instaql-util/normalized-forms o)
-             (instaql-util/normalized-forms (iq/add-where-order o {"prices" ["timestamp"]})))))
+      (is (= (sideql-util/normalized-forms o)
+             (sideql-util/normalized-forms (iq/add-where-order o {"prices" ["timestamp"]})))))
     (testing "queries without a matching where map are returned as is"
       (doseq [q [{:prices {}}
                  {:prices {:$ {:where {:or [{:pairId "a"} {:pairId "b"}]}}}}
@@ -44,11 +44,11 @@
             ctx (make-ctx)
             run (fn [q]
                   (let [res (iq/query ctx q)]
-                    (->> (get (instaql-util/instaql-nodes->object-tree ctx res) "prices")
+                    (->> (get (sideql-util/sideql-nodes->object-tree ctx res) "prices")
                          (map #(get % "value"))
                          sort)))
             first-where-attr (fn [q]
-                               (-> (iq/instaql-query->patterns
+                               (-> (iq/sideql-query->patterns
                                     ctx (iq/add-where-order q (flags/where-order app-id)))
                                    :patterns :children :pattern-groups first :patterns first
                                    (->> (tree-seq coll? seq) (filter uuid?) first)))]

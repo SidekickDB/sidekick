@@ -1,14 +1,14 @@
 ;; Namespace that implements flags, kept separate from the flags
 ;; ns so that there are no cyclic depdencies
 (ns sidekick.flags-impl
-  (:require [sidekick.db.instaql :as instaql]
+  (:require [sidekick.db.sideql :as sideql]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.jdbc.aurora :as aurora]
             [sidekick.model.app :as app-model]
             [sidekick.reactive.receive-queue :as receive-queue]
             [sidekick.reactive.session :as session]
             [sidekick.reactive.store :as store]
-            [sidekick.util.instaql :refer [instaql-nodes->object-tree]]
+            [sidekick.util.sideql :refer [sideql-nodes->object-tree]]
             [sidekick.util.json :refer [->json]]
             [sidekick.util.tracer :as tracer]))
 
@@ -67,8 +67,8 @@
 
       ;; Get results in foreground so that flags are initialized before we return
       (doseq [{:keys [query transform]} queries
-              :let [data (instaql/query ctx query)
-                    result (instaql-nodes->object-tree ctx data)]]
+              :let [data (sideql/query ctx query)
+                    result (sideql-nodes->object-tree ctx data)]]
         (swap-result! query-results-atom query transform result 0))
 
       (session/on-open store/store socket)

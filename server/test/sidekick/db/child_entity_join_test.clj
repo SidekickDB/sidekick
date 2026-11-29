@@ -4,14 +4,14 @@
             [sidekick.data.resolvers :as resolvers]
             [sidekick.db.attr-sketch :as cms]
             [sidekick.db.datalog :as d]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.db.scoped-query-plans :as plans]
             [sidekick.flags :as flags]
             [sidekick.fixtures :refer [with-zeneca-checked-data-app]]
             [sidekick.jdbc.aurora :as aurora]
             [sidekick.jdbc.sql :as sql]
-            [sidekick.util.instaql :as instaql-util]
+            [sidekick.util.sideql :as sideql-util]
             [sidekick.util.tracer :as tracer]))
 
 (def measured-app #uuid "ff386052-f839-4d6e-8a62-4c1a6c7a6a01")
@@ -33,12 +33,12 @@
 
 (defn- compile-query [app-id q]
   (let [ctx {:app-id app-id :attrs measured-attrs
-             :query-normalized (instaql-util/normalized-forms q)
+             :query-normalized (sideql-util/normalized-forms q)
              :sketches (into {} (map (fn [a]
                                       [{:app-id app-id :attr-id (:id a)}
                                        {:sketch (assoc (cms/make-sketch) :total 2000)}])
                                     measured-attrs))}
-        patterns (:patterns (iq/instaql-query->patterns ctx q))
+        patterns (:patterns (iq/sideql-query->patterns ctx q))
         named (d/annotate-with-hints-impl ctx {} (d/nested->named-patterns patterns))]
     (:query (d/nested-match-query ctx :m- app-id named))))
 
@@ -50,7 +50,7 @@
   (binding [d/*enable-pg-hints* true]
     (let [before (baseline measured-app measured-query)
           after (compile-query measured-app measured-query)]
-      (is (= measured-normalized (instaql-util/normalized-forms measured-query)))
+      (is (= measured-normalized (sideql-util/normalized-forms measured-query)))
       (is (not= before after))
       (is (= [:triples :m-1] (get-in (vec (:with before)) [2 1 :from])))
       (is (= {:select [[[:distinct :m-0-entity-id] :m-2-entity-id]]
@@ -192,8 +192,8 @@
             (let [before (with-redefs-fn {#'d/child-join-query fallback-child-join}
                            #(run-query q))
                   after (run-query q)
-                  before-tree (instaql-util/instaql-nodes->object-tree ctx before)
-                  after-tree (instaql-util/instaql-nodes->object-tree ctx after)
+                  before-tree (sideql-util/sideql-nodes->object-tree ctx before)
+                  after-tree (sideql-util/sideql-nodes->object-tree ctx after)
                   topics (fn [nodes]
                            (mapv :topics (mapcat #(map :datalog-result (iq/data-seq %)) nodes)))]
               (is (= before-tree after-tree))

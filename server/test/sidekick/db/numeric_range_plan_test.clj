@@ -2,13 +2,13 @@
   (:require [clojure.test :refer [deftest is testing]]
             [sidekick.db.attr-sketch :as cms]
             [sidekick.db.datalog :as d]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.db.scoped-query-plans :as plans]
             [sidekick.fixtures :refer [with-empty-app]]
             [sidekick.flags :as flags]
             [sidekick.jdbc.sql :as sql]
-            [sidekick.util.instaql :as instaql-util]
+            [sidekick.util.sideql :as sideql-util]
             [sidekick.util.test :as test-util]
             [sidekick.util.tracer :as tracer]))
 
@@ -30,12 +30,12 @@
 
 (defn compile-query [q]
   (let [ctx {:app-id app-id :attrs attrs
-             :query-normalized (instaql-util/normalized-forms q)
+             :query-normalized (sideql-util/normalized-forms q)
              :sketches (into {} (map (fn [a]
                                       [{:app-id app-id :attr-id (:id a)}
                                        {:sketch (assoc (cms/make-sketch) :total 240000)}])
                                     attrs))}
-        patterns (:patterns (iq/instaql-query->patterns ctx q))
+        patterns (:patterns (iq/sideql-query->patterns ctx q))
         named (d/annotate-with-hints-impl ctx {} (d/nested->named-patterns patterns))]
     (:query (d/nested-match-query ctx :m- app-id named))))
 
@@ -58,13 +58,13 @@
                        #(update-in (vec %) [0 1 :where] (fn [where] (conj (vec where) upper))))
              after))
       (is (= after (assoc after :with
-                          (:ctes (plans/apply-plan app-id (instaql-util/normalized-forms query)
+                          (:ctes (plans/apply-plan app-id (sideql-util/normalized-forms query)
                                                   (:with after) (:pg-hints after) #{:m-2 :m-4} attrs))))))))
 
 (deftest range-rewrite-requires-the-measured-schema-and-layout
   (binding [d/*enable-pg-hints* true]
     (let [before (baseline query)
-          input {:app app-id :normalized (instaql-util/normalized-forms query)
+          input {:app app-id :normalized (sideql-util/normalized-forms query)
                  :ctes (vec (:with before)) :hints (:pg-hints before)
                  :tables #{:m-2 :m-4} :attrs attrs}
           apply-plan (fn [{:keys [app normalized ctes hints tables attrs]}]
@@ -137,13 +137,13 @@
                  (update :pg-hints conj [:'IndexScan :t-upper-bound-match :triples_number_type_idx]))
              after))
       (is (= {:ctes (:with after) :pg-hints (:pg-hints after)}
-             (plans/apply-plan app-id (instaql-util/normalized-forms upper-bound-query)
+             (plans/apply-plan app-id (sideql-util/normalized-forms upper-bound-query)
                                (:with after) (:pg-hints after) #{:m-1 :m-3} attrs))))))
 
 (deftest upper-bound-rewrite-requires-the-measured-scope-and-layout
   (binding [d/*enable-pg-hints* true]
     (let [before (baseline upper-bound-query)
-          input {:app app-id :normalized (instaql-util/normalized-forms upper-bound-query)
+          input {:app app-id :normalized (sideql-util/normalized-forms upper-bound-query)
                  :ctes (vec (:with before)) :hints (:pg-hints before)
                  :tables #{:m-1 :m-3} :attrs attrs}
           apply-plan (fn [{:keys [app normalized ctes hints tables attrs]}]
@@ -254,7 +254,7 @@
               (is (= before after))
               (is (not= (get @compiled-sql true) (get @compiled-sql false)))
               (is (= (min upper 200)
-                     (count (get (instaql-util/instaql-nodes->object-tree ctx after) "Prices")))))))
+                     (count (get (sideql-util/sideql-nodes->object-tree ctx after) "Prices")))))))
         (testing "ties crossing the page boundary"
           (test-util/insert-entities local-app-id local-attrs
                                     (for [n (range 180 231)] {:db/id (eid n) :Prices/timestamp 198}))

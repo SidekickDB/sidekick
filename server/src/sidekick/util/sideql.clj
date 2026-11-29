@@ -1,4 +1,4 @@
-(ns sidekick.util.instaql
+(ns sidekick.util.sideql
   (:require [clojure.walk :as walk]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.db.model.attr-pat :as attr-pat]
@@ -7,7 +7,7 @@
             [sidekick.db.model.triple :as triple-model]
             [medley.core :refer [update-existing-in]]))
 
-(declare instaql-ref-nodes->object-tree)
+(declare sideql-ref-nodes->object-tree)
 
 (defn enrich-node [ctx parent-etype node]
   (let [label (-> node :data :k)
@@ -33,7 +33,7 @@
         ref-entries (some->> node
                              :child-nodes
                              (map (partial enrich-node ctx etype))
-                             (instaql-ref-nodes->object-tree ctx))]
+                             (sideql-ref-nodes->object-tree ctx))]
     (merge blob-entries ref-entries)))
 
 (defn singular-entry? [data]
@@ -83,7 +83,7 @@
         sorted-keys (sort compare-fn (keys ents-by-sort-keys))]
     (map #(get ents-by-sort-keys %) sorted-keys)))
 
-(defn instaql-ref-nodes->object-tree [ctx nodes]
+(defn sideql-ref-nodes->object-tree [ctx nodes]
   (reduce
    (fn [acc node]
      (let [{:keys [child-nodes data]} node
@@ -96,13 +96,13 @@
    {}
    nodes))
 
-(defn instaql-nodes->object-tree [ctx nodes]
+(defn sideql-nodes->object-tree [ctx nodes]
   (let [enriched-nodes
         (map (fn [n] (update n :data (fn [d] (assoc d :etype (:k d))))) nodes)]
-    (instaql-ref-nodes->object-tree ctx enriched-nodes)))
+    (sideql-ref-nodes->object-tree ctx enriched-nodes)))
 
-(defn instaql-nodes->object-meta
-  "Returns page-info and aggregate for the instaql result."
+(defn sideql-nodes->object-meta
+  "Returns page-info and aggregate for the sideql result."
   [nodes]
   (reduce (fn [meta node]
             (let [page-info (get-in node [:data :datalog-result :page-info])

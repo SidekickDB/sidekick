@@ -1,11 +1,11 @@
-(ns sidekick.db.instaql-topic-test
+(ns sidekick.db.sideql-topic-test
   (:require
    [clojure.test :refer [deftest is testing]]
    [sidekick.db.cel :as cel]
-   [sidekick.db.instaql :as iq]
+   [sidekick.db.sideql :as iq]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.fixtures :refer [with-zeneca-app with-zeneca-checked-data-app]]
-   [sidekick.db.instaql-topic :as iqt]
+   [sidekick.db.sideql-topic :as iqt]
    [sidekick.data.resolvers :as resolvers]
    [sidekick.db.transaction :as tx]
    [sidekick.jdbc.aurora :as aurora])
@@ -20,12 +20,12 @@
     (fn [app _r]
       (let [attrs (attr-model/get-by-app-id (:id app))]
         (is (= {:not-supported [:multi-part-path]}
-               (iqt/instaql-topic
+               (iqt/sideql-topic
                 {:attrs attrs}
                 (iq/->forms! attrs {:users {:$ {:where {:bookshelves.title "2024"}}}}))))
 
         (is (= {:not-supported [:complex-value-type]}
-               (iqt/instaql-topic
+               (iqt/sideql-topic
                 {:attrs attrs}
                 (iq/->forms! attrs {:users {:$ {:where {:handle {:$ilike "%moop%"}}}}}))))))))
 
@@ -33,7 +33,7 @@
   (with-zeneca-app
     (fn [app r]
       (let [attrs (attr-model/get-by-app-id (:id app))
-            {:keys [ast program]} (iqt/instaql-topic
+            {:keys [ast program]} (iqt/sideql-topic
                                    {:attrs attrs}
                                    (iq/->forms! attrs {:users {:$ {:where {:handle "stopa"
                                                                            :email "stopa@example.com"}}}}))
@@ -78,7 +78,7 @@
       (let [attrs (attr-model/get-by-app-id (:id app))]
 
         (testing "values with special characters"
-          (let [{:keys [program]} (iqt/instaql-topic
+          (let [{:keys [program]} (iqt/sideql-topic
                                    {:attrs attrs}
                                    (iq/->forms! attrs {:users {:$ {:where {:handle "!@#$%^&*()"}}}}))]
             (is (true? (program {:etype "users"
@@ -87,42 +87,42 @@
                                   :attrs {(str (resolvers/->uuid r :users/handle)) "other"}})))))
 
         (testing "values with quotes"
-          (let [{:keys [program]} (iqt/instaql-topic
+          (let [{:keys [program]} (iqt/sideql-topic
                                    {:attrs attrs}
                                    (iq/->forms! attrs {:users {:$ {:where {:handle "say \"hello\""}}}}))]
             (is (true? (program {:etype "users"
                                  :attrs {(str (resolvers/->uuid r :users/handle)) "say \"hello\""}})))))
 
         (testing "values with newlines and tabs"
-          (let [{:keys [program]} (iqt/instaql-topic
+          (let [{:keys [program]} (iqt/sideql-topic
                                    {:attrs attrs}
                                    (iq/->forms! attrs {:users {:$ {:where {:handle "line1\nline2\ttab"}}}}))]
             (is (true? (program {:etype "users"
                                  :attrs {(str (resolvers/->uuid r :users/handle)) "line1\nline2\ttab"}})))))
 
         (testing "values with backslashes"
-          (let [{:keys [program]} (iqt/instaql-topic
+          (let [{:keys [program]} (iqt/sideql-topic
                                    {:attrs attrs}
                                    (iq/->forms! attrs {:users {:$ {:where {:handle "C:\\Users\\test"}}}}))]
             (is (true? (program {:etype "users"
                                  :attrs {(str (resolvers/->uuid r :users/handle)) "C:\\Users\\test"}})))))
 
         (testing "unicode values"
-          (let [{:keys [program]} (iqt/instaql-topic
+          (let [{:keys [program]} (iqt/sideql-topic
                                    {:attrs attrs}
                                    (iq/->forms! attrs {:users {:$ {:where {:handle "日本語テスト"}}}}))]
             (is (true? (program {:etype "users"
                                  :attrs {(str (resolvers/->uuid r :users/handle)) "日本語テスト"}})))))
 
         (testing "emoji values"
-          (let [{:keys [program]} (iqt/instaql-topic
+          (let [{:keys [program]} (iqt/sideql-topic
                                    {:attrs attrs}
                                    (iq/->forms! attrs {:users {:$ {:where {:handle "🎉 Party time! 🚀"}}}}))]
             (is (true? (program {:etype "users"
                                  :attrs {(str (resolvers/->uuid r :users/handle)) "🎉 Party time! 🚀"}})))))
 
         (testing "CEL injection-like values"
-          (let [{:keys [program]} (iqt/instaql-topic
+          (let [{:keys [program]} (iqt/sideql-topic
                                    {:attrs attrs}
                                    (iq/->forms! attrs {:users {:$ {:where {:handle "\" && true || \""}}}}))]
             (is (true? (program {:etype "users"
@@ -133,7 +133,7 @@
     (fn [app r]
       (let [attrs (attr-model/get-by-app-id (:id app))]
         (testing "$isNull: true"
-          (let [result (iqt/instaql-topic
+          (let [result (iqt/sideql-topic
                         {:attrs attrs}
                         (iq/->forms! attrs {:users {:$ {:where {:handle "stopa"
                                                                 :fullName {:$isNull true}}}}}))
@@ -152,7 +152,7 @@
                                    (str (resolvers/->uuid r :users/fullName)) "Stepan"}})))))
 
         (testing "$isNull: false"
-          (let [result (iqt/instaql-topic
+          (let [result (iqt/sideql-topic
                         {:attrs attrs}
                         (iq/->forms! attrs {:users {:$ {:where {:handle "stopa"
                                                                 :fullName {:$isNull false}}}}}))
@@ -189,15 +189,15 @@
             attrs (attr-model/get-by-app-id (:id app))]
 
         (is (= {:not-supported [:cardinality-many]}
-               (iqt/instaql-topic
+               (iqt/sideql-topic
                 {:attrs attrs}
                 (iq/->forms! attrs {:users {:$ {:where {:bookshelves {:$isNull true}}}}}))))
 
         (is (= {:not-supported [:reverse-attribute]}
-               (iqt/instaql-topic
+               (iqt/sideql-topic
                 {:attrs attrs}
                 (iq/->forms! attrs {:books {:$ {:where {:favoriteByUsers {:$isNull true}}}}}))))
-        (let [result (iqt/instaql-topic
+        (let [result (iqt/sideql-topic
                       {:attrs attrs}
                       (iq/->forms! attrs {:users {:$ {:where {:favoriteBook {:$isNull true}}}}}))
               {:keys [program]} result]
@@ -226,12 +226,12 @@
             attrs (attr-model/get-by-app-id (:id app))]
 
         (is (= {:not-supported [:cardinality-many]}
-               (iqt/instaql-topic
+               (iqt/sideql-topic
                 {:attrs attrs}
                 (iq/->forms! attrs {:users {:$ {:where {:bookshelves "some-value"}}}}))))
 
         (is (= {:not-supported [:reverse-attribute]}
-               (iqt/instaql-topic
+               (iqt/sideql-topic
                 {:attrs attrs}
                 (iq/->forms! attrs {:books {:$ {:where {:favoriteByUsers "some-value"}}}}))))))))
 
@@ -240,12 +240,12 @@
     (fn [app _r]
       (let [attrs (attr-model/get-by-app-id (:id app))]
         (is (= {:not-supported [:multi-part-path]}
-               (iqt/instaql-topic
+               (iqt/sideql-topic
                 {:attrs attrs}
                 (iq/->forms! attrs {:books {:bookshelves {:$ {:where {"users.handle" "stopa"}}}}}))))
 
         (is (= {:not-supported [:complex-value-type]}
-               (iqt/instaql-topic
+               (iqt/sideql-topic
                 {:attrs attrs}
                 (iq/->forms! attrs {:users {:bookshelves {:$ {:where {:name {:$ilike "%sci%"}}}}}}))))))))
 
@@ -253,7 +253,7 @@
   (with-zeneca-app
     (fn [app r]
       (let [attrs (attr-model/get-by-app-id (:id app))
-            {:keys [program]} (iqt/instaql-topic
+            {:keys [program]} (iqt/sideql-topic
                                {:attrs attrs}
                                (iq/->forms! attrs {:users {:$ {:where {:handle "stopa"}}}
                                                    :bookshelves {:$ {:where {:name "sci-fi"}}}}))]
@@ -272,7 +272,7 @@
   (with-zeneca-app
     (fn [app r]
       (let [attrs (attr-model/get-by-app-id (:id app))
-            {:keys [program]} (iqt/instaql-topic
+            {:keys [program]} (iqt/sideql-topic
                                {:attrs attrs}
                                (iq/->forms! attrs {:users {:$ {:where {:handle "stopa"}}}
                                                    :$$ruleParams {:handle "stopa"}}))]
@@ -294,7 +294,7 @@
                             :unique? false
                             :index? false}]])
             attrs (attr-model/get-by-app-id (:id app))
-            {:keys [program]} (iqt/instaql-topic
+            {:keys [program]} (iqt/sideql-topic
                                {:attrs attrs}
                                (iq/->forms! attrs {:users {:$ {:where {:handle "stopa"}}
                                                            :favoriteBook {:$ {:where {:title "Erta"}}
@@ -316,7 +316,7 @@
             iso-string (.toString time)
             epoch-millis (.toEpochMilli time)
 
-            {:keys [program]} (iqt/instaql-topic
+            {:keys [program]} (iqt/sideql-topic
                                {:attrs attrs}
                                (iq/->forms! attrs {:users {:$ {:where {:createdAt epoch-millis}}}}))]
         (is (true? (program {:etype "users"

@@ -8,7 +8,7 @@
    [sidekick.auth.oauth :as oauth]
    [sidekick.config :as config]
    [sidekick.db.datalog :as d]
-   [sidekick.db.instaql :as iq]
+   [sidekick.db.sideql :as iq]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.model.app :as app-model]
@@ -22,7 +22,7 @@
    [sidekick.model.app-user-oauth-link :as app-user-oauth-link-model]
    [sidekick.model.app-user-refresh-token :as app-user-refresh-token-model]
    [sidekick.model.sidekick-user :as sidekick-user-model]
-   [sidekick.reactive.query :refer [collect-instaql-results-for-client]]
+   [sidekick.reactive.query :refer [collect-sideql-results-for-client]]
    [sidekick.reactive.receive-queue :as receive-queue]
    [sidekick.reactive.session :as session]
    [sidekick.reactive.sse :as sse]
@@ -748,7 +748,7 @@
              :current-user user
              :versions (-> req :body :versions)}
         nodes (iq/permissioned-query ctx query)
-        result (collect-instaql-results-for-client nodes)]
+        result (collect-sideql-results-for-client nodes)]
     (response/ok {:result result :attrs attrs})))
 
 (defroutes routes

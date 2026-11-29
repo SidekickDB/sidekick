@@ -12,10 +12,10 @@
    [sidekick.util.uuid :as uuid-util]
    [sidekick.util.exception :as ex]
    [clojure.edn :as edn]
-   [sidekick.db.instaql :as iq]
+   [sidekick.db.sideql :as iq]
    [sidekick.jdbc.sql :as sql]
    [sidekick.db.model.attr :as attr-model]
-   [sidekick.util.instaql :as iq-util]
+   [sidekick.util.sideql :as iq-util]
    [sidekick.scratch.backtest-vars :as backtest-vars]
    [clojure.pprint :as pprint]))
 
@@ -53,9 +53,9 @@
         old-ms (/ (double (- (. System (nanoTime)) start-old)) 1000000.0)
 
         old-tree (when-not (:error old-result)
-                   (iq-util/instaql-nodes->object-tree ctx old-result))
+                   (iq-util/sideql-nodes->object-tree ctx old-result))
         new-tree (when-not (:error new-result)
-                   (iq-util/instaql-nodes->object-tree ctx new-result))
+                   (iq-util/sideql-nodes->object-tree ctx new-result))
         data {:idx idx
               :same? (= old-tree new-tree)
               :app-id app-id

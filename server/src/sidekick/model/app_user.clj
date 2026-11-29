@@ -10,7 +10,7 @@
    [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.model.app-user-refresh-token :refer [hash-token]]
    [sidekick.model.rule :as rule-model]
-   [sidekick.reactive.query :refer [instaql-query-reactive!]]
+   [sidekick.reactive.query :refer [sideql-query-reactive!]]
    [sidekick.reactive.store :as rs]
    [sidekick.system-catalog :as system-catalog]
    [sidekick.system-catalog-ops :refer [update-op query-op]]
@@ -163,9 +163,9 @@
                   :admin? true
                   :db {:conn-pool conn}}
              query {:$users {:$ {:where {:$userRefreshTokens.hashedToken (hash-token refresh-token)}}}}
-             result (instaql-query-reactive! rs/store ctx query :tree true)]
+             result (sideql-query-reactive! rs/store ctx query :tree true)]
          (-> result
-             :instaql-result
+             :sideql-result
              (get "$users")
              first))
        (query-op

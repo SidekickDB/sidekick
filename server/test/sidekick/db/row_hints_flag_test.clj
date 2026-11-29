@@ -2,10 +2,10 @@
   (:require [clojure.test :refer [deftest is testing]]
             [sidekick.db.attr-sketch :as cms]
             [sidekick.db.datalog :as d]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.flags :as flags]
-            [sidekick.util.instaql :as instaql-util]))
+            [sidekick.util.sideql :as sideql-util]))
 
 (def app-id #uuid "5a0c1d2e-7b3f-4c6a-9e8d-1f2a3b4c5d6e")
 
@@ -24,7 +24,7 @@
                 :order {:modified "asc"} :first 50}}})
 
 (defn row-hints [app-id]
-  (let [normalized (instaql-util/normalized-forms query)
+  (let [normalized (sideql-util/normalized-forms query)
         ctx {:app-id app-id :attrs attrs
              :query-normalized normalized
              :query-hash (hash normalized)
@@ -32,7 +32,7 @@
                                        [{:app-id app-id :attr-id (:id a)}
                                         {:sketch (assoc (cms/make-sketch) :total 240000)}])
                                      attrs))}
-        patterns (:patterns (iq/instaql-query->patterns ctx query))
+        patterns (:patterns (iq/sideql-query->patterns ctx query))
         named (d/annotate-with-hints-impl ctx {} (d/nested->named-patterns patterns))]
     (binding [d/*enable-pg-hints* true]
       (->> (d/nested-match-query ctx :m- app-id named)

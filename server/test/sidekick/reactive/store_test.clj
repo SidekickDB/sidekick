@@ -42,7 +42,7 @@
                        (rs/record-datalog-query-start! store
                                                        {:app-id app-id
                                                         :session-id (random-uuid)
-                                                        :instaql-query {:q {:$ {:where {:v (str (random-uuid))}}}}
+                                                        :sideql-query {:q {:$ {:where {:v (str (random-uuid))}}}}
                                                         :v 0}
                                                        dq
                                                        #{}))]
@@ -380,13 +380,13 @@
             app-id (:id app)
             session-id (random-uuid)
             attrs (attr-model/get-by-app-id app-id)
-            instaql-query {:users {:$ {:where {:handle "stopa"}}}}
+            sideql-query {:users {:$ {:where {:handle "stopa"}}}}
             ctx {:db {:conn-pool (aurora/conn-pool :read)}
                  :app-id app-id
                  :session-id session-id
                  :attrs attrs
                  :current-user nil}]
-        (rq/instaql-query-reactive! store ctx instaql-query :join-rows false)
+        (rq/sideql-query-reactive! store ctx sideql-query :join-rows false)
 
         (let [conn (rs/app-conn store app-id)
               db @conn
@@ -398,8 +398,8 @@
                            first
                            :e
                            (d/entity db))
-              iq-ent (:subscription/instaql-query sub-ent)
-              program (get-in iq-ent [:instaql-query/topic :program])]
+              iq-ent (:subscription/sideql-query sub-ent)
+              program (get-in iq-ent [:sideql-query/topic :program])]
           (is (some? program))
 
           (is (true? (program {:etype "users"
@@ -555,18 +555,18 @@
         gone-q   {:director {}}
         query    (fn [q]
                    (d/entity @(rs/app-conn store app-id)
-                             [:instaql-query/session-id+query [sess-id q]]))
-        timeouts #(:instaql-query/refresh-timeouts (query %))
+                             [:sideql-query/session-id+query [sess-id q]]))
+        timeouts #(:sideql-query/refresh-timeouts (query %))
         record!  (fn [q v result-hash]
-                   (rs/add-instaql-query! store {:app-id app-id
+                   (rs/add-sideql-query! store {:app-id app-id
                                                  :session-id sess-id
-                                                 :instaql-query q
+                                                 :sideql-query q
                                                  :v v}
                                           result-hash))
         failed!  (fn [queries limit]
                    (rs/mark-refresh-failed! store app-id sess-id queries limit))]
     (doseq [q [slow-q fast-q]]
-      (rs/bump-instaql-version! store app-id sess-id q :join-rows)
+      (rs/bump-sideql-version! store app-id sess-id q :join-rows)
       (record! q 1 42))
 
     (testing "nothing to mark"
@@ -578,22 +578,22 @@
       (is (= 1 (timeouts slow-q)))
       (is (nil? (timeouts fast-q)))
       (doseq [q [slow-q fast-q]]
-        (is (true? (:instaql-query/stale? (query q))))
-        (is (nil? (:instaql-query/hash (query q)))))
+        (is (true? (:sideql-query/stale? (query q))))
+        (is (nil? (:sideql-query/hash (query q)))))
       (is (nil? (query gone-q))))
 
     (testing "only undelivered queries are stale"
       (is (= #{slow-q fast-q}
-             (set (map :instaql-query/query
-                       (rs/get-stale-instaql-queries store app-id sess-id))))))
+             (set (map :sideql-query/query
+                       (rs/get-stale-sideql-queries store app-id sess-id))))))
 
     (testing "the same result counts as changed on the next recompute, and
               recording it clears the count"
       (failed! {:timed-out [fast-q]} 3)
       (is (= 1 (timeouts fast-q)))
-      (rs/bump-instaql-version! store app-id sess-id fast-q :join-rows)
+      (rs/bump-sideql-version! store app-id sess-id fast-q :join-rows)
       (is (:result-changed? (record! fast-q 2 42)))
-      (is (false? (:instaql-query/stale? (query fast-q))))
+      (is (false? (:sideql-query/stale? (query fast-q))))
       (is (nil? (timeouts fast-q))))
 
     (testing "the query is removed when it reaches the limit"
@@ -602,7 +602,7 @@
       (is (= {:removed [slow-q]} (failed! {:recomputed [fast-q] :timed-out [slow-q]} 3)))
       (is (nil? (query slow-q)))
       (is (some? (query fast-q)))
-      (is (true? (:instaql-query/stale? (query fast-q)))))
+      (is (true? (:sideql-query/stale? (query fast-q)))))
 
     (testing "a removed query is not reported again"
       (is (= {:removed []} (failed! {:timed-out [slow-q]} 3))))

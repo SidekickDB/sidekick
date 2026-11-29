@@ -2,14 +2,14 @@
   (:require
    [clojure.java.io :as io]
    [clojure.test :refer [deftest is testing]]
-   [sidekick.db.instaql :as iq]
+   [sidekick.db.sideql :as iq]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.fixtures :refer [with-user]]
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
    [sidekick.model.app :as app-model]
    [sidekick.restore :as restore]
-   [sidekick.util.instaql :refer [instaql-nodes->object-tree]]
+   [sidekick.util.sideql :refer [sideql-nodes->object-tree]]
    [sidekick.util.json :as json])
   (:import
    (java.io BufferedReader InputStreamReader)
@@ -71,7 +71,7 @@
        set))
 
 (defn query-app [ctx q]
-  (instaql-nodes->object-tree ctx (iq/query ctx q)))
+  (sideql-nodes->object-tree ctx (iq/query ctx q)))
 
 (deftest restore-from-zip-restores-zeneca
   (with-user

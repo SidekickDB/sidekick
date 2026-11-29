@@ -1,5 +1,5 @@
 (ns sidekick.reactive.query
-  "Layer between session and instaql. While executing instaql queries we persist
+  "Layer between session and sideql. While executing sideql queries we persist
   mappings between session and queries inside the session store.
 
   We intentionally use side-effects to prevent missed updates for in-flight
@@ -7,13 +7,13 @@
   query results for perf."
   (:require
    [sidekick.db.datalog :as d]
-   [sidekick.db.instaql :as iq]
-   [sidekick.db.instaql-topic :as iqt]
+   [sidekick.db.sideql :as iq]
+   [sidekick.db.sideql-topic :as iqt]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.reactive.store :as rs]
-   [sidekick.util.instaql :as instaql-util :refer [instaql-nodes->object-meta
-                                 instaql-nodes->object-tree]]
+   [sidekick.util.sideql :as sideql-util :refer [sideql-nodes->object-meta
+                                 sideql-nodes->object-tree]]
    [sidekick.util.tracer :as tracer]
    [sidekick.comment :as c]
    [sidekick.flags :as flags]))
@@ -29,9 +29,9 @@
   (def z-id (:id z))
   (def ctx {:db {:conn-pool (aurora/conn-pool :read)}
             :app-id z-id})
-  (def instaql-query '[[:ea ?e ?a "joe"]])
+  (def sideql-query '[[:ea ?e ?a "joe"]])
   (time
-   (datalog-query-cached! rs/store ctx instaql-query)))
+   (datalog-query-cached! rs/store ctx sideql-query)))
 
 (defn- datalog-query-reactive!
   "When a datalog query is in-flight we may miss an update. To mitigate this
@@ -51,15 +51,15 @@
         (rs/record-datalog-query-finish! store ctx datalog-query datalog-result)
         datalog-result))))
 
-(defn collect-triples [instaql-result]
-  (let [join-rows (get-in instaql-result [:data :datalog-result :join-rows])
+(defn collect-triples [sideql-result]
+  (let [join-rows (get-in sideql-result [:data :datalog-result :join-rows])
         join-row-triples (reduce into #{} join-rows)
-        page-info (when-let [page-info (get-in instaql-result [:data :datalog-result :page-info])]
-                    {(get-in instaql-result [:data :k]) page-info})
+        page-info (when-let [page-info (get-in sideql-result [:data :datalog-result :page-info])]
+                    {(get-in sideql-result [:data :k]) page-info})
 
-        aggregate (when-let [aggregate (get-in instaql-result [:data :datalog-result :aggregate])]
-                    {(get-in instaql-result [:data :k]) aggregate})]
-    (if-let [child-nodes (seq (:child-nodes instaql-result))]
+        aggregate (when-let [aggregate (get-in sideql-result [:data :datalog-result :aggregate])]
+                    {(get-in sideql-result [:data :k]) aggregate})]
+    (if-let [child-nodes (seq (:child-nodes sideql-result))]
       (reduce (fn [acc iql-result]
                 ;; TODO: page-info and aggregate for child-nodes
                 (let [{:keys [triples]} (collect-triples iql-result)]
@@ -73,13 +73,13 @@
        :page-info page-info
        :aggregate aggregate})))
 
-(defn collect-instaql-results-for-client
+(defn collect-sideql-results-for-client
   "Filters datalog results to only keys that the client will use and
  dedupes the triples."
-  [instaql-results]
+  [sideql-results]
   (let [{:keys [triples page-info aggregate]}
-        (reduce (fn [acc instaql-result]
-                  (let [{:keys [triples page-info aggregate]} (collect-triples instaql-result)]
+        (reduce (fn [acc sideql-result]
+                  (let [{:keys [triples page-info aggregate]} (collect-triples sideql-result)]
                     (-> acc
                         (update :triples into triples)
                         (update :page-info merge page-info)
@@ -87,7 +87,7 @@
                 {:triples #{}
                  :page-info {}
                  :aggregate {}}
-                instaql-results)]
+                sideql-results)]
     [{:data (merge {:datalog-result {:join-rows [triples]}}
                    (when (seq page-info)
                      {:page-info page-info})
@@ -102,7 +102,7 @@
                        (get-in node [:data :datalog-result :join-rows]))]
     (reduce collect-triples-into! triples (:child-nodes node))))
 
-(defn- collect-instaql-results-with-transients [instaql-results]
+(defn- collect-sideql-results-with-transients [sideql-results]
   (let [{:keys [triples page-info aggregate]}
         (reduce (fn [acc node]
                   (let [{:keys [k datalog-result]} (:data node)]
@@ -112,21 +112,21 @@
                       (:aggregate datalog-result)
                       (assoc-in [:aggregate k] (:aggregate datalog-result)))))
                 {:triples (transient #{}) :page-info {} :aggregate {}}
-                instaql-results)]
+                sideql-results)]
     [{:data (merge {:datalog-result {:join-rows [(persistent! triples)]}}
                    (when (seq page-info) {:page-info page-info})
                    (when (seq aggregate) {:aggregate aggregate}))
       :child-nodes []}]))
 
-(defn- compile-instaql-topic [attrs instaql-query]
-  (when (flags/toggled? :instaql-topic-compiler true)
+(defn- compile-sideql-topic [attrs sideql-query]
+  (when (flags/toggled? :sideql-topic-compiler true)
     (try
-      (let [forms (iq/->forms! attrs instaql-query)
-            result (iqt/instaql-topic {:attrs attrs} forms)]
+      (let [forms (iq/->forms! attrs sideql-query)
+            result (iqt/sideql-topic {:attrs attrs} forms)]
         (when (:program result)
           result))
       (catch Throwable e
-        (tracer/record-exception-span! e {:name "compile-instaql-topic-ex"})))))
+        (tracer/record-exception-span! e {:name "compile-sideql-topic-ex"})))))
 
 (defn- skip-unchanged-result-enabled? [app-id query]
   ;; Each measured cohort can restore materialization without a deploy.
@@ -137,7 +137,7 @@
            (true? (get-in (flags/flag :scoped-refresh-results)
                           [(str app-id) "sections-calendar"]))
            (false? (get-in query [:sections :$ :where :or 1 :and 0 :recurrenceRule :$isNull]))
-           (= (instaql-util/normalized-forms query)
+           (= (sideql-util/normalized-forms query)
               {:sections {:$ {:where {:or [{:and [{:date {:$gte :string}}
                                                 {:date {:$lte :string}}]}
                                           {:and [{:recurrenceRule {:$isNull :boolean}}
@@ -155,7 +155,7 @@
            (true? (get-in (flags/flag :scoped-triple-collection)
                          [(str app-id) "sections-calendar"]))
            (false? (get-in query [:sections :$ :where :or 1 :and 0 :recurrenceRule :$isNull]))
-           (= (instaql-util/normalized-forms query)
+           (= (sideql-util/normalized-forms query)
               {:sections {:$ {:where {:or [{:and [{:date {:$gte :string}}
                                                 {:date {:$lte :string}}]}
                                           {:and [{:recurrenceRule {:$isNull :boolean}}
@@ -181,21 +181,21 @@
                   (instance? java.util.concurrent.CancellationException %))
              (take-while some? (iterate ex-cause e))))))
 
-(defn instaql-query-reactive!
-  "Returns the result of an instaql query while producing book-keeping side
+(defn sideql-query-reactive!
+  "Returns the result of an sideql query while producing book-keeping side
   effects in the store. Refreshes with :skip-unchanged-result? can omit unchanged
   payloads and metadata for an explicitly enabled app/query cohort."
-  [store {:keys [session-id app-id attrs skip-unchanged-result?] :as base-ctx} instaql-query return-type inference?]
-  (tracer/with-span! {:name "instaql-query-reactive!"
+  [store {:keys [session-id app-id attrs skip-unchanged-result?] :as base-ctx} sideql-query return-type inference?]
+  (tracer/with-span! {:name "sideql-query-reactive!"
                       :attributes {:session-id session-id
                                    :app-id app-id
-                                   :instaql-query instaql-query}}
+                                   :sideql-query sideql-query}}
     (try
-      (let [iq-ent (rs/bump-instaql-version! store app-id session-id instaql-query return-type)
-            v (:instaql-query/version iq-ent)
-            iq-topic (or (:instaql-query/topic iq-ent)
-                         (when-let [topic (compile-instaql-topic attrs instaql-query)]
-                           (rs/set-instaql-topic! store app-id (:db/id iq-ent) topic)
+      (let [iq-ent (rs/bump-sideql-version! store app-id session-id sideql-query return-type)
+            v (:sideql-query/version iq-ent)
+            iq-topic (or (:sideql-query/topic iq-ent)
+                         (when-let [topic (compile-sideql-topic attrs sideql-query)]
+                           (rs/set-sideql-topic! store app-id (:db/id iq-ent) topic)
                            topic))
 
             _ (tracer/add-data! {:attributes {:v v
@@ -203,30 +203,30 @@
             ctx (-> base-ctx
                     (assoc :v v
                            :datalog-query-fn (partial datalog-query-reactive! store)
-                           :instaql-query instaql-query)
+                           :sideql-query sideql-query)
                     ((fn [ctx]
                        (-> ctx
                            (assoc :record-datalog-query-start! (partial rs/record-datalog-query-start! store ctx)
                                   :record-datalog-query-finish! (partial rs/record-datalog-query-finish! store ctx))))))
 
-            instaql-result (iq/permissioned-query ctx instaql-query)
-            result-hash (hash {:instaql-result instaql-result
+            sideql-result (iq/permissioned-query ctx sideql-query)
+            result-hash (hash {:sideql-result sideql-result
                                :attrs (attr-model/unwrap attrs)})
-            {:keys [result-changed?]} (rs/add-instaql-query! store ctx result-hash)
+            {:keys [result-changed?]} (rs/add-sideql-query! store ctx result-hash)
             materialize? (or result-changed?
                              (not skip-unchanged-result?)
-                             (not (skip-unchanged-result-enabled? app-id instaql-query)))]
-        {:instaql-result (when materialize?
+                             (not (skip-unchanged-result-enabled? app-id sideql-query)))]
+        {:sideql-result (when materialize?
                            (case return-type
-                             :join-rows (if (transient-triple-collection-enabled? app-id instaql-query)
-                                          (collect-instaql-results-with-transients instaql-result)
-                                          (collect-instaql-results-for-client instaql-result))
-                             :tree (instaql-nodes->object-tree (assoc ctx :inference? inference?) instaql-result)
-                             (collect-instaql-results-for-client instaql-result)))
+                             :join-rows (if (transient-triple-collection-enabled? app-id sideql-query)
+                                          (collect-sideql-results-with-transients sideql-result)
+                                          (collect-sideql-results-for-client sideql-result))
+                             :tree (sideql-nodes->object-tree (assoc ctx :inference? inference?) sideql-result)
+                             (collect-sideql-results-for-client sideql-result)))
          :result-meta (when (and materialize? (= :tree return-type))
-                        (instaql-nodes->object-meta instaql-result))
+                        (sideql-nodes->object-meta sideql-result))
          :result-changed? result-changed?
-         :instaql-topic? (boolean iq-topic)})
+         :sideql-topic? (boolean iq-topic)})
       (catch Throwable e
         ;; A query that was only interrupted isn't broken. Callers that can
         ;; retry it (refresh) pass :on-cancelled and decide what happens to
@@ -234,8 +234,8 @@
         ;; row.
         (if-let [on-cancelled (and (cancellation? e)
                                    (:on-cancelled base-ctx))]
-          (on-cancelled instaql-query)
-          (rs/remove-query! store app-id session-id instaql-query))
+          (on-cancelled sideql-query)
+          (rs/remove-query! store app-id session-id sideql-query))
         (throw e)))))
 
 (comment
@@ -246,5 +246,5 @@
             :app-id z-id
             :current-user nil
             :session-id "moop"})
-  (def instaql-query {"users" {}})
-  (instaql-query-reactive! rs/store ctx instaql-query "join-rows" true))
+  (def sideql-query {"users" {}})
+  (sideql-query-reactive! rs/store ctx sideql-query "join-rows" true))

@@ -7,7 +7,7 @@
    [sidekick.config :as config]
    [sidekick.db.attr-sketch :as cms]
    [sidekick.db.datalog :as d]
-   [sidekick.db.instaql :as iq]
+   [sidekick.db.sideql :as iq]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.db.model.triple :as triple-model]
    [sidekick.db.transaction :as tx]
@@ -20,7 +20,7 @@
    [sidekick.system-catalog :refer [encode-string->long]]
    [sidekick.util.coll :as coll]
    [sidekick.util.exception :as ex]
-   [sidekick.util.instaql :refer [instaql-nodes->object-tree]]
+   [sidekick.util.sideql :refer [sideql-nodes->object-tree]]
    [next.jdbc])
   (:import
    (java.io InputStream)
@@ -37,7 +37,7 @@
 (defn pretty-perm-q [{:keys [app-id current-user]} q]
   (let [attrs (attr-model/get-by-app-id app-id)]
     (walk/keywordize-keys
-     (instaql-nodes->object-tree
+     (sideql-nodes->object-tree
       {:attrs attrs}
       (iq/permissioned-query
        {:db {:conn-pool (aurora/conn-pool :read)}

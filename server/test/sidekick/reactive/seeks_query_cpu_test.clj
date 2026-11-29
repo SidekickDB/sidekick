@@ -1,6 +1,6 @@
 (ns sidekick.reactive.seeks-query-cpu-test
   (:require [clojure.test :refer [deftest is testing]]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.flags :as flags]
             [sidekick.reactive.query :as rq]
@@ -48,7 +48,7 @@
   {:disable-seeks-query-cpu false
    :disable-scoped-refresh-results false
    :disable-scoped-triple-collection false
-   :instaql-topic-compiler false})
+   :sideql-topic-compiler false})
 
 (defn context []
   {:app-id app-id :session-id (random-uuid) :attrs attrs :skip-unchanged-result? true})
@@ -56,25 +56,25 @@
 (deftest measured-shapes-use-the-existing-transient-collector
   (doseq [q queries]
     (let [input (nodes 20)
-          normal rq/collect-instaql-results-for-client
-          transient-collector @#'rq/collect-instaql-results-with-transients
+          normal rq/collect-sideql-results-for-client
+          transient-collector @#'rq/collect-sideql-results-with-transients
           calls (atom [])]
       (binding [flags/*flag-overrides* (enabled [:triple-collection])
                 flags/*toggle-overrides* toggles]
         (with-redefs [iq/permissioned-query (fn [& _] input)
-                      rq/collect-instaql-results-for-client
+                      rq/collect-sideql-results-for-client
                       (fn [input] (swap! calls conj :normal) (normal input))
-                      rq/collect-instaql-results-with-transients
+                      rq/collect-sideql-results-with-transients
                       (fn [input] (swap! calls conj :transient) (transient-collector input))]
           (doseq [return-type [:join-rows :tree :legacy]]
             (reset! calls [])
             (let [ctx (context)
-                  result (rq/instaql-query-reactive! (rs/init) ctx q return-type true)]
-              (is (some? (:instaql-result result)))
+                  result (rq/sideql-query-reactive! (rs/init) ctx q return-type true)]
+              (is (some? (:sideql-result result)))
               (is (= (case return-type :join-rows [:transient] :tree [] [:normal]) @calls))
               (when (= :join-rows return-type)
-                (is (= (normal input) (:instaql-result result)))
-                (is (= (json/->json (normal input)) (json/->json (:instaql-result result))))))))))))
+                (is (= (normal input) (:sideql-result result)))
+                (is (= (json/->json (normal input)) (json/->json (:sideql-result result))))))))))))
 
 (deftest unchanged-refreshes-still-run-the-query-and-permissions
   (doseq [q queries
@@ -86,38 +86,38 @@
       (binding [flags/*flag-overrides* (enabled [:skip-unchanged :triple-collection])
                 flags/*toggle-overrides* toggles]
         (with-redefs [iq/permissioned-query (fn [& _] (swap! calls inc) @input)]
-          (let [initial (rq/instaql-query-reactive! store ctx q return-type true)
-                repeated (rq/instaql-query-reactive! store ctx q return-type true)]
+          (let [initial (rq/sideql-query-reactive! store ctx q return-type true)
+                repeated (rq/sideql-query-reactive! store ctx q return-type true)]
             (is (true? (:result-changed? initial)))
-            (is (some? (:instaql-result initial)))
+            (is (some? (:sideql-result initial)))
             (is (false? (:result-changed? repeated)))
-            (is (nil? (:instaql-result repeated)))
+            (is (nil? (:sideql-result repeated)))
             (is (nil? (:result-meta repeated)))
             (is (= 2 @calls)))
           (testing "a caller that did not request skipping still gets its result"
-            (is (some? (:instaql-result
-                        (rq/instaql-query-reactive! store (dissoc ctx :skip-unchanged-result?)
+            (is (some? (:sideql-result
+                        (rq/sideql-query-reactive! store (dissoc ctx :skip-unchanged-result?)
                                                   q return-type true)))))
           (testing "changed results and schema still materialize"
             (reset! input (nodes 4))
-            (is (true? (:result-changed? (rq/instaql-query-reactive! store ctx q return-type true))))
+            (is (true? (:result-changed? (rq/sideql-query-reactive! store ctx q return-type true))))
             (let [ctx (update ctx :attrs #(attr-model/wrap-attrs (mapv (fn [a] (assoc a :index? true)) %)))
-                  changed (rq/instaql-query-reactive! store ctx q return-type true)]
+                  changed (rq/sideql-query-reactive! store ctx q return-type true)]
               (is (true? (:result-changed? changed)))
-              (is (some? (:instaql-result changed)))))
+              (is (some? (:sideql-result changed)))))
           (testing "a permission change that hides everything sends an empty result"
             (reset! input (nodes 0))
-            (let [empty-result (rq/instaql-query-reactive! store ctx q return-type true)
-                  repeated (rq/instaql-query-reactive! store ctx q return-type true)]
+            (let [empty-result (rq/sideql-query-reactive! store ctx q return-type true)
+                  repeated (rq/sideql-query-reactive! store ctx q return-type true)]
               (is (true? (:result-changed? empty-result)))
-              (is (some? (:instaql-result empty-result)))
+              (is (some? (:sideql-result empty-result)))
               (is (false? (:result-changed? repeated)))
-              (is (nil? (:instaql-result repeated)))))
+              (is (nil? (:sideql-result repeated)))))
           (testing "permission failures still remove the subscription"
             (with-redefs [iq/permissioned-query (fn [& _] (throw (ex-info "denied" {})))]
               (is (thrown-with-msg? clojure.lang.ExceptionInfo #"denied"
-                                   (rq/instaql-query-reactive! store ctx q return-type true)))
-              (is (empty? (rs/session-instaql-queries store app-id (:session-id ctx)))))))))))
+                                   (rq/sideql-query-reactive! store ctx q return-type true)))
+              (is (empty? (rs/session-sideql-queries store app-id (:session-id ctx)))))))))))
 
 (deftest flags-are-independent-and-existing-kill-switches-still-apply
   (doseq [q queries]

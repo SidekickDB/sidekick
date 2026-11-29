@@ -1,4 +1,4 @@
-(ns sidekick.db.instaql
+(ns sidekick.db.sideql
   (:require
    [clojure.set :as set :refer [map-invert]]
    [clojure.spec.alpha :as s]
@@ -22,7 +22,7 @@
    [sidekick.util.coll :as ucoll]
    [sidekick.util.exception :as ex]
    [sidekick.util.io :as io]
-   [sidekick.util.instaql :as instaql-util]
+   [sidekick.util.sideql :as sideql-util]
    [sidekick.util.json :refer [->json]]
    [sidekick.util.tracer :as tracer]
    [sidekick.util.uuid :as uuid-util]
@@ -533,7 +533,7 @@
       fields (assoc :fields fields))))
 
 (defn- coerce-forms!
-  "Converts our InstaQL object into a list of forms."
+  "Converts our SideQL object into a list of forms."
   [state attrs o]
   (assert-map! state o)
   (->> o
@@ -1222,7 +1222,7 @@
         {:aggregate aggregate
          :children nil}))}))
 
-(defn instaql-query->patterns [ctx o]
+(defn sideql-query->patterns [ctx o]
   (let [forms* (->> (->forms! (:attrs ctx) o)
                     ;; at the top-level, `k` _must_ be the etype
                     (mapv (fn [{:keys [k] :as form}]
@@ -1284,10 +1284,10 @@
 (defn query-normal
   "Generates and runs a nested datalog query, then collects the results into nodes."
   [ctx o]
-  (let [query-normalized (instaql-util/normalized-forms o)
+  (let [query-normalized (sideql-util/normalized-forms o)
         query-hash (hash query-normalized)
         query-modifiers (flags/query-modifiers (:app-id ctx) query-hash)]
-    (tracer/with-span! {:name "instaql/query-nested"
+    (tracer/with-span! {:name "sideql/query-nested"
                         :attributes {:app-id (:app-id ctx)
                                      :forms o
                                      :query-normalized query-normalized
@@ -1300,9 +1300,9 @@
                                   o)
                                 (add-where-order (flags/where-order (:app-id ctx))))
             effective-query-normalized (if (seq query-modifiers)
-                                         (instaql-util/normalized-forms effective-query)
+                                         (sideql-util/normalized-forms effective-query)
                                          query-normalized)
-            {:keys [patterns forms]} (instaql-query->patterns ctx effective-query)
+            {:keys [patterns forms]} (sideql-query->patterns ctx effective-query)
             datalog-result (circuit-breaker/with-query-breaker
                              ctx query-hash
                              #(datalog-query-fn (assoc ctx
@@ -1319,11 +1319,11 @@
 (defn explain
   "Generates a nested datalog query, then runs explain."
   [ctx o]
-  (let [query-normalized (instaql-util/normalized-forms o)
+  (let [query-normalized (sideql-util/normalized-forms o)
         query-hash (hash query-normalized)
         explain-fn (or (:datalog-explain-fn ctx)
                        d/explain)
-        {:keys [patterns]} (instaql-query->patterns
+        {:keys [patterns]} (sideql-query->patterns
                             ctx
                             (add-where-order o (flags/where-order (:app-id ctx))))]
     (explain-fn (assoc ctx
@@ -1331,7 +1331,7 @@
                        :query-normalized query-normalized)
                 patterns)))
 
-;; BYOP InstaQL
+;; BYOP SideQL
 
 (defn safe-table
   "Ensures that we only allow known tables to prevent sql injection."
@@ -1849,7 +1849,7 @@
 
 (defn query-byop [ctx o]
   (let [{:keys [table-info]} ctx
-        {:keys [forms]} (instaql-query->patterns ctx o)
+        {:keys [forms]} (sideql-query->patterns ctx o)
         {:keys [sql-query topics]} (forms->sql-query ctx table-info forms)
         topics-id (random-uuid)
         _ (when-let [record-coarse-topics (:record-datalog-query-start! ctx)]
@@ -1914,7 +1914,7 @@
    (get-in data [:datalog-result :join-rows])))
 
 (defn extract-permission-helpers*
-  ([acc ctx instaql-res]
+  ([acc ctx sideql-res]
    (reduce (fn [acc {:keys [data child-nodes]}]
              (let [next-acc (-> acc
                                 (assoc-in [:query-cache (:datalog-query data)]
@@ -1924,10 +1924,10 @@
                  (extract-permission-helpers* next-acc ctx child-nodes)
                  next-acc)))
            acc
-           instaql-res)))
+           sideql-res)))
 
 (defn extract-permission-helpers-cached
-  [acc {:keys [attrs rules rule-wheres]} instaql-res]
+  [acc {:keys [attrs rules rule-wheres]} sideql-res]
   (let [attr-cache (HashMap.)
         view-program (memoize #(rule-model/get-program! rules % "view"))
         ;; Cache absent field rules too, without adding nil programs to the result.
@@ -1977,7 +1977,7 @@
                      acc)))
                acc
                nodes))]
-      (collect acc instaql-res))))
+      (collect acc sideql-res))))
 
 (defn check-rate-limits-for-rule-wheres
   "Applies rate limits for entities that used rule-wheres. We don't execute
@@ -1998,17 +1998,17 @@
 (defn extract-permission-helpers
   "Takes the result of `query` and generates a query cache of
    datalog-query -> datalog-result, and maps for etype->program and eid->type."
-  ([ctx instaql-res]
+  ([ctx sideql-res]
    (extract-permission-helpers {:etype->eids+program {}
                                 :query-cache {}}
                                ctx
-                               instaql-res))
+                               sideql-res))
 
-  ([acc ctx instaql-res]
+  ([acc ctx sideql-res]
    (tracer/with-span! {:name "extract-permission-helpers"}
      (let [helpers (if (::seeks-permission-helpers? ctx)
-                     (extract-permission-helpers-cached acc ctx instaql-res)
-                     (extract-permission-helpers* acc ctx instaql-res))]
+                     (extract-permission-helpers-cached acc ctx sideql-res)
+                     (extract-permission-helpers* acc ctx sideql-res))]
        (check-rate-limits-for-rule-wheres ctx helpers)
        helpers))))
 
@@ -2143,12 +2143,12 @@
 (defn get-etype+eid-check-result! [ctx
                                    {:keys [etype->eids+program query-cache]}
                                    rule-params]
-  (tracer/with-span! {:name "instaql/get-eid-check-result!"}
+  (tracer/with-span! {:name "sideql/get-eid-check-result!"}
     (let [etype->attr-ids (reduce-kv (fn [acc etype programs]
                                        (assoc acc etype (rule-attr-ids (:attrs ctx) etype programs)))
                                      {}
                                      etype->eids+program)
-          preloaded-entity-maps (tracer/with-span! {:name "instaql/preload-entity-maps"}
+          preloaded-entity-maps (tracer/with-span! {:name "sideql/preload-entity-maps"}
                                   (let [res (preload-entity-maps ctx
                                                                  query-cache
                                                                  etype->eids+program
@@ -2167,7 +2167,7 @@
                                                 :program program})
 
                                      program
-                                     (let [data (io/warn-io :instaql/entity-map
+                                     (let [data (io/warn-io :sideql/entity-map
                                                   (entity-map ctx
                                                               query-cache
                                                               etype
@@ -2189,7 +2189,7 @@
                                (reduce-kv
                                 (fn [acc label program]
                                   (let [k [etype eid label]
-                                        data (io/warn-io :instaql/entity-map
+                                        data (io/warn-io :sideql/entity-map
                                                (entity-map ctx
                                                            query-cache
                                                            etype
@@ -2229,7 +2229,7 @@
   (if (contains? ctx :use-rule-wheres?)
     (:use-rule-wheres? ctx)
     (let [app-id (:app-id ctx)
-          query-hash (instaql-util/forms-hash o)]
+          query-hash (sideql-util/forms-hash o)]
       (flags/use-rule-wheres? {:app-id app-id
                                :query-hash query-hash}))))
 
@@ -2256,14 +2256,14 @@
 
 (defn get-rule-wheres [ctx rule-params rules o]
   (when (use-rule-wheres? ctx o)
-    (tracer/with-span! {:name "instaql/get-rule-wheres"}
-      (let [{:keys [referenced-etypes]} (instaql-query->patterns ctx o)
+    (tracer/with-span! {:name "sideql/get-rule-wheres"}
+      (let [{:keys [referenced-etypes]} (sideql-query->patterns ctx o)
             programs (keep (fn [etype]
                              (rule-model/get-program! rules etype "view"))
                            referenced-etypes)
 
             program-results
-            (tracer/with-span! {:name "instaql/get-all-where-clauses"}
+            (tracer/with-span! {:name "sideql/get-all-where-clauses"}
               (cel/get-all-where-clauses ctx rule-params programs))
             rule-wheres
             (reduce-kv
@@ -2281,7 +2281,7 @@
                                    :rate-limits (:rate-limits result)})
                  (catch Exception e
                    (tracer/with-span!
-                     {:name "instaql/rule-where-exception"
+                     {:name "sideql/rule-where-exception"
                       :attributes {:code (:code (rule-model/get-program! rules
                                                                          etype
                                                                          "view"))
@@ -2375,7 +2375,7 @@
               o)))
 
 (defn permissioned-query [{:keys [app-id current-user admin?] :as ctx} o]
-  (tracer/with-span! {:name "instaql/permissioned-query"
+  (tracer/with-span! {:name "sideql/permissioned-query"
                       :attributes {:app-id app-id
                                    :current-user (pr-str current-user)
                                    :admin? admin?
@@ -2402,7 +2402,7 @@
                                           (not (:table-info ctx))
                                           (= original-query o)
                                           (empty? (flags/query-modifiers app-id
-                                                                         (instaql-util/forms-hash o))))
+                                                                         (sideql-util/forms-hash o))))
             res (query ctx o)
 
             perm-helpers
@@ -2412,7 +2412,7 @@
                                          ::seeks-permission-helpers? seeks-permission-helpers?}
                                         res)
             etype+eid->check (get-etype+eid-check-result! ctx perm-helpers rule-params)
-            res' (tracer/with-span! {:name "instaql/map-permissioned-node"}
+            res' (tracer/with-span! {:name "sideql/map-permissioned-node"}
                    (mapv (partial permissioned-node ctx etype+eid->check) res))]
         res'))))
 

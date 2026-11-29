@@ -7,7 +7,7 @@
             [sidekick.db.scoped-query-plans-test :as fixtures]
             [sidekick.jdbc.aurora :as aurora]
             [sidekick.jdbc.sql :as sql]
-            [sidekick.util.instaql :as instaql-util]
+            [sidekick.util.sideql :as sideql-util]
             [next.jdbc :as jdbc]))
 
 ;; Exercise the SQL rewrite with reference triples, including multiple parents,
@@ -48,7 +48,7 @@
                        :materialized]]
                      (assoc-in fixtures/child-ctes [2 1 :where 3] [:= :attr-id user-attr]))
           hints (:pg-hints (second fixtures/cases))
-          normalized (instaql-util/normalized-forms fixtures/child-query)
+          normalized (sideql-util/normalized-forms fixtures/child-query)
           optimized (plans/apply-plan app normalized ctes hints #{:m-6} nil)
           execute (fn [ctes hints]
                     (jdbc/execute! conn (hsql/format

@@ -12,7 +12,7 @@
    Replication sends data (think transactions)
 
    Logical Replication is very useful for us. If we subscribed to
-   all logical changes in Postgres, we'd be able to keep InstaQL queries up to date.
+   all logical changes in Postgres, we'd be able to keep SideQL queries up to date.
 
    This namespace lets you create logical replication streams.
    This is done in three steps:

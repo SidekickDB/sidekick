@@ -8,7 +8,7 @@
    [sidekick.config :as config]
    [sidekick.data.resolvers :as resolvers]
    [sidekick.db.datalog :as d]
-   [sidekick.db.instaql :as iq]
+   [sidekick.db.sideql :as iq]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.db.permissioned-transaction :as permissioned-tx]
    [sidekick.db.transaction :as tx]
@@ -50,7 +50,7 @@
 (def ^:dynamic *store*
   nil)
 
-(def ^:dynamic *instaql-query-results*
+(def ^:dynamic *sideql-query-results*
   nil)
 
 (defn- with-session [f]
@@ -92,24 +92,24 @@
                                  :receive-q        receive-q
                                  :ping-job         (future)
                                  :pending-handlers (session/create-pending-handlers)}
-                query-reactive  rq/instaql-query-reactive!]
+                query-reactive  rq/sideql-query-reactive!]
             (session/on-open store socket)
             (session/on-open store socket-2)
             (session/on-open store socket-3)
 
             (binding [*store*                 store
-                      *instaql-query-results* (atom {})]
+                      *sideql-query-results* (atom {})]
               (with-redefs [receive-queue/receive-q receive-q
                             eph/room-maps           eph-room-maps
                             eph/hz                  eph-hz
                             ws/send-json!           (fn [_app-id msg fake-ws-conn]
                                                       (a/put! fake-ws-conn msg))
-                            rq/instaql-query-reactive!
-                            (fn [store {:keys [session-id] :as base-ctx} instaql-query return-type inference?]
-                              (let [res (query-reactive store base-ctx instaql-query return-type inference?)]
+                            rq/sideql-query-reactive!
+                            (fn [store {:keys [session-id] :as base-ctx} sideql-query return-type inference?]
+                              (let [res (query-reactive store base-ctx sideql-query return-type inference?)]
                                 ;; Unbound on receive-queue worker threads
-                                (when *instaql-query-results*
-                                  (swap! *instaql-query-results* assoc-in [session-id instaql-query] res))
+                                (when *sideql-query-results*
+                                  (swap! *sideql-query-results* assoc-in [session-id sideql-query] res))
                                 res))]
                 (try
                   (f store {:socket   socket
@@ -246,7 +246,7 @@
 
 (defn- pretty-subs [subscriptions]
   (->> subscriptions
-       (map (juxt :instaql-query :datalog-query))
+       (map (juxt :sideql-query :datalog-query))
        (group-by first)
        (map (fn [[k v]] [k (set (map second v))]))
        (into {})))
@@ -265,10 +265,10 @@
       (update :child-nodes (partial map remove-created-at))))
 
 (defn- pretty-query [r session-id q]
-  (let [res (->> *instaql-query-results*
+  (let [res (->> *sideql-query-results*
                  deref
                  (#(get-in % [session-id q]))
-                 :instaql-result
+                 :sideql-result
                  (resolvers/walk-friendly r))]
     (map remove-created-at res)))
 
@@ -325,7 +325,7 @@
           :let  [ent (ds/entity db (:e datom))]]
       {:app-id        (:subscription/app-id ent)
        :datalog-query (:datalog-query/query (:subscription/datalog-query ent))
-       :instaql-query (:instaql-query/query (:subscription/instaql-query ent))
+       :sideql-query (:sideql-query/query (:subscription/sideql-query ent))
        :session-id    (:subscription/session-id ent)
        :v             (:subscription/v ent)})))
 
@@ -392,7 +392,7 @@
                     (resolvers/walk-friendly movies-resolver)
                     pretty-subs))))
 
-      (testing "instaql-queries are set"
+      (testing "sideql-queries are set"
         (is (= (:client-resp query-1987)
                (pretty-query movies-resolver id (:kw-q query-1987))))
         (is (= (:client-resp query-robocop)
@@ -509,7 +509,7 @@
                               :q (:kw-q query-1987)})
 
           ;; No stale queries at first
-          (is (empty? (rs/get-stale-instaql-queries store app-id sess-id)))
+          (is (empty? (rs/get-stale-sideql-queries store app-id sess-id)))
 
           (rs/mark-stale-topics! store
                                  app-id
@@ -522,7 +522,7 @@
 
           ;; Now we have a stale query
           (is (= [(:kw-q query-1987)]
-                 (map :instaql-query/query (rs/get-stale-instaql-queries store app-id sess-id))))
+                 (map :sideql-query/query (rs/get-stale-sideql-queries store app-id sess-id))))
 
           ;; We also removed datalog queries from cache
           (is (= '#{}
@@ -563,7 +563,7 @@
                                     (resolvers/->uuid r "eid-predator")])]
                                  {})
           (ds/transact! (rs/app-conn store app-id)
-                        [[:db/retract [:instaql-query/session-id+query [sess-id (:kw-q query-1987)]] :instaql-query/hash]])
+                        [[:db/retract [:sideql-query/session-id+query [sess-id (:kw-q query-1987)]] :sideql-query/hash]])
 
           (testing "if attrs don't change, don't send them"
             (send-msg socket {:session-id (:id socket)
@@ -594,7 +594,7 @@
                                     (resolvers/->uuid r "eid-predator")])]
                                  {})
           (ds/transact! (rs/app-conn store app-id)
-                        [[:db/retract [:instaql-query/session-id+query [sess-id (:kw-q query-1987)]] :instaql-query/hash]])
+                        [[:db/retract [:sideql-query/session-id+query [sess-id (:kw-q query-1987)]] :sideql-query/hash]])
 
           (testing "if attrs change, they get send again"
             (send-msg socket {:session-id (:id socket)
@@ -656,12 +656,12 @@
                                                                  :return-type return-type})]
               (is (some? (:result initial)) "New subscriptions always receive their result")
               (mark-stale!)
-              (is (seq (rs/get-stale-instaql-queries store movies-app-id sess-id)))
+              (is (seq (rs/get-stale-sideql-queries store movies-app-id sess-id)))
               (refresh!)
               (is (nil? (a/poll! (:ws-conn socket))) "Unchanged refreshes send no computation")
-              (is (nil? (get-in @*instaql-query-results* [sess-id q :instaql-result])))
-              (is (false? (get-in @*instaql-query-results* [sess-id q :result-changed?])))
-              (is (empty? (rs/get-stale-instaql-queries store movies-app-id sess-id)))
+              (is (nil? (get-in @*sideql-query-results* [sess-id q :sideql-result])))
+              (is (false? (get-in @*sideql-query-results* [sess-id q :result-changed?])))
+              (is (empty? (rs/get-stale-sideql-queries store movies-app-id sess-id)))
 
               (tx/transact! (aurora/conn-pool :write)
                             (attr-model/get-by-app-id movies-app-id)
@@ -708,12 +708,12 @@
           (testing "send refresh"
             ;; clear the query hash so that the refresh will trigger a send
             (ds/transact! (rs/app-conn store app-id)
-                          [[:db/retract [:instaql-query/session-id+query [sess-id (:kw-q query-1987)]] :instaql-query/hash]])
+                          [[:db/retract [:sideql-query/session-id+query [sess-id (:kw-q query-1987)]] :sideql-query/hash]])
             (blocking-send-msg :refresh-ok socket {:session-id (:id socket)
                                                    :op :refresh})
 
             ;; After refresh there should be no more stale queries
-            (is (empty? (rs/get-stale-instaql-queries store app-id sess-id)))
+            (is (empty? (rs/get-stale-sideql-queries store app-id sess-id)))
 
             ;; Datalog cache now has more things
             (is (= '#{{:children
@@ -745,8 +745,8 @@
                                 :q kw-q})
 
             ;; No stale queries at first
-            ;; datalog-cache, subs, instaql look good
-            (is (empty? (rs/get-stale-instaql-queries store app-id sess-id)))
+            ;; datalog-cache, subs, sideql look good
+            (is (empty? (rs/get-stale-sideql-queries store app-id sess-id)))
             (is (= '#{{:children
                        {:pattern-groups
                         [{:patterns [[:vae ?movie-0 :movie/director "eid-john-mctiernan"]],
@@ -802,7 +802,7 @@
                                                    :op :refresh})
 
             ;; data is cleaned
-            (is (empty? (rs/get-stale-instaql-queries store app-id sess-id)))
+            (is (empty? (rs/get-stale-sideql-queries store app-id sess-id)))
             (is (= '#{{:children
                        {:pattern-groups
                         [{:patterns [[:vae ?movie-0 :movie/director "eid-john-mctiernan"]],
@@ -1804,13 +1804,13 @@
   [store {:keys [socket app-id tx-counter]} q [e a tx-steps]]
   (let [sess-id (:id socket)
         _ (blocking-send-msg :add-query-ok socket {:op :add-query :q q})
-        _ (is (empty? (rs/get-stale-instaql-queries store app-id sess-id)))
+        _ (is (empty? (rs/get-stale-sideql-queries store app-id sess-id)))
         topics (transact-topics! app-id e a tx-steps)
         _ (is (seq topics) "the write must change a triple")
         tx-id (swap! tx-counter inc)
         _ (rs/mark-stale-topics! store app-id tx-id (sidekick.isn/test-isn tx-id) topics {})
-        stale? (contains? (set (map :instaql-query/query
-                                    (rs/get-stale-instaql-queries store app-id sess-id)))
+        stale? (contains? (set (map :sideql-query/query
+                                    (rs/get-stale-sideql-queries store app-id sess-id)))
                           q)]
     (blocking-send-msg :remove-query-ok socket {:op :remove-query :q q})
     stale?))
@@ -1915,9 +1915,9 @@
             title "RoboCop (1987)"
             query-exists? (fn [q]
                             (some? (ds/entid @(rs/app-conn store movies-app-id)
-                                             [:instaql-query/session-id+query [sess-id q]])))
+                                             [:sideql-query/session-id+query [sess-id q]])))
             permissioned-query iq/permissioned-query
-            ;; The first refresh of q-slow blocks inside instaql-query-reactive!
+            ;; The first refresh of q-slow blocks inside sideql-query-reactive!
             ;; until the receive handler times out and interrupts it.
             slow-calls-left (atom 1)]
         (blocking-send-msg :init-ok socket {:op :init :app-id movies-app-id})
@@ -1927,7 +1927,7 @@
                       flags/handle-receive-timeout (constantly 300)
                       iq/permissioned-query
                       (fn [ctx q]
-                        (when (and (= q-slow (:instaql-query ctx))
+                        (when (and (= q-slow (:sideql-query ctx))
                                    (<= 0 (swap! slow-calls-left dec)))
                           (Thread/sleep 10000))
                         (permissioned-query ctx q))]
@@ -1942,8 +1942,8 @@
                                  [(d/pat->coarse-topic [:ea eid])]
                                  {})
           (is (= #{q-slow q-fast}
-                 (set (map :instaql-query/query
-                           (rs/get-stale-instaql-queries store movies-app-id sess-id)))))
+                 (set (map :sideql-query/query
+                           (rs/get-stale-sideql-queries store movies-app-id sess-id)))))
 
           (send-msg socket {:op :refresh :session-id sess-id})
           (let [err (read-msg socket)]
@@ -1970,7 +1970,7 @@
           (testing "neither query was removed from the session"
             (is (query-exists? q-slow))
             (is (query-exists? q-fast))
-            (is (empty? (rs/get-stale-instaql-queries store movies-app-id sess-id))))
+            (is (empty? (rs/get-stale-sideql-queries store movies-app-id sess-id))))
 
           (testing "later writes still reach the slow query"
             (tx/transact! (aurora/conn-pool :write)
@@ -2015,9 +2015,9 @@
                                                   {}))
             query-exists? (fn [q]
                             (some? (ds/entid @(rs/app-conn store movies-app-id)
-                                             [:instaql-query/session-id+query [sess-id q]])))
-            stale-queries #(set (map :instaql-query/query
-                                     (rs/get-stale-instaql-queries store movies-app-id sess-id)))
+                                             [:sideql-query/session-id+query [sess-id q]])))
+            stale-queries #(set (map :sideql-query/query
+                                     (rs/get-stale-sideql-queries store movies-app-id sess-id)))
             unsubscribed-error? (fn [msg]
                                   (and (= :error (:op msg))
                                        (= :add-query (-> msg :original-event :op))
@@ -2044,7 +2044,7 @@
                       ;; handler times out and interrupts it.
                       iq/permissioned-query
                       (fn [ctx q]
-                        (when (= q-slow (:instaql-query ctx))
+                        (when (= q-slow (:sideql-query ctx))
                           (Thread/sleep 10000))
                         (permissioned-query ctx q))]
           (write-title! "RoboCop (1987)")

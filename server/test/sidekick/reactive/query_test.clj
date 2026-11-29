@@ -2,7 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing use-fixtures]]
    [datascript.core :as ds]
-   [sidekick.db.instaql :as iq]
+   [sidekick.db.sideql :as iq]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.fixtures :refer [with-empty-app]]
    [sidekick.flags :as flags]
@@ -10,7 +10,7 @@
    [sidekick.model.app-user-refresh-token :as refresh-token-model]
    [sidekick.reactive.query :as rq]
    [sidekick.reactive.store :as rs]
-   [sidekick.util.instaql :as instaql-util]
+   [sidekick.util.sideql :as sideql-util]
    [sidekick.util.json :as json]))
 
 (def scoped-app-id #uuid "19bde4a4-559c-4274-9bba-5e4bff9fcffe")
@@ -31,7 +31,7 @@
   (fn [f]
     (binding [flags/*flag-overrides* enabled-flags
               flags/*toggle-overrides* {:disable-scoped-refresh-results false
-                                       :instaql-topic-compiler false}]
+                                       :sideql-topic-compiler false}]
       (f))))
 
 (defn- query-fixture []
@@ -65,26 +65,26 @@
                       iq/permissioned-query (fn [_ctx _query]
                                               (swap! query-calls inc)
                                               nodes)]
-          (let [initial (rq/instaql-query-reactive! store skip-ctx query return-type inference?)
-                unchanged (rq/instaql-query-reactive! store ctx query return-type inference?)]
+          (let [initial (rq/sideql-query-reactive! store skip-ctx query return-type inference?)
+                unchanged (rq/sideql-query-reactive! store ctx query return-type inference?)]
             (is (true? (:result-changed? initial)))
             (is (false? (:result-changed? unchanged)))
-            (is (some? (:instaql-result initial)))
+            (is (some? (:sideql-result initial)))
             (is (= (dissoc initial :result-changed?)
                    (dissoc unchanged :result-changed?)))
             (let [unexpected (fn [& _] (throw (ex-info "Unexpected materialization" {})))]
-              (with-redefs [rq/collect-instaql-results-for-client unexpected
-                            instaql-util/instaql-nodes->object-tree unexpected
-                            instaql-util/instaql-nodes->object-meta unexpected]
-                (is (= {:instaql-result nil
+              (with-redefs [rq/collect-sideql-results-for-client unexpected
+                            sideql-util/sideql-nodes->object-tree unexpected
+                            sideql-util/sideql-nodes->object-meta unexpected]
+                (is (= {:sideql-result nil
                         :result-meta nil
                         :result-changed? false
-                        :instaql-topic? false}
-                       (rq/instaql-query-reactive! store skip-ctx query return-type inference?)))))
+                        :sideql-topic? false}
+                       (rq/sideql-query-reactive! store skip-ctx query return-type inference?)))))
             (is (= 3 @query-calls) "Unchanged refreshes still evaluate permissions and the query")
-            (is (= 3 (:instaql-query/version
+            (is (= 3 (:sideql-query/version
                       (ds/entity @(rs/app-conn store (:app-id ctx))
-                                 [:instaql-query/session-id+query [(:session-id ctx) query]]))))))))))
+                                 [:sideql-query/session-id+query [(:session-id ctx) query]]))))))))))
 
 (deftest metadata-and-attribute-changes-are-materialized
   (doseq [return-type [:tree :join-rows]]
@@ -94,24 +94,24 @@
           store (rs/init)]
       (with-redefs [flags/toggled? (constantly false)
                     iq/permissioned-query (fn [_ctx _query] @nodes)]
-        (rq/instaql-query-reactive! store ctx query return-type true)
+        (rq/sideql-query-reactive! store ctx query return-type true)
         (testing "Changes to page-info or aggregates cannot be dropped"
           (doseq [[k value] [[:page-info {:has-next-page? true}]
                             [:aggregate {:count 2}]]]
             (swap! nodes assoc-in [0 :data :datalog-result k] value)
-            (let [result (rq/instaql-query-reactive! store ctx query return-type true)
+            (let [result (rq/sideql-query-reactive! store ctx query return-type true)
                   metadata (if (= :tree return-type)
                              (:result-meta result)
-                             (-> result :instaql-result first :data))]
+                             (-> result :sideql-result first :data))]
               (is (true? (:result-changed? result)))
-              (is (some? (:instaql-result result)))
+              (is (some? (:sideql-result result)))
               (is (= value (get-in metadata [k "items"]))))))
         (testing "Schema changes still change the result hash"
           (let [ctx (update ctx :attrs #(attr-model/wrap-attrs
                                          (mapv (fn [attr] (assoc attr :index? true)) %)))
-                result (rq/instaql-query-reactive! store ctx query return-type true)]
+                result (rq/sideql-query-reactive! store ctx query return-type true)]
             (is (true? (:result-changed? result)))
-            (is (some? (:instaql-result result)))))))))
+            (is (some? (:sideql-result result)))))))))
 
 (deftest unscoped-refreshes-still-materialize
   (doseq [return-type [:tree :join-rows]
@@ -140,13 +140,13 @@
                                           {:scoped-refresh-results flags}
                                           enabled-flags)
                   flags/*toggle-overrides* (merge {:disable-scoped-refresh-results false
-                                                   :instaql-topic-compiler false}
+                                                   :sideql-topic-compiler false}
                                                   toggles)]
           (with-redefs [iq/permissioned-query (fn [_ctx _query] nodes)]
-            (let [initial (rq/instaql-query-reactive! store ctx query return-type true)
-                  repeated (rq/instaql-query-reactive! store ctx query return-type true)]
+            (let [initial (rq/sideql-query-reactive! store ctx query return-type true)
+                  repeated (rq/sideql-query-reactive! store ctx query return-type true)]
               (is (false? (:result-changed? repeated)))
-              (is (some? (:instaql-result repeated)))
+              (is (some? (:sideql-result repeated)))
               (is (= (dissoc initial :result-changed?)
                      (dissoc repeated :result-changed?))))))))))
 
@@ -156,24 +156,24 @@
         store (rs/init)]
     (with-redefs [flags/toggled? (constantly false)
                   iq/permissioned-query (fn [_ctx _query] nodes)]
-      (rq/instaql-query-reactive! store ctx query :tree true))
+      (rq/sideql-query-reactive! store ctx query :tree true))
     (with-redefs [flags/toggled? (constantly false)
                   iq/permissioned-query (fn [_ctx _query]
                                           (throw (ex-info "Permission check failed" {})))]
       (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Permission check failed"
-                           (rq/instaql-query-reactive! store ctx query :tree true)))
-      (is (empty? (rs/session-instaql-queries store (:app-id ctx) (:session-id ctx)))))))
+                           (rq/sideql-query-reactive! store ctx query :tree true)))
+      (is (empty? (rs/session-sideql-queries store (:app-id ctx) (:session-id ctx)))))))
 
 (deftest repeated-refresh-token-lookups-return-the-user
   (with-empty-app
     (fn [{app-id :id}]
       (let [user (app-user-model/create! {:app-id app-id :email "cached-user@example.com"})
             token (refresh-token-model/create! {:app-id app-id :user-id (:id user)})
-            query-reactive rq/instaql-query-reactive!
+            query-reactive rq/sideql-query-reactive!
             changes (atom [])]
         (with-redefs [rs/store (rs/init)
                       flags/use-reactive-cache-for-verify-token? (constantly true)
-                      rq/instaql-query-reactive!
+                      rq/sideql-query-reactive!
                       (fn [& args]
                         (let [result (apply query-reactive args)]
                           (swap! changes conj (:result-changed? result))
@@ -200,7 +200,7 @@
                {:data {:k "items"
                        :datalog-result {:join-rows [[f]]
                                         :page-info {:cursor "last"}}}}]
-        collect #'rq/collect-instaql-results-with-transients]
+        collect #'rq/collect-sideql-results-with-transients]
     (is (= [{:data {:datalog-result {:join-rows [(set triples)]}
                     :page-info {"items" {:cursor "last"}}
                     :aggregate {"items" {:count 3}}}
@@ -216,14 +216,14 @@
                            {:join-rows [[[(first a) (second a) {:nested [nil true {"key" "value"}]} 0]
                                          [(first a) (second a) {:nested [nil true {"key" "value"}]} 1]]]}}}]
                   (list (first nodes) (second nodes))]]
-      (let [before (rq/collect-instaql-results-for-client input)
+      (let [before (rq/collect-sideql-results-for-client input)
             after (collect input)]
         (is (= before after))
         (is (= (json/->json before) (json/->json after)))))
     (testing "Shared subtrees are deduplicated without modifying inputs"
       (let [shared (first nodes)
             input [{:data {:k "shared"} :child-nodes [shared shared shared]}]
-            expected (rq/collect-instaql-results-for-client input)]
+            expected (rq/collect-sideql-results-for-client input)]
         (is (= expected (collect input)))
         (is (= expected (collect input)))
         (is (= (set triples)
@@ -236,7 +236,7 @@
         node (fn [rows children]
                {:data {:k "items" :datalog-result {:join-rows rows}}
                 :child-nodes children})
-        collect #'rq/collect-instaql-results-with-transients]
+        collect #'rq/collect-sideql-results-with-transients]
     (is (not= a b))
     (is (= (hash a) (hash b)) "Exercise equal-hash, unequal triples")
     (doseq [[first-triple second-triple] [[a b] [b a]]
@@ -260,7 +260,7 @@
                                  [(node [filler-rows [second-triple first-triple]] [])])])]
                    [(node [[(assoc first-triple 3 101) second-triple first-triple]]
                           [(node [filler-rows [first-triple second-triple]] [])])]]]
-      (let [before (rq/collect-instaql-results-for-client input)
+      (let [before (rq/collect-sideql-results-for-client input)
             after (collect input)
             before-triples (-> before first :data :datalog-result :join-rows first)
             after-triples (-> after first :data :datalog-result :join-rows first)]
@@ -270,7 +270,7 @@
 
 (deftest transient-triple-collection-is-scoped
   (let [enabled {(str scoped-app-id) {"sections-calendar" true}}
-        compact @#'rq/collect-instaql-results-with-transients]
+        compact @#'rq/collect-sideql-results-with-transients]
     (doseq [{:keys [label app-id query setting toggles return-type expected?]
              :or {app-id scoped-app-id query scoped-query setting enabled
                   return-type :join-rows expected? false}}
@@ -296,14 +296,14 @@
               store (rs/init)
               calls (atom 0)]
           (binding [flags/*flag-overrides* {:scoped-triple-collection setting}
-                    flags/*toggle-overrides* (merge {:instaql-topic-compiler false
+                    flags/*toggle-overrides* (merge {:sideql-topic-compiler false
                                                      :disable-scoped-triple-collection false}
                                                     toggles)]
             (with-redefs [iq/permissioned-query (fn [_ _] nodes)]
-              (with-redefs-fn {#'rq/collect-instaql-results-with-transients
+              (with-redefs-fn {#'rq/collect-sideql-results-with-transients
                               (fn [input] (swap! calls inc) (compact input))}
-                #(let [result (rq/instaql-query-reactive! store ctx query return-type true)]
-                   (is (some? (:instaql-result result)))
+                #(let [result (rq/sideql-query-reactive! store ctx query return-type true)]
+                   (is (some? (:sideql-result result)))
                    (is (= (if expected? 1 0) @calls)))))))))))
 
 (deftest transient-triple-collection-still-delivers-changes
@@ -315,24 +315,24 @@
           calls (atom 0)]
       (binding [flags/*flag-overrides* {:scoped-triple-collection
                                        {(str scoped-app-id) {"sections-calendar" true}}}
-                flags/*toggle-overrides* {:instaql-topic-compiler false
+                flags/*toggle-overrides* {:sideql-topic-compiler false
                                          :disable-scoped-triple-collection false}]
         (with-redefs [iq/permissioned-query (fn [_ _] (swap! calls inc) @nodes)]
-          (let [initial (rq/instaql-query-reactive! store ctx query :join-rows inference?)
-                repeated (rq/instaql-query-reactive! store ctx query :join-rows inference?)]
+          (let [initial (rq/sideql-query-reactive! store ctx query :join-rows inference?)
+                repeated (rq/sideql-query-reactive! store ctx query :join-rows inference?)]
             (is (true? (:result-changed? initial)))
             (is (false? (:result-changed? repeated)))
-            (is (= (:instaql-result initial) (:instaql-result repeated)))
-            (is (some? (:instaql-result repeated)) "The unchanged-refresh flag is independent")
+            (is (= (:sideql-result initial) (:sideql-result repeated)))
+            (is (some? (:sideql-result repeated)) "The unchanged-refresh flag is independent")
             (doseq [[path value] [[[0 :child-nodes 0 :data :datalog-result :join-rows]
                                   #{[[(random-uuid) (random-uuid) "changed" 1]]}]
                                  [[0 :data :datalog-result :page-info] {:has-next-page? true}]
                                  [[0 :data :datalog-result :aggregate] {:count 2}]]]
               (swap! nodes assoc-in path value)
-              (let [result (rq/instaql-query-reactive! store ctx query :join-rows inference?)]
+              (let [result (rq/sideql-query-reactive! store ctx query :join-rows inference?)]
                 (is (true? (:result-changed? result)))
-                (is (= (rq/collect-instaql-results-for-client @nodes)
-                       (:instaql-result result)))))
+                (is (= (rq/collect-sideql-results-for-client @nodes)
+                       (:sideql-result result)))))
             (is (= 5 @calls) "Every invocation still evaluates the permissioned query")))))))
 
 (deftest transient-triple-collection-respects-unchanged-refresh-skipping
@@ -340,27 +340,27 @@
         ctx (assoc ctx :skip-unchanged-result? true)
         nodes (atom nodes)
         store (rs/init)
-        compact @#'rq/collect-instaql-results-with-transients
+        compact @#'rq/collect-sideql-results-with-transients
         collections (atom 0)
         query-calls (atom 0)]
     (binding [flags/*flag-overrides* (assoc enabled-flags :scoped-triple-collection
                                           {(str scoped-app-id) {"sections-calendar" true}})
-              flags/*toggle-overrides* {:instaql-topic-compiler false
+              flags/*toggle-overrides* {:sideql-topic-compiler false
                                        :disable-scoped-refresh-results false
                                        :disable-scoped-triple-collection false}]
       (with-redefs [iq/permissioned-query (fn [_ _] (swap! query-calls inc) @nodes)]
-        (with-redefs-fn {#'rq/collect-instaql-results-with-transients
+        (with-redefs-fn {#'rq/collect-sideql-results-with-transients
                         (fn [input] (swap! collections inc) (compact input))}
           (fn []
-            (let [initial (rq/instaql-query-reactive! store ctx query :join-rows true)
-                  repeated (rq/instaql-query-reactive! store ctx query :join-rows true)]
-              (is (= (rq/collect-instaql-results-for-client @nodes) (:instaql-result initial)))
+            (let [initial (rq/sideql-query-reactive! store ctx query :join-rows true)
+                  repeated (rq/sideql-query-reactive! store ctx query :join-rows true)]
+              (is (= (rq/collect-sideql-results-for-client @nodes) (:sideql-result initial)))
               (is (= 1 @collections))
               (is (false? (:result-changed? repeated)))
-              (is (nil? (:instaql-result repeated))))
+              (is (nil? (:sideql-result repeated))))
             (swap! nodes assoc-in [0 :data :datalog-result :page-info] {:has-next-page? true})
-            (let [changed (rq/instaql-query-reactive! store ctx query :join-rows true)]
+            (let [changed (rq/sideql-query-reactive! store ctx query :join-rows true)]
               (is (true? (:result-changed? changed)))
-              (is (= (rq/collect-instaql-results-for-client @nodes) (:instaql-result changed)))
+              (is (= (rq/collect-sideql-results-for-client @nodes) (:sideql-result changed)))
               (is (= 2 @collections)))
             (is (= 3 @query-calls))))))))

@@ -40,7 +40,7 @@ The SidekickDB server is a Clojure/JVM backend providing real-time database func
 The query engine and data persistence layer:
 
 - `datalog.clj` - Core datalog query engine
-- `instaql.clj` - InstaQL query language processor
+- `sideql.clj` - SideQL query language processor
 - `transaction.clj` - ACID transaction processing
 - `permissioned_transaction.clj` - Permission-aware transactions
 - `dataloader.clj` - Batched data loading (DataLoader pattern)
@@ -181,7 +181,7 @@ scripts/nrepl-eval --port 6006 "(+ 1 1)"                   # explicit port
 ## Navigation Guide
 
 - **Schema/permissions work**: Start at `model/schema.clj` and `model/rule.clj`, then `db/cel.clj` for CEL evaluation
-- **Query processing**: `db/instaql.clj` -> `db/datalog.clj` -> `reactive/query.clj` for real-time
+- **Query processing**: `db/sideql.clj` -> `db/datalog.clj` -> `reactive/query.clj` for real-time
 - **Transaction flow**: `db/transaction.clj` -> `db/permissioned_transaction.clj`
 - **API endpoints**: Check `{admin,dash,runtime,superadmin}/routes.clj`
 - **Real-time/WebSocket**: `reactive/session.clj` -> `reactive/invalidator.clj` -> `reactive/store.clj`

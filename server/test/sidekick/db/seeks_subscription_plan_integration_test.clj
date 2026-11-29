@@ -3,12 +3,12 @@
             [honey.sql :as hsql]
             [sidekick.db.attr-sketch :as cms]
             [sidekick.db.datalog :as d]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.flags :as flags]
             [sidekick.jdbc.aurora :as aurora]
             [sidekick.jdbc.sql :as sql]
-            [sidekick.util.instaql :as instaql-util]
+            [sidekick.util.sideql :as sideql-util]
             [sidekick.util.json :as json]
             [next.jdbc :as jdbc]))
 
@@ -117,7 +117,7 @@
     :fetch-table :t3}])
 
 (defn- run-query [conn {:keys [query flag]} enabled?]
-  (let [normalized (instaql-util/normalized-forms query)
+  (let [normalized (sideql-util/normalized-forms query)
         ctx {:app-id app-id :attrs attrs :query-normalized normalized
              :query-hash (hash normalized)
              ;; Match the measured dense query's planner choices without
@@ -129,7 +129,7 @@
                                                         (cms/make-sketch))
                                                       :total 6000)}])
                                     attrs))}
-        {:keys [patterns forms]} (iq/instaql-query->patterns ctx query)
+        {:keys [patterns forms]} (iq/sideql-query->patterns ctx query)
         named (d/annotate-with-hints-impl ctx {} (d/nested->named-patterns patterns))
         raw (atom nil)
         select-arrays sql/select-arrays]
@@ -150,11 +150,11 @@
         {:compiled compiled
          :rows (update-vals @raw frequencies)
          :parsed (:data result)
-         :objects (instaql-util/instaql-nodes->object-tree ctx nodes)
+         :objects (sideql-util/sideql-nodes->object-tree ctx nodes)
          :node-data (set (mapcat iq/data-seq nodes))
          :topics (:topics result)
          :permissioned-node-data (set (mapcat iq/data-seq permissioned))
-         :permissioned-objects (instaql-util/instaql-nodes->object-tree ctx permissioned)}))))
+         :permissioned-objects (sideql-util/sideql-nodes->object-tree ctx permissioned)}))))
 
 (deftest seeks-subscription-plans-preserve-results-and-topics
   (jdbc/with-transaction [conn (aurora/conn-pool :write) {:rollback-only true}]

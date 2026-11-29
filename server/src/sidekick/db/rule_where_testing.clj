@@ -8,7 +8,7 @@
    [sidekick.util.coll :as ucoll]
    [sidekick.util.cache :as cache]
    [sidekick.util.tracer :as tracer]
-   [sidekick.util.instaql :refer [instaql-nodes->object-tree forms-hash]]))
+   [sidekick.util.sideql :refer [sideql-nodes->object-tree forms-hash]]))
 
 (def seen
   (cache/make {:ttl (* 1000 60)}))
@@ -63,8 +63,8 @@
                                            false
 
                                            :else
-                                           (= (instaql-nodes->object-tree ctx (:result without-rule-wheres))
-                                              (instaql-nodes->object-tree ctx (:result with-rule-wheres))))}]
+                                           (= (sideql-nodes->object-tree ctx (:result without-rule-wheres))
+                                              (sideql-nodes->object-tree ctx (:result with-rule-wheres))))}]
           (tracer/add-data! {:attributes attrs})
           attrs)))))
 
