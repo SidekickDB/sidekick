@@ -341,8 +341,8 @@ Always use SidekickDB utility types to type data models
 ```tsx
 import { AppSchema } from '@/sidekick.schema';
 
-type Todo = InstaQLEntity<AppSchema, 'todos'>; // todo from clientDb.useQuery({ todos: {} })
-type PostsWithProfile = InstaQLEntity<
+type Todo = SideQLEntity<AppSchema, 'todos'>; // todo from clientDb.useQuery({ todos: {} })
+type PostsWithProfile = SideQLEntity<
   AppSchema,
   'posts',
   { author: { avatar: {} } }
@@ -423,8 +423,8 @@ Fetch the URL for a topic to learn more about it.
 - [Common mistakes](https://sidekickdb.co/docs/common-mistakes.md): Common mistakes when working with SidekickDB
 - [Initializing SidekickDB](https://sidekickdb.co/docs/init.md): How to integrate SidekickDB with your app.
 - [Modeling data](https://sidekickdb.co/docs/modeling-data.md): How to model data with SidekickDB's schema.
-- [Writing data](https://sidekickdb.co/docs/instaml.md): How to write data with SidekickDB using InstaML.
-- [Reading data](https://sidekickdb.co/docs/instaql.md): How to read data with SidekickDB using InstaQL.
+- [Writing data](https://sidekickdb.co/docs/sideml.md): How to write data with SidekickDB using SideML.
+- [Reading data](https://sidekickdb.co/docs/sideql.md): How to read data with SidekickDB using SideQL.
 - [SidekickDB on the Backend](https://sidekickdb.co/docs/backend.md): How to use SidekickDB on the server with the Admin SDK.
 - [Patterns](https://sidekickdb.co/docs/patterns.md): Common patterns for working with SidekickDB.
 - [Auth](https://sidekickdb.co/docs/auth/magic-codes.md): How to add magic code auth to your SidekickDB app.

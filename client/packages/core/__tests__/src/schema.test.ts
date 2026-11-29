@@ -2,9 +2,9 @@ import { test } from 'vitest';
 
 import { i } from '../../src';
 import type {
-  InstaQLParams,
-  InstaQLResponse,
-  InstaQLResult,
+  SideQLParams,
+  SideQLResponse,
+  SideQLResult,
   ValidQuery,
 } from '../../src/queryTypes';
 
@@ -115,7 +115,7 @@ test('runs without exception', () => {
   // - referrer is NOT an array (because cardinality is 'one')
   // - posts is not an array (because `$first`)
   const queryResult: DemoQueryResult = null as any;
-  type DemoQueryResult = InstaQLResult<Schema, typeof demoQuery>;
+  type DemoQueryResult = SideQLResult<Schema, typeof demoQuery>;
   queryResult?.users[0].friends[0]._friends[0].bio;
   queryResult?.users[0].posts[0].author?.junk;
 
@@ -125,7 +125,7 @@ test('runs without exception', () => {
 
   function dummyQuery<Q extends ValidQuery<Q, Schema>>(
     _query: Q,
-  ): InstaQLResponse<Schema, Q> {
+  ): SideQLResponse<Schema, Q> {
     return 1 as any;
   }
 
@@ -145,7 +145,7 @@ test('runs without exception', () => {
         },
       },
     },
-  } satisfies InstaQLParams<Schema>;
+  } satisfies SideQLParams<Schema>;
 
   // strings allow matching against strings
   const validateDummyQueries = () => {

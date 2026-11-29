@@ -293,8 +293,8 @@ function QueryCodeBlock({ state, lists }: { state: DemoState; lists: List[] }) {
 
   return (
     <CodePanel
-      tabs={[{ key: 'instaql', label: 'InstaQL' }]}
-      activeTab="instaql"
+      tabs={[{ key: 'sideql', label: 'SideQL' }]}
+      activeTab="sideql"
     >
       <div className="flex-1 p-4 font-mono text-[13px] leading-normal">
         <AnimatePresence initial={false}>

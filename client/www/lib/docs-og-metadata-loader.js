@@ -6,7 +6,7 @@ module.exports = function docsOgMetadataLoader(source) {
   const filepathMatch = source.match(/const filepath = "([^"]+)"/);
   if (!filepathMatch) return source;
 
-  // e.g. /docs/instaql/page.md -> instaql
+  // e.g. /docs/sideql/page.md -> sideql
   // /docs/auth/google-oauth/[[...tab]]/page.md -> auth/google-oauth
   const filepath = filepathMatch[1];
   const slug =

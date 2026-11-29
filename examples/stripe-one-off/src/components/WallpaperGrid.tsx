@@ -1,10 +1,10 @@
 "use client";
 
 import { WallpaperCard } from "./WallpaperCard";
-import type { InstaQLEntity } from "@sidekickdb/react";
+import type { SideQLEntity } from "@sidekickdb/react";
 import type { AppSchema } from "@/sidekick.schema";
 
-type Wallpaper = InstaQLEntity<AppSchema, "wallpapers">;
+type Wallpaper = SideQLEntity<AppSchema, "wallpapers">;
 
 interface WallpaperGridProps {
   wallpapers: Wallpaper[];

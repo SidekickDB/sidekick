@@ -5,9 +5,9 @@ import { setTimeout as sleep } from 'timers/promises';
 
 import IndexedDBStorage from '../../src/IndexedDBStorage';
 import Reactor from '../../src/Reactor';
-import * as instaml from '../../src/instaml';
-import { tx, lookup } from '../../src/instatx';
-import instaql from '../../src/instaql';
+import * as sideml from '../../src/sideml';
+import { tx, lookup } from '../../src/sidetx';
+import sideql from '../../src/sideql';
 import { AttrsStoreClass, createStore } from '../../src/store';
 import {
   mutationFootprint,
@@ -290,7 +290,7 @@ class Harness {
         result.processedTxId,
       );
     return structuredClone(
-      instaql(
+      sideql(
         {
           store,
           attrsStore,
@@ -359,7 +359,7 @@ describe('notifyScope footprints', () => {
 
   /** The tx-steps the client builds for `chunks`, with A0...U1 in its store. */
   const steps = (chunks): any[] =>
-    instaml.transform({ attrsStore: attrs, stores: [serverStore] }, chunks);
+    sideml.transform({ attrsStore: attrs, stores: [serverStore] }, chunks);
   const writeKeys = (chunks) => {
     const fp = mutationFootprint(steps(chunks), attrs);
     return (
@@ -687,7 +687,7 @@ describe('scoped notify after a local write', () => {
       },
       (h) => h.write(tx.A[A0].link({ bs: B1 })),
     );
-    // instaql reads a link only through its ref attribute, so plain reads of
+    // sideql reads a link only through its ref attribute, so plain reads of
     // A and B cannot see it.
     expect(r.recomputed).toEqual(['aToBs', 'bToAs']);
   });

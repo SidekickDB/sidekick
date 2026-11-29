@@ -2,12 +2,12 @@
 
 import { db } from '@/lib/db';
 import { type AppSchema } from '@/sidekick.schema';
-import { id, InstaQLEntity } from '@sidekickdb/react';
+import { id, SideQLEntity } from '@sidekickdb/react';
 import React, { useState } from 'react';
 
-type BaseProject = InstaQLEntity<AppSchema, 'projects', {}>;
-type Task = InstaQLEntity<AppSchema, 'tasks', { assignee: {}; reporter: {} }>;
-type User = InstaQLEntity<AppSchema, '$users', {}>;
+type BaseProject = SideQLEntity<AppSchema, 'projects', {}>;
+type Task = SideQLEntity<AppSchema, 'tasks', { assignee: {}; reporter: {} }>;
+type User = SideQLEntity<AppSchema, '$users', {}>;
 type Project = BaseProject & { tasks: Task[]; members: User[]; admins: User[] };
 
 function App() {

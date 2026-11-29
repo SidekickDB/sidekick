@@ -1,4 +1,4 @@
-import { TransactionChunk, Op, isLookup } from './instatx.ts';
+import { TransactionChunk, Op, isLookup } from './sidetx.ts';
 import { IContainEntitiesAndLinks, DataAttrDef } from './schemaTypes.ts';
 import { validate as validateUUID } from 'uuid';
 

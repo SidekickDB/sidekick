@@ -1,6 +1,6 @@
 import { AppSchema } from "@/sidekick.schema";
 import { clientDb } from "@/lib/db";
-import { id, InstaQLEntity } from "@sidekickdb/react";
+import { id, SideQLEntity } from "@sidekickdb/react";
 import { getRequest } from "@tanstack/react-start/server";
 
 import { createFileRoute, redirect } from "@tanstack/react-router";
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/")({
   wrapInSuspense: true,
 });
 
-type Todo = InstaQLEntity<AppSchema, "todos">;
+type Todo = SideQLEntity<AppSchema, "todos">;
 
 function App() {
   // Read Data

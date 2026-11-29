@@ -9,10 +9,10 @@ import {
   Store,
   AttrsStore,
 } from '../../src/store';
-import query from '../../src/instaql';
-import { tx, lookup } from '../../src/instatx';
+import query from '../../src/sideql';
+import { tx, lookup } from '../../src/sidetx';
 import { i } from '../../src/index';
-import * as instaml from '../../src/instaml';
+import * as sideml from '../../src/sideml';
 import { randomUUID } from 'crypto';
 
 const zenecaAttrsStore = new AttrsStoreClass(
@@ -223,7 +223,7 @@ test('like special regex characters', () => {
     const chunk = tx.users[lookup('handle', 'stopa')].update({
       fullName: newName,
     });
-    const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunk);
+    const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunk);
     return transact(store, zenecaAttrsStore, txSteps);
   }
 
@@ -626,7 +626,7 @@ test('objects are created by etype', () => {
   const chunk = tx.not_users[stopa.id].update({
     email: 'this-should-not-change-users-stopa@gmail.com',
   });
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunk);
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunk);
   const newCtx = transact(store, zenecaAttrsStore, txSteps);
   const newStopa = query(newCtx, {
     users: {
@@ -649,7 +649,7 @@ test('create and update triples in one tx', () => {
   const ctx1 = transact(
     store,
     zenecaAttrsStore,
-    instaml.transform({ attrsStore: zenecaAttrsStore }, chunk1),
+    sideml.transform({ attrsStore: zenecaAttrsStore }, chunk1),
   );
   const user1 = getUser(ctx1);
   expect(user1.email).toEqual('e@mail');
@@ -665,7 +665,7 @@ test('create and update triples in one tx', () => {
   const ctx2 = transact(
     ctx1.store,
     ctx1.attrsStore,
-    instaml.transform({ attrsStore: zenecaAttrsStore }, chunk2),
+    sideml.transform({ attrsStore: zenecaAttrsStore }, chunk2),
   );
   const user2 = getUser(ctx2);
   expect(user2.email).toEqual('e@mail 2');
@@ -683,7 +683,7 @@ test('object values', () => {
     jsonField: { hello: 'world' },
     otherJsonField: { world: 'hello' },
   });
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunk);
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunk);
   const newCtx = transact(store, zenecaAttrsStore, txSteps);
   const newStopa = query(newCtx, {
     users: {
@@ -857,7 +857,7 @@ test('Leading queries should ignore the start cursor', () => {
       createdAt: '2025-09-05 18:53:07.993689',
     });
 
-    const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunk);
+    const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunk);
     return transact(store, zenecaAttrsStore, txSteps);
   }
 
@@ -869,7 +869,7 @@ test('Leading queries should ignore the start cursor', () => {
       createdAt: '2025-09-05 18:53:07.993689',
     });
 
-    const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunk);
+    const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunk);
     return transact(store, zenecaAttrsStore, txSteps);
   }
 
@@ -973,7 +973,7 @@ test('Leading queries should ignore the end cursor for optimistic adds', () => {
     handle: 'newuser',
     createdAt: '2025-09-05 18:53:07.993689',
   });
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunk);
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunk);
   const { store: newStore, attrsStore: newAttrsStore } = transact(
     store,
     zenecaAttrsStore,
@@ -1072,7 +1072,7 @@ test('arbitrary ordering with dates', () => {
   const newCtx = transact(
     store,
     zenecaAttrsStore,
-    instaml.transform(
+    sideml.transform(
       { attrsStore: zenecaAttrsStore, schema: schema },
       txSteps,
     ),
@@ -1158,7 +1158,7 @@ test('arbitrary ordering with strings', () => {
   const newCtx = transact(
     store,
     zenecaAttrsStore,
-    instaml.transform(
+    sideml.transform(
       { attrsStore: zenecaAttrsStore, schema: schema },
       txSteps,
     ),
@@ -1185,7 +1185,7 @@ test('$isNull', () => {
     tx.books[randomUUID()].update({ title: null }),
     tx.books[randomUUID()].update({ pageCount: 20 }),
   ];
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunks);
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunks);
   const newCtx = transact(store, zenecaAttrsStore, txSteps);
   expect(query(newCtx, q).data.books.map((x) => x.title)).toEqual([
     null,
@@ -1197,7 +1197,7 @@ test('$isNull with relations', () => {
   const q = { users: { $: { where: { bookshelves: { $isNull: true } } } } };
   expect(query(ctx, q).data.users.length).toEqual(0);
   const chunks = [tx.users[randomUUID()].update({ handle: 'dww' })];
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunks);
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunks);
   const newCtx = transact(store, zenecaAttrsStore, txSteps);
   expect(query(newCtx, q).data.users.map((x) => x.handle)).toEqual(['dww']);
 
@@ -1216,7 +1216,7 @@ test('$isNull with relations', () => {
   const ctxWithNullTitle = transact(
     newCtx.store,
     newCtx.attrsStore,
-    instaml.transform(newCtx, [tx.books[bookId].update({ title: null })]),
+    sideml.transform(newCtx, [tx.books[bookId].update({ title: null })]),
   );
 
   const usersWithNullTitle = query(ctxWithNullTitle, {
@@ -1239,7 +1239,7 @@ test('$isNull with reverse relations', () => {
   const chunks = [
     tx.bookshelves[randomUUID()].update({ name: 'Lonely shelf' }),
   ];
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunks);
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunks);
   const newCtx = transact(store, zenecaAttrsStore, txSteps);
   expect(query(newCtx, q).data.bookshelves.map((x) => x.name)).toEqual([
     'Lonely shelf',
@@ -1256,7 +1256,7 @@ test('$not and $ne', () => {
     tx.tests[randomUUID()].update({ val: null }),
     tx.tests[randomUUID()].update({ undefinedVal: 'd' }),
   ];
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunks);
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunks);
   const newCtx = transact(store, zenecaAttrsStore, txSteps);
   const expected = ['b', 'c', null, undefined];
   expect(query(newCtx, qNot).data.tests.map((x) => x.val)).toEqual(expected);
@@ -1290,7 +1290,7 @@ test('comparators', () => {
   const newCtx = transact(
     store,
     zenecaAttrsStore,
-    instaml.transform(
+    sideml.transform(
       { attrsStore: zenecaAttrsStore, schema: schema },
       txSteps,
     ),

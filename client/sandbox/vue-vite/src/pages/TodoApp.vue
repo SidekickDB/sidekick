@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { id, type InstaQLEntity } from '@sidekickdb/vue';
+import { id, type SideQLEntity } from '@sidekickdb/vue';
 import type { AppSchema, DB } from '../lib/db';
 
-type Todo = InstaQLEntity<AppSchema, 'todos'>;
+type Todo = SideQLEntity<AppSchema, 'todos'>;
 
 const props = defineProps<{ db: DB }>();
 

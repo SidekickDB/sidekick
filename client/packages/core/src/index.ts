@@ -6,7 +6,7 @@ import {
   getOps,
   type TxChunk,
   type TransactionChunk,
-} from './instatx.js';
+} from './sidetx.js';
 import weakHash from './utils/weakHash.js';
 import id from './utils/id.ts';
 import IndexedDBStorage from './IndexedDBStorage.ts';
@@ -52,21 +52,21 @@ import type {
 import type {
   Query,
   QueryResponse,
-  InstaQLResponse,
+  SideQLResponse,
   PageInfoResponse,
   Exactly,
   SidekickObject,
-  InstaQLParams,
-  InstaQLOptions,
-  InstaQLQueryParams,
-  InstaQLEntity,
-  InstaQLEntitySubquery,
-  InstaQLResult,
-  InstaQLFields,
+  SideQLParams,
+  SideQLOptions,
+  SideQLQueryParams,
+  SideQLEntity,
+  SideQLEntitySubquery,
+  SideQLResult,
+  SideQLFields,
   ValidQuery,
   Cursor,
   Order,
-  InstaQLQueryEntityResult,
+  SideQLQueryEntityResult,
 } from './queryTypes.ts';
 import type { PresencePeer } from './presenceTypes.ts';
 import type {
@@ -272,7 +272,7 @@ type SubscriptionState<Q, Schema, WithCardinalityInference extends boolean> =
       pageInfo: PageInfoResponse<Q>;
     };
 
-type InstaQLSubscriptionState<Schema, Q, UseDates extends boolean> =
+type SideQLSubscriptionState<Schema, Q, UseDates extends boolean> =
   | {
       error: { message: string; traceId?: string };
       data: undefined;
@@ -280,7 +280,7 @@ type InstaQLSubscriptionState<Schema, Q, UseDates extends boolean> =
     }
   | {
       error: undefined;
-      data: InstaQLResponse<Schema, Q, UseDates>;
+      data: SideQLResponse<Schema, Q, UseDates>;
       pageInfo: PageInfoResponse<Q>;
     };
 
@@ -292,8 +292,8 @@ type LifecycleSubscriptionState<
   isLoading: boolean;
 };
 
-type InstaQLLifecycleState<Schema, Q, UseDates extends boolean = false> =
-  | (InstaQLSubscriptionState<Schema, Q, UseDates> & {
+type SideQLLifecycleState<Schema, Q, UseDates extends boolean = false> =
+  | (SideQLSubscriptionState<Schema, Q, UseDates> & {
       isLoading: boolean;
     })
   | {
@@ -680,7 +680,7 @@ class SidekickCoreDatabase<
   /**
    * Use this to write data! You can create, update, delete, and link objects
    *
-   * @see https://sidekickdb.co/docs/instaml
+   * @see https://sidekickdb.co/docs/sideml
    *
    * @example
    *   // Create a new object in the `goals` namespace
@@ -713,7 +713,7 @@ class SidekickCoreDatabase<
   /**
    * Use this to query your data!
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *  // listen to all goals
@@ -739,8 +739,8 @@ class SidekickCoreDatabase<
     UseDatesLocal extends boolean = UseDates,
   >(
     query: Q,
-    cb: (resp: InstaQLSubscriptionState<Schema, Q, UseDatesLocal>) => void,
-    opts?: InstaQLOptions,
+    cb: (resp: SideQLSubscriptionState<Schema, Q, UseDatesLocal>) => void,
+    opts?: SideQLOptions,
   ) {
     return this._reactor.subscribeQuery(query, cb, opts);
   }
@@ -767,7 +767,7 @@ class SidekickCoreDatabase<
   subscribeInfiniteQuery<Q extends ValidQuery<Q, Schema>>(
     query: Q,
     cb: (resp: InfiniteQueryCallbackResponse<Schema, Q, UseDates>) => void,
-    opts?: InstaQLOptions,
+    opts?: SideQLOptions,
   ): InfiniteQuerySubscription {
     return subscribeInfiniteQuery<Schema, Q, UseDates>(
       this as any,
@@ -907,7 +907,7 @@ class SidekickCoreDatabase<
    * Because we want to avoid stale data, this method will throw an error
    * if the user is offline or there is no active connection to the server.
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *
@@ -916,9 +916,9 @@ class SidekickCoreDatabase<
    */
   queryOnce<Q extends ValidQuery<Q, Schema>>(
     query: Q,
-    opts?: InstaQLOptions,
+    opts?: SideQLOptions,
   ): Promise<{
-    data: InstaQLResponse<Schema, Q, UseDates>;
+    data: SideQLResponse<Schema, Q, UseDates>;
     pageInfo: PageInfoResponse<Q>;
   }> {
     return this._reactor.queryOnce(query, opts);
@@ -1145,7 +1145,7 @@ export {
   type RoomSchemaShape,
   type Query,
   type QueryResponse,
-  type InstaQLResponse,
+  type SideQLResponse,
   type PageInfoResponse,
   type SidekickObject,
   type Exactly,
@@ -1157,9 +1157,9 @@ export {
   type AuthToken,
   type TxChunk,
   type SubscriptionState,
-  type InstaQLSubscriptionState,
+  type SideQLSubscriptionState,
   type LifecycleSubscriptionState,
-  type InstaQLLifecycleState,
+  type SideQLLifecycleState,
 
   // presence types
   type PresenceOpts,
@@ -1168,19 +1168,19 @@ export {
   type PresencePeer,
 
   // new query types
-  type InstaQLParams,
+  type SideQLParams,
   type ValidQuery,
   type Cursor,
-  type InstaQLOptions,
-  type InstaQLQueryParams,
+  type SideQLOptions,
+  type SideQLQueryParams,
   type SidekickQuery,
   type SidekickQueryResult,
   type SidekickSchema,
   type SidekickEntity,
   type SidekickSchemaDatabase,
-  type InstaQLFields,
+  type SideQLFields,
   type Order,
-  type InstaQLQueryEntityResult,
+  type SideQLQueryEntityResult,
   type InfiniteQueryCallbackResponse,
   type InfiniteQuerySubscription,
 
@@ -1203,9 +1203,9 @@ export {
   type PresenceOf,
   type TopicsOf,
   type TopicOf,
-  type InstaQLEntity,
-  type InstaQLResult,
-  type InstaQLEntitySubquery,
+  type SideQLEntity,
+  type SideQLResult,
+  type SideQLEntitySubquery,
   type SidekickSchemaDef,
   type SidekickUnknownSchema,
   type ISidekickDatabase,

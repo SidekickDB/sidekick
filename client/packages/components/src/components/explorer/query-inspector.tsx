@@ -227,7 +227,7 @@ export function QueryInspector({
   return (
     <div className={cn('flex flex-1', className)}>
       <div className="flex max-w-lg flex-1 flex-col dark:bg-neutral-800">
-        <h2 className="mt-4 mb-1 px-3 text-sm font-semibold">InstaQL query</h2>
+        <h2 className="mt-4 mb-1 px-3 text-sm font-semibold">SideQL query</h2>
 
         <div className="relative h-64 overflow-hidden rounded-sm border-y dark:border-y-neutral-800">
           <CodeEditor

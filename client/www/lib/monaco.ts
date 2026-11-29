@@ -8,7 +8,7 @@ export async function addSidekickLibs(monaco: Monaco) {
     'queryTypes.d.ts',
     'schemaTypes.d.ts',
     'presence.d.ts',
-    'instatx.d.ts',
+    'sidetx.d.ts',
   ];
 
   // SidekickDB: the dashboard serves the type declarations of the

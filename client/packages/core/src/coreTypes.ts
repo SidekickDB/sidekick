@@ -1,4 +1,4 @@
-import { TxChunk } from './instatx.ts';
+import { TxChunk } from './sidetx.ts';
 import { RoomSchemaShape } from './presence.ts';
 import type {
   IContainEntitiesAndLinks,

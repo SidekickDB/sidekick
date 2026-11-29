@@ -1,9 +1,9 @@
 import {
   id,
   init as core_init,
-  InstaQLParams,
-  InstaQLEntity,
-  InstaQLResult,
+  SideQLParams,
+  SideQLEntity,
+  SideQLResult,
   SidekickUnknownSchema,
 } from '@sidekickdb/core';
 import { init as react_init } from '@sidekickdb/react';
@@ -186,13 +186,13 @@ const postsQuery = {
   posts: {
     comments: {},
   },
-} satisfies InstaQLParams<SidekickUnknownSchema>;
+} satisfies SideQLParams<SidekickUnknownSchema>;
 
-type CorePost = InstaQLEntity<SidekickUnknownSchema, 'messages'>;
+type CorePost = SideQLEntity<SidekickUnknownSchema, 'messages'>;
 let coreMessage: CorePost = 1 as any;
 coreMessage.id;
 
-type CorePostWithCreator = InstaQLEntity<
+type CorePostWithCreator = SideQLEntity<
   SidekickUnknownSchema,
   'messages',
   { creator: {} }
@@ -200,7 +200,7 @@ type CorePostWithCreator = InstaQLEntity<
 let coreMessageWithCreator: CorePostWithCreator = 1 as any;
 coreMessageWithCreator.creator[0].id;
 
-type MessageCreatorResult = InstaQLResult<
+type MessageCreatorResult = SideQLResult<
   SidekickUnknownSchema,
   typeof postsQuery
 >;

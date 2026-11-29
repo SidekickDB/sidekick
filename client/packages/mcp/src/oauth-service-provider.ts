@@ -10,8 +10,8 @@ import crypto from 'crypto';
 import {
   id,
   SidekickAdminDatabase,
-  InstaQLEntity,
-  InstaQLResult,
+  SideQLEntity,
+  SideQLResult,
   lookup,
 } from '@sidekickdb/admin';
 import { AppSchema } from './db/sidekick.schema.ts';
@@ -49,11 +49,11 @@ export async function tokensOfBearerToken(
   db: SidekickAdminDatabase<AppSchema>,
   token: string,
 ): Promise<{
-  mcpToken: InstaQLResult<
+  mcpToken: SideQLResult<
     AppSchema,
     { mcpTokens: { client: {}; sidekickToken: {} } }
   >['mcpTokens'][number];
-  sidekickToken: InstaQLEntity<AppSchema, 'sidekickTokens'>;
+  sidekickToken: SideQLEntity<AppSchema, 'sidekickTokens'>;
 }> {
   const queryRes = await db.query({
     mcpTokens: {
@@ -79,7 +79,7 @@ export function makeApiAuth(
   oauthConfig: OAuthConfig,
   key: KeyConfig,
   db: SidekickAdminDatabase<AppSchema>,
-  sidekickTokenEnt: InstaQLEntity<AppSchema, 'sidekickTokens'>,
+  sidekickTokenEnt: SideQLEntity<AppSchema, 'sidekickTokens'>,
 ): PlatformApiAuth {
   return {
     accessToken: decrypt({
@@ -437,7 +437,7 @@ export class ServiceProvider implements OAuthServerProvider {
 }
 
 interface ReqWithRedirect extends Request {
-  oauthRedirect?: InstaQLResult<
+  oauthRedirect?: SideQLResult<
     AppSchema,
     {
       redirects: {

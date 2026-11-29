@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { id, type InstaQLEntity } from '@sidekickdb/svelte';
+  import { id, type SideQLEntity } from '@sidekickdb/svelte';
   import { dbState, type AppSchema } from '$lib/db.svelte';
 
-  type Todo = InstaQLEntity<AppSchema, 'todos'>;
+  type Todo = SideQLEntity<AppSchema, 'todos'>;
 
   let text = $state('');
 </script>

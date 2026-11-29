@@ -1,11 +1,11 @@
 import { weakHash, getInfiniteQueryInitialSnapshot } from '@sidekickdb/core';
 import type {
-  InstaQLResponse,
+  SideQLResponse,
   ValidQuery,
   InfiniteQuerySubscription,
   SidekickCoreDatabase,
   SidekickSchemaDef,
-  InstaQLOptions,
+  SideQLOptions,
 } from '@sidekickdb/core';
 import { shallowRef, ref, watch, toValue } from 'vue';
 import type { ShallowRef, Ref, MaybeRefOrGetter } from 'vue';
@@ -18,7 +18,7 @@ export type InfiniteQueryResult<
   UseDates extends boolean,
 > = {
   isLoading: Ref<boolean>;
-  data: ShallowRef<InstaQLResponse<Schema, Q, UseDates> | undefined>;
+  data: ShallowRef<SideQLResponse<Schema, Q, UseDates> | undefined>;
   error: ShallowRef<{ message: string } | undefined>;
   canLoadNextPage: Ref<boolean>;
   loadNextPage: () => void;
@@ -43,7 +43,7 @@ export function useInfiniteQuery<
 >(
   core: SidekickCoreDatabase<Schema, UseDates>,
   query: MaybeRefOrGetter<Q | null>,
-  opts?: MaybeRefOrGetter<InstaQLOptions | undefined>,
+  opts?: MaybeRefOrGetter<SideQLOptions | undefined>,
 ): InfiniteQueryResult<Schema, Q, UseDates> {
   const initialQuery = toValue(query);
   const snapshot = initialQuery
@@ -51,7 +51,7 @@ export function useInfiniteQuery<
     : { data: undefined, error: undefined, canLoadNextPage: false };
 
   const isLoading = ref(!snapshot.data && !snapshot.error);
-  const data = shallowRef<InstaQLResponse<Schema, Q, UseDates> | undefined>(
+  const data = shallowRef<SideQLResponse<Schema, Q, UseDates> | undefined>(
     snapshot.data as any,
   );
   const error = shallowRef<{ message: string } | undefined>(snapshot.error);

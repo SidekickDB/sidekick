@@ -1,9 +1,9 @@
 import {
   id,
   init as core_init,
-  InstaQLParams,
-  InstaQLEntity,
-  InstaQLResult,
+  SideQLParams,
+  SideQLEntity,
+  SideQLResult,
 } from '@sidekickdb/core';
 import { init as react_init } from '@sidekickdb/react';
 import { init as react_native } from '@sidekickdb/react-native';
@@ -204,9 +204,9 @@ const messagesQuery = {
   messages: {
     creator: {},
   },
-} satisfies InstaQLParams<AppSchema>;
+} satisfies SideQLParams<AppSchema>;
 
-type CoreMessage = InstaQLEntity<AppSchema, 'messages'>;
+type CoreMessage = SideQLEntity<AppSchema, 'messages'>;
 const mWithOptionalFieldWorks: CoreMessage = {
   id: '1',
   content: 'hello',
@@ -218,7 +218,7 @@ mWithOptionalFieldWorks;
 let coreMessage: CoreMessage = 1 as any;
 coreMessage.content;
 
-type CoreMessageWithCreator = InstaQLEntity<
+type CoreMessageWithCreator = SideQLEntity<
   AppSchema,
   'messages',
   { creator: {} }
@@ -227,7 +227,7 @@ let coreMessageWithCreator: CoreMessageWithCreator = 1 as any;
 coreMessageWithCreator.content;
 coreMessageWithCreator.creator?.email;
 
-type MessageCreatorResult = InstaQLResult<AppSchema, InstaQLParams<AppSchema>>;
+type MessageCreatorResult = SideQLResult<AppSchema, SideQLParams<AppSchema>>;
 function subMessagesWithCreator(
   resultCB: (data: MessageCreatorResult) => void,
 ) {
@@ -239,7 +239,7 @@ function subMessagesWithCreator(
 }
 
 // Test that the `Q` bit is typed
-type DeeplyNestedQueryWorks = InstaQLEntity<
+type DeeplyNestedQueryWorks = SideQLEntity<
   AppSchema,
   'messages',
   { creator: { createdMessages: { creator: {} } } }
@@ -247,16 +247,16 @@ type DeeplyNestedQueryWorks = InstaQLEntity<
 let deeplyNestedQuery: DeeplyNestedQueryWorks = 1 as any;
 deeplyNestedQuery.creator?.createdMessages[0].creator?.email;
 
-type DeeplyNestedQueryWillFailsBadInput = InstaQLEntity<
+type DeeplyNestedQueryWillFailsBadInput = SideQLEntity<
   AppSchema,
   'messages',
-  // Type '{ foo: {}; }' has no properties in common with type 'InstaQLSubqueryParams<AppSchema, "messages">'
+  // Type '{ foo: {}; }' has no properties in common with type 'SideQLSubqueryParams<AppSchema, "messages">'
   // @ts-expect-error
   { creator: { createdMessages: { foo: {} } } }
 >;
 let deeplyNestedQueryFailed: DeeplyNestedQueryWillFailsBadInput = 1 as any;
 
-type DeeplyNestedResultWorks = InstaQLResult<
+type DeeplyNestedResultWorks = SideQLResult<
   AppSchema,
   {
     messages: {
@@ -274,7 +274,7 @@ type DeeplyNestedResultWorks = InstaQLResult<
 let deeplyNestedResult: DeeplyNestedResultWorks = 1 as any;
 deeplyNestedQuery.creator?.createdMessages[0].creator?.email;
 
-type DeeplyNestedResultFailsBadInput = InstaQLResult<
+type DeeplyNestedResultFailsBadInput = SideQLResult<
   AppSchema,
   // @ts-expect-error
   {
@@ -282,7 +282,7 @@ type DeeplyNestedResultFailsBadInput = InstaQLResult<
       creator: {
         createdMessages: {
           // Type '{ foo: {}; }' is not assignable to type
-          // '$Option | ($Option & InstaQLQuerySubqueryParams<AppSchema, "messages">)
+          // '$Option | ($Option & SideQLQuerySubqueryParams<AppSchema, "messages">)
           // | undefined'
           foo: {};
         };

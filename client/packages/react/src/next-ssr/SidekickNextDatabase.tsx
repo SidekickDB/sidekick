@@ -1,7 +1,7 @@
 import {
   AuthState,
   SidekickSchemaDef,
-  InstaQLResponse,
+  SideQLResponse,
   PageInfoResponse,
   RuleParams,
   ValidQuery,
@@ -20,7 +20,7 @@ export class SidekickNextDatabase<
       ruleParams: RuleParams;
     },
   ): {
-    data: InstaQLResponse<Schema, Q, NonNullable<UseDates>>;
+    data: SideQLResponse<Schema, Q, NonNullable<UseDates>>;
     pageInfo?: PageInfoResponse<Q>;
   } => {
     const ctx = useContext(SuspsenseQueryContext);

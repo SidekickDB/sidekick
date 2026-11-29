@@ -7,7 +7,7 @@ import {
   SidekickAPIError,
   SidekickConfig,
   SidekickSchemaDef,
-  InstaQLResponse,
+  SideQLResponse,
   ValidQuery,
   PageInfoResponse,
 } from '@sidekickdb/core';
@@ -27,7 +27,7 @@ export type SubscribeQueryPayload<
 > =
   | {
       type: 'ok';
-      data: InstaQLResponse<Schema, Q, UseDates>;
+      data: SideQLResponse<Schema, Q, UseDates>;
       pageInfo: PageInfoResponse<Q> | undefined;
       sessionInfo: SubscribeQuerySessionInfo | null;
     }

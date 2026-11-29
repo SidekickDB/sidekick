@@ -62,7 +62,7 @@ User: Make me a Reddit clone
 
 Assistant:
 import { useState, useEffect } from 'react';
-import { init, id, InstaQLEntity, i } from '@sidekickdb/react';
+import { init, id, SideQLEntity, i } from '@sidekickdb/react';
 
 // ============================================================================
 // SIDEKICKDB SETUP - Initialize connection and define schema
@@ -110,9 +110,9 @@ const db = init({ appId: APP_ID, schema });
 
 // Type definitions from schema
 type Schema = typeof schema;
-type Post = InstaQLEntity<Schema, 'posts', { comments: {}; votes: {} }>;
-type Comment = InstaQLEntity<Schema, 'comments', { votes: {} }>;
-type Vote = InstaQLEntity<Schema, 'votes'>;
+type Post = SideQLEntity<Schema, 'posts', { comments: {}; votes: {} }>;
+type Comment = SideQLEntity<Schema, 'comments', { votes: {} }>;
+type Vote = SideQLEntity<Schema, 'votes'>;
 
 // ============================================================================
 // SIDEKICKDB OPERATIONS - Real-time, reactive, and multiplayer by default
@@ -210,7 +210,7 @@ function App() {
             authorId: "manyminiapps"
           },
           {
-            title: "Welcome to InstaReddit!",
+            title: "Welcome to SideReddit!",
             body: "This is a minimal Reddit clone built with SidekickDB.",
             authorId: "manyminiapps"
           }]);
@@ -250,7 +250,7 @@ function App() {
                 ← Back
               </button>
             )}
-            <h1 className="text-md font-bold text-orange-500">InstaReddit</h1>
+            <h1 className="text-md font-bold text-orange-500">SideReddit</h1>
           </div>
           <div className="flex items-center gap-3">
             <input

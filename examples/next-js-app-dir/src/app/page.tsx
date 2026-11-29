@@ -2,9 +2,9 @@
 
 import { db } from "@/lib/db";
 import { type AppSchema } from "@/sidekick.schema";
-import { id, InstaQLEntity } from "@sidekickdb/react";
+import { id, SideQLEntity } from "@sidekickdb/react";
 
-type Todo = InstaQLEntity<AppSchema, "todos">;
+type Todo = SideQLEntity<AppSchema, "todos">;
 
 const room = db.room("todos");
 

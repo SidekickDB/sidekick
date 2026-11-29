@@ -33,11 +33,11 @@ const WORKER_ERROR = /Failed to parse URL|WorkerGlobalScope/;
 // code (initialSandboxValue in client/www/components/dash/Sandbox.tsx) reads
 // the app's first namespace from a db.query result, here
 // `const itemId = res["$files"][0]?.id;`, and the Sandbox types db.query as
-// returning InstaQLResponse<AppSchema, ...> from @sidekickdb/core, with
+// returning SideQLResponse<AppSchema, ...> from @sidekickdb/core, with
 // AppSchema built from the app's attributes. When those types resolve,
 // itemId is a string; with the Sandbox's fallback declarations db.query
 // returns Promise<any>, and when @sidekickdb/core does not resolve
-// InstaQLResponse stays unresolved: in both cases itemId is any.
+// SideQLResponse stays unresolved: in both cases itemId is any.
 const SDK_TYPES_MARKER = /\bitemId: string\b/;
 
 // Runs in the page: asks the editor's TypeScript worker for quick info on

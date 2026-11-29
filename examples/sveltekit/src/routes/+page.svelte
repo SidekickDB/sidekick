@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { id, type InstaQLEntity } from '@sidekickdb/svelte';
+  import { id, type SideQLEntity } from '@sidekickdb/svelte';
   import { db } from '$lib/db';
   import type { AppSchema } from '../sidekick.schema';
 
-  type Todo = InstaQLEntity<AppSchema, 'todos'>;
+  type Todo = SideQLEntity<AppSchema, 'todos'>;
 
   const auth = db.useAuth();
   const query = db.useQuery({ todos: {} });

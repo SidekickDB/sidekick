@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import { createStore, AttrsStoreClass } from '../../src/store';
-import query from '../../src/instaql';
+import query from '../../src/sideql';
 import { i, id } from '../../src';
 import { createLinkIndex } from '../../src/utils/linkIndex';
 

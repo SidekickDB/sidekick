@@ -1370,7 +1370,7 @@ const schemaTs = (attrs: Record<string, DBAttr>) => {
 const tsTypesWithSchema = /* ts */ `
 import {
   ValidQuery,
-  InstaQLResponse,
+  SideQLResponse,
   TransactionChunk,
   TxChunk,
 } from '@sidekickdb/core';
@@ -1382,7 +1382,7 @@ type SidekickDB = {
   query<Q extends ValidQuery<Q, AppSchema>>(
     query: Q,
     opts?: { ruleParams?: Record<string, any> },
-  ): Promise<InstaQLResponse<AppSchema, Q, false>>;
+  ): Promise<SideQLResponse<AppSchema, Q, false>>;
   transact: (
     inputChunks: TransactionChunk<any, any> | TransactionChunk<any, any>[],
   ) => Promise<number>;

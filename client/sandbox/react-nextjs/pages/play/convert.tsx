@@ -1,9 +1,9 @@
 /*
- * Convert clojure instaql_query to JSON format for javascript
+ * Convert clojure sideql_query to JSON format for javascript
  * This is useful for pasting queries from honeycomb into the dashboard inspector
  *
  * Usage
- * 1) Copy `instaql_query` from a honeycomb trace
+ * 1) Copy `sideql_query` from a honeycomb trace
  * 2) Paste it into this tool and click `Convert`
  * 3) Paste the output into the dashboard query inspector
  * */
@@ -56,7 +56,7 @@ const ConvertPage: React.FC = () => {
         <div>
           <p className="my-2">Intended usage:</p>
           <code>
-            <li>1. Copy an `instaql_query` from a honeycomb trace</li>
+            <li>1. Copy an `sideql_query` from a honeycomb trace</li>
             <li>2. Paste it into this tool and click `Convert`</li>
             <li>3. Paste the output into the dashboard query inspector</li>
           </code>

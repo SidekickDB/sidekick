@@ -13,12 +13,12 @@ import {
   AttrsStore,
   attrsStoreFromJSON,
 } from '../../src/store';
-import query from '../../src/instaql';
+import query from '../../src/sideql';
 import uuid from '../../src/utils/id';
-import { tx } from '../../src/instatx';
-import * as instaml from '../../src/instaml';
+import { tx } from '../../src/sidetx';
+import * as sideml from '../../src/sideml';
 import * as datalog from '../../src/datalog';
-import * as instatx from '../../src/instatx';
+import * as sidetx from '../../src/sidetx';
 import { i, id } from '../../src';
 import { createLinkIndex } from '../../src/utils/linkIndex';
 
@@ -91,7 +91,7 @@ function checkIndexIntegrity({
 test('simple add', () => {
   const id = uuid();
   const chunk = tx.users[id].update({ handle: 'bobby' });
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunk);
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunk);
   const newCtx = transact(store, zenecaAttrsStore, txSteps);
   expect(query(newCtx, { users: {} }).data.users.map((x) => x.handle)).contains(
     'bobby',
@@ -105,7 +105,7 @@ test('cardinality-one add', () => {
   const chunk = tx.users[id]
     .update({ handle: 'bobby' })
     .update({ handle: 'bob' });
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunk);
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunk);
   const newCtx = transact(store, zenecaAttrsStore, txSteps);
   const ret = datalog
     .query(newCtx.store, {
@@ -127,7 +127,7 @@ test('link/unlink', () => {
   const bookshelfChunk = tx.bookshelves[bookshelfId].update({
     name: 'my books',
   });
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, [
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, [
     userChunk,
     bookshelfChunk,
   ]);
@@ -151,7 +151,7 @@ test('link/unlink', () => {
       bookshelves: bookshelfId,
     })
     .link({ bookshelves: secondBookshelfId });
-  const secondTxSteps = instaml.transform({ attrsStore: newCtx.attrsStore }, [
+  const secondTxSteps = sideml.transform({ attrsStore: newCtx.attrsStore }, [
     unlinkFirstChunk,
     secondBookshelfChunk,
   ]);
@@ -181,7 +181,7 @@ test('link/unlink multi', () => {
   const bookshelf2Chunk = tx.bookshelves[bookshelfId2].update({
     name: 'my books 2',
   });
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, [
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, [
     userChunk,
     bookshelf1Chunk,
     bookshelf2Chunk,
@@ -207,7 +207,7 @@ test('link/unlink multi', () => {
       bookshelves: [bookshelfId1, bookshelfId2],
     })
     .link({ bookshelves: bookshelfId3 });
-  const secondTxSteps = instaml.transform({ attrsStore: newCtx.attrsStore }, [
+  const secondTxSteps = sideml.transform({ attrsStore: newCtx.attrsStore }, [
     unlinkChunk,
     bookshelf3Chunk,
   ]);
@@ -230,7 +230,7 @@ test('link/unlink without update', () => {
   const bookshelfChunk = tx.bookshelves[bookshelfId].update({
     name: 'my books',
   });
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, [
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, [
     userChunk,
     bookshelfChunk,
   ]);
@@ -240,7 +240,7 @@ test('link/unlink without update', () => {
   const ctx3 = transact(
     ctx2.store,
     ctx2.attrsStore,
-    instaml.transform(ctx2, [linkChunk]),
+    sideml.transform(ctx2, [linkChunk]),
   );
 
   expect(
@@ -263,7 +263,7 @@ test('delete entity', () => {
   const bookshelfChunk = tx.bookshelves[bookshelfId].update({
     name: 'my books',
   });
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, [
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, [
     userChunk,
     bookshelfChunk,
   ]);
@@ -285,7 +285,7 @@ test('delete entity', () => {
   expect(retOne).contains('my books');
   expect(retTwo).contains(userId);
 
-  const txStepsTwo = instaml.transform(
+  const txStepsTwo = sideml.transform(
     newCtx,
     tx.bookshelves[bookshelfId].delete(),
   );
@@ -322,7 +322,7 @@ test('on-delete cascade', () => {
   const chunk3 = tx.books[book3]
     .update({ title: 'book3', description: 'series' })
     .link({ prequel: book2 });
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, [
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, [
     chunk1,
     chunk2,
     chunk3,
@@ -335,7 +335,7 @@ test('on-delete cascade', () => {
     }).data.books.map((x) => x.title),
   ).toEqual(['book1', 'book2', 'book3']);
 
-  const txStepsTwo = instaml.transform(newCtx, tx.books[book1].delete());
+  const txStepsTwo = sideml.transform(newCtx, tx.books[book1].delete());
   const newCtxTwo = transact(newCtx.store, newCtx.attrsStore, txStepsTwo);
   expect(
     query(newCtxTwo, {
@@ -363,7 +363,7 @@ test('on-delete-reverse cascade', () => {
       description: 'series',
     })
     .link({ next: [book2, book3] });
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, [
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, [
     chunk2,
     chunk3,
     chunk1,
@@ -376,7 +376,7 @@ test('on-delete-reverse cascade', () => {
     }).data.books.map((x) => x.title),
   ).toEqual(['book2', 'book3', 'book1']);
 
-  const txStepsTwo = instaml.transform(newCtx, tx.books[book1].delete());
+  const txStepsTwo = sideml.transform(newCtx, tx.books[book1].delete());
   const newCtxTwo = transact(newCtx.store, newCtx.attrsStore, txStepsTwo);
   expect(
     query(newCtxTwo, {
@@ -392,7 +392,7 @@ test('new attrs', () => {
     .update({ handle: 'bobby' })
     .link({ colors: colorId });
   const colorChunk = tx.colors[colorId].update({ name: 'red' });
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, [
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, [
     userChunk,
     colorChunk,
   ]);
@@ -489,7 +489,7 @@ test('ruleParams no-ops', () => {
     .ruleParams({ guestId: 'bobby' })
     .update({ handle: 'bobby' });
 
-  const txSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, chunk);
+  const txSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, chunk);
   const newCtx = transact(store, zenecaAttrsStore, txSteps);
   expect(query(newCtx, { users: {} }).data.users.map((x) => x.handle)).contains(
     'bobby',
@@ -503,7 +503,7 @@ test('deepMerge', () => {
   const gameCtx = transact(
     store,
     zenecaAttrsStore,
-    instaml.transform(
+    sideml.transform(
       { attrsStore: zenecaAttrsStore },
       tx.games[gameId].update({
         state: {
@@ -522,7 +522,7 @@ test('deepMerge', () => {
   const updatedCtx = transact(
     gameCtx.store,
     gameCtx.attrsStore,
-    instaml.transform(
+    sideml.transform(
       gameCtx,
       tx.games[gameId].merge({
         state: {
@@ -595,20 +595,20 @@ test('recursive links w same id', () => {
   });
   const sameId = id();
   const ops = [
-    instatx.tx.todos[sameId].update({
+    sidetx.tx.todos[sameId].update({
       title: 'todo',
       completed: false,
     }),
-    instatx.tx.fakeUsers[sameId].update({
+    sidetx.tx.fakeUsers[sameId].update({
       email: 'test@test.com',
     }),
-    instatx.tx.todos[sameId].link({
+    sidetx.tx.todos[sameId].link({
       createdBy: sameId,
     }),
   ];
 
   const attrsStore = new AttrsStoreClass({}, createLinkIndex(schema));
-  const steps = instaml.transform({ attrsStore, schema }, ops);
+  const steps = sideml.transform({ attrsStore, schema }, ops);
   const store = createStore(attrsStore, [], true, !!schema);
   const newCtx = transact(store, attrsStore, steps);
 
@@ -620,9 +620,9 @@ test('recursive links w same id', () => {
   expect(result.data.todos.length).toBe(1);
   expect(result.data.fakeUsers.length).toBe(1);
 
-  const removeOp = [instatx.tx.todos[sameId].delete()];
+  const removeOp = [sidetx.tx.todos[sameId].delete()];
 
-  const removeSteps = instaml.transform(newCtx, removeOp);
+  const removeSteps = sideml.transform(newCtx, removeOp);
   const postRemoveCtx = transact(newCtx.store, newCtx.attrsStore, removeSteps);
 
   const removeResult = query(postRemoveCtx, {
@@ -647,7 +647,7 @@ test('date conversion', () => {
     });
     const sameId = id();
     const ops = [
-      instatx.tx.todos[sameId].update({
+      sidetx.tx.todos[sameId].update({
         title: 'todo',
         completed: false,
         createdAt: new Date(),
@@ -655,7 +655,7 @@ test('date conversion', () => {
     ];
 
     const attrsStore = new AttrsStoreClass({}, null);
-    const steps = instaml.transform({ attrsStore, schema }, ops);
+    const steps = sideml.transform({ attrsStore, schema }, ops);
     const store = createStore(attrsStore, [], true, true);
     const newCtx = transact(store, attrsStore, steps);
 
@@ -679,7 +679,7 @@ test('date conversion', () => {
     });
     const sameId = id();
     const ops = [
-      instatx.tx.todos[sameId].update({
+      sidetx.tx.todos[sameId].update({
         title: 'todo',
         completed: false,
         createdAt: 99999999999999,
@@ -687,7 +687,7 @@ test('date conversion', () => {
     ];
 
     const attrsStore = new AttrsStoreClass({}, null);
-    const steps = instaml.transform({ attrsStore, schema }, ops);
+    const steps = sideml.transform({ attrsStore, schema }, ops);
     const store = createStore(attrsStore, [], true, false);
     const newCtx = transact(store, attrsStore, steps);
 

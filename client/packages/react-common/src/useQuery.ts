@@ -3,9 +3,9 @@
 import {
   weakHash,
   coerceQuery,
-  type InstaQLOptions,
+  type SideQLOptions,
   SidekickCoreDatabase,
-  InstaQLLifecycleState,
+  SideQLLifecycleState,
   SidekickSchemaDef,
   ValidQuery,
 } from '@sidekickdb/core';
@@ -35,10 +35,10 @@ export function useQueryInternal<
 >(
   _core: SidekickCoreDatabase<Schema, UseDates>,
   _query: null | Q,
-  _opts?: InstaQLOptions,
-  serverSnapshot?: () => InstaQLLifecycleState<Schema, Q, UseDates> | undefined,
+  _opts?: SideQLOptions,
+  serverSnapshot?: () => SideQLLifecycleState<Schema, Q, UseDates> | undefined,
 ): {
-  state: InstaQLLifecycleState<Schema, Q, UseDates>;
+  state: SideQLLifecycleState<Schema, Q, UseDates>;
   query: any;
   queryHash: string;
 } {
@@ -56,7 +56,7 @@ export function useQueryInternal<
   //
   // Initialised lazily: useRef's argument is evaluated on every render, and
   // getPreviousResult runs the query against the local store.
-  const resultCacheRef = useRef<InstaQLLifecycleState<Schema, Q, UseDates>>(
+  const resultCacheRef = useRef<SideQLLifecycleState<Schema, Q, UseDates>>(
     null!,
   );
   if (resultCacheRef.current === null) {
@@ -68,7 +68,7 @@ export function useQueryInternal<
   // Cache the server snapshot to satisfy useSyncExternalStore's requirement
   // that getServerSnapshot returns the same reference across calls.
   const serverSnapshotCacheRef = useRef<
-    InstaQLLifecycleState<Schema, Q, UseDates>
+    SideQLLifecycleState<Schema, Q, UseDates>
   >(defaultState as any);
 
   // Similar to `resultCacheRef`, `useSyncExternalStore` will unsubscribe
@@ -112,7 +112,7 @@ export function useQueryInternal<
   );
 
   const state = useSyncExternalStore<
-    InstaQLLifecycleState<Schema, Q, UseDates>
+    SideQLLifecycleState<Schema, Q, UseDates>
   >(
     subscribe,
     () => resultCacheRef.current,

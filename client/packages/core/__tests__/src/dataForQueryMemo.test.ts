@@ -5,7 +5,7 @@ import { test, expect, vi } from 'vitest';
 import IndexedDBStorage from '../../src/IndexedDBStorage';
 
 import Reactor from '../../src/Reactor';
-import * as instatx from '../../src/instatx';
+import * as sidetx from '../../src/sidetx';
 import zenecaAttrs from './data/zeneca/attrs.json';
 import zenecaTriples from './data/zeneca/triples.json';
 import uuid from '../../src/utils/id';
@@ -54,7 +54,7 @@ async function setup() {
   reactor.subscribeQuery(q, cb);
   addQueryOk(reactor, q, [zenecaTriples]);
 
-  reactor.pushTx([instatx.tx.users[joe_id].update({ handle: 'joe2' })]);
+  reactor.pushTx([sidetx.tx.users[joe_id].update({ handle: 'joe2' })]);
   await waitForLoaded(reactor);
 
   reactor.subscribeQuery(otherQ, () => {});
@@ -85,7 +85,7 @@ test('dataForQuery recomputes after a new pending mutation', async () => {
   const { reactor, hash, applyOptimisticUpdates } = await setup();
 
   const first = reactor.dataForQuery(hash);
-  reactor.pushTx([instatx.tx.users[joe_id].update({ handle: 'joe3' })]);
+  reactor.pushTx([sidetx.tx.users[joe_id].update({ handle: 'joe3' })]);
   await waitForLoaded(reactor);
 
   const second = reactor.dataForQuery(hash);
@@ -123,7 +123,7 @@ test('a read between notifies does not affect notifyOne deduping', async () => {
   expect(cb).toHaveBeenCalledTimes(callsBefore);
 
   // Changed data: the callback still fires.
-  reactor.pushTx([instatx.tx.users[joe_id].update({ handle: 'joe3' })]);
+  reactor.pushTx([sidetx.tx.users[joe_id].update({ handle: 'joe3' })]);
   await waitForLoaded(reactor);
   reactor.dataForQuery(hash);
   reactor.notifyOne(hash);
