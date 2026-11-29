@@ -233,8 +233,10 @@ command that fails.
    the second. Run `alter database` while the server is stopped: Postgres
    refuses it while anything is connected to the database.
 4. Copy the files to the new buckets. Buckets cannot be renamed, so each one
-   is copied with `rc mirror`; `rc diff` prints nothing when both hold the
-   same files. The old buckets are kept.
+   is copied with `rc object copy`, which keeps each file's content type and
+   tags (the server tags app backups `expire=true` for the lifecycle rule).
+   `rc diff` then lists each file with `=` and stops the command when the two
+   buckets differ. The old buckets are kept. Running it again copies again.
 
    ```sh
    docker compose run --rm --no-deps -T --entrypoint /bin/sh createbuckets -c '
@@ -242,8 +244,8 @@ command that fails.
    rc alias set local http://storage:9000 "$ACCESS_KEY" "$SECRET_KEY"
    for b in bucket backups; do
      rc bucket create --ignore-existing "local/sidekick-$b"
-     rc mirror "local/instant-$b" "local/sidekick-$b"
-     rc diff "local/instant-$b" "local/sidekick-$b"
+     rc object copy -r "local/instant-$b/" "local/sidekick-$b/"
+     rc diff -r "local/instant-$b" "local/sidekick-$b"
    done'
    ```
 
