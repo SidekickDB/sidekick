@@ -87,6 +87,15 @@ need them: start with [README.md](README.md).
   (reading 'forEach')`, and an admin `subscribeQuery` receives
   results with no data. An app on the new packages behaves the same way
   against an earlier server.
+- The query language is now called SideQL on the server too. If you set the
+  topic compiler toggle in the config app under its old name, set
+  `sideql-topic-compiler` instead; a row under the old name is ignored and
+  the compiler returns to its default, on. Span, store transaction and trace
+  attribute names that carried the old name now say `sideql` (for example
+  `sideql/query-nested`, `sideql-query-reactive!`,
+  `store/add-sideql-query!` and the attribute `sideql-query`), so update
+  alerts and dashboards on them. The full list, old and new, is in
+  [UPSTREAM.md](../UPSTREAM.md#sideql-rename).
 - Postgres now runs with JIT off; see [Postgres JIT](README.md#postgres-jit).
   The setting is a flag in the container's command, so it applies when the
   Postgres container restarts with the new file: `docker compose up -d`
