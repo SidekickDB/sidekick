@@ -25,7 +25,7 @@
   (string/join ", " (map #(str "'" % "'") (apply concat email-lists))))
 
 (comment (coerce "totally an email bro"))
-(comment (coerce "hi@instantdb.com"))
+(comment (coerce "hi@example.com"))
 
 (defn standard-body [& body]
   (str

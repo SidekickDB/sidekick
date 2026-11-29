@@ -17,26 +17,26 @@
    (io.grpc.stub ServerCalls ServerCalls$BidiStreamingMethod ServerCalls$ServerStreamingMethod StreamObserver)
    (java.util.concurrent TimeUnit)))
 
-(defn instant-test-service ^ServerServiceDefinition []
+(defn sidekick-test-service ^ServerServiceDefinition []
   (let [test-handler (ServerCalls/asyncServerStreamingCall
                       (proxy [ServerCalls$ServerStreamingMethod] []
                         (invoke [req ^StreamObserver observer]
                           (def -req req)
                           (def -observer observer))))]
-    (-> (ServerServiceDefinition/builder "InstantTesting")
+    (-> (ServerServiceDefinition/builder "SidekickTesting")
         (.addMethod grpc/test-method test-handler)
         (.build))))
 
-(defn instant-stream-service ^ServerServiceDefinition [store]
+(defn sidekick-stream-service ^ServerServiceDefinition [store]
   (let [subscribe-handler (ServerCalls/asyncBidiStreamingCall
                            (proxy [ServerCalls$BidiStreamingMethod] []
                              (invoke [^StreamObserver observer]
                                (app-stream-model/handle-bidi-subscribe store observer))))]
-    (-> (ServerServiceDefinition/builder "InstantStreams")
+    (-> (ServerServiceDefinition/builder "SidekickStreams")
         (.addMethod grpc/subscribe-method subscribe-handler)
         (.build))))
 
-(defn instant-invalidator-service ^ServerServiceDefinition []
+(defn sidekick-invalidator-service ^ServerServiceDefinition []
   (let [subscribe-handler (ServerCalls/asyncServerStreamingCall
                            (proxy [ServerCalls$ServerStreamingMethod] []
                              (invoke [req ^StreamObserver observer]
@@ -56,9 +56,9 @@
   (tracer/with-span! {:name "grpc-server/start"
                       :attributes {:port port}}
     (-> (Grpc/newServerBuilderForPort port (InsecureServerCredentials/create))
-        (.addService (instant-stream-service store))
-        (.addService (instant-test-service))
-        (.addService (instant-invalidator-service))
+        (.addService (sidekick-stream-service store))
+        (.addService (sidekick-test-service))
+        (.addService (sidekick-invalidator-service))
         (.addServices (AdminInterface/getStandardServices))
         (.callExecutor call-executor)
         (.build))))

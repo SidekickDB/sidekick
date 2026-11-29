@@ -33,25 +33,25 @@
 (comment
   (def ex-trigger
     {:body {:status "TRIGGERED"
-            :result_url "https://instantdb.com/"
+            :result_url "https://example.com/"
             :result_groups_triggered
             [{:Group
               {:exception.message
-               "[instant-exception] Record not found: app-user-magic-code",
-               :name "instant-ex/bad-request"},
+               "[sidekick-exception] Record not found: app-user-magic-code",
+               :name "sidekick-ex/bad-request"},
               :Result 2}
              {:Group
               {:exception.message
-               "[instant-exception] Socket error for session: d5521f04-0969-4b74-9d8c-b5987bed2a0b",
+               "[sidekick-exception] Socket error for session: d5521f04-0969-4b74-9d8c-b5987bed2a0b",
                :name "rs/try-send-event-err"},
               :Result 720}
              {:Group
               {:exception.message
-               "[instant-exception] Socket error for session: d5521f04-0969-4b74-9d8c-b5987bed2a0b",
+               "[sidekick-exception] Socket error for session: d5521f04-0969-4b74-9d8c-b5987bed2a0b",
                :name "exception"},
               :Result 720}]}})
   (tool/copy (req->discord-message ex-trigger))
   (webhook ex-trigger))
 
 (comment
-  (webhook {:body {:status "OK" :result_url "https://instantdb.com/"}}))
+  (webhook {:body {:status "OK" :result_url "https://example.com/"}}))

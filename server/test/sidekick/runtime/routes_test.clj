@@ -1119,6 +1119,6 @@
                    :headers {}})
             cookie (first (get-in resp [:headers "Set-Cookie"]))]
         (is (= 302 (:status resp)))
-        (is (string/starts-with? cookie "__session=instantdb_"))
+        (is (string/starts-with? cookie "__session=sidekick_"))
         (is (string/includes? cookie "; Secure"))
         (is (string/includes? cookie "; SameSite=None"))))))

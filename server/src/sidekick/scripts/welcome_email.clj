@@ -1,6 +1,7 @@
 (ns sidekick.scripts.welcome-email
   "Send welcome emails to our users"
   (:require
+   [sidekick.config :as config]
    [sidekick.util.date :as date]
    [sidekick.postmark :as postmark]
    [chime.core :as chime-core]
@@ -39,28 +40,28 @@
   ([conn]
    (sql/select :welcome-email-users conn set-welcome-users-query)))
 
+;; SidekickDB: the bodies name no person; the mail comes from the operator's
+;; sender (upstream named its founders).
 (def html-body-personal
   "<p>Hey there! Welcome to SidekickDB! Full disclosure: this is an automated
-email, but if you respond, a real human (likely Joe or Stopa, the
-founders) will read it and get back to you!</p>
+email, but if you respond, a real human will read it and get back to you!</p>
 <p>How’s your experience with SidekickDB been so far? Any feedback to
 share?</p>")
 
 (def text-body-personal
   "Hey there! Welcome to SidekickDB! Full disclosure: this is an automated email, but
-if you respond, a real human (likely Joe or Stopa, the founders) will read it and get back to you!
+if you respond, a real human will read it and get back to you!
 
 How's your experience with SidekickDB been so far? Any feedback to share?")
 
 (def html-body-business
   "<p>Hey there! Welcome to SidekickDB! Full disclosure: this is an automated
-email, but if you respond, a real human (likely Joe or Stopa, the
-founders) will read it and get back to you!</p>
+email, but if you respond, a real human will read it and get back to you!</p>
 <p>Were you thinking of using SidekickDB for your company? How's your experience been so far? If you're up for it, we'd love to talk :)</p>")
 
 (def text-body-business
   "Hey there! Welcome to SidekickDB! Full disclosure: this is an automated email, but
-if you respond, a real human (likely Joe or Stopa, the founders) will read it and get back to you!
+if you respond, a real human will read it and get back to you!
 
 Were you thinking of using SidekickDB for your company? How's your experience been so far? If you're up for it, we'd love to talk :)")
 
@@ -71,12 +72,25 @@ Were you thinking of using SidekickDB for your company? How's your experience be
         domain (-> (string/split email #"@") last)]
     (contains? personal-domains domain)))
 
+;; SidekickDB: the welcome email comes from the operator's dashboard sender
+;; (SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL, _NAME), with SIDEKICK_EMAIL_REPLY_TO
+;; as reply-to when set (upstream: its founders' addresses). nil when the
+;; sender is unset, and then nothing is sent.
+(defn email-envelope []
+  (let [{:keys [email] :as sender} (config/dashboard-email-sender)]
+    (when email
+      (cond-> {:from (postmark/structured->email-str sender)}
+        (config/email-reply-to) (assoc :reply-to (config/email-reply-to))))))
+
 (def limit 10)
 (defn send-welcome-email! []
   (let [{:keys [enabled? limit]} (flags/welcome-email-config)
         date-str (-> (date/pt-now)
-                     date/numeric-date-str)]
-    (when enabled?
+                     date/numeric-date-str)
+        envelope (email-envelope)]
+    (when (and enabled? (not envelope))
+      (log/info "Not sending welcome emails: SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL is unset"))
+    (when (and enabled? envelope)
       (grab/run-once!
        (str "welcome-email-" date-str)
        (fn []
@@ -96,12 +110,11 @@ Were you thinking of using SidekickDB for your company? How's your experience be
                                    [html-body-personal text-body-personal]
                                    [html-body-business text-body-business])]
                  (try
-                   (postmark/send! {:from "founders@pm.instantdb.com"
-                                    :to to
-                                    :reply-to "founders@instantdb.com"
-                                    :subject "Welcome to SidekickDB!"
-                                    :html html
-                                    :text text})
+                   (postmark/send! (assoc envelope
+                                          :to to
+                                          :subject "Welcome to SidekickDB!"
+                                          :html html
+                                          :text text))
                    (catch Exception e
                      (tracer/add-exception! e {:escaping? false})
                      ;; send next email

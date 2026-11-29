@@ -808,10 +808,7 @@ dashboard's move of its localStorage keys (`moveOldLocalStorageKeys` in
 rules leave by design (see "SDK identifiers" below: the English word,
 `InstantDB` on its own). `GUARDS` is empty. An `ALLOWLIST` entry protects its
 file also after `PATH_RENAMES` moves it (the entry may name the old or the new
-path). In `server/`, the `internal-ex` rule leaves the log prefix
-`[instant-exception]` (`server/src/sidekick/util/exception.clj`) and span names
-such as `instant-ex/bad-request` (`server/src/sidekick/util/http.clj`): log
-searches and trace queries use them.
+path).
 
 The CLI has no legacy-project support: it does not detect, alias or rewrite
 `@instantdb/*` packages, and it ships no `instant-cli` binary (the
@@ -866,7 +863,9 @@ references (`'../instant.schema'`, `instant.perms.ts`) are rewritten by the
 names (the server's). Test data addresses at Instant's domain in
 `client/packages/` become `example.com` (`fixture-email`). The default file name of
 `backup download` is `sidekick-backup-<timestamp>.zip` (`backup-file`, in
-`client/` and `examples/`).
+`client/` and `examples/`). The OAuth popup window that
+`client/packages/platform/src/oauth.ts` opens is named `sidekick_oauth_<random>`
+(`oauth-window-name`); nothing looks the name up.
 
 The normalizer rewrites references to a moved path (`packages/create-instant-app`,
 `/docs/create-instant-app`) in every file (only under `refsIn` when a rule
@@ -2172,8 +2171,7 @@ They also rename internal names that nothing stores or sends:
 and `instant-verified-sender?` (`server-verified?`, `server-verified-sender?`),
 `instant-ex`,
 `find-instant-exception` and the other `instant-ex`/`instant-exception`/
-`instant-error` names (`sidekick-...`; not the log prefix
-`[instant-exception]` or span names such as `instant-ex/bad-request`), the
+`instant-error` names (`sidekick-...`), the
 aliases `instant-s3`, `instant-app-members` and `instant-org-members`, and the
 CEL names the server builds itself: the `DataKey` field `instant-attr`
 (`checked-attr`) in `server/src/sidekick/db/cel.clj` and the InstaQL topic
@@ -2184,6 +2182,21 @@ programs live in memory. The wire rule `config-app-key` renames the `/dash`
 response key `instant_config_app_id` to `sidekick_config_app_id` on both
 sides (`server/src/sidekick/dash/routes.clj`, `client/www/lib/types.ts`,
 `client/www/pages/intern/deployment-settings.tsx`).
+
+Names an operator sees in logs, traces and between nodes, also by rule:
+
+| Upstream | SidekickDB | Rule |
+|---|---|---|
+| log prefix `[instant-exception]` (`server/src/sidekick/util/exception.clj`) | `[sidekick-exception]` | `internal-ex` |
+| span names `instant-ex/unauthorized`, `instant-ex/timeout`, `instant-ex/bad-request` (`server/src/sidekick/util/http.clj`) | `sidekick-ex/...` | `internal-ex` |
+| tracer service name `instant-server` (`server/src/sidekick/util/tracer.clj`) | `sidekick-server` | `tracer-service` |
+| gRPC services `InstantStreams`, `InstantTesting` (`server/src/sidekick/grpc.clj`, `grpc_server.clj`) | `SidekickStreams`, `SidekickTesting` | `grpc-services` |
+| Hazelcast `instance-name` `instant-hz-v3`, `cluster-name` `instant-server-v2` (`server/src/sidekick/reactive/ephemeral.clj`) | `sidekick-hz-v3`, `sidekick-server-v2` (upstream's version number kept) | `hazelcast-names` |
+| OAuth sign-in cookie value prefix `instantdb_` (`server/src/sidekick/runtime/routes.clj`) | `sidekick_` | `oauth-cookie-prefix` |
+| `config/instant-on-instant-app-id` | `sidekick-on-sidekick-app-id` | `byop-app-id` |
+
+Nodes of the two releases do not join one Hazelcast cluster and their gRPC
+calls fail, so every server node is stopped before the new release starts.
 
 Removed from upstream's server, all for its hosted service:
 
@@ -2207,6 +2220,18 @@ Server prose, visible strings (the index page, the config app's title, the
 task messages, the welcome-email and analytics scripts), the CloudWatch
 namespaces and the development host `dev.sidekick.localhost` are SidekickDB's
 text, edited by hand.
+
+The daily analytics summary (`server/src/sidekick/scripts/analytics.clj`) and
+the welcome email (`scripts/welcome_email.clj`) send from the operator's
+dashboard sender (`SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL`, `_NAME`); the
+summary goes to `SIDEKICK_SUPERUSER_EMAIL`, the welcome email has
+`SIDEKICK_EMAIL_REPLY_TO` as reply-to when it is set. When a needed setting is
+unset they log that and send nothing. The summary's totals leave out the test,
+team and friend accounts of the config app's email flags, as
+`scripts/daily_metrics.clj` does (upstream: its own addresses in the SQL); its
+leaderboard also leaves out power users, as upstream's does. The welcome
+email's text names no person. `server/test/sidekick/scripts/mail_daemons_test.clj`
+checks this.
 
 **Resolving those:** keep the removed code removed (a modify/delete conflict:
 `git rm`); `server/test/sidekick/dash/removed_routes_test.clj` must pass. In a
