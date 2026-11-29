@@ -23,5 +23,7 @@ export default {
     "stops when the server_config secret is missing without ever creating or replacing it. In jwt.clj and " +
     "oauth.clj keep the dashboard-google-oauth-configured? condition around the boot prefetch; in config.clj " +
     "and webhook_sender.clj keep INSTANT_DNS_OVER_HTTPS_URLS and no system-resolver fallback after a failed " +
-    "DoH lookup.",
+    "DoH lookup. In server/Dockerfile.self-hosted keep `retry` in front of clojure -P, clojure -X:deps tree " +
+    "and clojure -T:build uber (the helper heredoc in the builder stage) and take upstream's changes to the " +
+    "commands themselves.",
 };
