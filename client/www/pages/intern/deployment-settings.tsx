@@ -906,10 +906,14 @@ function DeploymentSettingsContent() {
     );
   }
 
+  // SidekickDB: a server that does not send sidekick_config_app_id (one from
+  // before the key was renamed) gets its own message.
   if (!configApp) {
     return (
       <p className="text-sm text-red-600">
-        The config app is not available for this account.
+        {data.sidekick_config_app_id
+          ? 'The config app is not available for this account.'
+          : 'The server did not send its config app id (sidekick_config_app_id). Run the dashboard and the server from the same release.'}
       </p>
     );
   }
