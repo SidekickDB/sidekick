@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { effectScope, ref, nextTick } from 'vue';
 import type { AuthState, ConnectionStatus } from '@sidekickdb/core';
 
-import { InstantVueDatabase } from '../InstantVueDatabase.js';
+import { SidekickVueDatabase } from '../SidekickVueDatabase.js';
 
 function createMockCore() {
   return {
@@ -39,14 +39,14 @@ function withScope<T>(fn: () => T): { result: T; cleanup: () => void } {
   return { result, cleanup: () => scope.stop() };
 }
 
-describe('InstantVueDatabase', () => {
+describe('SidekickVueDatabase', () => {
   let mockCore: ReturnType<typeof createMockCore>;
-  let db: InstantVueDatabase<any>;
+  let db: SidekickVueDatabase<any>;
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockCore = createMockCore();
-    db = new InstantVueDatabase(mockCore as any);
+    db = new SidekickVueDatabase(mockCore as any);
   });
 
   describe('non-reactive methods', () => {
@@ -254,7 +254,7 @@ describe('InstantVueDatabase', () => {
         },
         error: undefined,
       };
-      const freshDb = new InstantVueDatabase(mockCore as any);
+      const freshDb = new SidekickVueDatabase(mockCore as any);
 
       const { result, cleanup } = withScope(() => freshDb.useAuth());
 

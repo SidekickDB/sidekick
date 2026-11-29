@@ -6,7 +6,7 @@ import {
   type TransactionChunk,
   type RoomSchemaShape,
   type InstaQLOptions,
-  type InstantConfig,
+  type SidekickConfig,
   type PageInfoResponse,
   type InstaQLResponse,
   type ValidQuery,
@@ -15,20 +15,20 @@ import {
   Storage,
   Streams,
   txInit,
-  InstantCoreDatabase,
+  SidekickCoreDatabase,
   init as core_init,
   coerceQuery,
   weakHash,
-  InstantSchemaDef,
+  SidekickSchemaDef,
   RoomsOf,
-  InstantError,
-  IInstantDatabase,
+  SidekickError,
+  ISidekickDatabase,
 } from '@sidekickdb/core';
 
 import { ref, shallowRef, computed, watch, toValue } from 'vue';
 import type { Ref, ShallowRef, ComputedRef, MaybeRefOrGetter } from 'vue';
 
-import { InstantVueRoom, rooms } from './InstantVueRoom.js';
+import { SidekickVueRoom, rooms } from './SidekickVueRoom.js';
 import { tryOnScopeDispose } from './utils.js';
 import { useInfiniteQuery } from './useInfiniteQuery.js';
 import type { InfiniteQueryResult } from './useInfiniteQuery.js';
@@ -38,7 +38,7 @@ import version from './version.js';
 // Types
 
 export type UseQueryReturn<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean,
 > = {
@@ -54,20 +54,20 @@ export type UseAuthReturn = {
   error: ShallowRef<{ message: string } | undefined>;
 };
 
-export class InstantVueDatabase<
-  Schema extends InstantSchemaDef<any, any, any>,
+export class SidekickVueDatabase<
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean = false,
   Rooms extends RoomSchemaShape = RoomsOf<Schema>,
-> implements IInstantDatabase<Schema>
+> implements ISidekickDatabase<Schema>
 {
   public tx = txInit<Schema>();
 
   public auth: Auth;
   public storage: Storage;
   public streams: Streams;
-  public core: InstantCoreDatabase<Schema, UseDates>;
+  public core: SidekickCoreDatabase<Schema, UseDates>;
 
-  constructor(core: InstantCoreDatabase<Schema, UseDates>) {
+  constructor(core: SidekickCoreDatabase<Schema, UseDates>) {
     this.core = core;
     this.auth = this.core.auth;
     this.storage = this.core.storage;
@@ -272,7 +272,7 @@ export class InstantVueDatabase<
     const { user } = this.useAuth();
     return computed(() => {
       if (!user.value) {
-        throw new InstantError(
+        throw new SidekickError(
           'useUser must be used within an auth-protected route',
         );
       }
@@ -349,7 +349,7 @@ export class InstantVueDatabase<
       () => (toValue(type) ?? '_defaultRoomType') as RoomType,
     );
     const _id = computed(() => toValue(id) ?? '_defaultRoomId');
-    return new InstantVueRoom<Schema, Rooms, RoomType>(this.core, _type, _id);
+    return new SidekickVueRoom<Schema, Rooms, RoomType>(this.core, _type, _id);
   }
 
   /**
@@ -386,15 +386,15 @@ export class InstantVueDatabase<
  *  const db = init({ appId: "my-app-id", apiURI: "https://sidekick.example.com", schema })
  */
 export function init<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean = false,
 >(
-  config: Omit<InstantConfig<Schema, UseDates>, 'useDateObjects'> & {
+  config: Omit<SidekickConfig<Schema, UseDates>, 'useDateObjects'> & {
     useDateObjects?: UseDates;
   },
-): InstantVueDatabase<Schema, UseDates> {
+): SidekickVueDatabase<Schema, UseDates> {
   const coreDb = core_init<Schema, UseDates>(config, undefined, undefined, {
     '@sidekickdb/vue': version,
   });
-  return new InstantVueDatabase<Schema, UseDates>(coreDb);
+  return new SidekickVueDatabase<Schema, UseDates>(coreDb);
 }

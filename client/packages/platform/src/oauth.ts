@@ -1,9 +1,9 @@
 import { requireApiURI, version as coreVersion } from '@sidekickdb/core';
 import { pkceVerifier, pkceCodeChallengeOfVerifier } from './crypto.ts';
-import { InstantOAuthError, OAuthScope } from './oauthCommon.ts';
+import { SidekickOAuthError, OAuthScope } from './oauthCommon.ts';
 import version from './version.ts';
 
-export type InstantDBOAuthAccessToken = {
+export type SidekickDBOAuthAccessToken = {
   /**
    * Token that can be used to access the Instant platform API on behalf of a user
    */
@@ -83,7 +83,7 @@ async function exchangeCodeForToken({
   verifier: string;
   apiURI: string;
   redirectUri: string;
-}): Promise<InstantDBOAuthAccessToken> {
+}): Promise<SidekickDBOAuthAccessToken> {
   const res = await fetch(`${apiURI}/platform/oauth/token`, {
     method: 'POST',
     headers: {
@@ -118,7 +118,7 @@ async function exchangeCodeForToken({
       };
     }
 
-    throw new InstantOAuthError(error);
+    throw new SidekickOAuthError(error);
   }
 
   const json = (await res.json()) as {
@@ -167,7 +167,7 @@ export function handleClientRedirect() {
   };
 }
 
-export function startInstantOAuthClientOnlyFlow({
+export function startSidekickOAuthClientOnlyFlow({
   clientId,
   apiURI,
   redirectUri,
@@ -177,7 +177,7 @@ export function startInstantOAuthClientOnlyFlow({
   apiURI: string;
   redirectUri: string;
   scopes: OAuthScope[];
-}): Promise<InstantDBOAuthAccessToken> {
+}): Promise<SidekickDBOAuthAccessToken> {
   if (typeof window === 'undefined') {
     throw new Error('OAuth flow can only be started on the client.');
   }
@@ -194,7 +194,7 @@ export function startInstantOAuthClientOnlyFlow({
 
   const channel = new BroadcastChannel(state);
 
-  const flowCompletePromise: Promise<InstantDBOAuthAccessToken> = new Promise(
+  const flowCompletePromise: Promise<SidekickDBOAuthAccessToken> = new Promise(
     (resolve, reject) => {
       channel.addEventListener('message', async (event) => {
         if (event.data.type !== 'oauth-redirect') {
@@ -223,11 +223,11 @@ export function startInstantOAuthClientOnlyFlow({
             });
             resolve(token);
           } catch (e) {
-            if (e instanceof InstantOAuthError) {
+            if (e instanceof SidekickOAuthError) {
               reject(e);
             }
             reject(
-              new InstantOAuthError({
+              new SidekickOAuthError({
                 error: 'server_error',
                 message: 'OAuth error exchanging code for token',
               }),
@@ -235,7 +235,7 @@ export function startInstantOAuthClientOnlyFlow({
           }
         } else if (typeof error === 'string') {
           reject(
-            new InstantOAuthError({
+            new SidekickOAuthError({
               error,
               errorDescription,
               message: `OAuth error: ${error}`,
@@ -243,7 +243,7 @@ export function startInstantOAuthClientOnlyFlow({
           );
         } else {
           reject(
-            new InstantOAuthError({
+            new SidekickOAuthError({
               error: 'server_error',
               message: 'OAuth error: server_error',
             }),
@@ -330,7 +330,7 @@ export class OAuthHandler {
   /**
    * **Client-only flow** using PKCE (no client-secret required).
    * Opens a popup to start the OAuth flow.
-   * Returns an {@link InstantDBOAuthAccessToken}.
+   * Returns an {@link SidekickDBOAuthAccessToken}.
    * *Refresh tokens are **not** available in this flow.*
    *
    * @example
@@ -340,7 +340,7 @@ export class OAuthHandler {
    *   apiURI: 'https://sidekick.example.com',
    * });
    *
-   * function ConnectToInstant() {
+   * function ConnectToSidekick() {
    *   const handleConnect = async () => {
    *     try {
    *       const token = await oauthHandler.startClientOnlyFlow(['apps-write']);
@@ -354,8 +354,8 @@ export class OAuthHandler {
    */
   startClientOnlyFlow(
     scopes: OAuthScope[],
-  ): Promise<InstantDBOAuthAccessToken> {
-    return startInstantOAuthClientOnlyFlow({
+  ): Promise<SidekickDBOAuthAccessToken> {
+    return startSidekickOAuthClientOnlyFlow({
       clientId: this.clientId,
       apiURI: this.apiURI,
       redirectUri: this.redirectUri,

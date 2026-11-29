@@ -1,7 +1,7 @@
 import { Config, Effect, Option, Schema } from 'effect';
 import { oauthCallbackURL } from '@sidekickdb/platform';
 import { BadArgsError } from '../errors.ts';
-import { readInstantConfigFile } from '../util/instantConfig.ts';
+import { readSidekickConfigFile } from '../util/sidekickConfig.ts';
 
 const HttpUrl = Schema.URL.pipe(
   Schema.filter(
@@ -35,9 +35,9 @@ export const getBaseUrl = Effect.gen(function* () {
     return setEnv.value;
   }
 
-  const instantConfig = yield* Effect.tryPromise(readInstantConfigFile);
-  if (instantConfig?.apiURI !== undefined) {
-    yield* Schema.decodeUnknown(HttpUrl)(instantConfig.apiURI).pipe(
+  const sidekickConfig = yield* Effect.tryPromise(readSidekickConfigFile);
+  if (sidekickConfig?.apiURI !== undefined) {
+    yield* Schema.decodeUnknown(HttpUrl)(sidekickConfig.apiURI).pipe(
       Effect.mapError(() =>
         BadArgsError.make({
           message:
@@ -45,7 +45,7 @@ export const getBaseUrl = Effect.gen(function* () {
         }),
       ),
     );
-    return instantConfig.apiURI;
+    return sidekickConfig.apiURI;
   }
 
   if (dev) {
@@ -76,9 +76,9 @@ export const getOptionalDashUrl = Effect.gen(function* () {
     return Option.some(setEnv.value);
   }
 
-  const instantConfig = yield* Effect.tryPromise(readInstantConfigFile);
-  if (instantConfig?.dashURI !== undefined) {
-    yield* Schema.decodeUnknown(HttpUrl)(instantConfig.dashURI).pipe(
+  const sidekickConfig = yield* Effect.tryPromise(readSidekickConfigFile);
+  if (sidekickConfig?.dashURI !== undefined) {
+    yield* Schema.decodeUnknown(HttpUrl)(sidekickConfig.dashURI).pipe(
       Effect.mapError(() =>
         BadArgsError.make({
           message:
@@ -86,7 +86,7 @@ export const getOptionalDashUrl = Effect.gen(function* () {
         }),
       ),
     );
-    return Option.some(instantConfig.dashURI);
+    return Option.some(sidekickConfig.dashURI);
   }
 
   if (dev) {

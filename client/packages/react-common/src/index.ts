@@ -1,9 +1,9 @@
-import InstantReactAbstractDatabase from './InstantReactAbstractDatabase.tsx';
-import type { InstantReactRoom } from './InstantReactRoom.ts';
+import SidekickReactAbstractDatabase from './SidekickReactAbstractDatabase.tsx';
+import type { SidekickReactRoom } from './SidekickReactRoom.ts';
 import { useQueryInternal } from './useQuery.ts';
 
 export {
-  InstantReactAbstractDatabase,
-  type InstantReactRoom,
+  SidekickReactAbstractDatabase,
+  type SidekickReactRoom,
   useQueryInternal,
 };

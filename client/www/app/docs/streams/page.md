@@ -339,7 +339,7 @@ import { DefaultChatTransport, type UIMessage, type UIMessageChunk } from 'ai';
 import { id as generateId } from '@sidekickdb/react';
 import { db } from '@/lib/db';
 
-class InstantChatTransport extends DefaultChatTransport<UIMessage> {
+class SidekickChatTransport extends DefaultChatTransport<UIMessage> {
   async reconnectToStream(
     options: { chatId: string } & Record<string, unknown>,
   ): Promise<ReadableStream<UIMessageChunk> | null> {
@@ -366,7 +366,7 @@ class InstantChatTransport extends DefaultChatTransport<UIMessage> {
 function Chat() {
   const transport = useMemo(
     () =>
-      new InstantChatTransport({
+      new SidekickChatTransport({
         api: '/api/chat',
       }),
     [],
@@ -435,7 +435,7 @@ And we'll set permissions so that the user can read their own chats. We'll handl
 
 ```ts {% showCopy=true %}
 // src/sidekick.perms.ts
-import type { InstantRules } from '@sidekickdb/react';
+import type { SidekickRules } from '@sidekickdb/react';
 
 const rules = {
   $default: {
@@ -464,7 +464,7 @@ const rules = {
       view: "auth.id != null && auth.id in data.ref('chat.owner.id')",
     },
   },
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;
 ```
@@ -482,15 +482,15 @@ export const db = init({
   apiURI: '__API_URI__',
   appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
   schema,
-  firstPartyPath: '/api/instant',
+  firstPartyPath: '/api/sidekick',
 });
 ```
 
 ```typescript {% showCopy=true %}
-// src/app/api/instant/route.ts
-import { createInstantRouteHandler } from '@sidekickdb/react/nextjs';
+// src/app/api/sidekick/route.ts
+import { createSidekickRouteHandler } from '@sidekickdb/react/nextjs';
 
-export const { POST } = createInstantRouteHandler({
+export const { POST } = createSidekickRouteHandler({
   appId: process.env.NEXT_PUBLIC_SIDEKICK_APP_ID!,
 });
 ```
@@ -521,7 +521,7 @@ import { DefaultChatTransport, type UIMessage, type UIMessageChunk } from 'ai';
 import { db } from '@/lib/db';
 import { id as generateId } from '@sidekickdb/react';
 
-class InstantChatTransport extends DefaultChatTransport<UIMessage> {
+class SidekickChatTransport extends DefaultChatTransport<UIMessage> {
   async reconnectToStream(
     options: { chatId: string } & Record<string, unknown>,
   ): Promise<ReadableStream<UIMessageChunk> | null> {
@@ -554,7 +554,7 @@ function ChatInner({
 }) {
   const transport = useMemo(
     () =>
-      new InstantChatTransport({
+      new SidekickChatTransport({
         api: '/api/chat',
         // Send the id of the chat and the last message
         prepareSendMessagesRequest: ({ id, messages }) => {

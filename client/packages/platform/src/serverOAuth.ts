@@ -1,5 +1,5 @@
 import { requireApiURI } from '@sidekickdb/core';
-import { InstantOAuthError } from './oauthCommon.ts';
+import { SidekickOAuthError } from './oauthCommon.ts';
 
 export async function exchangeCodeForToken({
   code,
@@ -53,7 +53,7 @@ export async function exchangeCodeForToken({
       };
     }
 
-    throw new InstantOAuthError(error);
+    throw new SidekickOAuthError(error);
   }
 
   const json = (await res.json()) as {

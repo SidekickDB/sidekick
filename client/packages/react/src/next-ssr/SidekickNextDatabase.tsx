@@ -1,19 +1,19 @@
 import {
   AuthState,
-  InstantSchemaDef,
+  SidekickSchemaDef,
   InstaQLResponse,
   PageInfoResponse,
   RuleParams,
   ValidQuery,
 } from '@sidekickdb/core';
-import InstantReactWebDatabase from '../InstantReactWebDatabase.ts';
+import SidekickReactWebDatabase from '../SidekickReactWebDatabase.ts';
 import { useContext } from 'react';
-import { SuspsenseQueryContext } from './InstantSuspenseProvider.tsx';
+import { SuspsenseQueryContext } from './SidekickSuspenseProvider.tsx';
 
-export class InstantNextDatabase<
-  Schema extends InstantSchemaDef<any, any, any>,
+export class SidekickNextDatabase<
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean,
-> extends InstantReactWebDatabase<Schema, UseDates> {
+> extends SidekickReactWebDatabase<Schema, UseDates> {
   public useSuspenseQuery = <Q extends ValidQuery<Q, Schema>>(
     q: Q,
     opts?: {

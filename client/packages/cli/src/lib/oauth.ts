@@ -1,7 +1,7 @@
 import { HttpBody, HttpClientResponse } from '@effect/platform';
 import { Effect, Schema } from 'effect';
 import { CurrentApp } from '../context/currentApp.ts';
-import { InstantHttpAuthed, withCommand } from './http.ts';
+import { SidekickHttpAuthed, withCommand } from './http.ts';
 import { validateRequired } from './ui.ts';
 import { UI } from '../ui/index.ts';
 import { BadArgsError } from '../errors.ts';
@@ -87,7 +87,7 @@ export const AppsAuthResponse = Schema.Struct({
 });
 
 export const getAppsAuth = Effect.fn(function* () {
-  const http = (yield* InstantHttpAuthed).pipe(withCommand('auth'));
+  const http = (yield* SidekickHttpAuthed).pipe(withCommand('auth'));
   const targetAppId = (yield* CurrentApp).appId;
 
   return yield* http
@@ -99,7 +99,7 @@ export const addOAuthProvider = Effect.fn(function* (params: {
   appId?: string;
   providerName: string;
 }) {
-  const http = (yield* InstantHttpAuthed).pipe(withCommand('auth'));
+  const http = (yield* SidekickHttpAuthed).pipe(withCommand('auth'));
   const targetAppId = params.appId ?? (yield* CurrentApp).appId;
 
   return yield* http
@@ -128,7 +128,7 @@ export const addOAuthClient = Effect.fn(function* (params: {
   meta?: unknown;
   useSharedCredentials?: boolean;
 }) {
-  const http = (yield* InstantHttpAuthed).pipe(withCommand('auth'));
+  const http = (yield* SidekickHttpAuthed).pipe(withCommand('auth'));
   const targetAppId = params.appId ?? (yield* CurrentApp).appId;
 
   return yield* http
@@ -160,7 +160,7 @@ export const updateOAuthClient = Effect.fn(function* (params: {
   meta?: unknown;
   useSharedCredentials?: boolean | null;
 }) {
-  const http = (yield* InstantHttpAuthed).pipe(withCommand('auth'));
+  const http = (yield* SidekickHttpAuthed).pipe(withCommand('auth'));
   const targetAppId = (yield* CurrentApp).appId;
 
   return yield* http
@@ -274,7 +274,7 @@ export const findClientByIdOrName = Effect.fn(function* (params: {
 });
 
 export const removeAuthorizedOrigin = Effect.fn(function* (originId: string) {
-  const http = (yield* InstantHttpAuthed).pipe(
+  const http = (yield* SidekickHttpAuthed).pipe(
     withCommand('auth origin delete'),
   );
   const { appId } = yield* CurrentApp;
@@ -292,7 +292,7 @@ export const addAuthorizedOrigin = Effect.fn(function* (params: {
   service: Schema.Schema.Type<typeof AuthorizedOriginService>;
   params: string[];
 }) {
-  const http = (yield* InstantHttpAuthed).pipe(withCommand('auth origin add'));
+  const http = (yield* SidekickHttpAuthed).pipe(withCommand('auth origin add'));
   const { appId } = yield* CurrentApp;
 
   return yield* http

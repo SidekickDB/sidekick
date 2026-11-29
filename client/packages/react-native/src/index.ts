@@ -6,7 +6,7 @@ import NetworkListener from './NetworkListener';
 import version from './version';
 import { streamConstructors } from './Streams';
 
-import { InstantReactAbstractDatabase } from '@sidekickdb/react-common';
+import { SidekickReactAbstractDatabase } from '@sidekickdb/react-common';
 
 import {
   i,
@@ -14,26 +14,26 @@ import {
   tx,
   lookup,
   // error
-  InstantAPIError,
-  setInstantWarningsEnabled,
+  SidekickAPIError,
+  setSidekickWarningsEnabled,
 
   // sync table enums
   SyncTableCallbackEventType,
 
   // types
-  createInstantRouteHandler,
+  createSidekickRouteHandler,
   type RoomSchemaShape,
-  type InstantQuery,
-  type InstantQueryResult,
-  type InstantSchema,
-  type InstantSchemaDatabase,
+  type SidekickQuery,
+  type SidekickQueryResult,
+  type SidekickSchema,
+  type SidekickSchemaDatabase,
   type ConnectionStatus,
   type BackwardsCompatibleSchema,
-  type IInstantDatabase,
+  type ISidekickDatabase,
   type Config,
   type Query,
   type QueryResponse,
-  type InstantObject,
+  type SidekickObject,
   type AuthState,
   type User,
 
@@ -47,14 +47,14 @@ import {
   type EntitiesDef,
   type EntitiesWithLinks,
   type EntityDef,
-  type InstantGraph,
-  type InstantUnknownSchemaDef,
+  type SidekickGraph,
+  type SidekickUnknownSchemaDef,
   type LinkAttrDef,
   type LinkDef,
   type LinksDef,
   type ResolveAttrs,
   type ValueTypes,
-  type InstantEntity,
+  type SidekickEntity,
   type ConfigWithSchema,
   type InstaQLEntity,
   type InstaQLResult,
@@ -66,11 +66,11 @@ import {
   type TopicOf,
   type RoomHandle,
   type CreateParams,
-  type InstantConfig,
-  type InstantSchemaDef,
-  type InstantUnknownSchema,
+  type SidekickConfig,
+  type SidekickSchemaDef,
+  type SidekickUnknownSchema,
   type TransactionChunk,
-  type InstantRules,
+  type SidekickRules,
   type UpdateParams,
   type LinkParams,
   type ValidQuery,
@@ -100,8 +100,8 @@ import {
   type StoreInterfaceStoreName,
   CreateReadStreamOpts,
   CreateWriteStreamOpts,
-  InstantWritableStream,
-  InstantReadableStream,
+  SidekickWritableStream,
+  SidekickReadableStream,
   type Logger,
 } from '@sidekickdb/core';
 
@@ -126,18 +126,18 @@ import {
  *  // To learn more: https://sidekickdb.co/docs/modeling-data
  */
 function init<
-  Schema extends InstantSchemaDef<any, any, any> = InstantUnknownSchema,
+  Schema extends SidekickSchemaDef<any, any, any> = SidekickUnknownSchema,
   UseDates extends boolean = false,
 >(
   // Allows config with missing `useDateObjects`, but keeps `UseDates`
-  // as a non-nullable in the InstantConfig type.
-  config: Omit<InstantConfig<Schema, UseDates>, 'useDateObjects'> & {
+  // as a non-nullable in the SidekickConfig type.
+  config: Omit<SidekickConfig<Schema, UseDates>, 'useDateObjects'> & {
     useDateObjects?: UseDates;
   },
-): InstantReactNativeDatabase<
+): SidekickReactNativeDatabase<
   Schema,
   UseDates,
-  InstantConfig<Schema, UseDates>
+  SidekickConfig<Schema, UseDates>
 > {
   const configStrict = {
     ReadableStream: streamConstructors.ReadableStream,
@@ -145,10 +145,10 @@ function init<
     ...config,
     useDateObjects: (config.useDateObjects ?? false) as UseDates,
   };
-  return new InstantReactNativeDatabase<
+  return new SidekickReactNativeDatabase<
     Schema,
     UseDates,
-    InstantConfig<Schema, UseDates>
+    SidekickConfig<Schema, UseDates>
   >(configStrict, {
     '@sidekickdb/react': version,
   });
@@ -170,14 +170,14 @@ function init<
  */
 const init_experimental = init;
 
-class InstantReactNativeDatabase<
-  Schema extends InstantSchemaDef<any, any, any>,
+class SidekickReactNativeDatabase<
+  Schema extends SidekickSchemaDef<any, any, any>,
   UseDates extends boolean,
-  Config extends InstantConfig<Schema, UseDates> = InstantConfig<
+  Config extends SidekickConfig<Schema, UseDates> = SidekickConfig<
     Schema,
     UseDates
   >,
-> extends InstantReactAbstractDatabase<Schema, UseDates, Config> {
+> extends SidekickReactAbstractDatabase<Schema, UseDates, Config> {
   static Store = Store;
   static NetworkListener = NetworkListener;
   static EventSourceImpl = EventSourceImpl;
@@ -190,12 +190,12 @@ export {
   tx,
   lookup,
   i,
-  createInstantRouteHandler,
-  InstantReactNativeDatabase,
+  createSidekickRouteHandler,
+  SidekickReactNativeDatabase,
 
   // error
-  InstantAPIError,
-  setInstantWarningsEnabled,
+  SidekickAPIError,
+  setSidekickWarningsEnabled,
 
   // sync table enums
   SyncTableCallbackEventType,
@@ -204,16 +204,16 @@ export {
   type Config,
   type Query,
   type QueryResponse,
-  type InstantObject,
+  type SidekickObject,
   type User,
   type AuthState,
   type ConnectionStatus,
-  type InstantQuery,
-  type InstantQueryResult,
-  type InstantSchema,
-  type InstantSchemaDatabase,
-  type IInstantDatabase,
-  type InstantEntity,
+  type SidekickQuery,
+  type SidekickQueryResult,
+  type SidekickSchema,
+  type SidekickSchemaDatabase,
+  type ISidekickDatabase,
+  type SidekickEntity,
   type RoomSchemaShape,
 
   // presence types
@@ -226,12 +226,12 @@ export {
   type EntitiesDef,
   type EntitiesWithLinks,
   type EntityDef,
-  type InstantGraph,
+  type SidekickGraph,
   type CreateParams,
   type LinkAttrDef,
-  type InstantConfig,
+  type SidekickConfig,
   type LinkDef,
-  type InstantUnknownSchemaDef,
+  type SidekickUnknownSchemaDef,
   type LinksDef,
   type RoomsOf,
   type RoomsDef,
@@ -244,10 +244,10 @@ export {
   type InstaQLEntity,
   type InstaQLResult,
   type InstaQLEntitySubquery,
-  type InstantSchemaDef,
-  type InstantUnknownSchema,
+  type SidekickSchemaDef,
+  type SidekickUnknownSchema,
   type BackwardsCompatibleSchema,
-  type InstantRules,
+  type SidekickRules,
   type UpdateParams,
   type LinkParams,
   type ValidQuery,
@@ -269,8 +269,8 @@ export {
   // stream types
   type CreateReadStreamOpts,
   type CreateWriteStreamOpts,
-  type InstantWritableStream,
-  type InstantReadableStream,
+  type SidekickWritableStream,
+  type SidekickReadableStream,
 
   // custom store
   StoreInterface,

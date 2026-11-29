@@ -179,9 +179,9 @@ const { app } = await api.createApp({ title: 'Great new app' });
 Create an app with permissions:
 
 ```ts
-import type { InstantRules } from '@sidekickdb/platform';
+import type { SidekickRules } from '@sidekickdb/platform';
 
-const perms: InstantRules = {
+const perms: SidekickRules = {
   $default: {
     allow: {
       $default: false,
@@ -251,9 +251,9 @@ Requires the `apps-write` scope.
 Update the permissions for an app by its id. This will completely replace the current set of permissions.
 
 ```ts
-import type { InstantRules } from '@sidekickdb/platform';
+import type { SidekickRules } from '@sidekickdb/platform';
 
-const perms: InstantRules = {
+const perms: SidekickRules = {
   $default: {
     allow: {
       $default: false,
@@ -413,13 +413,13 @@ console.log(
 console.log(generatePermsTypescriptFile(permsFromApi, '@sidekickdb/core'));
 ```
 
-Use `schemaTypescriptFileToInstantSchema` to recover an `InstantSchemaDef` from the typescript file:
+Use `schemaTypescriptFileToSidekickSchema` to recover an `SidekickSchemaDef` from the typescript file:
 
 ```ts
 import {
   i,
   generateSchemaTypescriptFile,
-  schemaTypescriptFileToInstantSchema,
+  schemaTypescriptFileToSidekickSchema,
 } from '@sidekickdb/platform';
 
 // Example schema
@@ -434,7 +434,7 @@ const schema = i.schema({
 // Example of the typescript file that was generated for a schema
 const code = generateTypescriptFile(null, schema, '@sidekickdb/core');
 
-const recoveredSchema = schemaTypescriptFileToInstantSchema(code);
+const recoveredSchema = schemaTypescriptFileToSidekickSchema(code);
 
 schema == recoveredSchema;
 ```

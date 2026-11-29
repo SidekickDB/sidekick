@@ -26,8 +26,8 @@ import { getRules, getSchema } from './utils/appConfig.js';
 import { printAppCreateResult } from './utils/printAppCreateResult.js';
 import { applyBackendConfig } from './backendConfig.js';
 import {
-  instantBackendOrigin,
-  instantDashOrigin,
+  sidekickBackendOrigin,
+  sidekickDashOrigin,
   missingBackendOriginMessage,
 } from './utils/fetch.js';
 
@@ -40,7 +40,7 @@ const main = async () => {
     renderTitle();
 
     // Fail before asking any questions: there is no default server.
-    if (!instantBackendOrigin) {
+    if (!sidekickBackendOrigin) {
       console.error(chalk.red(missingBackendOriginMessage));
       process.exit(1);
     }
@@ -55,12 +55,12 @@ const main = async () => {
 
   const projectDir = await scaffoldBase(project, appDir);
 
-  if (instantBackendOrigin) {
+  if (sidekickBackendOrigin) {
     applyBackendConfig(
       project.base,
       projectDir,
-      instantBackendOrigin,
-      instantDashOrigin ?? undefined,
+      sidekickBackendOrigin,
+      sidekickDashOrigin ?? undefined,
     );
   }
 
@@ -147,7 +147,7 @@ const main = async () => {
 
   To get started:
     1. ${getCodeColors(theme, 'cd ' + appDir)}
-    2. Create a new app on ${chalk.underline(instantDashOrigin ?? 'your SidekickDB dashboard')}
+    2. Create a new app on ${chalk.underline(sidekickDashOrigin ?? 'your SidekickDB dashboard')}
     3. Add your APP_ID to the .env file
     4. ${getCodeColors(theme, pkgManager + ` run ` + startScript)}
   `);

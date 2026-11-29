@@ -3,7 +3,7 @@ import { validateTransactions } from '../../src/transactionValidation.ts';
 import { lookup, tx as originalTx, TxChunk } from '../../src/instatx.ts';
 import id from '../../src/utils/id.ts';
 import { expect, test } from 'vitest';
-import { InstantSchemaDef } from '../../src';
+import { SidekickSchemaDef } from '../../src';
 
 const testSchema = i.schema({
   entities: {
@@ -68,7 +68,7 @@ const testSchema = i.schema({
 
 const beValid = (
   chunk: any,
-  schema: InstantSchemaDef<any, any, any> | null = testSchema,
+  schema: SidekickSchemaDef<any, any, any> | null = testSchema,
 ) => {
   expect(() => validateTransactions(chunk, schema ?? undefined)).not.toThrow();
   if (schema) {
@@ -78,7 +78,7 @@ const beValid = (
 
 const beWrong = (
   chunk: any,
-  schema: InstantSchemaDef<any, any, any> | null = testSchema,
+  schema: SidekickSchemaDef<any, any, any> | null = testSchema,
 ) => {
   expect(() => validateTransactions(chunk, schema ?? undefined)).toThrow();
 };

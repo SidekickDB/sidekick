@@ -11,7 +11,7 @@ import { useTicketSystem } from '@/lib/hooks/useTicketSystem';
 import { createInitializedContext } from '@/lib/createInitializedContext';
 import { TopBar } from './TopBar';
 import { useWorkspace } from '@/lib/hooks/useWorkspace';
-import { InstantApp } from '@/lib/types';
+import { SidekickApp } from '@/lib/types';
 import { useReadyRouter } from '../clientOnlyPage';
 import { useDarkMode } from './DarkModeToggle';
 import { Toaster } from '@sidekickdb/components';
@@ -87,7 +87,7 @@ export const { use: useFetchedDash, provider: DashFetchProvider } =
 
       const addNewAppOptimistically = (
         promise: Promise<any>,
-        app: InstantApp,
+        app: SidekickApp,
       ) => {
         if (currentWorkspaceId === 'personal') {
           dashResult.optimisticUpdate(promise, (draft) => ({

@@ -1,7 +1,7 @@
 // SidekickDB: a self-hosted dashboard does not lead people to actions the
 // server refuses.
 import { afterEach, expect, test, vi } from 'vitest';
-import type { InstantApp, OAuthServiceProvider } from '@/lib/types';
+import type { SidekickApp, OAuthServiceProvider } from '@/lib/types';
 import type { Role } from '@/pages/dash';
 import type { Workspace } from '@/lib/hooks/useWorkspace';
 
@@ -77,7 +77,7 @@ async function load(selfHosted: boolean) {
   const googleForm = () =>
     renderToStaticMarkup(
       <AddGoogleClientForm
-        app={{ id: 'app-1' } as InstantApp}
+        app={{ id: 'app-1' } as SidekickApp}
         provider={{ id: 'p-1' } as OAuthServiceProvider}
         onAddClient={() => {}}
         onCancel={() => {}}
@@ -96,7 +96,7 @@ async function load(selfHosted: boolean) {
             admin_token: 'token',
             members: [],
             invites: [],
-          } as unknown as InstantApp
+          } as unknown as SidekickApp
         }
         onDelete={() => {}}
         role={role}

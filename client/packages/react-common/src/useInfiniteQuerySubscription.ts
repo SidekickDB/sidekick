@@ -1,7 +1,7 @@
 import {
   type InfiniteQuerySubscription,
-  type InstantCoreDatabase,
-  type InstantSchemaDef,
+  type SidekickCoreDatabase,
+  type SidekickSchemaDef,
   type InstaQLOptions,
   InstaQLResponse,
   ValidQuery,
@@ -11,7 +11,7 @@ import {
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 
 export type InfiniteQueryResult<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean,
 > =
@@ -45,7 +45,7 @@ const defaultState = {
 };
 
 export function useInfiniteQuerySubscription<
-  Schema extends InstantSchemaDef<any, any, any>,
+  Schema extends SidekickSchemaDef<any, any, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean,
 >({
@@ -53,7 +53,7 @@ export function useInfiniteQuerySubscription<
   query,
   opts,
 }: {
-  core: InstantCoreDatabase<Schema, UseDates>;
+  core: SidekickCoreDatabase<Schema, UseDates>;
   query: Q | null;
   opts?: InstaQLOptions;
 }): InfiniteQueryResult<Schema, Q, UseDates> {

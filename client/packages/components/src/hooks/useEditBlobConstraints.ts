@@ -1,12 +1,12 @@
 import { useEffect, useState, useRef, useMemo } from 'react';
-import { CheckedDataType, InstantIndexingJob, SchemaAttr } from '../types';
+import { CheckedDataType, SidekickIndexingJob, SchemaAttr } from '../types';
 import { jobFetchLoop } from '../utils/indexingJobs';
 import { useExplorerProps } from '@lib/components/explorer';
 
 type JobConstraintTypes = 'require' | 'index' | 'unique' | 'type';
 
 export type PendingJob = {
-  jobType: InstantIndexingJob['job_type'];
+  jobType: SidekickIndexingJob['job_type'];
   checkedDataType?: CheckedDataType | null | undefined;
 };
 
@@ -32,7 +32,7 @@ export const useEditBlobConstraints = ({
   }>({});
 
   const [runningjobs, setRunningJobs] = useState<{
-    [jobType in JobConstraintTypes]?: InstantIndexingJob;
+    [jobType in JobConstraintTypes]?: SidekickIndexingJob;
   }>({});
 
   const [progress, setProgress] = useState<{ [jobType: string]: number }>({});

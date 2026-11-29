@@ -147,7 +147,7 @@ export async function POST(req: Request) {
     },
     onFinish: async () => {
       // Clear the active stream ID when done
-      await publisher.set(`instant-chat-stream:${chatId}:activeStreamId`, '');
+      await publisher.set(`sidekick-chat-stream:${chatId}:activeStreamId`, '');
     },
   });
 
@@ -157,7 +157,7 @@ export async function POST(req: Request) {
       // Store credentials so the reconnect endpoint can use them
       const config = { appId, adminToken, apiURI };
       await publisher.set(
-        `instant-chat-stream:${chatId}:config`,
+        `sidekick-chat-stream:${chatId}:config`,
         JSON.stringify(config),
       );
       const streamId = generateId();
@@ -165,7 +165,7 @@ export async function POST(req: Request) {
       await streamContext.createNewResumableStream(streamId, () => sseStream);
       // Store the active stream ID for this chat (for resume)
       await publisher.set(
-        `instant-chat-stream:${chatId}:activeStreamId`,
+        `sidekick-chat-stream:${chatId}:activeStreamId`,
         streamId,
       );
     },

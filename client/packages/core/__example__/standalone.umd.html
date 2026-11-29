@@ -11,7 +11,7 @@
     <script>
       const query = {};
 
-      const db = instant.init({
+      const db = sidekick.init({
         appId: new URL(location.href).searchParams.get("app_id"),
       });
 

@@ -21,8 +21,8 @@ import {
 } from '@sidekickdb/platform';
 
 import config from '@/lib/config';
-import { messageFromInstantError } from '@/lib/errors';
-import { InstantApp, InstantAppBackup, InstantIssue } from '@/lib/types';
+import { messageFromSidekickError } from '@/lib/errors';
+import { SidekickApp, SidekickAppBackup, SidekickIssue } from '@/lib/types';
 
 import { Button, Content, Dialog, SubsectionHeading } from '@/components/ui';
 
@@ -152,8 +152,8 @@ type DownloadDialogState =
 
 type DownloadItem = {
   id: string;
-  app: InstantApp;
-  backup: InstantAppBackup;
+  app: SidekickApp;
+  backup: SidekickAppBackup;
   token: string;
   open: boolean;
 };
@@ -164,7 +164,7 @@ type BackupDownloadsApi = {
   // Open (or focus) the download dialog for a backup. Safe to call from
   // anywhere under the provider — the download itself lives at the app root,
   // so it survives tab switches and route changes.
-  open: (app: InstantApp, backup: InstantAppBackup, token: string) => void;
+  open: (app: SidekickApp, backup: SidekickAppBackup, token: string) => void;
   // The single in-flight/finished download, so backup rows can label their own
   // button and disable the others while one is actively downloading.
   active: { id: string; status: DownloadStatus } | null;
@@ -210,7 +210,7 @@ export function BackupDownloadProvider({ children }: { children: ReactNode }) {
   // Stable identity so context consumers (backup rows) only re-render when the
   // active download itself changes, never from its progress ticks.
   const open = useCallback(
-    (app: InstantApp, backup: InstantAppBackup, token: string) => {
+    (app: SidekickApp, backup: SidekickAppBackup, token: string) => {
       const cur = itemRef.current;
       // Re-opening the active download's own row just resurfaces its dialog.
       if (cur && cur.id === backup.id) {
@@ -263,8 +263,8 @@ function DownloadInstance({
   onRequestClose,
   onDone,
 }: {
-  app: InstantApp;
-  backup: InstantAppBackup;
+  app: SidekickApp;
+  backup: SidekickAppBackup;
   token: string;
   open: boolean;
   onStatusChange: (status: DownloadStatus) => void;
@@ -377,7 +377,7 @@ function DownloadInstance({
         return;
       }
       const msg =
-        messageFromInstantError(e as InstantIssue) ||
+        messageFromSidekickError(e as SidekickIssue) ||
         (e instanceof Error ? e.message : null) ||
         'Failed to download backup.';
       setState((prev) => ({

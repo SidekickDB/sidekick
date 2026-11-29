@@ -38,7 +38,7 @@ import { jsonFetch } from '@/lib/fetch';
 import { successToast } from '@/lib/toast';
 import {
   AppsSubscriptionResponse,
-  InstantApp,
+  SidekickApp,
   SchemaNamespace,
 } from '@/lib/types';
 import { titleComparator } from '@/lib/app';
@@ -96,7 +96,7 @@ import {
 import { useExplorerState } from '@/lib/hooks/useExplorerState';
 
 // (XXX): we may want to expose this underlying type
-type InstantReactClient = ReturnType<typeof init>;
+type SidekickReactClient = ReturnType<typeof init>;
 
 export type Role = 'collaborator' | 'admin' | 'owner' | 'app-member';
 
@@ -233,7 +233,7 @@ function screenTab(screen: Screen, tab: string | null | undefined) {
   return tab && mainTabIndex.has(tab as MainTabId) ? tab : defaultTab;
 }
 
-const getInitialApp = (apps: InstantApp[], workspaceId: string) => {
+const getInitialApp = (apps: SidekickApp[], workspaceId: string) => {
   const firstApp = apps?.[0];
   if (!firstApp) return;
 
@@ -252,7 +252,7 @@ const roleIndexed: Role[] = ['collaborator', 'admin', 'owner'];
 
 export const getRole = (
   dataFromDash: ReturnType<typeof useFetchedDash>['data'],
-  app: InstantApp,
+  app: SidekickApp,
 ): Role => {
   if (dataFromDash.workspace.type === 'personal') {
     return app.user_app_role;
@@ -299,7 +299,7 @@ function Dashboard() {
   const [hideAppId, setHideAppId] = useLocalStorage('hide_app_id', false);
 
   const [connection, setConnection] = useState<{
-    db: InstantReactClient;
+    db: SidekickReactClient;
   } | null>(null);
 
   // backwards compatible routing
@@ -470,7 +470,7 @@ function Dashboard() {
       });
   }
 
-  async function onDeleteApp(app: InstantApp) {
+  async function onDeleteApp(app: SidekickApp) {
     successToast(
       // SidekickDB: only the self-hosted message; the other asked for upstream's Discord.
       `${app.title} is marked for deletion. We will remove all data in 24 hours. Contact your deployment administrator if you did not mean to do this.`,
@@ -772,7 +772,7 @@ export function HomeButton({
   );
 }
 
-function Home({ app, token }: { app: InstantApp; token: string }) {
+function Home({ app, token }: { app: SidekickApp; token: string }) {
   const { id: appId } = app;
   const posthog = usePostHog();
   const { stats, isLoading, error } = useAppConnectionStats(token, appId);
@@ -916,8 +916,8 @@ function DashboardContent({
   onDeleteApp,
   workspace,
 }: {
-  connection: { db: InstantReactClient };
-  app: InstantApp;
+  connection: { db: SidekickReactClient };
+  app: SidekickApp;
   appId: string;
   tab: string;
   role: Role;
@@ -925,7 +925,7 @@ function DashboardContent({
     q: { s: string; app?: string; t?: string },
     opts?: { cb?: () => void; trackClick?: boolean },
   ) => void;
-  onDeleteApp: (app: InstantApp) => void;
+  onDeleteApp: (app: SidekickApp) => void;
   workspace: Workspace;
 }) {
   // Subscribe to schema changes at the dashboard level
@@ -996,7 +996,7 @@ function ExplorerTab({
   appId,
   namespaces,
 }: {
-  db: InstantReactClient;
+  db: SidekickReactClient;
   appId: string;
   namespaces: SchemaNamespace[] | null;
 }) {
@@ -1028,7 +1028,7 @@ function AppCombobox({
   nav,
   tab,
 }: {
-  apps: InstantApp[];
+  apps: SidekickApp[];
   nav: (
     p: { s: string; t?: string; app?: string },
     opts?: { cb?: () => void; trackClick?: boolean },
@@ -1062,7 +1062,7 @@ function AppCombobox({
     <Combobox
       immediate={true}
       value={currentApp}
-      onChange={(app: InstantApp | null) => {
+      onChange={(app: SidekickApp | null) => {
         if (!app) {
           return;
         }
@@ -1085,7 +1085,7 @@ function AppCombobox({
             'pr-8 pl-3 text-sm/6',
             'ring-0 focus:outline-hidden data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-white/25',
           )}
-          displayValue={(app: InstantApp | null) => (app ? app.title : '')}
+          displayValue={(app: SidekickApp | null) => (app ? app.title : '')}
           onChange={(e) => setAppQuery(e.target.value)}
         />
         <ComboboxButton className="group absolute inset-y-0 right-0 px-2.5">
@@ -1156,7 +1156,7 @@ function Nav({
   tab,
   availableTabs,
 }: {
-  apps?: InstantApp[];
+  apps?: SidekickApp[];
   nav: (
     p: { s?: string; t?: string; app?: string },
     opts?: { cb?: () => void; trackClick?: boolean },

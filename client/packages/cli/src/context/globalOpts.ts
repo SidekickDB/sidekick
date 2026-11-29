@@ -2,7 +2,7 @@ import { Context, Layer } from 'effect';
 import { program } from '../program.ts';
 
 export class GlobalOpts extends Context.Tag(
-  'instant-cli/new/context/globalOpts',
+  'sidekick-cli/new/context/globalOpts',
 )<
   GlobalOpts,
   {

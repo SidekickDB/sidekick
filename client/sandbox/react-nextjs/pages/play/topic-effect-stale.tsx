@@ -1,4 +1,4 @@
-import { i, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { i, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import { useMemo, useState } from 'react';
 import EphemeralAppPage, {
   ResetButton,
@@ -30,7 +30,7 @@ function TopicEffectStalenessDemo({
   db,
   appId,
 }: {
-  db: InstantReactAbstractDatabase<Schema>;
+  db: SidekickReactAbstractDatabase<Schema>;
   appId: string;
 }) {
   const room = useMemo(() => db.room(ROOM_TYPE, ROOM_ID), [db]);

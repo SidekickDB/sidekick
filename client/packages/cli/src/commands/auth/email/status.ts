@@ -3,7 +3,7 @@ import chalk from 'chalk';
 import { Effect, Option, Schema } from 'effect';
 import { CurrentApp } from '../../../context/currentApp.ts';
 import type { authEmailStatusDef, OptsFromCommand } from '../../../index.ts';
-import { InstantHttpAuthed } from '../../../lib/http.ts';
+import { SidekickHttpAuthed } from '../../../lib/http.ts';
 import { HttpClientResponse } from '@effect/platform';
 import { getVerification } from '../../../lib/email.ts';
 
@@ -77,7 +77,7 @@ export const EmailTemplateSchema = Schema.Union(
 
 export const getEmailTemplateStatus = Effect.gen(function* () {
   const { appId } = yield* CurrentApp;
-  const http = yield* InstantHttpAuthed;
+  const http = yield* SidekickHttpAuthed;
 
   const app = yield* http
     .get(`/dash/apps/${appId}/email_status`)

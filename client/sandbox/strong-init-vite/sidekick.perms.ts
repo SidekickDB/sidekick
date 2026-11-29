@@ -1,6 +1,6 @@
 // Docs: https://sidekickdb.co/docs/permissions
 
-import { type InstantRules } from '@sidekickdb/react';
+import { type SidekickRules } from '@sidekickdb/react';
 
 const rules = {
   attrs: {
@@ -8,6 +8,6 @@ const rules = {
       create: 'false',
     },
   },
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;

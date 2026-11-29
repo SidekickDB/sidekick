@@ -13,7 +13,7 @@ Rate limits are configured in the `$rateLimits` key of your permissions. Each ra
 
 ```tsx {% showCopy=true %}
 // sidekick.perms.ts
-import type { InstantRules } from '@sidekickdb/react';
+import type { SidekickRules } from '@sidekickdb/react';
 
 const rules = {
   todos: {
@@ -34,7 +34,7 @@ const rules = {
       ],
     },
   },
-} satisfies InstantRules;
+} satisfies SidekickRules;
 
 export default rules;
 ```
@@ -243,7 +243,7 @@ When a rate limit is exceeded, SidekickDB returns an error with `type: "rate-lim
 }
 ```
 
-For transactions, the error is thrown as an `InstantAPIError`. You can catch it and show a message to the user:
+For transactions, the error is thrown as an `SidekickAPIError`. You can catch it and show a message to the user:
 
 ```js {% showCopy=true %}
 try {

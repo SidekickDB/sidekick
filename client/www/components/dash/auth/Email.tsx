@@ -2,7 +2,7 @@ import { useContext, useState, useEffect } from 'react';
 import config from '@/lib/config';
 import { jsonMutate } from '@/lib/fetch';
 import { TokenContext } from '@/lib/contexts';
-import { InstantApp } from '@/lib/types';
+import { SidekickApp } from '@/lib/types';
 import {
   ActionButton,
   Button,
@@ -14,7 +14,7 @@ import {
   TextInput,
   useDialog,
 } from '@/components/ui';
-import { displayInstantStandardError, useForm } from '@/lib/hooks/useForm';
+import { displaySidekickStandardError, useForm } from '@/lib/hooks/useForm';
 import { errorToast, successToast } from '@/lib/toast';
 import clsx from 'clsx';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid';
@@ -67,7 +67,7 @@ export const DEFAULT_MAGIC_CODE_SUBJECT = '{code} is your code for {app_title}';
 // are not. Shared by the editor preview and the auth landing summary.
 export function substituteSampleVars(
   template: string,
-  app: InstantApp,
+  app: SidekickApp,
   escape = false,
 ): string {
   const v = (raw: string) => (escape ? escapeHtml(raw) : raw);
@@ -85,7 +85,7 @@ export function Email({
   app,
   defaultSenderEmail,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   defaultSenderEmail: string;
 }) {
   const dashResponse = useFetchedDash();
@@ -144,7 +144,7 @@ export function Email({
           }
         },
         (errorRes) =>
-          displayInstantStandardError(errorRes, form, {
+          displaySidekickStandardError(errorRes, form, {
             'sender-email': 'senderEmail',
             'sender-name': 'from',
             body: 'bodyHtml',
@@ -184,13 +184,13 @@ export function Email({
 
   const senderInfo = verification.raw.data?.verification ?? null;
   const fullyVerified =
-    verification.postmarkVerified && verification.instantVerified;
+    verification.postmarkVerified && verification.sidekickVerified;
 
   const previewBody = substituteSampleVars(bodyValue, app, true);
   const previewSubject = substituteSampleVars(subjectValue, app);
   const previewFrom = fromValue || app.title;
 
-  const useInstantSender = () => {
+  const useSidekickSender = () => {
     setCustomSender(false);
     form.inputProps('senderEmail').onChange('');
   };
@@ -299,10 +299,10 @@ export function Email({
                         </span>
                         <StatusLabel
                           loading={verification.loading}
-                          verified={verification.instantVerified}
+                          verified={verification.sidekickVerified}
                         />
                       </div>
-                      {!verification.instantVerified ? (
+                      {!verification.sidekickVerified ? (
                         <SenderOtpVerification verification={verification} />
                       ) : null}
                     </div>
@@ -358,7 +358,7 @@ export function Email({
 
                 <button
                   type="button"
-                  onClick={useInstantSender}
+                  onClick={useSidekickSender}
                   className="self-start text-sm text-gray-500 hover:text-gray-700 dark:text-neutral-400 dark:hover:text-neutral-200"
                 >
                   Use the server's address instead
@@ -666,7 +666,7 @@ const EXPIRY_OPTIONS = [
   { label: '24 hours', value: 1440 },
 ];
 
-function MagicCodeExpirationSection({ app }: { app: InstantApp }) {
+function MagicCodeExpirationSection({ app }: { app: SidekickApp }) {
   const dashResponse = useFetchedDash();
   const token = useContext(TokenContext);
   const dialog = useDialog();

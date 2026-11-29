@@ -1,18 +1,18 @@
 import {
-  InstantAPIError,
+  SidekickAPIError,
   requireApiURI,
   version as coreVersion,
-  InstantRules,
-  InstantSchemaDef,
-  InstantUnknownSchema,
+  SidekickRules,
+  SidekickSchemaDef,
+  SidekickUnknownSchema,
   EntitiesDef,
   LinksDef,
   RoomsDef,
-  InstantDBAttr,
-  InstantDBIdent,
-  InstantDBCheckedDataType,
+  SidekickDBAttr,
+  SidekickDBIdent,
+  SidekickDBCheckedDataType,
   i,
-  InstantDBInferredType,
+  SidekickDBInferredType,
   DataAttrDef,
 } from '@sidekickdb/core';
 import { Webhooks, type WithAuth } from '@sidekickdb/webhooks';
@@ -24,9 +24,9 @@ import {
   attrRevName,
   collectSystemCatalogIdentNames,
   identName,
-  InstantAPIPlatformSchema,
-  InstantAPISchemaPlanStep,
-  InstantAPISchemaPushStep,
+  SidekickAPIPlatformSchema,
+  SidekickAPISchemaPlanStep,
+  SidekickAPISchemaPushStep,
   validateSchema,
 } from './schema.ts';
 import { ProgressPromise } from './ProgressPromise.ts';
@@ -61,11 +61,11 @@ type AppResponseJSON<Opts extends AppDataOpts | undefined> = Simplify<
     org_id: string | null;
     'admin-token'?: string;
   } & (NonNullable<Opts>['includePerms'] extends true
-    ? { perms: InstantRules }
+    ? { perms: SidekickRules }
     : {}) &
     (NonNullable<Opts>['includeSchema'] extends true
       ? {
-          schema: InstantAPIPlatformSchema;
+          schema: SidekickAPIPlatformSchema;
         }
       : {})
 >;
@@ -76,7 +76,7 @@ type OrgResponseJSON = {
   created_at: Date;
 };
 
-export type InstantAPIAppDetails<Opts extends AppDataOpts | undefined> =
+export type SidekickAPIAppDetails<Opts extends AppDataOpts | undefined> =
   Simplify<
     {
       id: string;
@@ -84,11 +84,11 @@ export type InstantAPIAppDetails<Opts extends AppDataOpts | undefined> =
       createdAt: Date;
       orgId: string | null;
     } & (NonNullable<Opts>['includePerms'] extends true
-      ? { perms: InstantRules }
+      ? { perms: SidekickRules }
       : {}) &
       (NonNullable<Opts>['includeSchema'] extends true
         ? {
-            schema: InstantSchemaDef<
+            schema: SidekickSchemaDef<
               EntitiesDef,
               LinksDef<EntitiesDef>,
               RoomsDef
@@ -97,132 +97,135 @@ export type InstantAPIAppDetails<Opts extends AppDataOpts | undefined> =
         : {})
   >;
 
-export type InstantAPIOrgDetails = {
+export type SidekickAPIOrgDetails = {
   id: string;
   title: string;
   createdAt: Date;
 };
 
-export type InstantAPIGetAppResponse<Opts extends AppDataOpts> = Simplify<{
-  app: InstantAPIAppDetails<Opts>;
+export type SidekickAPIGetAppResponse<Opts extends AppDataOpts> = Simplify<{
+  app: SidekickAPIAppDetails<Opts>;
 }>;
 
-export type InstantAPIListAppsResponse<Opts extends AppDataOpts | undefined> =
+export type SidekickAPIListAppsResponse<Opts extends AppDataOpts | undefined> =
   Simplify<{
-    apps: InstantAPIAppDetails<Opts>[];
+    apps: SidekickAPIAppDetails<Opts>[];
   }>;
 
-export type InstantAPIListOrgsResponse = {
-  orgs: InstantAPIOrgDetails[];
+export type SidekickAPIListOrgsResponse = {
+  orgs: SidekickAPIOrgDetails[];
 };
 
-export type InstantAPIGetAppSchemaResponse = {
-  schema: InstantSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
+export type SidekickAPIGetAppSchemaResponse = {
+  schema: SidekickSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
 };
 
-export type InstantAPIGetAppPermsResponse = { perms: InstantRules };
+export type SidekickAPIGetAppPermsResponse = { perms: SidekickRules };
 
-export type InstantAPICreateAppBody = {
+export type SidekickAPICreateAppBody = {
   title: string;
   schema?:
-    | InstantSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>
+    | SidekickSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>
     | null
     | undefined;
-  perms?: InstantRules | null | undefined;
+  perms?: SidekickRules | null | undefined;
   orgId?: string | null | undefined;
 };
 
-export type InstantAPICreateTemporaryAppBody = {
+export type SidekickAPICreateTemporaryAppBody = {
   title: string;
   schema?:
-    | InstantSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>
+    | SidekickSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>
     | null
     | undefined;
   rules?: {
-    code: InstantRules;
+    code: SidekickRules;
   } | null;
 };
 
-export type InstantAPICreateTemporaryAppResponse = {
+export type SidekickAPICreateTemporaryAppResponse = {
   app: Simplify<
-    InstantAPIAppDetails<{ includePerms: false; includeSchema: false }> & {
+    SidekickAPIAppDetails<{ includePerms: false; includeSchema: false }> & {
       adminToken: string;
     }
   >;
   expiresMs: number;
 };
 
-export type InstantAPICreateAppResponse = Simplify<{
-  app: InstantAPIAppDetails<{ includePerms: true; includeSchema: true }> & {
+export type SidekickAPICreateAppResponse = Simplify<{
+  app: SidekickAPIAppDetails<{ includePerms: true; includeSchema: true }> & {
     adminToken: string;
   };
 }>;
 
-export type InstantAPIUpdateAppBody = { title: string };
+export type SidekickAPIUpdateAppBody = { title: string };
 
-export type InstantAPIUpdateAppResponse = Simplify<{
-  app: InstantAPIAppDetails<{}>;
+export type SidekickAPIUpdateAppResponse = Simplify<{
+  app: SidekickAPIAppDetails<{}>;
 }>;
 
-export type InstantAPIDeleteAppResponse = Simplify<{
-  app: InstantAPIAppDetails<{}>;
+export type SidekickAPIDeleteAppResponse = Simplify<{
+  app: SidekickAPIAppDetails<{}>;
 }>;
 
-export type InstantAPISchemaPushBody =
+export type SidekickAPISchemaPushBody =
   | {
-      schema: InstantSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
+      schema: SidekickSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
       overwrite?: false;
     }
   | {
-      schema: InstantSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
+      schema: SidekickSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
       overwrite: true;
       renames?: RenameCommand[];
     };
 
-export type InstantAPIPushPermsBody = {
-  perms: InstantRules;
+export type SidekickAPIPushPermsBody = {
+  perms: SidekickRules;
 };
 
-export type InstantAPIPushPermsResponse = {
-  perms: InstantRules;
+export type SidekickAPIPushPermsResponse = {
+  perms: SidekickRules;
 };
 
-export type InstantAPITokenInfoResponse = {
+export type SidekickAPITokenInfoResponse = {
   expiresAt: Date;
   scopes: string;
   tokenType: 'Bearer';
 };
 
 export type PlanStep =
-  | ['add-attr', InstantDBAttr]
-  | ['update-attr', Partial<InstantDBAttr>]
-  | ['index', { 'attr-id': string; 'forward-identity': InstantDBIdent }]
-  | ['remove-index', { 'attr-id': string; 'forward-identity': InstantDBIdent }]
-  | ['unique', { 'attr-id': string; 'forward-identity': InstantDBIdent }]
-  | ['remove-unique', { 'attr-id': string; 'forward-identity': InstantDBIdent }]
-  | ['required', { 'attr-id': string; 'forward-identity': InstantDBIdent }]
+  | ['add-attr', SidekickDBAttr]
+  | ['update-attr', Partial<SidekickDBAttr>]
+  | ['index', { 'attr-id': string; 'forward-identity': SidekickDBIdent }]
+  | ['remove-index', { 'attr-id': string; 'forward-identity': SidekickDBIdent }]
+  | ['unique', { 'attr-id': string; 'forward-identity': SidekickDBIdent }]
+  | [
+      'remove-unique',
+      { 'attr-id': string; 'forward-identity': SidekickDBIdent },
+    ]
+  | ['required', { 'attr-id': string; 'forward-identity': SidekickDBIdent }]
   | [
       'remove-required',
-      { 'attr-id': string; 'forward-identity': InstantDBIdent },
+      { 'attr-id': string; 'forward-identity': SidekickDBIdent },
     ]
   | [
       'check-data-type',
       {
         'attr-id': string;
-        'forward-identity': InstantDBIdent;
-        'checked-data-type': InstantDBCheckedDataType;
+        'forward-identity': SidekickDBIdent;
+        'checked-data-type': SidekickDBCheckedDataType;
       },
     ]
   | [
       'remove-data-type',
-      { 'attr-id': string; 'forward-identity': InstantDBIdent },
+      { 'attr-id': string; 'forward-identity': SidekickDBIdent },
     ]
   | ['delete-attr', string];
 
 type PlanReponseJSON = {
-  'new-schema': InstantAPIPlatformSchema;
-  'current-schema': InstantAPIPlatformSchema;
-  'current-attrs': InstantDBAttr[];
+  'new-schema': SidekickAPIPlatformSchema;
+  'current-schema': SidekickAPIPlatformSchema;
+  'current-attrs': SidekickDBAttr[];
   steps: PlanStep[];
 };
 
@@ -262,7 +265,7 @@ type IndexingJobJSON = {
     | 'triple-too-large-error'
     | 'missing-required-error'
     | 'unexpected-error';
-  checked_data_type?: InstantDBCheckedDataType;
+  checked_data_type?: SidekickDBCheckedDataType;
   created_at: string;
   updated_at: string;
   done_at: string;
@@ -290,10 +293,14 @@ type SchemaPushResponseJSON = {
   steps: PushStep[];
 };
 
-export type InstantAPIPlanSchemaPushResponse = {
-  newSchema: InstantSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
-  currentSchema: InstantSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
-  steps: InstantAPISchemaPlanStep[];
+export type SidekickAPIPlanSchemaPushResponse = {
+  newSchema: SidekickSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
+  currentSchema: SidekickSchemaDef<
+    EntitiesDef,
+    LinksDef<EntitiesDef>,
+    RoomsDef
+  >;
+  steps: SidekickAPISchemaPlanStep[];
 };
 
 type InProgressStepsSummary = {
@@ -302,15 +309,15 @@ type InProgressStepsSummary = {
   inProgressCount: number;
   completedCount: number;
   errorCount: number;
-  steps: InstantAPISchemaPushStep[];
-  inProgressSteps: InstantAPISchemaPushStep[];
-  completedSteps: InstantAPISchemaPushStep[];
-  erroredSteps: InstantAPISchemaPushStep[];
+  steps: SidekickAPISchemaPushStep[];
+  inProgressSteps: SidekickAPISchemaPushStep[];
+  completedSteps: SidekickAPISchemaPushStep[];
+  erroredSteps: SidekickAPISchemaPushStep[];
 };
 
-export type InstantAPISchemaPushResponse = {
-  newSchema: InstantSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
-  steps: InstantAPISchemaPushStep[];
+export type SidekickAPISchemaPushResponse = {
+  newSchema: SidekickSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef>;
+  steps: SidekickAPISchemaPushStep[];
   summary: InProgressStepsSummary;
 };
 
@@ -334,11 +341,11 @@ async function jsonFetch<T>(
   try {
     const json = JSON.parse(body);
     return Promise.reject(
-      new InstantAPIError({ status: res.status, body: json }),
+      new SidekickAPIError({ status: res.status, body: json }),
     );
   } catch (_e) {
     return Promise.reject(
-      new InstantAPIError({
+      new SidekickAPIError({
         status: res.status,
         body: { type: undefined, message: body },
       }),
@@ -347,7 +354,7 @@ async function jsonFetch<T>(
 }
 
 function attrDefForType(
-  type: InstantDBCheckedDataType | InstantDBInferredType | 'any',
+  type: SidekickDBCheckedDataType | SidekickDBInferredType | 'any',
 ) {
   switch (type) {
     case 'string':
@@ -369,7 +376,7 @@ function attrDefForType(
   }
 }
 
-function apiSchemaAttrToDataAttrDef(attr: InstantDBAttr) {
+function apiSchemaAttrToDataAttrDef(attr: SidekickDBAttr) {
   const derivedType = deriveClientType(attr);
   let i: DataAttrDef<string, boolean, boolean> = attrDefForType(
     derivedType.type,
@@ -388,7 +395,7 @@ function apiSchemaAttrToDataAttrDef(attr: InstantDBAttr) {
 }
 
 function apiSchemaBlobToEntityDef(
-  attrs: InstantAPIPlatformSchema['blobs'][string],
+  attrs: SidekickAPIPlatformSchema['blobs'][string],
 ) {
   const defs: Record<string, DataAttrDef<string, boolean, boolean>> = {};
   for (const [label, attr] of sortedEntries(attrs)) {
@@ -400,12 +407,12 @@ function apiSchemaBlobToEntityDef(
   return i.entity(defs);
 }
 
-function apiSchemaAttrToLinkName(attr: InstantDBAttr): string {
+function apiSchemaAttrToLinkName(attr: SidekickDBAttr): string {
   const [, fe, flabel] = attr['forward-identity'];
   return `${fe}${capitalizeFirstLetter(flabel)}`;
 }
 
-function apiSchemaAttrToLinkDef(attr: InstantDBAttr) {
+function apiSchemaAttrToLinkDef(attr: SidekickDBAttr) {
   const [, fe, flabel] = attr['forward-identity'];
   const [, re, rlabel] = attr['reverse-identity']!;
   const [fhas, rhas] = rels[`${attr.cardinality}-${attr['unique?']}`];
@@ -431,9 +438,9 @@ function apiSchemaAttrToLinkDef(attr: InstantDBAttr) {
 }
 
 export function apiSchemaToAttrs(
-  apiSchema: InstantAPIPlatformSchema,
-): InstantDBAttr[] {
-  let res: InstantDBAttr[] = [];
+  apiSchema: SidekickAPIPlatformSchema,
+): SidekickDBAttr[] {
+  let res: SidekickDBAttr[] = [];
   for (const [_, attrs] of sortedEntries(apiSchema.blobs)) {
     Object.values(attrs).forEach((a) => {
       res.push(a);
@@ -445,9 +452,9 @@ export function apiSchemaToAttrs(
   return res;
 }
 
-export function apiSchemaToInstantSchemaDef(
-  apiSchema: InstantAPIPlatformSchema,
-): InstantSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef> {
+export function apiSchemaToSidekickSchemaDef(
+  apiSchema: SidekickAPIPlatformSchema,
+): SidekickSchemaDef<EntitiesDef, LinksDef<EntitiesDef>, RoomsDef> {
   const entities: EntitiesDef = {};
   for (const [etype, attrs] of sortedEntries(apiSchema.blobs)) {
     entities[etype] = apiSchemaBlobToEntityDef(attrs);
@@ -464,7 +471,7 @@ export function apiSchemaToInstantSchemaDef(
 
 function coerceApp<Opts extends AppDataOpts>(
   app: AppResponseJSON<Opts>,
-): InstantAPIAppDetails<Opts> {
+): SidekickAPIAppDetails<Opts> {
   const base = {
     id: app.id,
     title: app.title,
@@ -477,22 +484,22 @@ function coerceApp<Opts extends AppDataOpts>(
   // when the property exists. :contentReference[oaicite:0]{index=0}
   const permsPart = (
     'perms' in app ? { perms: app.perms } : {}
-  ) as InstantAPIAppDetails<Opts>;
+  ) as SidekickAPIAppDetails<Opts>;
 
   const schemaPart = (
     'schema' in app
       ? {
-          schema: apiSchemaToInstantSchemaDef(
-            app.schema as InstantAPIPlatformSchema,
+          schema: apiSchemaToSidekickSchemaDef(
+            app.schema as SidekickAPIPlatformSchema,
           ),
         }
       : {}
-  ) as InstantAPIAppDetails<Opts>;
+  ) as SidekickAPIAppDetails<Opts>;
 
   return { ...base, ...permsPart, ...schemaPart };
 }
 
-function coerceOrg(org: OrgResponseJSON): InstantAPIOrgDetails {
+function coerceOrg(org: OrgResponseJSON): SidekickAPIOrgDetails {
   return {
     id: org.id,
     title: org.title,
@@ -504,7 +511,7 @@ async function getApps<Opts extends AppDataOpts>(
   apiURI: string,
   token: string,
   opts?: Opts,
-): Promise<InstantAPIListAppsResponse<Opts>> {
+): Promise<SidekickAPIListAppsResponse<Opts>> {
   const url = new URL(`${apiURI}/superadmin/apps`);
   const include = [];
   if (opts?.includePerms) {
@@ -533,7 +540,7 @@ async function getApps<Opts extends AppDataOpts>(
 async function getOrgs(
   apiURI: string,
   token: string,
-): Promise<InstantAPIListOrgsResponse> {
+): Promise<SidekickAPIListOrgsResponse> {
   const url = new URL(`${apiURI}/superadmin/orgs`);
 
   const resp = await jsonFetch<{ orgs: OrgResponseJSON[] }>(url.toString(), {
@@ -551,7 +558,7 @@ async function getAppsForOrg<Opts extends AppDataOpts>(
   token: string,
   orgId: string,
   opts?: Opts,
-): Promise<InstantAPIListAppsResponse<Opts>> {
+): Promise<SidekickAPIListAppsResponse<Opts>> {
   const url = new URL(`${apiURI}/superadmin/orgs/${orgId}/apps`);
   const include = [];
   if (opts?.includePerms) {
@@ -581,9 +588,9 @@ async function getAppAPISchema(
   apiURI: string,
   token: string,
   appId: string,
-): Promise<InstantAPIPlatformSchema> {
+): Promise<SidekickAPIPlatformSchema> {
   const { schema: apiSchema } = await jsonFetch<{
-    schema: InstantAPIPlatformSchema;
+    schema: SidekickAPIPlatformSchema;
   }>(`${apiURI}/superadmin/apps/${appId}/schema`, {
     method: 'GET',
     headers: {
@@ -597,17 +604,17 @@ async function getAppSchema(
   apiURI: string,
   token: string,
   appId: string,
-): Promise<InstantAPIGetAppSchemaResponse> {
+): Promise<SidekickAPIGetAppSchemaResponse> {
   const apiSchema = await getAppAPISchema(apiURI, token, appId);
-  return { schema: apiSchemaToInstantSchemaDef(apiSchema) };
+  return { schema: apiSchemaToSidekickSchemaDef(apiSchema) };
 }
 
 async function getAppPerms(
   apiURI: string,
   token: string,
   appId: string,
-): Promise<InstantAPIGetAppPermsResponse> {
-  return await jsonFetch<InstantAPIGetAppPermsResponse>(
+): Promise<SidekickAPIGetAppPermsResponse> {
+  return await jsonFetch<SidekickAPIGetAppPermsResponse>(
     `${apiURI}/superadmin/apps/${appId}/perms`,
     {
       method: 'GET',
@@ -623,9 +630,9 @@ async function getApp<Opts extends AppDataOpts>(
   token: string,
   appId: string,
   opts?: Opts,
-): Promise<Simplify<InstantAPIGetAppResponse<Opts>>> {
-  let permsPromise: null | Promise<InstantAPIGetAppPermsResponse> = null;
-  let schemaPromise: null | Promise<InstantAPIGetAppSchemaResponse> = null;
+): Promise<Simplify<SidekickAPIGetAppResponse<Opts>>> {
+  let permsPromise: null | Promise<SidekickAPIGetAppPermsResponse> = null;
+  let schemaPromise: null | Promise<SidekickAPIGetAppSchemaResponse> = null;
   if (opts?.includePerms) {
     permsPromise = getAppPerms(apiURI, token, appId);
   }
@@ -644,15 +651,17 @@ async function getApp<Opts extends AppDataOpts>(
   );
 
   if (!permsPromise && !schemaPromise) {
-    const app = coerceApp(apiApp) as InstantAPIAppDetails<{}>;
-    return { app } as Simplify<InstantAPIGetAppResponse<Opts>>;
+    const app = coerceApp(apiApp) as SidekickAPIAppDetails<{}>;
+    return { app } as Simplify<SidekickAPIGetAppResponse<Opts>>;
   }
 
   const app = {
-    ...(coerceApp(apiApp) as unknown as Simplify<InstantAPIGetAppResponse<{}>>),
+    ...(coerceApp(apiApp) as unknown as Simplify<
+      SidekickAPIGetAppResponse<{}>
+    >),
     ...(permsPromise ? { perms: (await permsPromise).perms } : {}),
     ...(schemaPromise ? { schema: (await schemaPromise).schema } : {}),
-  } as unknown as InstantAPIAppDetails<Opts>;
+  } as unknown as SidekickAPIAppDetails<Opts>;
 
   return {
     app,
@@ -662,8 +671,8 @@ async function getApp<Opts extends AppDataOpts>(
 async function createApp(
   apiURI: string,
   token: string,
-  fields: InstantAPICreateAppBody,
-): Promise<InstantAPICreateAppResponse> {
+  fields: SidekickAPICreateAppBody,
+): Promise<SidekickAPICreateAppResponse> {
   const apiFields: any = fields;
   apiFields.org_id = fields.orgId;
 
@@ -690,8 +699,8 @@ async function createApp(
 
 async function createTemporaryApp(
   apiURI: string,
-  fields: InstantAPICreateTemporaryAppBody,
-): Promise<InstantAPICreateTemporaryAppResponse> {
+  fields: SidekickAPICreateTemporaryAppBody,
+): Promise<SidekickAPICreateTemporaryAppResponse> {
   const response = await jsonFetch<{ app: any; expires_ms: number }>(
     `${apiURI}/dash/apps/ephemeral`,
     {
@@ -716,8 +725,8 @@ async function updateApp(
   apiURI: string,
   token: string,
   appId: string,
-  fields: InstantAPIUpdateAppBody,
-): Promise<InstantAPIUpdateAppResponse> {
+  fields: SidekickAPIUpdateAppBody,
+): Promise<SidekickAPIUpdateAppResponse> {
   const { app } = await jsonFetch<{ app: AppResponseJSON<{}> }>(
     `${apiURI}/superadmin/apps/${appId}`,
     {
@@ -737,7 +746,7 @@ async function deleteApp(
   apiURI: string,
   token: string,
   appId: string,
-): Promise<InstantAPIDeleteAppResponse> {
+): Promise<SidekickAPIDeleteAppResponse> {
   const { app } = await jsonFetch<{ app: AppResponseJSON<{}> }>(
     `${apiURI}/superadmin/apps/${appId}`,
     {
@@ -753,8 +762,8 @@ async function deleteApp(
 
 function translatePlanStep(
   apiStep: PlanStep,
-  currentAttrs: InstantDBAttr[],
-): InstantAPISchemaPlanStep {
+  currentAttrs: SidekickDBAttr[],
+): SidekickAPISchemaPlanStep {
   const [stepType, stepParams] = apiStep;
 
   switch (stepType) {
@@ -770,7 +779,7 @@ function translatePlanStep(
       return { type: 'add-attr', friendlyDescription, attr };
     }
     case 'update-attr': {
-      const attr = stepParams as InstantDBAttr;
+      const attr = stepParams as SidekickDBAttr;
       return {
         type: 'update-attr',
         friendlyDescription: `Update attribute ${attrFwdName(attr)}.`,
@@ -865,19 +874,19 @@ function translatePlanStep(
 
 export function translatePlanSteps(
   apiSteps: PlanStep[],
-  currentAttrs: InstantDBAttr[],
-): InstantAPISchemaPlanStep[] {
+  currentAttrs: SidekickDBAttr[],
+): SidekickAPISchemaPlanStep[] {
   return apiSteps.map((step) => translatePlanStep(step, currentAttrs));
 }
 
 type PushObjOf<S extends PushStep> =
   // grab from the union the member whose discriminant matches S[0]
-  Extract<InstantAPISchemaPushStep, { type: S[0] }>;
+  Extract<SidekickAPISchemaPushStep, { type: S[0] }>;
 
 function translatePushStep<S extends PushStep>(
   apiStep: S,
   jobs: IndexingJobJSON[],
-  currentAttrs: InstantDBAttr[],
+  currentAttrs: SidekickDBAttr[],
 ): PushObjOf<S> {
   const [stepType, stepParams] = apiStep;
   if (
@@ -911,12 +920,12 @@ function translatePushStep<S extends PushStep>(
 function translatePushSteps(
   apiSteps: PushStep[],
   jobs: IndexingJobJSON[],
-  currentAttrs: InstantDBAttr[],
-): InstantAPISchemaPushStep[] {
+  currentAttrs: SidekickDBAttr[],
+): SidekickAPISchemaPushStep[] {
   return apiSteps.map((step) => translatePushStep(step, jobs, currentAttrs));
 }
 
-function shouldOverwrite(body: InstantAPISchemaPushBody) {
+function shouldOverwrite(body: SidekickAPISchemaPushBody) {
   if ('renames' in body && !body.overwrite) {
     throw new Error(
       'If you pass in `renames`, you _must_ pass in `overwrite: true`',
@@ -929,8 +938,8 @@ async function planSchemaPush(
   apiURI: string,
   token: string,
   appId: string,
-  body: InstantAPISchemaPushBody,
-): Promise<InstantAPIPlanSchemaPushResponse> {
+  body: SidekickAPISchemaPushBody,
+): Promise<SidekickAPIPlanSchemaPushResponse> {
   const resp = await jsonFetch<PlanReponseJSON>(
     `${apiURI}/superadmin/apps/${appId}/schema/push/plan`,
     {
@@ -948,8 +957,8 @@ async function planSchemaPush(
   );
   const currentAttrs = resp['current-attrs'];
   return {
-    newSchema: apiSchemaToInstantSchemaDef(resp['new-schema']),
-    currentSchema: apiSchemaToInstantSchemaDef(resp['current-schema']),
+    newSchema: apiSchemaToSidekickSchemaDef(resp['new-schema']),
+    currentSchema: apiSchemaToSidekickSchemaDef(resp['current-schema']),
     steps: translatePlanSteps(resp['steps'], currentAttrs),
   };
 }
@@ -958,11 +967,11 @@ async function planSchemaPushOverwriteInternal(
   apiURI: string,
   token: string,
   appId: string,
-  body: InstantAPISchemaPushBody,
+  body: SidekickAPISchemaPushBody,
 ) {
   const apiSchema = await getAppAPISchema(apiURI, token, appId);
 
-  const currentSchema = apiSchemaToInstantSchemaDef(apiSchema);
+  const currentSchema = apiSchemaToSidekickSchemaDef(apiSchema);
   const currentAttrs = apiSchemaToAttrs(apiSchema);
 
   const systemCatalogIdentNames = collectSystemCatalogIdentNames(currentAttrs);
@@ -996,8 +1005,8 @@ async function planSchemaPushOverwrite(
   apiURI: string,
   token: string,
   appId: string,
-  body: InstantAPISchemaPushBody,
-): Promise<InstantAPIPlanSchemaPushResponse> {
+  body: SidekickAPISchemaPushBody,
+): Promise<SidekickAPIPlanSchemaPushResponse> {
   const { currentSchema, steps } = await planSchemaPushOverwriteInternal(
     apiURI,
     token,
@@ -1085,7 +1094,7 @@ async function jobFetchLoop(
   return lastJobs;
 }
 
-type InstantBackgroundSchemaBaseJob = {
+type SidekickBackgroundSchemaBaseJob = {
   id: string;
   createdAt: Date;
   updatedAt: Date;
@@ -1113,60 +1122,60 @@ type InstantBackgroundSchemaBaseJob = {
   }[];
 };
 
-export interface InstantBackgroundSchemaRemoveDataTypeJob
-  extends InstantBackgroundSchemaBaseJob {
+export interface SidekickBackgroundSchemaRemoveDataTypeJob
+  extends SidekickBackgroundSchemaBaseJob {
   type: 'remove-data-type';
 }
 
-export interface InstantBackgroundSchemaCheckDataTypeJob
-  extends InstantBackgroundSchemaBaseJob {
+export interface SidekickBackgroundSchemaCheckDataTypeJob
+  extends SidekickBackgroundSchemaBaseJob {
   type: 'check-data-type';
-  checkedDataType: InstantDBCheckedDataType;
+  checkedDataType: SidekickDBCheckedDataType;
 }
 
-export interface InstantBackgroundSchemaAddIndexJob
-  extends InstantBackgroundSchemaBaseJob {
+export interface SidekickBackgroundSchemaAddIndexJob
+  extends SidekickBackgroundSchemaBaseJob {
   type: 'index';
 }
 
-export interface InstantBackgroundSchemaRemoveIndexJob
-  extends InstantBackgroundSchemaBaseJob {
+export interface SidekickBackgroundSchemaRemoveIndexJob
+  extends SidekickBackgroundSchemaBaseJob {
   type: 'remove-index';
 }
 
-export interface InstantBackgroundSchemaAddUniqueJob
-  extends InstantBackgroundSchemaBaseJob {
+export interface SidekickBackgroundSchemaAddUniqueJob
+  extends SidekickBackgroundSchemaBaseJob {
   type: 'unique';
   invalidUniqueValue?: any;
 }
 
-export interface InstantBackgroundSchemaRemoveUniqueJob
-  extends InstantBackgroundSchemaBaseJob {
+export interface SidekickBackgroundSchemaRemoveUniqueJob
+  extends SidekickBackgroundSchemaBaseJob {
   type: 'remove-unique';
 }
 
-export interface InstantBackgroundSchemaAddRequiredJob
-  extends InstantBackgroundSchemaBaseJob {
+export interface SidekickBackgroundSchemaAddRequiredJob
+  extends SidekickBackgroundSchemaBaseJob {
   type: 'required';
 }
 
-export interface InstantBackgroundSchemaRemoveRequiredJob
-  extends InstantBackgroundSchemaBaseJob {
+export interface SidekickBackgroundSchemaRemoveRequiredJob
+  extends SidekickBackgroundSchemaBaseJob {
   type: 'remove-required';
 }
 
-export type InstantBackgroundSchemaJob =
-  | InstantBackgroundSchemaRemoveDataTypeJob
-  | InstantBackgroundSchemaCheckDataTypeJob
-  | InstantBackgroundSchemaAddIndexJob
-  | InstantBackgroundSchemaRemoveIndexJob
-  | InstantBackgroundSchemaAddUniqueJob
-  | InstantBackgroundSchemaRemoveUniqueJob
-  | InstantBackgroundSchemaAddRequiredJob
-  | InstantBackgroundSchemaRemoveRequiredJob;
+export type SidekickBackgroundSchemaJob =
+  | SidekickBackgroundSchemaRemoveDataTypeJob
+  | SidekickBackgroundSchemaCheckDataTypeJob
+  | SidekickBackgroundSchemaAddIndexJob
+  | SidekickBackgroundSchemaRemoveIndexJob
+  | SidekickBackgroundSchemaAddUniqueJob
+  | SidekickBackgroundSchemaRemoveUniqueJob
+  | SidekickBackgroundSchemaAddRequiredJob
+  | SidekickBackgroundSchemaRemoveRequiredJob;
 
-function formatJob(job: IndexingJobJSON): InstantBackgroundSchemaJob {
-  const baseJob: InstantBackgroundSchemaBaseJob = {
+function formatJob(job: IndexingJobJSON): SidekickBackgroundSchemaJob {
+  const baseJob: SidekickBackgroundSchemaBaseJob = {
     id: job.id,
     createdAt: new Date(job.created_at),
     updatedAt: new Date(job.updated_at),
@@ -1209,7 +1218,7 @@ function formatJob(job: IndexingJobJSON): InstantBackgroundSchemaJob {
 }
 
 function stepSummary(
-  steps: InstantAPISchemaPushStep[],
+  steps: SidekickAPISchemaPushStep[],
 ): InProgressStepsSummary {
   const inProgress = steps.filter(
     (s) =>
@@ -1246,8 +1255,8 @@ function schemaPush(
   apiURI: string,
   token: string,
   appId: string,
-  body: InstantAPISchemaPushBody,
-): ProgressPromise<InProgressStepsSummary, InstantAPISchemaPushResponse> {
+  body: SidekickAPISchemaPushBody,
+): ProgressPromise<InProgressStepsSummary, SidekickAPISchemaPushResponse> {
   return new ProgressPromise(async (progress, resolve, reject) => {
     try {
       const currentAPISchema = await getAppAPISchema(apiURI, token, appId);
@@ -1304,8 +1313,8 @@ function schemaPushOverwrite(
   apiURI: string,
   token: string,
   appId: string,
-  body: InstantAPISchemaPushBody,
-): ProgressPromise<InProgressStepsSummary, InstantAPISchemaPushResponse> {
+  body: SidekickAPISchemaPushBody,
+): ProgressPromise<InProgressStepsSummary, SidekickAPISchemaPushResponse> {
   return new ProgressPromise(async (progress, resolve, reject) => {
     try {
       const { currentAttrs, txSteps } = await planSchemaPushOverwriteInternal(
@@ -1364,9 +1373,9 @@ async function pushPerms(
   apiURI: string,
   token: string,
   appId: string,
-  body: InstantAPIPushPermsBody,
-): Promise<InstantAPIPushPermsResponse> {
-  const result = await jsonFetch<{ rules: { code: InstantRules } }>(
+  body: SidekickAPIPushPermsBody,
+): Promise<SidekickAPIPushPermsResponse> {
+  const result = await jsonFetch<{ rules: { code: SidekickRules } }>(
     `${apiURI}/superadmin/apps/${appId}/perms`,
     {
       method: 'POST',
@@ -1384,7 +1393,7 @@ async function pushPerms(
 async function tokenInfo(
   apiURI: string,
   token: string,
-): Promise<InstantAPITokenInfoResponse> {
+): Promise<SidekickAPITokenInfoResponse> {
   const result = await jsonFetch<{
     expires_in: number;
     scopes: string;
@@ -1526,7 +1535,7 @@ export class PlatformApi {
         return await f(apiURI, token, ...restArgs);
       } catch (e) {
         if (
-          e instanceof InstantAPIError &&
+          e instanceof SidekickAPIError &&
           (e.status === 401 ||
             e.body?.type === 'record-expired' ||
             (e.body?.type === 'record-not-found' &&
@@ -1565,7 +1574,7 @@ export class PlatformApi {
   async getApp<Opts extends AppDataOpts>(
     appId: string,
     opts?: Opts,
-  ): Promise<InstantAPIGetAppResponse<Opts>> {
+  ): Promise<SidekickAPIGetAppResponse<Opts>> {
     return this.withRetry(getApp, [this.#apiURI, this.token(), appId, opts]);
   }
 
@@ -1585,7 +1594,7 @@ export class PlatformApi {
    */
   async getApps<Opts extends AppDataOpts>(
     opts?: Opts,
-  ): Promise<InstantAPIListAppsResponse<Opts>> {
+  ): Promise<SidekickAPIListAppsResponse<Opts>> {
     return this.withRetry(getApps, [this.#apiURI, this.token(), opts]);
   }
 
@@ -1598,7 +1607,7 @@ export class PlatformApi {
    *
    * @returns An array of orgs
    */
-  async getOrgs(): Promise<InstantAPIListOrgsResponse> {
+  async getOrgs(): Promise<SidekickAPIListOrgsResponse> {
     return this.withRetry(getOrgs, [this.#apiURI, this.token()]);
   }
 
@@ -1619,7 +1628,7 @@ export class PlatformApi {
   async getAppsForOrg<Opts extends AppDataOpts>(
     orgId: string,
     opts?: Opts,
-  ): Promise<InstantAPIListAppsResponse<Opts>> {
+  ): Promise<SidekickAPIListAppsResponse<Opts>> {
     return this.withRetry(getAppsForOrg, [
       this.#apiURI,
       this.token(),
@@ -1637,7 +1646,7 @@ export class PlatformApi {
    *
    * @param appId -- UUID of the app
    */
-  async getSchema(appId: string): Promise<InstantAPIGetAppSchemaResponse> {
+  async getSchema(appId: string): Promise<SidekickAPIGetAppSchemaResponse> {
     return this.withRetry(getAppSchema, [this.#apiURI, this.token(), appId]);
   }
 
@@ -1650,7 +1659,7 @@ export class PlatformApi {
    *
    * @param appId -- UUID of the app
    */
-  async getPerms(appId: string): Promise<InstantAPIGetAppPermsResponse> {
+  async getPerms(appId: string): Promise<SidekickAPIGetAppPermsResponse> {
     return this.withRetry(getAppPerms, [this.#apiURI, this.token(), appId]);
   }
 
@@ -1681,8 +1690,8 @@ export class PlatformApi {
    * @param fields.orgId -- Optional id of the org that the app will be placed in
    */
   async createApp(
-    fields: InstantAPICreateAppBody,
-  ): Promise<InstantAPICreateAppResponse> {
+    fields: SidekickAPICreateAppBody,
+  ): Promise<SidekickAPICreateAppResponse> {
     return this.withRetry(createApp, [this.#apiURI, this.token(), fields]);
   }
 
@@ -1708,7 +1717,7 @@ export class PlatformApi {
    * @param fields.schema -- Optional schema for the app
    * @param fields.perms -- Optional permissions for the app
    */
-  async createTemporaryApp(fields: InstantAPICreateTemporaryAppBody) {
+  async createTemporaryApp(fields: SidekickAPICreateTemporaryAppBody) {
     return createTemporaryApp(this.#apiURI, fields);
   }
 
@@ -1726,8 +1735,8 @@ export class PlatformApi {
    */
   async updateApp(
     appId: string,
-    fields: InstantAPIUpdateAppBody,
-  ): Promise<InstantAPIUpdateAppResponse> {
+    fields: SidekickAPIUpdateAppBody,
+  ): Promise<SidekickAPIUpdateAppResponse> {
     return this.withRetry(updateApp, [
       this.#apiURI,
       this.token(),
@@ -1745,7 +1754,7 @@ export class PlatformApi {
    *
    * @param appId -- UUID of the app
    */
-  async deleteApp(appId: string): Promise<InstantAPIDeleteAppResponse> {
+  async deleteApp(appId: string): Promise<SidekickAPIDeleteAppResponse> {
     return this.withRetry(deleteApp, [this.#apiURI, this.token(), appId]);
   }
 
@@ -1759,8 +1768,8 @@ export class PlatformApi {
    */
   async planSchemaPush(
     appId: string,
-    body: InstantAPISchemaPushBody,
-  ): Promise<InstantAPIPlanSchemaPushResponse> {
+    body: SidekickAPISchemaPushBody,
+  ): Promise<SidekickAPIPlanSchemaPushResponse> {
     const useOverwrite = shouldOverwrite(body);
     return this.withRetry(
       useOverwrite ? planSchemaPushOverwrite : planSchemaPush,
@@ -1796,8 +1805,8 @@ export class PlatformApi {
    */
   schemaPush(
     appId: string,
-    body: InstantAPISchemaPushBody,
-  ): ProgressPromise<InProgressStepsSummary, InstantAPISchemaPushResponse> {
+    body: SidekickAPISchemaPushBody,
+  ): ProgressPromise<InProgressStepsSummary, SidekickAPISchemaPushResponse> {
     if (!this.#auth) {
       throw new PlatformApiMissingAuthError();
     }
@@ -1846,15 +1855,15 @@ export class PlatformApi {
    */
   async pushPerms(
     appId: string,
-    body: InstantAPIPushPermsBody,
-  ): Promise<InstantAPIPushPermsResponse> {
+    body: SidekickAPIPushPermsBody,
+  ): Promise<SidekickAPIPushPermsResponse> {
     if (!this.#auth) {
       throw new PlatformApiMissingAuthError();
     }
     return this.withRetry(pushPerms, [this.#apiURI, this.token(), appId, body]);
   }
 
-  async tokenInfo(): Promise<InstantAPITokenInfoResponse> {
+  async tokenInfo(): Promise<SidekickAPITokenInfoResponse> {
     if (!this.#auth) {
       throw new PlatformApiMissingAuthError();
     }
@@ -1868,11 +1877,11 @@ export class PlatformApi {
    * calls are routed through {@link withRetry}, so an expired access token
    * is transparently refreshed.
    *
-   * Pass `schema` (e.g. from {@link apiSchemaToInstantSchemaDef}) for typed
+   * Pass `schema` (e.g. from {@link apiSchemaToSidekickSchemaDef}) for typed
    * handler records and typed `namespaces` on `manager.create`/`update`.
    */
   webhooks<
-    Schema extends InstantSchemaDef<any, any, any> = InstantUnknownSchema,
+    Schema extends SidekickSchemaDef<any, any, any> = SidekickUnknownSchema,
   >(appId: string, opts?: { schema?: Schema }): Webhooks<Schema> {
     const withAuth: WithAuth = (operation) =>
       this.withRetry(

@@ -2,10 +2,10 @@ import {
   AttrsDefs,
   CardinalityKind,
   EntityDef,
-  InstantDBAttr,
-  InstantDBCheckedDataType,
-  InstantDBInferredType,
-  InstantSchemaDef,
+  SidekickDBAttr,
+  SidekickDBCheckedDataType,
+  SidekickDBInferredType,
+  SidekickSchemaDef,
   LinksDef,
   RoomsDef,
 } from '@sidekickdb/core';
@@ -48,8 +48,8 @@ export function joinWithTrailingSep(
   return s;
 }
 
-export function deriveClientType(attr: InstantDBAttr): {
-  type: InstantDBCheckedDataType | InstantDBInferredType | 'any';
+export function deriveClientType(attr: SidekickDBAttr): {
+  type: SidekickDBCheckedDataType | SidekickDBInferredType | 'any';
   origin: 'checked' | 'inferred' | 'unknown';
 } {
   if (attr['checked-data-type']) {
@@ -70,7 +70,7 @@ export function formatKey(key: string) {
   // return `"${key}"`;
 }
 
-export type GenericSchemaDef = InstantSchemaDef<
+export type GenericSchemaDef = SidekickSchemaDef<
   Record<string, EntityDef<AttrsDefs, any, any>>,
   LinksDef<Record<string, EntityDef<AttrsDefs, any, any>>>,
   RoomsDef

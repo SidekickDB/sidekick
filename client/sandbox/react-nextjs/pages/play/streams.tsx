@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { i, init, InstantReactAbstractDatabase } from '@sidekickdb/react';
+import { i, init, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import { init as initAdmin } from '@sidekickdb/admin';
 import EphemeralAppPage from '../../components/EphemeralAppPage';
 import config from '../../config';
@@ -27,7 +27,7 @@ function Writer({
   setClientId,
   onStatusChange,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
   clientId: string;
   setClientId: (id: string) => void;
   onStatusChange?: (status: string) => void;
@@ -427,7 +427,7 @@ function Reader({
   defaultClientId,
   writerDone,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
   defaultClientId: string;
   writerDone?: boolean;
 }) {
@@ -605,7 +605,7 @@ function App({
   db,
   appId,
 }: {
-  db: InstantReactAbstractDatabase<typeof schema>;
+  db: SidekickReactAbstractDatabase<typeof schema>;
   appId: string;
 }) {
   const [clientId, setClientId] = useState(() => randomUUID());

@@ -4,7 +4,7 @@ import {
   HttpClientResponse,
 } from '@effect/platform';
 import {
-  apiSchemaToInstantSchemaDef,
+  apiSchemaToSidekickSchemaDef,
   buildAutoRenameSelector,
   collectSystemCatalogIdentNames,
   convertTxSteps,
@@ -20,7 +20,7 @@ import {
   resolveRenames,
   waitForIndexingJobsToFinish,
 } from '../old.js';
-import { getBaseUrl, InstantHttpAuthed, withCommand } from './http.ts';
+import { getBaseUrl, SidekickHttpAuthed, withCommand } from './http.ts';
 
 import boxen from 'boxen';
 import { GlobalOpts } from '../context/globalOpts.ts';
@@ -84,13 +84,22 @@ export const pushSchema = (
         message: `We couldn't find your ${chalk.yellow('`sidekick.schema.ts`')} file. Make sure it's in the root directory. (Hint: You can use an SIDEKICK_SCHEMA_FILE_PATH environment variable to specify it.)`,
       });
     }
-    if (localSchemaFile.schema?.constructor?.name !== 'InstantSchemaDef') {
+    // SidekickDB: a schema built with the @sidekickdb/* packages from before
+    // the rename has the old class name; say so instead of "couldn't find".
+    // Spelled in two parts so that the rename leaves it alone.
+    if (localSchemaFile.schema?.constructor?.name === 'Ins' + 'tantSchemaDef') {
+      return yield* SchemaValidationError.make({
+        message:
+          "Your project's @sidekickdb/* packages are older than this CLI. Upgrade the @sidekickdb/* packages to the same release as the CLI, then push again.",
+      });
+    }
+    if (localSchemaFile.schema?.constructor?.name !== 'SidekickSchemaDef') {
       return yield* SchemaValidationError.make({
         message: `We couldn't find your schema export.\nIn your ${chalk.yellow('`sidekick.schema.ts`')} file, make sure you ${chalk.green('`export default schema`')}`,
       });
     }
 
-    const http = yield* InstantHttpAuthed;
+    const http = yield* SidekickHttpAuthed;
     const { appId } = yield* CurrentApp;
     const res = yield* http
       .pipe(withCommand('push'))
@@ -102,7 +111,7 @@ export const pushSchema = (
 
     const currentAttrs = res['attrs'];
     const currentApiSchema = res['schema'];
-    const oldSchema = apiSchemaToInstantSchemaDef(currentApiSchema);
+    const oldSchema = apiSchemaToSidekickSchemaDef(currentApiSchema);
     const systemCatalogIdentNames =
       collectSystemCatalogIdentNames(currentAttrs);
 

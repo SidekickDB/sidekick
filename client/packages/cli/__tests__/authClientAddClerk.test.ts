@@ -3,7 +3,7 @@ import { Effect, Layer, Logger } from 'effect';
 import * as NodeContext from '@effect/platform-node/NodeContext';
 import { GlobalOpts } from '../src/context/globalOpts.ts';
 import { CurrentApp } from '../src/context/currentApp.ts';
-import { InstantHttpAuthed } from '../src/lib/http.ts';
+import { SidekickHttpAuthed } from '../src/lib/http.ts';
 
 // -- mocks --
 
@@ -73,7 +73,7 @@ const run = (flags: Map<string, string>, { yes }: { yes: boolean }) =>
         Layer.mergeAll(
           Layer.succeed(GlobalOpts, { yes }),
           Layer.succeed(CurrentApp, { appId: 'test-app', source: 'env' }),
-          Layer.succeed(InstantHttpAuthed, {} as any),
+          Layer.succeed(SidekickHttpAuthed, {} as any),
           // Provides FileSystem (required by the Apple handler).
           NodeContext.layer,
           Logger.replace(
@@ -111,10 +111,7 @@ beforeEach(() => {
 const webFlags = new Map([
   ['type', 'clerk'],
   ['name', 'clerk-web'],
-  [
-    'publishable-key',
-    'pk_test_Z3VpZGluZy1wZWdhc3VzLTkzLmNsZXJrLmFjY291bnRzLmRldiQ',
-  ],
+  ['publishable-key', 'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk'],
 ]);
 
 // -- --yes: build-up behavior --
@@ -158,8 +155,7 @@ describe('interactive prompts for each missing flag', () => {
   });
 
   test('missing --publishable-key → prompts for publishable key', async () => {
-    mockPromptReturn =
-      'pk_test_Z3VpZGluZy1wZWdhc3VzLTkzLmNsZXJrLmFjY291bnRzLmRldiQ';
+    mockPromptReturn = 'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk';
     await run(without(webFlags, 'publishable-key'), { yes: false });
     expect((prompts[0] as any).props.prompt).toMatch(
       /^Clerk publishable key.*https:\/\/dashboard\.clerk\.com/,
@@ -197,17 +193,16 @@ describe('success', () => {
     expect(addedClients[0]).toMatchObject({
       clientName: 'clerk-web',
       discoveryEndpoint:
-        'https://guiding-pegasus-93.clerk.accounts.dev/.well-known/openid-configuration',
+        'https://example-12.clerk.accounts.dev/.well-known/openid-configuration',
       meta: {
-        clerkPublishableKey:
-          'pk_test_Z3VpZGluZy1wZWdhc3VzLTkzLmNsZXJrLmFjY291bnRzLmRldiQ',
+        clerkPublishableKey: 'pk_test_ZXhhbXBsZS0xMi5jbGVyay5hY2NvdW50cy5kZXYk',
       },
     });
     const output = logs.join('\n');
     expect(output).toContain('Clerk OAuth client created: clerk-web');
     expect(output).toContain('ID: client-1');
     expect(output).toContain(
-      'Clerk Domain: https://guiding-pegasus-93.clerk.accounts.dev',
+      'Clerk Domain: https://example-12.clerk.accounts.dev',
     );
   });
 

@@ -144,7 +144,7 @@ export function useForm<Schema extends Record<string, any>>({
   };
 }
 
-export function displayInstantStandardError<T extends Record<string, any>>(
+export function displaySidekickStandardError<T extends Record<string, any>>(
   errorRes: any,
   form: Form<T>,
   apiDataTypeNameToFormFieldName: Record<string, string>,

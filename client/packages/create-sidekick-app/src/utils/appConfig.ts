@@ -1,7 +1,7 @@
 import fs from 'fs-extra';
 import {
   permsTypescriptFileToCode,
-  schemaTypescriptFileToInstantSchema,
+  schemaTypescriptFileToSidekickSchema,
 } from '@sidekickdb/platform';
 
 export function getRules(
@@ -18,11 +18,11 @@ export function getRules(
 
 export function getSchema(
   projectDir: string,
-): ReturnType<typeof schemaTypescriptFileToInstantSchema> | null {
+): ReturnType<typeof schemaTypescriptFileToSidekickSchema> | null {
   for (const path of ['src/sidekick.schema.ts', 'sidekick.schema.ts']) {
     try {
       const content = fs.readFileSync(`${projectDir}/${path}`, 'utf8');
-      return schemaTypescriptFileToInstantSchema(content, path);
+      return schemaTypescriptFileToSidekickSchema(content, path);
     } catch (_e) {}
   }
   return null;

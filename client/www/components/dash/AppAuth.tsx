@@ -16,7 +16,7 @@ import { useAuthedFetch } from '@/lib/auth';
 import {
   AppsAuthResponse,
   AuthorizedOrigin,
-  InstantApp,
+  SidekickApp,
   OAuthClient,
   OAuthServiceProvider,
 } from '@/lib/types';
@@ -40,8 +40,8 @@ import { FirebaseClient, AddFirebaseClientForm } from './auth/Firebase';
 import { addProvider, deleteClient } from './auth/shared';
 import { TokenContext } from '@/lib/contexts';
 import { errorToast } from '@/lib/toast';
-import { messageFromInstantError } from '@/lib/errors';
-import { InstantIssue } from '@sidekickdb/core';
+import { messageFromSidekickError } from '@/lib/errors';
+import { SidekickIssue } from '@sidekickdb/core';
 import { useReadyRouter } from '../clientOnlyPage';
 
 import Image from 'next/image';
@@ -229,7 +229,7 @@ function AddClientForm({
   onCancel,
 }: {
   providerType: ProviderType;
-  app: InstantApp;
+  app: SidekickApp;
   provider: OAuthServiceProvider | undefined;
   usedClientNames: Set<string>;
   onAddProvider: (provider: OAuthServiceProvider) => void;
@@ -315,7 +315,7 @@ function ClientItem({
   providerName,
   onUpdateClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   providerName: string;
   onUpdateClient: (client: OAuthClient) => void;
@@ -498,7 +498,7 @@ function ClientDetail({
   onUpdateClient,
   onDeleteClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   client: OAuthClient;
   providerName: string;
   onUpdateClient: (client: OAuthClient) => void;
@@ -535,7 +535,8 @@ function ClientDetail({
     } catch (e) {
       console.error(e);
       const msg =
-        messageFromInstantError(e as InstantIssue) || 'Error deleting client.';
+        messageFromSidekickError(e as SidekickIssue) ||
+        'Error deleting client.';
       errorToast(msg, { autoClose: 5000 });
     } finally {
       setIsDeleting(false);
@@ -613,7 +614,7 @@ function AddClientView({
   onAddProvider,
   onAddClient,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   providerType: ProviderType;
   providers: Record<string, OAuthServiceProvider>;
   usedClientNames: Set<string>;
@@ -640,7 +641,7 @@ function AddClientView({
       .catch((e) => {
         console.error(e);
         const msg =
-          messageFromInstantError(e as InstantIssue) ||
+          messageFromSidekickError(e as SidekickIssue) ||
           `There was an error setting up ${PROVIDER_CONFIG[providerType].label}.`;
         errorToast(msg, { autoClose: 5000 });
         router.push(authLandingHref(router));
@@ -707,7 +708,7 @@ function EmptyState({ onAddClient }: { onAddClient: () => void }) {
 export function AppAuth({
   app,
 }: {
-  app: InstantApp;
+  app: SidekickApp;
   nav: (p: { s: string; t?: string; app?: string }) => void;
 }) {
   const router = useReadyRouter();
