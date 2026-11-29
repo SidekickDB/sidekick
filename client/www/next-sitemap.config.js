@@ -23,7 +23,7 @@ module.exports = {
   },
 
   transform: async (config, path) => {
-    const exactPaths = ['/', '/privacy', '/terms', '/tutorial'];
+    const exactPaths = ['/', '/tutorial'];
 
     if (exactPaths.includes(path)) {
       return {

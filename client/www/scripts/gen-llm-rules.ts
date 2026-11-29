@@ -1,7 +1,7 @@
 /**
  * Script for generating LLM rule files.
  *
- * Reads instant-rules.md and writes it to the docs site, the
+ * Reads sidekick-rules.md and writes it to the docs site, the
  * create-sidekick-app template and the MCP server.
  *
  * Usage: pnpm exec tsx scripts/gen-llm-rules.ts
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const TEMPLATE_PATH = path.join(__dirname, '../lib/intern/instant-rules.md');
+const TEMPLATE_PATH = path.join(__dirname, '../lib/intern/sidekick-rules.md');
 const TARGETS = [
   path.join(__dirname, '../public/llm-rules/AGENTS.md'),
   path.join(
