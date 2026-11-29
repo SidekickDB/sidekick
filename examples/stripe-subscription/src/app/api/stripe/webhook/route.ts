@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
-        const userId = session.metadata?.instantUserId;
+        const userId = session.metadata?.sidekickUserId;
         if (userId) {
           await adminDb.transact(
             adminDb.tx.$users[userId].update({

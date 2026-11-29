@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
           break;
         }
 
-        const userId = session.metadata?.instantUserId;
+        const userId = session.metadata?.sidekickUserId;
         if (!userId) break;
 
         // Mark as processed in Stripe to prevent double-crediting

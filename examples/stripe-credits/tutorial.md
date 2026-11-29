@@ -160,7 +160,7 @@ export async function POST(request: NextRequest) {
   if (!customerId) {
     const customer = await stripe.customers.create({
       email: user.email || undefined,
-      metadata: { instantUserId: userId },
+      metadata: { sidekickUserId: userId },
     });
     customerId = customer.id;
     await adminDb.transact(
@@ -175,7 +175,7 @@ export async function POST(request: NextRequest) {
     line_items: [{ price: getPriceId(), quantity: 1 }],
     success_url: `${origin}/?success=true`,
     cancel_url: `${origin}/?canceled=true`,
-    metadata: { instantUserId: userId },
+    metadata: { sidekickUserId: userId },
   });
 
   return NextResponse.json({ url: session.url });
@@ -209,7 +209,7 @@ export async function POST(request: NextRequest) {
       // Idempotency check
       if (session.metadata?.creditsProcessed === "true") break;
 
-      const userId = session.metadata?.instantUserId;
+      const userId = session.metadata?.sidekickUserId;
       if (!userId) break;
 
       // Mark as processed
