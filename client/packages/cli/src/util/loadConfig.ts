@@ -81,8 +81,8 @@ export async function loadConfig<T>(
   opts: LoadConfigOptions<T>,
 ): Promise<LoadConfigResult<T>> {
   const projectInfo = await findProjectDir();
-  const needsAliases =
-    projectInfo?.type === 'deno' || projectInfo?.type === 'python';
+  // SidekickDB: Deno only, the Python SDK is removed.
+  const needsAliases = projectInfo?.type === 'deno';
 
   let res;
   if (needsAliases) {

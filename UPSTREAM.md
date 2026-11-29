@@ -252,7 +252,7 @@ services. SidekickDB releases only through its own two release workflows (PR
   `if: false && (<upstream condition>)`. PR #1 also disabled the `build` job's
   **Run tests** step (`dd309ff5`); PR #9 re-enabled it behind the network guard
   (next section).
-- `.github/workflows/python-publish.yml`, `publish-self-hosted-images.yml`,
+- `.github/workflows/publish-self-hosted-images.yml`,
   `sync-instant-skills.yml`: triggers commented out (only `workflow_dispatch`
   is left) and every job `if: false`.
 - Job-level `timeout-minutes` on the enabled Clojure and JS jobs (`9819d9de`).
@@ -758,7 +758,7 @@ Old names that stay on purpose (the allowlist and guards in
 - the `instant-cli` binary alias in `client/packages/cli/package.json`.
 
 Never renamed (excluded paths): `server/` (including `server/flags-config`),
-`self-hosting/`, `.github/`, `client/packages/python/`, `LICENSE.md`, `UPSTREAM.md`,
+`self-hosting/`, `.github/`, `LICENSE.md`, `UPSTREAM.md`,
 `scripts/upstream/`, lockfiles (pnpm
 regenerates `client/pnpm-lock.yaml`; the `examples/` lockfiles still resolve the
 published upstream packages and are left alone until `@sidekickdb/*` is
@@ -848,7 +848,7 @@ names, and the alias lives in one place per component:
   `src/util/instantConfig.ts` look for `sidekick.*` files first.
 
 Files the CLI creates keep the `instant.*` names, and a new `.env` gets the
-`INSTANT_*` names. The MCP server and the Python SDK have no aliases.
+`INSTANT_*` names. The MCP server has no aliases.
 
 **Resolving:** keep upstream's `INSTANT_*` name in the source and keep the
 lookup. When upstream adds a variable: on the server read it with
@@ -1161,30 +1161,29 @@ header is SidekickDB's too since PR #56 (next section).
 
 ### No Python starter
 
-SidekickDB releases no Python SDK. `create-sidekick-app` therefore does not
-offer or bundle the `python-script` starter, which installs Instant's
-`instantdb` package from PyPI:
+SidekickDB releases no Python SDK. `create-sidekick-app` therefore offers no
+Python starter; since the SDK and the starter are deleted (see "Removed:
+Python SDK"), the starter's code is gone too:
 
 - `client/packages/create-sidekick-app/src/cli.ts`: no `--python` option, flag
   mapping or menu entry.
-- `client/packages/create-sidekick-app/src/projectBase.ts`: the base is in
-  `unavailableProjectBases` and filtered out of `projectBases` and
-  `bundledProjectBases`. Its config entry and the Python handling in
-  `index.ts` and `backendConfig.ts` stay as upstream wrote them.
+- `client/packages/create-sidekick-app/src/projectBase.ts`: no Python base and
+  no Python backend config type; `index.ts` and `backendConfig.ts` have no
+  Python handling.
 - The Python docs page is deleted (see "Docs pages: SidekickDB name and
   links"); `client/www/app/docs/backend/page.md` says in one sentence that
   SidekickDB releases no Python SDK.
 
-**Resolving:** keep the list, the missing option and the backend sentence. Take
-upstream's changes to the Python handling as they are; it stays unreachable.
-If upstream adds another starter that installs a package SidekickDB does not
-release, add it to `unavailableProjectBases`.
+**Resolving:** keep the missing option, the missing Python base and handling,
+and the backend sentence; drop what upstream adds or changes for Python
+there. If upstream adds another starter that installs a package SidekickDB
+does not release, add it to `unavailableProjectBases`.
 
 ### Starters come with the package
 
 `create-sidekick-app` downloads no starter at run time:
 
-- `vercel-ai-sdk` is in `unavailableProjectBases` next to `python-script`
+- `vercel-ai-sdk` is in `unavailableProjectBases`
   (PR #58): not offered and not bundled. The starter is built on Instant's
   hosted services: without a model key it sends the user's prompt to
   `api.instantdb.com/examples/mma`, and its preview creates apps through the
@@ -1561,6 +1560,29 @@ essay, email or one of the deleted files: delete it on sight (`git rm`). In
 the edited files take upstream's other changes and keep the timeline, the
 video, the Essays links, the demo app claim and the `/pricing` redirect out.
 `git grep -n '_posts\|_emails' -- client/www` must print nothing.
+
+### Removed: Python SDK
+
+SidekickDB releases no Python SDK, and nothing in it installs Instant's
+`instantdb` package from PyPI. Deleted:
+
+- `.github/workflows/python.yml` and `.github/workflows/python-publish.yml`,
+  with their entries in `scripts/upstream/check.mjs` (`DISABLED_JOBS`,
+  `DISPATCH_ONLY`, `KNOWN_WORKFLOWS`).
+- `client/packages/cli/src/util/projectDir.ts`: no Python project type, so
+  a `pyproject.toml` no longer marks a project directory (also
+  `context/projectInfo.ts` and `util/loadConfig.ts`).
+- `client/packages/python/` (the SDK), with its exclusions in
+  `scripts/upstream/rename.mjs` (`EXCLUDED_DIRS` and the
+  `client/packages/*/package.json` patterns) and `check.mjs`.
+- `client/sandbox/admin-sdk-python/` (the SDK's manual integration tester).
+- `examples/python-script/` (the starter; see "No Python starter").
+
+**Resolving:** drop upstream's changes to these paths in a sync: keep the
+deleted files deleted (a modify/delete conflict: `git rm` them) and delete
+again whatever upstream adds under them. Take upstream's other changes to the
+CLI files above without the Python project type, and to `create-sidekick-app`
+without the Python base (see "No Python starter").
 
 ### Upstream sync tooling
 
