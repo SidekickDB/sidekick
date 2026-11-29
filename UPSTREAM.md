@@ -1094,6 +1094,12 @@ and take its other changes in the file.
   also leaves `/platform/oauth` alone. The server sends platform OAuth users
   to `/platform/oauth/start`, the consent page, and upstream's list sent it to
   `/dash`. Test `client/www/__tests__/self-hosted-redirects.test.ts`.
+- `client/www/pages/_devtool/index.tsx`: the devtool window is `h-screen`
+  instead of `h-full`, and the Sandbox tab's wrapper is `flex flex-col`.
+  `#__next` has only a minimum height, so the `h-full` chain had no height
+  and the Sandbox code editor stayed about four lines high in the devtool at
+  any window size. The dashboard's own Sandbox page is unchanged. Take
+  upstream's version if it gives the devtool Sandbox a height.
 - PR #63: team invites (`dash/routes.clj`, `team-member-invite-email` and
   `team-member-invite-send-post`) and app-transfer invites
   (`superadmin/routes.clj`, `transfer-app-invite-email` and
