@@ -10,7 +10,7 @@ import { InstantIssue } from '@/lib/types';
 import { useEffect, useRef, useState } from 'react';
 
 /*
-  This is the page an Instant user will see when a platform
+  This is the page a SidekickDB user will see when a platform
   OAuth app wants them to grant access to their account.
 */
 
@@ -27,7 +27,7 @@ function InvalidRedirect({
   return (
     <div className="flex h-full items-center justify-center p-4">
       <div className="flex max-w-sm flex-col gap-4">
-        {/* SidekickDB: plain-text name instead of Instant's logo. */}
+        {/* SidekickDB: plain-text name instead of upstream's logo. */}
         <span className="inline-flex items-center space-x-2">
           <span className="font-mono text-sm text-gray-400">SidekickDB</span>
         </span>
@@ -40,7 +40,7 @@ function InvalidRedirect({
           {instantError ? (
             <p className="border-l-4 pl-2">{instantError}</p>
           ) : null}
-          {/* SidekickDB: no link to Instant's Discord. */}
+          {/* SidekickDB: no link to upstream's Discord. */}
           <p>
             Please go back and try again, or contact your deployment
             administrator with details.
@@ -149,7 +149,7 @@ function OAuthForm({ redirectId }: { redirectId: string }) {
   return (
     <div className="flex h-full items-center justify-center p-4">
       <div className="flex max-w-sm flex-col gap-4">
-        {/* SidekickDB: plain-text name instead of Instant's logo. */}
+        {/* SidekickDB: plain-text name instead of upstream's logo. */}
         <span className="inline-flex items-center space-x-2">
           <span className="font-mono text-sm text-gray-400">SidekickDB</span>
         </span>

@@ -72,7 +72,7 @@ import {
 import { init } from '@sidekickdb/react';
 import { useEffect } from 'react';
 
-// Instant app
+// SidekickDB app
 const APP_ID = '__APP_ID__';
 
 const db = init({ apiURI: '__API_URI__', appId: APP_ID });
@@ -88,7 +88,7 @@ function ClerkSignedInComponent() {
     const idToken = await getToken();
 
     if (!idToken) {
-      // No jwt, can't sign in to instant
+      // No jwt, can't sign in to SidekickDB
       return;
     }
 

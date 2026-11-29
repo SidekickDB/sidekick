@@ -863,7 +863,7 @@ function InstantConfigSettings({ app }: { app: InstantApp }) {
       appId: app.id,
       apiURI: config.apiURI,
       websocketURI: config.websocketURI,
-      // @ts-expect-error Instant's dashboard uses the app admin token.
+      // @ts-expect-error The dashboard uses the app admin token.
       __adminToken: app.admin_token,
       disableValidation: true,
     });

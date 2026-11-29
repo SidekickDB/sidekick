@@ -37,7 +37,7 @@ const nextConfig = {
   },
   async redirects() {
     const standardRedirects = [
-      // SidekickDB: no redirects to Instant's docs and status hosts.
+      // SidekickDB: no redirects to upstream's docs and status hosts.
       // SidekickDB: no /pricing redirect; it led to an essay that is removed.
       // Redirect old search-param-based auth doc tabs to route segments
       ...[
@@ -67,7 +67,7 @@ const nextConfig = {
         destination: '/docs/auth/magic-codes/:platform',
       },
       // SidekickDB: no examples gallery, so no /examples?tab= redirect.
-      // SidekickDB: no /discord redirect to Instant's Discord.
+      // SidekickDB: no /discord redirect to upstream's Discord.
     ];
 
     if (process.env.NEXT_PUBLIC_SELF_HOSTED === 'true') {

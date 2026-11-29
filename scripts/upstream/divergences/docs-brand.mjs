@@ -11,7 +11,10 @@ export default {
     "hosted service against the server and write what a self-hosted server does, or drop it; " +
     "never invent a URL. using-llms: no hosted MCP server and no Instant skill; @sidekickdb/mcp is " +
     "unpublished, so keep the build-from-checkout steps and --api-url in the samples. Keep the " +
-    "'// Instant app' marker that Fence.jsx matches. Identifiers, file names, " +
+    "'// SidekickDB app' marker that Fence.jsx matches (the docs-app-marker rule in rename.mjs rewrites " +
+    "upstream's '// Instant app'). Project names in commands are sidekick-*, sample webhook URLs " +
+    "/api/sidekick-webhook, the using-llms MCP server key \"sidekickdb\"; a word \"instantly\" upstream " +
+    "adds is reworded (\"right away\"). Identifiers, file names, " +
     "environment variables and API names stay upstream's; header names are SidekickDB's (rename.mjs WIRE_RULES). Docs samples pass " +
     "apiURI: '__API_URI__' (Fence.jsx fills it in); give a sample upstream adds the same, docs-samples.test.ts " +
     "names any that lacks it. Links to files the dashboard serves (llms-full.txt) stay relative. " +

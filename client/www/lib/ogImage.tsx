@@ -28,7 +28,7 @@ export async function loadFonts() {
 }
 
 // SidekickDB: SidekickDB's mark (brand/mark-on-dark.svg and
-// brand/mark-on-light.svg) instead of Instant's.
+// brand/mark-on-light.svg) instead of upstream's.
 export function Logo({
   size = 64,
   color = '#3fd0b2',

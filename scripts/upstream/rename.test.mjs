@@ -863,6 +863,23 @@ test("links to upstream's repository get SidekickDB's in the docs-host paths", (
   assert.equal(norm("client/packages/react/src/a.ts", t), t);
 });
 
+test("the docs sample marker is SidekickDB's in the docs pages and Fence.jsx", () => {
+  for (const f of [
+    "client/www/app/docs/init/page.md",
+    "client/www/components/docs/Fence.jsx",
+  ]) {
+    assert.equal(norm(f, "// Instant app\n"), "// SidekickDB app\n", f);
+  }
+  assert.equal(
+    norm("client/www/components/x.tsx", "// Instant app\n"),
+    "// Instant app\n",
+  );
+  // Only the marker itself, not a longer word.
+  for (const t of ["// Instant apps\n", "// Instant app-wide\n"]) {
+    assert.equal(norm("client/www/app/docs/a/page.md", t), t, t);
+  }
+});
+
 test("host rules run before the path rules: one pass, stable", () => {
   const f = "client/www/components/x.tsx";
   for (const [t, want] of [
@@ -902,6 +919,8 @@ test("upstream GitHub links repo-link leaves alone are leftovers", () => {
     "https://github.com/instantdb/instant/issues\n",
     "https://github.com/instantdb/instant/pull/12\n",
     "git clone https://github.com/instantdb/instant-examples\n",
+    "https://github.com/instantdb\n",
+    "[org](https://github.com/InstantDB)\n",
   ]) {
     const out = norm(f, t);
     assert.deepEqual(

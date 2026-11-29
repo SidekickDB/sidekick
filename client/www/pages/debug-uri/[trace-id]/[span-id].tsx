@@ -136,7 +136,7 @@ function Page() {
       ) : (
         <p>We don't have any additional information about this error.</p>
       )}
-      {/* SidekickDB: no hosted-only link to Instant's Discord. */}
+      {/* SidekickDB: no hosted-only link to upstream's Discord. */}
 
       {traceId ? (
         <div className="w-96">

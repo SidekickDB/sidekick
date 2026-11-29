@@ -8,7 +8,7 @@ nextjs:
 For more serious projects where you need higher availability and point-in-time
 restores, we recommend starting with two backend servers and
 Aurora PostgreSQL. This setup is modelled on the architecture upstream describes
-for Instant Cloud and lets you scale the backend and database separately.
+for its hosted service and lets you scale the backend and database separately.
 
 The resources and instance types are up to you. The important parts are how the
 SidekickDB containers connect to PostgreSQL, object storage, and each other.

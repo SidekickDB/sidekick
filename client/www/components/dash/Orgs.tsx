@@ -1,4 +1,4 @@
-import config, { isSelfHosted, stripeKey } from '@/lib/config';
+import config, { stripeKey } from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
 import { jsonFetch } from '@/lib/fetch';
 import { useContext, useEffect, useState } from 'react';
@@ -10,10 +10,9 @@ import { InstantIssue } from '@sidekickdb/core';
 import { errorToast } from '@/lib/toast';
 import { useFetchedDash } from './MainDashLayout';
 
+// SidekickDB: only the self-hosted message; the other asked for upstream's Discord.
 function stripeErrorMessage() {
-  return isSelfHosted
-    ? 'Failed to connect w/ Stripe! Try again or contact your deployment administrator if this persists.'
-    : 'Failed to connect w/ Stripe! Try again or ping us on Discord if this persists.';
+  return 'Failed to connect w/ Stripe! Try again or contact your deployment administrator if this persists.';
 }
 
 function createOrg(token: string, params: { title: string }) {

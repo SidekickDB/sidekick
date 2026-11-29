@@ -27,13 +27,13 @@ associated with your SidekickDB account!
 After authenticating, run the following command to scaffold a new SidekickDB app.
 
 ```shell {% showCopy=true %}
-npx create-sidekick-app instant-demo
+npx create-sidekick-app sidekick-demo
 ```
 
 Run the dev server to see your new app in action!
 
 ```shell
-cd instant-demo
+cd sidekick-demo
 npm run dev
 ```
 

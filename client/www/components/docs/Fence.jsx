@@ -110,7 +110,7 @@ export function Fence({ children, language, showCopy, lineHighlight }) {
     .replaceAll('__DASH_URI__', dashURI)
     .trimEnd()
     .replace(
-      '// Instant app',
+      '// SidekickDB app',
       app
         ? `// ID for app: ${app.title}`
         : // SidekickDB: no hosted dashboard to link to.

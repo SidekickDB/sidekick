@@ -109,7 +109,7 @@ function createToggler(
   config: StrictDevtoolConfig,
   onClick: (this: HTMLButtonElement, ev: MouseEvent) => any,
 ) {
-  // SidekickDB: SidekickDB's mark (brand/mark.svg) instead of Instant's.
+  // SidekickDB: SidekickDB's mark (brand/mark.svg) instead of upstream's.
   const logoSVG = `
     <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <rect width="64" height="64" rx="14" fill="#0d1117"/>

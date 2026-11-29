@@ -866,6 +866,18 @@ On the server, `server/src/instant/util/env.clj` has only `getenv`
 (`System/getenv`). SidekickDB's own settings in `config.clj` are read through
 it so that tests can replace it; upstream's reads stay `System/getenv`.
 
+For now, a variable set under its old name (also behind a framework prefix) is
+named in a warning, never read and never logged with its value: by the server
+at startup (`server/src/instant/old_env_names.clj`, called from `-main` in
+`core.clj` before `config/init`), by the dashboard's start script in
+`client/Dockerfile.www`, and by the CLI (`src/util/oldEnvNames.ts`, called
+from `loadEnv.ts`, after `.env` is loaded). Compose does not pass an old name
+to the containers, so `self-hosting/README.md` ("Upgrading an existing
+deployment") has a command that prints the old names left in `.env`, tested by
+`scripts/self-hosting/old-names.test.mjs`. Each spells the old prefix so that
+the rename rule leaves it alone. All of it is removed once deployments run with
+only `SIDEKICK_*` names.
+
 The CLI's `instant.config`, `instant.schema`, `instant.perms` and
 `instant.email` files can be named `sidekick.*`, and the `sidekick.*` file wins
 when both exist: `src/util/findConfigCandidates.ts` (`withSidekickFileNames`)
@@ -1212,10 +1224,11 @@ does not release, add it to `unavailableProjectBases`.
 `create-sidekick-app` downloads no starter at run time:
 
 - `vercel-ai-sdk` is in `unavailableProjectBases`
-  (PR #58): not offered and not bundled. The starter is built on Instant's
-  hosted services: without a model key it sends the user's prompt to
-  `api.instantdb.com/examples/mma`, and its preview creates apps through the
-  platform API without a server URL. The example itself is unchanged.
+  (PR #58): not offered and not bundled. Its preview
+  (`refreshPreviewApp.ts` in the example) builds `new PlatformApi({})`
+  without `apiURI`, which throws `MissingApiURIError` on SidekickDB when the
+  module loads. The starter also needs a model key; it no longer has
+  pre-generated responses (see "Brand").
 - `client/packages/create-sidekick-app/src/projectBase.ts`: every offered base
   is `bundled: true`. Upstream bundles some and clones the rest from
   `instantdb/instant` when the tool runs.
@@ -1268,8 +1281,7 @@ project as SidekickDB:
   asks for an issue here instead of a message on upstream's Discord.
 - `client/packages/core/src/devtool.ts` (the devtool button), the icons in
   `client/www/public/img/icon/`, `client/www/lib/ogImage.tsx` (Open Graph
-  images, whose `brand` text defaults to "sidekickdb", also in
-  `app/opengraph-image.tsx`), the copy in
+  images), the copy in
   `client/sandbox/react-nextjs/components/EphemeralAppPage.tsx` and the
   diagram `client/www/public/readmes/compression.svg` show SidekickDB's square
   mark (`brand/mark.svg`, `brand/mark-on-light.svg`, `brand/mark-on-dark.svg`)
@@ -1369,6 +1381,39 @@ project as SidekickDB:
   `Backups.tsx`. Resolving: keep SidekickDB's text and give a string upstream
   adds to these pages the same treatment; keep SidekickDB's icon links in
   `metadata` and `FavIconMeta`.
+- `client/www/app/product/*/content.tsx` and the rest of the site's and the
+  dashboard's prose: product pages, landing components (`components/new-landing/`),
+  the tutorial, the labs demos, `components/marketingUi.tsx` (wordmark text
+  "sidekickdb", no "Engineered in San Francisco"), the footer copyright,
+  `lib/ogImage.tsx` (brand text "sidekickdb"), comments in `lib/cel.ts`,
+  `lib/errors.ts` and `lib/schema.tsx`, say "SidekickDB" for "Instant" and
+  "right away" or "immediate" for "instantly" and "instant". Claims that were
+  true only of upstream's hosted service are reworded: no server to run (the
+  database product page), no storage to configure (storage), LLMs trained on
+  the product (`BuiltForAI.tsx`), signing up in the tutorial (which now names the CLI's server variables), and the free
+  tier section, which now says open source on your own servers. The landing
+  page has no backers, press or testimonials (`SocialProof.tsx`,
+  `StartupShowcase.tsx`, `FirebaseTestimonial.tsx` and their images deleted). The docs pages use
+  sidekick-* project names, `/api/sidekick-webhook` sample URLs and the MCP key
+  "sidekickdb"; the React Native page has no videos made for InstantDB and the
+  storage page no link to a third-party example repository. The
+  hosted-only "ping us on Discord" messages (`Billing.tsx`, `Orgs.tsx`,
+  `OrgBilling.tsx`, `Perms.tsx`, `auth/Clerk.tsx`, `pages/dash/index.tsx`) are
+  dropped for the self-hosted text. Default hosts: a dashboard build that is not
+  self-hosted uses the local server (`lib/config.ts`, no staging host), the
+  backup download command always names the API URI (`Backups.tsx`, built by
+  `lib/backupDownloadCommand.ts` with `SIDEKICK_CLI_API_URI`), the
+  sandbox `config.ts` files have no `prodBackend` switch, and the AI SDK starter
+  (`examples/vercel-ai-sdk`) has no pre-generated responses from upstream's
+  server and asks for the key of the chosen model's provider before it saves
+  the chat. `lib/getGithubStars.ts` and `instantRepo`
+  were unused and are deleted. `SidekickDB:` comments name upstream as
+  "upstream", not by name. Resolving: prose is edited by hand, not by a rule:
+  when upstream edits one of these sentences, take its change and say
+  "SidekickDB" again; a new sentence naming Instant gets the same treatment,
+  and a new testimonial, press link or third-party tutorial about Instant is
+  left out. Identifiers, storage keys, environment variables and headers stay
+  upstream's here.
 - `CONTRIBUTING.md`: SidekickDB's own; upstream has none. It names upstream
   only as "upstream", like `SECURITY.md`.
 - PR #61: what `sidekick-cli` and `create-sidekick-app` print.
@@ -1530,8 +1575,10 @@ chrome present the product as SidekickDB.
 - Chrome: `app/docs/layout.tsx` adds " - SidekickDB Docs" to every docs tab
   title; the text logo in `components/docs/Logo.jsx` says SidekickDB; the
   hidden LLM link list in `components/docs/Layout.jsx` names SidekickDB and
-  links to `https://sidekickdb.co` with the docs path; the `// Instant app`
-  marker in samples still matches in `components/docs/Fence.jsx`, which shows
+  links to `https://sidekickdb.co` with the docs path; the `// SidekickDB app`
+  marker in samples matches in `components/docs/Fence.jsx` (the `docs-app-marker`
+  rule in `scripts/upstream/rename.mjs` rewrites upstream's `// Instant app` in
+  `client/www/app/docs/` and `Fence.jsx`), which shows
   "Get your APP_ID from your dashboard" without a link when no app is picked;
   navigation titles in `data/docsNavigation.js` say SidekickDB ("Migrate from
   Instant Cloud" names upstream's service and stays); the dead

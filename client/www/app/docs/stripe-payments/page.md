@@ -16,7 +16,7 @@ All three patterns share the same core idea: **Stripe handles payment, SidekickD
 handles data and access control.** When a
 payment completes, Stripe's webhook writes to SidekickDB via the
 [Admin SDK](/docs/backend), and any queries on the client get updated
-instantly.
+right away.
 
 ### One-off purchase
 
@@ -75,4 +75,4 @@ Users buy packs of 10 credits for $2. It's a pay-per-use model with real-time ba
    atomically deducts a credit and creates the result in a single
    transaction
 5. SidekickDB's real-time subscriptions keep the credit balance and history
-   updated in the UI instantly
+   updated in the UI right away

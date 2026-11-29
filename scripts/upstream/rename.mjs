@@ -591,6 +591,16 @@ const COMMON_RULES = [
     only: isDocsHostPath,
   },
   {
+    id: "docs-app-marker",
+    // The marker in docs code samples that Fence.jsx replaces with the app's
+    // ID line.
+    re: /\/\/ Instant app(?![\w-])/g,
+    to: "// SidekickDB app",
+    only: (file) =>
+      file.startsWith("client/www/app/docs/") ||
+      file === "client/www/components/docs/Fence.jsx",
+  },
+  {
     id: "repo-link",
     // Links to upstream's repository, its tree and its files point at
     // SidekickDB's, in the same paths as "docs-host". Links to upstream's
@@ -738,6 +748,7 @@ const TRIGGER = new RegExp(
     "instantdb",
     "instant-cli",
     "instant-app",
+    "// Instant app",
     "INSTANT_",
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
   ].join("|"),
@@ -979,7 +990,7 @@ const LEFTOVER_CHECKS = [
     // A link to upstream's GitHub organization that "repo-link" does not
     // rewrite (a pull request, an issue, a commit list, .git, http://, a
     // bare or differently cased host, another repository).
-    re: /(?:https?:\/\/)?(?:www\.)?github\.com\/instantdb\/[^\s)"'`<>\]]*/gi,
+    re: /(?:https?:\/\/)?(?:www\.)?github\.com\/instantdb(?![\w-])[^\s)"'`<>\]]*/gi,
     unmasked: true,
     test: (_m, file) => isDocsHostPath(file),
     hint: () =>
@@ -1015,7 +1026,7 @@ export function scanLeftovers(file, text) {
   }
   splitLines(text).forEach((line, i) => {
     if (
-      !/instantdb|instant-cli|instant-app|github\.com\/instantdb/i.test(line) &&
+      !/instantdb|instant-cli|instant-app/i.test(line) &&
       !WIRE_TRIGGER.test(line)
     )
       return;

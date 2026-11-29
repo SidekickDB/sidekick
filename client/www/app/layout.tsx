@@ -8,7 +8,7 @@ import { googleAnalyticsId, isSelfHosted } from '@/lib/config';
 
 const isDev = process.env.NODE_ENV === 'development';
 
-// SidekickDB: metadataBase no longer falls back to Instant's site (unset
+// SidekickDB: metadataBase no longer falls back to upstream's site (unset
 // outside Vercel and dev, as in the self-hosted image), the name is SidekickDB,
 // and the icons are SidekickDB's mark (brand/mark.svg), linked by the names
 // that exist in public/img/icon.

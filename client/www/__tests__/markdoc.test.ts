@@ -92,11 +92,11 @@ test('converts blank-link tags to markdown links', () => {
 title: Test
 ---
 
-From the {% blank-link href="/dash?s=main&t=auth" label="Auth" /%} tab on the Instant dashboard.`;
+From the {% blank-link href="/dash?s=main&t=auth" label="Auth" /%} tab on the SidekickDB dashboard.`;
 
   const result = transformContent(input);
   expect(result).toContain(
-    'From the [Auth](/dash?s=main&t=auth) tab on the Instant dashboard.',
+    'From the [Auth](/dash?s=main&t=auth) tab on the SidekickDB dashboard.',
   );
   expect(result).not.toContain('blank-link');
 });
