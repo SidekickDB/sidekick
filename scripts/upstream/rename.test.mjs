@@ -223,8 +223,84 @@ test("path rules: files under an old path move to the new one", () => {
   assert.ok(isMoveTarget("client/packages/create-sidekick-app/package.json"));
   assert.ok(!isMoveTarget("client/packages/cli/package.json"));
   // No rule moves a file to a place another rule moves away from.
-  for (const r of PATH_RENAMES)
+  for (const r of PATH_RENAMES.filter((r) => !r.match))
     assert.equal(movedFrom(r.to), null, `${r.from} -> ${r.to}`);
+});
+
+test("path rules: the CLI's config files get sidekick.* names", () => {
+  for (const [from, to] of [
+    ["examples/vite-react/src/instant.schema.ts", "examples/vite-react/src/sidekick.schema.ts"],
+    ["examples/expo/instant.perms.ts", "examples/expo/sidekick.perms.ts"],
+    ["client/sandbox/strong-init-vite/instant.schema.v2.ts", "client/sandbox/strong-init-vite/sidekick.schema.v2.ts"],
+    ["client/packages/mcp/src/db/instant.email.tsx", "client/packages/mcp/src/db/sidekick.email.tsx"],
+    ["client/www/instant.config.json", "client/www/sidekick.config.json"],
+    // After the prefix rule of the same path.
+    [
+      "client/packages/create-instant-app/template/instant.schema.ts",
+      "client/packages/create-sidekick-app/template/sidekick.schema.ts",
+    ],
+  ]) {
+    assert.equal(renamePath(from), to, from);
+    assert.ok(movedFrom(from), from);
+    assert.equal(movedFrom(to), null, to);
+  }
+  // A file rule does not make a directory a move target.
+  assert.ok(!isMoveTarget("examples/vite-react/src/sidekick.schema.ts"));
+  for (const f of [
+    // The server's own files are not the CLI's.
+    "server/flags-config/instant.schema.ts",
+    "examples/a/src/instant.schema",
+    "examples/a/src/my-instant.schema.ts",
+    "examples/a/instant.schema/index.ts",
+    "examples/a/src/instant.ts",
+  ]) {
+    assert.equal(renamePath(f), f, f);
+    assert.equal(movedFrom(f), null, f);
+  }
+});
+
+test("config files: references get the new names", () => {
+  const cases = [
+    ['import schema from "../instant.schema";', 'import schema from "../sidekick.schema";'],
+    ["import type { AppSchema } from '@/instant.schema.ts';", "import type { AppSchema } from '@/sidekick.schema.ts';"],
+    ["Edit `instant.perms.ts`, then push.", "Edit `sidekick.perms.ts`, then push."],
+    ["  files: 'app/instant.email',", "  files: 'app/sidekick.email',"],
+    ["path.join(dir, 'instant.config.ts')", "path.join(dir, 'sidekick.config.ts')"],
+    ["findPathsRecursive('src', 3, 'instant.schema');", "findPathsRecursive('src', 3, 'sidekick.schema');"],
+    // Not a config file name.
+    ["my-instant.email instant.schemas window.instant.config", "my-instant.email instant.schemas window.instant.config"],
+    // A link that repo-link moves to SidekickDB's repository.
+    [
+      "https://github.com/instantdb/instant/blob/main/examples/x/instant.schema.ts",
+      "https://github.com/SidekickDB/sidekick/blob/main/examples/x/sidekick.schema.ts",
+    ],
+  ];
+  for (const [from, to] of cases)
+    assert.equal(norm("examples/a/src/db.ts", `${from}\n`), `${to}\n`, from);
+  // A link left on Instant's repository names Instant's file.
+  const link =
+    "https://github.com/instantdb/instant/blob/main/examples/x/instant.schema.ts\n";
+  assert.equal(norm("client/packages/core/src/a.ts", link), link);
+  // Not in excluded paths: the server's instant.config is a namespace.
+  const ns = "(ns instant.config)\n";
+  assert.equal(normalizeText("server/src/instant/config.clj", ns).text, ns);
+});
+
+test("test data: addresses at Instant's domain use example.com", () => {
+  assert.equal(
+    norm(
+      "client/packages/core/__tests__/src/a.test.ts",
+      "lookup('email', 'stopa@instantdb.com'), 'a.b+c@instantdb.com'\n",
+    ),
+    "lookup('email', 'stopa@example.com'), 'a.b+c@example.com'\n",
+  );
+  // Only in the packages; hosts are not addresses.
+  const t = "'stopa@instantdb.com' https://api.instantdb.com\n";
+  assert.equal(norm("client/www/a.ts", t), t);
+  assert.equal(
+    norm("client/packages/core/src/a.ts", "https://api.instantdb.com\n"),
+    "https://api.instantdb.com\n",
+  );
 });
 
 test("path rules: references are rewritten, also in excluded paths", () => {
@@ -344,7 +420,7 @@ test("path rules: a docs link moved by docs-host gets the new route in one pass"
   assert.deepEqual(scanLeftovers(f, once.text), []);
 });
 
-test("package.json: names, deps, scripts, metadata; bin alias kept", () => {
+test("package.json: names, binary, deps, scripts, metadata", () => {
   const pkg = `{
   "name": "instant-cli",
   "homepage": "https://github.com/instantdb/instant/tree/main/client/packages/cli",
@@ -357,7 +433,6 @@ test("package.json: names, deps, scripts, metadata; bin alias kept", () => {
     "url": "https://github.com/SidekickDB/sidekick/issues"
   },
   "bin": {
-    "sidekick-cli": "bin/index.js",
     "instant-cli": "bin/index.js"
   },
   "files": ["dist"],
@@ -384,7 +459,7 @@ test("package.json: names, deps, scripts, metadata; bin alias kept", () => {
     out,
     /"url": "git\+https:\/\/github.com\/SidekickDB\/sidekick.git"/,
   );
-  assert.match(out, /"instant-cli": "bin\/index.js"/);
+  assert.match(out, /"bin": \{\n    "sidekick-cli": "bin\/index.js"\n  \}/);
   assert.match(out, /"sidekick-cli-init": "FOO=1 sidekick-cli init --app x"/);
   assert.match(out, /"@sidekickdb\/core": "workspace:\*"/);
   assert.match(out, /"@instantdb\/eventsource": "4.1.0-2"/);
@@ -424,11 +499,23 @@ test("excluded paths are never touched", () => {
 });
 
 test("allowlisted lines keep old names", () => {
-  const t = "    '@instantdb/react',\n";
-  assert.equal(norm("client/packages/cli/src/context/projectInfo.ts", t), t);
+  const t = "  // https://github.com/instantdb/instant/pull/505 @instantdb/react\n";
+  assert.equal(norm("client/packages/cli/src/index.ts", t), t);
   assert.equal(
     norm("client/packages/other/src/a.ts", t),
+    "  // https://github.com/instantdb/instant/pull/505 @sidekickdb/react\n",
+  );
+});
+
+test("no legacy-project support is kept", () => {
+  // Upstream's lines for the CLI's project detection are renamed like any
+  // other.
+  assert.equal(
+    norm("client/packages/cli/src/context/projectInfo.ts", "    '@instantdb/react',\n"),
     "    '@sidekickdb/react',\n",
+  );
+  assert.ok(
+    !isExcluded("client/packages/cli/__tests__/legacyPackageCompat.test.ts"),
   );
 });
 

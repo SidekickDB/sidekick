@@ -3,7 +3,8 @@ import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import envPaths from 'env-paths';
 
-const CLOUD_API_URI = 'https://api.instantdb.com';
+// SidekickDB: no hosted backend, so only a localhost token from before
+// tokens were stored per backend is carried over.
 const LOCAL_API_URI = 'http://localhost:8888';
 
 function normalizeApiURI(apiURI: string) {
@@ -31,18 +32,11 @@ function getAuthConfigFilePath(apiURI: string) {
 
 function getLegacyAuthConfigFilePath(apiURI: string) {
   const normalizedApiURI = normalizeApiURI(apiURI);
-  const legacyConfigName =
-    normalizedApiURI === CLOUD_API_URI
-      ? 'instantdb-prod'
-      : normalizedApiURI === LOCAL_API_URI
-        ? 'instantdb-dev'
-        : null;
-
-  if (!legacyConfigName) {
+  if (normalizedApiURI !== LOCAL_API_URI) {
     return null;
   }
 
-  return join(envPaths(legacyConfigName).config, 'a');
+  return join(envPaths('instantdb-dev').config, 'a');
 }
 
 async function readFileOrNull(filePath: string) {

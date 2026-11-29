@@ -18,40 +18,15 @@ type ConfigCandidate = {
  * Since schema files only need schema types (i, id, tx, etc.) which all
  * come from @sidekickdb/core, we rewrite these imports to a safe export
  * in the package that only re-exports from @sidekickdb/core.
- *
- * Legacy @instantdb/* imports are rewritten the same way so existing
- * schema files keep loading.
  */
-export function transformImports(code: string): string {
+function transformImports(code: string): string {
   return code
     .replace(
-      /["']@(sidekickdb|instantdb)\/react-native["']/g,
-      '"@$1/react-native/dist/cli"',
+      /["']@sidekickdb\/react-native["']/g,
+      '"@sidekickdb/react-native/dist/cli"',
     )
-    .replace(
-      /["']@(sidekickdb|instantdb)\/svelte["']/g,
-      '"@$1/svelte/dist/cli"',
-    )
-    .replace(/["']@(sidekickdb|instantdb)\/vue["']/g, '"@$1/vue/dist/cli"');
-}
-
-const LEGACY_CONFIG_FILE = /(^|[\\/])instant\.(?=(?:schema|perms|email)$)/;
-
-/**
- * `sidekick.schema`, `sidekick.perms` and `sidekick.email` are the SidekickDB
- * names for the `instant.*` files, in the same places. They are listed first,
- * so a `sidekick.*` file wins over an `instant.*` one.
- */
-export function withSidekickFileNames(
-  candidates: ConfigCandidate[],
-): ConfigCandidate[] {
-  const renamed = candidates
-    .filter((candidate) => LEGACY_CONFIG_FILE.test(candidate.files))
-    .map((candidate) => ({
-      ...candidate,
-      files: candidate.files.replace(LEGACY_CONFIG_FILE, '$1sidekick.'),
-    }));
-  return [...renamed, ...candidates];
+    .replace(/["']@sidekickdb\/svelte["']/g, '"@sidekickdb/svelte/dist/cli"')
+    .replace(/["']@sidekickdb\/vue["']/g, '"@sidekickdb/vue/dist/cli"');
 }
 
 function findPathsRecursive(
@@ -168,7 +143,7 @@ export function getSchemaReadCandidates(): ConfigCandidate[] {
     transform: transformImports,
   });
 
-  return withSidekickFileNames(candidates);
+  return candidates;
 }
 
 export function getPermsReadCandidates(): ConfigCandidate[] {
@@ -210,7 +185,7 @@ export function getPermsReadCandidates(): ConfigCandidate[] {
     transform: transformImports,
   });
 
-  return withSidekickFileNames(candidates);
+  return candidates;
 }
 
 export function getEmailReadCandidates(emailPath?: string): ConfigCandidate[] {
@@ -252,7 +227,7 @@ export function getEmailReadCandidates(emailPath?: string): ConfigCandidate[] {
     transform: transformImports,
   });
 
-  return withSidekickFileNames(candidates);
+  return candidates;
 }
 
 export function getSchemaPathToWrite(existingPath?: string): string {

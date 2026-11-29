@@ -28,8 +28,7 @@
     }
   },
   "bin": {
-    "sidekick-cli": "bin/index.js",
-    "instant-cli": "bin/index.js"
+    "sidekick-cli": "bin/index.js"
   },
   "dependencies": {
     "@commander-js/extra-typings": "^14.0.0",
