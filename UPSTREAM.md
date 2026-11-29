@@ -2155,6 +2155,15 @@ task messages, the welcome-email and analytics scripts), the CloudWatch
 namespaces and the development host `dev.sidekick.localhost` are SidekickDB's
 text, edited by hand.
 
+The daily analytics summary (`server/src/sidekick/scripts/analytics.clj`) and
+the welcome email (`scripts/welcome_email.clj`) send from the operator's
+dashboard sender (`SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL`, `_NAME`); the
+summary goes to `SIDEKICK_SUPERUSER_EMAIL`, the welcome email has
+`SIDEKICK_EMAIL_REPLY_TO` as reply-to when it is set. When a needed setting is
+unset they log that and send nothing. The summary's counts leave out the
+accounts the config app's email flags list (upstream: its own addresses in the
+SQL). `server/test/sidekick/scripts/mail_daemons_test.clj` checks this.
+
 **Resolving those:** keep the removed code removed (a modify/delete conflict:
 `git rm`); `server/test/sidekick/dash/removed_routes_test.clj` must pass. In a
 prose conflict keep SidekickDB's wording and take upstream's other changes.
