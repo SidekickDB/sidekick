@@ -66,8 +66,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The fast checks of sidekick-checks.yml on the same commit, so a commit
+  # that fails them builds nothing here.
+  checks:
+    name: Checks before the benchmark
+    uses: ./.github/workflows/sidekick-checks.yml
+
   bench:
     name: Self-hosted benchmark
+    needs: checks
     # A pinned image, so baselines from different runs are comparable.
     runs-on: ubuntu-24.04
     timeout-minutes: 120

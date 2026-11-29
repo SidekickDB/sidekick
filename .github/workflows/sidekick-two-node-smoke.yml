@@ -46,8 +46,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The fast checks of sidekick-checks.yml on the same commit, so a commit
+  # that fails them builds nothing here.
+  checks:
+    name: Checks before the smoke test
+    uses: ./.github/workflows/sidekick-checks.yml
+
   smoke:
     name: Two-node smoke test
+    needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
