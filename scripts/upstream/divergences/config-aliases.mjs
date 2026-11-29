@@ -1,6 +1,6 @@
 export default {
   title:
-    "Configuration names: SIDEKICK_* and sidekick.* accepted as aliases",
+    "Configuration names: SIDEKICK_* variables without an INSTANT_* fallback",
   resolve:
     "Environment variables are SIDEKICK_* only (no INSTANT_* fallback); the env-var rule in rename.mjs renames " +
     "upstream's side, so a variable needs nothing. Server: SidekickDB's own settings read through env/getenv " +
