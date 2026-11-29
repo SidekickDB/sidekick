@@ -16,12 +16,18 @@
 #     scripts/brand/old-name-allowlist.txt, when an entry of that list covers
 #     nothing any more, or when a regex entry of the base's list is gone.
 #
+# The benchmark and the two-node smoke test also call it (workflow_call) as
+# their first job, so they build nothing when these checks fail on the same
+# commit. Called, it runs in the caller's event: the same checkout and the
+# same base as when it runs on its own.
+#
 # Read-only: no secrets, no write permissions, nothing is pushed or published.
 # Only Node built-ins run; no dependencies are installed.
 name: SidekickDB checks
 
 on:
   workflow_dispatch:
+  workflow_call:
   pull_request:
   push:
     branches:
