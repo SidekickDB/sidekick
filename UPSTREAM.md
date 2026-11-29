@@ -1053,6 +1053,39 @@ and take its other changes in the file.
   "Build & Test packages" (step "Check svelte package") so a new type error
   fails the pull request. Take upstream's version of the file if it fixes the
   same errors; keep the step.
+- PR #169: `client/packages/webhooks/src/index.ts`: `validate` accepts the
+  `Sidekick-Signature` timestamp only as 1 to 12 ASCII digits (whole
+  seconds, as `server/src/sidekick/webhook_sender.clj` writes it) and rejects
+  it when it is more than the tolerance before or after `receivedAt`, each
+  case with its own message. For a key id that is not cached, `keyOfKid`
+  uses the last key set fetched successfully for the same `apiURI` while
+  that fetch is less than a minute old (`jwksKeys`), so a key the server
+  adds is found within a minute. An answer without a `keys` array counts as
+  a failed fetch. A lookup waits up to 5 s for fetches other lookups
+  started, and once for up to 5 s more for one that started while it waited;
+  it fetches itself only when no newer fetch has started and it has not used
+  that extra wait, and gives up after two failed fetches. Failed fetches are
+  not reused. Fetch starts per `apiURI` are limited to 3 at once and then
+  one every 8 s, which is at most 10 in any 60 s. No lookup waits longer
+  than 10 s in total, its own fetch included. A cached key is checked
+  against the published set again 10 minutes after its last confirmation:
+  dropped when the set no longer has its key id, replaced when the set has
+  different key material under it. When the set cannot be fetched it keeps
+  working for 6 hours after that confirmation, and for up to a minute after
+  the last failed recheck deliveries do not wait: the key is served and a
+  recheck runs in the background at most every 8 s; any successful fetch for
+  the `apiURI` ends this. The maps keyed by `apiURI` are `Map`s and a
+  null-prototype object. The built-in development key is not rechecked.
+  `validate` rejects a `tolerance` that is not a finite number of 0 or more,
+  and a `receivedAt` that is given but is not a valid Date. Keys are cached
+  per `apiURI`, then by key id. Tests in
+  `client/packages/webhooks/__tests__/src/signature.test.ts`.
+  `client/www/app/docs/webhooks/page.md` describes the two-sided timestamp
+  bound and the `tolerance` rule, and its four hand-written receivers
+  (Python, Go, Ruby, Java) also reject a timestamp more than the tolerance
+  in the future; a paragraph before the samples advises caching keys by
+  `kid`, refetching for an unknown `kid` at most about once a minute and
+  rechecking cached keys. Keep ours unless upstream makes the same checks.
 - PR #99: the example page, `client/www/app/examples/[slug]/page.tsx`,
   served only the slugs from `generateStaticParams` and looked each slug up
   in `appMetas` before reading its file. The examples gallery has since been

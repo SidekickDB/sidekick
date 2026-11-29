@@ -360,20 +360,24 @@ export type WebhookHelpers<Schema extends InstantSchemaDef<any, any, any>> = {
 
 // SidekickDB: only the local development key is pinned. Every other server's
 // keys come from its own JWKS endpoint (fetchJwks).
-const knownKeys: Record<string, { keys: any[] }> = {
-  'http://localhost:8888': {
-    keys: [
-      {
-        kty: 'OKP',
-        crv: 'Ed25519',
-        alg: 'EdDSA',
-        use: 'sig',
-        kid: '503090235',
-        x: 'qrSkwDaMITRMF9nOgpueqxgaAiuFmJperYE3mkyl8Ow',
-      },
-    ],
+// Null prototype: an apiURI such as `__proto__` finds nothing here.
+const knownKeys: Record<string, { keys: any[] }> = Object.assign(
+  Object.create(null),
+  {
+    'http://localhost:8888': {
+      keys: [
+        {
+          kty: 'OKP',
+          crv: 'Ed25519',
+          alg: 'EdDSA',
+          use: 'sig',
+          kid: '503090235',
+          x: 'qrSkwDaMITRMF9nOgpueqxgaAiuFmJperYE3mkyl8Ow',
+        },
+      ],
+    },
   },
-};
+);
 
 type ImportAlgorithm =
   | AlgorithmIdentifier
@@ -482,10 +486,24 @@ function parseSignatureHeader(h: string): {
   return { t, kid, v1 };
 }
 
+// SidekickDB: `t` must be whole seconds in ASCII digits, as the server writes
+// it, and within the tolerance in both directions.
 function validateT(receivedAt: Date, t: string, tolerance: number): void {
-  const age = Math.floor(receivedAt.getTime() / 1000) - parseInt(t, 10);
+  if (!/^[0-9]{1,12}$/.test(t)) {
+    throw new InstantError('Invalid timestamp in Sidekick-Signature header.', {
+      t,
+    });
+  }
+  const age = Math.floor(receivedAt.getTime() / 1000) - Number(t);
   if (age > tolerance) {
     throw new InstantError('Webhook signature is too old', {
+      tolerance,
+      receivedAt,
+      t,
+    });
+  }
+  if (-age > tolerance) {
+    throw new InstantError('Webhook signature timestamp is in the future', {
       tolerance,
       receivedAt,
       t,
@@ -496,8 +514,238 @@ function validateT(receivedAt: Date, t: string, tolerance: number): void {
 // We make this a global cache so that it will survive across
 // restarts. It will only store valid signing keys from instant, and we don't
 // create many of them, so the memory usage will be only 1 or 2 keys.
-const keyCache: Record<string, { alg: ImportAlgorithm; key: CryptoKey }> = {};
+// SidekickDB: `jwk` and `confirmedAt` (monotonic ms, the start of the fetch
+// whose key set listed this key) let keyOfKid recheck the key against the
+// published set. A built-in key from knownKeys has no `confirmedAt`.
+type CachedKey = {
+  alg: ImportAlgorithm;
+  key: CryptoKey;
+  jwk: any;
+  confirmedAt?: number;
+};
+// SidekickDB: keys are cached per apiURI, then by kid.
+const keyCache = new Map<string, Map<string, CachedKey>>();
+
+function cachedKey(apiURI: string, kid: string): CachedKey | undefined {
+  return keyCache.get(apiURI)?.get(kid);
+}
+function setCachedKey(apiURI: string, kid: string, key: CachedKey) {
+  let keys = keyCache.get(apiURI);
+  if (!keys) {
+    keys = new Map();
+    keyCache.set(apiURI, keys);
+  }
+  keys.set(kid, key);
+}
+function dropCachedKey(apiURI: string, kid: string, key: CachedKey) {
+  const keys = keyCache.get(apiURI);
+  // Keeps a newer entry that another recheck stored meanwhile.
+  if (keys?.get(kid) === key) {
+    keys.delete(kid);
+  }
+}
 const defaultTolerance = 300; // 5 minutes
+const keyRecheckInterval = 10 * 60_000; // 10 minutes
+const keyGracePeriod = 6 * 60 * 60_000; // 6 hours
+
+// SidekickDB: JWKS lookups per apiURI for kids that are not cached. Times are
+// monotonic ms.
+// - `ok` is the last successful key set and when its fetch started. While it
+//   is younger than jwksRefetchInterval it is the answer and no fetch starts.
+// - `pending` is the latest fetch. A lookup waits for it, and for newer
+//   fetches other lookups start, until jwksJoinTimeout after it began
+//   waiting, and never longer than jwksLookupTimeout in total, its own
+//   fetch included. A fetch that starts after the lookup began waiting gets its
+//   full jwksJoinTimeout, once. A lookup starts its own fetch only when no
+//   newer fetch has started since the one it waited for, so many waiters
+//   start one fetch between them, and never after that one extra wait. It
+//   gives up after two failed fetches. Failures are never reused.
+// - `limit` allows jwksBurst fetch starts at once, then one every
+//   jwksStartInterval: at most 10 in any 60 seconds.
+type JwksSet = { at: number; keys: any[] };
+type JwksState = {
+  ok?: JwksSet;
+  pending?: { at: number; keys: Promise<JwksSet> };
+  limit: { fullAt: number; seen: number };
+  // Set when a recheck of a cached key could not get a key set; cleared
+  // by any successful fetch, and ignored once `recheckAt` (when the last
+  // recheck started or failed) is recheckFailureMemory old.
+  recheckFailing?: boolean;
+  recheckAt?: number;
+};
+const jwksStates = new Map<string, JwksState>();
+const jwksRefetchInterval = 60_000; // 1 minute
+const jwksJoinTimeout = 5_000;
+const jwksLookupTimeout = 10_000;
+const jwksBurst = 3;
+const jwksStartInterval = 8_000;
+const recheckFailureMemory = 60_000;
+
+function monotonicNow(): number {
+  return globalThis.performance?.now?.() ?? Date.now();
+}
+
+// A clock that went backwards makes a time look expired, never fresh.
+function isWithin(now: number, at: number, ms: number): boolean {
+  return now >= at && now - at < ms;
+}
+
+// Takes one fetch start. `fullAt` is when the full burst is available
+// again; a clock that went backwards makes it available now.
+function takeFetchStart(limit: JwksState['limit'], now: number): boolean {
+  if (now < limit.seen) {
+    limit.fullAt = now;
+  }
+  limit.seen = now;
+  const fullAt = Math.max(limit.fullAt, now);
+  if (fullAt - now > (jwksBurst - 1) * jwksStartInterval) {
+    return false;
+  }
+  limit.fullAt = fullAt + jwksStartInterval;
+  return true;
+}
+
+// Settles with the result of `p`, or with nothing after `ms`.
+function resultWithin<T>(
+  p: Promise<T>,
+  ms: number,
+): Promise<{ value: T } | { error: unknown } | undefined> {
+  let timer: any;
+  const timeout = new Promise<undefined>((resolve) => {
+    timer = setTimeout(resolve, ms);
+  });
+  return Promise.race([
+    p.then(
+      (value) => ({ value }),
+      (error) => ({ error }),
+    ),
+    timeout,
+  ]).finally(() => clearTimeout(timer));
+}
+
+function keysUnavailable(apiURI: string) {
+  return new InstantError('Could not fetch signing keys, try again later', {
+    apiURI,
+  });
+}
+
+function jwksState(apiURI: string): JwksState {
+  let state = jwksStates.get(apiURI);
+  if (!state) {
+    state = { limit: { fullAt: -Infinity, seen: -Infinity } };
+    jwksStates.set(apiURI, state);
+  }
+  return state;
+}
+
+// A recheck could not get a key set.
+class KeySetUnavailable extends Error {}
+
+function keyNotConfirmed(kid: string) {
+  return new InstantError(
+    'Could not confirm the signing key, try again later',
+    { kid },
+  );
+}
+
+async function jwksKeys(
+  apiURI: string,
+  fetchJwks: () => Promise<any>,
+): Promise<JwksSet> {
+  const state = jwksState(apiURI);
+  const fresh = () =>
+    state.ok && isWithin(monotonicNow(), state.ok.at, jwksRefetchInterval)
+      ? state.ok
+      : undefined;
+
+  const cached = fresh();
+  if (cached) {
+    return cached;
+  }
+
+  const waitStart = monotonicNow();
+  let deadline = waitStart + jwksJoinTimeout;
+  let extended = false;
+  let joined: JwksState['pending'];
+  let lastError: unknown;
+  let failures = 0;
+  for (;;) {
+    const pending = state.pending;
+    const now = monotonicNow();
+    if (
+      !pending ||
+      pending === joined ||
+      !isWithin(now, pending.at, jwksJoinTimeout)
+    ) {
+      if (extended) {
+        throw lastError ?? keysUnavailable(apiURI);
+      }
+      break;
+    }
+    // Only a fetch that started after this lookup began waiting ends later.
+    if (!extended && pending.at + jwksJoinTimeout > deadline) {
+      extended = true;
+      deadline = pending.at + jwksJoinTimeout;
+    }
+    if (!(now >= waitStart && now < deadline)) {
+      throw keysUnavailable(apiURI);
+    }
+    joined = pending;
+    lastError = undefined;
+    const result = await resultWithin(
+      pending.keys,
+      Math.min(pending.at + jwksJoinTimeout, deadline) - now,
+    );
+    if (result && 'value' in result) {
+      return result.value;
+    }
+    const keys = fresh();
+    if (keys) {
+      return keys;
+    }
+    if (result) {
+      lastError = result.error;
+      if (++failures >= 2) {
+        throw result.error;
+      }
+    }
+  }
+
+  const at = monotonicNow();
+  if (at < waitStart || !takeFetchStart(state.limit, at)) {
+    throw keysUnavailable(apiURI);
+  }
+  const keys = fetchJwks().then((jwks) => {
+    if (!Array.isArray(jwks?.keys)) {
+      throw new InstantError('The signing key set has no keys array', {
+        apiURI,
+      });
+    }
+    const set = { at, keys: jwks.keys };
+    state.recheckFailing = false;
+    if (!fresh() || at >= state.ok!.at) {
+      state.ok = set;
+    }
+    return set;
+  });
+  keys.catch(() => {});
+  state.pending = { at, keys };
+  const result = await resultWithin(keys, waitStart + jwksLookupTimeout - at);
+  if (result && 'value' in result) {
+    return result.value;
+  }
+  // Another fetch may have succeeded while this one failed.
+  const other = fresh();
+  if (other) {
+    return other;
+  }
+  throw result ? result.error : keysUnavailable(apiURI);
+}
+
+// SidekickDB: the public key material of two JWKs is the same.
+function sameKey(a: any, b: any): boolean {
+  return ['kty', 'crv', 'alg', 'x', 'y', 'n', 'e'].every((f) => a[f] === b[f]);
+}
 
 async function jsonReject(
   rejectFn: (err: InstantAPIError) => any,
@@ -888,30 +1136,108 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
     return resp;
   }
 
+  // SidekickDB: checks a cached key against a key set at most a minute old.
+  // The same key stays and is confirmed again; different key material
+  // under the kid replaces it; a kid the set does not list is dropped.
+  async #recheck(kid: string, cached: CachedKey): Promise<CachedKey> {
+    const state = jwksState(this.apiURI);
+    state.recheckAt = monotonicNow();
+    let set: JwksSet;
+    try {
+      set = await jwksKeys(this.apiURI, () => this.fetchJwks());
+    } catch (e) {
+      state.recheckFailing = true;
+      state.recheckAt = monotonicNow();
+      throw new KeySetUnavailable();
+    }
+    const published = set.keys.find((k: any) => k?.kid === kid);
+    if (published && sameKey(published, cached.jwk)) {
+      cached.confirmedAt = set.at;
+      return cached;
+    }
+    dropCachedKey(this.apiURI, kid, cached);
+    if (!published) {
+      throw new InstantError('Signing key is no longer published', { kid });
+    }
+    const res = {
+      ...(await importKey(published)),
+      jwk: published,
+      confirmedAt: set.at,
+    };
+    setCachedKey(this.apiURI, kid, res);
+    return res;
+  }
+
   /**
    * Resolves a `kid` to an imported {@link CryptoKey}, hitting a
    * process-wide cache on repeat calls. Falls back to {@link fetchJwks} if
-   * the key isn't already known.
+   * the key isn't already known. A key set fetched successfully in the last
+   * minute is reused instead of fetching again. A cached key is checked
+   * against the published key set again 10 minutes after it was last
+   * confirmed, and rejected once the server no longer publishes it.
    */
   async keyOfKid(
     kid: string,
   ): Promise<{ alg: ImportAlgorithm; key: CryptoKey }> {
-    const cacheKey = `${this.apiURI}:${kid}`;
-    const cached = keyCache[cacheKey];
-    if (cached) {
+    const cached = cachedKey(this.apiURI, kid);
+    // SidekickDB: a cached key is rechecked against the published key set
+    // 10 minutes after it was last confirmed. If the set cannot be fetched
+    // it keeps working until 6 hours after that confirmation.
+    if (
+      cached &&
+      (cached.confirmedAt === undefined ||
+        isWithin(monotonicNow(), cached.confirmedAt, keyRecheckInterval))
+    ) {
       return cached;
     }
+    if (cached) {
+      const state = jwksState(this.apiURI);
+      const now = monotonicNow();
+      const inGrace = () =>
+        isWithin(monotonicNow(), cached.confirmedAt!, keyGracePeriod);
+      // After a failed recheck, a delivery inside the grace period does not
+      // wait: the key is served and a recheck runs in the background, at
+      // most once per jwksStartInterval, until one gets a key set.
+      const failing =
+        state.recheckFailing &&
+        isWithin(now, state.recheckAt!, recheckFailureMemory);
+      const recheckDue =
+        !failing || !isWithin(now, state.recheckAt!, jwksStartInterval);
+      if (failing && inGrace()) {
+        if (recheckDue) {
+          this.#recheck(kid, cached).catch(() => {});
+        }
+        return cached;
+      }
+      if (!recheckDue) {
+        throw keyNotConfirmed(kid);
+      }
+      try {
+        return await this.#recheck(kid, cached);
+      } catch (e) {
+        if (!(e instanceof KeySetUnavailable)) {
+          throw e;
+        }
+        if (inGrace()) {
+          return cached;
+        }
+        throw keyNotConfirmed(kid);
+      }
+    }
 
-    const jwk =
-      knownKeys[this.apiURI]?.keys.find((k: any) => k.kid === kid) ||
-      (await this.fetchJwks())?.keys?.find((k: any) => k.kid === kid);
+    // SidekickDB: fetches go through jwksKeys, which limits them.
+    const pinned = knownKeys[this.apiURI]?.keys.find((k: any) => k.kid === kid);
+    const set = pinned
+      ? undefined
+      : await jwksKeys(this.apiURI, () => this.fetchJwks());
+    const jwk = pinned || set!.keys.find((k: any) => k?.kid === kid);
 
     if (!jwk) {
       throw new InstantError('Could not find matching signing key', { kid });
     }
 
-    const res = await importKey(jwk);
-    keyCache[cacheKey] = res;
+    const res = { ...(await importKey(jwk)), jwk, confirmedAt: set?.at };
+    setCachedKey(this.apiURI, kid, res);
     return res;
   }
 
@@ -920,9 +1246,10 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
    * parsed {@link WebhookBody} (containing the `payloadUrl` and a JWT
    * `token` for fetching the records).
    *
-   * Throws if the signature doesn't validate, the signature is older than
-   * `opts.tolerance` (default 300 seconds), or the body doesn't decode to
-   * the expected shape.
+   * Throws if `opts.tolerance` is not a finite number of 0 or more, the
+   * signature doesn't validate, its timestamp is not whole
+   * seconds or is more than `opts.tolerance` (default 300 seconds) before or
+   * after `receivedAt`, or the body doesn't decode to the expected shape.
    *
    * @param body  Either the raw body string, or a function returning it.
    *              Use a function to defer reading the body until after the
@@ -939,9 +1266,32 @@ export class Webhooks<Schema extends InstantSchemaDef<any, any, any>> {
       | null
       | undefined,
   ): Promise<WebhookBody> {
-    const receivedAt = opts?.receivedAt || new Date();
-    const { t, kid, v1 } = parseSignatureHeader(signatureHeader);
     const tolerance = opts?.tolerance ?? defaultTolerance;
+    // SidekickDB: the time checks need a finite tolerance of 0 or more.
+    if (
+      typeof tolerance !== 'number' ||
+      !Number.isFinite(tolerance) ||
+      tolerance < 0
+    ) {
+      throw new InstantError(
+        'Invalid tolerance option: expected a finite number of seconds, 0 or more',
+        { tolerance },
+      );
+    }
+    // SidekickDB: receivedAt must be a valid Date; absent means now.
+    const receivedAt = opts?.receivedAt ?? new Date();
+    if (
+      !(receivedAt instanceof Date) ||
+      !Number.isFinite(receivedAt.getTime())
+    ) {
+      throw new InstantError(
+        'Invalid receivedAt option: expected a valid Date',
+        {
+          receivedAt,
+        },
+      );
+    }
+    const { t, kid, v1 } = parseSignatureHeader(signatureHeader);
     validateT(receivedAt, t, tolerance);
 
     const { alg, key } = await this.keyOfKid(kid);
