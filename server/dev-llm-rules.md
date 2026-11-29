@@ -24,7 +24,7 @@ The SidekickDB server is a Clojure/JVM backend providing real-time database func
 - `Caddyfile.dev` - Local HTTPS reverse proxy config
 - `cljfmt.edn` - Code formatting config
 
-## Source Code (`/src/instant/`)
+## Source Code (`/src/sidekick/`)
 
 ### Core System
 
@@ -130,7 +130,7 @@ Performance-critical JNI socket tracking code.
 - `/emails/` - Email templates
 - `logback.xml` - Logging configuration
 
-## Tests (`/test/instant/`)
+## Tests (`/test/sidekick/`)
 
 Mirrors the source structure. Run with `make test`.
 
@@ -156,7 +156,7 @@ Use `DEV_SLOT` for running multiple servers: `DEV_SLOT=1 make dev` (shifts all p
 
 ### Entry Point
 
-Application starts at `instant.core/-main`. Server runs on Undertow at port 8888 (configurable via `PORT` env var). nREPL available on port 6005.
+Application starts at `sidekick.core/-main`. Server runs on Undertow at port 8888 (configurable via `PORT` env var). nREPL available on port 6005.
 
 ### Talking to the running nREPL
 
@@ -169,9 +169,9 @@ need to be inside a namespace. If you edited code on disk and want the
 server to pick it up, reload the namespace first: `(require 'foo :reload)`.
 
 ```bash
-scripts/nrepl-eval "(var instant.runtime.routes/client)"   # one-liner
+scripts/nrepl-eval "(var sidekick.runtime.routes/client)"   # one-liner
 scripts/nrepl-eval <<'EOF'                                  # big form, no escaping
-(do (require '[instant.runtime.routes :as r])
+(do (require '[sidekick.runtime.routes :as r])
     (keys @(var r/client)))
 EOF
 scripts/nrepl-eval < scratch/probe.clj                     # from a file
