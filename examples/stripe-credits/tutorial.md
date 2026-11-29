@@ -1,13 +1,13 @@
 # Adding Usage-Based Credits to Your App
 
-So you've built an app and want to charge per use? This tutorial walks through adding Stripe credit packs with InstantDB for balance tracking.
+So you've built an app and want to charge per use? This tutorial walks through adding Stripe credit packs with SidekickDB for balance tracking.
 
 By the end, you'll have:
 - Token-verified API routes that prevent user impersonation
 - A purchase flow that adds credits to a user's account
 - Idempotent webhook fulfillment
 - A server-side API that deducts credits per use
-- Real-time balance updates via InstantDB
+- Real-time balance updates via SidekickDB
 
 Let's get started!
 
@@ -30,11 +30,11 @@ Before diving into code, let's understand the flow:
 1. User signs in → Required for credit tracking
 2. User clicks "Buy Credits" → Redirected to Stripe
 3. User pays → Webhook adds credits to account
-4. InstantDB real-time subscription → UI updates instantly
+4. SidekickDB real-time subscription → UI updates right away
 5. User generates haiku → Server deducts 1 credit
 ```
 
-The key insight: credits live on the `$users` record. Stripe handles payment, our server handles the balance. The webhook uses Stripe session metadata to prevent double-crediting, and InstantDB's real-time subscriptions keep the UI in sync without any extra polling or sync endpoints.
+The key insight: credits live on the `$users` record. Stripe handles payment, our server handles the balance. The webhook uses Stripe session metadata to prevent double-crediting, and SidekickDB's real-time subscriptions keep the UI in sync without any extra polling or sync endpoints.
 
 ## Setting up Stripe
 
@@ -149,7 +149,7 @@ export async function POST(request: NextRequest) {
   if (auth.error) return auth.error;
   const userId = auth.user.id;
 
-  // Get user from InstantDB
+  // Get user from SidekickDB
   const { $users } = await adminDb.query({
     $users: { $: { where: { id: userId } } },
   });
@@ -236,7 +236,7 @@ export async function POST(request: NextRequest) {
 
 **Important:** We re-fetch the session from Stripe rather than using `event.data.object` directly. The event payload's metadata is frozen at creation time — if Stripe retries the webhook, the payload still has the original metadata (without `creditsProcessed`), so the idempotency check would always pass. Re-fetching gives us the live metadata.
 
-Once credits are written, InstantDB's real-time subscriptions push the update to the client immediately — no separate sync endpoint needed.
+Once credits are written, SidekickDB's real-time subscriptions push the update to the client immediately — no separate sync endpoint needed.
 
 ### Setting up webhook forwarding
 
@@ -341,7 +341,7 @@ const { data } = db.useQuery({
 });
 ```
 
-Each user only sees their own haikus. The permission enforcement happens server-side in InstantDB.
+Each user only sees their own haikus. The permission enforcement happens server-side in SidekickDB.
 
 Push permissions:
 
@@ -391,7 +391,7 @@ const session = await stripe.checkout.sessions.create({
 
 Clean up after testing:
 - Delete or deactivate the coupon in the Stripe Dashboard
-- Optionally reset the test user's credits via the InstantDB admin SDK
+- Optionally reset the test user's credits via the SidekickDB admin SDK
 
 ## Common mistakes
 
@@ -453,8 +453,8 @@ You now have a usage-based payment system with:
 - Token-verified API routes (no user impersonation)
 - Stripe Checkout for credit packs
 - Idempotent webhook fulfillment (re-fetches session for correct retry handling)
-- Server-side credit deduction via InstantDB admin SDK
-- Real-time balance updates via InstantDB subscriptions
+- Server-side credit deduction via SidekickDB admin SDK
+- Real-time balance updates via SidekickDB subscriptions
 - Author-scoped content via permissions
 
 The best part? Auth verification, credit enforcement, and content permissions all happen server-side. Even if someone inspects your client code, they can't bypass it.

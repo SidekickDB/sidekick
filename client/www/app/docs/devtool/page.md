@@ -5,7 +5,7 @@ nextjs:
     description: 'Use the SidekickDB devtool to inspect your app in development.'
 ---
 
-When you load your app on `localhost` with `dashURI` set (see [Self-hosted dashboards](#self-hosted-dashboards)), you'll notice a little devtool icon show up. The icon is still Instant's logo:
+When you load your app on `localhost` with `dashURI` set (see [Self-hosted dashboards](#self-hosted-dashboards)), you'll notice a little devtool icon show up:
 
 {% screenshot src="/img/docs/devtool-pointer.jpg" /%}
 

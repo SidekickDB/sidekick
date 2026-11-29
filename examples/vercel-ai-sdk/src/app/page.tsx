@@ -78,10 +78,10 @@ export default function Page() {
         <div className="flex items-start justify-between">
           <div>
             <p className="font-mono text-[10px] font-bold tracking-[0.3em] text-[var(--muted)]/70 uppercase">
-              Next.js · Vercel AI SDK · Instant
+              Next.js · Vercel AI SDK · SidekickDB
             </p>
             <h1 className="mt-2 text-4xl font-bold tracking-tight md:text-5xl">
-              Instant Mini-App Builder
+              SidekickDB Mini-App Builder
             </h1>
           </div>
           <UserMenu />
@@ -96,7 +96,7 @@ export default function Page() {
             </h2>
             <p className="mt-3 text-lg text-[var(--muted)]">
               Describe your app and I'll generate it in one shot using
-              InstantDB.
+              SidekickDB.
             </p>
           </div>
 
@@ -128,7 +128,7 @@ export default function Page() {
                 </button>
                 <div className="font-mono text-[10px] font-medium tracking-wider text-[var(--muted)]/60">
                   Powered by{' '}
-                  <span className="font-bold text-[var(--ink)]">InstantDB</span>
+                  <span className="font-bold text-[var(--ink)]">SidekickDB</span>
                 </div>
               </div>
             </div>

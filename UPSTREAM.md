@@ -243,18 +243,13 @@ No upstream workflow may publish, deploy, push elsewhere or write to upstream's
 services. SidekickDB releases only through its own two release workflows (PR
 #18, [`RELEASING.md`](RELEASING.md)), which upstream does not have.
 
-- `.github/workflows/clojure.yml`: jobs `publish-image` and `publish-eb` are
-  disabled. The **Fetch timings** step is disabled. `clj-check` passes no secrets
-  and sets `SAVE_TIMINGS: 'false'`.
-- `.github/workflows/js.yml`: jobs `publish-docs`, `deploy-remote-mcp`,
-  `publish-experimental-package`, `publish-packages`, `vercel-preview`,
-  `vercel-prod-deploy` and `vercel-staging-deploy` have
-  `if: false && (<upstream condition>)`. PR #1 also disabled the `build` job's
-  **Run tests** step (`dd309ff5`); PR #9 re-enabled it behind the network guard
-  (next section).
-- `.github/workflows/publish-self-hosted-images.yml`,
-  `sync-instant-skills.yml`: triggers commented out (only `workflow_dispatch`
-  is left) and every job `if: false`.
+- `.github/workflows/clojure.yml`: `clj-check` passes no secrets. Its deploy
+  jobs and the timings steps are deleted (see "Removed: upstream's own deploys
+  and hosting").
+- `.github/workflows/js.yml`: the publish and deploy jobs are deleted (see
+  "Removed: upstream's own deploys and hosting"). PR #1 also disabled the
+  `build` job's **Run tests** step (`dd309ff5`); PR #9 re-enabled it behind
+  the network guard (next section).
 - Job-level `timeout-minutes` on the enabled Clojure and JS jobs (`9819d9de`).
 - PR #5: the `detect_changes` scripts compare against the merge base with `main`
   on a branch's first push.
@@ -292,9 +287,9 @@ Every edit is marked `# SidekickDB:` or `// SidekickDB:`.
 changes. If upstream changes the condition of a disabled job, put the new
 condition inside `false && (...)`. A new job that publishes, deploys, uses
 secrets or write permissions gets the same treatment with a `# SidekickDB:`
-comment. A new publish-only workflow gets its triggers commented out. Never
-re-enable **Fetch timings**. Keep the `on:` and `concurrency:` blocks of
-`clojure.yml` and `js.yml` as they are here; if upstream adds a trigger, add it
+comment. A new publish-only workflow gets its triggers commented out. Keep
+the `on:` and `concurrency:` blocks of `clojure.yml` and `js.yml` as they are
+here; if upstream adds a trigger, add it
 only if it cannot publish or deploy. If upstream changes the `build` job's
 turbo or pnpm cache steps, keep the restore/save split, the `main`-only save
 and `prune-turbo-cache`; if it renames `build`, update that job's `needs`.
@@ -567,13 +562,13 @@ The self-hosted stack works without Instant infrastructure.
   no default server and `PRODUCTION=true` stops the server. No figures for
   upstream's own deployment. The development stack
   `server/docker-compose-dev.yml` uses `ghcr.io/sidekickdb/postgresql` (with
-  the wal2json fix of PR #44); `server/dev-postgres/Makefile` keeps upstream's
-  tag because SidekickDB publishes images only through
-  `sidekick-release-images.yml`.
+  the wal2json fix of PR #44); `server/dev-postgres/Makefile` tags the image
+  `ghcr.io/sidekickdb/postgresql` too, though SidekickDB publishes images only
+  through `sidekick-release-images.yml`.
 - `client/www/app/docs/self-hosting/vps/page.md`.
 - PR #43: the compose files, `swarm.yml` and `.env.example` default to
-  `ghcr.io/sidekickdb/{server,dashboard,postgresql}` instead of
-  `ghcr.io/instantdb/*`, and the Postgres service of
+  `ghcr.io/sidekickdb/{server,dashboard,postgresql}` instead of upstream's
+  images, and the Postgres service of
   `.github/workflows/clojure.yml` uses `ghcr.io/sidekickdb/postgresql`.
 - PR #84: the default weight limit of each app's datalog query cache in
   `reactive/store.clj` is `config/query-cache-max-bytes`, a quarter of the
@@ -734,8 +729,12 @@ Port upstream's new settings into that form.
 When upstream adds a variable to `swarm.yml`, add it to `STACK_VARS` in
 `deploy-swarm.sh` (the test names it), and keep the `server_config` check.
 Keep the required `POSTGRES_PASSWORD` and the memory and `JAVA_OPTS` defaults
-(PR #13); if upstream changes its JVM flags in `server/docker-compose.yml`,
-consider the same change in the default `JAVA_OPTS`. In `jwt.clj` and
+(PR #13). `server/docker-compose.yml` is deleted (see "Removed: upstream's
+own deploys and hosting"); on a modify/delete conflict for it, first read
+upstream's change to the JVM flags and port it into the default `JAVA_OPTS`
+(the four `self-hosting/` compose and swarm files, `.env.example`,
+`self-hosting/README.md`, the AWS docs page), then delete the file again. In
+`jwt.clj` and
 `oauth.clj` keep the `dashboard-google-oauth-configured?` condition around the
 boot prefetch and take upstream's other changes. In `config.clj` and
 `webhook_sender.clj` keep `SIDEKICK_DNS_OVER_HTTPS_URLS` and keep a failed DoH
@@ -749,6 +748,7 @@ the change into that form.
 | `@instantdb/<name>` (admin, components, core, expo-sqlite, mcp, platform, react, react-common, react-native, react-native-mmkv, resumable-stream, solidjs, svelte, version, vue, webhooks) | `@sidekickdb/<name>` |
 | `instant-cli` (package and binary) | package `@sidekickdb/cli`, binary `sidekick-cli` |
 | `create-instant-app` | `create-sidekick-app`, also its directory and docs route (see "Moved paths" below) |
+| `instant-www`, `instant-local-monorepo` (unpublished workspace names of `client/www` and `client/`) | `sidekick-www`, `sidekick-monorepo` |
 
 Runner forms: `npx @sidekickdb/cli`, `pnpm dlx --package=@sidekickdb/cli sidekick-cli`,
 `pnpx --package=@sidekickdb/cli sidekick-cli`, `bunx --package=@sidekickdb/cli sidekick-cli`.
@@ -764,12 +764,11 @@ The CLI has no legacy-project support: it does not detect, alias or rewrite
 
 Never renamed (excluded paths; environment variables, moved paths and the
 server namespaces are the exceptions, see "Configuration names", "Moved paths"
-and "Server namespaces: `sidekick.*`"): `server/`
-(including `server/flags-config`), `self-hosting/`, `.github/`, `LICENSE.md`,
-`UPSTREAM.md`, `scripts/upstream/`, the recorded benchmark results in
-`scripts/bench/self-hosted/results/` (history), lockfiles (pnpm regenerates
-`client/pnpm-lock.yaml`; the `examples/` lockfiles still resolve the published
-upstream packages and are left alone until `@sidekickdb/*` is published).
+and "Server namespaces: `sidekick.*`"): `server/`, `self-hosting/`, `.github/`,
+`LICENSE.md`, `UPSTREAM.md`, `scripts/upstream/`, the recorded benchmark
+results in `scripts/bench/self-hosted/results/` (history), lockfiles (pnpm
+regenerates `client/pnpm-lock.yaml` and the `examples/` lockfiles, which
+resolve the published `@sidekickdb/*` packages).
 
 Replaying the normalizer over the tree before PR #7 reproduces PR #7 exactly in
 589 of the 630 files it changed besides `client/pnpm-lock.yaml`. The other 41
@@ -1152,14 +1151,15 @@ some other way; check by starting the self-hosting stack.
 - `client/packages/version/src/version.ts` is SidekickDB's: its own version
   line, starting at `v2.0.0` (see `RELEASING.md`, version rules).
 - `client/scripts/sidekick-release-npm.mjs` and its test; `RELEASING.md`.
-- `server/flags-config/package.json`: `"private": true`.
+- `server/flags-config/package.json` had `"private": true`; the directory is
+  deleted (see "Removed: upstream's own deploys and hosting").
 - The released npm tarballs and images carry `LICENSE.md` and `NOTICE`. Both
   are added at release time by SidekickDB's own script and workflow; no
   package directory and no Dockerfile is changed for it.
 
 **Resolving:** upstream has none of these files except
-`server/flags-config/package.json` and `client/packages/mcp/package.json`;
-keep `"private": true` in both and take upstream's other changes. In
+`client/packages/mcp/package.json`; keep `"private": true` there and take
+upstream's other changes. In
 `version.ts` keep SidekickDB's version, not upstream's. `check.mjs` (and
 `node --test client/scripts/sidekick-release-npm.test.mjs`) fails if
 upstream raised a server version minimum above SidekickDB's version; raise
@@ -1287,6 +1287,12 @@ Instant-owned host; keep the `User-Agent` edit in `ai-chat`.
 What a visitor of the repository or of a package's npm page reads presents the
 project as SidekickDB:
 
+- `./dev-llm-rules.md`, `client/dev-llm-rules.md`, `server/dev-llm-rules.md`
+  (the inherited agent rules), `dev-llm-docs/prompts/query-local-postgres.md`,
+  the root `Makefile` comment, `self-hosting/UPGRADE_DB.md`, the runtime mode
+  lines of `self-hosting/README.md` and `.env.example`: "SidekickDB" where the
+  product is meant, "upstream" where Instant's hosted service is. Table,
+  database, stack and variable names are upstream's.
 - `client/README.md`: title and first lines, and each line that named Instant
   (the `www/` description, the homepage, the client logs, the publishing steps
   with `SidekickDB/sidekick` and `sidekick-release-npm.yml`, the feedback app,
@@ -1313,6 +1319,32 @@ project as SidekickDB:
   `client/www/lib/config.ts` no longer has its copies either.
   The CLI's "unexpected job type" error (`client/packages/cli/src/old.js`)
   asks for an issue here instead of a message on upstream's Discord.
+- `client/packages/core/src/devtool.ts` (the devtool button), the icons in
+  `client/www/public/img/icon/`, `client/www/lib/ogImage.tsx` (Open Graph
+  images), the copy in
+  `client/sandbox/react-nextjs/components/EphemeralAppPage.tsx`, the two in
+  `client/www/components/product/database/ArchDiagramAnimated.tsx` (the
+  "Add SidekickDB" button and the diagram's centre) and the diagram
+  `client/www/public/readmes/compression.svg` show SidekickDB's square
+  mark (`brand/mark.svg`, `brand/mark-on-light.svg`, `brand/mark-on-dark.svg`)
+  instead of Instant's black square with a white bar. The devtool button has
+  no background, so the tile's rounded corners show the page. `logo-512.svg`
+  and `favicon-96x96.svg` are the tile at those sizes (with a `SidekickDB:`
+  comment), the tiles' colour (`msapplication-TileColor`) is the tile's
+  `#0d1117`; the PNG favicons,
+  touch icons and tiles are rendered from `brand/mark.svg` by
+  `scripts/brand/render-icons.sh` (same names and pixel sizes);
+  `img/icon/logo_with_text.svg` and `public/readmes/logo_with_text_*.svg`
+  (Instant's wordmark with its mark) and `public/img/og_preview.png`
+  (Instant's old social image) are deleted; nothing referenced them. The
+  self-hosted dashboard image copies the linked icons (`favicon-*`,
+  `apple-touch-icon-*`, `mstile-*`) in `client/Dockerfile.www`, the
+  self-hosted docs header (`components/docs/DocsHeaderNav.jsx`) shows the
+  wordmark, and
+  `app/docs/devtool/page.md` shows a new screenshot of the button. Resolving:
+  keep SidekickDB's mark; if upstream changes a file in `img/icon`, keep
+  SidekickDB's (rerun the script for a PNG), keep those files deleted (a
+  modify/delete conflict: `git rm` them), and give a new copy of Instant's mark the same treatment.
 - `client/packages/mcp/src/index.ts`: the `learn` tool (`src/learn.ts`)
   names SidekickDB and returns the text of `client/packages/mcp/rules/AGENTS.md`,
   a committed copy of the agent rules that `client/www/scripts/gen-llm-rules.ts`
@@ -1364,14 +1396,27 @@ project as SidekickDB:
   `DOCS_HOST_PENDING`. Resolving: keep SidekickDB's links and text; remove a
   new Instant logo, Discord or X link or instantdb.com link, never invent a
   URL; drop a path from `DOCS_HOST_PENDING` once its file is gone.
+- `client/sandbox/react-nextjs/pages/play/*.tsx` and the rest of the prose in
+  the sandbox apps and the examples (titles, labels, READMEs, the Stripe
+  guides, the AI SDK starter's prompt and pages) say SidekickDB, and "right
+  away" or "immediate" for "instantly" and "instant". Sentences that were true
+  only of upstream's hosted service say what a SidekickDB deployment needs:
+  the sandbox READMEs create the app on the local backend,
+  `client/sandbox/cli-nodejs/README.md` names `SIDEKICK_CLI_API_URI` for
+  `pull`, the Stripe READMEs name the CLI's server variables and the `apiURI`
+  the SDKs need, magic codes go through the deployment's email provider, and
+  the AI SDK README says its preview does not run yet. Identifiers, routes,
+  storage keys, Stripe metadata keys and test project IDs stay upstream's
+  here. Resolving: prose is edited by hand; take upstream's change to such a
+  sentence and say SidekickDB again.
 - `README.md`: the body is SidekickDB's own text. It links to the docs pages
   in `client/www/app/docs` as served at sidekickdb.co/docs and names
   self-hosting as the way to get started. InstantDB is named only in the
   attribution line.
 - `client/www/app/layout.tsx` and `client/www/pages/_app.tsx` (`FavIconMeta`)
-  link no favicons, touch icons or tiles and set the application name
-  "SidekickDB"; Instant's files stay in `public/img/icon` until a SidekickDB
-  mark is approved. `metadataBase` is unset outside Vercel and dev instead of
+  link SidekickDB's mark as favicon, touch icons and tiles (see the
+  `client/packages/core/src/devtool.ts` bullet) and set the application name
+  "SidekickDB". `metadataBase` is unset outside Vercel and dev instead of
   falling back to www.instantdb.com, so Next builds Open Graph URLs from
   localhost there and warns once at build time; `app/opengraph-image.tsx` has
   the alt text "SidekickDB". The login page (`components/dash/Auth.tsx`) and
@@ -1395,41 +1440,42 @@ project as SidekickDB:
   identifiers (`type InstantDB` in `Sandbox.tsx`, `InstantIssue`),
   comments, hosted-only branches and the hosted check in
   `Backups.tsx`. Resolving: keep SidekickDB's text and give a string upstream
-  adds to these pages the same treatment; if upstream adds icons back to
-  `metadata` or `FavIconMeta`, drop them.
+  adds to these pages the same treatment; keep SidekickDB's icon links in
+  `metadata` and `FavIconMeta`.
 - `client/www/app/product/*/content.tsx` and the rest of the site's and the
-  dashboard's prose: product pages, landing components (`components/new-landing/`),
-  the tutorial, the labs demos, `components/marketingUi.tsx` (wordmark text
-  "sidekickdb", no "Engineered in San Francisco"), the footer copyright,
-  `lib/ogImage.tsx` (brand text "sidekickdb"), comments in `lib/cel.ts`,
-  `lib/errors.ts` and `lib/schema.tsx`, say "SidekickDB" for "Instant" and
-  "right away" or "immediate" for "instantly" and "instant". Claims that were
-  true only of upstream's hosted service are reworded: no server to run (the
-  database product page), no storage to configure (storage), LLMs trained on
-  the product (`BuiltForAI.tsx`), signing up in the tutorial (which now names the CLI's server variables), and the free
-  tier section, which now says open source on your own servers. The landing
-  page has no backers, press or testimonials (`SocialProof.tsx`,
-  `StartupShowcase.tsx`, `FirebaseTestimonial.tsx` and their images deleted). The docs pages use
-  sidekick-* project names, `/api/sidekick-webhook` sample URLs and the MCP key
-  "sidekickdb"; the React Native page has no videos made for InstantDB and the
-  storage page no link to a third-party example repository. The
+  dashboard's prose: product pages, landing components
+  (`components/new-landing/`), the tutorial, the labs demos,
+  `components/marketingUi.tsx` (wordmark text "sidekickdb", no "Engineered in
+  San Francisco"), the footer copyright, `lib/ogImage.tsx` (brand text
+  "sidekickdb"), comments in `lib/cel.ts`, `lib/errors.ts` and
+  `lib/schema.tsx`, say "SidekickDB" for "Instant" and "right away" or
+  "immediate" for "instantly" and "instant". Claims that were true only of
+  upstream's hosted service are reworded: no server to run (the database
+  product page), no storage to configure (storage), LLMs trained on the
+  product (`BuiltForAI.tsx`), signing up in the tutorial (which now names the
+  CLI's server variables), and the free tier section, which now says open
+  source on your own servers. The landing page has no backers, press or
+  testimonials (`SocialProof.tsx`, `StartupShowcase.tsx`,
+  `FirebaseTestimonial.tsx` and their images deleted). The docs pages use
+  sidekick-* project names, `/api/sidekick-webhook` sample URLs and the MCP
+  key "sidekickdb"; the React Native page has no videos made for InstantDB and
+  the storage page no link to a third-party example repository. The
   hosted-only "ping us on Discord" messages (`Billing.tsx`, `Orgs.tsx`,
   `OrgBilling.tsx`, `Perms.tsx`, `auth/Clerk.tsx`, `pages/dash/index.tsx`) are
-  dropped for the self-hosted text. Default hosts: a dashboard build that is not
-  self-hosted uses the local server (`lib/config.ts`, no staging host), the
-  backup download command always names the API URI (`Backups.tsx`, built by
-  `lib/backupDownloadCommand.ts` with `SIDEKICK_CLI_API_URI`), the
-  sandbox `config.ts` files have no `prodBackend` switch, and the AI SDK starter
+  dropped for the self-hosted text. Default hosts: a dashboard build that is
+  not self-hosted uses the local server (`lib/config.ts`, no staging host),
+  the backup download command always names the API URI (`Backups.tsx`, built
+  by `lib/backupDownloadCommand.ts` with `SIDEKICK_CLI_API_URI`), the sandbox
+  `config.ts` files have no `prodBackend` switch, and the AI SDK starter
   (`examples/vercel-ai-sdk`) has no pre-generated responses from upstream's
   server and asks for the key of the chosen model's provider before it saves
-  the chat. `lib/getGithubStars.ts` and `instantRepo`
-  were unused and are deleted. `SidekickDB:` comments name upstream as
-  "upstream", not by name. Resolving: prose is edited by hand, not by a rule:
-  when upstream edits one of these sentences, take its change and say
-  "SidekickDB" again; a new sentence naming Instant gets the same treatment,
-  and a new testimonial, press link or third-party tutorial about Instant is
-  left out. Identifiers, storage keys, environment variables and headers stay
-  upstream's here.
+  the chat. `lib/getGithubStars.ts` and `instantRepo` were unused and are
+  deleted. `SidekickDB:` comments name upstream as "upstream", not by name.
+  Resolving: prose is edited by hand, not by a rule: when upstream edits one
+  of these sentences, take its change and say "SidekickDB" again; a new
+  sentence naming Instant gets the same treatment, and a new testimonial,
+  press link or third-party tutorial about Instant is left out. Identifiers,
+  storage keys, environment variables and headers stay upstream's here.
 - `CONTRIBUTING.md`: SidekickDB's own; upstream has none. It names upstream
   only as "upstream", like `SECURITY.md`.
 - PR #61: what `sidekick-cli` and `create-sidekick-app` print.
@@ -1600,8 +1646,9 @@ chrome present the product as SidekickDB.
   Instant Cloud" names upstream's service and stays); the dead
   `components/DocsPage.jsx` says "SidekickDB Docs" too. Page titles and
   descriptions in the front matter say SidekickDB. Self-hosted, the docs
-  header (`components/docs/DocsHeaderNav.jsx`, used by `Layout.jsx`) is the
-  plain text "SidekickDB" linking to `/dash` instead of upstream's marketing
+  header (`components/docs/DocsHeaderNav.jsx`, used by `Layout.jsx`) is
+  SidekickDB's wordmark (`brand/wordmark-on-light.svg`, inline) linking to
+  `/dash` instead of upstream's marketing
   `BareNav`, and `lib/docs-og-metadata-loader.js` emits no `og:image`
   (the dashboard does not serve `/api/docs-og`). `scripts/gen-llms-txt.ts`
   titles `llms.txt` "SidekickDB" and links each page's Markdown copy
@@ -1741,6 +1788,74 @@ again whatever upstream adds under them. Take upstream's other changes to the
 CLI files above without the Python project type, and to `create-sidekick-app`
 without the Python base (see "No Python starter").
 
+### Removed: upstream's own deploys and hosting
+
+Upstream deploys its hosted service from this repository. SidekickDB runs none
+of it, so the files are deleted, not disabled. Nothing SidekickDB builds,
+tests, releases or ships uses them: SidekickDB's images are built from
+`server/Dockerfile.self-hosted`, `client/Dockerfile.www` and
+`server/dev-postgres/Dockerfile` (`sidekick-release-images.yml`, the benchmark,
+the e2e and two-node smoke workflows), SidekickDB publishes npm packages with
+`sidekick-release-npm.yml`, and the stack in `self-hosting/` reads none of
+these files.
+
+- `.github/actions/elastic-beanstalk/`, deleted.
+- `.github/workflows/clojure.yml`: the jobs `publish-image` (Amazon ECR) and
+  `publish-eb` (Elastic Beanstalk), the test timings from upstream's timings
+  app (`SIDEKICK_TIMINGS_APP_ID`, upstream's `INSTANT_TIMINGS_APP_ID`,
+  **Fetch timings**, its artifact upload,
+  **Get timings**, the timings variables of **Run Clojure tests**) and the
+  **Test host diagnostics** step of `lint`, and the job `vector-test` (it
+  tested the deleted `server/vector.yaml`; it was removed from the required
+  checks of `main` on 2026-11-29).
+- `.github/workflows/js.yml`: the jobs `deploy-remote-mcp` (Fly.io),
+  `vercel-preview`, `vercel-prod-deploy`, `vercel-staging-deploy`,
+  `publish-docs` (Algolia), `publish-experimental-package` and
+  `publish-packages`, and the `detect_changes` outputs only they read.
+- `.github/workflows/publish-self-hosted-images.yml` (upstream's images;
+  `sidekick-release-images.yml` publishes SidekickDB's) and
+  `.github/workflows/sync-instant-skills.yml` (pushed the agent rules to
+  upstream's skills repository), deleted.
+- `client/fly.toml` and `client/Dockerfile.mcp` (upstream's hosted MCP server
+  on Fly.io), deleted.
+- `client/packages/cli/pnpm-lock.yaml`: a stray pnpm 8 lockfile inside the
+  workspace, which pnpm never reads (the workspace uses
+  `client/pnpm-lock.yaml`) and cannot regenerate on its own (its `workspace:*`
+  dependencies resolve only in the workspace), deleted.
+- `server/`: `.ebextensions/`, `.elasticbeanstalk/`, `.platform/`, `infra/`,
+  `athena/`, `refinery/`, `config/ecr/`, `flags-config/` (a CLI project for
+  upstream's hosted flags app), `Dockerfile` (the ECR image), `vector.yaml`,
+  `docker-compose.yml` (the Elastic Beanstalk compose file), and in
+  `scripts/`: `aws_tunnel.sh`, `eb_deploy.clj`, `deploy_jvm_autoscaling.clj`,
+  `export.sh` and `export/` (copied an app out of upstream's production
+  database), `manual_deploy.sh`, `mirror_vector.sh`,
+  `prod_connection_string.sh`, `prod_ssh.sh`, `prod_tunnel.sh`, `tail_web.sh`,
+  `jmc_tunnel.sh`, `host_diagnostics.py`, `install_host_diagnostics.sh`,
+  `host-diagnostics.md`, `tests/`, all deleted. `server/Makefile` loses the
+  targets that ran them (deploy, restart, `prod-*`, `staging-*`,
+  `psql-dump*`, `tail-*`) and the migrations source on upstream's repository.
+  `server/dev-llm-rules.md` loses its section on upstream's production logs.
+- `server/scripts/clone_app.sh`: no `--env prod`.
+- `server/src/sidekick/scratch/backtest.clj`: `prod-conn-str` throws instead of
+  running the deleted `prod_connection_string.sh`.
+- `server/test/sidekick/test_core.clj`: no `TimingsReporter` and no upload of
+  test timings to upstream's timings app (`record-test-timings`).
+- `check.mjs` (`REMOVED_WORKFLOWS`, `REMOVED_ACTIONS`, `REMOVED_JOBS`,
+  `REMOVED_STEPS`, `REMOVED_PATHS`) fails when one of these workflows, jobs,
+  steps, the action or a file under a deleted path comes back, also one
+  upstream adds there.
+
+**Resolving:** a sync reports a modify/delete conflict for a deleted file
+upstream changed. For `server/docker-compose.yml`, first read upstream's
+change to the JVM flags and port it into the default `JAVA_OPTS` (the four
+`self-hosting/` compose and swarm files, `.env.example`,
+`self-hosting/README.md`, the AWS docs page). Then delete the file again
+(`git rm`); that goes for every file here. In `clojure.yml` and `js.yml`, drop
+upstream's changes to the deleted jobs and steps; `check.mjs` fails if one is
+back. In `server/Makefile` keep the production
+targets out; in `clone_app.sh`, `backtest.clj` and `test_core.clj` keep the
+production database and the timings upload out.
+
 ### Server namespaces: `sidekick.*`
 
 The server's Clojure namespaces are `sidekick.*` where upstream has
@@ -1844,6 +1959,9 @@ instructions.
   directories: a rule for `server/` moves files there and rewrites references
   to them. Renaming the contents is a rule of its own (`SERVER_NS_RULES` for
   the server's namespaces).
+- A rule that moves a link's host to SidekickDB's goes in `COMMON_RULES` or
+  `PACKAGE_JSON_RULES` in `scripts/upstream/rename.mjs`, never after
+  `PATH_RULES`, so a path in a link follows its host.
 - An old name must stay somewhere new: add an `ALLOWLIST` entry (path, a regex
   for the line, the reason). Prefer a `GUARDS` entry (a regex for just the
   protected token) if it is an internal key that can appear anywhere.
@@ -1863,7 +1981,7 @@ instructions.
   `gh pr create` has returned the number
   (`echo '<key>' > scripts/upstream/divergence-prs/<PR number>`, then
   `git add` that file). A PR with two
-  concerns lists both keys on the one line and needs an entry in `SPLIT` in
+  concerns lists its keys on the one line and needs an entry in `SPLIT` in
   `divergences.mjs` that picks one by path.
 - `sidekick-checks.yml` runs `scripts/upstream/divergence-entry.mjs` on every
   PR. It fails when the PR changes, deletes or renames a path that exists in

@@ -90,7 +90,7 @@ export async function POST(request: Request) {
   }
 
   const picked = getModel();
-  if (!('model' in picked)) {
+  if (!picked.model) {
     return Response.json(
       { error: `Set ${picked.missingKey} to use the model ${picked.modelId}.` },
       { status: 500 },

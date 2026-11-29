@@ -35,7 +35,7 @@ function App({ db }: { db: InstantReactWebDatabase<any> }) {
     return (
       <div>
         <h3 className="mb-2 text-lg font-bold">
-          Logged in with Clerk and Instant
+          Logged in with Clerk and SidekickDB
         </h3>
 
         <div className="mb-4">
@@ -45,7 +45,7 @@ function App({ db }: { db: InstantReactWebDatabase<any> }) {
               db.auth.signOut();
             }}
           >
-            Sign out Instant only
+            Sign out SidekickDB only
           </button>
           <button
             className="m-2 bg-black p-2 text-white"
@@ -69,12 +69,12 @@ function App({ db }: { db: InstantReactWebDatabase<any> }) {
             className="m-2 bg-black p-2 text-white"
             onClick={signInWithToken}
           >
-            Sign in to Instant again, just for fun
+            Sign in to SidekickDB again, just for fun
           </button>
         </div>
 
         <div className="mb-4">
-          <h4 className="mb-1 font-semibold">Instant User Object:</h4>
+          <h4 className="mb-1 font-semibold">SidekickDB User Object:</h4>
           <pre className="rounded border bg-gray-100 p-2 text-xs">
             {JSON.stringify(user, null, 2)}
           </pre>
@@ -84,10 +84,10 @@ function App({ db }: { db: InstantReactWebDatabase<any> }) {
   }
   return (
     <div>
-      Not logged in to Instant, logged in to Clerk.
+      Not logged in to SidekickDB, logged in to Clerk.
       <div>
         <button onClick={signInWithToken}>
-          Sign in to Instant with Clerk's auth
+          Sign in to SidekickDB with Clerk's auth
         </button>
       </div>
     </div>

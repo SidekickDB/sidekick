@@ -1,6 +1,6 @@
 # Adding Subscriptions to Your App
 
-So you've built a newsletter app and want to charge for premium content? This tutorial walks through adding Stripe subscriptions with InstantDB for access control.
+So you've built a newsletter app and want to charge for premium content? This tutorial walks through adding Stripe subscriptions with SidekickDB for access control.
 
 By the end, you'll have:
 - A "Subscribe" button that creates a Stripe checkout session
@@ -397,10 +397,10 @@ You now have a subscription system with:
 
 - Stripe Checkout for payments
 - Webhook handling for subscription lifecycle
-- Auth-based access control via InstantDB permissions
+- Auth-based access control via SidekickDB permissions
 - Billing portal for self-service management
 - Multi-point sync for consistency
 
-The best part? Access control happens server-side in InstantDB's permission rules. Even if someone inspects your client code, they can't bypass it.
+The best part? Access control happens server-side in SidekickDB's permission rules. Even if someone inspects your client code, they can't bypass it.
 
 For more features like trials, multiple tiers, or metered billing, check out the [Stripe Subscriptions docs](https://stripe.com/docs/billing/subscriptions/overview).

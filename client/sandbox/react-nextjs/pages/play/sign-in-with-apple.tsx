@@ -36,7 +36,7 @@ function App() {
   const { isLoading, user, error } = db.useAuth();
 
   if (isLoading) {
-    return <div>Loading Instant...</div>;
+    return <div>Loading SidekickDB...</div>;
   }
 
   if (error) {

@@ -1,6 +1,6 @@
-# Upgrading a self-hosted InstantDB
+# Upgrading a self-hosted SidekickDB
 
-You can ignore this guide if you are creating a new self-hosted Instant deployment.
+You can ignore this guide if you are creating a new self-hosted SidekickDB deployment.
 This doc is only for deployments that were using postgres 16 and want to update.
 
 ## PostgreSQL 16 → 17 (one-time migration)
@@ -31,7 +31,7 @@ nested inside the volume-lookup in step 2 and the ones in the rollback notes.
 This guide is for the compose files (`docker-compose.yml`,
 `docker-compose.with-caddy.yml` and `docker-compose.local.yml`). It does not
 cover `swarm.yml`, whose volume holds PostgreSQL 16 only if the stack was
-first deployed from InstantDB's `swarm.yml` before 2026-08-02, and it has no
+first deployed from upstream's `swarm.yml` before 2026-08-02, and it has no
 swarm form of step 2 or step 6. On swarm, `docker compose` does not reach the
 services, so `docker compose stop server` does not stop the server. Whatever
 you do instead, the server must stay at zero replicas, with its tasks
@@ -68,10 +68,10 @@ docker compose stop server
 docker compose up -d postgres
 # wait until it reports healthy
 docker compose exec -T postgres sh -c \
-  'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > instant-pg16.dump
+  'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > sidekick-pg16.dump
 ```
 
-Keep `instant-pg16.dump` somewhere safe.
+Keep `sidekick-pg16.dump` somewhere safe.
 
 ### 2. Start PostgreSQL 17 on a fresh data directory
 
@@ -125,7 +125,7 @@ the server starts:
 
 ```bash
 docker compose exec -T postgres sh -c \
-  'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --single-transaction' < instant-pg16.dump
+  'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --single-transaction' < sidekick-pg16.dump
 ```
 
 <!-- SidekickDB: step 4 is new; see BACKUP.md, restore step 6. -->
@@ -250,7 +250,7 @@ docker compose up -d
 ```
 
 Verify the app comes up and your data is present, then you can delete
-`instant-pg16.dump`.
+`sidekick-pg16.dump`.
 
 > If you would rather not migrate in place, point the `postgres` service at a
 > brand-new volume (e.g. `backend-db-17`) instead of `backend-db` and restore

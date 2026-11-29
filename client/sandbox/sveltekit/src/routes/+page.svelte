@@ -9,7 +9,7 @@
 </script>
 
 <div class="p-8">
-  <h1 class="text-2xl mb-3">SvelteKit + Instant Sandbox</h1>
+  <h1 class="text-2xl mb-3">SvelteKit + SidekickDB Sandbox</h1>
   <ul class="list-disc pl-6">
     {#each routes as route (route.href)}
       <li>

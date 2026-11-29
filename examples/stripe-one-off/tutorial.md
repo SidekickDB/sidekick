@@ -1,6 +1,6 @@
 # Adding Payments to Your App
 
-So you've built a beautiful wallpaper app and now you want to charge for it? Great choice! This tutorial walks through adding Stripe payments with InstantDB for access control.
+So you've built a beautiful wallpaper app and now you want to charge for it? Great choice! This tutorial walks through adding Stripe payments with SidekickDB for access control.
 
 By the end, you'll have:
 - A "Buy" button that creates a Stripe checkout session
@@ -323,7 +323,7 @@ For production, add the webhook endpoint in the [Stripe Dashboard](https://dashb
 
 ## Protecting content with permissions
 
-Now the fun part — using InstantDB permissions to protect content. We use field-level permissions to hide `fullResUrl` unless the user has a valid token.
+Now the fun part — using SidekickDB permissions to protect content. We use field-level permissions to hide `fullResUrl` unless the user has a valid token.
 
 <file label="sidekick.perms.ts"></file>
 
@@ -380,7 +380,7 @@ const { data } = db.useQuery(
 const isUnlocked = !!wallpaper.fullResUrl;
 ```
 
-This is the beauty of InstantDB permissions — the access control happens server-side. Even if someone inspects your client code, they can't bypass it.
+This is the beauty of SidekickDB permissions — the access control happens server-side. Even if someone inspects your client code, they can't bypass it.
 
 ## Building the success page
 
@@ -430,7 +430,7 @@ export default function SuccessPage() {
 
 ## Adding purchase recovery
 
-What if a user clears their localStorage or switches devices? They need a way to recover their purchase. We use InstantDB's magic code auth to verify email ownership:
+What if a user clears their localStorage or switches devices? They need a way to recover their purchase. We use SidekickDB's magic code auth to verify email ownership:
 
 <file label="src/app/recover/page.tsx"></file>
 
@@ -569,9 +569,9 @@ And that's it! You now have a fully functional payment system with:
 
 - Stripe checkout for payments
 - Webhook handling for purchase creation
-- Token-based access control via InstantDB permissions
+- Token-based access control via SidekickDB permissions
 - Email-based purchase recovery
 
-The best part? The access control happens server-side in InstantDB's permission rules. No amount of client-side trickery can bypass it.
+The best part? The access control happens server-side in SidekickDB's permission rules. No amount of client-side trickery can bypass it.
 
 For more advanced features like subscriptions, multiple products, or usage-based billing, check out the [Stripe documentation](https://stripe.com/docs). Happy selling!

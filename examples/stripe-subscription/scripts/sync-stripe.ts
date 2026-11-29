@@ -1,5 +1,5 @@
 /**
- * Sync subscription data from Stripe to InstantDB.
+ * Sync subscription data from Stripe to SidekickDB.
  *
  * Usage:
  *   pnpm tsx scripts/sync-stripe.ts [email]

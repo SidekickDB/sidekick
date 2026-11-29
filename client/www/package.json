@@ -1,5 +1,5 @@
 {
-  "name": "instant-www",
+  "name": "sidekick-www",
   "private": true,
   "scripts": {
     "predev": "pnpm copy-editor-assets",
