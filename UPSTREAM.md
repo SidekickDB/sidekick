@@ -1242,6 +1242,14 @@ and take its other changes in the file.
   `client/packages/core/__tests__/src/infiniteQuery.e2e.test.ts`). Test
   `client/packages/core/__tests__/src/infiniteQuery.test.ts`. Keep ours
   unless upstream fixes the same race.
+- PR #185: `client/packages/create-sidekick-app/src/utils/fetch.ts`: when an
+  error response has no JSON body (a proxy's HTML 502 page, an empty 500),
+  `fetchJson` throws `Request to <path> failed with HTTP <status>` (and the
+  status text). Upstream read `data.message` with `data` null, so the user
+  saw `TypeError: Cannot read properties of null` instead. A JSON `message`
+  or `hint.errors` message is shown as before. Tests in
+  `client/packages/create-sidekick-app/src/utils/fetch.test.ts`. Take
+  upstream's version if it handles a body that is not JSON.
 - PR #157: `client/packages/svelte/src/lib/Cursors.svelte` passes `svelte-check`
   (the package's `check` script), which reported four type errors under the
   package's `noUncheckedIndexedAccess`: the touch handler reads `touch?.target`
