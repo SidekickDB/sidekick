@@ -42,7 +42,7 @@ pnpm dev
 
 2. In test mode, create a product with a $5/month recurring price
 
-3. Add to your `.env`:
+3. Add to your `.env.local`:
    ```
    STRIPE_SECRET_KEY=sk_test_...
    STRIPE_PRICE_ID=price_...

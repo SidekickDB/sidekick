@@ -1,8 +1,8 @@
 /**
  * Cancel a user's Stripe subscription immediately.
  *
- * Usage:
- *   npx tsx scripts/cancel-subscription.ts <email>
+ * Usage (SidekickDB: tsx loads no env file by itself):
+ *   npx tsx --env-file=.env.local scripts/cancel-subscription.ts <email>
  */
 
 import { init } from "@sidekickdb/admin";
@@ -23,7 +23,7 @@ async function main() {
   const [email] = process.argv.slice(2);
 
   if (!email) {
-    console.log("Usage: npx tsx scripts/cancel-subscription.ts <email>");
+    console.log("Usage: npx tsx --env-file=.env.local scripts/cancel-subscription.ts <email>");
     process.exit(1);
   }
 
