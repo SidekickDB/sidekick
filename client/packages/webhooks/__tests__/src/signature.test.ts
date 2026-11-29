@@ -1695,7 +1695,8 @@ describe('cached signing keys', () => {
     const deliveries = Array.from({ length: 20 }, () =>
       verify().finally(() => settled++),
     );
-    await new Promise((resolve) => setImmediate(resolve));
+    // Long enough for a delivery that does not wait to finish.
+    await until(() => settled > 0);
     expect(jsonFetch).toHaveBeenCalledTimes(2);
     expect(settled).toBe(0);
 
@@ -1873,21 +1874,18 @@ describe('receivedAt option', () => {
     ['undefined', undefined],
     ['null', null],
   ])('%s means now', async (_label, receivedAt) => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    try {
-      vi.setSystemTime(RECEIVED_AT);
-      const { wh, header } = await setup();
+    // Signed against the real clock, so no fake timers are involved.
+    const { wh, signer } = await setup();
+    const now = Math.floor(Date.now() / 1000);
+    const signedAt = async (t: number) =>
+      `t=${t},kid=7,v1=${await signer.sign(t, BODY)}`;
 
-      await expect(wh.validate(header, BODY, { receivedAt })).resolves.toEqual(
-        JSON.parse(BODY),
-      );
-      vi.setSystemTime(new Date((T + 301) * 1000));
-      await expect(wh.validate(header, BODY, { receivedAt })).rejects.toThrow(
-        'Webhook signature is too old',
-      );
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(
+      wh.validate(await signedAt(now), BODY, { receivedAt }),
+    ).resolves.toEqual(JSON.parse(BODY));
+    await expect(
+      wh.validate(await signedAt(now - 400), BODY, { receivedAt }),
+    ).rejects.toThrow('Webhook signature is too old');
   });
 });
 
