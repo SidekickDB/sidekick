@@ -5,6 +5,7 @@
    [clojure.string :as string]
    [clojure.test :refer [deftest is testing]]
    [sidekick.config :as config]
+   [sidekick.flags :as flags]
    [sidekick.scripts.analytics :as analytics]
    [sidekick.scripts.welcome-email :as welcome-email]))
 
@@ -36,6 +37,24 @@
     (with-redefs [config/dashboard-email-sender (constantly {:name "Ops" :email nil})]
       (is (nil? (welcome-email/email-envelope))))))
 
+(deftest excluded-accounts
+  (with-redefs [flags/get-emails (constantly {:test ["t@example.com"]
+                                              :team ["team@example.com"]
+                                              :friend ["friend@example.com"]
+                                              :power-user ["power@example.com"]})]
+    (testing "the totals leave out test, team and friend accounts, not power users"
+      (is (= ["t@example.com" "team@example.com" "friend@example.com"]
+             (analytics/count-excluded-emails))))
+    (testing "the leaderboard also leaves out power users"
+      (is (= ["t@example.com" "team@example.com" "friend@example.com" "power@example.com"]
+             (analytics/excluded-emails))))))
+
 (deftest no-upstream-addresses
   (doseq [f ["src/sidekick/scripts/analytics.clj" "src/sidekick/scripts/welcome_email.clj"]]
     (is (not (string/includes? (slurp f) (str "instantdb" ".com"))) f)))
+
+(deftest welcome-bodies-name-no-one
+  (doseq [body [welcome-email/html-body-personal welcome-email/text-body-personal
+                welcome-email/html-body-business welcome-email/text-body-business]
+          s ["Joe" "Stopa" "founders" "@"]]
+    (is (not (string/includes? body s)) s)))

@@ -40,28 +40,28 @@
   ([conn]
    (sql/select :welcome-email-users conn set-welcome-users-query)))
 
+;; SidekickDB: the bodies name no person; the mail comes from the operator's
+;; sender (upstream named its founders).
 (def html-body-personal
   "<p>Hey there! Welcome to SidekickDB! Full disclosure: this is an automated
-email, but if you respond, a real human (likely Joe or Stopa, the
-founders) will read it and get back to you!</p>
+email, but if you respond, a real human will read it and get back to you!</p>
 <p>How’s your experience with SidekickDB been so far? Any feedback to
 share?</p>")
 
 (def text-body-personal
   "Hey there! Welcome to SidekickDB! Full disclosure: this is an automated email, but
-if you respond, a real human (likely Joe or Stopa, the founders) will read it and get back to you!
+if you respond, a real human will read it and get back to you!
 
 How's your experience with SidekickDB been so far? Any feedback to share?")
 
 (def html-body-business
   "<p>Hey there! Welcome to SidekickDB! Full disclosure: this is an automated
-email, but if you respond, a real human (likely Joe or Stopa, the
-founders) will read it and get back to you!</p>
+email, but if you respond, a real human will read it and get back to you!</p>
 <p>Were you thinking of using SidekickDB for your company? How's your experience been so far? If you're up for it, we'd love to talk :)</p>")
 
 (def text-body-business
   "Hey there! Welcome to SidekickDB! Full disclosure: this is an automated email, but
-if you respond, a real human (likely Joe or Stopa, the founders) will read it and get back to you!
+if you respond, a real human will read it and get back to you!
 
 Were you thinking of using SidekickDB for your company? How's your experience been so far? If you're up for it, we'd love to talk :)")
 

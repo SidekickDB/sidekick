@@ -14,15 +14,16 @@
   (:import
    (java.time LocalDate Period Instant ZonedDateTime)))
 
-;; SidekickDB: the accounts left out of the counts are the ones the config
-;; app's email flags list (test, team, friend, power-user), as for the
-;; leaderboard (upstream: three of its own addresses written into the SQL).
-(defn excluded-emails []
-  (let [{:keys [test team friend power-user]} (get-emails)]
-    (vec (concat test team friend power-user))))
+;; SidekickDB: the totals leave out the test, team and friend accounts of the
+;; config app's email flags, as daily_metrics.clj does (upstream: three of its
+;; own addresses written into the SQL). Power users count; only the
+;; leaderboard leaves them out (excluded-emails).
+(defn count-excluded-emails []
+  (let [{:keys [test team friend]} (get-emails)]
+    (vec (concat test team friend))))
 
-(defn- excluded-emails-param []
-  (with-meta (excluded-emails) {:pgtype "text[]"}))
+(defn- count-excluded-emails-param []
+  (with-meta (count-excluded-emails) {:pgtype "text[]"}))
 
 (defn get-num-users
   "Total number of users, without the excluded accounts"
@@ -30,7 +31,7 @@
   (:count (sql/select-one (aurora/conn-pool :read)
                           ["SELECT COUNT(*) as count FROM instant_users
                              WHERE email NOT IN (SELECT unnest(?::text[]))"
-                           (excluded-emails-param)])))
+                           (count-excluded-emails-param)])))
 
 (defn get-num-users-yday
   "Number of users who signed up yesterday"
@@ -45,7 +46,7 @@
            ["select count(*)
               from apps a join instant_users u on a.creator_id = u.id
               where u.email not in (SELECT unnest(?::text[]))"
-            (excluded-emails-param)])))
+            (count-excluded-emails-param)])))
 
 (defn get-num-apps-yday []
   (:count (sql/select-one
@@ -53,13 +54,17 @@
            ["select count(*) from apps a join instant_users u on a.creator_id = u.id
               where u.email not in (SELECT unnest(?::text[]))
               and a.created_at::date >= current_date - 1;"
-            (excluded-emails-param)])))
+            (count-excluded-emails-param)])))
 
 (defn get-email-app-creators-yday []
   (sql/select
    (aurora/conn-pool :read)
    ["SELECT distinct(u.email) from apps a join instant_users u on a.creator_id = u.id
       where a.created_at::date >= current_date - 1;"]))
+
+(defn excluded-emails []
+  (let [{:keys [test team friend power-user]} (get-emails)]
+    (vec (concat test team friend power-user))))
 
 (defn top-recent-users []
   (sql/select
@@ -77,7 +82,7 @@
      JOIN app_counts ac ON a.id = ac.app_id
      JOIN instant_users iu ON a.creator_id = iu.id
      ORDER BY ac.app_count DESC;"
-    (excluded-emails-param)]))
+    (with-meta (excluded-emails) {:pgtype "text[]"})]))
 
 (defn get-num-triples []
   (:count
@@ -88,7 +93,7 @@
                      ) SELECT COUNT(*) from triples t
                      JOIN apps a ON t.app_id = a.id
                      JOIN filtered_users fu ON a.creator_id = fu.id"
-                    (excluded-emails-param)])))
+                    (count-excluded-emails-param)])))
 
 (comment
   (get-num-users)
