@@ -204,11 +204,13 @@ jobs:
             sleep 1
           done
           for p in /dash /logout /_devtool /docs /docs/instaql /docs/instaql.md \
+            /docs/create-sidekick-app \
             /docs.md /llms.txt /llms-full.txt /docs/auth/magic-codes.md \
             /docs/self-hosting/vps.md /llm-rules/AGENTS.md /intern /intern/storage \
             /intern/restore /intern/deployment-settings \
             /fonts/Switzer-Regular.woff /img/docs/devtool-explorer.png \
-            /img/google_g.svg /publicSelfHostedVariables.js \
+            /img/google_g.svg /img/icon/favicon-32x32.png /img/icon/favicon-96x96.svg \
+            /img/icon/apple-touch-icon-180x180.png /publicSelfHostedVariables.js \
             /native-file-system-adapter-sw.js /monaco/vs/loader.js \
             /monaco/vs/editor/editor.main.js /monaco/vs/editor/editor.main.css \
             /monaco/types/index.d.ts; do
@@ -217,9 +219,10 @@ jobs:
             [ "$got" = 200 ] || { echo "::error::$p: expected 200, got $got"; fail=1; }
           done
           for p in /pricing /status /discord /intern/emails /intern/emails/feb2026 \
+            /docs/create-instant-app /essays \
             /intern/investor_updates /intern/sunset /intern/overview \
             /posts/heroui/stars.png /audio/habanera.mp3 /api/avatar \
-            /img/icon/favicon-32x32.png /sitemap.xml /rss.xml; do
+            /img/icon/logo-512.svg /img/icon/figma-make.svg /sitemap.xml /rss.xml; do
             got=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://127.0.0.1:3999$p" || true)
             echo "$got $p"
             case "$got" in
@@ -258,7 +261,7 @@ jobs:
           [ "$static" -gt 0 ] || { echo "::error::no /_next/static/ file found in the served pages"; fail=1; }
           echo "--- www/public in the image"
           docker run --rm --entrypoint sh "$IMAGE" -c 'cd /app/www/public && find . -maxdepth 2 | sort'
-          for d in posts audio marketing video-previews readmes img/icon \
+          for d in posts audio marketing video-previews readmes \
             img/emails img/essays img/investors img/startups img/hiring \
             img/peeps img/about img/landing img/showcase img/product-pages; do
             if docker run --rm --entrypoint test "$IMAGE" -e "/app/www/public/$d"; then

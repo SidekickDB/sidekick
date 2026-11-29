@@ -13,8 +13,6 @@
    [sidekick.util.exception :as ex]
    [clojure.edn :as edn]
    [sidekick.db.instaql :as iq]
-   [clojure.java.shell :as shell]
-   [clojure.string :as string]
    [sidekick.jdbc.sql :as sql]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.util.instaql :as iq-util]
@@ -80,7 +78,9 @@
     data))
 
 (defn prod-conn-str []
-  (string/trim (:out (shell/sh "./scripts/prod_connection_string.sh"))))
+  ;; SidekickDB: upstream read its production database URL with
+  ;; scripts/prod_connection_string.sh, deleted with upstream's hosting.
+  (throw (ex-info "No production database: pass a database URL to db-url->config instead" {})))
 
 (comment
   ;; Honeycomb Query URI:

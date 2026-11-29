@@ -382,20 +382,18 @@ export function ArchDiagramAnimated() {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.25 }}
               >
+                {/* SidekickDB: SidekickDB's mark (brand/mark.svg). */}
                 <svg
                   width="18"
                   height="18"
-                  viewBox="0 0 80 80"
+                  viewBox="0 0 64 64"
                   className="flex-shrink-0"
                 >
-                  <rect width="80" height="80" rx="8" fill="#1d1d1d" />
-                  <rect
-                    x="15.2"
-                    y="14.3"
-                    width="21.9"
-                    height="51.6"
-                    fill="white"
-                  />
+                  <rect width="64" height="64" rx="14" fill="#0d1117" />
+                  <g transform="translate(8.75 13.78) scale(1.5)">
+                    <circle cx="12" cy="14" r="11.5" fill="#3fd0b2" />
+                    <circle cx="26.5" cy="2.8" r="4" fill="#3fd0b2" />
+                  </g>
                 </svg>
                 Add SidekickDB
               </motion.span>
@@ -460,7 +458,7 @@ export function ArchDiagramAnimated() {
         <AnimatePresence>
           {showInstant && (
             <motion.g
-              key="instant-logo"
+              key="sidekick-mark"
               initial={{ opacity: 0, scale: 0.05 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
@@ -474,20 +472,16 @@ export function ArchDiagramAnimated() {
                 transformOrigin: `${CONVERGE.x}px ${CONVERGE.y}px`,
               }}
             >
-              <rect
-                x={CONVERGE.x - 40}
-                y={CONVERGE.y - 40}
-                width={80}
-                height={80}
-                fill="black"
-              />
-              <rect
-                x={CONVERGE.x - 40 + 15.2}
-                y={CONVERGE.y - 40 + 14.3}
-                width={21.9}
-                height={51.6}
-                fill="white"
-              />
+              {/* SidekickDB: SidekickDB's mark (brand/mark.svg), 80 units. */}
+              <g
+                transform={`translate(${CONVERGE.x - 40} ${CONVERGE.y - 40}) scale(1.25)`}
+              >
+                <rect width="64" height="64" rx="14" fill="#0d1117" />
+                <g transform="translate(8.75 13.78) scale(1.5)">
+                  <circle cx="12" cy="14" r="11.5" fill="#3fd0b2" />
+                  <circle cx="26.5" cy="2.8" r="4" fill="#3fd0b2" />
+                </g>
+              </g>
             </motion.g>
           )}
         </AnimatePresence>

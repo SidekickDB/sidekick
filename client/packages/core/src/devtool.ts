@@ -109,10 +109,14 @@ function createToggler(
   config: StrictDevtoolConfig,
   onClick: (this: HTMLButtonElement, ev: MouseEvent) => any,
 ) {
+  // SidekickDB: SidekickDB's mark (brand/mark.svg) instead of upstream's.
   const logoSVG = `
-    <svg width="32" height="32" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="512" height="512" fill="black"/>
-      <rect x="97.0973" y="91.3297" width="140" height="330" fill="white"/>
+    <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="64" height="64" rx="14" fill="#0d1117"/>
+      <g transform="translate(8.75 13.78) scale(1.5)">
+        <circle cx="12" cy="14" r="11.5" fill="#3fd0b2"/>
+        <circle cx="26.5" cy="2.8" r="4" fill="#3fd0b2"/>
+      </g>
     </svg>
   `;
   const element = document.createElement('button');
@@ -133,6 +137,9 @@ function createToggler(
     padding: '0',
     margin: '0',
     border: 'none',
+    // SidekickDB: the mark's tile has rounded corners; keep the button's
+    // default grey from showing behind them.
+    background: 'none',
     cursor: 'pointer',
   } as Partial<CSSStyleDeclaration>);
   element.addEventListener('click', onClick);

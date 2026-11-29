@@ -8,12 +8,12 @@ importers:
 
   .:
     dependencies:
-      '@instantdb/admin':
+      '@sidekickdb/admin':
         specifier: latest
-        version: 0.22.107
-      '@instantdb/core':
+        version: 2.0.1
+      '@sidekickdb/core':
         specifier: latest
-        version: 0.22.107
+        version: 2.0.1
     devDependencies:
       typescript:
         specifier: ~5.9.3
@@ -180,15 +180,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@instantdb/admin@0.22.107':
-    resolution: {integrity: sha512-yD8mhFyXzzrRT2FF5N8vpnE8gokCloluottfP9/G77KjiDwhX+La6OZ0D+y47qYLva7V06Z+sQi9O1InnMkIwQ==}
-
-  '@instantdb/core@0.22.107':
-    resolution: {integrity: sha512-8hS10sGn3wsRcgPKSp1ywV3A/WYGcf0wk8PA/N+Oe3efcGH49PwaNI8OsOKZEuK4Ihv3syCnZDNxeRwW+ubC3w==}
-
-  '@instantdb/version@0.22.107':
-    resolution: {integrity: sha512-9p3BKQNFanb/5/hl24sjTiEqn9HxNzUQiOt0lCagaCf/Yb5DcG0hdy8N625dVIp+Amb1s3D9PrEL+r+wSA6CNA==}
-
   '@rollup/rollup-android-arm-eabi@4.56.0':
     resolution: {integrity: sha512-LNKIPA5k8PF1+jAFomGe3qN3bbIgJe/IlpDBwuVjrDKrJhVWywgnJvflMt/zkbVNLFtF1+94SljYQS6e99klnw==}
     cpu: [arm]
@@ -314,8 +305,24 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@sidekickdb/admin@2.0.1':
+    resolution: {integrity: sha512-IbIucaeL/0npDZE2LmixCPnTHeo2It4TWjK3iv+p28MtW6B5uCJMd5UOkF34NWX1qM4NIsB7rDaRSmhB7BDGCg==}
+
+  '@sidekickdb/core@2.0.1':
+    resolution: {integrity: sha512-F+99hlyRDWZrRdmpl/7F8LePtFE+RcR8el6pIYyX93SMO0BTGtrxRuLf9IqmaTpOuPpxM4Edq7Wm5QcHLq+owg==}
+
+  '@sidekickdb/version@2.0.1':
+    resolution: {integrity: sha512-dpAQqGX7X8OgfpsMEPuCnf73SodkCPHiyOKfL7Lt/ImVn95HKSjtkVBZMOqcUx0l8CFjQ1yoBojaJLivu4wCNA==}
+
+  '@sidekickdb/webhooks@2.0.1':
+    resolution: {integrity: sha512-Eumdfi/G0AKiIRi72jY2UJA8E2KJn5tKR0gE/97P4po+O4EsOA6tKmYUV7McXixD2M0+BpP+V2U2UbuCW4rbKg==}
+
   '@types/estree@1.0.8':
     resolution: {integrity: sha512-dWHzHa2WqEXI/O1E9OjrocMTKJl2mSrEolh1Iomrv6U+JuNwaHXsXx9bLu5gG7BUWFIN0skIQJQ/L1rIex4X6w==}
+
+  cookie@1.1.1:
+    resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
+    engines: {node: '>=18'}
 
   esbuild@0.27.2:
     resolution: {integrity: sha512-HyNQImnsOC7X9PMNaCIeAm4ISCQXs5a5YasTXVliKv4uuBo1dKrG0A+uQS8M5eXjVMnLg3WgXaKvprHlFJQffw==}
@@ -325,10 +332,6 @@ packages:
   eventsource-parser@3.0.6:
     resolution: {integrity: sha512-Vo1ab+QXPzZ4tCa8SwIHJFaSzy4R6SHf7BY79rFBDf0idraZWAkYrDjDj8uWaSm3S2TK+hJ7/t1CEmZ7jXw+pg==}
     engines: {node: '>=18.0.0'}
-
-  eventsource@4.1.0:
-    resolution: {integrity: sha512-2GuF51iuHX6A9xdTccMTsNb7VO0lHZihApxhvQzJB5A03DvHDd2FQepodbMaztPBmBcE/ox7o2gqaxGhYB9LhQ==}
-    engines: {node: '>=20.0.0'}
 
   fdir@6.5.0:
     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
@@ -506,20 +509,6 @@ snapshots:
   '@esbuild/win32-x64@0.27.2':
     optional: true
 
-  '@instantdb/admin@0.22.107':
-    dependencies:
-      '@instantdb/core': 0.22.107
-      '@instantdb/version': 0.22.107
-      eventsource: 4.1.0
-
-  '@instantdb/core@0.22.107':
-    dependencies:
-      '@instantdb/version': 0.22.107
-      mutative: 1.3.0
-      uuid: 11.1.0
-
-  '@instantdb/version@0.22.107': {}
-
   '@rollup/rollup-android-arm-eabi@4.56.0':
     optional: true
 
@@ -595,7 +584,30 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.56.0':
     optional: true
 
+  '@sidekickdb/admin@2.0.1':
+    dependencies:
+      '@sidekickdb/core': 2.0.1
+      '@sidekickdb/version': 2.0.1
+      '@sidekickdb/webhooks': 2.0.1
+      cookie: 1.1.1
+      eventsource-parser: 3.0.6
+      uuid: 11.1.0
+
+  '@sidekickdb/core@2.0.1':
+    dependencies:
+      '@sidekickdb/version': 2.0.1
+      mutative: 1.3.0
+      uuid: 11.1.0
+
+  '@sidekickdb/version@2.0.1': {}
+
+  '@sidekickdb/webhooks@2.0.1':
+    dependencies:
+      '@sidekickdb/core': 2.0.1
+
   '@types/estree@1.0.8': {}
+
+  cookie@1.1.1: {}
 
   esbuild@0.27.2:
     optionalDependencies:
@@ -627,10 +639,6 @@ snapshots:
       '@esbuild/win32-x64': 0.27.2
 
   eventsource-parser@3.0.6: {}
-
-  eventsource@4.1.0:
-    dependencies:
-      eventsource-parser: 3.0.6
 
   fdir@6.5.0(picomatch@4.0.3):
     optionalDependencies:
