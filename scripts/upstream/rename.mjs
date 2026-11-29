@@ -488,6 +488,13 @@ const COMMON_RULES = [
   },
 
   {
+    id: "backup-file",
+    // The name of the zip file `backup download` writes by default.
+    re: /(?<![\w-])instant-backup-(?=\$\{|<|\d)/g,
+    to: "sidekick-backup-",
+    only: (file) => /^(client|examples)\//.test(file),
+  },
+  {
     id: "fixture-email",
     // Addresses at Instant's domain in the packages' test data.
     re: /(?<=[\w.+-]@)instantdb\.com(?![\w.-])/g,
@@ -666,6 +673,7 @@ const TRIGGER = new RegExp(
     "instant-cli",
     "instant-app",
     CONFIG_FILE_RE.source,
+    "instant-backup-",
     "INSTANT_",
     ...PATH_REF_RULES.map((r) => escapeRe(r.from)),
   ].join("|"),

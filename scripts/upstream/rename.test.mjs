@@ -286,6 +286,21 @@ test("config files: references get the new names", () => {
   assert.equal(normalizeText("server/src/instant/config.clj", ns).text, ns);
 });
 
+test("backups: the default file name is sidekick-backup-*", () => {
+  for (const [from, to] of [
+    ["  return `instant-backup-${safe}.zip`;", "  return `sidekick-backup-${safe}.zip`;"],
+    ["'Defaults to instant-backup-<timestamp>.zip',", "'Defaults to sidekick-backup-<timestamp>.zip',"],
+    ["'instant-backup-2026-08-05T07-12-00-000Z.zip',", "'sidekick-backup-2026-08-05T07-12-00-000Z.zip',"],
+  ])
+    assert.equal(norm("client/packages/platform/src/backups.ts", `${from}\n`), `${to}\n`);
+  // Not the self-hosting stack's names, and not a longer name.
+  for (const [f, t] of [
+    ["self-hosting/backup.sh", "PREFIX=instant-backup-$(date)\n"],
+    ["client/www/a.md", "my-instant-backup-1.zip instant-backups\n"],
+  ])
+    assert.equal(normalizeText(f, t).text, t, f);
+});
+
 test("test data: addresses at Instant's domain use example.com", () => {
   assert.equal(
     norm(

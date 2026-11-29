@@ -792,7 +792,9 @@ The config file rule is a `match` rule (a regex for the whole path); its
 references (`'../instant.schema'`, `instant.perms.ts`) are rewritten by the
 `config-file` rule outside the excluded paths. `server/flags-config` keeps its
 names (the server's). Test data addresses at Instant's domain in
-`client/packages/` become `example.com` (`fixture-email`).
+`client/packages/` become `example.com` (`fixture-email`). The default file name of
+`backup download` is `sidekick-backup-<timestamp>.zip` (`backup-file`, in
+`client/` and `examples/`).
 
 The normalizer rewrites references to a moved path (`packages/create-instant-app`,
 `/docs/create-instant-app`) in every file, also in the excluded directories
