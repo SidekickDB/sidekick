@@ -67,11 +67,5 @@ psql:
 	@echo "Connecting to local db..."
 	psql -h localhost -d instant
 
-encrypt-secret-dev:
-	clj -X:encrypt-secret :env :dev
-
-generate-cloudfront-key-dev:
-	clj -X:generate-cloudfront-key :env :dev
-
 lint:
 	if command -v clj-kondo >/dev/null 2>&1; then clj-kondo --lint src test; else clojure -M:lint; fi

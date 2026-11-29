@@ -1921,13 +1921,18 @@ these files.
   `server/src/sidekick/config_edn.clj` stops at start for `:prod` and
   `:staging`, and for `:dev` without `override.edn` asks for
   `make bootstrap-oss`; `config-smoketest` checks `test.edn` and a freshly
-  generated override (`tasks/oss-override-config`). The prod and staging
-  make targets for secrets and CloudFront keys are removed.
+  generated override (`tasks/oss-override-config`). The make targets for
+  secrets and CloudFront keys (dev, staging and prod; they read the deleted
+  files' `:hybrid-keyset`) are removed, with the `:encrypt-secret` and
+  `:generate-cloudfront-key` aliases in `server/deps.edn` and
+  `tasks/encrypt-config-secret` and `tasks/generate-cloudfront-key`.
 - `server/scripts/clone_app.sh`: no `--env prod`.
 - `server/src/sidekick/config.clj`: the four Discord channel ids are the
   settings `SIDEKICK_DISCORD_{SIGNUPS,TEAMS,DEBUG,ERRORS}_CHANNEL_ID`, with no
   defaults; `server/src/sidekick/discord.clj` sends only when the token and
-  the channel's id are both set.
+  the channel's id are both set. Errors (`send-error-async!` and the
+  Honeycomb webhook) go to the errors channel, else the debug channel
+  (`discord/errors-channel-id`).
 - `server/src/sidekick/scratch/backtest.clj`: `prod-conn-str` throws instead of
   running the deleted `prod_connection_string.sh`.
 - `server/src/tool.clj`: the REPL macro `with-prod-conn` (opened upstream's
@@ -2081,7 +2086,7 @@ not run. Deleted, with nothing that stays using them:
   `client/www/public/img/landing/stream-clip.mp4`: images only the deleted
   getadb page and demos used (the hiring and about images and
   `getadb-ghostty.png` are listed with their pages).
-- `client/www/public/img/peeps/` (seven photos of people), `img/startups/`,
+- `client/www/public/img/peeps/` (eight photos of people), `img/startups/`,
   `img/yc_logo.png`, `img/x-logo.svg`, `img/github-logo.svg`,
   `img/npm-logo.svg`, `img/pnpm-logo.svg`, `img/bun-logo.svg`,
   `marketing/discord-icon.svg`, `img/product-pages/storage/linear-white.svg`,

@@ -18,15 +18,8 @@
    Keys are snake_case so they line up with the oauth-client row we
    read from Postgres, letting callers mix the two without renaming.
 
-   The dev/staging/prod variants are registered with the OAuth provider
-   under different callback URLs (localhost for dev, api-staging /
-   api.instantdb.com for staging / prod), so the same provider name can
-   point at different `:client_id` values per env.
-
-   To add a new provider's secret to a config file, run
-   `make encrypt-secret-dev` (or `-staging` / `-prod`), paste the
-   plaintext, and drop the resulting `{:enc \"...\"}` into the
-   relevant `*.edn`."
+   To add a provider, put its entry in `override.edn`; `:client_secret`
+   may be a plain string."
   (:require
    [sidekick.config :as config]
    [sidekick.model.app-user :as app-user-model]

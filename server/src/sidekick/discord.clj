@@ -87,12 +87,15 @@
                            (catch Throwable t
                              (tracer/record-exception-span! t {:name "send-discord-message"}))))))
 
+(defn errors-channel-id
+  "SidekickDB: there is no :prod environment; the errors channel when set,
+   else the debug channel."
+  []
+  (or config/discord-errors-channel-id
+      config/discord-debug-channel-id))
+
 (defn send-error-async! [message]
-  ;; SidekickDB: there is no :prod environment; the errors channel when set,
-  ;; else the debug channel.
-  (send-async! (or config/discord-errors-channel-id
-                   config/discord-debug-channel-id)
-               message))
+  (send-async! (errors-channel-id) message))
 
 (comment
   (send! config/discord-debug-channel-id "test")

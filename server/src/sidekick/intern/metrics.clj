@@ -2,7 +2,7 @@
   "Generate metrics for our KPIs
   
   To use for Investor Updates: 
-   Most of the time you can load: http://instantdb.com/intern/investor_updates
+   Most of the time you can load the dashboard page /intern/investor_updates
   
   We define active devs as someone who:
   
