@@ -892,6 +892,7 @@ test("SDK identifiers: renamed in client/ and examples/", () => {
     ["`InstantQuery` is deprecated", "`SidekickQuery` is deprecated"],
     ["dbAttrToInstantDBAttr(a)", "dbAttrToSidekickDBAttr(a)"],
     ["const _instantStream = 1;", "const _sidekickStream = 1;"],
+    ["   * function ConnectToInstant() {", "   * function ConnectToSidekick() {"],
   ];
   for (const [from, to] of cases)
     for (const f of ["client/packages/core/src/a.ts", "examples/x/src/a.tsx", "client/www/app/docs/a/page.md"])

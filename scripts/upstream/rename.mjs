@@ -765,6 +765,14 @@ const COMMON_RULES = [
     only: inIdentifierScope,
   },
   {
+    id: "sdk-identifier-end",
+    // The one identifier that ends with the name: the sample component in
+    // platform's OAuth docs comment.
+    re: /(?<![\w$])ConnectToInstant(?![\w$])/g,
+    to: "ConnectToSidekick",
+    only: inIdentifierScope,
+  },
+  {
     id: "starter-route",
     // The starters' route handler: /api/instant (firstPartyPath, the route
     // file and TanStack's generated route tree), /api/instant-webhook in
@@ -979,6 +987,7 @@ const TRIGGER = new RegExp(
     "instant-local-monorepo",
     "// Instant app",
     "[Ii]nstant[A-Z]",
+    "ToInstant",
     "api/instant",
     "INSTANT_",
     String.raw`instant[.;/\\\s]`,
