@@ -50,7 +50,9 @@ const SPLIT = {
       file,
     )
       ? "rename"
-      : /^((client\/|server\/)?dev-llm-rules\.md|Makefile|dev-llm-docs\/.*|server\/dev-postgres\/Makefile|self-hosting\/(UPGRADE_DB\.md|README\.md|\.env\.example))$/.test(
+      : file === "server/dev-postgres/Makefile"
+        ? "selfhost"
+        : /^((client\/|server\/)?dev-llm-rules\.md|Makefile|dev-llm-docs\/.*|self-hosting\/(UPGRADE_DB\.md|README\.md|\.env\.example))$/.test(
             file,
           )
         ? "brand"

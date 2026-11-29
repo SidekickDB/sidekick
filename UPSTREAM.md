@@ -1726,7 +1726,8 @@ these files.
 - `.github/actions/elastic-beanstalk/`, deleted.
 - `.github/workflows/clojure.yml`: the jobs `publish-image` (Amazon ECR) and
   `publish-eb` (Elastic Beanstalk), the test timings from upstream's timings
-  app (`INSTANT_TIMINGS_APP_ID`, **Fetch timings**, its artifact upload,
+  app (`SIDEKICK_TIMINGS_APP_ID`, upstream's `INSTANT_TIMINGS_APP_ID`,
+  **Fetch timings**, its artifact upload,
   **Get timings**, the timings variables of **Run Clojure tests**) and the
   **Test host diagnostics** step of `lint`, and the job `vector-test` (it
   tested the deleted `server/vector.yaml`; it was removed from the required
@@ -1862,7 +1863,7 @@ instructions.
   `gh pr create` has returned the number
   (`echo '<key>' > scripts/upstream/divergence-prs/<PR number>`, then
   `git add` that file). A PR with two
-  concerns lists both keys on the one line and needs an entry in `SPLIT` in
+  concerns lists its keys on the one line and needs an entry in `SPLIT` in
   `divergences.mjs` that picks one by path.
 - `sidekick-checks.yml` runs `scripts/upstream/divergence-entry.mjs` on every
   PR. It fails when the PR changes, deletes or renames a path that exists in

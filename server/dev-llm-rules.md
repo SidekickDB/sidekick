@@ -19,7 +19,7 @@ The SidekickDB server is a Clojure/JVM backend providing real-time database func
 - `deps.edn` - Clojure dependencies and build aliases
 - `build.clj` - Build configuration (tools.build)
 - `Makefile` - Development commands (see Dev Workflow below)
-- `Dockerfile` / `Dockerfile-dev` - Container images
+- `Dockerfile.self-hosted` / `Dockerfile-dev` - Container images
 - `docker-compose-dev.yml` - Docker development environment
 - `Caddyfile.dev` - Local HTTPS reverse proxy config
 - `cljfmt.edn` - Code formatting config
