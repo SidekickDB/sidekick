@@ -67,6 +67,9 @@ COPY --from=builder /monorepo/www/.next/static ./www/.next/static
 COPY --from=builder /monorepo/www/public/fonts ./www/public/fonts
 COPY --from=builder /monorepo/www/public/img/docs ./www/public/img/docs
 COPY --from=builder /monorepo/www/public/img/*.svg ./www/public/img/
+# SidekickDB: the favicons, touch icons and tiles that pages/_app.tsx and
+# app/layout.tsx link (SidekickDB's mark), not the rest of img/icon.
+COPY --from=builder /monorepo/www/public/img/icon/favicon-* /monorepo/www/public/img/icon/apple-touch-icon-* /monorepo/www/public/img/icon/mstile-* ./www/public/img/icon/
 COPY --from=builder /monorepo/www/public/docs ./www/public/docs
 COPY --from=builder /monorepo/www/public/llm-rules ./www/public/llm-rules
 # SidekickDB: the code editor (Monaco and the @sidekickdb/core types), written by
