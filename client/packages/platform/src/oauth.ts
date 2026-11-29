@@ -259,7 +259,7 @@ export function startSidekickOAuthClientOnlyFlow({
     // Open window synchronously to prevent popup blocker
     '',
     // A unqiue name prevents orphaned popups from stealing our window.open
-    `instantdb_oauth_${Math.random()}`.replace('.', ''),
+    `sidekick_oauth_${Math.random()}`.replace('.', ''),
     getWindowOpts(),
   );
 
