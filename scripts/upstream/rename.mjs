@@ -750,8 +750,10 @@ const COMMON_RULES = [
 // later that does the same: put it in COMMON_RULES or PACKAGE_JSON_RULES, never
 // here or after these). A link is then either rewritten whole or left whole on
 // upstream's host, where these rules skip it and the leftover check reports it.
+// A file name, not a JavaScript member such as `instant.config`: after a
+// path separator or a quote, or followed by an extension or a quote.
 const CONFIG_FILE_RE =
-  /(?<![\w.@-])instant\.(schema|perms|config|email)(?![\w-])/g;
+  /(?<![\w.@-])instant\.(schema|perms|config|email)(?![\w-])(?:(?<=[/'"`]instant\.\w+)|(?=\.\w|['"`]))/g;
 
 const PATH_RULES = [
   {

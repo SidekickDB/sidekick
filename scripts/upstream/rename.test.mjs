@@ -444,6 +444,8 @@ test("config files: references get the new names", () => {
     ["findPathsRecursive('src', 3, 'instant.schema');", "findPathsRecursive('src', 3, 'sidekick.schema');"],
     // Not a config file name.
     ["my-instant.email instant.schemas window.instant.config", "my-instant.email instant.schemas window.instant.config"],
+    ["const x = instant.config;", "const x = instant.config;"],
+    ["// matches: src/lib/instant.schema", "// matches: src/lib/sidekick.schema"],
     // A link that repo-link moves to SidekickDB's repository.
     [
       "https://github.com/instantdb/instant/blob/main/examples/x/instant.schema.ts",
@@ -456,9 +458,9 @@ test("config files: references get the new names", () => {
   const link =
     "https://github.com/instantdb/instant/blob/main/examples/x/instant.schema.ts\n";
   assert.equal(norm("client/packages/core/src/a.ts", link), link);
-  // Not in excluded paths: the server's instant.config is a namespace.
-  const ns = "(ns instant.config)\n";
-  assert.equal(normalizeText("server/src/instant/config.clj", ns).text, ns);
+  // Not in excluded paths other than by their own rules.
+  const wf = "run: cat src/instant.schema.ts\n";
+  assert.equal(normalizeText(".github/workflows/x.yml", wf).text, wf);
 });
 
 test("backups: the default file name is sidekick-backup-*", () => {
@@ -1405,11 +1407,11 @@ test("server namespaces: outside server/ only by directory or entry point", () =
   ];
   for (const [f, from, to] of cases)
     assert.equal(norm(f, `${from}\n`), `${to}\n`, f);
-  // A JavaScript variable, a host, a config file and a client directory.
+  // A JavaScript variable, a host, a member and a client directory (a config
+  // file name is the config-file rule's).
   for (const l of [
     "      const db = instant.init({",
     "    expect(() => websocketURIFromAPIURI('instant.example')).toThrow(",
-    "import schema from '../src/instant.schema';",
     "const x = instant.config;",
     "examples/app/src/instant/db.ts",
   ])
