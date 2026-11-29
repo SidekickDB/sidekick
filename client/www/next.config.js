@@ -85,13 +85,14 @@ const nextConfig = {
         // redirect any page that isn't /api, /dash, /debug-uri, /docs, /intern, /logout, or /_devtool
         // SidekickDB: the line above is upstream's; this list is narrower. Also keep /platform/oauth,
         // the consent page the server sends platform OAuth users to.
-        // SidekickDB: serve only the dashboard, the docs and the admin tools. /api and the other
+        // SidekickDB: serve only the dashboard, the docs and the admin tools (no /debug-uri: the
+        // trace page read upstream's log store and is deleted). /api and the other
         // /intern pages go to /dash too, and so does a path with a dot unless it is a file at the
         // top level or in one of selfHostedStaticDirs (Dockerfile.www copies only the files the
         // dashboard and the docs load).
         {
           permanent: false,
-          source: `/((?!dash(?:/.*)?$|debug-uri(?:/.*)?$|docs(?:/.*)?$|intern(?:/(?:storage|restore|deployment-settings))?/?$|logout(?:/.*)?$|platform/oauth(?:/.*)?$|_devtool(?:/.*)?$|(?:${selfHostedStaticDirs.join('|')})/.*$|[^/]+\\.[^/]+$).*)`,
+          source: `/((?!dash(?:/.*)?$|docs(?:/.*)?$|intern(?:/(?:storage|restore|deployment-settings))?/?$|logout(?:/.*)?$|platform/oauth(?:/.*)?$|_devtool(?:/.*)?$|(?:${selfHostedStaticDirs.join('|')})/.*$|[^/]+\\.[^/]+$).*)`,
           destination: '/dash',
         },
       ];

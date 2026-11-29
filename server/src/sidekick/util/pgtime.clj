@@ -5,12 +5,6 @@
 
 (set! *warn-on-reflection* true)
 
-(comment
-  ;; Refresh the pg-timezone-abbrevs with:
-  (tool/with-prod-conn [conn]
-    #_{:clj-kondo/ignore [:unresolved-namespace]}
-    (sidekick.jdbc.sql/select conn ["select abbrev, extract(epoch from utc_offset)::bigint as offset, extract(hour from utc_offset)::int as hour, extract(minute from utc_offset)::int as minute, extract(second from utc_offset)::int as second from pg_timezone_abbrevs"])))
-
 (def pg-timezone-abbrevs
   ;; sort them by reverse alphabetical to prevent substring matches
   ;; CETDST needs to be before CET or else it will succeed in parsing

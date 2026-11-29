@@ -52,24 +52,6 @@
     (tool/copy cipherhex)
     (println cipherhex)))
 
-(defn generate-cloudfront-key [{:keys [env]}]
-  (setup-signal-handler)
-  (crypt-util/register-hybrid)
-  (let [key (crypt-util/generate-cloudfront-key)
-        config (config-edn/read-config env)
-        hybrid (crypt-util/get-hybrid-encrypt-primitive (:hybrid-keyset config))
-        ciphertext (crypt-util/hybrid-encrypt
-                    hybrid
-                    {:plaintext (.getEncoded (.getPrivate key))
-                     :associated-data config-edn/associated-data})
-        cipherhex (crypt-util/bytes->hex-string ciphertext)]
-    (println-err "Public Key:")
-    (println-err (crypt-util/print-rsa-public-key key))
-    (tool/copy (crypt-util/print-rsa-public-key key))
-    (println-err "Your encrypted private key (also copied to your clipboard):")
-    (tool/copy cipherhex)
-    (println cipherhex)))
-
 ;; OSS bootstrap
 
 (def override-config-path
@@ -87,6 +69,16 @@
                         (when params
                           {:query (uri/map->query-string (first params))})))))
 
+(defn oss-override-config
+  "A fresh OSS override config with newly generated keys."
+  []
+  (crypt-util/register-aead)
+  (crypt-util/register-signature)
+  {:aead-keyset {:encrypted? false
+                 :json (crypt-util/generate-unencrypted-aead-keyset)}
+   :webhook-keyset {:encrypted? false
+                    :json (crypt-util/generate-webhook-signing-key)}})
+
 (defn generate-override-config
   "Writes a fresh OSS override config. Set OVERRIDE_CONFIG_PATH to write outside
   resources/config/override.edn, e.g. when creating a Docker Swarm secret."
@@ -94,15 +86,8 @@
   (let [path (or (System/getenv "OVERRIDE_CONFIG_PATH")
                  override-config-path)]
     (io/make-parents path)
-    (crypt-util/register-aead)
-    (crypt-util/register-signature)
     (println "Writing config file to" path)
-    (spit path
-          (pr-str
-           {:aead-keyset {:encrypted? false
-                          :json (crypt-util/generate-unencrypted-aead-keyset)}
-            :webhook-keyset {:encrypted? false
-                             :json (crypt-util/generate-webhook-signing-key)}}))))
+    (spit path (pr-str (oss-override-config)))))
 
 (defn ensure-override-config
   "Creates an OSS override config when one does not exist."
