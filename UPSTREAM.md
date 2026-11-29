@@ -1033,7 +1033,7 @@ and take its other changes in the file.
   "Build & Test packages" (step "Check svelte package") so a new type error
   fails the pull request. Take upstream's version of the file if it fixes the
   same errors; keep the step.
-- `client/packages/webhooks/src/index.ts`: `validate` accepts the
+- PR #169: `client/packages/webhooks/src/index.ts`: `validate` accepts the
   `Sidekick-Signature` timestamp only as 1 to 12 ASCII digits (whole
   seconds, as `server/src/sidekick/webhook_sender.clj` writes it) and rejects
   it when it is more than the tolerance before or after `receivedAt`, each
