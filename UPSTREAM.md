@@ -628,6 +628,10 @@ The self-hosted stack works without Instant infrastructure.
   `S3_APP_BACKUPS_BUCKET`, and `self-hosting/UPGRADE_DB.md` step 4 says a
   `STOP` on a higher slot number means restoring with that version's guide.
   Both texts are SidekickDB's own (upstream has neither); keep the wording.
+- `self-hosting/.env.example`, the three compose files, `swarm.yml` and
+  `deploy-swarm.sh`: `SIDEKICK_DISCORD_{SIGNUPS,TEAMS,DEBUG,ERRORS}_CHANNEL_ID`
+  are passed to the server (no defaults; see "Removed: upstream's own
+  deploys and hosting").
 - `self-hosting/UPGRADE_DB.md` has a new step 4 (old steps 4 and 5 are now 5
   and 6): a query that prints a `pg_resetwal -l` command moving the new
   cluster's write-ahead log past the highest slot-2 position stored in
@@ -1984,9 +1988,37 @@ these files.
   targets that ran them (deploy, restart, `prod-*`, `staging-*`,
   `psql-dump*`, `tail-*`) and the migrations source on upstream's repository.
   `server/dev-llm-rules.md` loses its section on upstream's production logs.
+- `server/querying-logs.md` (querying upstream's production logs), deleted.
+- `server/resources/config/{dev,prod,staging}.edn` (upstream's own deployment:
+  its KMS keys in its AWS account, encrypted secrets, OAuth clients and
+  database clusters), deleted. `read-config` in
+  `server/src/sidekick/config_edn.clj` stops at start for `:prod` and
+  `:staging`, and for `:dev` without `override.edn` asks for
+  `make bootstrap-oss`; `config-smoketest` checks `test.edn` and a freshly
+  generated override (`tasks/oss-override-config`). The prod and staging
+  make targets for secrets and CloudFront keys are removed;
+  `encrypt-secret-dev` stays (it encrypts with a `:hybrid-keyset` in
+  `override.edn`). `generate-cloudfront-key-dev` is removed with its
+  `server/deps.edn` alias and `tasks/generate-cloudfront-key`: a generated
+  key could never be used, as `cloudfront-s3-url` is `{}`.
 - `server/scripts/clone_app.sh`: no `--env prod`.
+- `server/src/sidekick/config.clj`: the four Discord channel ids are the
+  settings `SIDEKICK_DISCORD_{SIGNUPS,TEAMS,DEBUG,ERRORS}_CHANNEL_ID`, with no
+  defaults; `server/src/sidekick/discord.clj` sends only when the token and
+  the channel's id are both set. Errors (`send-error-async!` and the
+  Honeycomb webhook) go to the errors channel, else the debug channel
+  (`discord/errors-channel-id`). Upstream's Discord user and role mentions
+  (`mention-constants`) are deleted, and no message starts with one.
 - `server/src/sidekick/scratch/backtest.clj`: `prod-conn-str` throws instead of
   running the deleted `prod_connection_string.sh`.
+- `server/src/tool.clj`: the REPL macro `with-prod-conn` (opened upstream's
+  production database) is deleted, with its clj-kondo hook, the REPL snippets
+  that called it and `import!` in `server/src/sidekick/scratch/export.clj`.
+  `server/src/sidekick/loadbalancer.clj` no longer links upstream's AWS
+  console. `check.mjs` fails on added `server/` lines naming upstream's AWS
+  account, an `aws-kms://` URL or upstream's Discord user and role ids
+  (`upstreamAccountFindings`) and on the deleted config files coming back
+  (`REMOVED_CONFIG_PATHS`).
 - `server/test/sidekick/test_core.clj`: no `TimingsReporter` and no upload of
   test timings to upstream's timings app (`record-test-timings`).
 - `check.mjs` (`REMOVED_WORKFLOWS`, `REMOVED_ACTIONS`, `REMOVED_JOBS`,
@@ -2123,11 +2155,21 @@ not run. Deleted, with nothing that stays using them:
   `client/turbo.json`, and the example in `client/README.md`.
 - `client/www/lib/intern/skills-frontmatter.md` (input of the deleted skills
   workflow).
+- `client/www/pages/debug-uri/` (the trace page that read upstream's log
+  store), with its entry in the self-hosted allow-list of
+  `client/www/next.config.js`; `/debug-uri/...` now redirects to `/dash`.
 - `client/www/public/img/icon/figma-make.svg`,
   `client/www/public/img/landing/dog-post.jpg` and
   `client/www/public/img/landing/stream-clip.mp4`: images only the deleted
   getadb page and demos used (the hiring and about images and
   `getadb-ghostty.png` are listed with their pages).
+- `client/www/public/img/peeps/` (eight photos of people), `img/startups/`,
+  `img/yc_logo.png`, `img/x-logo.svg`, `img/github-logo.svg`,
+  `img/npm-logo.svg`, `img/pnpm-logo.svg`, `img/bun-logo.svg`,
+  `marketing/discord-icon.svg`, `img/product-pages/storage/linear-white.svg`,
+  `img/landing/{pet.jpg,conjurer-bosch.jpg,melencolia-durer.jpg}`,
+  `img/typesafety.png`, `img/docs/next-ssr-offline-cache.png`: images nothing
+  referenced.
 
 The operator pages under `client/www/pages/intern/` (`paid.tsx`, `top.jsx`,
 `overview.tsx`, `investor_updates.tsx`) stay: they are operator views that

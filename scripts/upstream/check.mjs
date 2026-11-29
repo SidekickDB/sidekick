@@ -89,6 +89,7 @@ export const REMOVED_PATHS = [
   "server/docker-compose.yml",
   "server/flags-config/",
   "server/infra/",
+  "server/querying-logs.md",
   "server/refinery/",
   "server/scripts/aws_tunnel.sh",
   "server/scripts/deploy_jvm_autoscaling.clj",
@@ -132,19 +133,43 @@ export const REMOVED_SITE_PATHS = [
   "client/www/lib/intern/skills-frontmatter.md",
   "client/www/lib/recipes/",
   "client/www/middleware.ts",
+  "client/www/pages/debug-uri/",
   "client/www/public/img/about/",
+  "client/www/public/img/bun-logo.svg",
+  "client/www/public/img/docs/next-ssr-offline-cache.png",
   "client/www/public/img/getadb-ghostty.png",
+  "client/www/public/img/github-logo.svg",
   "client/www/public/img/hiring/",
   "client/www/public/img/icon/figma-make.svg",
+  "client/www/public/img/landing/conjurer-bosch.jpg",
   "client/www/public/img/landing/dog-post.jpg",
+  "client/www/public/img/landing/melencolia-durer.jpg",
+  "client/www/public/img/landing/pet.jpg",
   "client/www/public/img/landing/stream-clip.mp4",
+  "client/www/public/img/npm-logo.svg",
+  "client/www/public/img/peeps/",
+  "client/www/public/img/pnpm-logo.svg",
+  "client/www/public/img/product-pages/storage/linear-white.svg",
+  "client/www/public/img/startups/",
+  "client/www/public/img/typesafety.png",
+  "client/www/public/img/x-logo.svg",
+  "client/www/public/img/yc_logo.png",
+  "client/www/public/marketing/discord-icon.svg",
   "client/www/recipes.ts",
+];
+
+// Upstream's own server configuration (its KMS keys, encrypted secrets and
+// database), deleted from SidekickDB.
+export const REMOVED_CONFIG_PATHS = [
+  "server/resources/config/dev.edn",
+  "server/resources/config/prod.edn",
+  "server/resources/config/staging.edn",
 ];
 
 /** Tracked files under a REMOVED_PATHS entry, as failures. */
 export function removedPathFindings(
   files,
-  removed = [...REMOVED_PATHS, ...REMOVED_SITE_PATHS],
+  removed = [...REMOVED_PATHS, ...REMOVED_SITE_PATHS, ...REMOVED_CONFIG_PATHS],
 ) {
   return files
     .filter((f) =>
@@ -1006,6 +1031,38 @@ export function scanAddedLines(diff) {
   return out;
 }
 
+// Upstream's AWS account, KMS key URLs and Discord user and role ids (the
+// ids split so this file does not contain them) must not come back.
+const UPSTREAM_ACCOUNT_RE =
+  /597134865416|aws-kms:\/\/|(?:235826349607|149718000281|150691007019|1031959593066)\d{6}/;
+
+/** Added lines under server/ in a unified diff (-U0) naming them, as failures. */
+export function upstreamAccountFindings(diff) {
+  const out = [];
+  let file = null;
+  let line = 0;
+  for (const l of diff.split("\n")) {
+    const f = l.match(/^\+\+\+ b\/(.*)$/);
+    if (f) {
+      file = f[1];
+      continue;
+    }
+    const h = l.match(/^@@ -\d+(?:,\d+)? \+(\d+)/);
+    if (h) {
+      line = Number(h[1]);
+      continue;
+    }
+    if (l.startsWith("+") && !l.startsWith("+++")) {
+      if (file?.startsWith("server/") && UPSTREAM_ACCOUNT_RE.test(l))
+        out.push(
+          `${file}:${line}: names upstream's AWS account, a KMS key URL (aws-kms://) or one of upstream's Discord user or role ids; SidekickDB's server has none of them`,
+        );
+      line++;
+    }
+  }
+  return out;
+}
+
 export function checkInstantHosts(base, root) {
   const diff = git(["diff", "--no-color", "--no-ext-diff", "-U0", base, "--"], {
     cwd: root,
@@ -1263,6 +1320,15 @@ export function runChecks({
   } catch (e) {
     failures.push(e.message);
   }
+
+  failures.push(
+    ...upstreamAccountFindings(
+      git(["diff", "--no-color", "--no-ext-diff", "-U0", base, "--", "server"], {
+        cwd: root,
+        raw: true,
+      }),
+    ),
+  );
 
   const hosts = checkInstantHosts(base, root);
   review.hosts = hosts;
