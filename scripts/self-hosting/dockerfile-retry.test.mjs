@@ -1,7 +1,7 @@
 // Runs the retry helper of server/Dockerfile.self-hosted, exactly as written
 // in its heredoc, under each POSIX shell installed here, with a stand-in
 // `sleep` that records its argument instead of waiting. Nothing is fetched.
-// Run with: node --test scripts/self-hosting/
+// Run with: node --test scripts/self-hosting/*.test.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -67,6 +67,10 @@ echo "resolved (args: $*)"
     });
   return { run, runs: () => lines('runs').length, sleeps: () => lines('sleeps') };
 }
+
+test('at least sh is available', () => {
+  assert.ok(shells.includes('sh'), shells.join());
+});
 
 for (const shell of shells) {
   test(`${shell}: success at the first attempt, no wait`, () => {
