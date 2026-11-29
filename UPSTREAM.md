@@ -1015,7 +1015,9 @@ each open or listing it waits for is bounded at 2 s, after which it stops for
 that load without deleting. The old database is then deleted through an
 upgrade that waits for other tabs to close it and aborts if one wrote to it
 since. Version 5 is looked for until a marker in the new `kv` store says it
-was moved or absent. AsyncStorage, MMKV and Expo SQLite look for the old
+was moved or absent; next to version 6 it is deleted unread (upstream's
+upgrade copied it into version 6 and kept it, so its pending transactions are
+stale and were sent). AsyncStorage, MMKV and Expo SQLite look for the old
 store on every start. An old store that a client of an earlier
 release writes again (another tab, a downgrade) is merged the same way. The
 route handler expires the old cookie, the SSR helper moves it where cookies
@@ -1024,9 +1026,8 @@ lines that name the old stores are in `ALLOWLIST`; they go when the owner
 removes the migration. **Resolving:** an upstream change to these stores is
 merged into the files as they are; keep the move in `IndexedDBStorage.ts`
 (`moveOldDbs`) and in the device stores. Upstream's `upgrade5To6`,
-`upgradeQuerySubs5To6`, `moveKvEntry5To6` and `existingDb` are deleted here
-(`moveV5` reads version 5); an upstream edit to them is resolved by dropping
-it and keeping `moveV5`. If upstream raises the IndexedDB `version`, its
+`upgradeQuerySubs5To6`, `moveKvEntry5To6` and `existingDb` are deleted here;
+an upstream edit to them is resolved by dropping it. If upstream raises the IndexedDB `version`, its
 upgrade from version 6 reads `sidekick_<appId>_6` (the rule renames it), and
 `moveOldDbs` still reads the old name's version 6.
 

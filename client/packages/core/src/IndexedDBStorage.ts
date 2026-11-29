@@ -361,19 +361,14 @@ async function moveOldDbs(appId: string, db: IDBDatabase): Promise<void> {
   if (await dbExists(v6)) {
     const moved = await moveOldDb(v6, db);
     if (moved) {
-      // The old client moved version 5 into version 6 when it created it;
-      // what that upgrade did not carry is merged too (copied where
-      // missing). Deleted only after every entry was read and copied; the
-      // delete is not waited for, as a tab of the old client may still hold
-      // it open. One that cannot be read is kept and looked for again.
-      try {
-        if (!(await dbExists(v5)) || (await moveV5(v5, db))) {
-          await markV5Done(db);
-          indexedDB.deleteDatabase(v5);
-        }
-      } catch (e) {
-        logErrorCb('Could not move the version 5 database. It is kept.')(e);
-      }
+      // Version 5 next to version 6 is deleted unread: the old client copied
+      // it into version 6 when it created it and never deleted it, so it is
+      // frozen at that moment. Its pending transactions were sent long ago,
+      // and merging it would send them again and bring back keys version 6
+      // dropped since. Issued first, and not waited for: a tab of the old
+      // client may still hold it open.
+      await markV5Done(db);
+      indexedDB.deleteDatabase(v5);
       // Deleted only after every entry was read and copied.
       deleteIfUnused(v6, moved);
     }

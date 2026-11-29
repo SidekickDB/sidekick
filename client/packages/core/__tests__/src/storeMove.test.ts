@@ -340,20 +340,25 @@ describe('moving the old IndexedDB database', () => {
     });
   });
 
-  test('merges what version 5 holds and version 6 lacks, then deletes both', async () => {
+  test('version 5 next to version 6 is deleted unread: its stale queue is not sent again', async () => {
     const appId = randomUUID();
+    // The earlier release copied version 5 into version 6 and kept it; the
+    // transaction it held was sent and acknowledged since.
     await writeDb(oldName(appId, 5), {
-      kv: { currentUser: { id: 'u1' }, onlyInV5: 5 },
+      kv: {
+        currentUser: { id: 'u1' },
+        pendingMutations: [['ev0', mutation(0)]],
+        droppedSince: 1,
+      },
     });
     await writeDb(oldName(appId), oldContents());
 
     const s = await openAll(appId);
 
-    expect(await s.kv.getItem('onlyInV5')).toBe(5);
-    expect(await s.kv.getItem('currentUser')).toEqual({
-      id: 'u1',
-      refresh_token: 't1',
-    });
+    expect(await s.kv.getItem('pendingMutations')).toEqual([
+      ['ev1', mutation(1)],
+    ]);
+    expect(await s.kv.getItem('droppedSince')).toBeNull();
     await vi.waitFor(async () => {
       const names = await dbNames();
       expect(names).not.toContain(oldName(appId));
