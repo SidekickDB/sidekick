@@ -838,7 +838,9 @@ references (`'../instant.schema'`, `instant.perms.ts`) are rewritten by the
 names (the server's). Test data addresses at Instant's domain in
 `client/packages/` become `example.com` (`fixture-email`). The default file name of
 `backup download` is `sidekick-backup-<timestamp>.zip` (`backup-file`, in
-`client/` and `examples/`).
+`client/` and `examples/`). The OAuth popup window that
+`client/packages/platform/src/oauth.ts` opens is named `sidekick_oauth_<random>`
+(`oauth-window-name`); nothing looks the name up.
 
 The normalizer rewrites references to a moved path (`packages/create-instant-app`,
 `/docs/create-instant-app`) in every file (only under `refsIn` when a rule

@@ -1176,6 +1176,14 @@ const COMMON_RULES = [
     only: (file) => /^(client|examples)\//.test(file),
   },
   {
+    id: "oauth-window-name",
+    // The name of the OAuth popup window in platform's oauth.ts, made unique
+    // with a random suffix; nothing looks it up.
+    re: /(?<=[`'"])instantdb_oauth_/g,
+    to: "sidekick_oauth_",
+    only: (file) => file.startsWith("client/packages/"),
+  },
+  {
     id: "fixture-email",
     // Addresses at Instant's domain in the packages' test data.
     re: /(?<=[\w.+-]@)instantdb\.com(?![\w.-])/g,

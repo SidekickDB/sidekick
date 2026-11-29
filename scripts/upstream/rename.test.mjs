@@ -481,6 +481,18 @@ test("backups: the default file name is sidekick-backup-*", () => {
     assert.equal(normalizeText(f, t).text, t, f);
 });
 
+test("platform: the OAuth popup window is sidekick_oauth_*", () => {
+  const from = "    `instantdb_oauth_${Math.random()}`.replace('.', ''),\n";
+  assert.equal(
+    norm("client/packages/platform/src/oauth.ts", from),
+    "    `sidekick_oauth_${Math.random()}`.replace('.', ''),\n",
+  );
+  // Only in the packages, and only as a string's start.
+  assert.equal(norm("client/www/a.ts", from), from);
+  const word = "const x = my_instantdb_oauth_y;\n";
+  assert.equal(norm("client/packages/platform/src/a.ts", word), word);
+});
+
 test("test data: addresses at Instant's domain use example.com", () => {
   assert.equal(
     norm(
