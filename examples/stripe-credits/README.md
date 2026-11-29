@@ -1,6 +1,6 @@
 # Haiku Generator
 
-A reference implementation for adding usage-based Stripe payments to InstantDB apps.
+A reference implementation for adding usage-based Stripe payments to SidekickDB apps.
 
 Credit pack purchases with real-time balance updates — users sign in, buy credits, and spend them.
 
@@ -10,7 +10,7 @@ Credit pack purchases with real-time balance updates — users sign in, buy cred
 - Webhook-based credit fulfillment
 - Idempotent processing via Stripe session metadata
 - Server-side credit deduction per generation
-- Real-time balance and history via InstantDB
+- Real-time balance and history via SidekickDB
 
 ## Docs
 
@@ -19,6 +19,13 @@ Credit pack purchases with real-time balance updates — users sign in, buy cred
 - `credits.md` — How the credit flow works
 
 ## Setup
+
+<!-- SidekickDB: there is no hosted server to fall back to. -->
+
+The SidekickDB CLI finds your server through `SIDEKICK_CLI_API_URI` and your
+dashboard through `SIDEKICK_CLI_DASH_URI`; set both first. The SidekickDB SDKs
+also need the server's URL: add `apiURI: '<your server URL>'` to the `init`
+calls in `src/lib/db.ts` and `src/lib/adminDb.ts`, which do not pass it yet.
 
 ```bash
 pnpm install

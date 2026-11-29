@@ -1,6 +1,6 @@
-# InstantDB's id() Issue Repro
+# SidekickDB's id() Issue Repro
 
-InstantDB's `id()` function does not work in server endpoints, even though `v4()` from `uuid`
+SidekickDB's `id()` function does not work in server endpoints, even though `v4()` from `uuid`
 does.
 
 ## Key Files of Interest

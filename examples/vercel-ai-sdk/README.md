@@ -4,10 +4,16 @@ A simple single-shot app builder that takes one prompt and creates a single-page
 
 ## Features
 
-- Streams AI-generated code to the browser via InstantDB streams
+- Streams AI-generated code to the browser via SidekickDB streams
 - Renders generated code in a sandboxed iframe preview
-- Persists chat history in InstantDB with guest auth
-- Provisions ephemeral Instant apps for preview execution
+- Persists chat history in SidekickDB with guest auth
+- Provisions ephemeral SidekickDB apps for preview execution
+
+<!-- SidekickDB: the preview's platform API call has no server URL yet. -->
+
+On SidekickDB the preview does not run yet: `src/lib/refreshPreviewApp.ts`
+builds `new PlatformApi({})` without `apiURI`, which throws. `create-sidekick-app`
+does not offer this starter for that reason.
 
 ## Setup
 
@@ -21,8 +27,8 @@ pnpm dev
 
 | Variable                     | Required | Description                                                    |
 | ---------------------------- | -------- | -------------------------------------------------------------- |
-| `NEXT_PUBLIC_SIDEKICK_APP_ID` | yes      | InstantDB app ID for chat history + guest auth                 |
-| `SIDEKICK_APP_ADMIN_TOKEN`    | yes      | InstantDB admin token for server-side operations               |
+| `NEXT_PUBLIC_SIDEKICK_APP_ID` | yes      | SidekickDB app ID for chat history + guest auth                 |
+| `SIDEKICK_APP_ADMIN_TOKEN`    | yes      | SidekickDB admin token for server-side operations               |
 | `OPENAI_API_KEY`             | yes*     | OpenAI API key, required unless `AI_MODEL` is a `claude-…` model |
 | `ANTHROPIC_API_KEY`          | yes*     | Anthropic API key, required with `AI_MODEL=claude-…`             |
 | `AI_MODEL`                   | no       | Model ID, defaults to `gpt-5-codex`                            |

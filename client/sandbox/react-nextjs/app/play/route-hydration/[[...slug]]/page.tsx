@@ -2,7 +2,7 @@
 // Now in your App.js
 import React, { useEffect, useState } from 'react';
 
-// 1. Import Instant
+// 1. Import SidekickDB
 import { init, tx, id } from '@sidekickdb/react';
 import config from '../../../../config';
 import Link from 'next/link';

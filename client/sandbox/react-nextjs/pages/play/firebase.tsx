@@ -63,7 +63,7 @@ function App({ db }: { db: InstantReactWebDatabase<any> }) {
     return (
       <div>
         <h3 className="mb-2 text-lg font-bold">
-          Logged in with Firebase and Instant
+          Logged in with Firebase and SidekickDB
         </h3>
 
         <div className="mb-4">
@@ -73,7 +73,7 @@ function App({ db }: { db: InstantReactWebDatabase<any> }) {
               db.auth.signOut();
             }}
           >
-            Sign out Instant only
+            Sign out SidekickDB only
           </button>
           <button
             className="m-2 bg-black p-2 text-white"
@@ -93,12 +93,12 @@ function App({ db }: { db: InstantReactWebDatabase<any> }) {
             className="m-2 bg-black p-2 text-white"
             onClick={signInWithToken}
           >
-            Sign in to Instant again, just for fun
+            Sign in to SidekickDB again, just for fun
           </button>
         </div>
 
         <div className="mb-4">
-          <h4 className="mb-1 font-semibold">Instant User Object:</h4>
+          <h4 className="mb-1 font-semibold">SidekickDB User Object:</h4>
           <pre className="rounded border bg-gray-100 p-2 text-xs">
             {JSON.stringify(user, null, 2)}
           </pre>
@@ -115,10 +115,10 @@ function App({ db }: { db: InstantReactWebDatabase<any> }) {
   }
   return (
     <div>
-      Not logged in to Instant, logged in to Firebase.
+      Not logged in to SidekickDB, logged in to Firebase.
       <div>
         <button onClick={signInWithToken}>
-          Sign in to Instant with Firebase auth
+          Sign in to SidekickDB with Firebase auth
         </button>
       </div>
     </div>
@@ -344,7 +344,8 @@ function AuthForm({ db }: { db: InstantReactWebDatabase<any> }) {
       <div className="mt-8 rounded border border-yellow-200 bg-yellow-50 p-4">
         <h3 className="mb-2 font-semibold">Setup Instructions:</h3>
         <p className="mb-2 text-sm">
-          Before signing in, you need to add Firebase auth to your Instant app:
+          Before signing in, you need to add Firebase auth to your SidekickDB
+          app:
         </p>
         <ol className="list-inside list-decimal space-y-1 text-sm">
           <li>
@@ -355,7 +356,7 @@ function AuthForm({ db }: { db: InstantReactWebDatabase<any> }) {
               rel="noopener noreferrer"
               className="text-blue-600 underline"
             >
-              Instant Dashboard - Auth
+              SidekickDB Dashboard - Auth
             </a>
           </li>
           <li>

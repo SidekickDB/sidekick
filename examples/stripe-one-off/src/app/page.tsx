@@ -51,7 +51,7 @@ export default function Home() {
             <div className="space-y-3">
               <BuyButton />
               <p className="text-violet-200/50 text-sm">
-                One-time purchase. Instant download access.
+                One-time purchase. Immediate download access.
               </p>
               <p className="text-violet-200/40 text-sm">
                 Already purchased?{" "}

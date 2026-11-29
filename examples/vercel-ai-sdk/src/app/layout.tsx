@@ -20,7 +20,7 @@ const monoFont = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: 'Vercel AI SDK App Builder',
   description:
-    'Browser app builder powered by OpenAI Codex via Vercel AI SDK and Instant Platform API',
+    'Browser app builder powered by OpenAI Codex via Vercel AI SDK and SidekickDB Platform API',
 };
 
 export default async function RootLayout({

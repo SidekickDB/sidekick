@@ -4,7 +4,7 @@ export default function Home() {
   return (
     <div style={{ padding: '24px', 'font-family': 'sans-serif' }}>
       <h1 style={{ 'font-size': '24px', 'margin-bottom': '12px' }}>
-        Solid + Instant Sandbox
+        Solid + SidekickDB Sandbox
       </h1>
       <ul>
         <li>

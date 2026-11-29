@@ -1330,6 +1330,19 @@ project as SidekickDB:
   `DOCS_HOST_PENDING`. Resolving: keep SidekickDB's links and text; remove a
   new Instant logo, Discord or X link or instantdb.com link, never invent a
   URL; drop a path from `DOCS_HOST_PENDING` once its file is gone.
+- `client/sandbox/react-nextjs/pages/play/*.tsx` and the rest of the prose in
+  the sandbox apps and the examples (titles, labels, READMEs, the Stripe
+  guides, the AI SDK starter's prompt and pages) say SidekickDB, and "right
+  away" or "immediate" for "instantly" and "instant". Sentences that were true
+  only of upstream's hosted service say what a SidekickDB deployment needs:
+  the sandbox READMEs create the app on the local backend,
+  `client/sandbox/cli-nodejs/README.md` names `SIDEKICK_CLI_API_URI` for
+  `pull`, the Stripe READMEs name the CLI's server variables and the `apiURI`
+  the SDKs need, magic codes go through the deployment's email provider, and
+  the AI SDK README says its preview does not run yet. Identifiers, routes,
+  storage keys, Stripe metadata keys and test project IDs stay upstream's
+  here. Resolving: prose is edited by hand; take upstream's change to such a
+  sentence and say SidekickDB again.
 - `README.md`: the body is SidekickDB's own text. It links to the docs pages
   in `client/www/app/docs` as served at sidekickdb.co/docs and names
   self-hosting as the way to get started. InstantDB is named only in the
@@ -1364,38 +1377,39 @@ project as SidekickDB:
   adds to these pages the same treatment; if upstream adds icons back to
   `metadata` or `FavIconMeta`, drop them.
 - `client/www/app/product/*/content.tsx` and the rest of the site's and the
-  dashboard's prose: product pages, landing components (`components/new-landing/`),
-  the tutorial, the labs demos, `components/marketingUi.tsx` (wordmark text
-  "sidekickdb", no "Engineered in San Francisco"), the footer copyright,
-  `lib/ogImage.tsx` (brand text "sidekickdb"), comments in `lib/cel.ts`,
-  `lib/errors.ts` and `lib/schema.tsx`, say "SidekickDB" for "Instant" and
-  "right away" or "immediate" for "instantly" and "instant". Claims that were
-  true only of upstream's hosted service are reworded: no server to run (the
-  database product page), no storage to configure (storage), LLMs trained on
-  the product (`BuiltForAI.tsx`), signing up in the tutorial (which now names the CLI's server variables), and the free
-  tier section, which now says open source on your own servers. The landing
-  page has no backers, press or testimonials (`SocialProof.tsx`,
-  `StartupShowcase.tsx`, `FirebaseTestimonial.tsx` and their images deleted). The docs pages use
-  sidekick-* project names, `/api/sidekick-webhook` sample URLs and the MCP key
-  "sidekickdb"; the React Native page has no videos made for InstantDB and the
-  storage page no link to a third-party example repository. The
+  dashboard's prose: product pages, landing components
+  (`components/new-landing/`), the tutorial, the labs demos,
+  `components/marketingUi.tsx` (wordmark text "sidekickdb", no "Engineered in
+  San Francisco"), the footer copyright, `lib/ogImage.tsx` (brand text
+  "sidekickdb"), comments in `lib/cel.ts`, `lib/errors.ts` and
+  `lib/schema.tsx`, say "SidekickDB" for "Instant" and "right away" or
+  "immediate" for "instantly" and "instant". Claims that were true only of
+  upstream's hosted service are reworded: no server to run (the database
+  product page), no storage to configure (storage), LLMs trained on the
+  product (`BuiltForAI.tsx`), signing up in the tutorial (which now names the
+  CLI's server variables), and the free tier section, which now says open
+  source on your own servers. The landing page has no backers, press or
+  testimonials (`SocialProof.tsx`, `StartupShowcase.tsx`,
+  `FirebaseTestimonial.tsx` and their images deleted). The docs pages use
+  sidekick-* project names, `/api/sidekick-webhook` sample URLs and the MCP
+  key "sidekickdb"; the React Native page has no videos made for InstantDB and
+  the storage page no link to a third-party example repository. The
   hosted-only "ping us on Discord" messages (`Billing.tsx`, `Orgs.tsx`,
   `OrgBilling.tsx`, `Perms.tsx`, `auth/Clerk.tsx`, `pages/dash/index.tsx`) are
-  dropped for the self-hosted text. Default hosts: a dashboard build that is not
-  self-hosted uses the local server (`lib/config.ts`, no staging host), the
-  backup download command always names the API URI (`Backups.tsx`, built by
-  `lib/backupDownloadCommand.ts` with `SIDEKICK_CLI_API_URI`), the
-  sandbox `config.ts` files have no `prodBackend` switch, and the AI SDK starter
+  dropped for the self-hosted text. Default hosts: a dashboard build that is
+  not self-hosted uses the local server (`lib/config.ts`, no staging host),
+  the backup download command always names the API URI (`Backups.tsx`, built
+  by `lib/backupDownloadCommand.ts` with `SIDEKICK_CLI_API_URI`), the sandbox
+  `config.ts` files have no `prodBackend` switch, and the AI SDK starter
   (`examples/vercel-ai-sdk`) has no pre-generated responses from upstream's
   server and asks for the key of the chosen model's provider before it saves
-  the chat. `lib/getGithubStars.ts` and `instantRepo`
-  were unused and are deleted. `SidekickDB:` comments name upstream as
-  "upstream", not by name. Resolving: prose is edited by hand, not by a rule:
-  when upstream edits one of these sentences, take its change and say
-  "SidekickDB" again; a new sentence naming Instant gets the same treatment,
-  and a new testimonial, press link or third-party tutorial about Instant is
-  left out. Identifiers, storage keys, environment variables and headers stay
-  upstream's here.
+  the chat. `lib/getGithubStars.ts` and `instantRepo` were unused and are
+  deleted. `SidekickDB:` comments name upstream as "upstream", not by name.
+  Resolving: prose is edited by hand, not by a rule: when upstream edits one
+  of these sentences, take its change and say "SidekickDB" again; a new
+  sentence naming Instant gets the same treatment, and a new testimonial,
+  press link or third-party tutorial about Instant is left out. Identifiers,
+  storage keys, environment variables and headers stay upstream's here.
 - `CONTRIBUTING.md`: SidekickDB's own; upstream has none. It names upstream
   only as "upstream", like `SECURITY.md`.
 - PR #61: what `sidekick-cli` and `create-sidekick-app` print.

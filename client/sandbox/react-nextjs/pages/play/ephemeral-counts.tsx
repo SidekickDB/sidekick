@@ -41,7 +41,7 @@ function Page() {
   return (
     <div>
       <Head>
-        <title>Instant Example App: Cursors Counts</title>
+        <title>SidekickDB Example App: Cursors Counts</title>
         <meta
           name="description"
           content="Relational Database, on the client."
