@@ -12,5 +12,6 @@ export const applyEnvFile = (
   const envVarName = projectBaseConfig[base].appIdEnvName;
   const envContent = `${envVarName}=${appId}\nSIDEKICK_APP_ADMIN_TOKEN=${adminToken}`;
 
-  fs.writeFileSync(envPath, envContent);
+  // SidekickDB: appended, applyBackendConfig may have written the server URL.
+  fs.appendFileSync(envPath, envContent);
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useEffect, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import * as Babel from '@babel/standalone';
 import React from 'react';
 import { id as sidekickId, i, init } from '@sidekickdb/react';
@@ -39,14 +39,30 @@ export default function PreviewSubdomainPage({
 
   const codeMessage = data?.chats[0]?.messages?.[0];
 
+  // SidekickDB: at most one refresh per chat per page load (Strict Mode runs
+  // the effect twice), and a refused one shows the server's message.
+  const refreshedChatId = useRef<string | null>(null);
+
   useEffect(() => {
     const refreshThreshold = Date.now() + 1000 * 60 * 60 * 24;
+    if (refreshedChatId.current === chatId) return;
     if (!app || new Date(app.expiresAt).getTime() < refreshThreshold) {
+      refreshedChatId.current = chatId;
       fetch('/api/refresh-app', {
         method: 'POST',
         body: JSON.stringify({ chatId }),
         headers: { 'Content-Type': 'application/json' },
-      });
+      })
+        .then(async (res) => {
+          if (res.ok) return;
+          const body = await res.json().catch(() => ({}));
+          setError(
+            body.error ?? `Could not create a preview app (${res.status}).`,
+          );
+        })
+        .catch(() =>
+          setError('Could not reach the server to create a preview app.'),
+        );
     }
   }, [app, chatId]);
 

@@ -374,7 +374,8 @@ The JS packages have no default server any more: no `api.instantdb.com`, no
   each app has one value. The AI SDK preview page wraps the `init` it hands
   to the generated code to add the same URL, so `src/prompts/system.txt` is
   unchanged. Each `.env.example` and README names the variable, and the
-  Stripe READMEs and the usage lines in `scripts/` run the scripts with
+  Stripe READMEs, `examples/stripe-subscription/tutorial.md` and the usage
+  lines in `scripts/` run the scripts with
   `tsx --env-file=.env.local` (Node 20.6 or later). The Solid one's README
   also says how to push the schema and sign in and names Vite's port, 5173,
   and its `@sidekickdb/core` is `latest` like its `@sidekickdb/solidjs`
@@ -1498,14 +1499,20 @@ does not release, add it to `unavailableProjectBases`.
 
 `create-sidekick-app` downloads no starter at run time:
 
-- `vercel-ai-sdk` is in `unavailableProjectBases`
-  (PR #58): not offered and not bundled. The example passes `apiURI` now
-  (see "SDKs, CLI and MCP fail closed"), but it needs a model provider key:
-  it no longer has pre-generated responses (see "Brand"). Offering it again
-  is planned as a change of its own.
+- `client/packages/create-sidekick-app/src/backendConfig.ts`: a starter file
+  whose `init` reads `apiURI` from `process.env` keeps it, and the variable is
+  written to the new project's `.env` with the server URL (`env.ts` appends
+  the app's variables to that file), so `vercel-ai-sdk` and its preview use
+  one value and its files get no second `apiURI`.
+- `client/packages/create-sidekick-app/src/index.ts`: after a `vercel-ai-sdk`
+  scaffold it prints that a model provider key is needed and that the
+  preview needs temporary apps enabled on the server.
 - `client/packages/create-sidekick-app/src/projectBase.ts`: every offered base
   is `bundled: true`. Upstream bundles some and clones the rest from
-  `instantdb/instant` when the tool runs.
+  `instantdb/instant` when the tool runs. `unavailableProjectBases` is empty:
+  `vercel-ai-sdk` was not offered from PR #58 and is offered and bundled
+  again, with upstream's menu entry in `cli.ts`; it needs a model provider
+  key, since it has no pre-generated responses (see "Brand").
 - `client/packages/create-sidekick-app/src/scaffold.ts`: the download
   fallback, reached only when a bundled template is missing, uses
   `SidekickDB/sidekick`.
@@ -1514,13 +1521,21 @@ does not release, add it to `unavailableProjectBases`.
 - `examples/bun-react`: `@sidekickdb/react` is `latest`, and `bun.lock` is
   deleted: it resolved upstream's packages, and the tool deletes lockfiles
   from a new project anyway.
+- `examples/vercel-ai-sdk/src/lib/refreshPreviewApp.ts`: one refresh per chat
+  at a time in the process, so overlapping requests create one temporary app;
+  `src/app/api/refresh-app/route.ts` answers a refused creation with the
+  server's status and message, and `src/app/preview/[subdomain]/page.tsx`
+  posts once per chat per page load and shows that message. The README says
+  the preview needs temporary apps enabled.
 
 **Resolving:** keep every base bundled, including a base upstream adds, and
 keep SidekickDB's repository in the fallback (a unit test fails when an
 offered base is not bundled). Keep `bun-react` on `latest` and delete
-`bun.lock` again if upstream changes it. Keep `vercel-ai-sdk` unavailable
-until the change that offers it again lands; keep the `User-Agent` edit in
-`ai-chat`.
+`bun.lock` again if upstream changes it. Keep `vercel-ai-sdk` offered and
+bundled, the `.env` handling for a starter that reads `apiURI` from the
+environment, and the preview's single refresh and error message (take
+upstream's change to those files and keep the marked lines); keep the
+`User-Agent` edit in `ai-chat`.
 
 ### Brand: READMEs, package descriptions, CLI text and starters
 
