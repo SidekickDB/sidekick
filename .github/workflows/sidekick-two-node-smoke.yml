@@ -6,7 +6,10 @@
 # same as a swarm deployment. The nodes first run the last released image
 # (tag latest), and the test upgrades them to the built one with the upgrade
 # steps of self-hosting/UPGRADE.md, then checks the data and runs the checks on
-# the upgraded stack.
+# the upgraded stack. The data before the upgrade is written with
+# @sidekickdb/core built at the released image's commit (its
+# org.opencontainers.image.revision label, fetched from this repository), the
+# data after it is read with the core built from the branch.
 #
 # Read-only: no secrets, no write permissions, nothing is pushed or published.
 # The image is built and loaded locally; the GitHub Actions cache keeps its
@@ -92,6 +95,9 @@ jobs:
           key: ${{ runner.os }}-pnpm-${{ hashFiles('client/pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pnpm-
+
+      - name: Test the harness
+        run: node --test scripts/smoke/two-node/*.test.mjs
 
       - name: Build @sidekickdb/core for the test clients
         working-directory: client
