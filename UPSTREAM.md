@@ -2639,6 +2639,8 @@ returns to its default, on", and update alerts and dashboards on these names:
 | I/O warning context | `instaql/entity-map` | `sideql/entity-map` |
 | CEL source name | `<instaql-topic>` | `<sideql-topic>` |
 | debug field of a refresh error's `original-event` (sent to the client, read by none) | `instaql-queries` | `sideql-queries` |
+| docs link in the hint of the error for too many parameters in a transaction or query (`server/src/sidekick/util/exception.clj`, `doc-urls`) | `/docs/instaml#batching-transactions` | `/docs/sideml#batching-transactions` (the old page returns 404, see step 5) |
+| namespace-qualified spec names in the text of a query validation error (from `server/src/sidekick/db/sideql.clj`) | `instant.db.instaql/...` (`sidekick.db.instaql/...` in earlier SidekickDB releases) | `sidekick.db.sideql/...` |
 
 The logging exporter's list of span names (`server/src/sidekick/util/logging_exporter.clj`)
 follows the spans.
