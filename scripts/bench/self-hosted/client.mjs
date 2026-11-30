@@ -1,14 +1,22 @@
 // Shared helpers for workload.mjs and smoke.mjs: load the locally built
 // @sidekickdb/core in Node, open independent client sessions, create an
 // ephemeral app.
+//
+// SIDEKICK_CORE_DIST, when set and not empty, names another core's dist
+// directory to load instead (scripts/smoke/two-node/run.mjs --upgrade-from
+// writes with the released commit's core).
+
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 // @sidekickdb/core expects a browser. `window` must exist for the reactor to
 // connect; the network listener and storage are replaced below.
 globalThis.window ??= globalThis;
 
-export const core = await import(
-  new URL('../../../client/packages/core/dist/esm/index.js', import.meta.url)
-);
+export const coreEntry = process.env.SIDEKICK_CORE_DIST
+  ? pathToFileURL(path.join(process.env.SIDEKICK_CORE_DIST, 'esm/index.js'))
+  : new URL('../../../client/packages/core/dist/esm/index.js', import.meta.url);
+export const core = await import(coreEntry);
 const { init, StorageInterface } = core;
 
 class MemoryStore extends StorageInterface {

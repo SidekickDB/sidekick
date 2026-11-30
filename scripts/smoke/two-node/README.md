@@ -42,7 +42,11 @@ With `--upgrade-from <image>` (the workflow passes the last release,
 `ghcr.io/sidekickdb/server:latest`, unless its `upgrade_from` input is
 `none`), both nodes first run that released image with the database, user
 and bucket names of a deployment from before the SQL rename. `upgrade-data.mjs`
-writes an app's data through node A, a tagged probe file goes into each
+writes an app's data through node A with `@sidekickdb/core` built at the
+commit the image was built from (`released-client.mjs`: the image's
+`org.opencontainers.image.revision` label, fetched from this repository), as
+a client newer than the released server may speak a wire format it does not
+know. An image without that label fails the test. A tagged probe file goes into each
 bucket, and the rows of every renamed table are counted. The test then stops
 both nodes, runs the upgrade steps from "Renaming the database, user and
 buckets" in `self-hosting/UPGRADE.md`, and starts the built image. It fails
@@ -54,8 +58,11 @@ also fails unless the six users the migrations seed had their old addresses
 before and have their `sidekick.invalid` addresses (migration
 `128_sidekick_seed_user_emails`) and a disabled dashboard login after, no
 user has an address at the old domain, and a temporary app made on node B
-belongs to the seeded creator and is found again as a temporary app. The
-checks above then run on the upgraded stack. Each data check records what
+belongs to the seeded creator and is found again as a temporary app. Reading
+the data after the upgrade, and everything after it, uses the core built from
+the checkout; `result.json` names both (`upgrade.write_client`,
+`upgrade.read_client`, and `core` in each data step). The checks above then
+run on the upgraded stack. Each data check records what
 its session received from the server (`trace` in `result.json`).
 
 With `--restart`, it also writes data before node A restarts and reads it
@@ -98,7 +105,8 @@ Locally, with Docker, Node 24 and pnpm:
 node scripts/smoke/two-node/run.mjs --out two-node-out [--restart]
 ```
 
-`--skip-build` reuses the `sidekick-smoke/server:local` image. The nodes are
+`--upgrade-from <image>` also needs network access to fetch the image's
+commit from GitHub. `--skip-build` reuses the `sidekick-smoke/server:local` image. The nodes are
 published on `127.0.0.1:8881` and `127.0.0.1:8882`, and the shipped compose
 file publishes Postgres on `127.0.0.1:8890`; those ports must be free.
 
