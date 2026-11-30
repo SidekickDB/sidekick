@@ -23,7 +23,10 @@
 //
 // With --upgrade-from <image>, step 3 first starts both nodes from <image>
 // (a released server) with the database, user and bucket names a deployment
-// from before the SQL rename has, writes an app's data (upgrade-data.mjs),
+// from before the SQL rename has, writes an app's data (upgrade-data.mjs)
+// with @sidekickdb/core built at the commit of <image>'s
+// org.opencontainers.image.revision label (released-client.mjs; fails when
+// the image has none),
 // puts a probe file in each bucket and counts the rows of every table named
 // for the old project. It then stops the server, runs the upgrade
 // steps of self-hosting/UPGRADE.md ("Renaming the database, user and
@@ -34,8 +37,9 @@
 // returns the app's data and that both probe files, with their tags, are in
 // the new buckets, that the seeded users have their sidekick.invalid
 // addresses (migration 128) with dashboard login disabled, and that a
-// temporary app belongs to the seeded creator. Steps 4 and 5 then run
-// against the upgraded stack.
+// temporary app belongs to the seeded creator. Reading the data after the
+// upgrade, and every later step, uses the client built from this checkout.
+// Steps 4 and 5 then run against the upgraded stack.
 //
 // Writes <out>/result.json, and <out>/logs.txt with every container's log.
 // On failure it also prints the last lines of each server node's log.
@@ -47,6 +51,7 @@ import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
+import { releasedClient } from "./released-client.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../..");
@@ -359,7 +364,9 @@ function tableCounts(prefix) {
   return counts;
 }
 
-function dataStep(mode, node, file) {
+// `coreDist` is the dist directory of the core to write or read with; empty
+// for the one built from this checkout.
+function dataStep(mode, node, file, coreDist = "") {
   const r = tryRun(
     process.execPath,
     [
@@ -370,7 +377,10 @@ function dataStep(mode, node, file) {
       "--file",
       file,
     ],
-    { timeout: 120_000 },
+    {
+      timeout: 120_000,
+      env: { ...process.env, SIDEKICK_CORE_DIST: coreDist },
+    },
   );
   try {
     return JSON.parse(r.stdout.trim().split("\n").at(-1));
@@ -536,13 +546,44 @@ async function upgradeFrom(oldImage) {
   const dataFile = path.join(tmp, "upgrade-data.json");
   log("pulling", oldImage);
   run("docker", ["pull", "--quiet", oldImage]);
+  // A client newer than the released server may speak a wire format the old
+  // server does not know: the data is written with the client of the commit
+  // the image was built from.
+  log(`building @sidekickdb/core at the commit of ${oldImage}`);
+  const c0 = Date.now();
+  const released = releasedClient(oldImage, path.join(tmp, "released-client"), {
+    labels: (image) =>
+      JSON.parse(
+        run("docker", [
+          "image",
+          "inspect",
+          "--format",
+          "{{json .Config.Labels}}",
+          image,
+        ]),
+      ),
+    exec: (cmd, argv, cwd) =>
+      run(cmd, argv, {
+        cwd: cwd ?? root,
+        env: { ...process.env, TURBO_TELEMETRY_DISABLED: "1" },
+      }),
+    exists: fs.existsSync,
+  });
+  res.write_client = released.revision;
+  res.read_client = "this checkout";
+  log(
+    `built the client of ${released.revision} in ${Math.round((Date.now() - c0) / 1000)} s`,
+  );
   setEnv({ ...OLD_NAMES, SERVER_IMAGE: oldImage });
   log(`starting two server nodes from ${oldImage}`);
   dc("up", "-d", "--pull", "never", "server");
   let ns = nodes();
   await Promise.all(ns.map(waitReady));
-  res.write = dataStep("write", ns[0], dataFile);
-  log("data written before the upgrade", JSON.stringify(res.write));
+  res.write = dataStep("write", ns[0], dataFile, released.dist);
+  log(
+    `data written before the upgrade with the client of ${released.revision}`,
+    JSON.stringify(res.write),
+  );
   if (!res.write.ok)
     throw new Error("writing the data before the upgrade failed");
   for (const b of [OLD_NAMES.S3_BUCKET, OLD_NAMES.S3_APP_BACKUPS_BUCKET])
@@ -585,6 +626,10 @@ async function upgradeFrom(oldImage) {
   res.rows_after = tableCounts("sidekick");
   res.read = dataStep("read", ns[1], dataFile);
   res.read_other_node = dataStep("read", ns[0], dataFile);
+  log(
+    "data read after the upgrade with the client of this checkout",
+    JSON.stringify({ read: res.read, read_other_node: res.read_other_node }),
+  );
   res.seeded_after = seededUsers();
   res.left_with_old_address = psql(
     `select count(*) from sidekick_users where email like '%${OLD}db.com';`,

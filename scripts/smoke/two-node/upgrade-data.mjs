@@ -8,7 +8,8 @@
 // and the items to <f>.
 // read: queries the app saved in <f> through a new session on <node> and
 // checks that it returns the same items. The output's `trace` lists what
-// each session received (see below).
+// each session received (see below), `core` the client it loaded
+// (SIDEKICK_CORE_DIST, see scripts/bench/self-hosted/client.mjs).
 // Prints one JSON object. Exits 1 if a step fails.
 
 import fs from "node:fs";
@@ -16,6 +17,7 @@ import { performance } from "node:perf_hooks";
 import { parseArgs } from "node:util";
 import {
   core,
+  coreEntry,
   createApp,
   openDb,
   withTimeout,
@@ -99,7 +101,7 @@ const sorted = (items) =>
     .map(({ id, label, seq }) => ({ id, label, seq }))
     .sort((a, b) => a.seq - b.seq);
 
-const result = { mode, url };
+const result = { mode, url, core: coreEntry.href };
 let db;
 try {
   if (mode === "write") {
