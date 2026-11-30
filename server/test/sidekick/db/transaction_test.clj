@@ -8,7 +8,7 @@
    [sidekick.data.constants :refer [test-user-id]]
    [sidekick.data.resolvers :as resolvers]
    [sidekick.db.datalog :as d]
-   [sidekick.db.instaql :as iq]
+   [sidekick.db.sideql :as iq]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.db.model.triple :as triple-model]
    [sidekick.model.app-file :as app-file-model]
@@ -24,7 +24,7 @@
    [sidekick.model.app-user :as app-user-model]
    [sidekick.model.rule :as rule-model]
    [sidekick.util.crypt :as crypt-util]
-   [sidekick.util.instaql :refer [instaql-nodes->object-tree]]
+   [sidekick.util.sideql :refer [sideql-nodes->object-tree]]
    [sidekick.util.exception :as ex]
    [sidekick.util.test :as test-util :refer [suid stuid validation-err? perm-err? perm-pass? timeout-err?]]
    [sidekick.util.date :as date-util]
@@ -1291,7 +1291,7 @@
                         app-id
                         [[:add-triple [handle-attr-id "nobody"] email-attr-id "nobody@example.com"]])
           (is (= {"users" [{"handle" "nobody", "email" "nobody@example.com"}]}
-                 (instaql-nodes->object-tree
+                 (sideql-nodes->object-tree
                   ctx
                   (iq/query ctx {:users {:$ {:where {:handle "nobody"}}}})))))
 
@@ -1301,7 +1301,7 @@
                         app-id
                         [[:add-triple [handle-attr-id "id-test"] email-attr-id "id-test@example.com"]
                          [:add-triple [handle-attr-id "id-test"] id-attr-id [handle-attr-id "id-test"]]])
-          (let [res (instaql-nodes->object-tree
+          (let [res (sideql-nodes->object-tree
                      ctx
                      (iq/query ctx {:users {:$ {:where {:handle "id-test"}}}}))
                 user (-> res (get "users") first)]
@@ -1335,7 +1335,7 @@
         (testing "value lookup refs work"
           (let [feynman-isbn "9780393079814"]
             ;; Check the setup
-            (is (= feynman-isbn (as-> (instaql-nodes->object-tree
+            (is (= feynman-isbn (as-> (sideql-nodes->object-tree
                                        ctx
                                        (iq/query ctx {:bookshelves {:$ {:where {:name "Nonfiction"}}
                                                                     :books {:$ {:where {:isbn13 feynman-isbn}}}}}))
@@ -1353,7 +1353,7 @@
                           app-id
                           [[:retract-triple eid-nonfiction bookshelf-attr-id [isbn-attr-eid feynman-isbn]]])
 
-            (is (empty? (as-> (instaql-nodes->object-tree
+            (is (empty? (as-> (sideql-nodes->object-tree
                                ctx
                                (iq/query ctx {:bookshelves {:$ {:where {:name "Nonfiction"}}
                                                             :books {:$ {:where {:isbn13 feynman-isbn}}}}}))
@@ -1368,7 +1368,7 @@
                           app-id
                           [[:add-triple eid-nonfiction bookshelf-attr-id [isbn-attr-eid feynman-isbn]]])
 
-            (is (= feynman-isbn (as-> (instaql-nodes->object-tree
+            (is (= feynman-isbn (as-> (sideql-nodes->object-tree
                                        ctx
                                        (iq/query ctx {:bookshelves {:$ {:where {:name "Nonfiction"}}
                                                                     :books {:$ {:where {:isbn13 feynman-isbn}}}}}))
@@ -1385,7 +1385,7 @@
                         (attr-model/get-by-app-id app-id)
                         app-id
                         [[:add-triple alex-eid email-attr-id [email-attr-id "test"]]])
-          (let [res (instaql-nodes->object-tree
+          (let [res (sideql-nodes->object-tree
                      ctx
                      (iq/query ctx {:users {:$ {:where {:handle "alex"}}}}))
                 user (-> res (get "users") first)]
@@ -5379,7 +5379,7 @@
           [:add-triple pd attr-posts-description "I will delete this post later"]])
 
         (testing "We get back posts"
-          (let [result (instaql-nodes->object-tree
+          (let [result (sideql-nodes->object-tree
                         (make-ctx)
                         (iq/query (make-ctx)
                                   {:posts {}}))]
@@ -5399,7 +5399,7 @@
           [:delete-attr attr-posts-slug]])
 
         (testing "Soft deletes remove columns from query results"
-          (let [result (instaql-nodes->object-tree
+          (let [result (sideql-nodes->object-tree
                         (make-ctx)
                         (iq/query (make-ctx)
                                   {:posts {}}))]
@@ -5482,7 +5482,7 @@
              [[:add-triple p1 new-attr-posts-title "p1"]
               [:add-triple p2 new-attr-posts-title "p2"]
               [:add-triple pd new-attr-posts-title "pd"]])
-            (let [result (instaql-nodes->object-tree
+            (let [result (sideql-nodes->object-tree
                           (make-ctx)
                           (iq/query (make-ctx)
                                     {:posts {}}))]
@@ -5518,7 +5518,7 @@
                [[:restore-attr attr-posts-title]]))))
 
           (testing "Restored attrs restore triples"
-            (let [result (instaql-nodes->object-tree
+            (let [result (sideql-nodes->object-tree
                           (make-ctx)
                           (iq/query (make-ctx)
                                     {:posts {}}))]
@@ -5593,7 +5593,7 @@
           [:add-triple p1 attr-posts-description "This is the first post"]])
 
         (testing "We get back posts"
-          (let [result (instaql-nodes->object-tree
+          (let [result (sideql-nodes->object-tree
                         (make-ctx)
                         (iq/query (make-ctx)
                                   {:posts {}}))]
@@ -5680,7 +5680,7 @@
           [:add-triple c2 attr-comments-post p1]])
 
         (testing "We get 1 post with 2 comments"
-          (let [result (instaql-nodes->object-tree
+          (let [result (sideql-nodes->object-tree
                         (make-ctx)
                         (iq/query (make-ctx)
                                   {:posts {:comments {}}}))]
@@ -5696,7 +5696,7 @@
          [[:delete-attr attr-comments-post]])
 
         (testing "After deleting link attr, post has no comments"
-          (let [result (instaql-nodes->object-tree
+          (let [result (sideql-nodes->object-tree
                         (make-ctx)
                         (iq/query (make-ctx)
                                   {:posts {:comments {}}}))]
@@ -5720,7 +5720,7 @@
          [[:restore-attr attr-comments-post]])
 
         (testing "After restore, we get 1 post with 1 comment (since we deleted c1)"
-          (let [result (instaql-nodes->object-tree
+          (let [result (sideql-nodes->object-tree
                         (make-ctx)
                         (iq/query (make-ctx)
                                   {:posts {:comments {}}}))]

@@ -710,7 +710,7 @@
         (throw+ {::type ::parameter-limit-exceeded
                  ::message "There are too many parameters in the transaction or query."
                  ::hint {:message "Consider batching transactions to reduce the number of writes in a single transaction."
-                         :doc-urls ["https://sidekickdb.co/docs/instaml#batching-transactions"]}
+                         :doc-urls ["https://sidekickdb.co/docs/sideml#batching-transactions"]}
                  ::pg-error-data data})
         (default-psql-throw! e data hint))
 

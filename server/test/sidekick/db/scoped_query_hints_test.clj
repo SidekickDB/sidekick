@@ -2,10 +2,10 @@
   (:require [clojure.test :refer [deftest is testing]]
             [sidekick.db.attr-sketch :as cms]
             [sidekick.db.datalog :as d]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.flags :as flags]
-            [sidekick.util.instaql :as instaql-util]
+            [sidekick.util.sideql :as sideql-util]
             [sidekick.util.tracer :as tracer]))
 
 (def app-id #uuid "324b0c54-bf82-437e-9a31-fbc637ab61d2")
@@ -39,9 +39,9 @@
   ([q] (compile-query q {}))
   ([q overrides]
    (let [ctx (merge {:app-id app-id :attrs attrs :sketches sketches
-                     :query-normalized (instaql-util/normalized-forms q)}
+                     :query-normalized (sideql-util/normalized-forms q)}
                     overrides)
-         patterns (:patterns (iq/instaql-query->patterns ctx q))
+         patterns (:patterns (iq/sideql-query->patterns ctx q))
          named (d/annotate-with-hints-impl ctx {} (d/nested->named-patterns patterns))]
      (:query (d/nested-match-query ctx :m- (:app-id ctx) named)))))
 
@@ -77,7 +77,7 @@
     (let [compiled (compile-query query)
           ctes (vec (:with compiled))
           hints (vec (remove (set join-hints) (:pg-hints compiled)))
-          ctx {:query-normalized (instaql-util/normalized-forms query)}
+          ctx {:query-normalized (sideql-util/normalized-forms query)}
           apply-hints (fn [ctes hints] (#'d/scoped-query-hints ctx app-id ctes hints))]
       (is (= (into hints join-hints) (apply-hints ctes hints)))
       (doseq [changed [(assoc-in ctes [0 2] :materialized)
@@ -100,8 +100,8 @@
                                   (if (= flag :disable-pg-hints) true default))]
       (is (empty? (:pg-hints (compile-query query))))))
   (let [ctx {:app-id app-id :attrs attrs :sketches sketches :query-hash 42
-             :query-normalized (instaql-util/normalized-forms query)}
-        patterns (:patterns (iq/instaql-query->patterns ctx query))]
+             :query-normalized (sideql-util/normalized-forms query)}
+        patterns (:patterns (iq/sideql-query->patterns ctx query))]
     (with-redefs [flags/flag (fn [flag] (when (= flag :disable-hint-query-hashes) #{42}))
                   flags/toggled? (fn [_ & [default]] default)
                   tracer/add-data! (fn [& _])
@@ -119,5 +119,5 @@
                   tracer/new-span! (fn [& _] (io.opentelemetry.api.trace.Span/getInvalid))
                   tracer/end-span! (fn [& _])]
       (iq/query-normal ctx query))
-    (is (= (instaql-util/normalized-forms modified) (:query-normalized @captured)))
-    (is (= (hash (instaql-util/normalized-forms query)) (:query-hash @captured)))))
+    (is (= (sideql-util/normalized-forms modified) (:query-normalized @captured)))
+    (is (= (hash (sideql-util/normalized-forms query)) (:query-hash @captured)))))

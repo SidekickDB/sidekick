@@ -181,6 +181,15 @@ export const PATH_RENAMES = [
     to: "$1sidekick",
     refs: [],
   },
+  {
+    // SideQL rename, step 3: the server's files named after the query
+    // language (db/instaql.clj, db/instaql_topic.clj, util/instaql.clj and
+    // their tests); "sideql-names" renames the namespaces and the
+    // references to the files.
+    match: /^(server\/(?:.*\/)?[^/]*?)insta(ql|ml|tx)(?=[^/]*$)/,
+    to: "$1side$2",
+    refs: [],
+  },
   // The first prefix rule that matches decides: a file before its directory.
   {
     from: "client/packages/create-instant-app/__tests__/e2e/create-instant-app.e2e.test.ts",
@@ -719,6 +728,18 @@ export const SERVER_TEXT_RULES = [
     to: (m) =>
       m === "InstantDB" ? "SidekickDB" : m === "Instant" ? "Sidekick" : "sidekick",
   },
+  {
+    id: "sideql-names",
+    // SideQL rename, step 3: upstream's names for the query and transaction
+    // languages, in every spelling and inside longer names: the namespaces
+    // (instant.db.instaql, instant.util.instaql), functions and locals, the
+    // reactive store's :instaql-query/* attributes, span, transaction and
+    // trace attribute names, the stored toggle :instaql-topic-compiler (read
+    // under the new name only), comments and the docs link /docs/instaml.
+    // The library instaparse does not match.
+    re: /([Ii])nsta(QL|ML|ql|ml|tx)/g,
+    to: (_m, i, rest) => `${i === "I" ? "S" : "s"}ide${rest}`,
+  },
 ];
 
 // The namespace directories under server/src/instant and server/test/instant.
@@ -1182,10 +1203,9 @@ const WIRE_RULES = [
   },
   // SideQL rename, step 2: the keys of the computations in a refresh-ok
   // message (instaql-query, instaql-query-hash, instaql-result,
-  // instaql-topic?), where the server builds them and where it and the
-  // clients read them. Elsewhere in server/ the same keywords are internal
-  // (the reactive store's :instaql-query/* attributes, the result of
-  // instaql-query-reactive!, trace attributes): step 3 renames those.
+  // instaql-topic?), where the clients read them. In server/, where the
+  // server builds and reads them, "sideql-names" (SERVER_TEXT_RULES, step 3)
+  // renames them with every other spelling.
   {
     id: "sideql-wire-key",
     // core's Reactor.js and its test, the admin SDK's subscribe.ts.
@@ -1199,37 +1219,6 @@ const WIRE_RULES = [
     to: (_m, i) => `${i === "I" ? "S" : "s"}ideql-result`,
     only: (file) =>
       renamePath(file) === "client/packages/core/src/model/sideqlResult.js",
-  },
-  {
-    id: "sideql-wire-computation",
-    // The map recompute-instaql-query! returns, sent as a computation.
-    re: /^(\s*\{?):instaql-(query|query-hash|result|topic\?)(?= (?:query|forms-hash|instaql-result|instaql-topic\?\}\)\))(?:\r?\n|$))/,
-    to: "$1:sideql-$2",
-    only: (file) =>
-      renamePath(file) === "server/src/sidekick/reactive/session.clj",
-  },
-  {
-    id: "sideql-wire-spam",
-    // The computations that did not change, read for a trace.
-    re: /\{:keys \[instaql-query instaql-query-hash duration-ms instaql-topic\?\]\}/,
-    to: "{:keys [duration-ms] instaql-query :sideql-query instaql-query-hash :sideql-query-hash instaql-topic? :sideql-topic?}",
-    only: (file) =>
-      renamePath(file) === "server/src/sidekick/reactive/session.clj",
-  },
-  {
-    id: "sideql-wire-flags",
-    // The server's own client of its config app reads refresh-ok.
-    re: /(?<![\w:/.-])instaql-(query|result)(?![\w/-])/g,
-    to: "sideql-$1",
-    only: (file) => renamePath(file) === "server/src/sidekick/flags_impl.clj",
-  },
-  {
-    id: "sideql-wire-test",
-    // The session tests that read the computations of a refresh-ok.
-    re: /:instaql-result(?= computation\)|\s+first :data :datalog-result)|(?<=\(comp #\{[\w-]+\} ):instaql-query(?=\))|(?<=\(juxt ):instaql-query(?= identity\))/g,
-    to: (m) => m.replace("instaql", "sideql"),
-    only: (file) =>
-      renamePath(file) === "server/test/sidekick/reactive/session_test.clj",
   },
 ];
 
@@ -2120,8 +2109,8 @@ const TRIGGER = new RegExp(
 );
 
 const WIRE_TRIGGER = /instant(?:-|db |\s+signature)/i;
-// The lines the sideql-wire-* rules can match.
-const SIDEQL_WIRE_TRIGGER = /instaql-(?:query|result|topic\?)/;
+// The lines the sideql-wire-* and sideql-names rules can match.
+const SIDEQL_TRIGGER = /[Ii]nsta(?:QL|ML|ql|ml|tx)/;
 // The lines the SIDEQL_CLIENT_RULES can match.
 const SIDEQL_CLIENT_TRIGGER = /[Ii]nsta(?:QL|ML|ql|ml|tx|Reddit)/;
 
@@ -2130,7 +2119,7 @@ export function mayNeedRename(line) {
   return (
     TRIGGER.test(line) ||
     WIRE_TRIGGER.test(line) ||
-    SIDEQL_WIRE_TRIGGER.test(line) ||
+    SIDEQL_TRIGGER.test(line) ||
     SIDEQL_CLIENT_TRIGGER.test(line)
   );
 }

@@ -1,4 +1,4 @@
-(ns sidekick.db.instaql-topic
+(ns sidekick.db.sideql-topic
   (:require [sidekick.db.cel :as cel]
             [sidekick.db.cel-builder :as b]
             [sidekick.db.model.attr :as attr-model]
@@ -27,7 +27,7 @@
 ;; CEL AST building
 
 (def ^:private ^CelSource cel-source
-  (-> (CelSource/newBuilder "<instaql-topic>")
+  (-> (CelSource/newBuilder "<sideql-topic>")
       (.build)))
 
 ;; ---------
@@ -236,14 +236,14 @@
            :else
            (throw (ex-info "Unsupported date conversion" {::args args}))))))))
 
-(def ^:private ^CelCompiler instaql-topic-cel-compiler
+(def ^:private ^CelCompiler sideql-topic-cel-compiler
   (-> (CelCompilerFactory/standardCelCompilerBuilder)
       (.addVar "entity" entity-type)
       (.addFunctionDeclarations (ucoll/array-of CelFunctionDecl [sidekick-date-eq-fn-decl]))
       (.setStandardMacros CelStandardMacro/STANDARD_MACROS)
       (.build)))
 
-(def ^:private ^CelRuntime instaql-topic-cel-runtime
+(def ^:private ^CelRuntime sideql-topic-cel-runtime
   (-> (CelRuntimeFactory/standardCelRuntimeBuilder)
       (.addFunctionBindings (ucoll/array-of CelFunctionBinding [sidekick-date-eq-fn-binding]))
       (.build)))
@@ -254,23 +254,23 @@
     (cel/eval-program-with-bindings program bindings)))
 
 ;; ------
-;; instaql-topic
+;; sideql-topic
 
-(defn- instaql-topic* [ctx form]
+(defn- sideql-topic* [ctx form]
   (let [parsed-ast (forms->ast! ctx form)
-        checked-ast (.getAst (.check instaql-topic-cel-compiler parsed-ast))
-        cel-program (.createProgram instaql-topic-cel-runtime checked-ast)]
+        checked-ast (.getAst (.check sideql-topic-cel-compiler parsed-ast))
+        cel-program (.createProgram sideql-topic-cel-runtime checked-ast)]
     {:ast checked-ast
      :program (fn [entity]
                 (try
                   (eval-topic-program cel-program entity)
                   (catch Throwable e
-                    (tracer/record-exception-span! e {:name "instaql-topic/runtime-error"})
+                    (tracer/record-exception-span! e {:name "sideql-topic/runtime-error"})
                     true)))}))
 
-(defn instaql-topic [ctx forms]
+(defn sideql-topic [ctx forms]
   (try
-    (instaql-topic* ctx forms)
+    (sideql-topic* ctx forms)
     (catch ExceptionInfo e
       (if-let [not-supported (::not-supported (ex-data e))]
         {:not-supported not-supported}

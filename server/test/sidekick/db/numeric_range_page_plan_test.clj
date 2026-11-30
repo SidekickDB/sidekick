@@ -3,12 +3,12 @@
             [clojure.test :refer [deftest is testing]]
             [sidekick.db.attr-sketch :as cms]
             [sidekick.db.datalog :as d]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.fixtures :refer [with-empty-app]]
             [sidekick.flags :as flags]
             [sidekick.jdbc.sql :as sql]
-            [sidekick.util.instaql :as instaql-util]
+            [sidekick.util.sideql :as sideql-util]
             [sidekick.util.test :as test-util]))
 
 (def app-id #uuid "0a6b3c1e-52a1-4f56-9d0f-0d6a3a0c7b11")
@@ -42,12 +42,12 @@
   ([q] (compile-query attrs q))
   ([attrs q]
    (let [ctx {:app-id app-id :attrs attrs
-              :query-normalized (instaql-util/normalized-forms q)
+              :query-normalized (sideql-util/normalized-forms q)
               :sketches (into {} (map (fn [a]
                                        [{:app-id app-id :attr-id (:id a)}
                                         {:sketch (assoc (cms/make-sketch) :total 240000)}])
                                      attrs))}
-         patterns (:patterns (iq/instaql-query->patterns ctx q))
+         patterns (:patterns (iq/sideql-query->patterns ctx q))
          named (d/annotate-with-hints-impl ctx {} (d/nested->named-patterns patterns))]
      (binding [d/*enable-pg-hints* true]
        (:query (d/nested-match-query ctx :m- app-id named))))))
@@ -173,7 +173,7 @@
                                              after (assoc :after after))}}
                             res (run-query q)
                             page-info (-> res first :data :datalog-result :page-info)
-                            page {:entities (get (instaql-util/instaql-nodes->object-tree ctx res) "prices")
+                            page {:entities (get (sideql-util/sideql-nodes->object-tree ctx res) "prices")
                                   :page-info page-info}]
                         (if (and (:has-next-page? page-info) (< (count acc) 20))
                           (recur (:end-cursor page-info) (conj acc page))

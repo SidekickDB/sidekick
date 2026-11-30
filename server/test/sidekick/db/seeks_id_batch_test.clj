@@ -3,11 +3,11 @@
             [honey.sql :as hsql]
             [sidekick.db.attr-sketch :as cms]
             [sidekick.db.datalog :as d]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.db.scoped-query-plans :as plans]
             [sidekick.flags :as flags]
-            [sidekick.util.instaql :as instaql-util]))
+            [sidekick.util.sideql :as sideql-util]))
 
 (def app-id #uuid "8ad982d7-09bc-45bd-83c4-8d56ebf32286")
 
@@ -35,17 +35,17 @@
   ([q] (compile-query attrs q))
   ([attrs q]
    (let [ctx {:app-id app-id :attrs attrs
-              :query-normalized (instaql-util/normalized-forms q)
+              :query-normalized (sideql-util/normalized-forms q)
               :sketches (into {} (map (fn [a]
                                        [{:app-id app-id :attr-id (:id a)}
                                         {:sketch (assoc (cms/make-sketch) :total 1000000)}])
                                      attrs))}
-         patterns (:patterns (iq/instaql-query->patterns ctx q))
+         patterns (:patterns (iq/sideql-query->patterns ctx q))
          named (d/annotate-with-hints-impl ctx {} (d/nested->named-patterns patterns))]
      (d/nested-match-query ctx :m- app-id named))))
 
 (defn apply-plan [{:keys [app-id query ctes pg-hints]}]
-  (plans/apply-plan app-id (instaql-util/normalized-forms query)
+  (plans/apply-plan app-id (sideql-util/normalized-forms query)
                     ctes pg-hints #{:m-0 :m-2} attrs))
 
 (defn unchanged? [case]
@@ -149,5 +149,5 @@
           (is (= [[:'IndexScan :t0 :av_index] [:'BitmapScan :t2 :ea_index]
                   [:'Rows :other :table 1] [:'Rows :m-1 :t2 :other 1]]
                  (:pg-hints result)))
-          (is (= result (plans/apply-plan app-id (instaql-util/normalized-forms query)
+          (is (= result (plans/apply-plan app-id (sideql-util/normalized-forms query)
                                          (:ctes result) (:pg-hints result) #{:m-0 :m-2} attrs))))))))

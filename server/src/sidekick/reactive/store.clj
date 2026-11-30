@@ -6,10 +6,10 @@
    1. Invalidation. Given a mutation, the store can find relevant data to
       refresh.
 
-   2. Caching. Datalog queries can be shared across instaql queries.
+   2. Caching. Datalog queries can be shared across sideql queries.
       By caching datalog results we improve perf.
 
-   3. Novelty. By storing instaql query results we can compute changesets to
+   3. Novelty. By storing sideql query results we can compute changesets to
       send to clients
 
    4. Metadata. Sessions have auth, sockets, and other misc data for handling
@@ -31,7 +31,7 @@
    [sidekick.util.cache :as cache]
    [sidekick.util.coll :as ucoll]
    [sidekick.util.exception :as ex]
-   [sidekick.util.instaql :refer [forms-hash]]
+   [sidekick.util.sideql :refer [forms-hash]]
    [sidekick.util.lang :as lang]
    [sidekick.util.tracer :as tracer]
    [sidekick.work-queue :as work-queue])
@@ -83,27 +83,27 @@
    :tx-meta/processed-tx-id {:db/type :db.type/integer}
    :tx-meta/processed-isn {}
 
-   :instaql-query/query {:db/index true}
-   :instaql-query/forms-hash {}
-   :instaql-query/session-id {:db/type :db.type/uuid
+   :sideql-query/query {:db/index true}
+   :sideql-query/forms-hash {}
+   :sideql-query/session-id {:db/type :db.type/uuid
                               :db/index true}
-   :instaql-query/stale? {:db/type :db.type/boolean}
-   :instaql-query/version {:db/type :db.type/integer}
-   :instaql-query/hash {:db/type :db.type/number}
+   :sideql-query/stale? {:db/type :db.type/boolean}
+   :sideql-query/version {:db/type :db.type/integer}
+   :sideql-query/hash {:db/type :db.type/number}
    ;; How many refreshes in a row were cancelled (receive timeout) while this
    ;; query was still computing. Cleared when a result is recorded.
-   :instaql-query/refresh-timeouts {:db/type :db.type/integer}
+   :sideql-query/refresh-timeouts {:db/type :db.type/integer}
    ;; This would be easier if we had a store per app
-   :instaql-query/session-id+query
-   {:db/tupleAttrs [:instaql-query/session-id :instaql-query/query]
+   :sideql-query/session-id+query
+   {:db/tupleAttrs [:sideql-query/session-id :sideql-query/query]
     :db/unique :db.unique/identity}
-   :instaql-query/return-type {} ;; :join-rows or :tree
-   :instaql-query/topic {}
+   :sideql-query/return-type {} ;; :join-rows or :tree
+   :sideql-query/topic {}
 
    :subscription/app-id {:db/type :db.type/integer}
    :subscription/session-id {:db/index true
                              :db/type :db.type/uuid}
-   :subscription/instaql-query {:db/index true
+   :subscription/sideql-query {:db/index true
                                 :db/valueType :db.type/ref}
    :subscription/datalog-query {:db/index true
                                 :db/valueType :db.type/ref}
@@ -583,56 +583,56 @@
     (:tx-meta/processed-isn ent)))
 
 ;; ------
-;; instaql queries
+;; sideql queries
 
-(defn get-stale-instaql-queries [store app-id sess-id]
+(defn get-stale-sideql-queries [store app-id sess-id]
   (let [db @(app-conn store app-id)]
-    (for [datom (d/datoms db :avet :instaql-query/session-id sess-id)
+    (for [datom (d/datoms db :avet :sideql-query/session-id sess-id)
           :let [ent (d/entity db (:e datom))]
-          :when (:instaql-query/stale? ent)]
+          :when (:sideql-query/stale? ent)]
       ent)))
 
-(defn bump-instaql-version-tx-data
+(defn bump-sideql-version-tx-data
   "Should be used in a db.fn/call. Returns transactions.
    Bumps the query version and marks query as not stale, creating the query
    if needed."
-  [db lookup-ref session-id instaql-query return-type]
+  [db lookup-ref session-id sideql-query return-type]
   (if-let [existing (d/entity db lookup-ref)]
-    (let [v  (:instaql-query/version existing)
+    (let [v  (:sideql-query/version existing)
           v' (inc (or v 0))]
       [{:db/id (:db/id existing)
-        :instaql-query/version v'
-        :instaql-query/stale? false}])
-    [{:instaql-query/session-id session-id
-      :instaql-query/query instaql-query
-      :instaql-query/forms-hash (forms-hash instaql-query)
-      :instaql-query/stale? false
-      :instaql-query/version 1
-      :instaql-query/return-type return-type}]))
+        :sideql-query/version v'
+        :sideql-query/stale? false}])
+    [{:sideql-query/session-id session-id
+      :sideql-query/query sideql-query
+      :sideql-query/forms-hash (forms-hash sideql-query)
+      :sideql-query/stale? false
+      :sideql-query/version 1
+      :sideql-query/return-type return-type}]))
 
-(defn bump-instaql-version! [store app-id sess-id q return-type]
-  (let [lookup-ref [:instaql-query/session-id+query [sess-id q]]
+(defn bump-sideql-version! [store app-id sess-id q return-type]
+  (let [lookup-ref [:sideql-query/session-id+query [sess-id q]]
         conn       (app-conn store app-id)
-        tx         [[:db.fn/call bump-instaql-version-tx-data lookup-ref sess-id q return-type]]
-        report     (transact! "store/bump-instaql-version!" conn tx)]
+        tx         [[:db.fn/call bump-sideql-version-tx-data lookup-ref sess-id q return-type]]
+        report     (transact! "store/bump-sideql-version!" conn tx)]
     (d/entity (:db-after report) lookup-ref)))
 
-(defn set-instaql-topic! [store app-id instaql-query-eid topic]
+(defn set-sideql-topic! [store app-id sideql-query-eid topic]
   (let [conn (app-conn store app-id)]
-    (transact! "store/set-instaql-topic!"
+    (transact! "store/set-sideql-topic!"
                conn
-               [[:db/add instaql-query-eid :instaql-query/topic topic]])))
+               [[:db/add sideql-query-eid :sideql-query/topic topic]])))
 
 ;; ----
-;; remove instaql queries
+;; remove sideql queries
 
 (defn- remove-subscriptions-tx-data
   "Should be used in a db.fn/call. Returns transactions.
-   Retracts the instaql-query and subscriptions for the query."
-  [db session-id instaql-query]
-  (if-some [query-eid (d/entid db [:instaql-query/session-id+query [session-id instaql-query]])]
+   Retracts the sideql-query and subscriptions for the query."
+  [db session-id sideql-query]
+  (if-some [query-eid (d/entid db [:sideql-query/session-id+query [session-id sideql-query]])]
     (concat
-     (for [datom (d/datoms db :avet :subscription/instaql-query query-eid)]
+     (for [datom (d/datoms db :avet :subscription/sideql-query query-eid)]
        [:db/retractEntity (:e datom)])
      [[:db/retractEntity query-eid]])
     []))
@@ -647,8 +647,8 @@
    recomputes it and sends the result even if it matches the last one we
    computed (which may never have reached the client)."
   [eid]
-  [[:db/add eid :instaql-query/stale? true]
-   [:db.fn/retractAttribute eid :instaql-query/hash]])
+  [[:db/add eid :sideql-query/stale? true]
+   [:db.fn/retractAttribute eid :sideql-query/hash]])
 
 (defn- refresh-failed-tx-data
   "Should be used in a db.fn/call. Returns transactions.
@@ -660,7 +660,7 @@
    that can never finish in time stops failing every refresh of its session."
   [db session-id recomputed timed-out timeout-limit]
   (let [entid (fn [q]
-                (d/entid db [:instaql-query/session-id+query [session-id q]]))
+                (d/entid db [:sideql-query/session-id+query [session-id q]]))
         timed-out (set timed-out)]
     (concat
      (for [q (distinct recomputed)
@@ -671,12 +671,12 @@
        tx)
      (mapcat (fn [q]
                (when-let [eid (entid q)]
-                 (let [timeouts (inc (or (:instaql-query/refresh-timeouts (d/entity db eid))
+                 (let [timeouts (inc (or (:sideql-query/refresh-timeouts (d/entity db eid))
                                          0))]
                    (if (and timeout-limit (>= timeouts timeout-limit))
                      (remove-subscriptions-tx-data db session-id q)
                      (conj (undelivered-tx-data eid)
-                           [:db/add eid :instaql-query/refresh-timeouts timeouts])))))
+                           [:db/add eid :sideql-query/refresh-timeouts timeouts])))))
              timed-out))))
 
 (defn mark-refresh-failed!
@@ -692,7 +692,7 @@
                             [[:db.fn/call refresh-failed-tx-data
                               sess-id recomputed timed-out timeout-limit]])
           exists? (fn [db q]
-                    (some? (d/entid db [:instaql-query/session-id+query [sess-id q]])))]
+                    (some? (d/entid db [:sideql-query/session-id+query [sess-id q]])))]
       {:removed (filterv (fn [q]
                            (and (exists? (:db-before report) q)
                                 (not (exists? (:db-after report) q))))
@@ -704,36 +704,36 @@
 
 (defn- clean-stale-subscriptions-tx-data
   "Should be used in a db.fn/call. Returns transactions.
-   Retracts subscriptions for an older version of an instaql query."
-  [db instaql-query-lookup-ref version]
-  (if-some [query-eid (d/entid db instaql-query-lookup-ref)]
+   Retracts subscriptions for an older version of an sideql query."
+  [db sideql-query-lookup-ref version]
+  (if-some [query-eid (d/entid db sideql-query-lookup-ref)]
     (keep (fn [datom]
             (let [sub-version (:v (d/find-datom db :eavt (:e datom) :subscription/v))]
               (when (or (not sub-version)
                         (< sub-version version))
                 [:db/retractEntity (:e datom)])))
-          (d/datoms db :avet :subscription/instaql-query query-eid))
+          (d/datoms db :avet :subscription/sideql-query query-eid))
     []))
 
-(defn- set-instaql-query-result-tx-data
+(defn- set-sideql-query-result-tx-data
   "Should be used in a db.fn/call. Returns transactions.
    Sets the hash for the query result."
   [db lookup-ref result-hash]
   (if-some [e (d/entid db lookup-ref)]
-    [[:db/add e :instaql-query/hash result-hash]
+    [[:db/add e :sideql-query/hash result-hash]
      ;; The query finished, so it is not timing out refresh after refresh.
-     [:db.fn/retractAttribute e :instaql-query/refresh-timeouts]]
+     [:db.fn/retractAttribute e :sideql-query/refresh-timeouts]]
     []))
 
-(defn add-instaql-query! [store {:keys [app-id session-id instaql-query v] :as _ctx} result-hash]
+(defn add-sideql-query! [store {:keys [app-id session-id sideql-query v] :as _ctx} result-hash]
   (let [conn            (app-conn store app-id)
-        lookup-ref      [:instaql-query/session-id+query [session-id instaql-query]]
-        report          (transact! "store/add-instaql-query!"
+        lookup-ref      [:sideql-query/session-id+query [session-id sideql-query]]
+        report          (transact! "store/add-sideql-query!"
                                    conn
                                    [[:db.fn/call clean-stale-subscriptions-tx-data lookup-ref v]
-                                    [:db.fn/call set-instaql-query-result-tx-data lookup-ref result-hash]])
-        hash-before     (:instaql-query/hash (d/entity (:db-before report) lookup-ref))
-        hash-after      (:instaql-query/hash (d/entity (:db-after report) lookup-ref))
+                                    [:db.fn/call set-sideql-query-result-tx-data lookup-ref result-hash]])
+        hash-before     (:sideql-query/hash (d/entity (:db-before report) lookup-ref))
+        hash-after      (:sideql-query/hash (d/entity (:db-after report) lookup-ref))
         result-changed? (or (not= hash-before hash-after)
                             (and (nil? hash-before)
                                  (nil? hash-after)))]
@@ -786,18 +786,18 @@
 ;; ------
 ;; session
 
-(defn session-instaql-queries [store app-id sess-id]
+(defn session-sideql-queries [store app-id sess-id]
   (let [db @(app-conn store app-id)]
     (set
-     (for [datom (d/datoms db :avet :instaql-query/session-id sess-id)
+     (for [datom (d/datoms db :avet :sideql-query/session-id sess-id)
            :let  [ent (d/entity db (:e datom))]]
-       (:instaql-query/query ent)))))
+       (:sideql-query/query ent)))))
 
 (defn- remove-session-queries-tx-data
   "Should be used in a db.fn/call. Returns transactions.
    Retracts queries for the session."
   [db sess-id]
-  (for [datom (d/datoms db :avet :instaql-query/session-id sess-id)]
+  (for [datom (d/datoms db :avet :sideql-query/session-id sess-id)]
     [:db/retractEntity (:e datom)]))
 
 (defn- remove-session-subscriptions-tx-data
@@ -968,7 +968,7 @@
 ;; subscriptions
 
 (defn record-datalog-query-start! [store ctx datalog-query coarse-topics]
-  (let [{:keys [app-id session-id instaql-query v]} ctx
+  (let [{:keys [app-id session-id sideql-query v]} ctx
         conn (app-conn store app-id)]
     (transact! "store/record-datalog-query-start!"
                conn
@@ -986,11 +986,11 @@
                           :datalog-query/app-id app-id
                           :datalog-query/query  datalog-query
                           :datalog-query/topics coarse-topics}])
-                      (when-some [query-eid (d/entid db [:instaql-query/session-id+query [session-id instaql-query]])]
+                      (when-some [query-eid (d/entid db [:sideql-query/session-id+query [session-id sideql-query]])]
                         [{:subscription/app-id app-id
                           :subscription/session-id session-id
                           :subscription/v v
-                          :subscription/instaql-query query-eid
+                          :subscription/sideql-query query-eid
                           :subscription/datalog-query datalog-query-eid}]))))]])))
 
 (defn record-datalog-query-finish! [store
@@ -1187,18 +1187,18 @@
       dq-topics))
    iv-topics))
 
-(defn- mark-instaql-queries-stale-tx-data
+(defn- mark-sideql-queries-stale-tx-data
   "Should be used in a db.fn/call. Returns transactions.
-   Marks instaql-queries that have subscriptions that reference the datalog
+   Marks sideql-queries that have subscriptions that reference the datalog
    query stale."
   [db datalog-query-eids]
   (for [datalog-query-eid datalog-query-eids
         sub-datom         (d/datoms db :avet :subscription/datalog-query datalog-query-eid)
         :let [sub-eid             (:e sub-datom)
-              instaql-query-datom (d/find-datom db :eavt sub-eid :subscription/instaql-query)
-              instaql-query-eid   (:v instaql-query-datom)]
-        :when instaql-query-eid]
-    [:db/add instaql-query-eid :instaql-query/stale? true]))
+              sideql-query-datom (d/find-datom db :eavt sub-eid :subscription/sideql-query)
+              sideql-query-eid   (:v sideql-query-datom)]
+        :when sideql-query-eid]
+    [:db/add sideql-query-eid :sideql-query/stale? true]))
 
 (defn- set-tx-id
   "Should be used in a db.fn/call. Returns transactions.
@@ -1223,7 +1223,7 @@
 (defn- mark-datalog-queries-stale!
   "Stale-ing a datalog query has the following side-effects:
    1. Removes the datalog query from the datalog-cache
-   2. Marks associated instaql entries as stale
+   2. Marks associated sideql entries as stale
    3. Updates store's latest processed tx-id for the app-id"
   [conn app-id tx-id isn datalog-query-eids]
   (transact!
@@ -1232,7 +1232,7 @@
    (concat
     [[:db.fn/call set-tx-id app-id tx-id]
      [:db.fn/call set-isn app-id isn]
-     [:db.fn/call mark-instaql-queries-stale-tx-data datalog-query-eids]]
+     [:db.fn/call mark-sideql-queries-stale-tx-data datalog-query-eids]]
     (for [e datalog-query-eids]
       [:db.fn/retractEntity e]))))
 
@@ -1398,24 +1398,24 @@
                         first
                         :e
                         (d/entity db)
-                        :subscription/instaql-query)]
-    (when (= (:instaql-query/forms-hash q)
+                        :subscription/sideql-query)]
+    (when (= (:sideql-query/forms-hash q)
              889158316)
       (let [wid (some-> q
-                        :instaql-query/query
+                        :sideql-query/query
                         :edenItem
                         :$
                         :where
                         :workspaceId)
             deleted-nil? (some-> q
-                                 :instaql-query/query
+                                 :sideql-query/query
                                  :edenItem
                                  :$
                                  :where
                                  :deleted
                                  :$isNull)
             type (some-> q
-                         :instaql-query/query
+                         :sideql-query/query
                          :edenItem
                          :$
                          :where
@@ -1445,13 +1445,13 @@
                                 (= (get ent type-aid) type)))
                          creates)))))))))
 
-(defn instaql-query-ent-for-datalog-query-eid [db eid]
+(defn sideql-query-ent-for-datalog-query-eid [db eid]
   (->> (d/find-datom db :avet :subscription/datalog-query eid)
        :e
        (d/entity db)
-       :subscription/instaql-query))
+       :subscription/sideql-query))
 
-(defn instaql-topic-matching-item [{:keys [program]} entities]
+(defn sideql-topic-matching-item [{:keys [program]} entities]
   (reduce-kv
    (fn [_ etype by-eid]
      (when-let [found (reduce-kv
@@ -1467,27 +1467,27 @@
    nil
    entities))
 
-(defn instaql-topic-should-remove-query? [app-id db wal-record eid]
+(defn sideql-topic-should-remove-query? [app-id db wal-record eid]
   (try
     (when (or (seq (:messages wal-record))
               (seq (:wal-logs wal-record)))
-      (when-let [iql-topic (-> (instaql-query-ent-for-datalog-query-eid db eid)
-                               :instaql-query/topic)]
+      (when-let [iql-topic (-> (sideql-query-ent-for-datalog-query-eid db eid)
+                               :sideql-query/topic)]
         (let [entities-after (topics/extract-entities-after wal-record)]
-          (and (not (instaql-topic-matching-item iql-topic entities-after))
+          (and (not (sideql-topic-matching-item iql-topic entities-after))
                (let [entities-before (topics/extract-entities-before (attr-model/get-by-app-id app-id)
                                                                      entities-after
                                                                      wal-record)]
-                 (not (instaql-topic-matching-item iql-topic entities-before)))))))
+                 (not (sideql-topic-matching-item iql-topic entities-before)))))))
     (catch Throwable t
-      (tracer/record-exception-span! t {:name "instaql-topic-should-remove-query?-error"}))))
+      (tracer/record-exception-span! t {:name "sideql-topic-should-remove-query?-error"}))))
 
 (defn filter-queries [app-id db iv-topics wal-record query-ids]
   (if-not (flags/toggled? :filter-query)
     query-ids
     (let [iql-topic-remove
           (remove (fn [eid]
-                    (instaql-topic-should-remove-query? app-id db wal-record eid))
+                    (sideql-topic-should-remove-query? app-id db wal-record eid))
                   query-ids)
           hardcoded-remove
           (remove (fn [eid]
@@ -1503,7 +1503,7 @@
       hardcoded-remove)))
 
 (defn mark-stale-topics!
-  "Given topics, invalidates all relevant datalog qs and associated instaql queries.
+  "Given topics, invalidates all relevant datalog qs and associated sideql queries.
 
   Returns affected session-ids"
   [store app-id tx-id isn topics wal-record]
@@ -1787,11 +1787,11 @@
     (let [app-id (random-uuid)
           test-store (d/create-conn schema)
           session-ids (repeatedly 100 #(random-uuid))
-          instaql-queries (repeatedly 10 (fn []
+          sideql-queries (repeatedly 10 (fn []
                                            {:users {:$ {:where {:id (random-uuid)}}}}))
           hashes (into {} (map (fn [q]
                                  [q (hash q)])
-                               instaql-queries))
+                               sideql-queries))
           dummy-coarse-topics '[[:ea _ #{#uuid "285a2628-af8f-4ab0-ad79-6ce83722ef2e"} _ _]
                                 [:ea
                                  _
@@ -1804,19 +1804,19 @@
       (println "add sockets")
       (time (doseq [sid session-ids]
               (assoc-session! test-store sid :session/socket {})))
-      (println "register instaql-queries")
+      (println "register sideql-queries")
       (time
        (doseq [sid session-ids
-               q instaql-queries]
-         (bump-instaql-version! test-store app-id sid q :join-rows)))
+               q sideql-queries]
+         (bump-sideql-version! test-store app-id sid q :join-rows)))
 
       (println "record-datalog-query-start")
       (time
        (doseq [sid session-ids
-               q instaql-queries]
+               q sideql-queries]
          (record-datalog-query-start! test-store
                                       {:session-id sid
-                                       :instaql-query q
+                                       :sideql-query q
                                        :app-id app-id
                                        :v 1}
                                       [[:ea (-> q :users :$ :where :id)]]
@@ -1825,22 +1825,22 @@
       (println "record-datalog-query-finish")
       (time
        (doseq [sid session-ids
-               q instaql-queries]
+               q sideql-queries]
          (record-datalog-query-finish! test-store
                                        {:session-id sid
-                                        :instaql-query q
+                                        :sideql-query q
                                         :app-id app-id
                                         :v 1}
                                        [[:ea (-> q :users :$ :where :id)]]
                                        {:topics dummy-coarse-topics})))
 
-      (println "add-instaql-query")
+      (println "add-sideql-query")
       (time
        (doseq [sid session-ids
-               q instaql-queries]
-         (add-instaql-query! test-store
+               q sideql-queries]
+         (add-sideql-query! test-store
                              {:session-id sid
-                              :instaql-query q
+                              :sideql-query q
                               :v 1}
                              (get hashes q))))
 
@@ -1851,21 +1851,21 @@
       (println "get-stale")
       (time
        (doseq [sid session-ids]
-         (get-stale-instaql-queries @test-store app-id sid)))
+         (get-stale-sideql-queries @test-store app-id sid)))
 
-      (println "register instaql-queries")
+      (println "register sideql-queries")
       (time
        (doseq [sid session-ids
-               q instaql-queries]
-         (bump-instaql-version! test-store app-id sid q :join-rows)))
+               q sideql-queries]
+         (bump-sideql-version! test-store app-id sid q :join-rows)))
 
       (println "record-datalog-query-start")
       (time
        (doseq [sid session-ids
-               q instaql-queries]
+               q sideql-queries]
          (record-datalog-query-start! test-store
                                       {:session-id sid
-                                       :instaql-query q
+                                       :sideql-query q
                                        :app-id app-id
                                        :v 2}
                                       [[:ea (-> q :users :$ :where :id)]]
@@ -1874,22 +1874,22 @@
       (println "record-datalog-query-finish")
       (time
        (doseq [sid session-ids
-               q instaql-queries]
+               q sideql-queries]
          (record-datalog-query-finish! test-store
                                        {:session-id sid
-                                        :instaql-query q
+                                        :sideql-query q
                                         :app-id app-id
                                         :v 2}
                                        [[:ea (-> q :users :$ :where :id)]]
                                        {:topics dummy-coarse-topics})))
 
-      (println "add-instaql-query")
+      (println "add-sideql-query")
       (time
        (doseq [sid session-ids
-               q instaql-queries]
-         (add-instaql-query! test-store
+               q sideql-queries]
+         (add-sideql-query! test-store
                              {:session-id sid
-                              :instaql-query q
+                              :sideql-query q
                               :v 2}
                              (get hashes q))))
 

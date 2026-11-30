@@ -2,14 +2,14 @@
   "Pins the plan shape from upstream PR #2815: when a page is bounded by both
   `after` and `before`, the where-clause join ctes are materialized, so the
   planner can't drive the query from the (closed, badly estimated) range scan.
-  `sidekick.db.instaql-test/pagination-with-both-cursors-and-a-where-clause`
+  `sidekick.db.sideql-test/pagination-with-both-cursors-and-a-where-clause`
   covers the results; this covers the materialization itself."
   (:require [clojure.test :refer [deftest is testing]]
             [sidekick.db.attr-sketch :as cms]
             [sidekick.db.datalog :as d]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
-            [sidekick.util.instaql :as instaql-util]))
+            [sidekick.util.sideql :as sideql-util]))
 
 (def app-id #uuid "5c0b6c64-6b8e-4a39-9d8c-2f2a1d3b4e01")
 (def value-attr-id (java.util.UUID. 0 3))
@@ -32,12 +32,12 @@
 (defn compile-query [q]
   (let [ctx {:app-id app-id
              :attrs attrs
-             :query-normalized (instaql-util/normalized-forms q)
+             :query-normalized (sideql-util/normalized-forms q)
              :sketches (into {} (map (fn [a]
                                        [{:app-id app-id :attr-id (:id a)}
                                         {:sketch (assoc (cms/make-sketch) :total 240000)}])
                                      attrs))}
-        patterns (:patterns (iq/instaql-query->patterns ctx q))
+        patterns (:patterns (iq/sideql-query->patterns ctx q))
         named (d/annotate-with-hints-impl ctx {} (d/nested->named-patterns patterns))]
     (binding [d/*enable-pg-hints* true]
       (:query (d/nested-match-query ctx :m- app-id named)))))

@@ -2660,11 +2660,11 @@ test("SideQL wire keys: refresh-ok computations, server and clients", () => {
     ),
     " * Marshall sideql-result into list of triples. Sideql-result may have\n",
   );
-  const span = '  (tracer/with-span! {:name "instaql-query-reactive!"\n';
-  assert.equal(norm("server/src/instant/reactive/query.clj", span), span);
+});
 
-  // The map the server sends, from upstream's path; the spam trace keeps its
-  // attribute names, and the store attributes are untouched.
+test("SideQL names in server/: every spelling, files, toggle, spans", () => {
+  // The refresh-ok computation the server builds and the spam trace that
+  // reads it, from upstream's path; the store attributes and locals too.
   const session = "server/src/instant/reactive/session.clj";
   assert.equal(
     norm(
@@ -2673,78 +2673,120 @@ test("SideQL wire keys: refresh-ok computations, server and clients", () => {
         "    {:instaql-query query",
         "     :instaql-query-hash forms-hash",
         "     :instaql-result instaql-result",
-        "     :result-meta result-meta",
         "     :instaql-topic? instaql-topic?}))",
         "    (doseq [{:keys [instaql-query instaql-query-hash duration-ms instaql-topic?]} spam]",
         "                                         :instaql-query instaql-query",
-        "                                         :instaql-query-hash instaql-query-hash",
-        "                                         :instaql-topic? instaql-topic?}}))",
         "   {:keys [instaql-query/query instaql-query/return-type",
-        "        {:keys [instaql-result result-meta result-changed? instaql-topic?]}",
+        "                              :instaql-queries (map :instaql-query/query stale-queries)})]",
         "",
       ].join("\n"),
     ),
     [
       "    {:sideql-query query",
       "     :sideql-query-hash forms-hash",
-      "     :sideql-result instaql-result",
-      "     :result-meta result-meta",
-      "     :sideql-topic? instaql-topic?}))",
-      "    (doseq [{:keys [duration-ms] instaql-query :sideql-query instaql-query-hash :sideql-query-hash instaql-topic? :sideql-topic?} spam]",
-      "                                         :instaql-query instaql-query",
-      "                                         :instaql-query-hash instaql-query-hash",
-      "                                         :instaql-topic? instaql-topic?}}))",
-      "   {:keys [instaql-query/query instaql-query/return-type",
-      "        {:keys [instaql-result result-meta result-changed? instaql-topic?]}",
+      "     :sideql-result sideql-result",
+      "     :sideql-topic? sideql-topic?}))",
+      "    (doseq [{:keys [sideql-query sideql-query-hash duration-ms sideql-topic?]} spam]",
+      "                                         :sideql-query sideql-query",
+      "   {:keys [sideql-query/query sideql-query/return-type",
+      "                              :sideql-queries (map :sideql-query/query stale-queries)})]",
       "",
     ].join("\n"),
   );
-
-  // The server reads its config app through refresh-ok too.
   assert.equal(
     norm(
       "server/src/instant/flags_impl.clj",
-      "    (doseq [{:keys [instaql-query\n                    instaql-result]}\n                    (query->transform instaql-query)\n",
+      "    (doseq [{:keys [instaql-query\n                    instaql-result]}\n",
     ),
-    "    (doseq [{:keys [sideql-query\n                    sideql-result]}\n                    (query->transform sideql-query)\n",
+    "    (doseq [{:keys [sideql-query\n                    sideql-result]}\n",
   );
 
-  // The session tests: readers of a computation, not of the store or of the
-  // result of instaql-query-reactive!.
+  // Namespaces, requires and functions.
   assert.equal(
     norm(
-      "server/test/instant/reactive/session_test.clj",
-      [
-        "                (is (some? (:instaql-result computation)))",
-        "                            (-> computation :instaql-result first :data :datalog-result :join-rows first))))",
-        "                                          (map (juxt :instaql-query identity)))",
-        "                    computation (first (filter (comp #{q-fast} :instaql-query)",
-        "       (map (juxt :instaql-query :datalog-query))",
-        "              (is (nil? (get-in @*instaql-query-results* [sess-id q :instaql-result])))",
-        "                 (set (map :instaql-query/query",
-        "",
-      ].join("\n"),
+      "server/src/instant/reactive/query.clj",
+      "   [instant.db.instaql :as iq]\n   [instant.db.instaql-topic :as iqt]\n   [instant.util.instaql :as instaql-util]\n",
     ),
-    [
-      "                (is (some? (:sideql-result computation)))",
-      "                            (-> computation :sideql-result first :data :datalog-result :join-rows first))))",
-      "                                          (map (juxt :sideql-query identity)))",
-      "                    computation (first (filter (comp #{q-fast} :sideql-query)",
-      "       (map (juxt :instaql-query :datalog-query))",
-      "              (is (nil? (get-in @*instaql-query-results* [sess-id q :instaql-result])))",
-      "                 (set (map :instaql-query/query",
-      "",
-    ].join("\n"),
+    "   [sidekick.db.sideql :as iq]\n   [sidekick.db.sideql-topic :as iqt]\n   [sidekick.util.sideql :as sideql-util]\n",
+  );
+  assert.equal(
+    norm(
+      "server/src/instant/db/instaql.clj",
+      "(ns instant.db.instaql\n  \"Converts our InstaQL object into a list of forms.\"\n",
+    ),
+    "(ns sidekick.db.sideql\n  \"Converts our SideQL object into a list of forms.\"\n",
   );
 
-  // The same keywords elsewhere in server/ are internal (step 3).
-  for (const [file, line] of [
-    ["server/src/instant/reactive/store.clj", "                              :instaql-query q\n"],
-    ["server/src/instant/reactive/query.clj", "        {:instaql-result (when materialize?\n"],
-    ["server/src/instant/model/app_user.clj", "             :instaql-result\n"],
-    ["server/src/instant/reactive/session.clj", "                                     :instaql-query q\n"],
+  // Span, transaction and trace attribute names.
+  for (const [file, line, want] of [
+    [
+      "server/src/instant/db/instaql.clj",
+      '    (tracer/with-span! {:name "instaql/query-nested"\n',
+      '    (tracer/with-span! {:name "sideql/query-nested"\n',
+    ],
+    [
+      "server/src/instant/db/instaql_topic.clj",
+      '  (-> (CelSource/newBuilder "<instaql-topic>")\n',
+      '  (-> (CelSource/newBuilder "<sideql-topic>")\n',
+    ],
+    [
+      "server/src/instant/reactive/query.clj",
+      '  (tracer/with-span! {:name "instaql-query-reactive!"\n',
+      '  (tracer/with-span! {:name "sideql-query-reactive!"\n',
+    ],
+    [
+      "server/src/instant/reactive/store.clj",
+      '        report     (transact! "store/bump-instaql-version!" conn tx)]\n',
+      '        report     (transact! "store/bump-sideql-version!" conn tx)]\n',
+    ],
+    [
+      "server/src/instant/util/logging_exporter.clj",
+      '           "instaql/preload-entity-maps"\n',
+      '           "sideql/preload-entity-maps"\n',
+    ],
   ])
-    assert.equal(norm(file, line), line);
+    assert.equal(norm(file, line), want);
+
+  // The stored toggle: read under the new name only.
+  assert.equal(
+    norm(
+      "server/src/instant/reactive/query.clj",
+      "  (when (flags/toggled? :instaql-topic-compiler true)\n",
+    ),
+    "  (when (flags/toggled? :sideql-topic-compiler true)\n",
+  );
+
+  // The docs link, InstaML and instatx; instaparse is a library.
+  assert.equal(
+    norm(
+      "server/src/instant/util/exception.clj",
+      '                         :doc-urls ["https://sidekickdb.co/docs/instaml#batching-transactions"]}\n',
+    ),
+    '                         :doc-urls ["https://sidekickdb.co/docs/sideml#batching-transactions"]}\n',
+  );
+  assert.equal(
+    norm("server/dev-llm-rules.md", "InstaML, instatx and Instaql\n"),
+    "SideML, sidetx and Sideql\n",
+  );
+  const parser = "   [instaparse.core :as insta]\n";
+  assert.equal(norm("server/src/instant/db/cel.clj", parser), parser);
+
+  // The five files, from upstream's paths; other names stay.
+  for (const [from, to] of [
+    ["server/src/instant/db/instaql.clj", "server/src/sidekick/db/sideql.clj"],
+    ["server/src/instant/db/instaql_topic.clj", "server/src/sidekick/db/sideql_topic.clj"],
+    ["server/src/instant/util/instaql.clj", "server/src/sidekick/util/sideql.clj"],
+    ["server/test/instant/db/instaql_test.clj", "server/test/sidekick/db/sideql_test.clj"],
+    ["server/test/instant/db/instaql_topic_test.clj", "server/test/sidekick/db/sideql_topic_test.clj"],
+  ]) {
+    assert.equal(renamePath(from), to);
+    assert.ok(movedFrom(from));
+    assert.equal(movedFrom(to), null);
+  }
+  assert.equal(
+    renamePath("server/src/instant/db/cel.clj"),
+    "server/src/sidekick/db/cel.clj",
+  );
 });
 
 test("path rule: migration 58's file names", () => {
@@ -2814,9 +2856,8 @@ test("SideQL client: exported types, words, modules and docs links", () => {
 });
 
 test("SideQL client: only in step 4's paths", () => {
-  // The server and the docs pages are steps 3 and 5.
+  // The docs pages are step 5 (step 3's rules cover the server).
   for (const file of [
-    "server/src/instant/db/instaql.clj",
     "client/www/app/docs/instaql/page.md",
     "client/www/data/docsNavigation.js",
     "README.md",

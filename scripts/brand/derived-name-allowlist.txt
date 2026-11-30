@@ -17,8 +17,7 @@ text | scripts/upstream/** | - | permanent | the sync tooling names upstream's s
 # No entries: its lines are inside the globs of the server and client layers.
 
 ## server: card "SideQL rename 3/5: server namespaces, files, span names and error text"
-path | server/** | - | server | server namespaces and their files
-text | server/** | - | server | server code, tests and agent rules
+# No entries: server/ uses only the new names.
 
 ## client: card "SideQL rename 4/5: client packages, exported SDK types, CLI, starters and sandbox"
 # No entries left: the client tree is renamed.
