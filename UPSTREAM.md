@@ -2717,8 +2717,11 @@ deleted, so a sync renames them quietly.
 
 **Resolving:** names need nothing once their step is done: the normalizer
 renames upstream's side. A spelling the rules do not cover (a new identifier
-upstream adds) is reported by the check after the merge: add a rule to
-`rename.mjs` and normalize again; do not add an entry to the allowlist.
+upstream adds, another letter case such as `INSTAQL` or `InstaTx`, a file
+outside the rules' paths) is reported as a `sideql-spelling` leftover, also
+in `server/`, `self-hosting/` and `.github/`, and by the derived-name check:
+add a rule to `rename.mjs` and normalize again; do not add an entry to the
+allowlist.
 
 ### Upstream sync tooling
 

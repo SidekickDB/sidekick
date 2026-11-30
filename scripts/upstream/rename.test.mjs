@@ -2919,7 +2919,41 @@ test("SideQL client: a new exported type is reported, not renamed", () => {
     norm(about, demo),
     "export function SideMLDemo() { return <SideMLCode />; }\n",
   );
-  assert.deepEqual(scanLeftovers(about, demo), []);
+  assert.deepEqual(
+    scanLeftovers(about, demo).filter((l) => l.id === "sideql-name"),
+    [],
+  );
+  assert.deepEqual(scanLeftovers(about, norm(about, demo)), []);
+});
+
+test("SideQL leftovers: a spelling the rules do not rewrite, in any path", () => {
+  const ids = (f, t) => scanLeftovers(f, t).map((l) => l.id);
+  // Spelled in parts so this file stays readable by the gate's tests.
+  const [Ql, Tx, QL] = ["Insta" + "Ql", "Insta" + "Tx", "INSTA" + "QL"];
+  for (const t of [`const ${Ql} = 1;\n`, `type ${Tx} = 1;\n`, `// ${QL}\n`]) {
+    const f = "client/packages/core/src/a.ts";
+    assert.equal(norm(f, t), t, t);
+    assert.deepEqual(ids(f, norm(f, t)), ["sideql-spelling"], t);
+  }
+  // The server's rules run in an excluded directory; what they leave is
+  // reported there too.
+  const clj = `;; ${QL} query\n`;
+  assert.deepEqual(
+    ids("server/src/instant/db/a.clj", norm("server/src/instant/db/a.clj", clj)),
+    ["sideql-spelling"],
+  );
+  // A file outside the rules' paths.
+  const any = `see ${"insta"}ql\n`;
+  assert.deepEqual(ids("self-hosting/README.md", any), ["sideql-spelling"]);
+  // Not in an applied migration, not in the files that name upstream's
+  // spellings on purpose; instaparse and ordinary words are not names.
+  assert.deepEqual(ids("server/resources/migrations/1_a.up.sql", any), []);
+  assert.deepEqual(ids("UPSTREAM.md", any), []);
+  assert.deepEqual(ids("scripts/upstream/x.mjs", any), []);
+  assert.deepEqual(
+    ids("client/packages/core/src/a.ts", "instaparse install instance Instagram\n"),
+    [],
+  );
 });
 
 test("SideQL client: core's modules and tests move", () => {

@@ -2424,10 +2424,41 @@ const LEFTOVER_CHECKS = [
   },
 ];
 
+// SideQL rename: a derived name the rules left, in any letter case: a
+// capitalisation they do not rewrite (instaQL, InstaTx, INSTAQL) or a file
+// outside their paths. Scanned in the excluded directories too (the
+// server's rules run there), not in the files that name upstream's
+// spellings on purpose (isUntouched) or in applied migrations. An unknown
+// exported type is reported once, as "sideql-name".
+const DERIVED_NAME_ANY_CASE = /insta(?:ql|ml|tx|reddit)/gi;
+
+function scanDerivedNames(file, text) {
+  if (isUntouched(file) || file.startsWith("server/resources/migrations/"))
+    return [];
+  const found = [];
+  splitLines(text).forEach((line, i) => {
+    const unknownTypes = inSideqlScope(file)
+      ? [...line.matchAll(SIDEQL_IDENTIFIER_RE)]
+          .filter((m) => !SIDEQL_NAMES.has(m[0]))
+          .map((m) => m.index)
+      : [];
+    for (const m of line.matchAll(DERIVED_NAME_ANY_CASE)) {
+      if (unknownTypes.includes(m.index)) continue;
+      found.push({
+        line: i + 1,
+        id: "sideql-spelling",
+        text: line.trim().slice(0, 200),
+        hint: `${m[0]} is not rewritten by the SideQL rename rules here: add the spelling or the path to a rule in rename.mjs (UPSTREAM.md, "SideQL rename") and normalize again`,
+      });
+    }
+  });
+  return found;
+}
+
 /** @returns {{line:number, id:string, text:string, hint:string}[]} */
 export function scanLeftovers(file, text) {
   file = toPosix(file);
-  if (isExcluded(file)) return [];
+  if (isExcluded(file)) return scanDerivedNames(file, text);
   NAMES = sdkNameContext(text, file);
   const found = [];
   if (
@@ -2500,5 +2531,5 @@ export function scanLeftovers(file, text) {
       }
     }
   });
-  return found;
+  return [...found, ...scanDerivedNames(file, text)];
 }
