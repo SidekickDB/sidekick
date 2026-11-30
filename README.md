@@ -12,7 +12,7 @@ SidekickDB is an independent continuation of the Apache-2.0 InstantDB code. It i
 
 SidekickDB gives your app a database it can use from the client. You get auth, permissions, storage, presence, and streams.
 
-You write [relational queries](https://sidekickdb.co/docs/instaql) in the shape of the data you want, and SidekickDB handles the data fetching, permission checking, and offline caching. When you [change data](https://sidekickdb.co/docs/instaml), optimistic updates and rollbacks are handled for you as well. Every query is multiplayer by default.
+You write [relational queries](https://sidekickdb.co/docs/sideql) in the shape of the data you want, and SidekickDB handles the data fetching, permission checking, and offline caching. When you [change data](https://sidekickdb.co/docs/sideml), optimistic updates and rollbacks are handled for you as well. Every query is multiplayer by default.
 
 [Ephemeral](https://sidekickdb.co/docs/presence-and-topics) updates, like cursors or who's online, are supported too. There are SDKs for [JavaScript](https://sidekickdb.co/docs/start-vanilla), [React](https://sidekickdb.co/docs), [React Native](https://sidekickdb.co/docs/start-rn), [Vue](https://sidekickdb.co/docs/start-vue), [Svelte](https://sidekickdb.co/docs/start-svelte) and [SolidJS](https://sidekickdb.co/docs/start-solidjs).
 
@@ -68,7 +68,7 @@ With a database on the client you do not need stores, selectors, endpoints or lo
 
 All user data is stored as triples in one Postgres database.
 
-A sync server written in Clojure talks to Postgres. Its query engine understands datalog and [InstaQL](https://sidekickdb.co/docs/instaql), a relational language that looks a lot like GraphQL:
+A sync server written in Clojure talks to Postgres. Its query engine understands datalog and [SideQL](https://sidekickdb.co/docs/sideql), a relational language that looks a lot like GraphQL:
 
 ```javascript
 // give me all users, their posts and comments

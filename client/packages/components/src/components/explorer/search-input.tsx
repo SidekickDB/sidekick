@@ -62,10 +62,10 @@ function parseSearchQuery(s: string): ParsedQueryPart[] {
   return parts;
 }
 
-function opToInstaqlOp(op: ':' | '<' | '>'): '=' | '$gt' | '$lt' {
+function opToSideqlOp(op: ':' | '<' | '>'): '=' | '$gt' | '$lt' {
   switch (op) {
     case ':':
-      // Not really an instaql op, but we have special handling in
+      // Not really a sideql op, but we have special handling in
       // explorer.tsx to turn `=` into {k: v}
       return '=';
     case '<':
@@ -119,26 +119,18 @@ function queryToFilters({
         if (attr.checkedDataType === 'number') {
           try {
             return [
-              [
-                part.field,
-                opToInstaqlOp(part.operator),
-                JSON.parse(part.value),
-              ],
+              [part.field, opToSideqlOp(part.operator), JSON.parse(part.value)],
             ];
           } catch (e) {}
         }
         if (attr.checkedDataType === 'date') {
           try {
             return [
-              [
-                part.field,
-                opToInstaqlOp(part.operator),
-                JSON.parse(part.value),
-              ],
+              [part.field, opToSideqlOp(part.operator), JSON.parse(part.value)],
             ];
           } catch (e) {
             // Might be a string date
-            return [[part.field, opToInstaqlOp(part.operator), part.value]];
+            return [[part.field, opToSideqlOp(part.operator), part.value]];
           }
         }
       }
@@ -149,14 +141,14 @@ function queryToFilters({
             try {
               res.push([
                 part.field,
-                opToInstaqlOp(part.operator),
+                opToSideqlOp(part.operator),
                 JSON.parse(part.value),
               ]);
             } catch (e) {}
             break;
           }
           default: {
-            res.push([part.field, opToInstaqlOp(part.operator), part.value]);
+            res.push([part.field, opToSideqlOp(part.operator), part.value]);
             break;
           }
         }

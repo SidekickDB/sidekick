@@ -1,6 +1,6 @@
 'use client';
 
-import { init, i, InstaQLEntity } from '@sidekickdb/react';
+import { init, i, SideQLEntity } from '@sidekickdb/react';
 import React from 'react';
 import Login from '../../components/Login';
 import config from '../../config';
@@ -129,7 +129,7 @@ function ImageUpload() {
   );
 }
 
-type Image = InstaQLEntity<typeof schema, '$files'>;
+type Image = SideQLEntity<typeof schema, '$files'>;
 
 function ImageGrid({ images }: { images: Image[] }) {
   return (

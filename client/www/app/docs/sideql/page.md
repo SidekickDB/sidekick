@@ -2,10 +2,10 @@
 nextjs:
   metadata:
     title: 'Reading data'
-    description: 'How to read data with SidekickDB using InstaQL.'
+    description: 'How to read data with SidekickDB using SideQL.'
 ---
 
-SidekickDB uses a declarative syntax for querying. It's like GraphQL without the configuration. Here's how you can query data with **InstaQL.**
+SidekickDB uses a declarative syntax for querying. It's like GraphQL without the configuration. Here's how you can query data with **SideQL.**
 
 ## Fetch namespace
 
@@ -184,7 +184,7 @@ const data = {goals: _goals.map(g => (
 ))
 ```
 
-Now compare these two approaches with `InstaQL`:
+Now compare these two approaches with `SideQL`:
 
 ```javascript
 const query = {
@@ -195,7 +195,7 @@ const query = {
 const { isLoading, error, data } = db.useQuery(query);
 ```
 
-Modern applications often need to render nested relations. `InstaQL` really starts to shine for these use cases.
+Modern applications often need to render nested relations. `SideQL` really starts to shine for these use cases.
 
 ## Fetch specific associations
 
@@ -1085,7 +1085,7 @@ console.log(data)
 
 ## Select fields
 
-An InstaQL query will fetch all fields for each object.
+A SideQL query will fetch all fields for each object.
 
 If you prefer to select the specific fields that you want your query to return, use the `fields` param:
 
@@ -1216,11 +1216,11 @@ export default schema;
 
 SidekickDB will start giving you IntelliSense for your queries. For example, if you're querying for goals, you'll see that only `todos` can be associated:
 
-{% screenshot src="/img/docs/instaql-todos-goals-autocomplete.png" /%}
+{% screenshot src="/img/docs/sideql-todos-goals-autocomplete.png" /%}
 
 And if you hover over `data`, you'll see the actual typed output of your query:
 
-{% screenshot src="/img/docs/instaql-data-intellisense.png" /%}
+{% screenshot src="/img/docs/sideql-data-intellisense.png" /%}
 
 ### Utility Types
 
@@ -1229,37 +1229,37 @@ SidekickDB also comes with some utility types to help you use your schema in Typ
 For example, you could define your `query` upfront:
 
 ```typescript
-import { InstaQLParams } from '@sidekickdb/react';
+import { SideQLParams } from '@sidekickdb/react';
 import { AppSchema } from '../sidekick.schema.ts';
 
 // `query` typechecks against our schema!
 const query = {
   goals: { todos: {} },
-} satisfies InstaQLParams<AppSchema>;
+} satisfies SideQLParams<AppSchema>;
 ```
 
 Or you can define your result type:
 
 ```typescript
-import { InstaQLResult } from '@sidekickdb/react';
+import { SideQLResult } from '@sidekickdb/react';
 import { AppSchema } from '../sidekick.schema.ts';
 
-type GoalsTodosResult = InstaQLResult<AppSchema, { goals: { todos: {} } }>;
+type GoalsTodosResult = SideQLResult<AppSchema, { goals: { todos: {} } }>;
 ```
 
 Or you can extract a particular entity:
 
 ```typescript
-import { InstaQLEntity } from '@sidekickdb/react';
+import { SideQLEntity } from '@sidekickdb/react';
 import { AppSchema } from '../sidekick.schema.ts';
 
-type Todo = InstaQLEntity<AppSchema, 'todos'>;
+type Todo = SideQLEntity<AppSchema, 'todos'>;
 ```
 
 You can specify links relative to your entity:
 
 ```typescript
-type TodoWithGoals = InstaQLEntity<AppSchema, 'todos', { goals: {} }>;
+type TodoWithGoals = SideQLEntity<AppSchema, 'todos', { goals: {} }>;
 ```
 
 To learn more about writing schemas, check out the [Modeling Data](/docs/modeling-data) section.

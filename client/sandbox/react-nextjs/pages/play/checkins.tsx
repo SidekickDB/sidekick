@@ -2,9 +2,9 @@ import {
   i,
   id,
   init,
-  InstaQLParams,
-  InstaQLResult,
-  InstaQLEntity,
+  SideQLParams,
+  SideQLResult,
+  SideQLEntity,
 } from '@sidekickdb/react';
 
 import config from '../../config';
@@ -180,9 +180,9 @@ const checkinsQuery = {
       category: {},
     },
   },
-} satisfies InstaQLParams<typeof schema>;
+} satisfies SideQLParams<typeof schema>;
 
-type CheckinsQueryResult = InstaQLResult<typeof schema, typeof checkinsQuery>;
+type CheckinsQueryResult = SideQLResult<typeof schema, typeof checkinsQuery>;
 
 const result: CheckinsQueryResult = {
   checkins: [
@@ -210,7 +210,7 @@ const deepVal = result.checkins[0].habit?.category?.id;
 
 // types
 type DeepVal = typeof deepVal;
-type Checkin = InstaQLEntity<
+type Checkin = SideQLEntity<
   typeof schema,
   'checkins',
   {

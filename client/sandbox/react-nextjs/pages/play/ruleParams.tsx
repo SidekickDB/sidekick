@@ -1,4 +1,4 @@
-import { i, id, init, InstaQLEntity, lookup, tx } from '@sidekickdb/react';
+import { i, id, init, SideQLEntity, lookup, tx } from '@sidekickdb/react';
 import config from '../../config';
 
 const schema = i.schema({
@@ -11,7 +11,7 @@ const schema = i.schema({
   },
 });
 
-type PlayDoc = InstaQLEntity<typeof schema, 'playDocs'>;
+type PlayDoc = SideQLEntity<typeof schema, 'playDocs'>;
 
 const db = init({ ...config, schema });
 

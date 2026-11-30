@@ -7,7 +7,7 @@ import {
   SidekickAPIError,
   SidekickConfig,
   SidekickSchemaDef,
-  InstaQLResponse,
+  SideQLResponse,
   ValidQuery,
   PageInfoResponse,
 } from '@sidekickdb/core';
@@ -27,7 +27,7 @@ export type SubscribeQueryPayload<
 > =
   | {
       type: 'ok';
-      data: InstaQLResponse<Schema, Q, UseDates>;
+      data: SideQLResponse<Schema, Q, UseDates>;
       pageInfo: PageInfoResponse<Q> | undefined;
       sessionInfo: SubscribeQuerySessionInfo | null;
     }
@@ -319,7 +319,7 @@ export function subscribe<
         if (msg.computations.length) {
           deliver({
             type: 'ok',
-            data: msg.computations[0]['instaql-result'],
+            data: msg.computations[0]['sideql-result'],
             pageInfo: formatPageInfo(
               msg.computations[0]['result-meta']?.['page-info'],
             ),

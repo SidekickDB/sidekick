@@ -6,7 +6,7 @@
    [sidekick.flags :as flags]
    [sidekick.jdbc.sql :as sql]
    [sidekick.util.cache :as cache]
-   [sidekick.util.instaql :refer [forms-hash]]
+   [sidekick.util.sideql :refer [forms-hash]]
    [sidekick.util.json :refer [->json]]
    [sidekick.util.tracer :as tracer]
    [lambdaisland.deep-diff2 :as ddiff]))

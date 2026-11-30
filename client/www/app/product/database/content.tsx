@@ -52,7 +52,7 @@ export default function Database() {
             <div className="space-y-4 md:max-w-[400px]">
               <Subheading>Easy to query</Subheading>
               <p className="mt-2 text-base">
-                SidekickDB's query language, InstaQL, is designed to be easy to
+                SidekickDB's query language, SideQL, is designed to be easy to
                 understand. It uses plain JavaScript objects to declare the data
                 you want to fetch and the shape you want.
               </p>
@@ -62,7 +62,7 @@ export default function Database() {
                 build step or to update any backend code.
               </p>
               <p className="mt-2 text-base">
-                InstaQL supports filtering, sorting, pagination and more. The
+                SideQL supports filtering, sorting, pagination and more. The
                 syntax is simple enough to learn in minutes and LLMs can easily
                 generate queries for you too!
               </p>
@@ -71,7 +71,7 @@ export default function Database() {
               <TabbedCodeExample
                 examples={queryExamples}
                 tabs={[
-                  { key: 'query', label: 'InstaQL' },
+                  { key: 'query', label: 'SideQL' },
                   { key: 'result', label: 'Result' },
                   { key: 'sql', label: 'Equivalent SQL', language: 'sql' },
                 ]}
@@ -85,7 +85,7 @@ export default function Database() {
               <div className="lg:bg-surface/20 min-w-0 grow lg:px-[66px] lg:py-[37px]">
                 <TabbedCodeExample
                   examples={transactionExamples}
-                  tabs={[{ key: 'code', label: 'InstaML' }]}
+                  tabs={[{ key: 'code', label: 'SideML' }]}
                   height="h-56"
                 />
               </div>
@@ -93,7 +93,7 @@ export default function Database() {
                 <Subheading>Easy to transact</Subheading>
                 <p className="mt-2 text-base">
                   Modifying data in SidekickDB is easy with our transaction
-                  language InstaML.
+                  language SideML.
                 </p>
                 <p className="mt-2 text-base">
                   Making changes is as simple as calling{' '}

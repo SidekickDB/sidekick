@@ -585,7 +585,7 @@ test("brand text: upstream's tagline and people", () => {
     ["client/www/app/docs/a/page.md", "  extraFields: { nickname: 'nezajx' },\n"],
     ["client/www/app/docs/a/page.md", "[nezaj](https://github.com/nezaj)\n"],
     ["client/www/components/a.tsx", "      message: msg.message || 'Uh-oh, something went wrong. Ping Joe & Stopa.',\n"],
-    ["client/packages/core/__tests__/src/a.test.ts", "    instatx.lookup('email', 'stopa@example.com')\n"],
+    ["client/packages/core/__tests__/src/a.test.ts", "    sidetx.lookup('email', 'stopa@example.com')\n"],
     ["client/packages/admin/src/index.ts", "    email: 'stopa@example.com',\n"],
   ])
     assert.equal(norm(f, t), t, t);
@@ -1517,7 +1517,8 @@ test("docs links get SidekickDB's host only in the listed paths", () => {
     [
       "client/packages/mcp/src/index.ts",
       "    https://instantdb.com/docs/instaql`,\n",
-      "    https://sidekickdb.co/docs/instaql`,\n",
+      // SideQL rename, step 4: the page's path too.
+      "    https://sidekickdb.co/docs/sideql`,\n",
     ],
     [
       "client/www/components/dash/Onboarding.tsx",
@@ -2636,6 +2637,177 @@ test("OAuth URL parameters: server and client", () => {
   );
 });
 
+test("SideQL wire keys: refresh-ok computations, server and clients", () => {
+  // Clients read the keys as strings; a span name is not a key.
+  assert.equal(
+    norm(
+      "client/packages/core/src/Reactor.js",
+      "          const q = x['instaql-query'];\n          const result = x['instaql-result'];\n",
+    ),
+    "          const q = x['sideql-query'];\n          const result = x['sideql-result'];\n",
+  );
+  assert.equal(
+    norm(
+      "client/packages/admin/src/subscribe.ts",
+      "            data: msg.computations[0]['instaql-result'],\n",
+    ),
+    "            data: msg.computations[0]['sideql-result'],\n",
+  );
+  assert.equal(
+    norm(
+      "client/packages/core/src/model/instaqlResult.js",
+      " * Marshall instaql-result into list of triples. Instaql-result may have\n",
+    ),
+    " * Marshall sideql-result into list of triples. Sideql-result may have\n",
+  );
+});
+
+test("SideQL names in server/: every spelling, files, toggle, spans", () => {
+  // The refresh-ok computation the server builds and the spam trace that
+  // reads it, from upstream's path; the store attributes and locals too.
+  const session = "server/src/instant/reactive/session.clj";
+  assert.equal(
+    norm(
+      session,
+      [
+        "    {:instaql-query query",
+        "     :instaql-query-hash forms-hash",
+        "     :instaql-result instaql-result",
+        "     :instaql-topic? instaql-topic?}))",
+        "    (doseq [{:keys [instaql-query instaql-query-hash duration-ms instaql-topic?]} spam]",
+        "                                         :instaql-query instaql-query",
+        "   {:keys [instaql-query/query instaql-query/return-type",
+        "                              :instaql-queries (map :instaql-query/query stale-queries)})]",
+        "",
+      ].join("\n"),
+    ),
+    [
+      "    {:sideql-query query",
+      "     :sideql-query-hash forms-hash",
+      "     :sideql-result sideql-result",
+      "     :sideql-topic? sideql-topic?}))",
+      "    (doseq [{:keys [sideql-query sideql-query-hash duration-ms sideql-topic?]} spam]",
+      "                                         :sideql-query sideql-query",
+      "   {:keys [sideql-query/query sideql-query/return-type",
+      "                              :sideql-queries (map :sideql-query/query stale-queries)})]",
+      "",
+    ].join("\n"),
+  );
+  assert.equal(
+    norm(
+      "server/src/instant/flags_impl.clj",
+      "    (doseq [{:keys [instaql-query\n                    instaql-result]}\n",
+    ),
+    "    (doseq [{:keys [sideql-query\n                    sideql-result]}\n",
+  );
+
+  // Namespaces, requires and functions.
+  assert.equal(
+    norm(
+      "server/src/instant/reactive/query.clj",
+      "   [instant.db.instaql :as iq]\n   [instant.db.instaql-topic :as iqt]\n   [instant.util.instaql :as instaql-util]\n",
+    ),
+    "   [sidekick.db.sideql :as iq]\n   [sidekick.db.sideql-topic :as iqt]\n   [sidekick.util.sideql :as sideql-util]\n",
+  );
+  assert.equal(
+    norm(
+      "server/src/instant/db/instaql.clj",
+      "(ns instant.db.instaql\n  \"Converts our InstaQL object into a list of forms.\"\n",
+    ),
+    "(ns sidekick.db.sideql\n  \"Converts our SideQL object into a list of forms.\"\n",
+  );
+
+  // Span, transaction and trace attribute names.
+  for (const [file, line, want] of [
+    [
+      "server/src/instant/db/instaql.clj",
+      '    (tracer/with-span! {:name "instaql/query-nested"\n',
+      '    (tracer/with-span! {:name "sideql/query-nested"\n',
+    ],
+    [
+      "server/src/instant/db/instaql_topic.clj",
+      '  (-> (CelSource/newBuilder "<instaql-topic>")\n',
+      '  (-> (CelSource/newBuilder "<sideql-topic>")\n',
+    ],
+    [
+      "server/src/instant/reactive/query.clj",
+      '  (tracer/with-span! {:name "instaql-query-reactive!"\n',
+      '  (tracer/with-span! {:name "sideql-query-reactive!"\n',
+    ],
+    [
+      "server/src/instant/reactive/store.clj",
+      '        report     (transact! "store/bump-instaql-version!" conn tx)]\n',
+      '        report     (transact! "store/bump-sideql-version!" conn tx)]\n',
+    ],
+    [
+      "server/src/instant/util/logging_exporter.clj",
+      '           "instaql/preload-entity-maps"\n',
+      '           "sideql/preload-entity-maps"\n',
+    ],
+  ])
+    assert.equal(norm(file, line), want);
+
+  // The stored toggle: read under the new name only.
+  assert.equal(
+    norm(
+      "server/src/instant/reactive/query.clj",
+      "  (when (flags/toggled? :instaql-topic-compiler true)\n",
+    ),
+    "  (when (flags/toggled? :sideql-topic-compiler true)\n",
+  );
+
+  // The docs link, InstaML and instatx; instaparse is a library.
+  assert.equal(
+    norm(
+      "server/src/instant/util/exception.clj",
+      '                         :doc-urls ["https://sidekickdb.co/docs/instaml#batching-transactions"]}\n',
+    ),
+    '                         :doc-urls ["https://sidekickdb.co/docs/sideml#batching-transactions"]}\n',
+  );
+  assert.equal(
+    norm("server/dev-llm-rules.md", "InstaML, instatx and Instaql\n"),
+    "SideML, sidetx and Sideql\n",
+  );
+  const parser = "   [instaparse.core :as insta]\n";
+  assert.equal(norm("server/src/instant/db/cel.clj", parser), parser);
+
+  // The five files, from upstream's paths; other names stay.
+  for (const [from, to] of [
+    ["server/src/instant/db/instaql.clj", "server/src/sidekick/db/sideql.clj"],
+    ["server/src/instant/db/instaql_topic.clj", "server/src/sidekick/db/sideql_topic.clj"],
+    ["server/src/instant/util/instaql.clj", "server/src/sidekick/util/sideql.clj"],
+    ["server/test/instant/db/instaql_test.clj", "server/test/sidekick/db/sideql_test.clj"],
+    ["server/test/instant/db/instaql_topic_test.clj", "server/test/sidekick/db/sideql_topic_test.clj"],
+  ]) {
+    assert.equal(renamePath(from), to);
+    assert.ok(movedFrom(from));
+    assert.equal(movedFrom(to), null);
+  }
+  assert.equal(
+    renamePath("server/src/instant/db/cel.clj"),
+    "server/src/sidekick/db/cel.clj",
+  );
+  // An applied migration keeps its file name.
+  const migration = `server/resources/migrations/99_${"insta"}ql_x.up.sql`;
+  assert.equal(renamePath(migration), migration);
+  assert.equal(movedFrom(migration), null);
+});
+
+test("SideQL names in server/: the article before the name", () => {
+  const w = "insta" + "ql";
+  assert.equal(
+    norm(
+      "server/src/instant/reactive/query.clj",
+      `  "Returns the result of an ${w} query while producing book-keeping side\n`,
+    ),
+    '  "Returns the result of a sideql query while producing book-keeping side\n',
+  );
+  assert.equal(
+    norm("server/src/instant/db/cel.clj", `   ;; An ${w} query, a ${w} op, clean ${w}\n`),
+    "   ;; A sideql query, a sideql op, clean sideql\n",
+  );
+});
+
 test("path rule: migration 58's file names", () => {
   for (const d of ["up", "down"])
     assert.equal(
@@ -2646,4 +2818,231 @@ test("path rule: migration 58's file names", () => {
     renamePath("server/resources/migrations/57_x.up.sql"),
     "server/resources/migrations/57_x.up.sql",
   );
+});
+
+// SideQL rename, step 4: the client tree. The names are spelled in parts so
+// this file reads like upstream's side (scripts/upstream/ is exempt from the
+// derived-name check either way).
+test("SideQL client: exported types, words, modules and docs links", () => {
+  const f = "client/packages/react/src/index.ts";
+  assert.equal(
+    norm(
+      f,
+      [
+        "import { type InstaQLEntity, type InstaQLParams } from '@instantdb/core';",
+        "export type { InstaQLResult, InstaQLLifecycleState };",
+        "import instaql from './instaql.ts';",
+        "import * as instaml from './instaml.ts';",
+        "export { txInit } from './instatx.js';",
+        "import { extractTriples } from './model/instaqlResult.js';",
+        "function opToInstaqlOp(op) {}",
+        " * @see https://sidekickdb.co/docs/instaql#select-fields",
+        " * @see https://sidekickdb.co/docs/instaml.md",
+        "// Run an InstaQL query, write with an InstaML transaction.",
+        "",
+      ].join("\n"),
+    ),
+    [
+      "import { type SideQLEntity, type SideQLParams } from '@sidekickdb/core';",
+      "export type { SideQLResult, SideQLLifecycleState };",
+      "import sideql from './sideql.ts';",
+      "import * as sideml from './sideml.ts';",
+      "export { txInit } from './sidetx.js';",
+      "import { extractTriples } from './model/sideqlResult.js';",
+      "function opToSideqlOp(op) {}",
+      " * @see https://sidekickdb.co/docs/sideql#select-fields",
+      " * @see https://sidekickdb.co/docs/sideml.md",
+      "// Run a SideQL query, write with a SideML transaction.",
+      "",
+    ].join("\n"),
+  );
+  // The dashboard's editor loads the tx builder's type file by name, and
+  // the example app of the AI starter's prompt.
+  assert.equal(
+    norm("client/www/lib/monaco.ts", "    'instatx.d.ts',\n"),
+    "    'sidetx.d.ts',\n",
+  );
+  assert.equal(
+    norm(
+      "examples/vercel-ai-sdk/src/prompts/system.txt",
+      "Build an InstaReddit clone.\n",
+    ),
+    "Build a SideReddit clone.\n",
+  );
+  // Ordinary words stay.
+  const words = "install the instance; instantiate it, Instagram\n";
+  assert.equal(norm("client/packages/core/src/a.ts", words), words);
+});
+
+test("SideQL client: only in the paths of steps 4 and 5", () => {
+  // Outside them (the server is step 3's), the words stay.
+  for (const file of ["client/www/scripts/a.ts", "CONTRIBUTING.md"]) {
+    const t = "InstaQLEntity and InstaML\n";
+    assert.equal(normalizeText(file, t).text, t, file);
+  }
+  for (const file of [
+    "client/packages/cli/src/index.ts",
+    "client/sandbox/react-nextjs/pages/play/convert.tsx",
+    "client/www/components/dash/explorer/QueryInspector.tsx",
+    "client/www/pages/dino-habits/index.tsx",
+    "client/dev-llm-rules.md",
+    "examples/vite-react/src/App.tsx",
+    "scripts/bench/self-hosted/browser.mjs",
+  ]) {
+    assert.equal(
+      norm(file, "InstaQL query, InstaQLResponse, an `instaql_query`, an instaql op\n"),
+      "SideQL query, SideQLResponse, a `sideql_query`, a sideql op\n",
+      file,
+    );
+  }
+});
+
+test("SideQL client: a new exported type is reported, not renamed", () => {
+  const f = "client/packages/core/src/queryTypes.ts";
+  const t = "export type InstaQLSomethingNew<S> = InstaQLResult<S, {}>;\n";
+  assert.equal(
+    norm(f, t),
+    "export type InstaQLSomethingNew<S> = SideQLResult<S, {}>;\n",
+  );
+  assert.deepEqual(
+    scanLeftovers(f, norm(f, t)).map((l) => l.id),
+    ["sideql-name"],
+  );
+  assert.deepEqual(
+    scanLeftovers(f, "export type SideQLResult = {};\n"),
+    [],
+  );
+  // Upstream's about page, deleted here, is renamed quietly.
+  const about = "client/www/components/about/InstaMLDemo.tsx";
+  const demo = "export function InstaMLDemo() { return <InstaMLCode />; }\n";
+  assert.equal(
+    norm(about, demo),
+    "export function SideMLDemo() { return <SideMLCode />; }\n",
+  );
+  assert.deepEqual(
+    scanLeftovers(about, demo).filter((l) => l.id === "sideql-name"),
+    [],
+  );
+  assert.deepEqual(scanLeftovers(about, norm(about, demo)), []);
+});
+
+test("SideQL leftovers: a spelling the rules do not rewrite, in any path", () => {
+  const ids = (f, t) => scanLeftovers(f, t).map((l) => l.id);
+  // Spelled in parts so this file stays readable by the gate's tests.
+  const [Ql, Tx, QL] = ["Insta" + "Ql", "Insta" + "Tx", "INSTA" + "QL"];
+  for (const t of [`const ${Ql} = 1;\n`, `type ${Tx} = 1;\n`, `// ${QL}\n`]) {
+    const f = "client/packages/core/src/a.ts";
+    assert.equal(norm(f, t), t, t);
+    assert.deepEqual(ids(f, norm(f, t)), ["sideql-spelling"], t);
+  }
+  // The server's rules run in an excluded directory; what they leave is
+  // reported there too.
+  const clj = `;; ${QL} query\n`;
+  assert.deepEqual(
+    ids("server/src/instant/db/a.clj", norm("server/src/instant/db/a.clj", clj)),
+    ["sideql-spelling"],
+  );
+  // A file outside the rules' paths.
+  const any = `see ${"insta"}ql\n`;
+  assert.deepEqual(ids("self-hosting/README.md", any), ["sideql-spelling"]);
+  // Not in an applied migration, not in the files that name upstream's
+  // spellings on purpose; instaparse and ordinary words are not names.
+  assert.deepEqual(ids("server/resources/migrations/1_a.up.sql", any), []);
+  assert.deepEqual(ids("UPSTREAM.md", any), []);
+  assert.deepEqual(ids("scripts/upstream/x.mjs", any), []);
+  assert.deepEqual(
+    ids("client/packages/core/src/a.ts", "instaparse install instance Instagram\n"),
+    [],
+  );
+});
+
+test("SideQL client: core's modules and tests move", () => {
+  for (const [from, to] of [
+    ["src/instaql.ts", "src/sideql.ts"],
+    ["src/instaml.ts", "src/sideml.ts"],
+    ["src/instatx.ts", "src/sidetx.ts"],
+    ["src/model/instaqlResult.js", "src/model/sideqlResult.js"],
+    ["__tests__/src/instaql.test.ts", "__tests__/src/sideql.test.ts"],
+    ["__tests__/src/instaql.bench.ts", "__tests__/src/sideql.bench.ts"],
+    [
+      "__tests__/src/instaqlInference.test.ts",
+      "__tests__/src/sideqlInference.test.ts",
+    ],
+    ["__tests__/src/instaml.test.ts", "__tests__/src/sideml.test.ts"],
+  ]) {
+    const old = `client/packages/core/${from}`;
+    assert.equal(renamePath(old), `client/packages/core/${to}`);
+    assert.ok(movedFrom(old), old);
+    assert.equal(renamePath(`client/packages/core/${to}`), `client/packages/core/${to}`);
+  }
+});
+
+// SideQL rename, step 5: the docs pages, their links and images.
+test("SideQL docs: the pages and images move", () => {
+  const [ql, ml] = ["insta" + "ql", "insta" + "ml"];
+  for (const [from, to] of [
+    [`client/www/app/docs/${ql}/page.md`, "client/www/app/docs/sideql/page.md"],
+    [`client/www/app/docs/${ml}/page.md`, "client/www/app/docs/sideml/page.md"],
+    [
+      `client/www/public/img/docs/${ql}-data-intellisense.png`,
+      "client/www/public/img/docs/sideql-data-intellisense.png",
+    ],
+    [
+      `client/www/public/img/docs/${ml}-due-date.png`,
+      "client/www/public/img/docs/sideml-due-date.png",
+    ],
+  ]) {
+    assert.equal(renamePath(from), to);
+    assert.ok(movedFrom(from), from);
+    assert.equal(renamePath(to), to);
+    assert.equal(movedFrom(to), null);
+  }
+  // Other images and pages stay.
+  for (const f of [
+    "client/www/public/img/docs/devtool-explorer.png",
+    "client/www/app/docs/patterns/page.md",
+  ])
+    assert.equal(renamePath(f), f);
+});
+
+test("SideQL docs: words, types and links in the docs, site and README", () => {
+  const [QL, ML, ql, ml] = ["Insta" + "QL", "Insta" + "ML", "insta" + "ql", "insta" + "ml"];
+  const cases = [
+    [
+      `client/www/app/docs/${ql}/page.md`,
+      `Here's how you can query data with **${QL}.**\nimport { ${QL}Params } from '@sidekickdb/react';\n{% screenshot src="/img/docs/${ql}-data-intellisense.png" /%}\n`,
+      "Here's how you can query data with **SideQL.**\nimport { SideQLParams } from '@sidekickdb/react';\n{% screenshot src=\"/img/docs/sideql-data-intellisense.png\" /%}\n",
+    ],
+    [
+      "client/www/app/docs/http-api/page.md",
+      `run \`POST /admin/query\` with an ${QL} query:\n[here](/docs/${ql}#select-fields), [tx](/docs/${ml}.md)\n`,
+      "run `POST /admin/query` with a SideQL query:\n[here](/docs/sideql#select-fields), [tx](/docs/sideml.md)\n",
+    ],
+    [
+      "client/www/app/product/database/content.tsx",
+      `  { key: 'code', label: '${ML}' },\n`,
+      "  { key: 'code', label: 'SideML' },\n",
+    ],
+    [
+      "client/www/data/docsNavigation.js",
+      `      { title: 'Reading data', href: '/docs/${ql}' },\n`,
+      "      { title: 'Reading data', href: '/docs/sideql' },\n",
+    ],
+    ["client/www/__tests__/a.test.ts", `  '/docs/${ql}.md',\n`, "  '/docs/sideql.md',\n"],
+    [
+      "README.md",
+      `[${QL}](https://sidekickdb.co/docs/${ql})\n`,
+      "[SideQL](https://sidekickdb.co/docs/sideql)\n",
+    ],
+    // An excluded directory gets the moved routes (path references).
+    [
+      ".github/workflows/a.yml",
+      `for p in /docs /docs/${ql} /docs/${ql}.md /docs/${ml}; do\n`,
+      "for p in /docs /docs/sideql /docs/sideql.md /docs/sideml; do\n",
+    ],
+  ];
+  for (const [file, before, after] of cases) {
+    assert.equal(norm(file, before), after, file);
+    assert.equal(norm(file, after), after, file);
+  }
 });

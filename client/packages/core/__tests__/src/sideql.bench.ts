@@ -3,7 +3,7 @@ import { bench } from 'vitest';
 import zenecaAttrs from './data/zeneca/attrs.json';
 import zenecaTriples from './data/zeneca/triples.json';
 import { createStore, AttrsStoreClass } from '../../src/store';
-import query from '../../src/instaql';
+import query from '../../src/sideql';
 
 const zenecaAttrsStore = new AttrsStoreClass(
   zenecaAttrs.reduce((res, x) => {

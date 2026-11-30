@@ -119,7 +119,7 @@ export default function PreviewSubdomainPage({
         const require = function(name) {
           const modules = {
             'react': React,
-            '@sidekickdb/react': { id, i, init, InstaQLEntity: {} }
+            '@sidekickdb/react': { id, i, init, SideQLEntity: {} }
           };
 
           if (modules[name]) return modules[name];

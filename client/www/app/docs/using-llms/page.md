@@ -153,5 +153,5 @@ Below is a list of the current tools we expose:
 - `get-perms` Retrieves permission rules for an app.
 - `push-schema` Applies schema changes to an app.
 - `push-perms` Updates permission rules for an app.
-- `query` Runs an InstaQL query against an app.
+- `query` Runs a SideQL query against an app.
 - `transact` Executes a transaction against an app.

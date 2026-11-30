@@ -4,8 +4,8 @@
 import type {
   Cursor,
   SidekickObject,
-  InstaQLParams,
-  InstaQLResponse,
+  SideQLParams,
+  SideQLResponse,
   ValidQuery,
 } from './queryTypes.ts';
 import { SidekickUnknownSchema } from './schemaTypes.ts';
@@ -22,7 +22,7 @@ import { SidekickUnknownSchema } from './schemaTypes.ts';
 
 export function dummyQuery<Q extends ValidQuery<Q, SidekickUnknownSchema>>(
   _query: Q,
-): InstaQLResponse<SidekickUnknownSchema, Q> {
+): SideQLResponse<SidekickUnknownSchema, Q> {
   return 1 as any;
 }
 

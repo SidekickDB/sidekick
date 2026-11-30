@@ -1,10 +1,10 @@
-import { id, type InstaQLEntity } from "@sidekickdb/react";
+import { id, type SideQLEntity } from "@sidekickdb/react";
 import "./index.css";
 import type { AppSchema } from "./sidekick.schema";
 import { db } from "./lib/db";
 import { useState } from "react";
 
-type Todo = InstaQLEntity<AppSchema, "todos">;
+type Todo = SideQLEntity<AppSchema, "todos">;
 
 export function App() {
   // Read Data

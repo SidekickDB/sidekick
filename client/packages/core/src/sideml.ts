@@ -6,7 +6,7 @@ import {
   getAttrByReverseIdentName,
   Store,
 } from './store.ts';
-import { getOps, isLookup, parseLookup } from './instatx.ts';
+import { getOps, isLookup, parseLookup } from './sidetx.ts';
 import { immutableRemoveUndefined } from './utils/object.js';
 import { coerceToDate } from './utils/dates.ts';
 import uuid from './utils/id.ts';

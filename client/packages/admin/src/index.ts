@@ -24,10 +24,10 @@ import {
 
   // query types
   type QueryResponse,
-  type InstaQLResponse,
-  type InstaQLParams,
+  type SideQLResponse,
+  type SideQLParams,
   type ValidQuery,
-  type InstaQLFields,
+  type SideQLFields,
   type SidekickQuery,
   type SidekickQueryResult,
   type SidekickSchema,
@@ -57,9 +57,9 @@ import {
   type ValueTypes,
   type SidekickSchemaDef,
   type SidekickUnknownSchema,
-  type InstaQLEntity,
-  type InstaQLResult,
-  type InstaQLEntitySubquery,
+  type SideQLEntity,
+  type SideQLResult,
+  type SideQLEntitySubquery,
   type SidekickRules,
   type UpdateParams,
   type CreateParams,
@@ -1199,7 +1199,7 @@ class SidekickAdminDatabase<
   /**
    * Use this to query your data!
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *  // fetch all goals
@@ -1214,7 +1214,7 @@ class SidekickAdminDatabase<
   query = <Q extends ValidQuery<Q, Schema>>(
     query: Q,
     opts: AdminQueryOpts = {},
-  ): Promise<InstaQLResponse<Schema, Q, UseDates>> => {
+  ): Promise<SideQLResponse<Schema, Q, UseDates>> => {
     if (query && opts && 'ruleParams' in opts) {
       query = { $$ruleParams: opts['ruleParams'], ...query };
     }
@@ -1310,7 +1310,7 @@ class SidekickAdminDatabase<
   /**
    * Use this to write data! You can create, update, delete, and link objects
    *
-   * @see https://sidekickdb.co/docs/instaml
+   * @see https://sidekickdb.co/docs/sideml
    *
    * @example
    *   // Create a new object in the `goals` namespace
@@ -1362,7 +1362,7 @@ class SidekickAdminDatabase<
    * Accepts an optional configuration object with a `rules` key.
    * The provided rules will override the rules in the database for the query.
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *  await db.asUser({ guest: true }).debugQuery(
@@ -1380,7 +1380,7 @@ class SidekickAdminDatabase<
       cardinalityInference?: boolean;
     },
   ): Promise<{
-    result: InstaQLResponse<Schema, Q, UseDates>;
+    result: SideQLResponse<Schema, Q, UseDates>;
     checkResults: DebugCheckResult[];
   }> => {
     if (query && opts && 'ruleParams' in opts) {
@@ -1678,7 +1678,7 @@ export {
 
   // core types
   type User,
-  type InstaQLParams,
+  type SideQLParams,
   type ValidQuery,
   type Query,
   SidekickError,
@@ -1687,7 +1687,7 @@ export {
 
   // query types
   type QueryResponse,
-  type InstaQLResponse,
+  type SideQLResponse,
   type SidekickQuery,
   type SidekickUnknownSchemaDef,
   type SidekickQueryResult,
@@ -1697,7 +1697,7 @@ export {
   type SidekickObject,
   type SidekickEntity,
   type BackwardsCompatibleSchema,
-  type InstaQLFields,
+  type SideQLFields,
   type SubscribeQueryCallback,
   type SubscribeQueryResponse,
   type SubscribeQueryPayload,
@@ -1722,9 +1722,9 @@ export {
   type ValueTypes,
   type SidekickSchemaDef,
   type SidekickUnknownSchema,
-  type InstaQLEntity,
-  type InstaQLResult,
-  type InstaQLEntitySubquery,
+  type SideQLEntity,
+  type SideQLResult,
+  type SideQLEntitySubquery,
   type SidekickRules,
   type CreateParams,
   type UpdateParams,

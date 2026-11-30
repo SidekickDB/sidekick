@@ -26,7 +26,7 @@ The client directory is a pnpm monorepo managed with Turbo. It contains the Side
 
 ### Core
 
-- **`core/`** (`@sidekickdb/core`) - Core abstraction powering all client libraries. Contains the query engine (`instaql.ts`), schema handling (`schema.ts`), connection management (`Connection.ts`), transactions, auth, and storage APIs.
+- **`core/`** (`@sidekickdb/core`) - Core abstraction powering all client libraries. Contains the query engine (`sideql.ts`), schema handling (`schema.ts`), connection management (`Connection.ts`), transactions, auth, and storage APIs.
 - **`version/`** (`@sidekickdb/version`) - Shared version constant used by all packages.
 
 ### Framework SDKs
@@ -57,7 +57,7 @@ Next.js 15+ app serving the SidekickDB dashboard and docs.
 
 - **`index.tsx`** - Homepage
 - **`dash/`** - User dashboard: app management, org management, onboarding, OAuth callbacks, user settings
-- **`docs/`** - Markdown-based documentation (auth guides, database, storage, permissions, InstaQL, InstaML, CLI, backend, HTTP API, patterns, common mistakes)
+- **`docs/`** - Markdown-based documentation (auth guides, database, storage, permissions, SideQL, SideML, CLI, backend, HTTP API, patterns, common mistakes)
 - **`product/`** - Product feature pages (database, auth, storage, sync, admin-sdk)
 - **`examples/`** - Code examples showcase
 - **`intern/`** - Internal tools (storage, restore, deployment settings, chat)

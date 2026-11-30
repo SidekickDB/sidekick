@@ -6,7 +6,7 @@ import {
   id,
   init,
   SidekickReactWebDatabase,
-  InstaQLEntity,
+  SideQLEntity,
 } from '@sidekickdb/react';
 import { asClientOnlyPage, useReadyRouter } from '@/components/clientOnlyPage';
 
@@ -57,7 +57,7 @@ const schema = i.schema({
 
 let db: SidekickReactWebDatabase<typeof schema> = null as any;
 
-type HabitWithCompletions = InstaQLEntity<
+type HabitWithCompletions = SideQLEntity<
   typeof schema,
   'habits',
   { completions: {}; owner: {} }

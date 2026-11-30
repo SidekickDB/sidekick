@@ -5,10 +5,10 @@ import {
   type ConnectionStatus,
   type TransactionChunk,
   type RoomSchemaShape,
-  type InstaQLOptions,
+  type SideQLOptions,
   type SidekickConfig,
   type PageInfoResponse,
-  type InstaQLResponse,
+  type SideQLResponse,
   type ValidQuery,
   // classes
   Auth,
@@ -43,7 +43,7 @@ export type UseQueryReturn<
   UseDates extends boolean,
 > = {
   isLoading: Ref<boolean>;
-  data: ShallowRef<InstaQLResponse<Schema, Q, UseDates> | undefined>;
+  data: ShallowRef<SideQLResponse<Schema, Q, UseDates> | undefined>;
   pageInfo: ShallowRef<PageInfoResponse<Q> | undefined>;
   error: ShallowRef<{ message: string } | undefined>;
 };
@@ -88,7 +88,7 @@ export class SidekickVueDatabase<
   /**
    * Use this to write data! You can create, update, delete, and link objects
    *
-   * @see https://sidekickdb.co/docs/instaml
+   * @see https://sidekickdb.co/docs/sideml
    *
    * @example
    *   const goalId = id();
@@ -116,7 +116,7 @@ export class SidekickVueDatabase<
    * Use this for one-off queries.
    * Returns local data if available, otherwise fetches from the server.
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *  const resp = await db.queryOnce({ goals: {} });
@@ -124,9 +124,9 @@ export class SidekickVueDatabase<
    */
   queryOnce = <Q extends ValidQuery<Q, Schema>>(
     query: Q,
-    opts?: InstaQLOptions,
+    opts?: SideQLOptions,
   ): Promise<{
-    data: InstaQLResponse<Schema, Q, UseDates>;
+    data: SideQLResponse<Schema, Q, UseDates>;
     pageInfo: PageInfoResponse<Q>;
   }> => {
     return this.core.queryOnce(query, opts);
@@ -138,7 +138,7 @@ export class SidekickVueDatabase<
   /**
    * Use this to query your data!
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *   // basic query — refs auto-unwrap in templates
@@ -158,10 +158,10 @@ export class SidekickVueDatabase<
    */
   useQuery = <Q extends ValidQuery<Q, Schema>>(
     query: MaybeRefOrGetter<Q | null>,
-    opts?: MaybeRefOrGetter<InstaQLOptions | null | undefined>,
+    opts?: MaybeRefOrGetter<SideQLOptions | null | undefined>,
   ): UseQueryReturn<Schema, Q, UseDates> => {
     const isLoading = ref(true);
-    const data = shallowRef<InstaQLResponse<Schema, Q, UseDates> | undefined>(
+    const data = shallowRef<SideQLResponse<Schema, Q, UseDates> | undefined>(
       undefined,
     );
     const pageInfo = shallowRef<PageInfoResponse<Q> | undefined>(undefined);
@@ -225,7 +225,7 @@ export class SidekickVueDatabase<
    */
   useInfiniteQuery = <Q extends ValidQuery<Q, Schema>>(
     query: MaybeRefOrGetter<Q | null>,
-    opts?: MaybeRefOrGetter<InstaQLOptions | undefined>,
+    opts?: MaybeRefOrGetter<SideQLOptions | undefined>,
   ): InfiniteQueryResult<Schema, Q, UseDates> => {
     return useInfiniteQuery<Schema, Q, UseDates>(this.core, query, opts);
   };

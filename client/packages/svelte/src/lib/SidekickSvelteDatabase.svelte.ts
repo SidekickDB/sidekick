@@ -5,11 +5,11 @@ import {
   type ConnectionStatus,
   type TransactionChunk,
   type RoomSchemaShape,
-  type InstaQLOptions,
+  type SideQLOptions,
   type SidekickConfig,
   type PageInfoResponse,
-  type InstaQLLifecycleState,
-  type InstaQLResponse,
+  type SideQLLifecycleState,
+  type SideQLResponse,
   type InfiniteQuerySubscription,
   type ValidQuery,
   // classes
@@ -44,7 +44,7 @@ export type InfiniteQueryState<
 > = {
   isLoading: boolean;
   error: { message: string } | undefined;
-  data: InstaQLResponse<Schema, Q, UseDates> | undefined;
+  data: SideQLResponse<Schema, Q, UseDates> | undefined;
   canLoadNextPage: boolean;
   loadNextPage: () => void;
 };
@@ -99,7 +99,7 @@ export class SidekickSvelteDatabase<
   /**
    * Use this to write data! You can create, update, delete, and link objects
    *
-   * @see https://sidekickdb.co/docs/instaml
+   * @see https://sidekickdb.co/docs/sideml
    *
    * @example
    *   const goalId = id();
@@ -127,7 +127,7 @@ export class SidekickSvelteDatabase<
    * Use this for one-off queries.
    * Returns local data if available, otherwise fetches from the server.
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *  const resp = await db.queryOnce({ goals: {} });
@@ -135,9 +135,9 @@ export class SidekickSvelteDatabase<
    */
   queryOnce = <Q extends ValidQuery<Q, Schema>>(
     query: Q,
-    opts?: InstaQLOptions,
+    opts?: SideQLOptions,
   ): Promise<{
-    data: InstaQLResponse<Schema, Q, UseDates>;
+    data: SideQLResponse<Schema, Q, UseDates>;
     pageInfo: PageInfoResponse<Q>;
   }> => {
     return this.core.queryOnce(query, opts);
@@ -149,7 +149,7 @@ export class SidekickSvelteDatabase<
   /**
    * Use this to query your data!
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *   // basic query
@@ -173,11 +173,11 @@ export class SidekickSvelteDatabase<
    */
   useQuery = <Q extends ValidQuery<Q, Schema>>(
     query: (() => null | Q) | null | Q,
-    opts?: InstaQLOptions,
-  ): InstaQLLifecycleState<Schema, Q, UseDates> => {
-    let result: InstaQLLifecycleState<Schema, Q, UseDates> = $state({
+    opts?: SideQLOptions,
+  ): SideQLLifecycleState<Schema, Q, UseDates> => {
+    let result: SideQLLifecycleState<Schema, Q, UseDates> = $state({
       ...defaultState,
-    } as InstaQLLifecycleState<Schema, Q, UseDates>);
+    } as SideQLLifecycleState<Schema, Q, UseDates>);
 
     $effect(() => {
       const resolvedQuery = typeof query === 'function' ? query() : query;
@@ -221,7 +221,7 @@ export class SidekickSvelteDatabase<
    *
    * Only one top level namespace in the query is allowed.
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *   const state = db.useInfiniteQuery({
@@ -237,7 +237,7 @@ export class SidekickSvelteDatabase<
    */
   useInfiniteQuery = <Q extends ValidQuery<Q, Schema>>(
     query: (() => null | Q) | null | Q,
-    opts?: InstaQLOptions,
+    opts?: SideQLOptions,
   ): InfiniteQueryState<Schema, Q, UseDates> => {
     let sub: InfiniteQuerySubscription | null = null;
 

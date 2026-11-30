@@ -234,7 +234,7 @@ function registerTools(server: McpServer, api: PlatformApi) {
 
   server.tool(
     'query',
-    `Execute an InstaQL query against an app. Returns the query results as JSON.
+    `Execute a SideQL query against an app. Returns the query results as JSON.
 
     Example query to fetch all goals and their todos:
     {"goals": {"todos": {}}}
@@ -243,10 +243,10 @@ function registerTools(server: McpServer, api: PlatformApi) {
     {"goals": {"$": {"where": {"status": "active"}}, "todos": {}}}
 
     If you're unsure how to write queries, refer to the documentation:
-    https://sidekickdb.co/docs/instaql`,
+    https://sidekickdb.co/docs/sideql`,
     {
       appId: z.string().uuid().describe('UUID of the app'),
-      query: z.record(z.string(), z.any()).describe('InstaQL query object'),
+      query: z.record(z.string(), z.any()).describe('SideQL query object'),
     },
     async ({ appId, query }) => {
       return handleQuery(api, appId, query);
@@ -267,7 +267,7 @@ function registerTools(server: McpServer, api: PlatformApi) {
     [["update", "todos", "a-uuid", {"title": "Get fit", "done": false}]]
 
     If you're unsure how to make transactions, refer to the documentation:
-    https://sidekickdb.co/docs/instaml`,
+    https://sidekickdb.co/docs/sideml`,
     {
       appId: z.string().uuid().describe('UUID of the app'),
       steps: z.array(z.array(z.any())).describe('Array of transaction steps'),

@@ -39,7 +39,7 @@
    [sidekick.util.json :refer [<-json]]
    [sidekick.util.semver :as semver]
    [sidekick.util.e2e-tracer :as e2e-tracer]
-   [sidekick.util.instaql :as instaql-util]
+   [sidekick.util.sideql :as sideql-util]
    [sidekick.util.memoize :refer [vmemoize]]
    [sidekick.util.request :refer [*request-info*]]
    [sidekick.util.string :as string-util]
@@ -234,9 +234,9 @@
 (defn- handle-add-query! [store sess-id {:keys [q client-event-id return-type] :as _event}]
   (let [{:keys [app user admin?]} (get-auth! store sess-id)
         {app-id :id} app
-        instaql-queries (rs/session-instaql-queries store app-id sess-id)]
+        sideql-queries (rs/session-sideql-queries store app-id sess-id)]
     (cond
-      (contains? instaql-queries q)
+      (contains? sideql-queries q)
       (rs/send-event! store app-id sess-id {:op :add-query-exists :q q
                                             :client-event-id client-event-id})
 
@@ -260,10 +260,10 @@
                  :admin?         admin?
                  :current-user   user}
             {:keys [session/inference?]} (rs/session store sess-id)
-            {:keys [instaql-result result-meta]} (rq/instaql-query-reactive! store ctx q return-type inference?)]
+            {:keys [sideql-result result-meta]} (rq/sideql-query-reactive! store ctx q return-type inference?)]
         (rs/send-event! store app-id sess-id {:op :add-query-ok
                                               :q q
-                                              :result instaql-result
+                                              :result sideql-result
                                               :result-meta result-meta
                                               :processed-tx-id processed-tx-id
                                               :processed-isn processed-isn
@@ -439,11 +439,11 @@
     (rs/send-event! store (:id app) sess-id {:op :remove-query-ok :q q
                                              :client-event-id client-event-id})))
 
-(defn- recompute-instaql-query!
+(defn- recompute-sideql-query!
   [{:keys [store current-user app-id sess-id attrs table-info admin?
            on-cancelled on-recomputed]}
-   {:keys [instaql-query/query instaql-query/return-type
-           instaql-query/forms-hash]}]
+   {:keys [sideql-query/query sideql-query/return-type
+           sideql-query/forms-hash]}]
   (let [ctx {:db {:conn-pool (aurora/conn-pool (db-read-level app-id))}
              :skip-unchanged-result? true
              :session-id sess-id
@@ -456,18 +456,18 @@
              :on-cancelled on-cancelled}
         start-ms (System/currentTimeMillis)
         {:keys [session/inference?]} (rs/session store sess-id)
-        {:keys [instaql-result result-meta result-changed? instaql-topic?]}
-        (rq/instaql-query-reactive! store ctx query return-type inference?)
+        {:keys [sideql-result result-meta result-changed? sideql-topic?]}
+        (rq/sideql-query-reactive! store ctx query return-type inference?)
         _ (when on-recomputed
             (on-recomputed query))
         end-ms (System/currentTimeMillis)]
-    {:instaql-query query
-     :instaql-query-hash forms-hash
-     :instaql-result instaql-result
+    {:sideql-query query
+     :sideql-query-hash forms-hash
+     :sideql-result sideql-result
      :result-meta result-meta
      :result-changed? result-changed?
      :duration-ms (- end-ms start-ms)
-     :instaql-topic? instaql-topic?}))
+     :sideql-topic? sideql-topic?}))
 
 (def ^:private default-refresh-retry-delays-ms [500 1000 2000])
 
@@ -503,7 +503,7 @@
   (tracer/record-info! {:name "handle-refresh/query-removed-after-timeouts"
                         :attributes {:app-id app-id
                                      :session-id sess-id
-                                     :instaql-query q
+                                     :sideql-query q
                                      :timeout-limit timeout-limit}})
   (try
     (rs/send-event! store app-id sess-id
@@ -586,7 +586,7 @@
         current-user (-> auth :user)
         admin? (-> auth :admin?)
         {:keys [attrs table-info]} (get-attrs (:app auth))
-        stale-queries (rs/get-stale-instaql-queries store app-id sess-id)
+        stale-queries (rs/get-stale-sideql-queries store app-id sess-id)
         ;; If the refresh fails or is cancelled, every query it recomputed or
         ;; interrupted may have a result the client never got. The refresh
         ;; handles the ones registered when it fails; recomputes that end
@@ -617,12 +617,12 @@
         processed-isn (rs/get-processed-isn store app-id)
         _ (reset! debug-info {:processed-tx-id processed-tx-id
                               :processed-isn processed-isn
-                              :instaql-queries (map :instaql-query/query stale-queries)})]
+                              :sideql-queries (map :sideql-query/query stale-queries)})]
     ;; One try around everything up to the send: an interrupt can land between
     ;; the recomputes and the send too.
     (try
       (let [recompute-results (->> stale-queries
-                                   (ua/pmap (partial recompute-instaql-query! opts)))
+                                   (ua/pmap (partial recompute-sideql-query! opts)))
             {computations true spam false} (group-by :result-changed? recompute-results)
             num-spam (count spam)
             num-computations (count computations)
@@ -637,15 +637,15 @@
             can-skip-attrs? (supports-skip-attrs? features)
             attrs-hash      (hash attrs)
             attrs-changed?  (not= prev-attrs-hash attrs-hash)]
-        (doseq [{:keys [instaql-query instaql-query-hash duration-ms instaql-topic?]} spam]
+        (doseq [{:keys [sideql-query sideql-query-hash duration-ms sideql-topic?]} spam]
           (tracer/record-info! {:name "handle-refresh/spam"
                                 :attributes {:app-id app-id
                                              :wal-log-enabled (flags/enable-wal-entity-log? app-id)
-                                             :instaql-query instaql-query
-                                             :instaql-query-hash instaql-query-hash
-                                             :instaql-query-normalized (instaql-util/normalized-forms instaql-query)
+                                             :sideql-query sideql-query
+                                             :sideql-query-hash sideql-query-hash
+                                             :sideql-query-normalized (sideql-util/normalized-forms sideql-query)
                                              :duration-ms duration-ms
-                                             :instaql-topic? instaql-topic?}}))
+                                             :sideql-topic? sideql-topic?}}))
 
         (when (and can-skip-attrs? attrs-changed?)
           (rs/assoc-session! store sess-id :session/attrs-hash attrs-hash))

@@ -7,8 +7,8 @@ import IndexedDBStorage from '../../src/IndexedDBStorage';
 
 import Reactor from '../../src/Reactor';
 import InMemoryStorage from '../../src/InMemoryStorage';
-import * as instaml from '../../src/instaml';
-import * as instatx from '../../src/instatx';
+import * as sideml from '../../src/sideml';
+import * as sidetx from '../../src/sidetx';
 import zenecaAttrs from './data/zeneca/attrs.json';
 import zenecaTriples from './data/zeneca/triples.json';
 import uuid from '../../src/utils/id';
@@ -111,23 +111,23 @@ test('rewrite mutations', () => {
   const bookId = 'bookId';
   const bookshelfId = 'bookshelfId';
   const ops = [
-    instatx.tx.books[bookId].update({ title: 'title' }),
-    instatx.tx.users[instatx.lookup('handle', 'stopa')].update({
+    sidetx.tx.books[bookId].update({ title: 'title' }),
+    sidetx.tx.users[sidetx.lookup('handle', 'stopa')].update({
       email: 's@example.com',
     }),
-    instatx.tx.bookshelves[bookshelfId].link({
+    sidetx.tx.bookshelves[bookshelfId].link({
       users: { handle: 'stopa' },
     }),
-    instatx.tx.bookshelves[bookshelfId].unlink({
+    sidetx.tx.bookshelves[bookshelfId].unlink({
       users: ['handle', 'joe'],
     }),
-    instatx.tx.bookshelves[bookshelfId].unlink({
-      users: instatx.lookup('handle', 'joe'),
+    sidetx.tx.bookshelves[bookshelfId].unlink({
+      users: sidetx.lookup('handle', 'joe'),
     }),
   ];
 
   // create transactions without any attributes
-  const optimisticSteps = instaml.transform(
+  const optimisticSteps = sideml.transform(
     { attrsStore: new AttrsStoreClass({}, null) },
     ops,
   );
@@ -146,7 +146,7 @@ test('rewrite mutations', () => {
     ._rewriteMutations(zenecaAttrsStore, mutations)
     .get('k')['tx-steps'];
 
-  const serverSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, ops);
+  const serverSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, ops);
   expect(rewrittenSteps).toEqual(serverSteps);
 });
 
@@ -158,18 +158,18 @@ test('rewrite mutations works with multiple transactions', () => {
   const bookId = 'bookId';
   const bookshelfId = 'bookshelfId';
   const ops = [
-    instatx.tx.books[bookId].update({ title: 'title' }),
-    instatx.tx.users[instatx.lookup('handle', 'stopa')].update({
+    sidetx.tx.books[bookId].update({ title: 'title' }),
+    sidetx.tx.users[sidetx.lookup('handle', 'stopa')].update({
       email: 's@example.com',
     }),
-    instatx.tx.bookshelves[bookshelfId].link({
+    sidetx.tx.bookshelves[bookshelfId].link({
       users: { handle: 'stopa' },
     }),
-    instatx.tx.bookshelves[bookshelfId].unlink({
+    sidetx.tx.bookshelves[bookshelfId].unlink({
       users: ['handle', 'joe'],
     }),
-    instatx.tx.bookshelves[bookshelfId].unlink({
-      users: instatx.lookup('handle', 'joe'),
+    sidetx.tx.bookshelves[bookshelfId].unlink({
+      users: sidetx.lookup('handle', 'joe'),
     }),
   ];
 
@@ -177,7 +177,7 @@ test('rewrite mutations works with multiple transactions', () => {
 
   for (const k of keys) {
     const attrs = reactor.optimisticAttrs();
-    const steps = instaml.transform({ attrsStore: attrs }, ops);
+    const steps = sideml.transform({ attrsStore: attrs }, ops);
     const mut = {
       op: 'transact',
       'tx-steps': steps,
@@ -194,7 +194,7 @@ test('rewrite mutations works with multiple transactions', () => {
     reactor._pendingMutations(),
   );
 
-  const serverSteps = instaml.transform({ attrsStore: zenecaAttrsStore }, ops);
+  const serverSteps = sideml.transform({ attrsStore: zenecaAttrsStore }, ops);
   for (const k of keys) {
     expect(rewrittenMutations.get(k)['tx-steps']).toEqual(serverSteps);
   }
@@ -244,7 +244,7 @@ test('optimisticTx is not overwritten by refresh-ok', async () => {
 
   // first optimistic
   const ops2 = [
-    instatx.tx.users[joe_id].update({
+    sidetx.tx.users[joe_id].update({
       handle: 'joe2',
     }),
   ];
@@ -264,7 +264,7 @@ test('optimisticTx is not overwritten by refresh-ok', async () => {
 
   // second optimistic
   const ops3 = [
-    instatx.tx.users[joe_id].update({
+    sidetx.tx.users[joe_id].update({
       handle: 'joe3',
     }),
   ];
@@ -305,8 +305,8 @@ test('optimisticTx is not overwritten by refresh-ok', async () => {
     attrs: zenecaAttrs,
     computations: [
       {
-        'instaql-query': q,
-        'instaql-result': [
+        'sideql-query': q,
+        'sideql-result': [
           {
             data: {
               'datalog-result': {
@@ -374,7 +374,7 @@ test("we don't cleanup mutations we're still waiting on", async () => {
 
   // Add two transactions
   const ops1 = [
-    instatx.tx.users[joe_id].update({
+    sidetx.tx.users[joe_id].update({
       handle: 'joe2',
     }),
   ];
@@ -382,7 +382,7 @@ test("we don't cleanup mutations we're still waiting on", async () => {
   reactor.pushTx(ops1);
 
   const ops2 = [
-    instatx.tx.users[joe_id].update({
+    sidetx.tx.users[joe_id].update({
       handle: 'joe2',
     }),
   ];

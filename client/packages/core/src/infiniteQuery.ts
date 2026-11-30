@@ -4,12 +4,7 @@ import {
   type SidekickCoreDatabase,
   type ValidQuery,
 } from './index.ts';
-import {
-  InstaQLResponse,
-  InstaQLOptions,
-  Cursor,
-  Order,
-} from './queryTypes.ts';
+import { SideQLResponse, SideQLOptions, Cursor, Order } from './queryTypes.ts';
 import { SidekickSchemaDef } from './schemaTypes.ts';
 import { assert } from './utils/error.ts';
 
@@ -180,7 +175,7 @@ export type InfiniteQueryCallbackResponse<
     }
   | {
       error: undefined;
-      data: InstaQLResponse<Schema, Query, UseDatesLocal>;
+      data: SideQLResponse<Schema, Query, UseDatesLocal>;
       canLoadNextPage: boolean;
     };
 
@@ -192,7 +187,7 @@ export const subscribeInfiniteQuery = <
   db: SidekickCoreDatabase<Schema, UseDates>,
   fullQuery: Q,
   cb: (resp: InfiniteQueryCallbackResponse<Schema, Q, UseDates>) => void,
-  opts?: InstaQLOptions,
+  opts?: SideQLOptions,
 ): InfiniteQuerySubscription => {
   const { entityName, entityQuery: query } = splitAndValidateQuery(fullQuery);
 
@@ -222,7 +217,7 @@ export const subscribeInfiniteQuery = <
 
     const { chunks, data } = normalizeChunks(forwardChunks, reverseChunks);
     cb({
-      data: { [entity]: data } as InstaQLResponse<
+      data: { [entity]: data } as SideQLResponse<
         Schema,
         typeof query,
         UseDates
@@ -554,7 +549,7 @@ export const getInfiniteQueryInitialSnapshot = <
 >(
   db: SidekickCoreDatabase<Schema, UseDates>,
   fullQuery: Q | null,
-  opts?: InstaQLOptions,
+  opts?: SideQLOptions,
 ):
   | InfiniteQueryCallbackResponse<Schema, Q, UseDates>
   | {

@@ -25,8 +25,8 @@
 
    Patterns ultimately translate to a SQL CTE, where every subquery runs over
    an index. It's up to the caller to figure out which index to use for a pattern.
-   InstaQL can do this by looking at the `attr`. To get a sense for this,
-   see `instaql/best-index`"
+   SideQL can do this by looking at the `attr`. To get a sense for this,
+   see `sideql/best-index`"
   (:require [clojure.pprint]
             [clojure.spec.alpha :as s]
             [clojure.set :as set]

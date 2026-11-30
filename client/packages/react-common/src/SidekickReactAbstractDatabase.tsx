@@ -10,13 +10,13 @@ import {
   type AppStatusState,
   type TransactionChunk,
   type RoomSchemaShape,
-  type InstaQLOptions,
+  type SideQLOptions,
   type SidekickConfig,
   type PageInfoResponse,
   SidekickCoreDatabase,
   init as core_init,
-  InstaQLLifecycleState,
-  InstaQLResponse,
+  SideQLLifecycleState,
+  SideQLResponse,
   RoomsOf,
   SidekickSchemaDef,
   ISidekickDatabase,
@@ -173,7 +173,7 @@ export default abstract class SidekickReactAbstractDatabase<
   /**
    * Use this to write data! You can create, update, delete, and link objects
    *
-   * @see https://sidekickdb.co/docs/instaml
+   * @see https://sidekickdb.co/docs/sideml
    *
    * @example
    *   // Create a new object in the `goals` namespace
@@ -202,7 +202,7 @@ export default abstract class SidekickReactAbstractDatabase<
   /**
    * Use this to query your data!
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *   // listen to all goals
@@ -225,8 +225,8 @@ export default abstract class SidekickReactAbstractDatabase<
    */
   useQuery = <Q extends ValidQuery<Q, Schema>>(
     query: null | Q,
-    opts?: InstaQLOptions,
-  ): InstaQLLifecycleState<Schema, Q, UseDates> => {
+    opts?: SideQLOptions,
+  ): SideQLLifecycleState<Schema, Q, UseDates> => {
     return useQueryInternal<Q, Schema, UseDates>(this.core, query, opts).state;
   };
 
@@ -419,7 +419,7 @@ export default abstract class SidekickReactAbstractDatabase<
    * Because we want to avoid stale data, this method will throw an error
    * if the user is offline or there is no active connection to the server.
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *
@@ -428,9 +428,9 @@ export default abstract class SidekickReactAbstractDatabase<
    */
   queryOnce = <Q extends ValidQuery<Q, Schema>>(
     query: Q,
-    opts?: InstaQLOptions,
+    opts?: SideQLOptions,
   ): Promise<{
-    data: InstaQLResponse<Schema, Q, UseDates>;
+    data: SideQLResponse<Schema, Q, UseDates>;
     pageInfo: PageInfoResponse<Q>;
   }> => {
     return this.core.queryOnce(query, opts);
@@ -461,7 +461,7 @@ export default abstract class SidekickReactAbstractDatabase<
    */
   useInfiniteQuery = <Q extends ValidQuery<Q, Schema>>(
     query: Q,
-    opts?: InstaQLOptions,
+    opts?: SideQLOptions,
   ): InfiniteQueryResult<Schema, Q, UseDates> => {
     const result = useInfiniteQuerySubscription<Schema, Q, UseDates>({
       core: this.core,

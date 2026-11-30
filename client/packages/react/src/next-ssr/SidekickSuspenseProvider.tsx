@@ -5,7 +5,7 @@ import {
   FrameworkClient,
   SidekickConfig,
   SidekickSchemaDef,
-  InstaQLResponse,
+  SideQLResponse,
   PageInfoResponse,
   RuleParams,
   User,
@@ -61,7 +61,7 @@ export const createUseSuspenseQuery = <
     ruleParams: RuleParams;
   },
 ) => {
-  data: InstaQLResponse<Schema, Q, NonNullable<UseDates>>;
+  data: SideQLResponse<Schema, Q, NonNullable<UseDates>>;
   pageInfo?: PageInfoResponse<Q>;
 }) => {
   return <Q extends ValidQuery<Q, Schema>>(q: any, opts: any) => {

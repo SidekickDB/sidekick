@@ -2,12 +2,12 @@
 
 import { db } from "@/lib/db";
 import { type AppSchema } from "@/sidekick.schema";
-import { InstaQLEntity } from "@sidekickdb/react";
+import { SideQLEntity } from "@sidekickdb/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
-type Post = InstaQLEntity<AppSchema, "posts">;
+type Post = SideQLEntity<AppSchema, "posts">;
 
 function formatDate(timestamp: number) {
   return new Date(timestamp).toLocaleDateString("en-US", {

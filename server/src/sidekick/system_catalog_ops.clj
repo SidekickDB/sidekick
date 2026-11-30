@@ -2,13 +2,13 @@
   (:require
    [clojure.string :as string]
    [sidekick.db.datalog :as d]
-   [sidekick.db.instaql :as i]
+   [sidekick.db.sideql :as i]
    [sidekick.db.model.attr :as attr-model]
    [sidekick.db.model.attr-pat :as attr-pat]
    [sidekick.db.model.entity :as entity-model]
    [sidekick.db.transaction :as tx]
    [sidekick.util.crypt :as crypt-util]
-   [sidekick.util.instaql :refer [instaql-nodes->object-tree]]
+   [sidekick.util.sideql :refer [sideql-nodes->object-tree]]
    [sidekick.util.uuid :as uuid-util]
    [next.jdbc :as next-jdbc])
   (:import
@@ -207,7 +207,7 @@
              :include-server-created-at? true
              :skip-app-status-read-check? true}
         nodes (i/query ctx q)]
-    (instaql-nodes->object-tree ctx
+    (sideql-nodes->object-tree ctx
                                 nodes)))
 
 (defn update-op [conn-pool {:keys [app-id

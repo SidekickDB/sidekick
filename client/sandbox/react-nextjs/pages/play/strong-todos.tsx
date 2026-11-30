@@ -2,8 +2,8 @@ import {
   i,
   id,
   init,
-  InstaQLEntity,
-  type InstaQLParams,
+  SideQLEntity,
+  type SideQLParams,
 } from '@sidekickdb/react';
 
 import config from '../../config';
@@ -48,9 +48,9 @@ const todosQuery = {
   todos: {
     owner: {},
   },
-} satisfies InstaQLParams<AppSchema>;
+} satisfies SideQLParams<AppSchema>;
 
-export type Todo = InstaQLEntity<AppSchema, 'todos'>;
+export type Todo = SideQLEntity<AppSchema, 'todos'>;
 
 function addTodo(text: string) {
   db.transact(

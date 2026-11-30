@@ -735,10 +735,10 @@
                 ctx
                 rerun-programs))))))
 
-;; cel -> instaql where clauses
+;; cel -> sideql where clauses
 ;; ----------------------------
 
-;; Helpers to convert cel rules to instaql where clauses
+;; Helpers to convert cel rules to sideql where clauses
 ;; (data.name == 'Daniel' || data.handle == 'dww')
 ;;   => {:or [{"name" "Daniel"} {"handle" "dww"}]}
 
@@ -1256,7 +1256,7 @@
                    ;; in CelMap, this will always return true for the rules.
                    ;; If we didn't do that, then it would return true unless the key
                    ;; was missing from the map (even null returns true). We don't have
-                   ;; an instaql query for that.
+                   ;; a sideql query for that.
                    (instance? CheckedDataMap y)
                    (throw (ex-info "can't call in on data" {:x x :y y}))
 

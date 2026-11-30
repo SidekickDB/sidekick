@@ -115,8 +115,8 @@ function colorize(k: string, isLoading: boolean | null | undefined) {
 }
 
 // 5. Make queries to your heart's content!
-// Checkout InstaQL for examples
-// https://paper.dropbox.com/doc/InstaQL--BgBK88TTiSE9OV3a17iCwDjCAg-yVxntbv98aeAovazd9TNL
+// Checkout SideQL for examples
+// https://paper.dropbox.com/doc/SideQL--BgBK88TTiSE9OV3a17iCwDjCAg-yVxntbv98aeAovazd9TNL
 function Main({ appIsLoading }: { appIsLoading: boolean | null }) {
   const pathname = usePathname();
   const [mountedState, setMountedState] = useState<{

@@ -24,7 +24,7 @@ npm i @react-native-async-storage/async-storage @react-native-community/netinfo 
 Now open up `app/(tabs)/index.tsx` in your favorite editor and replace the entirety of the file with the following code.
 
 ```tsx {% showCopy=true %}
-import { init, i, InstaQLEntity } from '@sidekickdb/react-native';
+import { init, i, SideQLEntity } from '@sidekickdb/react-native';
 import { View, Text, Button, StyleSheet } from 'react-native';
 
 // SidekickDB app
@@ -39,7 +39,7 @@ const schema = i.schema({
   },
 });
 
-type Color = InstaQLEntity<typeof schema, 'colors'>;
+type Color = SideQLEntity<typeof schema, 'colors'>;
 
 const db = init({ apiURI: '__API_URI__', appId: APP_ID, schema });
 

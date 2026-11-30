@@ -1,7 +1,7 @@
 import type {
-  InstaQLEntity,
-  InstaQLResult,
-  InstaQLParams,
+  SideQLEntity,
+  SideQLResult,
+  SideQLParams,
   Remove$,
 } from './queryTypes.ts';
 import type {
@@ -12,7 +12,7 @@ import type { ISidekickDatabase } from './coreTypes.ts';
 
 /**
  * @deprecated
- * `SidekickQuery` is deprecated. Use `InstaQLParams` instead.
+ * `SidekickQuery` is deprecated. Use `SideQLParams` instead.
  *
  * @example
  *  // Before
@@ -22,14 +22,14 @@ import type { ISidekickDatabase } from './coreTypes.ts';
  *
  *  // After
  *  type Schema = typeof schema;
- *  const myQuery = { ... } satisfies InstaQLParams<Schema>;
+ *  const myQuery = { ... } satisfies SideQLParams<Schema>;
  */
 export type SidekickQuery<DB extends ISidekickDatabase<any>> =
-  DB extends ISidekickDatabase<infer Schema> ? InstaQLParams<Schema> : never;
+  DB extends ISidekickDatabase<infer Schema> ? SideQLParams<Schema> : never;
 
 /**
  * @deprecated
- * `SidekickQueryResult` is deprecated. Use `InstaQLResult` instead.
+ * `SidekickQueryResult` is deprecated. Use `SideQLResult` instead.
  *
  * @example
  * // Before
@@ -39,12 +39,12 @@ export type SidekickQuery<DB extends ISidekickDatabase<any>> =
  *
  * // After
  * type Schema = typeof schema;
- * type MyQueryResult = InstaQLResult<Schema, typeof myQuery>;
+ * type MyQueryResult = SideQLResult<Schema, typeof myQuery>;
  */
 export type SidekickQueryResult<DB extends ISidekickDatabase<any>, Q> =
   DB extends ISidekickDatabase<infer Schema>
-    ? Q extends InstaQLParams<Schema> | undefined
-      ? InstaQLResult<Schema, Remove$<Q>>
+    ? Q extends SideQLParams<Schema> | undefined
+      ? SideQLResult<Schema, Remove$<Q>>
       : never
     : never;
 /**
@@ -63,7 +63,7 @@ export type SidekickSchema<DB extends ISidekickDatabase<any>> =
 
 /**
  * @deprecated
- * `SidekickEntity` is deprecated. Use `InstaQLEntity` instead.
+ * `SidekickEntity` is deprecated. Use `SideQLEntity` instead.
  *
  * @example
  * // Before
@@ -73,7 +73,7 @@ export type SidekickSchema<DB extends ISidekickDatabase<any>> =
  *
  * // After
  * type Schema = typeof schema;
- * type MyEntity = InstaQLEntity<Schema, "myEntityName">;
+ * type MyEntity = SideQLEntity<Schema, "myEntityName">;
  */
 export type SidekickEntity<
   DB extends ISidekickDatabase<any>,
@@ -93,7 +93,7 @@ export type SidekickEntity<
     | {} = {},
 > =
   DB extends ISidekickDatabase<infer Schema>
-    ? InstaQLEntity<Schema, EntityName, Query>
+    ? SideQLEntity<Schema, EntityName, Query>
     : never;
 
 /**

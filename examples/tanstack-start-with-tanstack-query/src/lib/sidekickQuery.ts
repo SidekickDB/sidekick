@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { clientDb } from "./db";
-import { InstaQLResponse } from "@sidekickdb/admin";
+import { SideQLResponse } from "@sidekickdb/admin";
 
 /**
  * Run a SidekickDB query and keep it updated in TanStack query.
@@ -24,18 +24,18 @@ export const useSidekickQuery = <Q extends ValidQuery<Q, typeof schema>>(
   const queryClient = useQueryClient();
   const tanstackResult = useTanstackQuery({
     queryKey: [JSON.stringify(query)],
-    queryFn: async (): Promise<InstaQLResponse<AppSchema, Q>> => {
+    queryFn: async (): Promise<SideQLResponse<AppSchema, Q>> => {
       if (queryClient.getQueryCache().get(JSON.stringify(query))) {
         return queryClient
           .getQueryCache()
-          .get(JSON.stringify(query)) as unknown as InstaQLResponse<
+          .get(JSON.stringify(query)) as unknown as SideQLResponse<
           AppSchema,
           Q
         >;
       }
 
       const result = await clientDb.queryOnce(query);
-      return result.data as InstaQLResponse<AppSchema, Q>;
+      return result.data as SideQLResponse<AppSchema, Q>;
     },
     refetchOnMount: false,
     staleTime: 50000,
@@ -67,16 +67,16 @@ export const useSidekickSuspenseQuery = <Q extends ValidQuery<Q, typeof schema>>
   const queryClient = useQueryClient();
   const tanstackResult = useSuspenseQuery({
     queryKey: [JSON.stringify(query)],
-    queryFn: async (): Promise<InstaQLResponse<AppSchema, Q>> => {
+    queryFn: async (): Promise<SideQLResponse<AppSchema, Q>> => {
       const cachedData = queryClient.getQueryData<
-        InstaQLResponse<AppSchema, Q>
+        SideQLResponse<AppSchema, Q>
       >([JSON.stringify(query)]);
       if (cachedData) {
         return cachedData;
       }
 
       const result = await clientDb.queryOnce(query);
-      return result.data as InstaQLResponse<AppSchema, Q>;
+      return result.data as SideQLResponse<AppSchema, Q>;
     },
     refetchOnMount: false,
     staleTime: 50000,

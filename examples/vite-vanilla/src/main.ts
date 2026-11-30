@@ -1,8 +1,8 @@
-import { id, type InstaQLEntity } from "@sidekickdb/core";
+import { id, type SideQLEntity } from "@sidekickdb/core";
 import type { AppSchema } from "./sidekick.schema";
 import { db } from "./lib/db";
 
-type Todo = InstaQLEntity<AppSchema, "todos", {}, undefined, true>;
+type Todo = SideQLEntity<AppSchema, "todos", {}, undefined, true>;
 
 // Subscribe to data
 // ---------

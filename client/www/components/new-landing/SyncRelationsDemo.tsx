@@ -292,10 +292,7 @@ function QueryCodeBlock({ state, lists }: { state: DemoState; lists: List[] }) {
   const queryLines = buildQueryLines(state, lists);
 
   return (
-    <CodePanel
-      tabs={[{ key: 'instaql', label: 'InstaQL' }]}
-      activeTab="instaql"
-    >
+    <CodePanel tabs={[{ key: 'sideql', label: 'SideQL' }]} activeTab="sideql">
       <div className="flex-1 p-4 font-mono text-[13px] leading-normal">
         <AnimatePresence initial={false}>
           {queryLines.map((line) => (

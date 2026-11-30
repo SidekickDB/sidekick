@@ -3,12 +3,12 @@
             [honey.sql :as hsql]
             [sidekick.db.attr-sketch :as cms]
             [sidekick.db.datalog :as d]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.flags :as flags]
             [sidekick.jdbc.aurora :as aurora]
             [sidekick.jdbc.sql :as sql]
-            [sidekick.util.instaql :as instaql-util]
+            [sidekick.util.sideql :as sideql-util]
             [sidekick.util.json :as json]
             [next.jdbc :as jdbc]))
 
@@ -75,7 +75,7 @@
 
 (defn- run-query [conn ids enabled?]
   (let [q {:seeks {:$ {:where {:id {:$in ids}}}}}
-        normalized (instaql-util/normalized-forms q)
+        normalized (sideql-util/normalized-forms q)
         id-sketch (reduce #(cms/add %1 nil %2 1) (cms/make-sketch) (distinct ids))
         ctx {:app-id app-id :attrs attrs :query-normalized normalized
              :query-hash (hash normalized)
@@ -86,7 +86,7 @@
                                                         (cms/make-sketch))
                                                       :total 1000000)}])
                                     attrs))}
-        {:keys [patterns forms]} (iq/instaql-query->patterns ctx q)
+        {:keys [patterns forms]} (iq/sideql-query->patterns ctx q)
         named (d/annotate-with-hints-impl ctx {} (d/nested->named-patterns patterns))
         raw (atom nil)
         select-arrays sql/select-arrays]
@@ -103,7 +103,7 @@
             nodes (iq/collect-query-results ctx (:data result) forms)]
         {:compiled compiled
          :rows (update-vals @raw frequencies)
-         :objects (instaql-util/instaql-nodes->object-tree ctx nodes)
+         :objects (sideql-util/sideql-nodes->object-tree ctx nodes)
          :node-data (set (mapcat iq/data-seq nodes))
          :topics (:topics result)}))))
 

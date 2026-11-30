@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { randomUUID } from 'crypto';
 
 import Reactor, { COOKIE_SYNC_LAST_UPDATED_KEY } from '../../src/Reactor';
-import * as instatx from '../../src/instatx';
+import * as sidetx from '../../src/sidetx';
 import { entriesToMove, moveStore } from '../../src/storeMove';
 import zenecaAttrs from './data/zeneca/attrs.json';
 
@@ -181,7 +181,7 @@ describe('moving the old IndexedDB database', () => {
     before._setAttrs(zenecaAttrs);
     await before.kv.waitForKeyToLoad('pendingMutations');
     before.pushTx([
-      instatx.tx.users['ce942051-2d74-404a-9c7d-4aa3f2d54ae4'].update({
+      sidetx.tx.users['ce942051-2d74-404a-9c7d-4aa3f2d54ae4'].update({
         handle: 'joe2',
       }),
     ]);

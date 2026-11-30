@@ -17,25 +17,11 @@ text | scripts/upstream/** | - | permanent | the sync tooling names upstream's s
 # No entries: its lines are inside the globs of the server and client layers.
 
 ## server: card "SideQL rename 3/5: server namespaces, files, span names and error text"
-path | server/** | - | server | server namespaces and their files
-text | server/** | - | server | server code, tests and agent rules
+# No entries: server/ uses only the new names.
 
 ## client: card "SideQL rename 4/5: client packages, exported SDK types, CLI, starters and sandbox"
-path | client/packages/** | - | client | the core package's source and test files
-text | client/packages/** | - | client | SDK types, functions, CLI and comments
-text | client/sandbox/** | - | client | the sandbox apps
-text | client/www/lib/** | - | client | the dashboard's code and agent rules
-text | client/www/components/** | - | client | the dashboard's components
-text | client/www/pages/** | - | client | the dashboard's pages
-text | client/dev-llm-rules.md | - | client | the client agent rules
-text | examples/** | - | client | the starters
-text | scripts/bench/** | - | client | the benchmark harness
+# No entries left: the client tree is renamed.
 
 ## docs: card "SideQL rename 5/5: docs pages and URLs (no redirect), docs links, final gate"
-path | client/www/app/** | - | docs | the docs pages' directories
-text | client/www/app/** | - | docs | docs pages and links
-text | client/www/data/** | - | docs | the docs navigation
-text | client/www/__tests__/** | - | docs | the docs tests
-path | client/www/public/** | - | docs | docs images
-text | README.md | - | docs | links to the docs pages
-text | .github/** | - | docs | the benchmark's docs page checks
+# No entries left: the docs pages, their links and the check's last
+# allowances are renamed.

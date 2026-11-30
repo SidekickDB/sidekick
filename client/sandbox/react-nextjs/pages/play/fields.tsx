@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { id, i, SidekickReactAbstractDatabase } from '@sidekickdb/react';
 
-import { InstaQLFields } from '../../../../packages/core/dist/esm';
+import { SideQLFields } from '../../../../packages/core/dist/esm';
 import EphemeralAppPage, {
   ResetButton,
 } from '../../components/EphemeralAppPage';
@@ -26,7 +26,7 @@ type _AppSchema = typeof _schema;
 interface AppSchema extends _AppSchema {}
 const schema: AppSchema = _schema;
 
-const defaultFields: InstaQLFields<AppSchema, 'characters'> = [
+const defaultFields: SideQLFields<AppSchema, 'characters'> = [
   'id',
   'name',
   'showName',
@@ -41,7 +41,7 @@ function Example({
   db: SidekickReactAbstractDatabase<typeof _schema>;
 }) {
   const [fields, setFields] =
-    useState<InstaQLFields<AppSchema, 'characters'>>(defaultFields);
+    useState<SideQLFields<AppSchema, 'characters'>>(defaultFields);
   const [noFields, setNoFields] = useState(false);
 
   const { data } = db.useQuery({

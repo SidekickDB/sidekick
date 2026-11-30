@@ -1,7 +1,7 @@
 export const adminExamples = [
   {
     label: 'Query',
-    code: `// Read data with the same InstaQL API
+    code: `// Read data with the same SideQL API
 const { data } = await adminDb.query({
   orders: { customer: {} },
 });`,
@@ -80,7 +80,7 @@ for (const sub of data.subscriptions) {
 export const httpExamples = [
   {
     label: 'Query',
-    code: `# Read data with InstaQL
+    code: `# Read data with SideQL
 curl -X POST "$API_URI/admin/query" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer $ADMIN_TOKEN" \\
@@ -89,7 +89,7 @@ curl -X POST "$API_URI/admin/query" \\
   },
   {
     label: 'Transact',
-    code: `# Write data with InstaML
+    code: `# Write data with SideML
 curl -X POST "$API_URI/admin/transact" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer $ADMIN_TOKEN" \\

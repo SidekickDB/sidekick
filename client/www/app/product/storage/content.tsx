@@ -391,7 +391,7 @@ export default function Storage() {
                 <Subheading>Files are integrated into your database</Subheading>
                 <p className="mt-2 text-base">
                   Files are stored alongside other entities in SidekickDB.
-                  Upload them, link them to your data, and query with InstaQL
+                  Upload them, link them to your data, and query with SideQL
                   just like any other table.
                 </p>
                 <p className="mt-2 text-base">

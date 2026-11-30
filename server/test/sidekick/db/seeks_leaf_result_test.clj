@@ -2,9 +2,9 @@
   (:require [clojure.test :refer [deftest is testing]]
             [sidekick.db.attr-sketch :as cms]
             [sidekick.db.datalog :as d]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
-            [sidekick.util.instaql :as instaql-util]
+            [sidekick.util.sideql :as sideql-util]
             [sidekick.util.json :as json]))
 
 (def app-id #uuid "8ad982d7-09bc-45bd-83c4-8d56ebf32286")
@@ -25,12 +25,12 @@
 
 (defn compile-query [query]
   (let [ctx {:app-id app-id :attrs attrs
-             :query-normalized (instaql-util/normalized-forms query)
+             :query-normalized (sideql-util/normalized-forms query)
              :sketches (into {} (map (fn [attr]
                                       [{:app-id app-id :attr-id (:id attr)}
                                        {:sketch (assoc (cms/make-sketch) :total 1000000)}])
                                     attrs))}
-        patterns (:patterns (iq/instaql-query->patterns ctx query))
+        patterns (:patterns (iq/sideql-query->patterns ctx query))
         named (d/annotate-with-hints-impl ctx {} (d/nested->named-patterns patterns))]
     (:children (d/nested-match-query ctx :m- app-id named))))
 

@@ -128,7 +128,7 @@ export function mutationFootprint(
   return fp;
 }
 
-// The `where` operators instaql understands. Anything else is unknown.
+// The `where` operators sideql understands. Anything else is unknown.
 const WHERE_OPS = new Set([
   '$in',
   'in',
@@ -183,7 +183,7 @@ function readWhere(
       }
       continue;
     }
-    // instaql ignores it.
+    // sideql ignores it.
     if (k === '$entityIdStartsWith') continue;
     if (!isKnownWhereValue(v)) return false;
 
@@ -250,7 +250,7 @@ function readLevel(
       if (typeof f !== 'string') return false;
       fp.keys.add(`a|${etype}|${f}`);
     }
-    // instaql always returns the id.
+    // sideql always returns the id.
     fp.keys.add(`a|${etype}|id`);
   }
 

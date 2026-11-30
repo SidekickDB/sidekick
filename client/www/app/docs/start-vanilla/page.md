@@ -19,7 +19,7 @@ npm run dev
 Now open up `src/main.ts` in your favorite editor and replace the entirety of the file with the following code.
 
 ```javascript {% showCopy=true %}
-import { init, i, id, InstaQLEntity } from "@sidekickdb/core";
+import { init, i, id, SideQLEntity } from "@sidekickdb/core";
 
 // SidekickDB app
 const APP_ID = "__APP_ID__";
@@ -35,7 +35,7 @@ const schema = i.schema({
   },
 });
 
-type Todo = InstaQLEntity<typeof schema, "todos">;
+type Todo = SideQLEntity<typeof schema, "todos">;
 
 // Initialize the database
 // ---------

@@ -2,12 +2,12 @@
   (:require [clojure.test :refer [deftest is]]
             [sidekick.db.cel :as cel]
             [sidekick.db.hint-testing :as hint-testing]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.db.query-circuit-breaker :as circuit-breaker]
             [sidekick.flags :as flags]
             [sidekick.model.rule :as rule-model]
-            [sidekick.util.instaql :as instaql-util]))
+            [sidekick.util.sideql :as sideql-util]))
 
 (def app-id #uuid "8ad982d7-09bc-45bd-83c4-8d56ebf32286")
 (def broad-query {:seeks {}})
@@ -222,7 +222,7 @@
       (is (true? (get-in observed [:extraction-ctx ::iq/seeks-permission-helpers?])))
       (is (= query (:query observed)))
       (is (= rule-wheres (get-in observed [:extraction-ctx :rule-wheres])))
-      (is (= [app-id (instaql-util/forms-hash query)] (:modifiers-args observed)))))
+      (is (= [app-id (sideql-util/forms-hash query)] (:modifiers-args observed)))))
   (doseq [[query options]
           [[broad-query {:flag-overrides {}}]
            [broad-query {:toggle-overrides {:disable-seeks-query-cpu true}}]
@@ -294,7 +294,7 @@
                   flags/query-modifiers (fn [& _] modifiers)
                   flags/where-order (fn [_] where-order)
                   circuit-breaker/with-query-breaker (fn [_ _ f] (f))
-                  iq/instaql-query->patterns (fn [_ q]
+                  iq/sideql-query->patterns (fn [_ q]
                                                (swap! observed assoc :effective-query q)
                                                {:patterns ::patterns :forms ::forms})
                   iq/collect-query-results (fn [_ data forms]
@@ -313,7 +313,7 @@
     (let [observed (capture-query-normal query {})]
       (is (true? (get-in observed [:datalog-ctx :seeks-leaf-result?])))
       (is (= query (:effective-query observed)))
-      (is (= (instaql-util/forms-hash query) (get-in observed [:datalog-ctx :query-hash])))))
+      (is (= (sideql-util/forms-hash query) (get-in observed [:datalog-ctx :query-hash])))))
   (let [other-app (random-uuid)]
     (doseq [[query options]
             [[broad-query {:flag-overrides {}}]
@@ -332,6 +332,6 @@
              [{:other {}} {:ctx {:seeks-leaf-result? true}}]]]
       (let [observed (capture-query-normal query options)]
         (is (not (get-in observed [:datalog-ctx :seeks-leaf-result?])) (pr-str [query options]))
-        (is (= (instaql-util/forms-hash query) (get-in observed [:datalog-ctx :query-hash])))
-        (is (= (instaql-util/normalized-forms (:effective-query observed))
+        (is (= (sideql-util/forms-hash query) (get-in observed [:datalog-ctx :query-hash])))
+        (is (= (sideql-util/normalized-forms (:effective-query observed))
                (get-in observed [:datalog-ctx :query-normalized])))))))

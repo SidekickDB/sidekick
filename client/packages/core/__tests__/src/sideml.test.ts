@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
-import * as instaml from '../../src/instaml';
-import * as instatx from '../../src/instatx';
+import * as sideml from '../../src/sideml';
+import * as sidetx from '../../src/sidetx';
 import zenecaAttrs from './data/zeneca/attrs.json';
 import zenecaTriples from './data/zeneca/triples.json';
 import { createStore, transact, AttrsStoreClass } from '../../src/store';
@@ -30,8 +30,8 @@ const store = createStore(
 test('simple update transform', () => {
   const testId = uuid();
 
-  const ops = instatx.tx.books[testId].update({ title: 'New Title' });
-  const result = instaml.transform({ attrsStore: zenecaAttrsStore }, ops);
+  const ops = sidetx.tx.books[testId].update({ title: 'New Title' });
+  const result = sideml.transform({ attrsStore: zenecaAttrsStore }, ops);
 
   const expected = [
     // @ts-expect-error
@@ -49,11 +49,11 @@ test('simple update transform', () => {
 test('undefined is ignored in update', () => {
   const testId = uuid();
 
-  const ops = instatx.tx.users[testId].update({
+  const ops = sidetx.tx.users[testId].update({
     handle: 'bobby',
     fullName: undefined,
   });
-  const result = instaml.transform({ attrsStore: zenecaAttrsStore }, ops);
+  const result = sideml.transform({ attrsStore: zenecaAttrsStore }, ops);
 
   const expected = [
     // @ts-expect-error
@@ -71,11 +71,11 @@ test('undefined is ignored in update', () => {
 test('ignores id attrs', () => {
   const testId = uuid();
 
-  const ops = instatx.tx.books[testId].update({
+  const ops = sidetx.tx.books[testId].update({
     title: 'New Title',
     id: 'ploop',
   });
-  const result = instaml.transform({ attrsStore: zenecaAttrsStore }, ops);
+  const result = sideml.transform({ attrsStore: zenecaAttrsStore }, ops);
 
   const expected = [
     // @ts-expect-error
@@ -92,9 +92,9 @@ test('ignores id attrs', () => {
 test("optimistically adds attrs if they don't exist", () => {
   const testId = uuid();
 
-  const ops = instatx.tx.books[testId].update({ newAttr: 'New Title' });
+  const ops = sidetx.tx.books[testId].update({ newAttr: 'New Title' });
 
-  const result = instaml.transform({ attrsStore: zenecaAttrsStore }, ops);
+  const result = sideml.transform({ attrsStore: zenecaAttrsStore }, ops);
 
   const expected = [
     [
@@ -121,8 +121,8 @@ test("optimistically adds attrs if they don't exist", () => {
 });
 
 test('lookup resolves attr ids', () => {
-  const ops = instatx.tx.users[
-    instatx.lookup('email', 'stopa@example.com')
+  const ops = sidetx.tx.users[
+    sidetx.lookup('email', 'stopa@example.com')
   ].update({
     handle: 'stopa',
   });
@@ -130,7 +130,7 @@ test('lookup resolves attr ids', () => {
   // @ts-expect-error
   const stopaLookup = [zenecaAttrToId['users/email'], 'stopa@example.com'];
 
-  const result = instaml.transform({ attrsStore: zenecaAttrsStore }, ops);
+  const result = sideml.transform({ attrsStore: zenecaAttrsStore }, ops);
 
   const expected = [
     // @ts-expect-error
@@ -146,9 +146,7 @@ test('lookup resolves attr ids', () => {
 });
 
 test('lookup creates unique attrs for custom lookups', () => {
-  const ops = instatx.tx.users[
-    instatx.lookup('newAttr', 'newAttrValue')
-  ].update({
+  const ops = sidetx.tx.users[sidetx.lookup('newAttr', 'newAttrValue')].update({
     handle: 'stopa',
   });
 
@@ -158,7 +156,7 @@ test('lookup creates unique attrs for custom lookups', () => {
     'newAttrValue',
   ];
 
-  const result = instaml.transform({ attrsStore: zenecaAttrsStore }, ops);
+  const result = sideml.transform({ attrsStore: zenecaAttrsStore }, ops);
   const expected = [
     [
       'add-attr',
@@ -187,11 +185,11 @@ test('lookup creates unique attrs for custom lookups', () => {
 
 test('lookup creates unique attrs for lookups in link values', () => {
   const uid = uuid();
-  const ops = instatx.tx.users[uid]
+  const ops = sidetx.tx.users[uid]
     .update({})
-    .link({ posts: instatx.lookup('slug', 'life-is-good') });
+    .link({ posts: sidetx.lookup('slug', 'life-is-good') });
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: new AttrsStoreClass({}, null) },
     ops,
   );
@@ -246,14 +244,14 @@ test('lookup creates unique attrs for lookups in link values', () => {
 
 test('lookup creates unique attrs for lookups in link values with arrays', () => {
   const uid = uuid();
-  const ops = instatx.tx.users[uid].update({}).link({
+  const ops = sidetx.tx.users[uid].update({}).link({
     posts: [
-      instatx.lookup('slug', 'life-is-good'),
-      instatx.lookup('slug', 'check-this-out'),
+      sidetx.lookup('slug', 'life-is-good'),
+      sidetx.lookup('slug', 'check-this-out'),
     ],
   });
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: new AttrsStoreClass({}, null) },
     ops,
   );
@@ -319,9 +317,9 @@ test('lookup creates unique attrs for lookups in link values with arrays', () =>
 
 test('lookup creates unique attrs for lookups in link values when fwd-ident exists', () => {
   const uid = uuid();
-  const ops = instatx.tx.users[uid]
+  const ops = sidetx.tx.users[uid]
     .update({})
-    .link({ posts: instatx.lookup('slug', 'life-is-good') });
+    .link({ posts: sidetx.lookup('slug', 'life-is-good') });
 
   const attrId = uuid();
   const existingRefAttr = {
@@ -334,7 +332,7 @@ test('lookup creates unique attrs for lookups in link values when fwd-ident exis
     'index?': true,
   } as unknown as SidekickDBAttr;
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: new AttrsStoreClass({ [attrId]: existingRefAttr }, null) },
     ops,
   );
@@ -376,9 +374,9 @@ test('lookup creates unique attrs for lookups in link values when fwd-ident exis
 
 test('lookup creates unique attrs for lookups in link values when rev-ident exists', () => {
   const uid = uuid();
-  const ops = instatx.tx.users[uid]
+  const ops = sidetx.tx.users[uid]
     .update({})
-    .link({ posts: instatx.lookup('slug', 'life-is-good') });
+    .link({ posts: sidetx.lookup('slug', 'life-is-good') });
 
   const attrId = uuid();
   const existingRefAttr = {
@@ -391,7 +389,7 @@ test('lookup creates unique attrs for lookups in link values when rev-ident exis
     'index?': true,
   } as unknown as SidekickDBAttr;
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: new AttrsStoreClass({ [attrId]: existingRefAttr }, null) },
     ops,
   );
@@ -433,9 +431,9 @@ test('lookup creates unique attrs for lookups in link values when rev-ident exis
 
 test("lookup doesn't override attrs for lookups in link values", () => {
   const uid = uuid();
-  const ops = instatx.tx.users[uid]
+  const ops = sidetx.tx.users[uid]
     .update({})
-    .link({ posts: instatx.lookup('slug', 'life-is-good') });
+    .link({ posts: sidetx.lookup('slug', 'life-is-good') });
 
   const refAttrId = uuid();
   const userIdAttrId = uuid();
@@ -472,7 +470,7 @@ test("lookup doesn't override attrs for lookups in link values", () => {
     null,
   );
 
-  const result = instaml.transform({ attrsStore }, ops);
+  const result = sideml.transform({ attrsStore }, ops);
 
   expect(result).toEqual([
     ['add-triple', uid, userIdAttrId, uid],
@@ -516,19 +514,19 @@ test("lookup doesn't override attrs for lookups in self links", () => {
     null,
   );
 
-  const ops1 = instatx.tx.posts[instatx.lookup('slug', 'life-is-good')]
+  const ops1 = sidetx.tx.posts[sidetx.lookup('slug', 'life-is-good')]
     .update({})
-    .link({ parent: instatx.lookup('slug', 'life-is-good') });
+    .link({ parent: sidetx.lookup('slug', 'life-is-good') });
 
-  const result1 = instaml.transform({ attrsStore }, ops1);
+  const result1 = sideml.transform({ attrsStore }, ops1);
 
   expect(result1.filter((x) => x[0] !== 'add-triple')).toEqual([]);
 
-  const ops2 = instatx.tx.posts[instatx.lookup('slug', 'life-is-good')]
+  const ops2 = sidetx.tx.posts[sidetx.lookup('slug', 'life-is-good')]
     .update({})
-    .link({ child: instatx.lookup('slug', 'life-is-good') });
+    .link({ child: sidetx.lookup('slug', 'life-is-good') });
 
-  const result2 = instaml.transform({ attrsStore }, ops2);
+  const result2 = sideml.transform({ attrsStore }, ops2);
 
   expect(result2.filter((x) => x[0] !== 'add-triple')).toEqual([]);
 });
@@ -536,8 +534,8 @@ test("lookup doesn't override attrs for lookups in self links", () => {
 test('lookup creates unique ref attrs for ref lookup', () => {
   const uid = uuid();
   const ops = [
-    instatx.tx.users[uid].update({}),
-    instatx.tx.user_prefs[instatx.lookup('users.id', uid)].update({}),
+    sidetx.tx.users[uid].update({}),
+    sidetx.tx.user_prefs[sidetx.lookup('users.id', uid)].update({}),
   ];
 
   const lookup = [
@@ -546,7 +544,7 @@ test('lookup creates unique ref attrs for ref lookup', () => {
     uid,
   ];
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: new AttrsStoreClass({}, null) },
     ops,
   );
@@ -601,9 +599,9 @@ test('lookup creates unique ref attrs for ref lookup', () => {
 test('lookup creates unique ref attrs for ref lookup in link value', () => {
   const uid = uuid();
   const ops = [
-    instatx.tx.users[uid]
+    sidetx.tx.users[uid]
       .update({})
-      .link({ user_prefs: instatx.lookup('users.id', uid) }),
+      .link({ user_prefs: sidetx.lookup('users.id', uid) }),
   ];
 
   const lookup = [
@@ -612,7 +610,7 @@ test('lookup creates unique ref attrs for ref lookup in link value', () => {
     uid,
   ];
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: new AttrsStoreClass({}, null) },
     ops,
   );
@@ -656,11 +654,11 @@ test('lookup creates unique ref attrs for ref lookup in link value', () => {
 test('lookups create entities from links', () => {
   const bookshelfId = uuid();
 
-  const ops = instatx.tx.users[instatx.lookup('handle', 'bobby_newuser')].link({
+  const ops = sidetx.tx.users[sidetx.lookup('handle', 'bobby_newuser')].link({
     bookshelves: bookshelfId,
   });
 
-  const result = instaml.transform({ attrsStore: zenecaAttrsStore }, ops);
+  const result = sideml.transform({ attrsStore: zenecaAttrsStore }, ops);
   // @ts-expect-error
   const expectedLookup = [zenecaAttrToId['users/handle'], 'bobby_newuser'];
   const expected = [
@@ -684,13 +682,11 @@ test('lookups create entities from links', () => {
 test('lookups create entities from unlinks', () => {
   const bookshelfId = uuid();
 
-  const ops = instatx.tx.users[
-    instatx.lookup('handle', 'bobby_newuser')
-  ].unlink({
+  const ops = sidetx.tx.users[sidetx.lookup('handle', 'bobby_newuser')].unlink({
     bookshelves: bookshelfId,
   });
 
-  const result = instaml.transform({ attrsStore: zenecaAttrsStore }, ops);
+  const result = sideml.transform({ attrsStore: zenecaAttrsStore }, ops);
   // @ts-expect-error
   const expectedLookup = [zenecaAttrToId['users/handle'], 'bobby_newuser'];
   const expected = [
@@ -714,8 +710,8 @@ test('lookups create entities from unlinks', () => {
 test('mode: update', () => {
   // create
   var id = uuid();
-  var ops = instatx.tx.users[id].update({ handle: 'test' });
-  var result = instaml.transform(
+  var ops = sidetx.tx.users[id].update({ handle: 'test' });
+  var result = sideml.transform(
     { attrsStore: zenecaAttrsStore, stores: [store] },
     ops,
   );
@@ -724,10 +720,10 @@ test('mode: update', () => {
   }
 
   // update by id
-  ops = instatx.tx.users['ce942051-2d74-404a-9c7d-4aa3f2d54ae4'].update({
+  ops = sidetx.tx.users['ce942051-2d74-404a-9c7d-4aa3f2d54ae4'].update({
     handle: 'joe2',
   });
-  result = instaml.transform(
+  result = sideml.transform(
     { attrsStore: zenecaAttrsStore, stores: [store] },
     ops,
   );
@@ -736,10 +732,10 @@ test('mode: update', () => {
   }
 
   // update by lookup
-  ops = instatx.tx.users[instatx.lookup('email', 'stopa@example.com')].update({
+  ops = sidetx.tx.users[sidetx.lookup('email', 'stopa@example.com')].update({
     handle: 'stopa2',
   });
-  result = instaml.transform(
+  result = sideml.transform(
     { attrsStore: zenecaAttrsStore, stores: [store] },
     ops,
   );
@@ -748,8 +744,8 @@ test('mode: update', () => {
   }
 
   // forced mode
-  var ops = instatx.tx.users[id].update({ handle: 'test' }, { upsert: false });
-  var result = instaml.transform(
+  var ops = sidetx.tx.users[id].update({ handle: 'test' }, { upsert: false });
+  var result = sideml.transform(
     { attrsStore: zenecaAttrsStore, stores: [store] },
     ops,
   );
@@ -757,11 +753,11 @@ test('mode: update', () => {
     expect(txStep[4]).toEqual({ mode: 'update' });
   }
 
-  var ops = instatx.tx.users['ce942051-2d74-404a-9c7d-4aa3f2d54ae4'].update(
+  var ops = sidetx.tx.users['ce942051-2d74-404a-9c7d-4aa3f2d54ae4'].update(
     { handle: 'test' },
     { upsert: true },
   );
-  var result = instaml.transform(
+  var result = sideml.transform(
     { attrsStore: zenecaAttrsStore, stores: [store] },
     ops,
   );
@@ -772,10 +768,10 @@ test('mode: update', () => {
 
 test('it throws if you use an invalid link attr', () => {
   expect(() =>
-    instaml.transform(
+    sideml.transform(
       { attrsStore: new AttrsStoreClass({}, null) },
-      instatx.tx.users[
-        instatx.lookup('user_pref.email', 'test@example.com')
+      sidetx.tx.users[
+        sidetx.lookup('user_pref.email', 'test@example.com')
       ].update({
         a: 1,
       }),
@@ -818,9 +814,9 @@ test("it doesn't throw if you have a period in your attr", () => {
   );
 
   expect(
-    instaml.transform(
+    sideml.transform(
       { attrsStore },
-      instatx.tx.users[instatx.lookup('attr.with.dot', 'value')].update({
+      sidetx.tx.users[sidetx.lookup('attr.with.dot', 'value')].update({
         a: 1,
       }),
     ),
@@ -834,11 +830,11 @@ test("it doesn't create duplicate ref attrs", () => {
   const aid = uuid();
   const bid = uuid();
   const ops = [
-    instatx.tx.nsA[aid].update({}).link({ nsB: bid }),
-    instatx.tx.nsB[bid].update({}).link({ nsA: aid }),
+    sidetx.tx.nsA[aid].update({}).link({ nsB: bid }),
+    sidetx.tx.nsB[bid].update({}).link({ nsA: aid }),
   ];
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: new AttrsStoreClass({}, null) },
     ops,
   );
@@ -919,7 +915,7 @@ test('Schema: uses info in `attrs` and `links`', () => {
 
   const commentId = uuid();
   const bookId = uuid();
-  const ops = instatx.tx.comments[commentId]
+  const ops = sidetx.tx.comments[commentId]
     .update({
       slug: 'test-slug',
     })
@@ -927,7 +923,7 @@ test('Schema: uses info in `attrs` and `links`', () => {
       book: bookId,
     });
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     {
       attrsStore: zenecaAttrsStore,
       schema: schema,
@@ -1009,11 +1005,11 @@ test("Schema: doesn't create duplicate ref attrs", () => {
   const commentId = uuid();
   const bookId = uuid();
   const ops = [
-    instatx.tx.comments[commentId].update({}).link({ book: bookId }),
-    instatx.tx.books[bookId].update({}).link({ comments: commentId }),
+    sidetx.tx.comments[commentId].update({}).link({ book: bookId }),
+    sidetx.tx.books[bookId].update({}).link({ comments: commentId }),
   ];
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: zenecaAttrsStore, schema },
     ops,
   );
@@ -1064,11 +1060,9 @@ test('Schema: lookup creates unique attrs for custom lookups', () => {
     },
   });
 
-  const ops = instatx.tx.users[instatx.lookup('nickname', 'stopanator')].update(
-    {
-      handle: 'stopa',
-    },
-  );
+  const ops = sidetx.tx.users[sidetx.lookup('nickname', 'stopanator')].update({
+    handle: 'stopa',
+  });
 
   const lookup = [
     // The attr is going to be created, so we don't know its value yet
@@ -1076,7 +1070,7 @@ test('Schema: lookup creates unique attrs for custom lookups', () => {
     'stopanator',
   ];
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: zenecaAttrsStore, schema },
     ops,
   );
@@ -1131,11 +1125,11 @@ test('Schema: lookup creates unique attrs for lookups in link values', () => {
   });
 
   const uid = uuid();
-  const ops = instatx.tx.users[uid]
+  const ops = sidetx.tx.users[uid]
     .update({})
-    .link({ authoredPosts: instatx.lookup('slug', 'life-is-good') });
+    .link({ authoredPosts: sidetx.lookup('slug', 'life-is-good') });
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: new AttrsStoreClass({}, null), schema },
     ops,
   );
@@ -1215,14 +1209,14 @@ test('Schema: lookup creates unique attrs for lookups in link values with arrays
   });
 
   const uid = uuid();
-  const ops = instatx.tx.users[uid].update({}).link({
+  const ops = sidetx.tx.users[uid].update({}).link({
     authoredPosts: [
-      instatx.lookup('slug', 'life-is-good'),
-      instatx.lookup('slug', 'check-this-out'),
+      sidetx.lookup('slug', 'life-is-good'),
+      sidetx.lookup('slug', 'check-this-out'),
     ],
   });
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: new AttrsStoreClass({}, null), schema },
     ops,
   );
@@ -1311,8 +1305,8 @@ test('Schema: lookup creates unique ref attrs for ref lookup', () => {
 
   const uid = uuid();
   const ops = [
-    instatx.tx.users[uid].update({}),
-    instatx.tx.user_prefs[instatx.lookup('user.id', uid)].update({}),
+    sidetx.tx.users[uid].update({}),
+    sidetx.tx.user_prefs[sidetx.lookup('user.id', uid)].update({}),
   ];
 
   const lookup = [
@@ -1321,7 +1315,7 @@ test('Schema: lookup creates unique ref attrs for ref lookup', () => {
     uid,
   ];
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: new AttrsStoreClass({}, null), schema },
     ops,
   );
@@ -1396,9 +1390,9 @@ test('Schema: lookup creates unique ref attrs for ref lookup in link value', () 
   });
   const uid = uuid();
   const ops = [
-    instatx.tx.users[uid]
+    sidetx.tx.users[uid]
       .update({})
-      .link({ user_pref: instatx.lookup('user.id', uid) }),
+      .link({ user_pref: sidetx.lookup('user.id', uid) }),
   ];
 
   const lookup = [
@@ -1407,7 +1401,7 @@ test('Schema: lookup creates unique ref attrs for ref lookup in link value', () 
     uid,
   ];
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     { attrsStore: new AttrsStoreClass({}, null), schema },
     ops,
   );
@@ -1463,7 +1457,7 @@ test('Schema: populates checked-data-type', () => {
   });
 
   const commentId = uuid();
-  const ops = instatx.tx.comments[commentId].update({
+  const ops = sidetx.tx.comments[commentId].update({
     s: 'str',
     n: 'num',
     d: 'date',
@@ -1472,7 +1466,7 @@ test('Schema: populates checked-data-type', () => {
     j: 'json',
   });
 
-  const result = instaml.transform(
+  const result = sideml.transform(
     {
       attrsStore: zenecaAttrsStore,
       schema: schema,
@@ -1584,8 +1578,8 @@ test('Schema: populates checked-data-type', () => {
   }
 });
 
-test('instatx should not be too permissive', () => {
-  const ops = instatx.tx.books[uuid()].update({
+test('sidetx should not be too permissive', () => {
+  const ops = sidetx.tx.books[uuid()].update({
     title: 'New Title',
     // @ts-expect-error: testing invalid states
   }).this_is_an_unknown_op;

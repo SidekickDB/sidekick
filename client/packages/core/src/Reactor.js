@@ -1,8 +1,8 @@
 // @ts-check
 import weakHash from './utils/weakHash.ts';
 import weakHashLegacy from './utils/weakHashLegacy.ts';
-import instaql from './instaql.ts';
-import * as instaml from './instaml.ts';
+import sideql from './sideql.ts';
+import * as sideml from './sideml.ts';
 import * as s from './store.ts';
 import uuid from './utils/id.ts';
 import IndexedDBStorage from './IndexedDBStorage.ts';
@@ -14,7 +14,7 @@ import { buildPresenceSlice, hasPresenceResponseChanged } from './presence.ts';
 import { Deferred } from './utils/Deferred.ts';
 import { PersistedObject, StoreInterface } from './utils/PersistedObject.ts';
 
-import { extractTriples } from './model/instaqlResult.js';
+import { extractTriples } from './model/sideqlResult.js';
 import {
   areObjectsDeepEqual,
   assocInMutative,
@@ -767,8 +767,8 @@ export default class Reactor {
         const mutations = sortedMutationEntries(rewrittenMutations.entries());
 
         const updates = computations.map((x) => {
-          const q = x['instaql-query'];
-          const result = x['instaql-result'];
+          const q = x['sideql-query'];
+          const result = x['sideql-result'];
           const hash = weakHash(q);
           const triples = extractTriples(result);
           const attrsStore = this.ensureAttrs();
@@ -1344,7 +1344,7 @@ export default class Reactor {
         // Handles add-triple|retract-triple
         // If in mapping, we update the attr-id
         const newTxStep = mappingChanged
-          ? instaml.rewriteStep(mapping, txStep)
+          ? sideml.rewriteStep(mapping, txStep)
           : txStep;
 
         retTxSteps.push(newTxStep);
@@ -1415,7 +1415,7 @@ export default class Reactor {
     return new s.AttrsStoreClass(attrs, this._linkIndex);
   }
 
-  /** Runs instaql on a query and a store */
+  /** Runs sideql on a query and a store */
   dataForQuery(hash, applyOptimistic = true) {
     const errorMessage = this._errorMessage;
     if (errorMessage) {
@@ -1472,7 +1472,7 @@ export default class Reactor {
       store = optimisticResult.store;
       attrsStore = optimisticResult.attrsStore;
     }
-    const resp = instaql(
+    const resp = sideql(
       { store: store, attrsStore: attrsStore, pageInfo, aggregate },
       q,
     );
@@ -1493,7 +1493,7 @@ export default class Reactor {
     return { store, attrsStore };
   }
 
-  /** Re-run instaql and call all callbacks with new data */
+  /** Re-run sideql and call all callbacks with new data */
   notifyOne = (hash) => {
     const cbs = this.queryCbs[hash] ?? [];
     const prevData = this._dataForQueryCache[hash]?.data;
@@ -1614,7 +1614,7 @@ export default class Reactor {
       validateTransactions(chunks, this.config.schema);
     }
     try {
-      const txSteps = instaml.transform(
+      const txSteps = sideml.transform(
         {
           attrsStore: this.optimisticAttrs(),
           schema: this.config.schema,

@@ -119,14 +119,14 @@ Replace the content of `src/routes/index.tsx` with the following:
 ```typescript {% showCopy=true %}
 import { createFileRoute } from "@tanstack/react-router";
 import { AppSchema } from "../sidekick.schema";
-import { id, InstaQLEntity } from "@sidekickdb/react";
+import { id, SideQLEntity } from "@sidekickdb/react";
 import { db } from "@/lib/db";
 
 export const Route = createFileRoute("/")({
   component: App,
 });
 
-type Todo = InstaQLEntity<AppSchema, "todos">;
+type Todo = SideQLEntity<AppSchema, "todos">;
 
 function App() {
   // Read Data

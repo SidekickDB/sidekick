@@ -3,8 +3,8 @@ import * as s from './store.ts';
 import weakHash from './utils/weakHash.ts';
 import uuid from './utils/id.ts';
 import { Logger } from './Reactor.js';
-import instaql, { compareOrder } from './instaql.ts';
-import { InstaQLResponse, ValidQuery } from './queryTypes.ts';
+import sideql, { compareOrder } from './sideql.ts';
+import { SideQLResponse, ValidQuery } from './queryTypes.ts';
 import { EntitiesDef, IContainEntitiesAndLinks } from './schemaTypes.ts';
 import { StoreInterface } from './index.ts';
 
@@ -158,7 +158,7 @@ function onMergeSub(
 }
 
 function queryEntity(sub: Sub, store: s.Store, attrsStore: s.AttrsStore) {
-  const res = instaql(
+  const res = sideql(
     { store, attrsStore, pageInfo: null, aggregate: null },
     sub.query,
   );
@@ -338,7 +338,7 @@ type QueryEntities<
   Schema extends IContainEntitiesAndLinks<EntitiesDef, any>,
   Q extends ValidQuery<Q, Schema>,
   UseDates extends boolean,
-> = InstaQLResponse<Schema, Q, UseDates>[keyof InstaQLResponse<
+> = SideQLResponse<Schema, Q, UseDates>[keyof SideQLResponse<
   Schema,
   Q,
   UseDates
@@ -363,7 +363,7 @@ export interface BaseCallbackEvent<
   UseDates extends boolean,
 > {
   type: CallbackEventType;
-  data: InstaQLResponse<Schema, Q, UseDates>;
+  data: SideQLResponse<Schema, Q, UseDates>;
 }
 
 export interface InitialSyncBatch<

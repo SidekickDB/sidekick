@@ -2,13 +2,13 @@
 
 import { db } from "@/lib/db";
 import { type AppSchema } from "@/sidekick.schema";
-import { InstaQLEntity } from "@sidekickdb/react";
+import { SideQLEntity } from "@sidekickdb/react";
 import { useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 import { CREDITS_PER_PACK, PACK_PRICE_CENTS } from "@/lib/stripe";
 
-type Haiku = InstaQLEntity<AppSchema, "haikus">;
-type User = InstaQLEntity<AppSchema, "$users">;
+type Haiku = SideQLEntity<AppSchema, "haikus">;
+type User = SideQLEntity<AppSchema, "$users">;
 
 function LoginForm() {
   const [email, setEmail] = useState("");

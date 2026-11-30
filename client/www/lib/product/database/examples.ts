@@ -373,7 +373,7 @@ db.useQuery({
     result: `{
   "articles": [
     {
-      "title": "Intro to InstaQL",
+      "title": "Intro to SideQL",
       "published": true,
       "comments": [
         {
@@ -511,9 +511,9 @@ const { data } = db.useQuery({ todos: {} });
   },
   {
     label: 'Typed transactions',
-    code: `import { InstaQLEntity, id } from "@sidekickdb/react";
+    code: `import { SideQLEntity, id } from "@sidekickdb/react";
 
-type Todo = InstaQLEntity<AppSchema, "todos">;
+type Todo = SideQLEntity<AppSchema, "todos">;
 
 // Attributes are type-checked against the schema
 function addTodo(title: string) {

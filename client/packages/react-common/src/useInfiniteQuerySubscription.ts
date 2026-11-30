@@ -2,8 +2,8 @@ import {
   type InfiniteQuerySubscription,
   type SidekickCoreDatabase,
   type SidekickSchemaDef,
-  type InstaQLOptions,
-  InstaQLResponse,
+  type SideQLOptions,
+  SideQLResponse,
   ValidQuery,
   weakHash,
   getInfiniteQueryInitialSnapshot,
@@ -31,7 +31,7 @@ export type InfiniteQueryResult<
     }
   | {
       error: undefined;
-      data: InstaQLResponse<Schema, Q, UseDates>;
+      data: SideQLResponse<Schema, Q, UseDates>;
       isLoading: false;
       canLoadNextPage: boolean;
       loadNextPage: () => void;
@@ -55,7 +55,7 @@ export function useInfiniteQuerySubscription<
 }: {
   core: SidekickCoreDatabase<Schema, UseDates>;
   query: Q | null;
-  opts?: InstaQLOptions;
+  opts?: SideQLOptions;
 }): InfiniteQueryResult<Schema, Q, UseDates> {
   const subRef = useRef<InfiniteQuerySubscription | null>(null);
 

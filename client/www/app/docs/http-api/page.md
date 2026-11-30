@@ -36,7 +36,7 @@ curl -X POST "__API_URI__/admin/query" \
 
 ### query
 
-To make queries, run `POST /admin/query` with an InstaQL query:
+To make queries, run `POST /admin/query` with a SideQL query:
 
 ```shell
 curl -X POST "__API_URI__/admin/query" \
@@ -55,8 +55,8 @@ If you need [rule params](/docs/permissions#rule-params), include `$$ruleParams`
 }
 ```
 
-As a refresher, you can learn about InstaQL queries
-[here](/docs/instaql).
+As a refresher, you can learn about SideQL queries
+[here](/docs/sideql).
 
 ### transact
 
@@ -71,7 +71,7 @@ curl -X POST "__API_URI__/admin/transact" \
 ```
 
 `steps` is the internal representation of SidekickDB transactions. Here's how they
-map to the [SidekickDB transactions](/docs/instaml) you know:
+map to the [SidekickDB transactions](/docs/sideml) you know:
 
 ```javascript
 [

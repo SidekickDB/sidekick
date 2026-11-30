@@ -45,7 +45,7 @@ test.each([
   '/_next/static/chunks/main.js',
   '/fonts/Switzer-Regular.woff',
   '/img/docs/devtool-explorer.png',
-  '/docs/instaql.md',
+  '/docs/sideql.md',
   '/docs.md',
   '/llm-rules/AGENTS.md',
   '/monaco/vs/loader.js',

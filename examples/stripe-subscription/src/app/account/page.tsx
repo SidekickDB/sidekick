@@ -2,12 +2,12 @@
 
 import { db } from "@/lib/db";
 import { type AppSchema } from "@/sidekick.schema";
-import { InstaQLEntity } from "@sidekickdb/react";
+import { SideQLEntity } from "@sidekickdb/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 
-type User = InstaQLEntity<AppSchema, "$users">;
+type User = SideQLEntity<AppSchema, "$users">;
 
 function LoginForm() {
   const [email, setEmail] = useState("");

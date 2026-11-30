@@ -4,7 +4,7 @@
             [sidekick.db.datalog :as d]
             [sidekick.db.scoped-query-plans :as plans]
             [sidekick.flags :as flags]
-            [sidekick.util.instaql :as instaql-util]
+            [sidekick.util.sideql :as sideql-util]
             [sidekick.util.tracer :as tracer]))
 
 (def status-app #uuid "299e756d-b3e6-41d3-a0ba-d097bfe7e04d")
@@ -104,7 +104,7 @@
                      [:'HashJoin :t0 :t1 :t1-subquery]]}])
 
 (defn apply-plan [{:keys [app-id query ctes pg-hints result-tables attrs]}]
-  (plans/apply-plan app-id (instaql-util/normalized-forms query)
+  (plans/apply-plan app-id (sideql-util/normalized-forms query)
                     ctes pg-hints (or result-tables #{}) attrs))
 
 (defn unchanged? [case]
@@ -122,7 +122,7 @@
                  (:ctes result)))
           (is (= ctes (:ctes result))))
         (is (= result (plans/apply-plan (:app-id case)
-                                        (instaql-util/normalized-forms (:query case))
+                                        (sideql-util/normalized-forms (:query case))
                                         (:ctes result) (:pg-hints result) #{} (:attrs case))))))))
 
 (deftest scope-and-layout-guards
@@ -172,7 +172,7 @@
                   {:ctes ctes :pg-hints pg-hints :children {}
                    :result-tables [{:table (ffirst (reverse ctes))}]})]
     (:query (d/nested-match-query
-             {:query-normalized (instaql-util/normalized-forms query) :attrs attrs}
+             {:query-normalized (sideql-util/normalized-forms query) :attrs attrs}
              :m- app-id {}))))
 
 (deftest switches-disable-both-hints-and-the-child-rewrite

@@ -136,8 +136,8 @@ function Login() {
 }
 
 // 6. Make queries to your heart's content!
-// Checkout InstaQL for examples
-// https://paper.dropbox.com/doc/InstaQL--BgBK88TTiSE9OV3a17iCwDjCAg-yVxntbv98aeAovazd9TNL
+// Checkout SideQL for examples
+// https://paper.dropbox.com/doc/SideQL--BgBK88TTiSE9OV3a17iCwDjCAg-yVxntbv98aeAovazd9TNL
 function Main({ user }: { user: User }) {
   const { isLoading, error, data } = db.useQuery({ goals: { todos: {} } });
   if (isLoading) return <div>Loading Query...</div>;

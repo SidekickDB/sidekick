@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { id, type InstaQLEntity } from "@sidekickdb/vue";
+import { id, type SideQLEntity } from "@sidekickdb/vue";
 import { db } from "./lib/db";
 import type { AppSchema } from "./sidekick.schema";
 
-type Todo = InstaQLEntity<AppSchema, "todos">;
+type Todo = SideQLEntity<AppSchema, "todos">;
 
 const { isLoading: authLoading, user } = db.useAuth();
 const { isLoading: queryLoading, error, data } = db.useQuery({ todos: {} });

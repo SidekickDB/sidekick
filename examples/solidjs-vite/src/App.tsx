@@ -1,9 +1,9 @@
-import { id, type InstaQLEntity } from "@sidekickdb/solidjs";
+import { id, type SideQLEntity } from "@sidekickdb/solidjs";
 import { createSignal, For, Show, type Component } from "solid-js";
 import { db } from "./lib/db";
 import type { AppSchema } from "./sidekick.schema";
 
-type Todo = InstaQLEntity<AppSchema, "todos">;
+type Todo = SideQLEntity<AppSchema, "todos">;
 
 const App: Component = () => {
   const state = db.useQuery({ todos: {} });

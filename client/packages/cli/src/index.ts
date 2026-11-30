@@ -933,7 +933,7 @@ export const explorerDef = program
 
 export const queryDef = program
   .command('query')
-  .argument('<query>', 'InstaQL query as JSON/JSON5')
+  .argument('<query>', 'SideQL query as JSON/JSON5')
   .option(
     '-a --app <app-id>',
     'App ID to query. Defaults to *_SIDEKICK_APP_ID in .env',
@@ -945,7 +945,7 @@ export const queryDef = program
     '--as-token <refresh-token>',
     'Run the query as a user identified by refresh token',
   )
-  .description('Run an InstaQL query against your app.')
+  .description('Run a SideQL query against your app.')
   .action(async function (queryArg, opts) {
     return runCommandEffect(queryCmd(queryArg, opts));
   });

@@ -2,7 +2,7 @@
   (:require [sidekick.util.exception :as ex]
             [honey.sql :as hsql]
             [sidekick.db.datalog :as d]
-            [sidekick.db.instaql :as instaql]
+            [sidekick.db.sideql :as sideql]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.jdbc.aurora :as aurora]
             [sidekick.jdbc.sql :as sql]
@@ -27,29 +27,29 @@
     (when (seq join-rows)
       (handle-batch join-rows))))
 
-(defn create-sync-process [ctx instaql-query]
-  (let [_ (instaql/instaql-query->patterns ctx instaql-query) ;; validate query
-        [tbl & rest-tbl] (-> instaql-query
+(defn create-sync-process [ctx sideql-query]
+  (let [_ (sideql/sideql-query->patterns ctx sideql-query) ;; validate query
+        [tbl & rest-tbl] (-> sideql-query
                             keys)
         _ (when-not tbl
             (ex/throw-validation-err! :query
-                                      {:q instaql-query}
+                                      {:q sideql-query}
                                       [{:message "Query is empty."}]))
         _ (when (seq rest-tbl)
             (ex/throw-validation-err! :query
-                                      {:q instaql-query}
+                                      {:q sideql-query}
                                       [{:message "Query can only fetch a single namespace"}]))
         id-attr-id (:id (attr-model/seek-by-fwd-ident-name [(name tbl) "id"] (:attrs ctx)))
         _ (when-not id-attr-id
             (ex/throw-validation-err! :query
-                                      {:q instaql-query}
+                                      {:q sideql-query}
                                       [{:message "No matching table."}]))
 
-        child-forms (get instaql-query tbl)
+        child-forms (get sideql-query tbl)
 
         _ (when (seq (dissoc child-forms :$))
             (ex/throw-validation-err! :query
-                                      {:q instaql-query}
+                                      {:q sideql-query}
                                       [{:message "Links are not yet supported."}]))
 
         _ (when-let [ks (-> child-forms
@@ -57,7 +57,7 @@
                             (dissoc :order)
                             seq)]
             (ex/throw-validation-err! :query
-                                      {:q instaql-query
+                                      {:q sideql-query
                                        :invalid-keys ks}
                                       [{:message "Only order is currently supported."}]))
 
@@ -79,13 +79,13 @@
                                                         (:attrs ctx))]
             (when-not attr
               (ex/throw-validation-err! :query
-                                        {:q instaql-query}
+                                        {:q sideql-query}
                                         [{:message (str "Unknown order field " (name order-by-field))}]))
             (when-not (and (:index? attr)
                            (not (:indexing? attr))
                            (:checked-data-type attr))
               (ex/throw-validation-err! :query
-                                        {:q instaql-query}
+                                        {:q sideql-query}
                                         [{:message "Order field must be indexed with a checked data type."}]))
 
             (let [order-col-value-fn (d/extract-value-fn (:checked-data-type attr) :>)]

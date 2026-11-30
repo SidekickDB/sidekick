@@ -164,7 +164,7 @@ type $Option<
     afterInclusive?: boolean;
     before?: Cursor;
     beforeInclusive?: boolean;
-    fields?: InstaQLFields<S, K>;
+    fields?: SideQLFields<S, K>;
   };
 };
 
@@ -210,13 +210,13 @@ type QueryResponse<
   UseDates extends boolean = false,
 > =
   Schema extends SidekickGraph<infer E, any>
-    ? InstaQLQueryResult<E, Q, WithCardinalityInference, UseDates>
+    ? SideQLQueryResult<E, Q, WithCardinalityInference, UseDates>
     : ResponseOf<{ [K in keyof Q]: Remove$<Q[K]> }, Schema>;
 
-type InstaQLResponse<Schema, Q, UseDates extends boolean = false> =
+type SideQLResponse<Schema, Q, UseDates extends boolean = false> =
   Schema extends IContainEntitiesAndLinks<any, any>
-    ? Q extends InstaQLParams<Schema> | undefined
-      ? InstaQLResult<Schema, Q, UseDates>
+    ? Q extends SideQLParams<Schema> | undefined
+      ? SideQLResult<Schema, Q, UseDates>
       : never
     : never;
 
@@ -270,12 +270,12 @@ type SafeLookup<T, K extends readonly PropertyKey[]> = K extends [
   : T;
 
 // ==========
-// InstaQL helpers
+// SideQL helpers
 
-type InstaQLEntitySubqueryResult<
+type SideQLEntitySubqueryResult<
   Schema extends IContainEntitiesAndLinks<EntitiesDef, any>,
   EntityName extends keyof Schema['entities'],
-  Query extends InstaQLEntitySubquery<Schema, EntityName> | undefined = {},
+  Query extends SideQLEntitySubquery<Schema, EntityName> | undefined = {},
   UseDates extends boolean = false,
 > = {
   [QueryPropName in keyof Query]: Schema['entities'][EntityName]['links'][QueryPropName] extends LinkAttrDef<
@@ -285,7 +285,7 @@ type InstaQLEntitySubqueryResult<
     ? LinkedEntityName extends keyof Schema['entities']
       ? Cardinality extends 'one'
         ?
-            | InstaQLEntity<
+            | SideQLEntity<
                 Schema,
                 LinkedEntityName,
                 Remove$NonRecursive<SafeLookup<Query, [QueryPropName]>>,
@@ -293,7 +293,7 @@ type InstaQLEntitySubqueryResult<
                 UseDates
               >
             | undefined
-        : InstaQLEntity<
+        : SideQLEntity<
             Schema,
             LinkedEntityName,
             Remove$NonRecursive<SafeLookup<Query, [QueryPropName]>>,
@@ -304,7 +304,7 @@ type InstaQLEntitySubqueryResult<
     : never;
 };
 
-type InstaQLQueryEntityLinksResult<
+type SideQLQueryEntityLinksResult<
   Entities extends EntitiesDef,
   EntityName extends keyof Entities,
   Query extends {
@@ -321,7 +321,7 @@ type InstaQLQueryEntityLinksResult<
       ? WithCardinalityInference extends true
         ? Cardinality extends 'one'
           ?
-              | InstaQLQueryEntityResult<
+              | SideQLQueryEntityResult<
                   Entities,
                   LinkedEntityName,
                   Query[QueryPropName],
@@ -329,14 +329,14 @@ type InstaQLQueryEntityLinksResult<
                   UseDates
                 >
               | undefined
-          : InstaQLQueryEntityResult<
+          : SideQLQueryEntityResult<
               Entities,
               LinkedEntityName,
               Query[QueryPropName],
               WithCardinalityInference,
               UseDates
             >[]
-        : InstaQLQueryEntityResult<
+        : SideQLQueryEntityResult<
             Entities,
             LinkedEntityName,
             Query[QueryPropName],
@@ -352,7 +352,7 @@ type DistributePick<T, K extends string> = T extends any
   ? { [P in K]: P extends keyof T ? T[P] : never }
   : never;
 
-type InstaQLFields<
+type SideQLFields<
   S extends IContainEntitiesAndLinks<any, any>,
   K extends keyof S['entities'],
 > = (Extract<keyof ResolveEntityAttrs<S['entities'][K]>, string> | 'id')[];
@@ -364,21 +364,21 @@ type ComputeAttrs<
   ? DistributePick<AllAttrs, Exclude<Fields[number], 'id'>>
   : AllAttrs;
 
-type InstaQLEntity<
+type SideQLEntity<
   Schema extends IContainEntitiesAndLinks<EntitiesDef, any>,
   EntityName extends keyof Schema['entities'],
-  Subquery extends InstaQLEntitySubquery<Schema, EntityName> | undefined = {},
-  Fields extends InstaQLFields<Schema, EntityName> | undefined = undefined,
+  Subquery extends SideQLEntitySubquery<Schema, EntityName> | undefined = {},
+  Fields extends SideQLFields<Schema, EntityName> | undefined = undefined,
   UseDates extends boolean = false,
 > = Expand<
   { id: string } & ComputeAttrs<
     ResolveEntityAttrs<Schema['entities'][EntityName], UseDates>,
     Fields
   > &
-    InstaQLEntitySubqueryResult<Schema, EntityName, Subquery, UseDates>
+    SideQLEntitySubqueryResult<Schema, EntityName, Subquery, UseDates>
 >;
 
-export type InstaQLQueryEntityResult<
+export type SideQLQueryEntityResult<
   Entities extends EntitiesDef,
   EntityName extends keyof Entities,
   Query extends {
@@ -387,7 +387,7 @@ export type InstaQLQueryEntityResult<
   WithCardinalityInference extends boolean,
   UseDates extends boolean,
 > = { id: string } & ResolveAttrs<Entities, EntityName, UseDates> &
-  InstaQLQueryEntityLinksResult<
+  SideQLQueryEntityLinksResult<
     Entities,
     EntityName,
     Query,
@@ -395,14 +395,14 @@ export type InstaQLQueryEntityResult<
     UseDates
   >;
 
-type InstaQLQueryResult<
+type SideQLQueryResult<
   Entities extends EntitiesDef,
   Query,
   WithCardinalityInference extends boolean,
   UseDates extends boolean,
 > = {
   [QueryPropName in keyof Query]: QueryPropName extends keyof Entities
-    ? InstaQLQueryEntityResult<
+    ? SideQLQueryEntityResult<
         Entities,
         QueryPropName,
         Query[QueryPropName],
@@ -412,13 +412,13 @@ type InstaQLQueryResult<
     : never;
 };
 
-type InstaQLResult<
+type SideQLResult<
   Schema extends IContainEntitiesAndLinks<EntitiesDef, any>,
-  Query extends InstaQLParams<Schema> | undefined,
+  Query extends SideQLParams<Schema> | undefined,
   UseDates extends boolean = false,
 > = Expand<{
   [QueryPropName in keyof Query]: QueryPropName extends keyof Schema['entities']
-    ? InstaQLEntity<
+    ? SideQLEntity<
         Schema,
         QueryPropName,
         Remove$NonRecursive<SafeLookup<Query, [QueryPropName]>>,
@@ -428,52 +428,52 @@ type InstaQLResult<
     : never;
 }>;
 
-type InstaQLEntitySubquery<
+type SideQLEntitySubquery<
   Schema extends IContainEntitiesAndLinks<EntitiesDef, any>,
   EntityName extends keyof Schema['entities'],
 > = {
   [QueryPropName in keyof Schema['entities'][EntityName]['links']]?:
     | $Option<Schema, EntityName>
     | ($Option<Schema, EntityName> &
-        InstaQLEntitySubquery<
+        SideQLEntitySubquery<
           Schema,
           Schema['entities'][EntityName]['links'][QueryPropName]['entityName']
         >);
 };
 
-type InstaQLQuerySubqueryParams<
+type SideQLQuerySubqueryParams<
   S extends IContainEntitiesAndLinks<any, any>,
   E extends keyof S['entities'],
 > = {
   [K in keyof S['entities'][E]['links']]?:
     | $Option<S, S['entities'][E]['links'][K]['entityName']>
     | ($Option<S, S['entities'][E]['links'][K]['entityName']> &
-        InstaQLQuerySubqueryParams<
+        SideQLQuerySubqueryParams<
           S,
           S['entities'][E]['links'][K]['entityName']
         >);
 };
 
-type InstaQLParams<S extends IContainEntitiesAndLinks<any, any>> = {
+type SideQLParams<S extends IContainEntitiesAndLinks<any, any>> = {
   [K in keyof S['entities']]?:
     | $Option<S, K>
-    | ($Option<S, K> & InstaQLQuerySubqueryParams<S, K>);
+    | ($Option<S, K> & SideQLQuerySubqueryParams<S, K>);
 };
 
 /**
  * @deprecated
- * `InstaQLQueryParams` is deprecated. Use `InstaQLParams` instead.
+ * `SideQLQueryParams` is deprecated. Use `SideQLParams` instead.
  *
  * @example
  * // Before
- * const myQuery = {...} satisfies InstaQLQueryParams<Schema>
+ * const myQuery = {...} satisfies SideQLQueryParams<Schema>
  * // After
- * const myQuery = {...} satisfies InstaQLParams<Schema>
+ * const myQuery = {...} satisfies SideQLParams<Schema>
  */
-type InstaQLQueryParams<S extends IContainEntitiesAndLinks<any, any>> =
-  InstaQLParams<S>;
+type SideQLQueryParams<S extends IContainEntitiesAndLinks<any, any>> =
+  SideQLParams<S>;
 
-type InstaQLOptions = {
+type SideQLOptions = {
   ruleParams: RuleParams;
 };
 
@@ -693,7 +693,7 @@ type ValidQuery<
   Q extends Record<string, any>,
   S extends IContainEntitiesAndLinks<any, any>,
 > = S extends SidekickUnknownSchemaDef
-  ? InstaQLParams<S>
+  ? SideQLParams<S>
   : keyof Q extends keyof S['entities']
     ? {
         [K in keyof S['entities']]?: ValidQueryObject<Q[K], S, K, true>;
@@ -703,19 +703,19 @@ type ValidQuery<
 export {
   Query,
   QueryResponse,
-  InstaQLResponse,
+  SideQLResponse,
   PageInfoResponse,
   SidekickObject,
   Exactly,
   Remove$,
   ValidQuery,
-  InstaQLQueryResult,
-  InstaQLParams,
-  InstaQLOptions,
-  InstaQLEntitySubquery,
-  InstaQLEntity,
-  InstaQLResult,
-  InstaQLFields,
+  SideQLQueryResult,
+  SideQLParams,
+  SideQLOptions,
+  SideQLEntitySubquery,
+  SideQLEntity,
+  SideQLResult,
+  SideQLFields,
   Cursor,
-  InstaQLQueryParams,
+  SideQLQueryParams,
 };

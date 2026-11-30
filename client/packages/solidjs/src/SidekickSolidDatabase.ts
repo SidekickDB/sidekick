@@ -5,11 +5,11 @@ import {
   type ConnectionStatus,
   type TransactionChunk,
   type RoomSchemaShape,
-  type InstaQLOptions,
+  type SideQLOptions,
   type SidekickConfig,
   type PageInfoResponse,
-  type InstaQLLifecycleState,
-  type InstaQLResponse,
+  type SideQLLifecycleState,
+  type SideQLResponse,
   type InfiniteQuerySubscription,
   type ValidQuery,
   // classes
@@ -47,7 +47,7 @@ export type InfiniteQueryState<
 > = {
   isLoading: boolean;
   error: { message: string } | undefined;
-  data: InstaQLResponse<Schema, Q, UseDates> | undefined;
+  data: SideQLResponse<Schema, Q, UseDates> | undefined;
   canLoadNextPage: boolean;
   loadNextPage: () => void;
 };
@@ -102,7 +102,7 @@ export class SidekickSolidDatabase<
   /**
    * Use this to write data! You can create, update, delete, and link objects
    *
-   * @see https://sidekickdb.co/docs/instaml
+   * @see https://sidekickdb.co/docs/sideml
    *
    * @example
    *   const goalId = id();
@@ -130,7 +130,7 @@ export class SidekickSolidDatabase<
    * Use this for one-off queries.
    * Returns local data if available, otherwise fetches from the server.
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *  const resp = await db.queryOnce({ goals: {} });
@@ -138,9 +138,9 @@ export class SidekickSolidDatabase<
    */
   queryOnce = <Q extends ValidQuery<Q, Schema>>(
     query: Q,
-    opts?: InstaQLOptions,
+    opts?: SideQLOptions,
   ): Promise<{
-    data: InstaQLResponse<Schema, Q, UseDates>;
+    data: SideQLResponse<Schema, Q, UseDates>;
     pageInfo: PageInfoResponse<Q>;
   }> => {
     return this.core.queryOnce(query, opts);
@@ -152,7 +152,7 @@ export class SidekickSolidDatabase<
   /**
    * Use this to query your data!
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *   const state = db.useQuery({ goals: {} });
@@ -160,18 +160,18 @@ export class SidekickSolidDatabase<
    */
   useQuery = <Q extends ValidQuery<Q, Schema>>(
     query: (() => null | Q) | null | Q,
-    opts?: InstaQLOptions,
-  ): Accessor<InstaQLLifecycleState<Schema, Q, UseDates>> => {
+    opts?: SideQLOptions,
+  ): Accessor<SideQLLifecycleState<Schema, Q, UseDates>> => {
     const [state, setState] = createSignal<
-      InstaQLLifecycleState<Schema, Q, UseDates>
-    >(defaultState as InstaQLLifecycleState<Schema, Q, UseDates>);
+      SideQLLifecycleState<Schema, Q, UseDates>
+    >(defaultState as SideQLLifecycleState<Schema, Q, UseDates>);
 
     createEffect(() => {
       const resolvedQuery = typeof query === 'function' ? query() : query;
 
       if (!resolvedQuery) {
         setState(
-          () => defaultState as InstaQLLifecycleState<Schema, Q, UseDates>,
+          () => defaultState as SideQLLifecycleState<Schema, Q, UseDates>,
         );
         return;
       }
@@ -186,7 +186,7 @@ export class SidekickSolidDatabase<
       if (prev) {
         setState(
           () =>
-            stateForResult(prev) as InstaQLLifecycleState<Schema, Q, UseDates>,
+            stateForResult(prev) as SideQLLifecycleState<Schema, Q, UseDates>,
         );
       }
 
@@ -201,7 +201,7 @@ export class SidekickSolidDatabase<
                 error: undefined,
               },
               result,
-            ) as InstaQLLifecycleState<Schema, Q, UseDates>,
+            ) as SideQLLifecycleState<Schema, Q, UseDates>,
         );
       });
 
@@ -216,7 +216,7 @@ export class SidekickSolidDatabase<
    *
    * Only one top level namespace in the query is allowed.
    *
-   * @see https://sidekickdb.co/docs/instaql
+   * @see https://sidekickdb.co/docs/sideql
    *
    * @example
    *   const state = db.useInfiniteQuery({
@@ -232,7 +232,7 @@ export class SidekickSolidDatabase<
    */
   useInfiniteQuery = <Q extends ValidQuery<Q, Schema>>(
     query: (() => null | Q) | null | Q,
-    opts?: InstaQLOptions,
+    opts?: SideQLOptions,
   ): Accessor<InfiniteQueryState<Schema, Q, UseDates>> => {
     let sub: InfiniteQuerySubscription | null = null;
     const loadNextPage = () => sub?.loadNextPage();

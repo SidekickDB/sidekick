@@ -1,9 +1,9 @@
 import { db } from "@/lib/db";
 import { AppSchema } from "@/sidekick.schema";
-import { InstaQLEntity } from "@sidekickdb/react-native";
+import { SideQLEntity } from "@sidekickdb/react-native";
 import { View, Text, Button } from "react-native";
 
-type Color = InstaQLEntity<AppSchema, "colors">;
+type Color = SideQLEntity<AppSchema, "colors">;
 
 const selectId = "4d39508b-9ee2-48a3-b70d-8192d9c5a059";
 

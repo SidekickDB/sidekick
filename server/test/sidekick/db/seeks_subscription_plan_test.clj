@@ -3,11 +3,11 @@
             [clojure.walk :as walk]
             [sidekick.db.attr-sketch :as cms]
             [sidekick.db.datalog :as d]
-            [sidekick.db.instaql :as iq]
+            [sidekick.db.sideql :as iq]
             [sidekick.db.model.attr :as attr-model]
             [sidekick.db.scoped-query-plans :as plans]
             [sidekick.flags :as flags]
-            [sidekick.util.instaql :as instaql-util]))
+            [sidekick.util.sideql :as sideql-util]))
 
 (def app-id #uuid "8ad982d7-09bc-45bd-83c4-8d56ebf32286")
 (def queries
@@ -31,12 +31,12 @@
 
 (defn compile-query [query]
   (let [ctx {:app-id app-id :attrs attrs
-             :query-normalized (instaql-util/normalized-forms query)
+             :query-normalized (sideql-util/normalized-forms query)
              :sketches (into {} (map (fn [a]
                                       [{:app-id app-id :attr-id (:id a)}
                                        {:sketch (assoc (cms/make-sketch) :total 6000)}])
                                     attrs))}
-        patterns (:patterns (iq/instaql-query->patterns ctx query))
+        patterns (:patterns (iq/sideql-query->patterns ctx query))
         named (d/annotate-with-hints-impl ctx {} (d/nested->named-patterns patterns))]
     (d/nested-match-query ctx :m- app-id named)))
 
@@ -55,7 +55,7 @@
      :pg-hints (:pg-hints compiled)}))
 
 (defn apply-plan [{:keys [app-id query ctes pg-hints result-tables attrs]}]
-  (plans/apply-plan app-id (instaql-util/normalized-forms query)
+  (plans/apply-plan app-id (sideql-util/normalized-forms query)
                     ctes pg-hints result-tables attrs))
 
 (defn unchanged? [case]

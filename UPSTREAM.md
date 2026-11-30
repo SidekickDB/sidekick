@@ -894,9 +894,13 @@ a directory prefix or one file):
 | `client/www/lib/intern/instant-rules.md` (the agent rules) | `client/www/lib/intern/sidekick-rules.md` |
 | `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md`, which is deleted (`REMOVED_SITE_PATHS`): an upstream change to it is moved there and then fails the removed-paths check; `git rm` it |
 | `client/www/data/tutorial-snippets/todos-update-delete-instant.tsx` | `client/www/data/tutorial-snippets/todos-update-delete-sidekick.tsx` |
+| `client/www/app/docs/instaql/`, `client/www/app/docs/instaml/` (routes `/docs/instaql`, `/docs/instaml` and their `.md` variants) | `client/www/app/docs/sideql/`, `client/www/app/docs/sideml/` (routes `/docs/sideql`, `/docs/sideml`; no redirect from the old routes, which return 404; see "SideQL rename") |
+| `client/www/public/img/docs/instaql-*`, `client/www/public/img/docs/instaml-*` (`instaml-due-date.png`, `instaql-data-intellisense.png`, `instaql-todos-goals-autocomplete.png`) | the same with `sideql-`, `sideml-` (`match` rule; "sideql-word" renames the links in the pages) |
+| `client/packages/core/src/{instaql.ts,instaml.ts,instatx.ts,model/instaqlResult.js}`, `client/packages/core/__tests__/src/{instaql.test.ts,instaql.bench.ts,instaqlInference.test.ts,instaml.test.ts}` | the same with `sideql`, `sideml`, `sidetx` (`sideql.ts`, `sidetx.ts`, `model/sideqlResult.js`, `sideqlInference.test.ts`, ...; see "SideQL rename") |
 | `client/sandbox/react-nextjs/app/api/{chat-instant,chat-instant-stream}/` | `client/sandbox/react-nextjs/app/api/{chat-sidekick,chat-sidekick-stream}/` (the routes are renamed only inside the sandbox app, `refsIn`; its `api/instant` route handler moves like the starters', below) |
 | `server/resources/migrations/58_instant_oauth_provider.{up,down}.sql` | `server/resources/migrations/58_sidekick_oauth_provider.{up,down}.sql` (contents unchanged; golang-migrate records only the version) |
 | `server/src/instant/`, `server/test/instant/`, `server/src/java/instant/` | `server/src/sidekick/`, `server/test/sidekick/`, `server/src/java/sidekick/` (see "Server namespaces: `sidekick.*`") |
+| `server/src/instant/{db/instaql,db/instaql_topic,util/instaql}.clj`, `server/test/instant/db/{instaql,instaql_topic}_test.clj`, and any file under `server/` named after the query or transaction language | `server/src/sidekick/{db/sideql,db/sideql_topic,util/sideql}.clj`, `server/test/sidekick/db/{sideql,sideql_topic}_test.clj` (`match` rule; see "SideQL rename") |
 | `instant.schema.*`, `instant.perms.*`, `instant.config.*`, `instant.email.*` anywhere under `client/` and `examples/` | `sidekick.schema.*`, `sidekick.perms.*`, `sidekick.config.*`, `sidekick.email.*` in the same directory |
 | a file named after an SDK identifier anywhere under `client/` (not `client/www/public/`) and `examples/` (`InstantError.ts`, `getUserFromInstantCookie.ts`, `instantConfig.ts`, `InstantProvider.tsx`) | the same name with `Sidekick`/`sidekick` (`SidekickError.ts`, ...) in the same directory (`match` rule) |
 | `.../api/instant/` and `.../api/instant.ts` under `client/` and `examples/` (the starters' route handler) | `.../api/sidekick/`, `.../api/sidekick.ts` (`match` rule) |
@@ -1041,6 +1045,7 @@ those; upstream's names are not read anywhere:
 | error `Instant Signature did not validate` | `Sidekick Signature did not validate` | `@sidekickdb/webhooks` (`validate`, also compared in the same file) | receivers that match on the message |
 | `/dash` response key `instant_config_app_id` | `sidekick_config_app_id` | `server/src/sidekick/dash/routes.clj` (`dash-get`) | dashboard (`client/www/lib/configApp.ts`, deployment settings page) |
 | sender-verification response key `instant` (this server's own verification of a custom sender) | `server` | `server/src/sidekick/dash/routes.clj` (`sender-verification-get`) | dashboard (`client/www/lib/senderVerification.ts`, `components/dash/auth/Email.tsx`), CLI (`src/lib/email.ts`, `auth email status`, `auth email verify`) |
+| `refresh-ok` computation keys `instaql-query`, `instaql-query-hash`, `instaql-result`, `instaql-topic?` | `sideql-query`, `sideql-query-hash`, `sideql-result`, `sideql-topic?` | `server/src/sidekick/reactive/session.clj` (`recompute-instaql-query!`) | core (`Reactor.js`), admin (`subscribe.ts`), `server/src/sidekick/flags_impl.clj` (the server's own client of its config app) |
 
 `@sidekickdb/webhooks` pins no signing key for upstream's hosted server
 (`knownKeys` keeps only the `http://localhost:8888` development key); every
@@ -1052,6 +1057,15 @@ docstring of `util/posthog.clj` and, in `.clj` files under `server/src/` and
 `server/test/`, the session keys, and the two response keys above
 (`config-app-key`, `sender-verification-key`; `sender-verification-schema`
 renames the CLI's schema field in `client/packages/cli/src/lib/email.ts`).
+The `sideql-wire-*` rules rename the computation keys in the clients; in
+`server/`, where the server builds and reads them (`session.clj`,
+`flags_impl.clj`), `sideql-names` renames them with every other spelling
+(step 3 of "SideQL rename"). Nothing reads the old keys: a
+client of an earlier release against this server, or a client of this release
+against an earlier server, gets the first result of each query (`add-query-ok`
+is unchanged) but no updates after it. Core throws a `TypeError` (`Cannot
+read properties of undefined (reading 'forEach')`) on every `refresh-ok`, and
+the admin SDK's `subscribeQuery` delivers `{type: 'ok', data: undefined}`.
 `check.mjs` fails on a client session key under upstream's name and on one
 that disappears. `sidekick-cli auth email status --json` prints the
 sender-verification response as it is, so a script that read
@@ -2347,9 +2361,9 @@ and `instant-verified-sender?` (`server-verified?`, `server-verified-sender?`),
 `instant-error` names (`sidekick-...`), the
 aliases `instant-s3`, `instant-app-members` and `instant-org-members`, and the
 CEL names the server builds itself: the `DataKey` field `instant-attr`
-(`checked-attr`) in `server/src/sidekick/db/cel.clj` and the InstaQL topic
+(`checked-attr`) in `server/src/sidekick/db/cel.clj` and the SideQL topic
 function `instant_date_eq` / `_instant_date_eq_dyn_int`
-(`sidekick_date_eq`) in `server/src/sidekick/db/instaql_topic.clj`, which only
+(`sidekick_date_eq`) in `server/src/sidekick/db/sideql_topic.clj`, which only
 that file's compiler declares (user rules are compiled without it) and whose
 programs live in memory. The wire rule `config-app-key` renames the `/dash`
 response key `instant_config_app_id` to `sidekick_config_app_id` on both
@@ -2592,20 +2606,71 @@ the old names stop working in the release that renames them, which ships the
 server, the dashboard and the client packages together and follows
 SidekickDB's first release. The docs pages move from `/docs/instaql` and
 `/docs/instaml` to `/docs/sideql` and `/docs/sideml` with no redirect: the
-old URLs return 404. Nothing is stored under these names (the server's
-`:instaql-query/*` attributes live in the in-memory reactive store), so no
-data migration is needed.
+old URLs return 404. Nothing is stored under these names but one toggle in
+the config app (step 3; the server's `:instaql-query/*` attributes live in
+the in-memory reactive store), so no data migration is needed.
 
 The rename lands in five steps:
 
 1. The derived-name check (below), with nothing renamed yet.
 2. The wire fields of query results (`instaql-query`, `instaql-result`),
-   server and clients together.
-3. The server: namespaces, files, span names and error text.
+   server and clients together. Done: the `sideql-wire-*` rules in
+   `scripts/upstream/rename.mjs` (see "Wire identifiers" under "JS package
+   rename").
+3. The server: namespaces, files, span names and error text. Done: the
+   `sideql-names` rule in `SERVER_TEXT_RULES` renames every spelling in
+   `server/` (namespaces, functions and locals, the reactive store's
+   `:sideql-query/*` attributes, span, transaction and trace attribute
+   names, comments, the docs link to `/docs/sideml`; `sideql-article-server`
+   before it turns "an instaql query" into "a sideql query"), and a `match`
+   rule in `PATH_RENAMES` moves the files named after the language (not an
+   applied migration's). The stored
+   toggle `instaql-topic-compiler` is read only as `sideql-topic-compiler`:
+   an old row in the config app is ignored and the compiler keeps its
+   default, on. Operators' dashboards and alerts keyed on an old span,
+   transaction or attribute name stop matching (list below).
 4. The client packages, the exported SDK types, the CLI, the starters and the
-   sandbox.
+   sandbox. Done: `SIDEQL_CLIENT_RULES` in `scripts/upstream/rename.mjs`
+   (see "Step 4: the client tree" below).
 5. The docs pages and their URLs, the docs links, and the check's last
-   allowances.
+   allowances. Done: the pages move to `/docs/sideql` and `/docs/sideml`
+   and the images named after the languages to `sideql-*` and `sideml-*`
+   (`PATH_RENAMES`, "Moved paths" under "JS package rename"), with no
+   redirect from the old routes; `SIDEQL_CLIENT_RULES` also run in the docs
+   and product pages, the docs navigation, the site's tests and the README;
+   the docs heading of the allowlist is empty.
+
+The rename is complete: outside `UPSTREAM.md` and `scripts/upstream/`, the
+tree has none of these names, in any letter case, in a path or a line.
+
+Upgrade notes for step 5: the docs moved, and the old URLs return 404
+(there is no redirect):
+
+| Upstream | SidekickDB |
+|---|---|
+| `/docs/instaql`, `/docs/instaql.md` | `/docs/sideql`, `/docs/sideql.md` (anchors kept, for example `#select-fields`) |
+| `/docs/instaml`, `/docs/instaml.md` | `/docs/sideml`, `/docs/sideml.md` (anchors kept, for example `#batching-transactions`) |
+
+Upgrade notes for step 3 (`self-hosting/UPGRADE.md` names only the new
+names, since the derived-name check allows the old ones only here): "if you
+set the toggle `instaql-topic-compiler` in the config app, set
+`sideql-topic-compiler` instead; an old row is ignored and the compiler
+returns to its default, on", and update alerts and dashboards on these names:
+
+| Kind | Upstream | SidekickDB |
+|---|---|---|
+| span | `instaql/query-nested`, `instaql/get-eid-check-result!`, `instaql/preload-entity-maps`, `instaql/get-rule-wheres`, `instaql/get-all-where-clauses`, `instaql/rule-where-exception`, `instaql/permissioned-query`, `instaql/map-permissioned-node` | `sideql/...` with the same suffix |
+| span | `instaql-topic/runtime-error`, `instaql-query-reactive!`, `compile-instaql-topic-ex`, `instaql-topic-should-remove-query?-error` | `sideql-topic/runtime-error`, `sideql-query-reactive!`, `compile-sideql-topic-ex`, `sideql-topic-should-remove-query?-error` |
+| store transaction | `store/bump-instaql-version!`, `store/set-instaql-topic!`, `store/add-instaql-query!` | `store/bump-sideql-version!`, `store/set-sideql-topic!`, `store/add-sideql-query!` |
+| trace attribute | `instaql-query` (on `instaql-query-reactive!`, `handle-refresh/query-removed-after-timeouts`, `handle-refresh/spam`); `instaql-query-hash`, `instaql-query-normalized`, `instaql-topic?` (on `handle-refresh/spam`) | `sideql-query`, `sideql-query-hash`, `sideql-query-normalized`, `sideql-topic?` |
+| I/O warning context | `instaql/entity-map` | `sideql/entity-map` |
+| CEL source name | `<instaql-topic>` | `<sideql-topic>` |
+| debug field of a refresh error's `original-event` (sent to the client, read by none) | `instaql-queries` | `sideql-queries` |
+| docs link in the hint of the error for too many parameters in a transaction or query (`server/src/sidekick/util/exception.clj`, `doc-urls`) | `/docs/instaml#batching-transactions` | `/docs/sideml#batching-transactions` (the old page returns 404, see step 5) |
+| namespace-qualified spec names in the text of a query validation error (from `server/src/sidekick/db/sideql.clj`) | `instant.db.instaql/...` (`sidekick.db.instaql/...` in earlier SidekickDB releases) | `sidekick.db.sideql/...` |
+
+The logging exporter's list of span names (`server/src/sidekick/util/logging_exporter.clj`)
+follows the spans.
 
 Upstream keeps these names, so each of steps 2 to 5 adds its rules to
 `scripts/upstream/rename.mjs` (and its file moves to `PATH_RENAMES`) in the
@@ -2619,10 +2684,51 @@ globs only (it never spells a name), one heading per step; each step deletes
 its entries once they cover nothing, until only `UPSTREAM.md` and
 `scripts/upstream/` (history and the sync tooling) are left.
 
+Steps 4 and 5: the client tree and the docs. `SIDEQL_CLIENT_RULES` run in
+`client/packages/`, `client/sandbox/`, `client/www/lib/`,
+`client/www/components/`, `client/www/pages/`, `client/dev-llm-rules.md`,
+`examples/` and `scripts/bench/` (step 4), and in `client/www/app/`,
+`client/www/data/`, `client/www/__tests__/` and `README.md` (step 5)
+(`inSideqlScope`); `server/` is step 3's:
+
+| Rule | Renames |
+|---|---|
+| `sideql-identifier` | the exported types listed in `SIDEQL_IDENTIFIERS` (table below); another `InstaQL...` or `InstaML...` type is left and reported as a `sideql-name` leftover: add it to the list and to the table |
+| `sideql-article` | "an InstaQL ..." to "a SideQL ..." |
+| `sideql-word` | every other spelling, also inside a longer name: `InstaQL`, `InstaML`, `instaql`, `Instaql` (`opToInstaqlOp`), `instaml`, `instatx`, `InstaReddit`, the module names (`./instaql.ts`, `instatx.d.ts`, which the dashboard's editor loads by name), the docs links (`/docs/instaql`, `/docs/instaml.md`, anchors kept) and the CLI, MCP and dashboard wording ("SideQL query") |
+
+Core's modules and their tests move (`PATH_RENAMES`, see "Moved paths" under
+"JS package rename"). The exported types of the published packages, old and
+new (every other exported name is unchanged; no alias keeps the old names):
+
+| Upstream | SidekickDB | Exported from |
+|---|---|---|
+| `InstaQLEntity` | `SideQLEntity` | core, admin, react, react-native, solidjs, svelte, vue |
+| `InstaQLEntitySubquery` | `SideQLEntitySubquery` | core, admin, react, react-native, solidjs, svelte, vue |
+| `InstaQLResult` | `SideQLResult` | core, admin, react, react-native, solidjs, svelte, vue |
+| `InstaQLFields` | `SideQLFields` | core, admin, react, solidjs, svelte, vue |
+| `InstaQLParams` | `SideQLParams` | core, admin, react, solidjs, svelte, vue |
+| `InstaQLResponse` | `SideQLResponse` | core, admin |
+| `InstaQLLifecycleState` | `SideQLLifecycleState` | core |
+| `InstaQLOptions` | `SideQLOptions` | core |
+| `InstaQLQueryEntityResult` | `SideQLQueryEntityResult` | core |
+| `InstaQLQueryParams` | `SideQLQueryParams` | core |
+| `InstaQLSubscriptionState` | `SideQLSubscriptionState` | core |
+
+svelte's and vue's `./dist/cli` entry re-exports core and carries the same
+core names. The other names in `SIDEQL_IDENTIFIERS` (`InstaQLQueryResult`,
+`InstaQLQuerySubqueryParams`, `InstaQLQueryEntityLinksResult`,
+`InstaQLEntitySubqueryResult`, `InstaQLSubqueryParams`) are internal to core;
+`InstaMLCode` and `InstaMLDemo` are in upstream's about page, which SidekickDB
+deleted, so a sync renames them quietly.
+
 **Resolving:** names need nothing once their step is done: the normalizer
 renames upstream's side. A spelling the rules do not cover (a new identifier
-upstream adds) is reported by the check after the merge: add a rule to
-`rename.mjs` and normalize again; do not add an entry to the allowlist.
+upstream adds, another letter case such as `INSTAQL` or `InstaTx`, a file
+outside the rules' paths) is reported as a `sideql-spelling` leftover, also
+in `server/`, `self-hosting/` and `.github/`, and by the derived-name check:
+add a rule to `rename.mjs` and normalize again; do not add an entry to the
+allowlist.
 
 ### Upstream sync tooling
 

@@ -10,7 +10,7 @@ import {
   weakHash,
 } from './index.ts';
 import * as s from './store.js';
-import instaql from './instaql.js';
+import sideql from './sideql.js';
 import { RuleParams } from './schemaTypes.ts';
 import { createLinkIndex } from './utils/linkIndex.ts';
 
@@ -290,7 +290,7 @@ export class FrameworkClient {
       enableCardinalityInference,
       this.params.db._reactor.config.useDateObjects || false,
     );
-    const resp = instaql(
+    const resp = sideql(
       {
         store: store,
         attrsStore: attrsStore,

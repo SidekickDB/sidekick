@@ -1,5 +1,5 @@
 (ns sidekick.db.query-circuit-breaker
-  "Stops re-running instaql queries that keep hitting the statement timeout.
+  "Stops re-running sideql queries that keep hitting the statement timeout.
 
    Each (app-id, query-hash) pair has a breaker. After `failure-threshold`
    timeouts within `window-ms` the breaker opens and the query fails fast with
