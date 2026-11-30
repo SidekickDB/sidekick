@@ -2787,6 +2787,10 @@ test("SideQL names in server/: every spelling, files, toggle, spans", () => {
     renamePath("server/src/instant/db/cel.clj"),
     "server/src/sidekick/db/cel.clj",
   );
+  // An applied migration keeps its file name.
+  const migration = `server/resources/migrations/99_${"insta"}ql_x.up.sql`;
+  assert.equal(renamePath(migration), migration);
+  assert.equal(movedFrom(migration), null);
 });
 
 test("path rule: migration 58's file names", () => {

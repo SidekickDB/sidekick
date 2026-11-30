@@ -185,8 +185,9 @@ export const PATH_RENAMES = [
     // SideQL rename, step 3: the server's files named after the query
     // language (db/instaql.clj, db/instaql_topic.clj, util/instaql.clj and
     // their tests); "sideql-names" renames the namespaces and the
-    // references to the files.
-    match: /^(server\/(?:.*\/)?[^/]*?)insta(ql|ml|tx)(?=[^/]*$)/,
+    // references to the files. Not an applied migration's file: its name
+    // is part of what golang-migrate applied.
+    match: /^(server\/(?!resources\/migrations\/)(?:.*\/)?[^/]*?)insta(ql|ml|tx)(?=[^/]*$)/,
     to: "$1side$2",
     refs: [],
   },
