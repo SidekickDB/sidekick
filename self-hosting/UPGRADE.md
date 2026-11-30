@@ -96,6 +96,10 @@ need them: start with [README.md](README.md).
   such a type to the name with the `SideQL` prefix; TypeScript reports every
   one still to rename. The CLI's `query` command, the MCP server's tools and
   the dashboard's query inspector say "SideQL query".
+- The docs pages on reading and writing data moved to `/docs/sideql` and
+  `/docs/sideml` (also as `.md`, anchors kept). Their old addresses return
+  404, with no redirect: update links and bookmarks to them. The old and new
+  addresses are in [UPSTREAM.md](../UPSTREAM.md#sideql-rename).
 - The query language is now called SideQL on the server too. If you set the
   topic compiler toggle in the config app under its old name, set
   `sideql-topic-compiler` instead; a row under the old name is ignored and

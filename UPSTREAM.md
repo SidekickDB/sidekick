@@ -894,6 +894,8 @@ a directory prefix or one file):
 | `client/www/lib/intern/instant-rules.md` (the agent rules) | `client/www/lib/intern/sidekick-rules.md` |
 | `client/sandbox/task-tracker/instant-rules.md` | `client/sandbox/task-tracker/sidekick-rules.md`, which is deleted (`REMOVED_SITE_PATHS`): an upstream change to it is moved there and then fails the removed-paths check; `git rm` it |
 | `client/www/data/tutorial-snippets/todos-update-delete-instant.tsx` | `client/www/data/tutorial-snippets/todos-update-delete-sidekick.tsx` |
+| `client/www/app/docs/instaql/`, `client/www/app/docs/instaml/` (routes `/docs/instaql`, `/docs/instaml` and their `.md` variants) | `client/www/app/docs/sideql/`, `client/www/app/docs/sideml/` (routes `/docs/sideql`, `/docs/sideml`; no redirect from the old routes, which return 404; see "SideQL rename") |
+| `client/www/public/img/docs/instaql-*`, `client/www/public/img/docs/instaml-*` (`instaml-due-date.png`, `instaql-data-intellisense.png`, `instaql-todos-goals-autocomplete.png`) | the same with `sideql-`, `sideml-` (`match` rule; "sideql-word" renames the links in the pages) |
 | `client/packages/core/src/{instaql.ts,instaml.ts,instatx.ts,model/instaqlResult.js}`, `client/packages/core/__tests__/src/{instaql.test.ts,instaql.bench.ts,instaqlInference.test.ts,instaml.test.ts}` | the same with `sideql`, `sideml`, `sidetx` (`sideql.ts`, `sidetx.ts`, `model/sideqlResult.js`, `sideqlInference.test.ts`, ...; see "SideQL rename") |
 | `client/sandbox/react-nextjs/app/api/{chat-instant,chat-instant-stream}/` | `client/sandbox/react-nextjs/app/api/{chat-sidekick,chat-sidekick-stream}/` (the routes are renamed only inside the sandbox app, `refsIn`; its `api/instant` route handler moves like the starters', below) |
 | `server/resources/migrations/58_instant_oauth_provider.{up,down}.sql` | `server/resources/migrations/58_sidekick_oauth_provider.{up,down}.sql` (contents unchanged; golang-migrate records only the version) |
@@ -2612,8 +2614,10 @@ The rename lands in five steps:
    `sideql-names` rule in `SERVER_TEXT_RULES` renames every spelling in
    `server/` (namespaces, functions and locals, the reactive store's
    `:sideql-query/*` attributes, span, transaction and trace attribute
-   names, comments, the docs link to `/docs/sideml`), and a `match` rule in
-   `PATH_RENAMES` moves the files named after the language. The stored
+   names, comments, the docs link to `/docs/sideml`; `sideql-article-server`
+   before it turns "an instaql query" into "a sideql query"), and a `match`
+   rule in `PATH_RENAMES` moves the files named after the language (not an
+   applied migration's). The stored
    toggle `instaql-topic-compiler` is read only as `sideql-topic-compiler`:
    an old row in the config app is ignored and the compiler keeps its
    default, on. Operators' dashboards and alerts keyed on an old span,
@@ -2622,7 +2626,23 @@ The rename lands in five steps:
    sandbox. Done: `SIDEQL_CLIENT_RULES` in `scripts/upstream/rename.mjs`
    (see "Step 4: the client tree" below).
 5. The docs pages and their URLs, the docs links, and the check's last
-   allowances.
+   allowances. Done: the pages move to `/docs/sideql` and `/docs/sideml`
+   and the images named after the languages to `sideql-*` and `sideml-*`
+   (`PATH_RENAMES`, "Moved paths" under "JS package rename"), with no
+   redirect from the old routes; `SIDEQL_CLIENT_RULES` also run in the docs
+   and product pages, the docs navigation, the site's tests and the README;
+   the docs heading of the allowlist is empty.
+
+The rename is complete: outside `UPSTREAM.md` and `scripts/upstream/`, the
+tree has none of these names, in any letter case, in a path or a line.
+
+Upgrade notes for step 5: the docs moved, and the old URLs return 404
+(there is no redirect):
+
+| Upstream | SidekickDB |
+|---|---|
+| `/docs/instaql`, `/docs/instaql.md` | `/docs/sideql`, `/docs/sideql.md` (anchors kept, for example `#select-fields`) |
+| `/docs/instaml`, `/docs/instaml.md` | `/docs/sideml`, `/docs/sideml.md` (anchors kept, for example `#batching-transactions`) |
 
 Upgrade notes for step 3 (`self-hosting/UPGRADE.md` names only the new
 names, since the derived-name check allows the old ones only here): "if you
@@ -2657,11 +2677,12 @@ globs only (it never spells a name), one heading per step; each step deletes
 its entries once they cover nothing, until only `UPSTREAM.md` and
 `scripts/upstream/` (history and the sync tooling) are left.
 
-Step 4: the client tree. `SIDEQL_CLIENT_RULES` run in `client/packages/`,
-`client/sandbox/`, `client/www/lib/`, `client/www/components/`,
-`client/www/pages/`, `client/dev-llm-rules.md`, `examples/` and
-`scripts/bench/` (`inSideqlClientScope`); `server/` and the docs pages are
-steps 3 and 5:
+Steps 4 and 5: the client tree and the docs. `SIDEQL_CLIENT_RULES` run in
+`client/packages/`, `client/sandbox/`, `client/www/lib/`,
+`client/www/components/`, `client/www/pages/`, `client/dev-llm-rules.md`,
+`examples/` and `scripts/bench/` (step 4), and in `client/www/app/`,
+`client/www/data/`, `client/www/__tests__/` and `README.md` (step 5)
+(`inSideqlScope`); `server/` is step 3's:
 
 | Rule | Renames |
 |---|---|

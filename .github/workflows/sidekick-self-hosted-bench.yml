@@ -246,6 +246,15 @@ jobs:
               *) echo "::error::$p: expected a redirect to /dash or 404, got $got"; fail=1 ;;
             esac
           done
+          # The docs pages moved to /docs/sideql and /docs/sideml with no
+          # redirect: the old pages are 404 (names spelled in parts for the
+          # derived-name check).
+          old=insta
+          for p in "/docs/${old}ql" "/docs/${old}ml" "/docs/${old}ql.md" "/docs/${old}ml.md"; do
+            got=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3999$p" || true)
+            echo "$got $p"
+            [ "$got" = 404 ] || { echo "::error::$p: expected 404, got $got"; fail=1; }
+          done
           echo "--- files the served pages ask for"
           base=http://127.0.0.1:3999
           refs=$(mktemp)

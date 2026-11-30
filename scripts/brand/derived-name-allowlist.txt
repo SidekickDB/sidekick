@@ -23,10 +23,5 @@ text | scripts/upstream/** | - | permanent | the sync tooling names upstream's s
 # No entries left: the client tree is renamed.
 
 ## docs: card "SideQL rename 5/5: docs pages and URLs (no redirect), docs links, final gate"
-path | client/www/app/** | - | docs | the docs pages' directories
-text | client/www/app/** | - | docs | docs pages and links
-text | client/www/data/** | - | docs | the docs navigation
-text | client/www/__tests__/** | - | docs | the docs tests
-path | client/www/public/** | - | docs | docs images
-text | README.md | - | docs | links to the docs pages
-text | .github/** | - | docs | the benchmark's docs page checks
+# No entries left: the docs pages, their links and the check's last
+# allowances are renamed.
