@@ -2793,6 +2793,21 @@ test("SideQL names in server/: every spelling, files, toggle, spans", () => {
   assert.equal(movedFrom(migration), null);
 });
 
+test("SideQL names in server/: the article before the name", () => {
+  const w = "insta" + "ql";
+  assert.equal(
+    norm(
+      "server/src/instant/reactive/query.clj",
+      `  "Returns the result of an ${w} query while producing book-keeping side\n`,
+    ),
+    '  "Returns the result of a sideql query while producing book-keeping side\n',
+  );
+  assert.equal(
+    norm("server/src/instant/db/cel.clj", `   ;; An ${w} query, a ${w} op, clean ${w}\n`),
+    "   ;; A sideql query, a sideql op, clean sideql\n",
+  );
+});
+
 test("path rule: migration 58's file names", () => {
   for (const d of ["up", "down"])
     assert.equal(

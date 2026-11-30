@@ -730,6 +730,13 @@ export const SERVER_TEXT_RULES = [
       m === "InstantDB" ? "SidekickDB" : m === "Instant" ? "Sidekick" : "sidekick",
   },
   {
+    id: "sideql-article-server",
+    // SideQL rename, step 3: "an instaql query" -> "a sideql query" in
+    // docstrings and comments, before "sideql-names" renames the word.
+    re: /(?<![\w$-])([Aa])n (?=`?[Ii]nsta(?:QL|ML|ql|ml|tx))/g,
+    to: "$1 ",
+  },
+  {
     id: "sideql-names",
     // SideQL rename, step 3: upstream's names for the query and transaction
     // languages, in every spelling and inside longer names: the namespaces

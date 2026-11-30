@@ -704,7 +704,7 @@
 
 (defn- clean-stale-subscriptions-tx-data
   "Should be used in a db.fn/call. Returns transactions.
-   Retracts subscriptions for an older version of an sideql query."
+   Retracts subscriptions for an older version of a sideql query."
   [db sideql-query-lookup-ref version]
   (if-some [query-eid (d/entid db sideql-query-lookup-ref)]
     (keep (fn [datom]

@@ -182,7 +182,7 @@
              (take-while some? (iterate ex-cause e))))))
 
 (defn sideql-query-reactive!
-  "Returns the result of an sideql query while producing book-keeping side
+  "Returns the result of a sideql query while producing book-keeping side
   effects in the store. Refreshes with :skip-unchanged-result? can omit unchanged
   payloads and metadata for an explicitly enabled app/query cohort."
   [store {:keys [session-id app-id attrs skip-unchanged-result?] :as base-ctx} sideql-query return-type inference?]
