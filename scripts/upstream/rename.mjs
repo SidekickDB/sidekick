@@ -264,6 +264,24 @@ export const PATH_RENAMES = [
     from: `client/packages/core/${f}`,
     to: `client/packages/core/${f.replace(/insta(?=ql|ml|tx)/, "side")}`,
   })),
+  // SideQL rename, step 5: the docs pages, whose routes move with them (no
+  // redirect from the old ones), and the docs images named after the
+  // languages ("sideql-word" renames the links in the pages).
+  {
+    from: "client/www/app/docs/instaql/",
+    to: "client/www/app/docs/sideql/",
+    refs: [["/docs/instaql", "/docs/sideql"]],
+  },
+  {
+    from: "client/www/app/docs/instaml/",
+    to: "client/www/app/docs/sideml/",
+    refs: [["/docs/instaml", "/docs/sideml"]],
+  },
+  {
+    match: /^(client\/www\/public\/img\/docs\/)insta(ql|ml)(?=-[^/]*$)/,
+    to: "$1side$2",
+    refs: [],
+  },
   // The server's source, tests and Java package (SERVER_NS_RULES rename the
   // namespaces in them).
   { from: "server/src/instant/", to: "server/src/sidekick/" },
@@ -1623,12 +1641,12 @@ export const BRAND_TEXT_RULES = [
   },
 ];
 
-// SideQL rename, step 4 (UPSTREAM.md, "SideQL rename"): the names of the
-// query and transaction languages and of the example app in the client
-// packages, the sandbox, the dashboard's code, the client agent rules, the
-// starters and the benchmark harness. server/ and the docs pages are steps 3
-// and 5.
-const SIDEQL_CLIENT_PATHS = [
+// SideQL rename, steps 4 and 5 (UPSTREAM.md, "SideQL rename"): the names
+// of the query and transaction languages and of the example app outside
+// server/ (step 3's).
+const SIDEQL_PATHS = [
+  // Step 4: the client packages, the sandbox, the dashboard's code, the
+  // client agent rules, the starters and the benchmark harness.
   "client/packages/",
   "client/sandbox/",
   "client/www/lib/",
@@ -1637,10 +1655,16 @@ const SIDEQL_CLIENT_PATHS = [
   "client/dev-llm-rules.md",
   "examples/",
   "scripts/bench/",
+  // Step 5: the docs pages and product pages, the docs navigation, the
+  // site's tests and the README.
+  "client/www/app/",
+  "client/www/data/",
+  "client/www/__tests__/",
+  "README.md",
 ];
 
-export function inSideqlClientScope(file) {
-  return inList(SIDEQL_CLIENT_PATHS, toPosix(file));
+export function inSideqlScope(file) {
+  return inList(SIDEQL_PATHS, toPosix(file));
 }
 
 // The names "sideql-identifier" renames: every exported type with the name
@@ -1667,13 +1691,13 @@ export const SIDEQL_CLIENT_RULES = [
     // "an InstaQL query" -> "a SideQL query", "an instaql op" -> "a sideql op".
     re: /(?<![\w$])([Aa])n (?=`?[Ii]nsta(?:QL|ML|ql|ml|tx|Reddit))/g,
     to: "$1 ",
-    only: inSideqlClientScope,
+    only: inSideqlScope,
   },
   {
     id: "sideql-identifier",
     re: SIDEQL_IDENTIFIER_RE,
     to: (m) => (SIDEQL_NAMES.has(m) ? `Side${m.slice(5)}` : m),
-    only: inSideqlClientScope,
+    only: inSideqlScope,
   },
   {
     id: "sideql-word",
@@ -1683,7 +1707,7 @@ export const SIDEQL_CLIENT_RULES = [
     // (/docs/instaql, /docs/instaml.md).
     re: /([Ii])nsta(?:(QL|ML)(?![A-Z])|(ql|ml|tx|Reddit))/g,
     to: (_m, i, upper, lower) => `${i === "I" ? "S" : "s"}ide${upper ?? lower}`,
-    only: inSideqlClientScope,
+    only: inSideqlScope,
   },
 ];
 
@@ -2419,7 +2443,7 @@ export function scanLeftovers(file, text) {
     });
   }
   splitLines(text).forEach((line, i) => {
-    if (inSideqlClientScope(file) && SIDEQL_CLIENT_TRIGGER.test(line)) {
+    if (inSideqlScope(file) && SIDEQL_CLIENT_TRIGGER.test(line)) {
       for (const m of line.matchAll(SIDEQL_IDENTIFIER_RE)) {
         if (SIDEQL_NAMES.has(m[0])) continue;
         found.push({

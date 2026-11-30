@@ -2874,14 +2874,10 @@ test("SideQL client: exported types, words, modules and docs links", () => {
   assert.equal(norm("client/packages/core/src/a.ts", words), words);
 });
 
-test("SideQL client: only in step 4's paths", () => {
-  // The docs pages are step 5 (step 3's rules cover the server).
-  for (const file of [
-    "client/www/app/docs/instaql/page.md",
-    "client/www/data/docsNavigation.js",
-    "README.md",
-  ]) {
-    const t = "InstaQLEntity and InstaML, see /docs/instaql\n";
+test("SideQL client: only in the paths of steps 4 and 5", () => {
+  // Outside them (the server is step 3's), the words stay.
+  for (const file of ["client/www/scripts/a.ts", "CONTRIBUTING.md"]) {
+    const t = "InstaQLEntity and InstaML\n";
     assert.equal(normalizeText(file, t).text, t, file);
   }
   for (const file of [
@@ -2945,9 +2941,74 @@ test("SideQL client: core's modules and tests move", () => {
     assert.ok(movedFrom(old), old);
     assert.equal(renamePath(`client/packages/core/${to}`), `client/packages/core/${to}`);
   }
-  // The docs pages are step 5's.
-  assert.equal(
-    renamePath("client/www/app/docs/instaql/page.md"),
-    "client/www/app/docs/instaql/page.md",
-  );
+});
+
+// SideQL rename, step 5: the docs pages, their links and images.
+test("SideQL docs: the pages and images move", () => {
+  const [ql, ml] = ["insta" + "ql", "insta" + "ml"];
+  for (const [from, to] of [
+    [`client/www/app/docs/${ql}/page.md`, "client/www/app/docs/sideql/page.md"],
+    [`client/www/app/docs/${ml}/page.md`, "client/www/app/docs/sideml/page.md"],
+    [
+      `client/www/public/img/docs/${ql}-data-intellisense.png`,
+      "client/www/public/img/docs/sideql-data-intellisense.png",
+    ],
+    [
+      `client/www/public/img/docs/${ml}-due-date.png`,
+      "client/www/public/img/docs/sideml-due-date.png",
+    ],
+  ]) {
+    assert.equal(renamePath(from), to);
+    assert.ok(movedFrom(from), from);
+    assert.equal(renamePath(to), to);
+    assert.equal(movedFrom(to), null);
+  }
+  // Other images and pages stay.
+  for (const f of [
+    "client/www/public/img/docs/devtool-explorer.png",
+    "client/www/app/docs/patterns/page.md",
+  ])
+    assert.equal(renamePath(f), f);
+});
+
+test("SideQL docs: words, types and links in the docs, site and README", () => {
+  const [QL, ML, ql, ml] = ["Insta" + "QL", "Insta" + "ML", "insta" + "ql", "insta" + "ml"];
+  const cases = [
+    [
+      `client/www/app/docs/${ql}/page.md`,
+      `Here's how you can query data with **${QL}.**\nimport { ${QL}Params } from '@sidekickdb/react';\n{% screenshot src="/img/docs/${ql}-data-intellisense.png" /%}\n`,
+      "Here's how you can query data with **SideQL.**\nimport { SideQLParams } from '@sidekickdb/react';\n{% screenshot src=\"/img/docs/sideql-data-intellisense.png\" /%}\n",
+    ],
+    [
+      "client/www/app/docs/http-api/page.md",
+      `run \`POST /admin/query\` with an ${QL} query:\n[here](/docs/${ql}#select-fields), [tx](/docs/${ml}.md)\n`,
+      "run `POST /admin/query` with a SideQL query:\n[here](/docs/sideql#select-fields), [tx](/docs/sideml.md)\n",
+    ],
+    [
+      "client/www/app/product/database/content.tsx",
+      `  { key: 'code', label: '${ML}' },\n`,
+      "  { key: 'code', label: 'SideML' },\n",
+    ],
+    [
+      "client/www/data/docsNavigation.js",
+      `      { title: 'Reading data', href: '/docs/${ql}' },\n`,
+      "      { title: 'Reading data', href: '/docs/sideql' },\n",
+    ],
+    ["client/www/__tests__/a.test.ts", `  '/docs/${ql}.md',\n`, "  '/docs/sideql.md',\n"],
+    [
+      "README.md",
+      `[${QL}](https://sidekickdb.co/docs/${ql})\n`,
+      "[SideQL](https://sidekickdb.co/docs/sideql)\n",
+    ],
+    // An excluded directory gets the moved routes (path references).
+    [
+      ".github/workflows/a.yml",
+      `for p in /docs /docs/${ql} /docs/${ql}.md /docs/${ml}; do\n`,
+      "for p in /docs /docs/sideql /docs/sideql.md /docs/sideml; do\n",
+    ],
+  ];
+  for (const [file, before, after] of cases) {
+    assert.equal(norm(file, before), after, file);
+    assert.equal(norm(file, after), after, file);
+  }
 });
