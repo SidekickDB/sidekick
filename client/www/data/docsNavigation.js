@@ -70,8 +70,8 @@ module.exports = [
     links: [
       { title: 'Init', href: '/docs/init', prevHref: '/docs' },
       { title: 'Modeling data', href: '/docs/modeling-data' },
-      { title: 'Writing data', href: '/docs/instaml' },
-      { title: 'Reading data', href: '/docs/instaql' },
+      { title: 'Writing data', href: '/docs/sideml' },
+      { title: 'Reading data', href: '/docs/sideql' },
       { title: 'Infinite Queries', href: '/docs/infinite-queries' },
       { title: 'SidekickDB on the backend', href: '/docs/backend' },
       { title: 'Patterns', href: '/docs/patterns' },

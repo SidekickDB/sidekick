@@ -396,7 +396,7 @@ const db = init({
 });
 ```
 
-When you do this, all [queries](/docs/instaql) and [transactions](/docs/instaml) will come with typesafety out of the box.
+When you do this, all [queries](/docs/sideql) and [transactions](/docs/sideml) will come with typesafety out of the box.
 
 {% callout %}
 

@@ -83,11 +83,11 @@ And then replace the contents of `app/page.tsx` with the following code.
 ```javascript {% showCopy=true %}
 'use client';
 
-import { init, InstaQLEntity } from '@sidekickdb/react';
+import { init, SideQLEntity } from '@sidekickdb/react';
 import schema, { AppSchema } from '../sidekick.schema';
 import React from 'react';
 
-type SidekickFile = InstaQLEntity<AppSchema, '$files'>
+type SidekickFile = SideQLEntity<AppSchema, '$files'>
 
 const APP_ID = process.env.NEXT_PUBLIC_SIDEKICK_APP_ID;
 

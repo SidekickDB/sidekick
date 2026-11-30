@@ -219,7 +219,7 @@ jobs:
             curl -fsS -o /dev/null http://127.0.0.1:3999/dash && break
             sleep 1
           done
-          for p in /dash /logout /_devtool /docs /docs/instaql /docs/instaql.md \
+          for p in /dash /logout /_devtool /docs /docs/sideql /docs/sideql.md \
             /docs/create-sidekick-app \
             /docs.md /llms.txt /llms-full.txt /docs/auth/magic-codes.md \
             /docs/self-hosting/vps.md /llm-rules/AGENTS.md /intern /intern/storage \
@@ -249,7 +249,7 @@ jobs:
           echo "--- files the served pages ask for"
           base=http://127.0.0.1:3999
           refs=$(mktemp)
-          for page in /docs /docs/instaql /dash /intern /platform/oauth/start; do
+          for page in /docs /docs/sideql /dash /intern /platform/oauth/start; do
             html=$(curl -s -w '\n%{http_code}' "$base$page" || true)
             code=$(printf '%s' "$html" | tail -n1)
             if [ "$code" != 200 ]; then

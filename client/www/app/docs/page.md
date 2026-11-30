@@ -131,9 +131,9 @@ Replace the content of `src/app/page.tsx` with the following:
 
 import schema from "@/sidekick.schema";
 import { db } from "@/lib/db";
-import { id, i, init, InstaQLEntity } from "@sidekickdb/react";
+import { id, i, init, SideQLEntity } from "@sidekickdb/react";
 
-type Todo = InstaQLEntity<typeof schema, "todos", {}, undefined, true>;
+type Todo = SideQLEntity<typeof schema, "todos", {}, undefined, true>;
 
 function App() {
   // Read Data

@@ -31,11 +31,11 @@ This will prevent any new attributes from being created.
 ## Attribute level permissions
 
 When you query a namespace, it will return all the attributes for an entity.
-You can use the [`fields`](/docs/instaql#select-fields) clause to restrict which attributes
+You can use the [`fields`](/docs/sideql#select-fields) clause to restrict which attributes
 are returned from the server, but this will not prevent a client from doing
 another query to get the full entity.
 
-You can set special permission rules for [`fields`](/docs/instaql#select-fields) to make sure only certain attributes
+You can set special permission rules for [`fields`](/docs/sideql#select-fields) to make sure only certain attributes
 are visible to certain users.
 
 ## Find entities with no links.

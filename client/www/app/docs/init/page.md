@@ -23,7 +23,7 @@ function App() {
 }
 ```
 
-With that, you can use `db` to [write data](/docs/instaml), [make queries](/docs/instaql), [handle auth](/docs/auth), and more!
+With that, you can use `db` to [write data](/docs/sideml), [make queries](/docs/sideql), [handle auth](/docs/auth), and more!
 
 ## Typesafety
 

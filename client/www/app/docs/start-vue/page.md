@@ -117,11 +117,11 @@ Replace the content of `src/App.vue` with the following:
 ```vue {% showCopy=true %}
 <script setup lang="ts">
 import { ref } from 'vue';
-import { id, type InstaQLEntity } from '@sidekickdb/vue';
+import { id, type SideQLEntity } from '@sidekickdb/vue';
 import { db } from './lib/db';
 import type { AppSchema } from './sidekick.schema';
 
-type Todo = InstaQLEntity<AppSchema, 'todos'>;
+type Todo = SideQLEntity<AppSchema, 'todos'>;
 
 const { isLoading, error, data } = db.useQuery({ todos: {} });
 
@@ -272,7 +272,7 @@ function deleteTodo(todoId: string) {
 </script>
 ```
 
-To learn more, see our [writing data](/docs/instaml) docs.
+To learn more, see our [writing data](/docs/sideml) docs.
 
 ## Auth
 

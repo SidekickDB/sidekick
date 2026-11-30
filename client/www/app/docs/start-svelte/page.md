@@ -125,11 +125,11 @@ Replace the content of `src/routes/+page.svelte` with the following:
 
 ```svelte {% showCopy=true %}
 <script lang="ts">
-  import { id, type InstaQLEntity } from '@sidekickdb/svelte';
+  import { id, type SideQLEntity } from '@sidekickdb/svelte';
   import { db } from '$lib/db';
   import type { AppSchema } from '../sidekick.schema';
 
-  type Todo = InstaQLEntity<AppSchema, 'todos'>;
+  type Todo = SideQLEntity<AppSchema, 'todos'>;
 
   const query = db.useQuery({ todos: {} });
 
@@ -296,7 +296,7 @@ Transactions in Svelte work the same way they do in React via `db.transact`:
 </script>
 ```
 
-To learn more, see our [writing data](/docs/instaml) docs.
+To learn more, see our [writing data](/docs/sideml) docs.
 
 ## Auth
 

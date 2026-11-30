@@ -2,10 +2,10 @@
 nextjs:
   metadata:
     title: 'Writing data'
-    description: 'How to write data with SidekickDB using InstaML.'
+    description: 'How to write data with SidekickDB using SideML.'
 ---
 
-SidekickDB uses a **Firebase-inspired** interface for mutations. We call our mutation language **InstaML**.
+SidekickDB uses a **Firebase-inspired** interface for mutations. We call our mutation language **SideML**.
 
 ## Creating data
 
@@ -300,7 +300,7 @@ const _schema = i.schema({
 
 SidekickDB will enforce that `todos.dueDate` values are actually dates, and you'll get some nice IntelliSense to boot:
 
-{% screenshot src="/img/docs/instaml-due-date.png" /%}
+{% screenshot src="/img/docs/sideml-due-date.png" /%}
 
 SidekickDB also comes with a few utility types, which can help you write abstractions over `transact`. For example, say you wanted to write a custom `update` function:
 

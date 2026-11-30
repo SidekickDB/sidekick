@@ -110,7 +110,7 @@ This will generate new `sidekick.schema.ts` and `sidekick.perms.ts` files, based
 
 ## Query
 
-You can run InstaQL queries against your app directly from the terminal:
+You can run SideQL queries against your app directly from the terminal:
 
 ```shell {% showCopy=true %}
 npx @sidekickdb/cli@latest query '{ posts: { comments: {} } }'

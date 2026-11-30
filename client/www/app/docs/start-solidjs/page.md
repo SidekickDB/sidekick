@@ -115,12 +115,12 @@ Replace the content of `src/App.tsx` with the following:
 {% file label="src/App.tsx" /%}
 
 ```typescript {% showCopy=true %}
-import { id, type InstaQLEntity } from "@sidekickdb/solidjs";
+import { id, type SideQLEntity } from "@sidekickdb/solidjs";
 import { createSignal, For, Show, type Component } from "solid-js";
 import { db } from "./lib/db";
 import type { AppSchema } from "./sidekick.schema";
 
-type Todo = InstaQLEntity<AppSchema, "todos">;
+type Todo = SideQLEntity<AppSchema, "todos">;
 
 const App: Component = () => {
   const state = db.useQuery({ todos: {} });
@@ -332,4 +332,4 @@ const TodoCount = () => {
 }
 ```
 
-Transactions in Solid work the same way they do in React via `db.transact`. To learn more, see our [writing data](/docs/instaml) docs.
+Transactions in Solid work the same way they do in React via `db.transact`. To learn more, see our [writing data](/docs/sideml) docs.
