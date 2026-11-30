@@ -12,5 +12,5 @@ export default {
     "@ai-sdk/*, @types/node, prettier) unless upstream's are newer and compatible, the quote style and named " +
     "export that backendConfig.ts writes, and the lint, type and Prettier fixes in ai-chat and vercel-ai-sdk. " +
     "Keep SidekickDB's vite, @vitejs/plugin-react and @tanstack/devtools-vite ranges in the TanStack starters " +
-    "unless upstream's are newer.",
+    "unless upstream's are newer, and their exact nitro version instead of upstream's nitro-nightly.",
 };
