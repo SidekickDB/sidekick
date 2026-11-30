@@ -60,7 +60,8 @@ test("fetches only that commit, only from this repository", () => {
   const fetches = steps.filter(([c, a]) => c === "git" && a[0] === "fetch");
   assert.equal(fetches.length, 1);
   assert.deepEqual(fetches[0][1].slice(-2), ["origin", SHA]);
-  assert.ok(!JSON.stringify(steps).toLowerCase().includes("instantdb"));
+  const urls = steps.flatMap(([, a]) => a).filter((x) => /:\/\/|^git@/.test(x));
+  assert.deepEqual(urls, [REPOSITORY]);
   const pnpm = steps.filter(([c]) => c === "pnpm");
   assert.ok(pnpm.length === 2);
   for (const [, , cwd] of pnpm) assert.equal(cwd, "/scratch/rc/client");
