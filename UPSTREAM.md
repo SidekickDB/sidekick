@@ -1606,6 +1606,11 @@ does not release, add it to `unavailableProjectBases`.
   `^0.8.7`. `@tanstack/react-start` 1.169 and later needs vite 8, and its
   range picks those versions, so upstream's vite 7 ranges fail `npm install`
   with a peer conflict.
+- `examples/tanstack-start/package.json` and
+  `examples/tanstack-start-with-tanstack-query/package.json`: `nitro` is
+  exactly `3.0.261103-rc` instead of `npm:nitro-nightly@latest`, so a new
+  project gets the version the starters were tested with and not the nightly
+  build of the day. It needs Node 22.22 or later, as the nightly does.
 - `examples/vercel-ai-sdk/src/app/preview/[subdomain]/page.tsx`: the preview
   component is derived with `useMemo` instead of set from an effect
   (`react-hooks/set-state-in-effect`), and an unused `eslint-disable` line is
@@ -1628,7 +1633,9 @@ upstream's change to those files and keep the marked lines); keep the
 starters' `package.json` unless upstream's are newer and the starter still
 installs, type-checks, builds, lints and passes its Prettier check with them.
 Keep SidekickDB's `vite`, `@vitejs/plugin-react` and `@tanstack/devtools-vite`
-ranges in the two TanStack starters unless upstream's are newer.
+ranges in the two TanStack starters unless upstream's are newer. Keep their
+exact `nitro` version instead of upstream's nightly; move it to a newer
+release only after testing the starters with it.
 
 ### Brand: READMEs, package descriptions, CLI text and starters
 
