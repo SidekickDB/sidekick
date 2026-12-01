@@ -1659,7 +1659,12 @@
 
 (defn send-event! [store app-id sess-id event]
   (let [socket (:session/socket (session store sess-id))
-        event (assoc event :trace-id (tracer/current-trace-id))]
+        trace-id (tracer/current-trace-id)
+        ;; SidekickDB: a batch (`handle-server-broadcast!`) is a sequence of
+        ;; messages, which `assoc` cannot take; each message gets the trace id.
+        event (if (map? event)
+                (assoc event :trace-id trace-id)
+                (mapv #(assoc % :trace-id trace-id) event))]
     (when-not socket
       (ex/throw-socket-missing! sess-id))
     (when-let [sse-conn (:sse-conn socket)]

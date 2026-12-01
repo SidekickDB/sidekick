@@ -918,8 +918,10 @@
 
 (defn- handle-server-broadcast! [store sess-id {:keys [app-id] :as event}]
   (let [room-id (validate-room-id event)
+        ;; SidekickDB: upstream reads the key without its `session`
+        ;; namespace, which a session never has, so no client got a batch.
         batch-messages? (-> (rs/session store sess-id)
-                            :features
+                            :session/features
                             supports-batch-messages?)]
     (when (eph/in-room? app-id room-id sess-id)
       (let [messages (for [{:keys [topic data]} (or (::payloads event)

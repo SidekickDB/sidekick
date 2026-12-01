@@ -35,7 +35,7 @@ import {
 import { SidekickError } from './SidekickError.ts';
 import { SidekickAPIError } from './utils/fetch.ts';
 import { validate as validateUUID } from 'uuid';
-import { WSConnection, SSEConnection } from './Connection.ts';
+import { WSConnection, SSEConnection, forEachMessage } from './Connection.ts';
 import { SyncTable } from './SyncTable.ts';
 import { SidekickStream } from './Stream.ts';
 
@@ -1880,9 +1880,10 @@ export default class Reactor {
     // Try to reconnect via websocket the next time we connect
     this._transportType = 'ws';
     if (Array.isArray(e.message)) {
-      for (const msg of e.message) {
-        this._handleReceive(targetTransport.id, msg);
-      }
+      // SidekickDB: one message that throws does not drop the rest.
+      forEachMessage(e.message, (msg) =>
+        this._handleReceive(targetTransport.id, msg),
+      );
     } else {
       this._handleReceive(targetTransport.id, e.message);
     }
