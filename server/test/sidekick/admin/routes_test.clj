@@ -1,5 +1,6 @@
 (ns sidekick.admin.routes-test
-  (:require [clojure.test :as test :refer [deftest is testing]]
+  (:require [clojure.string :as string]
+            [clojure.test :as test :refer [deftest is testing]]
             [sidekick.fixtures :refer [with-empty-app with-zeneca-app with-movies-app]]
             [sidekick.data.constants :as constants]
             [sidekick.data.resolvers :as resolvers]
@@ -15,7 +16,8 @@
             [sidekick.model.rule :as rule-model]
             [sidekick.util.s3 :as s3-util]
             [sidekick.storage.s3 :as s3-storage]
-            [sidekick.reactive.ephemeral :as eph])
+            [sidekick.reactive.ephemeral :as eph]
+            [sidekick.reactive.session :as session])
   (:import [java.util UUID]))
 
 (defn query-post [& args]
@@ -1370,6 +1372,22 @@
                                 "authorization" (str "Bearer " admin-token)
                                 "as-guest" "true"}})]
             (is (= 200 (:status ret)))))))))
+
+;; SidekickDB: the admin SDK's subscriptions refuse clients from before 3.0,
+;; before anything else is checked.
+(deftest admin-sse-refuses-clients-before-3
+  (doseq [[label handler] [["subscribe-query" admin-routes/query-sse]
+                           ["sse" admin-routes/admin-sse]]
+          versions [{(keyword (str session/old-package-scope "admin")) "v2.0.1"
+                     (keyword (str session/old-package-scope "core")) "v2.0.1"}
+                    {session/core-version-key "v2.0.1"}]]
+    (testing (str label " " (pr-str versions))
+      (let [{:keys [status body]} ((http-util/wrap-errors handler)
+                                   {:body {:query {:goals {}}
+                                           :versions versions}})]
+        (is (= 400 status))
+        (is (= :validation-failed (:type body)))
+        (is (string/ends-with?(:message body) session/old-client-message))))))
 
 (comment
   (test/run-tests *ns*))

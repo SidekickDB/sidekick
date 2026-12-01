@@ -2730,6 +2730,32 @@ in `server/`, `self-hosting/` and `.github/`, and by the derived-name check:
 add a rule to `rename.mjs` and normalize again; do not add an entry to the
 allowlist.
 
+### Clients from before 3.0 refused
+
+- `server/src/sidekick/admin/routes.clj`: `query-sse`
+  (`/admin/subscribe-query`) and `admin-sse` (`/admin/sse`) run the same check
+  as `init` on the reported `versions` and answer a client that is too old
+  with a 400 validation error. Test: `admin-sse-refuses-clients-before-3` in
+  `server/test/sidekick/admin/routes_test.clj`.
+- `server/src/sidekick/reactive/session.clj`: `handle-init!` calls
+  `assert-supported-client!` before it looks anything up or stores anything
+  for the session, and refuses a client that reports a version key under the
+  old package scope (`old-package-scope`, the 2.0.x clients) or a
+  `@sidekickdb/core` major version below 3 (any 3.0.0 prerelease counts as
+  3), with a validation error that tells the developer to upgrade the
+  `@sidekickdb/*` packages to 3.x. A client that reports no version, or no
+  semantic version, is accepted. The socket stays open, so a correct `init`
+  can follow. `old-package-scope` is the server's one use of the old package
+  name: it has an `ALLOWLIST` entry in `scripts/upstream/rename.mjs` and a
+  permanent entry in `scripts/brand/old-name-allowlist.txt`. Tests in
+  `server/test/sidekick/reactive/session_test.clj`, whose `init` events now
+  report 3.0.0 where they reported 0.x.
+
+**Resolving:** upstream has none of this. Keep the check at the start of
+`handle-init!` and in the two admin SSE handlers if upstream changes them; a
+test upstream adds that sends a 0.x or 2.x `@sidekickdb/core` version (after
+the normalizer) in `init` is refused: report 3.0.0 or later instead.
+
 ### Upstream sync tooling
 
 `UPSTREAM.md` and `scripts/upstream/`. Upstream has neither, so they never

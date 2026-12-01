@@ -8,6 +8,7 @@
    commands."
   (:require
    [clojure.main :refer [root-cause]]
+   [clojure.string :as string]
    [sidekick.config :as config]
    [sidekick.db.datalog :as d]
    [sidekick.db.model.attr :as attr-model]
@@ -90,6 +91,48 @@
 (def react-version-key (keyword "@sidekickdb/react"))
 (def react-native-version-key (keyword "@sidekickdb/react-native"))
 
+;; SidekickDB: clients from before 3.0 speak an older wire format, so they are
+;; refused at `init` instead of getting a first result and then no updates.
+;; Too old: a version key under the package scope the 2.0.x clients reported
+;; under, or a @sidekickdb/core major version below 3 (any 3.0.0 prerelease
+;; counts as 3). A client that reports no version, or one that is not a
+;; semantic version, is accepted.
+(def old-package-scope "@instantdb/")
+
+(def min-client-major-version 3)
+
+(def old-client-message
+  "This client is older than SidekickDB 3.0 and cannot connect to this server. Upgrade the @sidekickdb/* packages to 3.x or later.")
+
+(defn- version-key-name [k]
+  (if (keyword? k)
+    (subs (str k) 1)
+    (str k)))
+
+(defn semver-major
+  "The major version of a semantic version string, with or without a leading
+   `v` and with or without a prerelease or build suffix; nil for anything else."
+  [v]
+  (when (string? v)
+    (some->> v
+             (re-matches #"v?(\d+)\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?")
+             second
+             parse-long)))
+
+(defn client-too-old? [versions]
+  (boolean
+   (when (map? versions)
+     (or (some #(string/starts-with? (version-key-name %) old-package-scope)
+               (keys versions))
+         (some-> (semver-major (get versions core-version-key))
+                 (< min-client-major-version))))))
+
+(defn assert-supported-client! [input-type versions]
+  (when (client-too-old? versions)
+    (ex/throw-validation-err! input-type
+                              {:versions versions}
+                              [{:message old-client-message}])))
+
 (def patch-presence-min-version
   (semver/parse "v0.17.5"))
 
@@ -157,6 +200,8 @@
         prev-auth   (:session/auth (rs/session store sess-id))
         _           (when prev-auth
                       (ex/throw-validation-err! :init event [{:message "`init` has already run for this session."}]))
+        ;; SidekickDB: before anything is looked up or stored for the session
+        _           (assert-supported-client! :init versions)
         app-id      (ex/get-param! event [:app-id] uuid-util/coerce)
         app         (app-model/get-by-id! {:id app-id})
         {:keys [attrs]} (get-attrs app)

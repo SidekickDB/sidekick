@@ -32,6 +32,7 @@ text | server/** | \bInstant/\.[a-zA-Z]+|/ofInstant\b|\{:tag Instant\}|(?:print-
 text | server/test/sidekick/config_test.clj | #"(?:@\[\\w\.-\]\*)?instantdb\\\.com" | permanent | tests that fail if upstream's host comes back (planner, 2026-11-29)
 text | server/test/sidekick/superadmin/routes_test.clj | #"instantdb\\\.com" | permanent | tests that fail if upstream's host comes back (planner, 2026-11-29)
 text | server/test/sidekick/scripts/mail_daemons_test.clj | #"instantdb\\\.com" | permanent | tests that fail if upstream's host comes back (planner, 2026-11-29)
+text | server/src/sidekick/reactive/session.clj | ^\(def old-package-scope "@instantdb/"\)$ | permanent | the server refuses clients that report versions under the old package scope, from before 3.0 (owner, 2026-12-01)
 text | client/www/app/docs/self-hosting/migrate/page.md | Instant Cloud | permanent | the migration guide names the service users move from (planner, 2026-11-29)
 text | client/www/app/docs/self-hosting/page.md | Instant Cloud | permanent | links the migration guide (planner, 2026-11-29)
 text | client/www/data/docsNavigation.js | Instant Cloud | permanent | the migration guide's navigation title (planner, 2026-11-29)
