@@ -87,6 +87,14 @@ const SPLIT = {
     )
       ? "brand"
       : "removed-site-pages",
+  // Removes the storage move (rename) and the old-variable warning
+  // (config-aliases).
+  221: (file) =>
+    /^(server\/src\/sidekick\/core\.clj|client\/Dockerfile\.www|client\/packages\/cli\/)/.test(
+      file,
+    )
+      ? "config-aliases"
+      : "rename",
 };
 
 /**
