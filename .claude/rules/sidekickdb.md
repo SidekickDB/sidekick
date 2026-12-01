@@ -69,6 +69,15 @@ Use the `land-change` skill. In short:
   follows the steps in `UPSTREAM.md`, server tests included. The benchmark
   workflow takes 15 to 20 minutes on a pull request and about 35 minutes or
   more when started by hand: batch changes to its harness.
+- Local checks run one heavy job at a time (`scripts/server-tests.sh`, the
+  e2e suites, a docs dev-server crawl, Docker image builds, `pnpm install`,
+  `pnpm build-packages`, a full test run), under `nice -n 19`, never a Docker
+  job and a dev server together. `scripts/server-tests.sh` caps its
+  containers' CPUs: `--cpus N` (or `SERVER_TESTS_CPUS`), by default half of
+  the machine's cores and at least 2; `--cpus max` or `0` lifts the cap.
+  Agents sharing one machine also share a limit the orchestrating session
+  sets: at most two heavy jobs and one Docker job across all of them, taken
+  through lock directories (`land-change` skill, section 3).
 - Every intentional difference from upstream is recorded in `UPSTREAM.md`,
   `scripts/upstream/divergences/<key>.mjs` and a file
   `scripts/upstream/divergence-prs/<PR number>` (`UPSTREAM.md`, "Maintaining

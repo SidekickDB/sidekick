@@ -92,6 +92,14 @@ the timings.
 Compose files are rendered in CI (`sidekick-self-hosting-check.yml`); Compose
 versions differ, so do not trust a local render alone.
 
+Heavy jobs are `scripts/server-tests.sh`, the e2e suites, a docs dev-server
+crawl, Docker image builds, `pnpm install`, `pnpm build-packages` and a full
+test run. Run them one at a time, under `nice -n 19`, and never a Docker job
+and a dev server together. When several agents share the machine, the
+orchestrating session sets a shared limit: at most two heavy jobs and one
+Docker job across all agents, each taken by creating a lock directory with
+`mkdir` before the job and removed right after it.
+
 ## 4. Pull request
 
 Commit and push only when asked.
