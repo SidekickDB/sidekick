@@ -1,9 +1,6 @@
 // Runs, with a stand-in for the storage client `rc`, the createbuckets script
-// of each compose file and swarm.yml: it stops before creating anything when
-// a bucket with the old default name exists and the configured one does not,
-// and creates the buckets otherwise. Also runs UPGRADE.md's check for the
-// database, user and bucket names that .env does not set ("Upgrading an
-// existing deployment"), exactly as written.
+// of each compose file and swarm.yml: it creates the configured buckets and
+// sends rc nothing about the default buckets from before the rename.
 // Run with: node --test scripts/self-hosting/stack-names.test.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -43,18 +40,16 @@ function createbucketsScript(file) {
   return m[1].replace(dollars, '$').replaceAll('\\"', '"');
 }
 
-// rc as the script uses it: `object list local/<bucket>` succeeds only for
-// a bucket in $EXISTING; `bucket create` is logged; the rest succeeds.
+// rc that logs every call and succeeds; `bucket create` is also logged on
+// its own.
 function fakeRc(dir) {
   const bin = path.join(dir, 'bin');
   fs.mkdirSync(bin);
   fs.writeFileSync(
     path.join(bin, 'rc'),
     `#!/bin/sh
-case "$1 $2" in
-  "object list") for b in $EXISTING; do [ "local/$b" = "$3" ] && exit 0; done; exit 1 ;;
-  "bucket create") echo "$4" >> "${dir}/created" ;;
-esac
+echo "$*" >> "${dir}/calls"
+[ "$1 $2" = "bucket create" ] && echo "$4" >> "${dir}/created"
 exit 0
 `,
     { mode: 0o755 },
@@ -77,10 +72,16 @@ function run(file, env) {
         ...env,
       },
     });
-    const created = fs.existsSync(path.join(dir, 'created'))
-      ? fs.readFileSync(path.join(dir, 'created'), 'utf8').trim().split('\n')
-      : [];
-    return { status: r.status, stderr: r.stderr, created };
+    const lines = (f) =>
+      fs.existsSync(path.join(dir, f))
+        ? fs.readFileSync(path.join(dir, f), 'utf8').trim().split('\n')
+        : [];
+    return {
+      status: r.status,
+      stderr: r.stderr,
+      created: lines('created'),
+      calls: lines('calls'),
+    };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -93,98 +94,28 @@ const FILES = [
   'swarm.yml',
 ];
 
-test('createbuckets stops when only the old default bucket exists', () => {
+test('createbuckets creates the configured buckets', () => {
   for (const file of FILES) {
-    for (const existing of [
-      `${OLD}-bucket ${OLD}-backups`,
-      `sidekick-bucket ${OLD}-backups`,
-      `${OLD}-bucket sidekick-backups`,
+    for (const env of [
+      // The defaults.
+      {},
+      // Other names set in .env, here the old defaults.
+      { S3_BUCKET: `${OLD}-bucket`, S3_APP_BACKUPS_BUCKET: `${OLD}-backups` },
     ]) {
-      const r = run(file, { EXISTING: existing });
-      assert.equal(r.status, 1, `${file}, ${existing}`);
-      assert.match(r.stderr, /Renaming the database, user and buckets/);
-      // By URL: an operator may have only the compose file.
-      assert.ok(
-        r.stderr.includes(
-          'https://github.com/SidekickDB/sidekick/blob/main/self-hosting/UPGRADE.md#renaming-the-database-user-and-buckets,',
-        ),
-        file,
-      );
-      assert.deepEqual(r.created, [], `${file}: created ${r.created}`);
-    }
-  }
-});
-
-test('createbuckets creates the buckets otherwise', () => {
-  for (const file of FILES) {
-    for (const [existing, env] of [
-      // A new deployment.
-      ['', {}],
-      // Upgraded: the buckets were copied, the old ones are still there.
-      [`${OLD}-bucket ${OLD}-backups sidekick-bucket sidekick-backups`, {}],
-      // The old names kept in .env.
-      [
-        `${OLD}-bucket ${OLD}-backups`,
-        { S3_BUCKET: `${OLD}-bucket`, S3_APP_BACKUPS_BUCKET: `${OLD}-backups` },
-      ],
-    ]) {
-      const r = run(file, { EXISTING: existing, ...env });
-      assert.equal(r.status, 0, `${file}, ${existing}: ${r.stderr}`);
+      const r = run(file, env);
+      assert.equal(r.status, 0, `${file}: ${r.stderr}`);
       assert.deepEqual(r.created, [
         `local/${env.S3_BUCKET ?? 'sidekick-bucket'}`,
         `local/${env.S3_APP_BACKUPS_BUCKET ?? 'sidekick-backups'}`,
       ]);
-    }
-  }
-});
-
-// The first ```sh block after the bullet that introduces the check, with the
-// list indentation removed.
-function readmeCheck() {
-  const readme = fs.readFileSync(
-    path.join(root, 'self-hosting/UPGRADE.md'),
-    'utf8',
-  );
-  const start = readme.indexOf('The defaults of the database, its user and');
-  assert.ok(start > 0, 'no bullet about the database and bucket names');
-  const m = readme.slice(start).match(/\n( *)```sh\n([\s\S]*?)\n\1```/);
-  assert.ok(m, 'no ```sh block after the bullet');
-  return m[2]
-    .split('\n')
-    .map((line) => line.slice(m[1].length))
-    .join('\n');
-}
-
-test('the UPGRADE.md check prints the names .env does not set', () => {
-  const cmd = readmeCheck();
-  for (const [env, want] of [
-    ['', 'POSTGRES_USER POSTGRES_DB S3_BUCKET S3_APP_BACKUPS_BUCKET'],
-    [
-      `POSTGRES_USER=${OLD}\nPOSTGRES_DB=${OLD}\nS3_BUCKET=${OLD}-bucket\nS3_APP_BACKUPS_BUCKET=\n`,
-      'S3_APP_BACKUPS_BUCKET',
-    ],
-    [
-      `POSTGRES_USER=sidekick\nPOSTGRES_DB=sidekick\nS3_BUCKET=sidekick-bucket\nS3_APP_BACKUPS_BUCKET=sidekick-backups\n`,
-      '',
-    ],
-    ['# POSTGRES_USER=x\nS3_BUCKET=b\n', 'POSTGRES_USER POSTGRES_DB S3_APP_BACKUPS_BUCKET'],
-    // Empty, also quoted or blank, counts as not set, as in Compose.
-    [
-      `POSTGRES_USER="${OLD}"\nPOSTGRES_DB='${OLD}'\nS3_BUCKET=""\nS3_APP_BACKUPS_BUCKET= \n`,
-      'S3_BUCKET S3_APP_BACKUPS_BUCKET',
-    ],
-  ]) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stack-names-'));
-    try {
-      fs.writeFileSync(path.join(dir, '.env'), env);
-      for (const sh of ['sh', 'bash']) {
-        const r = spawnSync(sh, ['-c', cmd], { cwd: dir, encoding: 'utf8' });
-        assert.equal(r.status, 0, r.stderr);
-        assert.equal(r.stdout.trim().split(/\s+/).filter(Boolean).join(' '), want);
-      }
-      assert.equal(fs.readFileSync(path.join(dir, '.env'), 'utf8'), env);
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
+      // Only the configured buckets are named: nothing looks for the old
+      // default ones.
+      if (!env.S3_BUCKET)
+        assert.deepEqual(
+          r.calls.filter((c) => c.includes(`${OLD}-`)),
+          [],
+          file,
+        );
     }
   }
 });

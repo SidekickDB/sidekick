@@ -56,21 +56,6 @@ jobs:
           echo "Runner Compose: $(docker compose version --short)"
           echo "Pinned Compose: $("$COMPOSE_PINNED" version --short)"
 
-      # Runs the storage-key rename command from self-hosting/UPGRADE.md as
-      # written, under sh, bash, zsh and dash. zsh is not on the runner image.
-      - name: Test the UPGRADE.md rename command
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends zsh > /dev/null
-          for s in sh bash zsh dash; do printf '%s: %s\n' "$s" "$(command -v $s)"; done
-          node --test scripts/self-hosting/rename-keys.test.mjs
-
-      # Runs the UPGRADE.md check for variable names from before the rename to
-      # SIDEKICK_* as written, under the same shells. It stays as long as that
-      # check is in UPGRADE.md.
-      - name: Test the UPGRADE.md old-names check
-        run: node --test scripts/self-hosting/old-names.test.mjs
-
       # Runs deploy-swarm.sh with stand-ins for docker and ssh: every variable
       # swarm.yml reads is passed, and the server_config secret is never
       # created or replaced.
@@ -87,9 +72,7 @@ jobs:
 
       # Every test in scripts/self-hosting, so that one added later runs too:
       # among them stack-names.test.mjs, which runs the createbuckets script of
-      # each stack file with a stand-in rc (it stops when only a bucket with
-      # the old default name exists) and the UPGRADE.md check for the
-      # database, user and bucket names .env does not set.
+      # each stack file with a stand-in rc.
       - name: All self-hosting script tests
         run: node --test scripts/self-hosting/*.test.mjs
 

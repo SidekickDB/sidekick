@@ -931,15 +931,6 @@ test("the benchmark's check of the old docs route keeps the route", () => {
   );
 });
 
-test("allowlisted lines keep old names", () => {
-  const t = "rc bucket remove --force local/instant-bucket\n";
-  assert.equal(norm("self-hosting/UPGRADE.md", t), t);
-  assert.equal(
-    norm("self-hosting/other.md", t),
-    "rc bucket remove --force local/sidekick-bucket\n",
-  );
-});
-
 test("the server's old package scope, for refusing clients from before 3.0, is kept", () => {
   const f = "server/src/sidekick/reactive/session.clj";
   const t = '(def old-package-scope "@instantdb/")\n';

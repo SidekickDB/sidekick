@@ -4,7 +4,6 @@ import { pushDef } from '../index.ts';
 import type { OptsFromCommand } from '../index.ts';
 import { pushPerms } from '../lib/pushPerms.ts';
 import { pushSchema } from '../lib/pushSchema.ts';
-import { failOnOldConfigFiles } from '../util/oldConfigFiles.ts';
 
 export const pushCommand = (
   arg: string | undefined,
@@ -17,11 +16,6 @@ export const pushCommand = (
         message: `Invalid argument: ${arg}. Expected one of schema, perms, or all`,
       });
     }
-    // SidekickDB: check every kind this command touches before any request
-    // or write, so a half-renamed project changes nothing.
-    yield* failOnOldConfigFiles(
-      arg === 'all' ? ['schema', 'perms'] : [arg as 'schema' | 'perms'],
-    );
     if (arg === 'schema' || arg === 'all') {
       yield* pushSchema(opts.rename);
     }

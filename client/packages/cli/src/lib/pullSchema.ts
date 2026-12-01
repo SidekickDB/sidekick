@@ -14,7 +14,6 @@ import { SidekickHttpAuthed, withCommand } from './http.ts';
 import { promptOk } from './ui.ts';
 import { ReadSchemaFileError } from './pushSchema.ts';
 import { mergeSchema, MergeSchemaError } from '../util/mergeSchema.ts';
-import { failOnOldConfigFiles } from '../util/oldConfigFiles.ts';
 
 export const pullSchema = ({
   experimentalTypePreservation,
@@ -22,8 +21,6 @@ export const pullSchema = ({
   experimentalTypePreservation?: boolean;
 }) =>
   Effect.gen(function* () {
-    // SidekickDB: stop when only an old-named schema file exists.
-    yield* failOnOldConfigFiles(['schema']);
     yield* Effect.log('Pulling schema...');
     const { appId } = yield* CurrentApp;
     const http = yield* SidekickHttpAuthed;
