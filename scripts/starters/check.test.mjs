@@ -73,6 +73,21 @@ test("plannedChecks follows the project's scripts and files", () => {
     "typecheck node_modules/.bin/tsc --noEmit",
     "lint npm run lint",
   ]);
+  // A root tsconfig.json with only references: build mode, which checks them.
+  const solution = '{\n  // c\n  "files": [],\n  "references": [{ "path": "./tsconfig.app.json" }]\n}';
+  assert.deepEqual(
+    plannedChecks({ scripts: { build: "x" } }, ["tsconfig.json"], "npm", solution).map(
+      (c) => [c.name, c.cmd, ...c.args].join(" "),
+    ),
+    ["build npm run build", "typecheck node_modules/.bin/tsc -b --noEmit"],
+  );
+  // The starter's own script wins over references.
+  assert.deepEqual(
+    plannedChecks({ scripts: { "type-check": "vue-tsc --build" } }, ["tsconfig.json"], "npm", solution).map(
+      (c) => [c.name, c.cmd, ...c.args].join(" "),
+    ),
+    ["typecheck npm run type-check"],
+  );
   // Bun, Prettier as a dependency, no tsconfig.json.
   assert.deepEqual(names({ scripts: { build: "x" }, devDependencies: { prettier: "3" } }, [], "bun"), [
     "build bun run build",

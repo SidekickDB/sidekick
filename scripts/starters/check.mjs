@@ -25,8 +25,11 @@
 //         4. checks that every installed @sidekickdb/* package came from a
 //            tarball, not from the registry;
 //         5. runs the checks the project defines: build, type check
-//            (`typecheck` or `type-check` script, else `tsc --noEmit` when
-//            there is a tsconfig.json), lint, and `prettier --check .` when
+//            (`typecheck` or `type-check` script; else, when there is a
+//            tsconfig.json, `tsc -b --noEmit` if it has `references` (a root
+//            config with only references gives plain `tsc --noEmit` nothing
+//            to check), otherwise `tsc --noEmit`), lint, and
+//            `prettier --check .` when
 //            the starter uses Prettier. Build runs first: Next.js writes the
 //            types the type check reads.
 //       Exits 1 when any step fails, after running every check.
@@ -79,8 +82,10 @@ const hasPrettier = (pkg, files) =>
   files.some((f) => /^\.prettierrc/.test(f) || /^prettier\.config\./.test(f));
 
 // [{ name, cmd, args }] for a scaffolded project. `files` are the names in
-// the project root, `pm` the package manager that installed it.
-export function plannedChecks(pkg, files, pm) {
+// the project root, `pm` the package manager that installed it, `tsconfig`
+// the text of its tsconfig.json (if any). The job output names each
+// check with the command it ran.
+export function plannedChecks(pkg, files, pm, tsconfig = "") {
   const scripts = pkg.scripts || {};
   const run = (name, script) => ({ name, cmd: pm, args: ["run", script] });
   const bin = (name, b, args) => ({ name, cmd: path.join("node_modules", ".bin", b), args });
@@ -89,7 +94,11 @@ export function plannedChecks(pkg, files, pm) {
   if (scripts.typecheck) checks.push(run("typecheck", "typecheck"));
   else if (scripts["type-check"]) checks.push(run("typecheck", "type-check"));
   else if (files.includes("tsconfig.json"))
-    checks.push(bin("typecheck", "tsc", ["--noEmit"]));
+    checks.push(
+      /"references"\s*:/.test(tsconfig)
+        ? bin("typecheck", "tsc", ["-b", "--noEmit"])
+        : bin("typecheck", "tsc", ["--noEmit"]),
+    );
   if (scripts.lint) checks.push(run("lint", "lint"));
   if (hasPrettier(pkg, files)) checks.push(bin("prettier", "prettier", ["--check", "."]));
   return checks;
@@ -255,8 +264,12 @@ async function runStarter({ starter, tarballsDir, work }) {
     const pkg = readJSON(path.join(projectDir, "package.json"));
     // The CLI installs with npm, and with bun for bun-react.
     const pm = fs.existsSync(path.join(projectDir, "bun.lock")) ? "bun" : "npm";
-    for (const c of plannedChecks(pkg, fs.readdirSync(projectDir), pm))
-      await step(c.name, () => runSync(c.cmd, c.args, projectDir));
+    const tsconfigFile = path.join(projectDir, "tsconfig.json");
+    const tsconfig = fs.existsSync(tsconfigFile) ? fs.readFileSync(tsconfigFile, "utf8") : "";
+    for (const c of plannedChecks(pkg, fs.readdirSync(projectDir), pm, tsconfig))
+      await step(`${c.name}: ${[path.basename(c.cmd), ...c.args].join(" ")}`, () =>
+        runSync(c.cmd, c.args, projectDir),
+      );
   }
 
   console.log(`\n${starter}:`);
