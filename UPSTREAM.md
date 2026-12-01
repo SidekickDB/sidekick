@@ -2631,7 +2631,7 @@ The rename lands in five steps:
    transaction or attribute name stop matching (list below).
 4. The client packages, the exported SDK types, the CLI, the starters and the
    sandbox. Done: `SIDEQL_CLIENT_RULES` in `scripts/upstream/rename.mjs`
-   (see "Step 4: the client tree" below).
+   (see "Steps 4 and 5: the client tree and the docs" below).
 5. The docs pages and their URLs, the docs links, and the check's last
    allowances. Done: the pages move to `/docs/sideql` and `/docs/sideml`
    and the images named after the languages to `sideql-*` and `sideml-*`

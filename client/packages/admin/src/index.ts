@@ -654,7 +654,7 @@ class Auth<Schema extends SidekickSchemaDef<any, any, any>> {
    *     }
    *     // ...
    *   })
-   * @see https://sidekickdb.co/docs/backend#custom-endpoints
+   * @see https://sidekickdb.co/docs/backend#authenticated-endpoints
    */
   verifyToken = async (token: AuthToken): Promise<User> => {
     const res = await jsonFetch(

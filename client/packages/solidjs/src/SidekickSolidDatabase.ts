@@ -348,7 +348,7 @@ export class SidekickSolidDatabase<
   /**
    * Listen for connection status changes to SidekickDB.
    *
-   * @see https://sidekickdb.co/docs/patterns#connection-status
+   * @see https://sidekickdb.co/docs/patterns#listen-to-sidekick-db-connection-status
    * @example
    *  function App() {
    *    const status = db.useConnectionStatus();
