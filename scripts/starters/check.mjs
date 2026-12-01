@@ -245,7 +245,9 @@ async function runStarter({ starter, tarballsDir, work }) {
   if (scaffolded) {
     await step("installed @sidekickdb packages come from the tarballs", () => {
       const leaks = registryLeaks(projectDir, tarballs);
-      const installed = path.join(projectDir, "node_modules", "@sidekickdb");
+      const modules = path.join(projectDir, "node_modules");
+      const installed = path.join(modules, "@sidekickdb");
+      console.log(`node_modules has ${fs.existsSync(modules) ? fs.readdirSync(modules).length : 0} entries`);
       for (const n of fs.existsSync(installed) ? fs.readdirSync(installed) : [])
         console.log(`@sidekickdb/${n}@${readJSON(path.join(installed, n, "package.json")).version}`);
       return leaks.length ? leaks.join("\n") : null;

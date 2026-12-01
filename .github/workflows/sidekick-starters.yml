@@ -51,6 +51,9 @@ jobs:
     outputs:
       starters: ${{ steps.list.outputs.starters }}
     env:
+      # The CLI's build copies examples/ into its template, which turbo does
+      # not see as an input: never reuse a cached build.
+      TURBO_FORCE: 'true'
       TURBO_TELEMETRY_DISABLED: '1'
     steps:
       - name: Check out code
