@@ -1060,10 +1060,13 @@ renames the CLI's schema field in `client/packages/cli/src/lib/email.ts`).
 The `sideql-wire-*` rules rename the computation keys in the clients; in
 `server/`, where the server builds and reads them (`session.clj`,
 `flags_impl.clj`), `sideql-names` renames them with every other spelling
-(step 3 of "SideQL rename"). Nothing reads the old keys: a
-client of an earlier release against this server, or a client of this release
-against an earlier server, gets the first result of each query (`add-query-ok`
-is unchanged) but no updates after it. Core throws a `TypeError` (`Cannot
+(step 3 of "SideQL rename"). Nothing reads the old keys. A client of an
+earlier release against this server is refused at `init`, and on
+`/admin/subscribe-query` and `/admin/sse`, with "This server needs the
+@sidekickdb/* client packages at 3.x or later. Upgrade to them, or replace the
+packages this app uses with them." (see "Clients from before 3.0 refused"). A
+client of this release against an earlier server gets the first result of
+each query (`add-query-ok` is unchanged) but no updates after it. Core throws a `TypeError` (`Cannot
 read properties of undefined (reading 'forEach')`) on every `refresh-ok`, and
 the admin SDK's `subscribeQuery` delivers `{type: 'ok', data: undefined}`.
 `check.mjs` fails on a client session key under upstream's name and on one
@@ -2793,8 +2796,8 @@ allowlist.
   for the session, and refuses a client that reports a version key under the
   old package scope (`old-package-scope`, the 2.0.x clients) or a
   `@sidekickdb/core` major version below 3 (any 3.0.0 prerelease counts as
-  3), with a validation error that tells the developer to upgrade the
-  `@sidekickdb/*` packages to 3.x. A client that reports no version, or no
+  3), with a validation error that says the server needs the `@sidekickdb/*`
+  packages at 3.x or later. A client that reports no version, or no
   semantic version, is accepted. The socket stays open, so a correct `init`
   can follow. `old-package-scope` is the server's one use of the old package
   name: it has an `ALLOWLIST` entry in `scripts/upstream/rename.mjs` and a

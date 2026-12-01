@@ -146,6 +146,13 @@ every package is already published fails and asks for a version bump.
   the release workflow runs that test before it builds, and
   `scripts/upstream/check.mjs` runs the same check on every sync. If it fails,
   raise `version.ts` above the new minimum.
+- The server refuses clients whose `@sidekickdb/core` major version is below
+  `min-client-major-version` (`server/src/sidekick/reactive/session.clj`) with
+  a message to install the `@sidekickdb/*` packages at that major version or
+  later. It is a constant on purpose and does not follow `version.ts`: a 3.1
+  server accepts 3.0 clients. Raise it only in a release that breaks the wire
+  format for older clients, so they get that message instead of failing
+  silently, and raise it to that release's major version.
 
 ## Releasing images
 

@@ -99,10 +99,14 @@
 ;; semantic version, is accepted.
 (def old-package-scope "@instantdb/")
 
+;; A constant on purpose, not version.ts: a 3.1 server accepts 3.0 clients.
+;; Raise it only in a release that breaks the wire for older clients, so that
+;; they get `old-client-message` instead of failing silently (RELEASING.md,
+;; "Version rules").
 (def min-client-major-version 3)
 
 (def old-client-message
-  "This client is older than SidekickDB 3.0 and cannot connect to this server. Upgrade the @sidekickdb/* packages to 3.x or later.")
+  "This server needs the @sidekickdb/* client packages at 3.x or later. Upgrade to them, or replace the packages this app uses with them.")
 
 (defn- version-key-name [k]
   (if (keyword? k)
