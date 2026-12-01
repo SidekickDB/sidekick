@@ -1518,6 +1518,14 @@ secrets), runs on demand and on pull requests that change the harness, the
 workflow, `client/www`, `client/packages` or the client's workspace,
 lockfile and image build files (the list is in the workflow), and
 `check.mjs` lists it in `BENCH_WORKFLOWS` without any exception from its rules.
+Its server build, and those of the two-node smoke and e2e workflows, read the
+GitHub Actions cache scope `server-ci` and write it only outside pull
+requests (a pull request's copy is readable only by that pull request).
+`.github/workflows/sidekick-server-cache.yml` writes it on `main`: it builds
+the same server image on every push to `main` that changes `server/` and on
+demand, with no schedule. It is read-only (`contents: read`, no secrets,
+nothing loaded or pushed), and `check.mjs` lists it in
+`SERVER_CACHE_WORKFLOWS` without any exception from its rules.
 
 **Resolving:** upstream has none of these files. When upstream changes the
 compose file, the self-hosted Dockerfiles or the core client API the workload

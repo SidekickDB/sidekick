@@ -1,0 +1,60 @@
+# SidekickDB: keeps main's copy of server-ci, the builder layer cache of
+# server/Dockerfile.self-hosted, up to date. The benchmark, two-node smoke
+# and e2e builds read it; a cache written on a pull request is readable only
+# by that pull request, while one written on main is readable by all of
+# them. Pull request runs only read server-ci, so this workflow and runs
+# started by hand are its only writers.
+#
+# The build is the one those workflows run (same Dockerfile, context and
+# cache scopes; no build arguments, target or platform), so its layer keys
+# match theirs; nothing is loaded, pushed or published. Read-only: no
+# secrets, no write permissions.
+#
+# Runs on every push to main that changes what the image is built from
+# (server/, the whole build context) or this file, and on demand. No
+# schedule: server/ changes on main several times a week, and every pull
+# request run that reads main's entries keeps them from the 7-day eviction.
+name: Server build cache
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - '.github/workflows/sidekick-server-cache.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sidekick-server-cache-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the server image into the layer cache
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # mode=max, so the builder stage (the dependency download) is kept.
+      - name: Build the server image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./server
+          file: ./server/Dockerfile.self-hosted
+          load: false
+          push: false
+          provenance: false
+          cache-from: |
+            type=gha,scope=server-ci
+            type=gha,scope=server-amd64
+          cache-to: type=gha,scope=server-ci,mode=max

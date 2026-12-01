@@ -6,8 +6,9 @@
 # kept are committed under scripts/bench/self-hosted/results/.
 #
 # Read-only: no secrets, no write permissions, nothing is pushed or published.
-# On pull requests the server build writes its layers to the GitHub Actions
-# cache (scope server-ci), shared with the two-node smoke and e2e builds.
+# On pull requests the server build reads the GitHub Actions cache scope
+# server-ci, which sidekick-server-cache.yml writes on main, and writes
+# nothing to it.
 # It runs on demand, and on pull requests that change the harness, this
 # file, server/Dockerfile.self-hosted, or anything the dashboard image is
 # built from: client/www, the workspace packages that `turbo prune
@@ -191,9 +192,14 @@ jobs:
           echo "--- A set to empty, B unset (expect the error)"
           env -u B A= docker compose -f "$dir/compose.yml" config 2>&1 | grep -E 'X:|error|need' || true
 
-      # The server build reads and writes server-ci, the builder layer cache
-      # shared with the two-node smoke and e2e builds, and reads the cache of
-      # the image release workflow, which saves the dependency download.
+      # The server build reads server-ci, the builder layer cache that
+      # sidekick-server-cache.yml writes on main (shared with the two-node
+      # smoke and e2e builds), and the cache of the image release workflow,
+      # which saves the dependency download. It writes no cache: a cache
+      # written on a pull request is readable only by that pull request, and
+      # the export costs about 70 s. A pull request that changes
+      # server/deps.edn downloads the dependencies on each push until it
+      # merges.
       - name: Build the server image from cache
         if: github.event_name == 'pull_request'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -207,7 +213,6 @@ jobs:
           cache-from: |
             type=gha,scope=server-ci
             type=gha,scope=server-amd64
-          cache-to: type=gha,scope=server-ci,mode=max,ignore-error=true
 
       # Prints the build log, then fails with the build's status, or at once
       # when the build process is gone without one.
