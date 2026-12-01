@@ -1333,10 +1333,11 @@ and take its other changes in the file.
   Both old versions run test files in worker threads by default. On Node 24
   CI `platform`'s run aborted with exit 134 after every test had passed,
   in Node's `require` of an ES module (`debug` loading `supports-color`)
-  while vitest shut down. Vitest 4 runs test files in child processes. `~` and not `^`: from 4.1 vitest needs `vite` 6 or
-  later as a peer, and `platform` builds with `vite` 5. The tests are
-  unchanged. Take upstream's version range if it is 2 or later; otherwise
-  keep this one.
+  while vitest shut down. Vitest 4 runs test files in child processes. `~`
+  and not `^`: from 4.1 vitest needs `vite` 6 or later as a peer, and
+  `platform` builds with `vite` 5. The tests are unchanged. Take upstream's
+  version range if it is 4.0 or later and its `vite` peer fits the
+  package's `vite`; otherwise keep this one.
 - PR #157: `client/packages/svelte/src/lib/Cursors.svelte` passes `svelte-check`
   (the package's `check` script), which reported four type errors under the
   package's `noUncheckedIndexedAccess`: the touch handler reads `touch?.target`
