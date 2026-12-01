@@ -1324,6 +1324,16 @@ and take its other changes in the file.
   or `hint.errors` message is shown as before. Tests in
   `client/packages/create-sidekick-app/src/utils/fetch.test.ts`. Take
   upstream's version if it handles a body that is not JSON.
+- PR #212: `client/packages/platform/package.json` and
+  `client/packages/react-native/package.json`: `vitest` `~4.0.18` (upstream
+  `^1.6.0` and `^0.21.0`), the version `client/packages/core` resolves to.
+  Both old versions run test files in worker threads by default. On Node 24
+  CI `platform`'s run aborted with exit 134 after every test had passed,
+  in Node's `require` of an ES module (`debug` loading `supports-color`)
+  while vitest shut down. Vitest 4 runs test files in child processes. `~` and not `^`: from 4.1 vitest needs `vite` 6 or
+  later as a peer, and `platform` builds with `vite` 5. The tests are
+  unchanged. Take upstream's version range if it is 2 or later; otherwise
+  keep this one.
 - PR #157: `client/packages/svelte/src/lib/Cursors.svelte` passes `svelte-check`
   (the package's `check` script), which reported four type errors under the
   package's `noUncheckedIndexedAccess`: the touch handler reads `touch?.target`

@@ -65,7 +65,7 @@
     "tshy": "^3.0.2",
     "typescript": "^5.9.3",
     "vite": "^5.2.0",
-    "vitest": "^1.6.0"
+    "vitest": "~4.0.18"
   },
   "dependencies": {
     "@babel/parser": "^8.0.0-beta.0",
