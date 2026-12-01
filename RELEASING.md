@@ -136,6 +136,8 @@ every package is already published fails and asks for a version bump.
 - SidekickDB has its own version line, starting at `v2.0.0`. `version.ts` is
   SidekickDB's and does not follow upstream's version: at an upstream sync,
   keep SidekickDB's value.
+- A release that removes or renames anything a user's code, data or settings
+  depends on bumps the major version.
 - The version must stay above every minimum the server compares client
   versions against (`server/src/sidekick/reactive/session.clj` and
   `cli-min-version` in `server/src/sidekick/dash/routes.clj`). An upstream sync
