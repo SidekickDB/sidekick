@@ -294,6 +294,11 @@ export const TWO_NODE_SMOKE_WORKFLOWS = ["sidekick-two-node-smoke.yml"];
 // RISKY rule applies.
 export const E2E_WORKFLOWS = ["sidekick-e2e.yml"];
 
+// SidekickDB's server build cache: builds the server image on main to keep
+// the server-ci layer cache fresh. Upstream has no file with this name. No
+// exception: every RISKY rule applies, and it has no schedule.
+export const SERVER_CACHE_WORKFLOWS = ["sidekick-server-cache.yml"];
+
 // SidekickDB's starter check (scripts/starters). Upstream has no file with
 // this name. Its one exception: it may have a schedule trigger, because the
 // dependencies the starters float on can break them with no commit here.
@@ -340,6 +345,7 @@ export const KNOWN_WORKFLOWS = [
   ...SELF_HOSTING_CHECK_WORKFLOWS,
   ...TWO_NODE_SMOKE_WORKFLOWS,
   ...E2E_WORKFLOWS,
+  ...SERVER_CACHE_WORKFLOWS,
   ...STARTERS_WORKFLOWS,
   ...Object.keys(RELEASE_WORKFLOWS),
 ];
