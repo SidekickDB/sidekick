@@ -1582,6 +1582,16 @@ does not release, add it to `unavailableProjectBases`.
 - `client/packages/create-sidekick-app/src/index.ts`: after a `vercel-ai-sdk`
   scaffold it prints that a model provider key is needed and that the
   preview needs temporary apps enabled on the server.
+- `client/packages/create-sidekick-app/src/index.ts` and
+  `src/packageManagerField.ts`: the new project's `packageManager` names the
+  manager that scaffolds it, never the starter's pnpm value. With bun the
+  field is removed (Corepack does not manage bun, and bun does not read it);
+  upstream left the starter's value. With npm, pnpm or yarn it is
+  `<manager>@<version>`, the version taken from `npm_config_user_agent` when
+  that names the manager and from `<manager> -v` otherwise (upstream always
+  ran `-v` in the new project, where a Corepack shim answers with the
+  starter's pnpm version or, for yarn, refuses). Tests in
+  `src/packageManagerField.test.ts`.
 - `client/packages/create-sidekick-app/src/projectBase.ts`: every offered base
   is `bundled: true`. Upstream bundles some and clones the rest from
   `instantdb/instant` when the tool runs. `unavailableProjectBases` is empty:
@@ -1619,8 +1629,19 @@ does not release, add it to `unavailableProjectBases`.
 - `examples/bun-react`: `@sidekickdb/react` is `latest`, and `bun.lock` is
   deleted: it resolved upstream's packages, and the tool deletes lockfiles
   from a new project anyway.
+- `examples/next-js-app-dir/eslint.config.mjs` (new) and `package.json`:
+  `lint` is `eslint .` with `eslint ^9.39.3` and `eslint-config-next ^16.1.6`
+  and a flat config like `vercel-ai-sdk`'s, since Next 16 removed `next lint`.
+  The config allows an empty interface with a single `extends`, for the
+  `AppSchema` interface in `src/sidekick.schema.ts`.
 - `examples/next-js-app-dir/package.json`: `next` is `^16.4` instead of
   `latest`.
+- `examples/solidjs-vite/package.json` and `tsconfig.json`, with the new
+  `tsconfig.app.json` and `tsconfig.node.json`: the config is split like the
+  other vite starters' (`src` with `vite/client` types, `vite.config.ts` with
+  `@types/node ^22.0.0`, `skipLibCheck` in both), and a `typecheck` script
+  runs `tsc -b`. Upstream's single config took in `vite.config.ts` without
+  Node types, so `tsc --noEmit` failed inside vite's own type declarations.
 - `examples/tanstack-start/package.json` and
   `examples/tanstack-start-with-tanstack-query/package.json`: `vite` is
   `^8.0.4`, `@vitejs/plugin-react` `^6.0.1` and `@tanstack/devtools-vite`
@@ -1655,14 +1676,18 @@ offered base is not bundled). Keep `@sidekickdb/react` in `bun-react` on
 bundled, the `.env` handling for a starter that reads `apiURI` from the
 environment, and the preview's single refresh and error message (take
 upstream's change to those files and keep the marked lines); keep the
-`User-Agent` edit in `ai-chat`. Keep SidekickDB's pinned versions in the
+`User-Agent` edit in `ai-chat`. Keep `setPackageManagerField` in `index.ts`
+unless upstream stops leaving the starter's `packageManager` in a new
+project. Keep SidekickDB's pinned versions in the
 starters' `package.json` unless upstream's are newer and the starter still
 installs, type-checks, builds, lints and passes its Prettier check with them.
 Keep SidekickDB's `vite`, `@vitejs/plugin-react`, `@tanstack/devtools-vite`
 and `vitest` ranges in the two TanStack starters unless upstream's are newer,
 and keep `server.host` out of their `vite.config.ts`. Keep their
 exact `nitro` version instead of upstream's nightly; move it to a newer
-release only after testing the starters with it.
+release only after testing the starters with it. Keep `eslint .` and
+`eslint.config.mjs` in `next-js-app-dir`, and the split tsconfig, `@types/node`
+and `typecheck` script in `solidjs-vite`.
 
 ### Brand: READMEs, package descriptions, CLI text and starters
 
