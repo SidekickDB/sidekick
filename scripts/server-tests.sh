@@ -31,8 +31,9 @@ does: a fresh Postgres from the workflow's service image, the workflow's
 "Prepare database" step, clojure -P, compile-java, then clojure -M:test with
 the workflow's environment, on the workflow's major Java version. Only Docker
 is needed on the host. One run at a time; everything it starts is named
-sk-servertests* and removed at the end, also on failure or Ctrl-C, except the
-dependency cache volumes sk-servertests-m2 and sk-servertests-gitlibs.
+sk-servertests* and removed at the end with its anonymous volumes, also on
+failure or Ctrl-C, except the dependency cache volumes sk-servertests-m2 and
+sk-servertests-gitlibs.
 
 Options:
   --shard N        Run CI's shard N only (NODE_INDEX=N, NODE_COUNT from the
@@ -44,6 +45,11 @@ Options:
                    (default: the clj-check job's timeout-minutes, 20).
                    "Prepare database" has its own limit, the step's
                    timeout-minutes (1).
+  --cpus N         Cap the test container at N CPUs and Postgres at half of
+                   that, at least 1 (default: half of the cores of this
+                   machine or of Docker's VM, whichever has fewer, at least
+                   2 but no more than Docker has, so the machine stays
+                   usable). 0 or max: no cap. Also SERVER_TESTS_CPUS.
   --no-skip        Run sidekick.webhook-sender-test even when public
                    DNS-over-HTTPS is unreachable (it then fails or hangs).
   --dry-run        Read and check the workflow, print what a run would use,
@@ -79,7 +85,8 @@ small namespace under a minute. The first run also downloads the images and
 the dependencies into the cache volumes (about 11 minutes here).
 
 Logs of each run stay in a temporary directory printed at the end.
-Environment: SERVER_TESTS_IMAGE overrides the Clojure image (default
+Environment: SERVER_TESTS_CPUS sets the default of --cpus. SERVER_TESTS_IMAGE
+overrides the Clojure image (default
 clojure:temurin-<java-version>-tools-deps-trixie: the official images have
 Temurin, not CI's Corretto, and a newer Clojure CLI; same major Java).
 EOF
@@ -93,6 +100,7 @@ WF="$ROOT/.github/workflows/clojure.yml"
 
 SHARD=
 ALL_SHARDS=
+CPUS=${SERVER_TESTS_CPUS:-}
 TIMEOUT=
 NO_SKIP=
 DRY_RUN=
@@ -101,6 +109,7 @@ while [ $# -gt 0 ]; do
     --shard) [ $# -ge 2 ] || die "--shard needs a number"; SHARD=$2; shift 2 ;;
     --all-shards) ALL_SHARDS=1; shift ;;
     --timeout) [ $# -ge 2 ] || die "--timeout needs minutes"; TIMEOUT=$2; shift 2 ;;
+    --cpus) [ $# -ge 2 ] || die "--cpus needs a number"; CPUS=$2; shift 2 ;;
     --no-skip) NO_SKIP=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -115,6 +124,25 @@ fi
 if [ -n "$TIMEOUT" ]; then
   case $TIMEOUT in *[!0-9]*|0) die "--timeout needs whole minutes" ;; esac
 fi
+# Docker's --cpus 0 means no cap. The default is set again below once
+# Docker's own CPU count is known.
+cores=$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null) || cores=
+case $cores in ''|*[!0-9]*|0) cores=4 ;; esac
+# Half of $1 cores, at least 2 but no more than $1.
+default_cpus() {
+  c=$(($1 / 2))
+  [ "$c" -ge 2 ] || c=2
+  [ "$c" -le "$1" ] || c=$1
+  echo "$c"
+}
+CPUS_GIVEN=$CPUS
+[ -n "$CPUS" ] || CPUS=$(default_cpus "$cores")
+[ "$CPUS" != max ] || CPUS=0
+case $CPUS in
+  *[!0-9.]*|*.*.*|.*|*.|'') die "--cpus needs a number of CPUs, 0 or max" ;;
+esac
+pg_cpus() { awk -v n="$CPUS" 'BEGIN { p = n / 2; if (p < 1) p = n < 1 ? n : 1; print p }'; }
+PG_CPUS=$(pg_cpus)
 
 # --- Read the clj-check job from clojure.yml -------------------------------
 
@@ -225,7 +253,8 @@ if [ -n "$DRY_RUN" ]; then
     "migrate image: migrate/migrate:$MIGRATE_VERSION" \
     "Prepare database (limit $PREP_TIMEOUT min), env:" "$PREP_ENV" "Prepare database, run:" "$PREP_BODY" \
     "Test image: $IMAGE" "Test env (NODE_COUNT=$NODE_COUNT):" "$TEST_ENV" \
-    "Test timeout: ${TIMEOUT:-$JOB_TIMEOUT} min" "DNS-over-HTTPS probe:" "$DOH_URLS" \
+    "Test timeout: ${TIMEOUT:-$JOB_TIMEOUT} min" \
+    "CPUs: tests $CPUS, Postgres $PG_CPUS (0: no cap)" "DNS-over-HTTPS probe:" "$DOH_URLS" \
     "Runner options: $*"
   exit 0
 fi
@@ -242,13 +271,27 @@ GITLIBS=sk-servertests-gitlibs
 
 if [ -n "$(docker ps -aq --filter name=sk-servertests)" ]; then
   docker ps -a --filter name=sk-servertests --format '  {{.Names}} ({{.Status}})' >&2
-  die "another run is using these containers (one run at a time). If none is running, remove them: docker rm -f \$(docker ps -aq --filter name=sk-servertests); docker network rm $NET"
+  die "another run is using these containers (one run at a time). If none is running, remove them: docker rm -f -v \$(docker ps -aq --filter name=sk-servertests); docker network rm $NET"
 fi
+
+# Docker's VM may have fewer CPUs than this machine, and docker run refuses a
+# cap above its count. Without the count, the host's stands.
+ncpu=$(docker info -f '{{.NCPU}}' 2>/dev/null) || ncpu=
+case $ncpu in
+  ''|*[!0-9]*|0) ;;
+  *)
+    if [ -z "$CPUS_GIVEN" ]; then
+      [ "$ncpu" -ge "$cores" ] || CPUS=$(default_cpus "$ncpu")
+    elif awk -v c="$CPUS" -v n="$ncpu" 'BEGIN { exit !(c > n) }'; then
+      die "--cpus $CPUS is more than the $ncpu CPUs Docker has (docker info); use $ncpu or less, or max"
+    fi
+    PG_CPUS=$(pg_cpus) ;;
+esac
 
 tmpdir=${TMPDIR:-/tmp}
 TMP=$(mktemp -d "${tmpdir%/}/sk-servertests.XXXXXX")
 cleanup() {
-  docker rm -f "$RUN" "$PREP" "$PROBE" "$PG" >/dev/null 2>&1 || true
+  docker rm -f -v "$RUN" "$PREP" "$PROBE" "$PG" >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
   rm -f "$TMP/migrate" "$TMP"/*.env "$TMP/prepare.sh" "$TMP/DohProbe.java" "$TMP/run.sh"
 }
@@ -266,8 +309,8 @@ docker volume create "$M2" >/dev/null || die "cannot create the volume $M2"
 docker volume create "$GITLIBS" >/dev/null || die "cannot create the volume $GITLIBS"
 
 cid=$(docker create "migrate/migrate:$MIGRATE_VERSION") || die "cannot create a container from migrate/migrate:$MIGRATE_VERSION"
-docker cp "$cid:/usr/local/bin/migrate" "$TMP/migrate" >/dev/null || { docker rm "$cid" >/dev/null 2>&1; die "cannot copy migrate out of its image"; }
-docker rm "$cid" >/dev/null || true
+docker cp "$cid:/usr/local/bin/migrate" "$TMP/migrate" >/dev/null || { docker rm -v "$cid" >/dev/null 2>&1; die "cannot copy migrate out of its image"; }
+docker rm -v "$cid" >/dev/null || true
 
 # Asks the DNS-over-HTTPS resolvers the server uses by default ($DOH_URLS)
 # for 127.0.0.1.nip.io with an RFC 8484 GET, as sidekick.webhook-sender-test
@@ -319,7 +362,7 @@ public class DohProbe {
 }
 EOF
   # shellcheck disable=SC2086 # one argument per URL
-  docker run --rm --name "$PROBE" -v "$TMP/DohProbe.java:/probe/DohProbe.java:ro" \
+  docker run --rm --name "$PROBE" --cpus "$CPUS" -v "$TMP/DohProbe.java:/probe/DohProbe.java:ro" \
     --entrypoint java "$IMAGE" /probe/DohProbe.java $DOH_URLS >/dev/null 2>"$TMP/probe.log"
 }
 
@@ -358,16 +401,16 @@ run_once() {
   fi
   timeout_min=${TIMEOUT:-$JOB_TIMEOUT}
 
-  docker rm -f "$RUN" "$PREP" "$PG" >/dev/null 2>&1 || true
+  docker rm -f -v "$RUN" "$PREP" "$PG" >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
   docker network create "$NET" >/dev/null || die "cannot create the network $NET"
-  docker run -d --name "$PG" --network "$NET" --env-file "$TMP/pg.env" "$PG_IMAGE" >/dev/null ||
+  docker run -d --name "$PG" --network "$NET" --cpus "$PG_CPUS" --env-file "$TMP/pg.env" "$PG_IMAGE" >/dev/null ||
     die "cannot start Postgres ($PG_IMAGE)"
 
   echo "== $label: Prepare database (from clojure.yml, limit $PREP_TIMEOUT min)"
   # Shares Postgres's network namespace, so the step's localhost URLs work as
   # in CI. GitHub runs a run block with bash -e and pipefail.
-  docker run -d --name "$PREP" --network "container:$PG" --env-file "$TMP/prep.env" \
+  docker run -d --name "$PREP" --network "container:$PG" --cpus "$PG_CPUS" --env-file "$TMP/prep.env" \
       -v "$ROOT/server/resources/migrations:/w/server/resources/migrations:ro" \
       -v "$TMP/migrate:/w/migrate:ro" -v "$TMP/prepare.sh:/w/prepare.sh:ro" -w /w \
       --entrypoint bash "$PG_IMAGE" --noprofile --norc -eo pipefail /w/prepare.sh >/dev/null ||
@@ -391,7 +434,7 @@ run_once() {
     prep_status=$(docker inspect -f '{{.State.ExitCode}}' "$PREP" 2>/dev/null || echo unknown)
     [ "$prep_status" = 0 ] || prep_error="\"Prepare database\" failed (exit $prep_status)"
   fi
-  docker rm -f "$PREP" >/dev/null 2>&1 || true
+  docker rm -f -v "$PREP" >/dev/null 2>&1 || true
   if [ -n "$prep_error" ]; then
     cat "$TMP/prepare.log" >&2
     die "$prep_error"
@@ -406,7 +449,7 @@ run_once() {
   echo "SERVER_TESTS_TIMEOUT=$timeout_min" >> "$TMP/test.env"
 
   echo "== $label: tests in $IMAGE (timeout $timeout_min min)"
-  docker run -d --name "$RUN" --network "container:$PG" --env-file "$TMP/test.env" \
+  docker run -d --name "$RUN" --network "container:$PG" --cpus "$CPUS" --env-file "$TMP/test.env" \
     -v "$ROOT/server:/src:ro" -v "$TMP/run.sh:/run.sh:ro" \
     -v "$M2:/root/.m2" -v "$GITLIBS:/root/.gitlibs" \
     --entrypoint sh "$IMAGE" /run.sh "$@" >/dev/null ||
@@ -417,7 +460,7 @@ run_once() {
   wait $!
   RUN_STATUS=$(docker wait "$RUN") || RUN_STATUS=1
   RUN_OOM=$(docker inspect -f '{{.State.OOMKilled}}' "$RUN" 2>/dev/null) || RUN_OOM=
-  docker rm -f "$RUN" "$PG" >/dev/null 2>&1 || true
+  docker rm -f -v "$RUN" "$PG" >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
 }
 
