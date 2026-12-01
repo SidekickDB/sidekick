@@ -81,27 +81,6 @@ COPY <<'EOF' /app/start.sh
 #!/bin/sh
 set -eu
 
-# SidekickDB: names the variables that still carry the prefix from before the
-# rename to SIDEKICK_*, on stderr. They are not read, and their values are
-# never printed. The prefix is spelled in two parts so that the rename leaves
-# it alone. Never stops the start. Temporary: delete this block once
-# deployments run with only SIDEKICK_* names.
-node <<'NODE' || true
-const oldPrefix = 'INSTANT' + '_';
-const oldName = new RegExp(
-  '^((?:NEXT_PUBLIC|VITE|EXPO_PUBLIC|PUBLIC|NUXT_PUBLIC|BUN_PUBLIC)_)?' +
-    oldPrefix +
-    '(?=.)',
-);
-for (const name of Object.keys(process.env).sort()) {
-  const m = name.match(oldName);
-  if (m) {
-    const renamed = (m[1] || '') + 'SIDEKICK_' + name.slice(m[0].length);
-    console.error(`${name} is set but ignored; rename it to ${renamed}`);
-  }
-}
-NODE
-
 node <<'NODE'
 const fs = require('fs');
 

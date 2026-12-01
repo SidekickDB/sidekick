@@ -27,8 +27,8 @@ need them: start with [README.md](README.md).
   [Renaming the storage keys](#renaming-the-storage-keys).
 - Settings are now read only under their `SIDEKICK_` names (see
   [Variable names](README.md#variable-names)). A setting left in `.env` under
-  its name from before the rename is ignored, and the compose files do not
-  pass it to the server, so the server cannot warn about it. Before starting
+  its name from before the rename is ignored without a warning, and the
+  compose files do not pass it to the server. Before starting
   the new release, run this in the directory with your `.env`. It only reads
   the file and prints the names still to rename, never their values; it
   prints nothing when there are none:

@@ -805,13 +805,10 @@ class Auth<Schema extends SidekickSchemaDef<any, any, any>> {
     const parsedCookie = parseCookie(cookieHeader);
 
     const cookieName = 'sidekick_user_' + this.config.appId;
-    // SidekickDB: one-time migration, the cookie set under the old name
-    // until the client syncs it under the new one.
-    const oldCookieName = 'instant_user_' + this.config.appId;
-    const value = parsedCookie[cookieName] ?? parsedCookie[oldCookieName];
-    if (!value) {
+    if (!parsedCookie[cookieName]) {
       return null;
     }
+    const value = parsedCookie[cookieName];
     const user = JSON.parse(value);
     if (!user?.refresh_token) {
       return null;

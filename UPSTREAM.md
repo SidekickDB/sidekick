@@ -826,30 +826,27 @@ upstream's host comes back (`config_test.clj`, `superadmin/routes_test.clj`
 and `scripts/mail_daemons_test.clj` in `server/test/sidekick/`) and the
 webhook tests that refuse the old header and host; the upgrade notes for deployments of earlier releases
 (`self-hosting/UPGRADE.md`) with the tests of its old-variable check and
-that the shipped stack never reads the old names (`scripts/self-hosting/`);
+that the shipped stack never reads the old names (`scripts/self-hosting/`)
+and the client and server tests that the old variable names are not read;
 and the guards that stop an upgraded stack from starting on empty data:
 `self-hosting/deploy-swarm.sh` while the old stack or its unmoved volumes
 exist, and `createbuckets` in the compose
 files and `swarm.yml` while only a bucket with the old default name exists
 (the entry under the `SQL` heading).
 
-One-time (heading `migrations`), removed with the one-time upgrade code:
-the warning about variables with the old prefix and its tests (in
-`client/packages/`, the dashboard's start script in `client/Dockerfile.www`
-and the server's `"INSTANT"`), and the one-time migration lines that read the
-storage names of earlier releases to move their data (see "Storage names" below and
-`client/packages/core/src/storeMove.ts`).
+Removed (heading `migrations`, every entry `done-text`): the warning about
+variables with the old prefix and the move of data stored under the storage
+names of earlier releases (see "Storage names" below and "Configuration
+names").
 
 The `done-text` and `done-path` entries are names already gone; they stay so
 the broader entries after them cannot allow those names again.
 
 The rename tool keeps the same lines: the `ALLOWLIST` of
 `scripts/upstream/rename.mjs` (the benchmark's check that an old route is
-gone, the self-hosting upgrade steps and stale-bucket checks, the one-time
-migration lines), the dashboard's move of its localStorage keys
-(`moveOldLocalStorageKeys` in `client/www/lib/config.ts`, which no rule
-touches), and what the identifier rules leave by design (see "SDK
-identifiers" below: the English word, `InstantDB` on its own). `GUARDS` is
+gone, the self-hosting upgrade steps and stale-bucket checks), and what
+the identifier rules leave by design (see "SDK identifiers" below: the
+English word, `InstantDB` on its own). `GUARDS` is
 empty. An `ALLOWLIST` entry protects its file also after `PATH_RENAMES` moves
 it (the entry may name the old or the new path).
 
@@ -1000,8 +997,8 @@ for localhost, upstream's own cloud). After upgrading, a user logs in once with
 `sidekick-cli login`. The names that stay in `client/packages/` are listed in
 `scripts/brand/old-name-allowlist.txt`: the attribution line of each
 package README, the test network guard and the webhook tests that refuse
-upstream's host and header, the old-variable warning's `'INSTANT'` and the
-one-time storage migration lines (see "Storage names").
+upstream's host and header, and the tests that the old variable names are not
+read (`'INSTANT'`).
 
 The CLI stops with "Your project's @sidekickdb/* packages are older than this
 CLI" when a schema's class has the old name (`pushSchema.ts`, permanent, like
@@ -1090,33 +1087,13 @@ users' devices.
 | localStorage `__instantLogging`, `__instant__flag__*`, `__instant__authTokens`, `__instant:explorer-*` | `__sidekick...` | core, components, dashboard |
 | globals `__instantDbStore`, `__instantDbSchemaHashStore`, `window.__instantConfig`, `__instant_patchFirefoxClicks` | `__sidekick...` | core, dashboard, `client/Dockerfile.www` |
 
-Each store moves what an earlier release stored under the old name when it
-opens (`client/packages/core/src/storeMove.ts`): it copies the keys the new
-store lacks and joins the queues of pending transactions. An old store is
-deleted only after every key was read and copied (on devices also read back),
-or was invalid JSON; one that cannot be opened or read is kept for the next
-start. Pending transactions of another user than the one now signed in are
-left out. In the browser the move runs on every page load, `kv` first, in
-chunks of 100 entries that are removed from the old database once copied;
-each open or listing it waits for is bounded at 2 s, after which it stops for
-that load without deleting. The old database is then deleted through an
-upgrade that waits for other tabs to close it and aborts if one wrote to it
-since. Version 5 is looked for until a marker in the new `kv` store says it
-was moved or absent; next to version 6 it is deleted unread (upstream's
-upgrade copied it into version 6 and kept it, so its pending transactions are
-stale and were sent). AsyncStorage, MMKV and Expo SQLite look for the old
-store on every start. An old store that a client of an earlier
-release writes again (another tab, a downgrade) is merged the same way. The
-route handler expires the old cookie, the SSR helper moves it where cookies
-can be set, and `getUserFromRequest` reads it while it is the only one. The
-lines that name the old stores are in `ALLOWLIST`; they go when the owner
-removes the migration. **Resolving:** an upstream change to these stores is
-merged into the files as they are; keep the move in `IndexedDBStorage.ts`
-(`moveOldDbs`) and in the device stores. Upstream's `upgrade5To6`,
-`upgradeQuerySubs5To6`, `moveKvEntry5To6` and `existingDb` are deleted here;
-an upstream edit to them is resolved by dropping it. If upstream raises the IndexedDB `version`, its
-upgrade from version 6 reads `sidekick_<appId>_6` (the rule renames it), and
-`moveOldDbs` still reads the old name's version 6.
+The clients open only these names: what a release from before the rename
+stored under the old names is neither moved nor read. **Resolving:** an
+upstream change to these stores is merged into the files as they are.
+Upstream's `upgrade5To6`, `upgradeQuerySubs5To6`, `moveKvEntry5To6` and
+`existingDb` (its move from version 5) are deleted here; an upstream edit to
+them is resolved by dropping it. If upstream raises the IndexedDB `version`,
+its upgrade from version 6 reads `sidekick_<appId>_6` (the rule renames it).
 
 ### Configuration names: `SIDEKICK_*` and `sidekick.*`
 
@@ -1140,18 +1117,12 @@ On the server, `server/src/sidekick/util/env.clj` has only `getenv`
 (`System/getenv`). SidekickDB's own settings in `config.clj` are read through
 it so that tests can replace it; upstream's reads stay `System/getenv`.
 
-For now, a variable set under its old name (also behind a framework prefix) is
-named in a warning, never read and never logged with its value: by the server
-at startup (`server/src/sidekick/old_env_names.clj`, called from `-main` in
-`core.clj` before `config/init`), by the dashboard's start script in
-`client/Dockerfile.www`, and by the CLI (`src/util/oldEnvNames.ts`, called
-from `loadEnv.ts`, after `.env` is loaded). Compose does not pass an old name
-to the containers, so `self-hosting/UPGRADE.md` ("Upgrading an existing
-deployment") has a command that prints the old names left in `.env`, tested by
-`scripts/self-hosting/old-names.test.mjs`. Each spells the old prefix so that
-the rename rule leaves it alone. The warnings are removed once deployments run
-with only `SIDEKICK_*` names; the command in `self-hosting/UPGRADE.md` and its
-test stay with the upgrade steps.
+Nothing warns about a variable set under its old name: it is not read.
+Compose does not pass an old name to the containers, so
+`self-hosting/UPGRADE.md` ("Upgrading an existing deployment") has a command
+that prints the old names left in `.env`, tested by
+`scripts/self-hosting/old-names.test.mjs`. Both spell the old prefix so that
+the rename rule leaves it alone, and both stay with the upgrade steps.
 
 The CLI's and create-sidekick-app's config files are `sidekick.config`,
 `sidekick.schema`, `sidekick.perms` and `sidekick.email`; they read and write

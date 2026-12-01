@@ -1029,57 +1029,6 @@ test("storage names: databases, keys, cookie, flags and globals", () => {
     assert.equal(norm(file, t), t, file);
 });
 
-test("storage names: the one-time migration lines keep the old names", () => {
-  const lines = [
-    [
-      "client/packages/core/src/IndexedDBStorage.ts",
-      "const oldDbName = (appId: string, v: number) => `instant_${appId}_${v}`;\n",
-    ],
-    [
-      "client/packages/core/src/createRouteHandler.ts",
-      "const oldCookieName = (appId: string) => `instant_user_${appId}`;\n",
-    ],
-    ["client/packages/core/src/utils/flags.ts", "    const oldKey = '__instantLogging';\n"],
-    [
-      "client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts",
-      "  const oldName = 'instant_user_' + appId;\n",
-    ],
-    [
-      "client/packages/admin/src/index.ts",
-      "    const oldCookieName = 'instant_user_' + this.config.appId;\n",
-    ],
-    [
-      "client/packages/components/src/components/explorer/query-inspector.tsx",
-      "    const oldKey = key.replace(/^__sidekick:/, '__instant:');\n",
-    ],
-    [
-      "client/packages/react-native/src/Storage.native.ts",
-      "    const old = new PrefixedKeys(`instant_${appId}_${version}_${dbName}_`);\n",
-    ],
-    [
-      "client/packages/react-native-mmkv/src/index.ts",
-      "    const oldId = `instant-${appId}-${storeName}`;\n",
-    ],
-    [
-      "client/packages/expo-sqlite/src/index.ts",
-      "    const oldStoreName = `instant-${appId}-${storeName}`;\n",
-    ],
-  ];
-  for (const [file, t] of lines) {
-    assert.equal(norm(file, t), t, file);
-    // The same line elsewhere is renamed.
-    assert.notEqual(norm("client/packages/other/src/a.ts", t), t, file);
-  }
-  // Upstream's own store name in the same file is not protected.
-  assert.equal(
-    norm(
-      "client/packages/expo-sqlite/src/index.ts",
-      "      `instant-${appId}-${storeName}`,\n",
-    ),
-    "      `sidekick-${appId}-${storeName}`,\n",
-  );
-});
-
 test("CRLF line endings are preserved", () => {
   assert.equal(
     norm("client/a.md", "a @instantdb/core\r\nb\r\n"),

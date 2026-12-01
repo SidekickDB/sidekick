@@ -1,8 +1,4 @@
-import {
-  moveStore,
-  StoreInterface,
-  StoreInterfaceStoreName,
-} from '@sidekickdb/core';
+import { StoreInterface, StoreInterfaceStoreName } from '@sidekickdb/core';
 
 const version = 5;
 
@@ -20,25 +16,26 @@ try {
   asyncStorageLoadError = e;
 }
 
-// The keys of one store under one name prefix.
-class PrefixedKeys {
-  constructor(private prefix: string) {}
+export class AsyncStorageStore extends StoreInterface {
+  private appId: string;
+  private dbName: StoreInterfaceStoreName;
+  constructor(appId: string, dbName: StoreInterfaceStoreName) {
+    super(appId, dbName);
+    this.appId = appId;
+    this.dbName = dbName;
+  }
 
   private makeKey(k: string): string {
-    return this.prefix + k;
+    return `sidekick_${this.appId}_${version}_${this.dbName}_${k}`;
   }
 
-  getRaw(k: string): Promise<string | null> {
-    return AsyncStorage.getItem(this.makeKey(k));
-  }
-
-  async getItem(k: string) {
-    const res = await this.getRaw(k);
+  async getItem(k) {
+    const res = await AsyncStorage.getItem(this.makeKey(k));
     if (res === null) return res;
     return JSON.parse(res);
   }
 
-  async setItem(k: string, v: any) {
+  async setItem(k, v) {
     await AsyncStorage.setItem(this.makeKey(k), JSON.stringify(v));
   }
 
@@ -49,9 +46,10 @@ class PrefixedKeys {
   async getAllKeys(): Promise<string[]> {
     const allKeys = await AsyncStorage.getAllKeys();
     const keys: string[] = [];
+    const keyPrefix = this.makeKey('');
     for (const key of allKeys) {
-      if (key.startsWith(this.prefix)) {
-        keys.push(key.substring(this.prefix.length));
+      if (key.startsWith(keyPrefix)) {
+        keys.push(key.substring(keyPrefix.length));
       }
     }
     return keys;
@@ -61,55 +59,6 @@ class PrefixedKeys {
     await AsyncStorage.multiSet(
       keyValuePairs.map(([k, v]) => [this.makeKey(k), JSON.stringify(v)]),
     );
-  }
-
-  // Deleted only after every key was read and copied, or was unparseable
-  // JSON (moveStore). The pending transactions first, so that a removal that
-  // stops halfway cannot leave them to be merged again.
-  async removeAll(): Promise<void> {
-    await AsyncStorage.removeItem(this.makeKey('pendingMutations'));
-    const keys = await this.getAllKeys();
-    if (keys.length) {
-      await AsyncStorage.multiRemove(keys.map((k) => this.makeKey(k)));
-    }
-  }
-}
-
-export class AsyncStorageStore extends StoreInterface {
-  private keys: PrefixedKeys;
-  private moved: Promise<void>;
-  constructor(appId: string, dbName: StoreInterfaceStoreName) {
-    super(appId, dbName);
-    this.keys = new PrefixedKeys(`sidekick_${appId}_${version}_${dbName}_`);
-    // SidekickDB: one-time migration of the keys stored under the old name
-    // (moveStore in @sidekickdb/core says how they merge).
-    const old = new PrefixedKeys(`instant_${appId}_${version}_${dbName}_`);
-    this.moved = moveStore(dbName, old, this.keys, () => old.removeAll());
-  }
-
-  async getItem(k: string) {
-    await this.moved;
-    return this.keys.getItem(k);
-  }
-
-  async setItem(k: string, v: any) {
-    await this.moved;
-    await this.keys.setItem(k, v);
-  }
-
-  async removeItem(k: string): Promise<void> {
-    await this.moved;
-    await this.keys.removeItem(k);
-  }
-
-  async getAllKeys(): Promise<string[]> {
-    await this.moved;
-    return this.keys.getAllKeys();
-  }
-
-  async multiSet(keyValuePairs: Array<[string, any]>): Promise<void> {
-    await this.moved;
-    await this.keys.multiSet(keyValuePairs);
   }
 }
 
