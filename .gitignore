@@ -229,6 +229,8 @@ client/packages/version/src/package.json
 .gemini
 # codex
 .codex
+# SidekickDB: agent tooling configuration is not kept in the repository
+/.claude/
 
 # LLM rules (these are ignored so you can customize them, but to set up our defaults, run `make setup-dev-llm-rules`)
 /CLAUDE.md

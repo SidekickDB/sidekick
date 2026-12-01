@@ -827,8 +827,8 @@ Old names that stay on purpose are the entries of
 
 For good (heading `permanent`): the Apache-2.0 attribution in `NOTICE`, and
 the one attribution line of `README.md` and of each published package's
-README; `UPSTREAM.md`, `scripts/upstream/` and `.claude/` (the sync tooling,
-the upstream write guard and the agent rules) while syncing continues;
+README; `UPSTREAM.md` and `scripts/upstream/` (the sync tooling) while
+syncing continues;
 `.git-blame-ignore-revs` (history); the applied migrations in
 `server/resources/migrations/`, `127_sidekick_names` included; the recorded
 benchmark results in `scripts/bench/self-hosted/results/`; the JDK class
@@ -2834,6 +2834,14 @@ allowlist.
 `handle-init!` and in the two admin SSE handlers if upstream changes them; a
 test upstream adds that sends a 0.x or 2.x `@sidekickdb/core` version (after
 the normalizer) in `init` is refused: report 3.0.0 or later instead.
+
+### Agent tooling configuration not tracked
+
+- `./.gitignore`: ignores `/.claude/` (marked `SidekickDB:`). Agent tooling
+  configuration is not kept in the repository.
+
+**Resolving:** keep the `/.claude/` line if upstream changes the lines
+around it.
 
 ### Upstream sync tooling
 
