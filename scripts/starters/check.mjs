@@ -14,7 +14,8 @@
 //         1. installs create-sidekick-app from its tarball with npm, every
 //            @sidekickdb/* package overridden to its tarball (the registry
 //            lags main);
-//         2. points the bundled starter's @sidekickdb/* dependencies at the
+//         2. fails (and goes on) when a @sidekickdb/* dependency of the
+//            starter is not `latest`, then points them at the
 //            tarballs too (dependencies and npm/bun `overrides`), in the
 //            installed package's template/base/<starter>/package.json;
 //         3. runs `create-sidekick-app -b <starter> --yes --no-git` against a
@@ -30,7 +31,8 @@
 //            config with only references gives plain `tsc --noEmit` nothing
 //            to check), otherwise `tsc --noEmit`), lint, and
 //            `prettier --check .` when
-//            the starter uses Prettier. Build runs first: Next.js writes the
+//            the starter uses Prettier, with one line for each of those the
+//            project does not have. Build runs first: Next.js writes the
 //            types the type check reads.
 //       Exits 1 when any step fails, after running every check.
 
@@ -77,6 +79,31 @@ export function pointAtTarballs(pkg, tarballs) {
   return out;
 }
 
+// The starter's @sidekickdb/* dependencies that are not `latest`. A new
+// project should get the current SDK; this check installs the tarballs
+// whatever the range, so it would hide a stale pin.
+export function nonLatestPins(pkg) {
+  return DEP_FIELDS.flatMap((field) =>
+    Object.entries(pkg[field] || {})
+      .filter(([name, spec]) => name.startsWith("@sidekickdb/") && spec !== "latest")
+      .map(([name, spec]) => `${field}.${name} is ${JSON.stringify(spec)}, not "latest"`),
+  );
+}
+
+const CHECK_KINDS = {
+  build: "no build script",
+  typecheck: "no typecheck or type-check script and no tsconfig.json",
+  lint: "no lint script",
+  prettier: "no Prettier in the project",
+};
+
+// One line per kind of check the project does not have.
+export function skippedChecks(checks) {
+  return Object.entries(CHECK_KINDS)
+    .filter(([kind]) => !checks.some((c) => c.name === kind))
+    .map(([kind, why]) => `${kind}: skipped, ${why}`);
+}
+
 const hasPrettier = (pkg, files) =>
   DEP_FIELDS.some((f) => pkg[f]?.prettier) ||
   files.some((f) => /^\.prettierrc/.test(f) || /^prettier\.config\./.test(f));
@@ -118,12 +145,15 @@ export function registryLeaks(projectDir, tarballs) {
       .map(([p, e]) => `${p} resolved from ${e.resolved || "(no resolved field)"}`);
   }
   if (fs.existsSync(bunLock)) {
-    // bun.lock is JSONC; each package entry starts `"<name>": ["<name>@<spec>"`.
+    // bun.lock is JSONC. Each package entry starts `"<key>": ["<name>@<spec>"`;
+    // the key is the name, or `<parent>/<name>` for a copy nested under
+    // another package (`"debug/ms": ["ms@2.0.0", ...]`). The name comes from
+    // the value, so nested copies count too.
     const text = fs.readFileSync(bunLock, "utf8");
     const leaks = [];
-    for (const m of text.matchAll(/"(@sidekickdb\/[^"]+)": \["([^"]+)"/g))
-      if (ours.includes(m[1]) && !m[2].slice(m[1].length + 1).endsWith(".tgz"))
-        leaks.push(`${m[1]} resolved as ${m[2]}`);
+    for (const m of text.matchAll(/"([^"]+)": \["(@sidekickdb\/[^@"]+)@([^"]*)"/g))
+      if (!m[3].endsWith(".tgz"))
+        leaks.push(`${m[1]} resolved as ${m[2]}@${m[3]}`);
     return leaks;
   }
   return ["no package-lock.json or bun.lock after the install"];
@@ -234,6 +264,12 @@ async function runStarter({ starter, tarballsDir, work }) {
       const templatePkg = path.join(cliPkg, "template", "base", starter, "package.json");
       if (!fs.existsSync(templatePkg))
         return `create-sidekick-app has no bundled starter ${starter}`;
+      const pins = nonLatestPins(readJSON(templatePkg));
+      if (pins.length) {
+        const error = `users would get a different SDK version than this check installs: ${pins.join("; ")}`;
+        results.push({ name: "@sidekickdb dependencies are latest", error });
+        console.log(`${inCI ? "::error::" : "FAILED: "}${starter} ${error}`);
+      }
       writeJSON(templatePkg, pointAtTarballs(readJSON(templatePkg), tarballs));
       const server = await startStandInServer();
       try {
@@ -266,19 +302,25 @@ async function runStarter({ starter, tarballsDir, work }) {
     const pm = fs.existsSync(path.join(projectDir, "bun.lock")) ? "bun" : "npm";
     const tsconfigFile = path.join(projectDir, "tsconfig.json");
     const tsconfig = fs.existsSync(tsconfigFile) ? fs.readFileSync(tsconfigFile, "utf8") : "";
-    for (const c of plannedChecks(pkg, fs.readdirSync(projectDir), pm, tsconfig))
+    const checks = plannedChecks(pkg, fs.readdirSync(projectDir), pm, tsconfig);
+    for (const line of skippedChecks(checks)) {
+      console.log(line);
+      results.push({ name: line, skipped: true });
+    }
+    for (const c of checks)
       await step(`${c.name}: ${[path.basename(c.cmd), ...c.args].join(" ")}`, () =>
         runSync(c.cmd, c.args, projectDir),
       );
   }
 
   console.log(`\n${starter}:`);
-  for (const r of results) console.log(`  ${r.error ? "FAIL" : "ok  "} ${r.name}`);
+  for (const r of results)
+    console.log(`  ${r.error ? "FAIL" : r.skipped ? "--  " : "ok  "} ${r.name}`);
   if (process.env.GITHUB_STEP_SUMMARY)
     fs.appendFileSync(
       process.env.GITHUB_STEP_SUMMARY,
       `### ${starter}\n\n| step | result |\n|---|---|\n` +
-        results.map((r) => `| ${r.name} | ${r.error ? "failed" : "passed"} |`).join("\n") +
+        results.map((r) => `| ${r.name} | ${r.error ? "failed" : r.skipped ? "not run" : "passed"} |`).join("\n") +
         "\n",
     );
   return results.every((r) => !r.error);

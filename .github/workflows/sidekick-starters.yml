@@ -39,9 +39,11 @@ on:
 permissions:
   contents: read
 
+# A newer push cancels a pull request's run. Scheduled and dispatched runs on
+# main are never cancelled: a release waits for one of them.
 concurrency:
-  group: sidekick-starters-${{ github.ref }}
-  cancel-in-progress: true
+  group: sidekick-starters-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   pack:

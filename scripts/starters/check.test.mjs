@@ -4,10 +4,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
+  nonLatestPins,
   parseStarters,
   plannedChecks,
   pointAtTarballs,
   registryLeaks,
+  skippedChecks,
 } from "./check.mjs";
 
 const tarballs = new Map([
@@ -131,18 +133,68 @@ test("registryLeaks accepts tarballs and names registry packages (npm)", () => {
   );
 });
 
-test("registryLeaks reads bun.lock", () => {
-  const lock = (spec) => `{
+test("registryLeaks reads bun.lock, nested copies included", () => {
+  // The shape bun 1.3 writes: a nested copy is keyed "<parent>/<name>"
+  // ("debug/ms": ["ms@2.0.0", ...] in a real lockfile).
+  const lock = (nested) => `{
+  "lockfileVersion": 1,
+  "workspaces": {
+    "": {
+      "dependencies": {
+        "@sidekickdb/react": "file:/t/sidekickdb-react-2.0.1.tgz",
+      },
+    },
+  },
   "packages": {
-    "@sidekickdb/react": ["@sidekickdb/react@/t/sidekickdb-react-2.0.1.tgz", {}],
-    "@sidekickdb/core": ["${spec}", "", {}, "sha512-x"],
+    "@sidekickdb/react": ["@sidekickdb/react@/t/sidekickdb-react-2.0.1.tgz", { "dependencies": { "@sidekickdb/core": "2.0.1" } }],
+
+    "@sidekickdb/core": ["@sidekickdb/core@/t/sidekickdb-core-2.0.1.tgz", {}],
+
+    ${nested}
   }
 }`;
-  withProject({ "bun.lock": lock("@sidekickdb/core@/t/sidekickdb-core-2.0.1.tgz") }, (dir) =>
-    assert.deepEqual(registryLeaks(dir, tarballs), []),
+  const ok = '"some-lib": ["some-lib@1.0.0", "", {}, "sha512-y"],';
+  withProject({ "bun.lock": lock(ok) }, (dir) => assert.deepEqual(registryLeaks(dir, tarballs), []));
+  withProject(
+    { "bun.lock": lock('"some-lib/@sidekickdb/core": ["@sidekickdb/core@1.9.0", "", {}, "sha512-x"],') },
+    (dir) =>
+      assert.deepEqual(registryLeaks(dir, tarballs), [
+        "some-lib/@sidekickdb/core resolved as @sidekickdb/core@1.9.0",
+      ]),
   );
-  withProject({ "bun.lock": lock("@sidekickdb/core@2.0.1") }, (dir) =>
-    assert.deepEqual(registryLeaks(dir, tarballs), ["@sidekickdb/core resolved as @sidekickdb/core@2.0.1"]),
+  withProject(
+    {
+      "bun.lock": lock(
+        '"@sidekickdb/react/@sidekickdb/core": ["@sidekickdb/core@2.0.1", "", {}, "sha512-x"],',
+      ),
+    },
+    (dir) =>
+      assert.deepEqual(registryLeaks(dir, tarballs), [
+        "@sidekickdb/react/@sidekickdb/core resolved as @sidekickdb/core@2.0.1",
+      ]),
   );
   withProject({}, (dir) => assert.equal(registryLeaks(dir, tarballs).length, 1));
+});
+
+test("nonLatestPins names every @sidekickdb dependency that is not latest", () => {
+  assert.deepEqual(
+    nonLatestPins({
+      dependencies: { "@sidekickdb/react": "latest", "@sidekickdb/admin": "^2.0.0", react: "^19" },
+      devDependencies: { "@sidekickdb/core": "2.0.1" },
+    }),
+    [
+      'dependencies.@sidekickdb/admin is "^2.0.0", not "latest"',
+      'devDependencies.@sidekickdb/core is "2.0.1", not "latest"',
+    ],
+  );
+  assert.deepEqual(nonLatestPins({ dependencies: { "@sidekickdb/react": "latest" } }), []);
+});
+
+test("skippedChecks names each kind of check that does not run", () => {
+  const checks = plannedChecks({ scripts: { lint: "expo lint" } }, ["tsconfig.json"], "npm");
+  assert.deepEqual(skippedChecks(checks), [
+    "build: skipped, no build script",
+    "prettier: skipped, no Prettier in the project",
+  ]);
+  assert.equal(skippedChecks([]).length, 4);
 });
