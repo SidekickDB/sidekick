@@ -1293,6 +1293,19 @@ and take its other changes in the file.
   server tests locally in containers. If upstream changes the service, the
   Java version, the "Prepare database" step or the test step's env, run the
   script once and update it if it stops with an error.
+- PR #205: the `@see` docs links of `verifyToken` in
+  `client/packages/admin/src/index.ts`, of `signInWithToken` in
+  `client/packages/core/src/index.ts` and of the connection status functions
+  in `core`, `react-common`, `solidjs`, `svelte` and `vue` name the anchors
+  the docs pages have (`#authenticated-endpoints`,
+  `#2-frontend-db-auth-sign-in-with-token`,
+  `#listen-to-sidekick-db-connection-status`). Upstream's
+  `#custom-endpoints`, `#frontend-auth-sign-in-with-token` and
+  `#connection-status` match no heading. The rename rules do not touch these
+  links. `scripts/docs/check-docs-links.mjs` (SidekickDB's own, run by
+  `sidekick-checks.yml`) fails on a docs link in `server/src` or
+  `client/packages` whose page or anchor is missing: after a sync that adds
+  a link or changes a docs heading, point the link at the heading's id.
 - PR #177: `client/packages/core/src/infiniteQuery.ts`: when
   `subscribeInfiniteQuery` has shown a full first page from optimistic data
   and the starter query's first answer with a start cursor already holds
