@@ -8,3 +8,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+const deliberatelyBroken: number = "not a number";
+export { deliberatelyBroken };
