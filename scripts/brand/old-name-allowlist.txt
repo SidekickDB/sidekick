@@ -41,6 +41,9 @@ text | .github/workflows/sidekick-self-hosted-bench.yml | /docs/create-instant-a
 text | client/packages/core/vitest.config.ts | instantdb\.com | permanent | the test network guard refuses upstream's host (planner, 2026-11-29)
 text | client/scripts/network-guard.cjs | instantdb\.com | permanent | the test network guard refuses upstream's host (planner, 2026-11-29)
 text | client/packages/webhooks/__tests__/src/signature.test.ts | \['Instant', 'Signature'\]|\['instant', 'db'\] | permanent | the tests that the old header and upstream's host are refused (planner, 2026-11-29)
+text | client/packages/cli/__tests__/configAliases.test.ts | 'INSTANT' | permanent | tests that the old variable names are not read (planner, 2026-12-01)
+text | client/packages/resumable-stream/__tests__/src/apiURI.test.ts | 'INSTANT' | permanent | tests that the old variable names are not read (planner, 2026-12-01)
+text | server/test/sidekick/runtime_mode_test.clj | "INSTANT" | permanent | tests that the old variable name is not read (planner, 2026-12-01)
 
 ## environment variables: card "Remove Instant: INSTANT_* environment variables to SIDEKICK_*"
 done-text | ** | [A-Z0-9_]*INSTANT_[A-Z0-9_]* | environment variables | INSTANT_* names and their prefixed forms
@@ -52,19 +55,19 @@ done-text | client/packages/** | @instantdb/[a-z-]+|'@instantdb' | wire | the CL
 done-text | server/** | @instantdb/[a-z-]+ | wire | server/flags-config and server/Makefile
 
 ## migrations: card "Remove Instant: remove the one-time upgrade code after the owner's upgrade"
-text | client/packages/** | 'INSTANT' | migrations | one-time: the old-variable warning and its tests; removed with the warning
-text | client/Dockerfile.www | 'INSTANT' | migrations | one-time: the old-variable warning of the dashboard's start script; removed with the warning (planner, 2026-11-29)
-text | client/packages/core/src/IndexedDBStorage.ts | `instant_\$\{appId\}_\$\{v\}` | migrations | one-time migration: the IndexedDB name of earlier releases; removed with the one-time upgrade code
-text | client/packages/core/src/createRouteHandler.ts | `instant_user_\$\{appId\}` | migrations | one-time migration: the auth cookie of earlier releases, expired; removed with the one-time upgrade code
-text | client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, moved; removed with the one-time upgrade code
-text | client/packages/admin/src/index.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, read; removed with the one-time upgrade code
-text | client/packages/core/src/utils/flags.ts | '__instantLogging' | migrations | one-time migration: the debug flag of earlier releases; removed with the one-time upgrade code
-text | client/packages/components/src/components/explorer/query-inspector.tsx | '__instant:' | migrations | one-time migration: the explorer keys of earlier releases; removed with the one-time upgrade code
-text | client/packages/react-native/src/Storage.native.ts | `instant_\$\{appId\}_\$\{version\}_\$\{dbName\}_` | migrations | one-time migration: the AsyncStorage keys of earlier releases; removed with the one-time upgrade code
-text | client/packages/react-native-mmkv/src/index.ts | `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the MMKV instance of earlier releases; removed with the one-time upgrade code
-text | client/packages/expo-sqlite/src/index.ts | oldStoreName = `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the Expo SQLite database of earlier releases; removed with the one-time upgrade code
-text | client/www/lib/config.ts | \^__instant\(\?=__\|:\) | migrations | one-time migration: the dashboard's localStorage keys of earlier releases; removed with the one-time upgrade code
-text | server/*/sidekick/*.clj | "INSTANT" | migrations | one-time: the old-variable warning and its tests; removed with the warning (planner, 2026-11-29)
+done-text | client/packages/** | 'INSTANT' | migrations | one-time: the old-variable warning and its tests; removed with the warning
+done-text | client/Dockerfile.www | 'INSTANT' | migrations | one-time: the old-variable warning of the dashboard's start script; removed with the warning (planner, 2026-11-29)
+done-text | client/packages/core/src/IndexedDBStorage.ts | `instant_\$\{appId\}_\$\{v\}` | migrations | one-time migration: the IndexedDB name of earlier releases; removed with the one-time upgrade code
+done-text | client/packages/core/src/createRouteHandler.ts | `instant_user_\$\{appId\}` | migrations | one-time migration: the auth cookie of earlier releases, expired; removed with the one-time upgrade code
+done-text | client/packages/react/src/next-ssr/getUserFromSidekickCookie.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, moved; removed with the one-time upgrade code
+done-text | client/packages/admin/src/index.ts | 'instant_user_' | migrations | one-time migration: the auth cookie of earlier releases, read; removed with the one-time upgrade code
+done-text | client/packages/core/src/utils/flags.ts | '__instantLogging' | migrations | one-time migration: the debug flag of earlier releases; removed with the one-time upgrade code
+done-text | client/packages/components/src/components/explorer/query-inspector.tsx | '__instant:' | migrations | one-time migration: the explorer keys of earlier releases; removed with the one-time upgrade code
+done-text | client/packages/react-native/src/Storage.native.ts | `instant_\$\{appId\}_\$\{version\}_\$\{dbName\}_` | migrations | one-time migration: the AsyncStorage keys of earlier releases; removed with the one-time upgrade code
+done-text | client/packages/react-native-mmkv/src/index.ts | `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the MMKV instance of earlier releases; removed with the one-time upgrade code
+done-text | client/packages/expo-sqlite/src/index.ts | oldStoreName = `instant-\$\{appId\}-\$\{storeName\}` | migrations | one-time migration: the Expo SQLite database of earlier releases; removed with the one-time upgrade code
+done-text | client/www/lib/config.ts | \^__instant\(\?=__\|:\) | migrations | one-time migration: the dashboard's localStorage keys of earlier releases; removed with the one-time upgrade code
+done-text | server/*/sidekick/*.clj | "INSTANT" | migrations | one-time: the old-variable warning and its tests; removed with the warning (planner, 2026-11-29)
 
 ## browser storage: card "Remove Instant: browser and device storage names, with migration"
 done-text | client/packages/** | instant[_-](\$\{|user_)|'instant_user_'|__instant[A-Za-z_:]* | browser storage | store, cookie and flag names
