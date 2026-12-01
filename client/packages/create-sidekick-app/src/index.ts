@@ -25,6 +25,7 @@ import { execa } from 'execa';
 import { getRules, getSchema } from './utils/appConfig.js';
 import { printAppCreateResult } from './utils/printAppCreateResult.js';
 import { applyBackendConfig } from './backendConfig.js';
+import { setPackageManagerField } from './packageManagerField.js';
 import {
   sidekickBackendOrigin,
   sidekickDashOrigin,
@@ -100,12 +101,18 @@ const main = async () => {
     path.join(projectDir, 'package.json'),
   ) as PackageJson;
   pkgJson.name = scopedAppName;
-  if (pkgManager !== 'bun') {
-    const { stdout } = await execa(pkgManager, ['-v'], {
-      cwd: projectDir,
-    });
-    pkgJson.packageManager = `${pkgManager}@${stdout.trim()}`;
-  }
+  // SidekickDB: see packageManagerField.ts.
+  await setPackageManagerField(
+    pkgJson,
+    pkgManager,
+    process.env.npm_config_user_agent,
+    async () => {
+      const { stdout } = await execa(pkgManager, ['-v'], {
+        cwd: projectDir,
+      });
+      return stdout.trim();
+    },
+  );
 
   fs.writeJSONSync(path.join(projectDir, 'package.json'), pkgJson, {
     spaces: 2,
