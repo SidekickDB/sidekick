@@ -1311,7 +1311,7 @@ and take its other changes in the file.
   or `hint.errors` message is shown as before. Tests in
   `client/packages/create-sidekick-app/src/utils/fetch.test.ts`. Take
   upstream's version if it handles a body that is not JSON.
-- `client/packages/platform/package.json` and
+- PR #212: `client/packages/platform/package.json` and
   `client/packages/react-native/package.json`: `vitest` `~4.0.18` (upstream
   `^1.6.0` and `^0.21.0`), the version `client/packages/core` resolves to.
   Both old versions run test files in worker threads by default. On Node 24
