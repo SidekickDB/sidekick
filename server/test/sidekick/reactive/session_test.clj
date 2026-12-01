@@ -221,7 +221,7 @@
               (is (nil? (:session/features sess))))
             (is (= 400 (:status (blocking-send-msg :error socket {:op :add-query
                                                                   :q {:movie {}}}))))
-            (is (empty? (rs/session-sideql-queries store movies-app-id (:id socket))))))))
+            (is (empty? (rs/session-sideql-queries store movies-app-id (:id socket)))))))
 
       (testing "the socket stays open: a 3.x client can init on it after a refusal"
         (blocking-send-msg :init-ok socket {:op :init
