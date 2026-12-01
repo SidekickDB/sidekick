@@ -13,5 +13,6 @@ export default {
     "export that backendConfig.ts writes, and the lint, type and Prettier fixes in ai-chat and vercel-ai-sdk. " +
     "Keep SidekickDB's vite, @vitejs/plugin-react, @tanstack/devtools-vite and vitest ranges in the TanStack " +
     "starters unless upstream's are newer, their exact nitro version instead of upstream's nitro-nightly, and no " +
-    "server.host in their vite.config.ts.",
+    "server.host in their vite.config.ts. Keep `eslint .` and eslint.config.mjs in next-js-app-dir (Next 16 has no " +
+    "`next lint`), and solidjs-vite's tsconfig.app.json / tsconfig.node.json split, @types/node and typecheck script.",
 };
