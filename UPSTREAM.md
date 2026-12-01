@@ -1441,7 +1441,7 @@ and take its other changes in the file.
   the two queued refreshes is a snapshot; it used to send only the patch, so
   a session that had just joined could miss the peers already in the room.
   Test `combine-refresh-presence` in `session_test.clj`.
-- PR #BATCH: `handle-server-broadcast!` in
+- PR #222: `handle-server-broadcast!` in
   `server/src/sidekick/reactive/session.clj` reads `:session/features` to
   decide whether the client takes batched frames; upstream reads the key
   without its namespace, which is always nil, so queued `server-broadcast`
