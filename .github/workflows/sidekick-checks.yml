@@ -99,12 +99,19 @@ jobs:
       - name: Self-hosted benchmark harness tests
         run: node --test scripts/bench/self-hosted/*.test.mjs
 
-      - name: Temporary, 200 runs of the background-build tests
+      - name: Temporary, 200 runs of the background-build tests (4 loops of 50)
         run: |
-          for i in $(seq 200); do
-            node --test scripts/bench/self-hosted/background-build.test.mjs > out.txt 2>&1 || { cat out.txt; echo "FAIL in run $i"; exit 1; }
-          done
-          echo "200 of 200 runs passed"
+          loop() {
+            for i in $(seq 50); do
+              node --test scripts/bench/self-hosted/background-build.test.mjs > "out-$1.txt" 2>&1 || { cat "out-$1.txt"; echo "FAIL in loop $1, run $i"; return 1; }
+            done
+            echo "loop $1: 50 of 50 passed"
+          }
+          for l in 1 2 3 4; do loop "$l" & done
+          fail=0
+          for p in $(jobs -p); do wait "$p" || fail=1; done
+          [ "$fail" = 0 ] && echo "200 of 200 runs passed"
+          exit "$fail"
 
       # HEAD^1 is main for a pull request's merge commit and the previous main
       # after a merge: a regex entry of that allowlist may become done, never
