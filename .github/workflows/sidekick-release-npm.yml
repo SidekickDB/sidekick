@@ -6,9 +6,11 @@ name: Release npm packages (SidekickDB)
 # this workflow file and the `npm-release` environment as its trusted
 # publisher. See RELEASING.md.
 #
-# Two jobs, so that no install or build step can mint the publish credential:
+# Three jobs, so that no install or build step can mint the publish credential:
 #   build    contents: read only. Installs, builds and packs the packages and
 #            uploads the tarballs with a manifest.
+#   starters actions: read only. Fails unless sidekick-starters.yml passed
+#            on this commit (or skip_starters is set).
 #   publish  id-token: write, in the npm-release environment. No install and
 #            no build: a sparse checkout of the release script and the package
 #            manifests, the downloaded tarballs (checked against the checkout)
@@ -29,6 +31,10 @@ on:
         description: Run `npm publish --dry-run` only
         type: boolean
         default: true
+      skip_starters:
+        description: Publish without a successful Starters run on this commit
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -84,9 +90,43 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # A successful sidekick-starters.yml run on this commit: every starter
+  # scaffolds from packages built from it, installs and passes its own
+  # checks. Only runs on main of this repository started by hand or by the
+  # schedule count; a pull request run checks a merge commit, not this one.
+  starters:
+    name: Starters passed on this commit
+    if: github.repository == 'SidekickDB/sidekick' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Require a successful Starters run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          SKIP: ${{ inputs.skip_starters }}
+        run: |
+          if [ "$SKIP" = "true" ]; then
+            msg="skip_starters is set: publishing without a successful Starters run on $SHA"
+            echo "::warning::$msg"
+            echo "### Warning: $msg" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          n=$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/sidekick-starters.yml/runs?head_sha=$SHA&branch=main&status=success" \
+            --jq "[.workflow_runs[] | select(.head_sha == \"$SHA\" and .head_branch == \"main\" and .head_repository.full_name == \"$GITHUB_REPOSITORY\" and .path == \".github/workflows/sidekick-starters.yml\" and .conclusion == \"success\" and (.event == \"workflow_dispatch\" or .event == \"schedule\"))] | length" \
+            | awk '{s += $1} END {print s + 0}')
+          if [ "$n" -lt 1 ]; then
+            echo "::error::no successful Starters run (sidekick-starters.yml, workflow_dispatch or schedule on main) on $SHA; run it on main and release when it is green, or set skip_starters (RELEASING.md)"
+            exit 1
+          fi
+          echo "$n successful Starters run(s) on $SHA"
+
   publish:
     name: Publish to npm
-    needs: build
+    needs: [build, starters]
     if: github.repository == 'SidekickDB/sidekick' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20

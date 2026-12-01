@@ -108,7 +108,12 @@ repository.
    starter is green. It scaffolds each create-sidekick-app starter from
    packages built from that commit and runs the project's install, build,
    type check, lint and Prettier check. Release only the commit that run
-   checked: run it again whenever `main` moves before the release.
+   checked: run it again whenever `main` moves before the release. The
+   release workflow's `starters` job fails unless a successful Starters run
+   started on `main` of this repository (by hand or by the weekly schedule)
+   has the release commit; pull request runs do not count. To release
+   without it, check `skip_starters` (`-f skip_starters=true`): the job then
+   passes with a warning in its summary.
 3. Actions → **Release npm packages (SidekickDB)** → Run workflow, branch
    `main`, `dry_run` checked (the default). The build job runs first; then
    approve the `npm-release` deployment for the publish job, which runs

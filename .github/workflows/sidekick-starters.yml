@@ -19,7 +19,8 @@
 #
 # Runs weekly (dependencies the starters float on can break them with no
 # commit here), on demand, and on pull requests that change the starters, the
-# CLI or this check. RELEASING.md requires a green run on the release commit.
+# CLI or this check. RELEASING.md and sidekick-release-npm.yml require a green
+# run on the release commit.
 #
 # Read-only: no secrets, no write permissions, nothing is pushed or published.
 name: Starters
