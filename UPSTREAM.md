@@ -1582,6 +1582,16 @@ does not release, add it to `unavailableProjectBases`.
 - `client/packages/create-sidekick-app/src/index.ts`: after a `vercel-ai-sdk`
   scaffold it prints that a model provider key is needed and that the
   preview needs temporary apps enabled on the server.
+- `client/packages/create-sidekick-app/src/index.ts` and
+  `src/packageManagerField.ts`: the new project's `packageManager` names the
+  manager that scaffolds it, never the starter's pnpm value. With bun the
+  field is removed (Corepack does not manage bun, and bun does not read it);
+  upstream left the starter's value. With npm, pnpm or yarn it is
+  `<manager>@<version>`, the version taken from `npm_config_user_agent` when
+  that names the manager and from `<manager> -v` otherwise (upstream always
+  ran `-v` in the new project, where a Corepack shim answers with the
+  starter's pnpm version or, for yarn, refuses). Tests in
+  `src/packageManagerField.test.ts`.
 - `client/packages/create-sidekick-app/src/projectBase.ts`: every offered base
   is `bundled: true`. Upstream bundles some and clones the rest from
   `instantdb/instant` when the tool runs. `unavailableProjectBases` is empty:
@@ -1643,7 +1653,9 @@ offered base is not bundled). Keep `bun-react` on `latest` and delete
 bundled, the `.env` handling for a starter that reads `apiURI` from the
 environment, and the preview's single refresh and error message (take
 upstream's change to those files and keep the marked lines); keep the
-`User-Agent` edit in `ai-chat`. Keep SidekickDB's pinned versions in the
+`User-Agent` edit in `ai-chat`. Keep `setPackageManagerField` in `index.ts`
+unless upstream stops leaving the starter's `packageManager` in a new
+project. Keep SidekickDB's pinned versions in the
 starters' `package.json` unless upstream's are newer and the starter still
 installs, type-checks, builds, lints and passes its Prettier check with them.
 Keep SidekickDB's `vite`, `@vitejs/plugin-react` and `@tanstack/devtools-vite`
