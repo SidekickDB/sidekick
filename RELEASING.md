@@ -239,6 +239,13 @@ moves `latest` is what a self-hoster gets on the next `docker compose pull`.
 The server CI (`.github/workflows/clojure.yml`) runs its tests against the
 postgresql image too.
 
+Once a release with a `version` has published its tags, open a pull request
+that moves the example pins to that version: the `SERVER_IMAGE` and
+`DASHBOARD_IMAGE` lines under "Images" in `self-hosting/README.md`, and the
+"set a version tag such as ..." comment above `SERVER_IMAGE` in
+`self-hosting/.env.example`. Since it touches `self-hosting/.env.example`, the
+pull request runs the two-node smoke and the self-hosting check.
+
 ## Guard rails
 
 `node scripts/upstream/check.mjs` (run on every upstream sync) allows publish
