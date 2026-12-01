@@ -44,7 +44,7 @@ With `--upgrade-from <image>` (the workflow passes the last release,
 and bucket names of a deployment from before the SQL rename. `upgrade-data.mjs`
 writes an app's data through node A with `@sidekickdb/core` built at the
 commit the image was built from (`released-client.mjs`: the image's
-`org.opencontainers.image.revision` label, fetched from this repository), as
+`org.opencontainers.image.revision` label, fetched from this repository's URL), as
 a client newer than the released server may speak a wire format it does not
 know. An image without that label fails the test. A tagged probe file goes into each
 bucket, and the rows of every renamed table are counted. The test then stops
@@ -106,7 +106,11 @@ node scripts/smoke/two-node/run.mjs --out two-node-out [--restart]
 ```
 
 `--upgrade-from <image>` also needs network access to fetch the image's
-commit from GitHub. `--skip-build` reuses the `sidekick-smoke/server:local` image. The nodes are
+commit from GitHub. GitHub serves a commit by id from any fork of this
+repository, so the image's label alone chooses the code that is built and
+whose install scripts run on your machine: use `--upgrade-from` only with
+images you trust (CI upgrades from the project's own released image by
+default, with a read-only token). `--skip-build` reuses the `sidekick-smoke/server:local` image. The nodes are
 published on `127.0.0.1:8881` and `127.0.0.1:8882`, and the shipped compose
 file publishes Postgres on `127.0.0.1:8890`; those ports must be free.
 

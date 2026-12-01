@@ -1595,6 +1595,16 @@ does not release, add it to `unavailableProjectBases`.
 - `client/packages/create-sidekick-app/src/index.ts`: after a `vercel-ai-sdk`
   scaffold it prints that a model provider key is needed and that the
   preview needs temporary apps enabled on the server.
+- `client/packages/create-sidekick-app/src/index.ts` and
+  `src/packageManagerField.ts`: the new project's `packageManager` names the
+  manager that scaffolds it, never the starter's pnpm value. With bun the
+  field is removed (Corepack does not manage bun, and bun does not read it);
+  upstream left the starter's value. With npm, pnpm or yarn it is
+  `<manager>@<version>`, the version taken from `npm_config_user_agent` when
+  that names the manager and from `<manager> -v` otherwise (upstream always
+  ran `-v` in the new project, where a Corepack shim answers with the
+  starter's pnpm version or, for yarn, refuses). Tests in
+  `src/packageManagerField.test.ts`.
 - `client/packages/create-sidekick-app/src/projectBase.ts`: every offered base
   is `bundled: true`. Upstream bundles some and clones the rest from
   `instantdb/instant` when the tool runs. `unavailableProjectBases` is empty:
@@ -1614,7 +1624,12 @@ does not release, add it to `unavailableProjectBases`.
   providers and `@ai-sdk/react` are on the 3.x line that matches its `ai ^6`,
   and `@types/node` is `^22`; in `vercel-ai-sdk` `ai` and the `@ai-sdk/*`
   packages are on the majors it is tested with (`ai ^7`, `@ai-sdk/* ^4`).
-  `prettier` is exactly `3.8.1` in both AI starters, since its output changes
+  In both AI starters `next` is `^16.4`, `react`, `react-dom`, `@types/react`
+  and `@types/react-dom` `^19.3`, `tailwindcss` and `@tailwindcss/postcss`
+  `^4.3`, and in `vercel-ai-sdk` `@types/node` is `^22` like `ai-chat`'s;
+  `@types/bun` is `^1.4` in `bun-react`.
+  `prettier` is exactly `3.8.1` and `prettier-plugin-tailwindcss` exactly
+  `0.8.1` in both AI starters, since their output changes
   between minor versions; `pnpm-lock.yaml` is in their `.prettierignore`, and
   the files Prettier 3.8.1 reported are formatted (both `README.md` files,
   `ai-chat`'s `src/app/globals.css`, `vercel-ai-sdk`'s `eslint.config.mjs` and
@@ -1627,17 +1642,23 @@ does not release, add it to `unavailableProjectBases`.
 - `examples/bun-react`: `@sidekickdb/react` is `latest`, and `bun.lock` is
   deleted: it resolved upstream's packages, and the tool deletes lockfiles
   from a new project anyway.
+- `examples/next-js-app-dir/package.json`: `next` is `^16.4` instead of
+  `latest`.
 - `examples/tanstack-start/package.json` and
   `examples/tanstack-start-with-tanstack-query/package.json`: `vite` is
   `^8.0.4`, `@vitejs/plugin-react` `^6.0.1` and `@tanstack/devtools-vite`
   `^0.8.7`. `@tanstack/react-start` 1.169 and later needs vite 8, and its
   range picks those versions, so upstream's vite 7 ranges fail `npm install`
-  with a peer conflict.
+  with a peer conflict. `vitest` is `^5.1`, which accepts vite 8, so a new
+  project installs one vite (upstream's `^3.0.5` brings its own vite 7).
 - `examples/tanstack-start/package.json` and
   `examples/tanstack-start-with-tanstack-query/package.json`: `nitro` is
   exactly `3.0.261103-rc` instead of `npm:nitro-nightly@latest`, so a new
   project gets the version the starters were tested with and not the nightly
   build of the day. It needs Node 22.22 or later, as the nightly does.
+- `examples/tanstack-start/vite.config.ts` and
+  `examples/tanstack-start-with-tanstack-query/vite.config.ts`: no
+  `server.host: "::"`, so the dev server listens on localhost by default.
 - `examples/vercel-ai-sdk/src/app/preview/[subdomain]/page.tsx`: the preview
   component is derived with `useMemo` instead of set from an effect
   (`react-hooks/set-state-in-effect`), and an unused `eslint-disable` line is
@@ -1651,16 +1672,20 @@ does not release, add it to `unavailableProjectBases`.
 
 **Resolving:** keep every base bundled, including a base upstream adds, and
 keep SidekickDB's repository in the fallback (a unit test fails when an
-offered base is not bundled). Keep `bun-react` on `latest` and delete
+offered base is not bundled). Keep `@sidekickdb/react` in `bun-react` on
+`latest` (its other packages have tested ranges like every starter's) and delete
 `bun.lock` again if upstream changes it. Keep `vercel-ai-sdk` offered and
 bundled, the `.env` handling for a starter that reads `apiURI` from the
 environment, and the preview's single refresh and error message (take
 upstream's change to those files and keep the marked lines); keep the
-`User-Agent` edit in `ai-chat`. Keep SidekickDB's pinned versions in the
+`User-Agent` edit in `ai-chat`. Keep `setPackageManagerField` in `index.ts`
+unless upstream stops leaving the starter's `packageManager` in a new
+project. Keep SidekickDB's pinned versions in the
 starters' `package.json` unless upstream's are newer and the starter still
 installs, type-checks, builds, lints and passes its Prettier check with them.
-Keep SidekickDB's `vite`, `@vitejs/plugin-react` and `@tanstack/devtools-vite`
-ranges in the two TanStack starters unless upstream's are newer. Keep their
+Keep SidekickDB's `vite`, `@vitejs/plugin-react`, `@tanstack/devtools-vite`
+and `vitest` ranges in the two TanStack starters unless upstream's are newer,
+and keep `server.host` out of their `vite.config.ts`. Keep their
 exact `nitro` version instead of upstream's nightly; move it to a newer
 release only after testing the starters with it.
 
