@@ -483,6 +483,27 @@ test("schedule triggers fail anywhere", () => {
   );
 });
 
+test("only the starters workflow may keep its schedule, and it stays read-only", () => {
+  const file = "sidekick-starters.yml";
+  const r0 = withWorkflows();
+  assert.deepEqual(r0.failures, []);
+  assert.ok(!r0.warnings.some((w) => w.includes(file)), r0.warnings.join("\n"));
+  const r1 = withWorkflows((d) =>
+    edit(d, file, "  contents: read\n", "  contents: read\n  packages: write\n"),
+  );
+  assert.ok(
+    r1.failures.some((f) => f.includes(file) && f.includes("write permission")),
+    r1.failures.join("\n"),
+  );
+  const r2 = withWorkflows((d) =>
+    fs.copyFileSync(path.join(d, file), path.join(d, "sidekick-other.yml")),
+  );
+  assert.ok(
+    r2.failures.some((f) => f.includes("sidekick-other.yml") && f.includes("schedule trigger")),
+    r2.failures.join("\n"),
+  );
+});
+
 test("jobs disabled at the base must stay disabled", () => {
   const learned = { jobs: { "sidekick-checks.yml": ["checks"] }, steps: {} };
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "sk-check-"));

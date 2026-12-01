@@ -6,9 +6,11 @@ name: Release npm packages (SidekickDB)
 # this workflow file and the `npm-release` environment as its trusted
 # publisher. See RELEASING.md.
 #
-# Two jobs, so that no install or build step can mint the publish credential:
+# Three jobs, so that no install or build step can mint the publish credential:
 #   build    contents: read only. Installs, builds and packs the packages and
 #            uploads the tarballs with a manifest.
+#   starters actions: read only. Fails unless sidekick-starters.yml passed
+#            on this commit.
 #   publish  id-token: write, in the npm-release environment. No install and
 #            no build: a sparse checkout of the release script and the package
 #            manifests, the downloaded tarballs (checked against the checkout)
@@ -84,9 +86,32 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # A green run of sidekick-starters.yml on this commit: every starter
+  # scaffolds from these packages, installs and passes its own checks.
+  # Start one with `gh workflow run sidekick-starters.yml --ref main`.
+  starters:
+    name: Starters passed on this commit
+    if: github.repository == 'SidekickDB/sidekick' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Require a successful Starters run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/sidekick-starters.yml/runs?head_sha=$SHA&status=success" --jq '.total_count')
+          if [ "$n" -lt 1 ]; then
+            echo "::error::no successful Starters run (sidekick-starters.yml) on $SHA; run it on main and release when it is green (RELEASING.md)"
+            exit 1
+          fi
+          echo "$n successful Starters run(s) on $SHA"
+
   publish:
     name: Publish to npm
-    needs: build
+    needs: [build, starters]
     if: github.repository == 'SidekickDB/sidekick' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
