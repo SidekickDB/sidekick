@@ -10,10 +10,10 @@ importers:
     dependencies:
       '@sidekickdb/admin':
         specifier: latest
-        version: 2.0.1
+        version: 3.0.0
       '@sidekickdb/core':
         specifier: latest
-        version: 2.0.1
+        version: 3.0.0
     devDependencies:
       typescript:
         specifier: ~5.9.3
@@ -305,17 +305,17 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@sidekickdb/admin@2.0.1':
-    resolution: {integrity: sha512-IbIucaeL/0npDZE2LmixCPnTHeo2It4TWjK3iv+p28MtW6B5uCJMd5UOkF34NWX1qM4NIsB7rDaRSmhB7BDGCg==}
+  '@sidekickdb/admin@3.0.0':
+    resolution: {integrity: sha512-oithk0rBMxraAaZcj86OOnu5tWLiyW6yIAGIrZ49ReCvL3KwJgDczegDDoG6pTe8hKQVv21byJoidTE9DTKljQ==}
 
-  '@sidekickdb/core@2.0.1':
-    resolution: {integrity: sha512-F+99hlyRDWZrRdmpl/7F8LePtFE+RcR8el6pIYyX93SMO0BTGtrxRuLf9IqmaTpOuPpxM4Edq7Wm5QcHLq+owg==}
+  '@sidekickdb/core@3.0.0':
+    resolution: {integrity: sha512-ez3Z4W0hxspJfarmG0wTzJNxGNSxntD7AzsQMqy+3SX5UrAVe+HSCu0/NsGV86GHXy8t5FD4Hitg7x1TPhIWpg==}
 
-  '@sidekickdb/version@2.0.1':
-    resolution: {integrity: sha512-dpAQqGX7X8OgfpsMEPuCnf73SodkCPHiyOKfL7Lt/ImVn95HKSjtkVBZMOqcUx0l8CFjQ1yoBojaJLivu4wCNA==}
+  '@sidekickdb/version@3.0.0':
+    resolution: {integrity: sha512-jYddCasmz5hd4up8eqxndofSg6ZoYoytWV4M0sx8HiyS1GzKOuBYGnz1F5H0D3BP+KKcygEKKu00uT3Qi2zEFg==}
 
-  '@sidekickdb/webhooks@2.0.1':
-    resolution: {integrity: sha512-Eumdfi/G0AKiIRi72jY2UJA8E2KJn5tKR0gE/97P4po+O4EsOA6tKmYUV7McXixD2M0+BpP+V2U2UbuCW4rbKg==}
+  '@sidekickdb/webhooks@3.0.0':
+    resolution: {integrity: sha512-WfBFamRVjt0cUdkd/spKnPUChkBQcz74LLl72ResbOfYfq3dfQ+qYHXFN7H8SRt2YaMoVm+dX61m9Q3ww8Cpmw==}
 
   '@types/estree@1.0.8':
     resolution: {integrity: sha512-dWHzHa2WqEXI/O1E9OjrocMTKJl2mSrEolh1Iomrv6U+JuNwaHXsXx9bLu5gG7BUWFIN0skIQJQ/L1rIex4X6w==}
@@ -584,26 +584,26 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.56.0':
     optional: true
 
-  '@sidekickdb/admin@2.0.1':
+  '@sidekickdb/admin@3.0.0':
     dependencies:
-      '@sidekickdb/core': 2.0.1
-      '@sidekickdb/version': 2.0.1
-      '@sidekickdb/webhooks': 2.0.1
+      '@sidekickdb/core': 3.0.0
+      '@sidekickdb/version': 3.0.0
+      '@sidekickdb/webhooks': 3.0.0
       cookie: 1.1.1
       eventsource-parser: 3.0.6
       uuid: 11.1.0
 
-  '@sidekickdb/core@2.0.1':
+  '@sidekickdb/core@3.0.0':
     dependencies:
-      '@sidekickdb/version': 2.0.1
+      '@sidekickdb/version': 3.0.0
       mutative: 1.3.0
       uuid: 11.1.0
 
-  '@sidekickdb/version@2.0.1': {}
+  '@sidekickdb/version@3.0.0': {}
 
-  '@sidekickdb/webhooks@2.0.1':
+  '@sidekickdb/webhooks@3.0.0':
     dependencies:
-      '@sidekickdb/core': 2.0.1
+      '@sidekickdb/core': 3.0.0
 
   '@types/estree@1.0.8': {}
 
