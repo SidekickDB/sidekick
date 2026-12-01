@@ -169,6 +169,73 @@
         (is (= 400
                (:status (blocking-send-msg :error socket {:op :init :app-id movies-app-id}))))))))
 
+;; SidekickDB: clients from before 3.0 are refused at `init`.
+
+(def ^:private old-scope-core-key
+  (keyword (str session/old-package-scope "core")))
+
+(deftest client-too-old
+  (testing "refused"
+    (doseq [versions [{old-scope-core-key "v2.0.1"}
+                      {(keyword (str session/old-package-scope "react")) "v2.0.0"}
+                      {(str session/old-package-scope "core") "v2.0.1"}
+                      {old-scope-core-key "v2.0.1" session/core-version-key "v3.0.0"}
+                      {session/core-version-key "v2.0.1"}
+                      {session/core-version-key "2.0.1"}
+                      {session/core-version-key "v0.22.75"}
+                      {session/core-version-key "v2.99.0-rc.1"}
+                      {session/core-version-key "v2.0.1-dev"}]]
+      (is (session/client-too-old? versions) (pr-str versions))))
+  (testing "accepted"
+    (doseq [versions [nil
+                      {}
+                      "v2.0.1"
+                      {session/core-version-key "v3.0.0"}
+                      {session/core-version-key "3.0.0"}
+                      {session/core-version-key "v3.1.0"}
+                      {session/core-version-key "v10.0.0"}
+                      {session/core-version-key "v3.0.0-rc.1"}
+                      {session/core-version-key "3.0.0+build.5"}
+                      {session/core-version-key "dev"}
+                      {session/core-version-key 2}
+                      {session/react-version-key "v2.0.1"}]]
+      (is (not (session/client-too-old? versions)) (pr-str versions)))))
+
+(deftest init-refuses-clients-before-3
+  (with-session
+    (fn [store {:keys [socket socket-2 socket-3 movies-app-id]}]
+      (doseq [versions [{old-scope-core-key "v2.0.1"}
+                        {session/core-version-key "v2.0.1"}]]
+        (testing (str "refused: " (pr-str versions))
+          (let [{:keys [status message]}
+                (blocking-send-msg :error socket {:op :init
+                                                  :app-id movies-app-id
+                                                  :versions versions})]
+            (is (= 400 status))
+            (is (= (str "Validation failed for init: " session/old-client-message)
+                   message)))
+          (testing "leaves no auth, versions or queries behind"
+            (let [sess (rs/session store (:id socket))]
+              (is (nil? (:session/auth sess)))
+              (is (nil? (:session/versions sess)))
+              (is (nil? (:session/features sess))))
+            (is (= 400 (:status (blocking-send-msg :error socket {:op :add-query
+                                                                  :q {:movie {}}}))))
+            (is (empty? (rs/session-sideql-queries store movies-app-id (:id socket)))))))
+
+      (testing "the socket stays open: a 3.x client can init on it after a refusal"
+        (blocking-send-msg :init-ok socket {:op :init
+                                            :app-id movies-app-id
+                                            :versions {session/core-version-key "v3.0.0"}}))
+
+      (testing "accepted: 3.1.0"
+        (blocking-send-msg :init-ok socket-2 {:op :init
+                                              :app-id movies-app-id
+                                              :versions {session/core-version-key "v3.1.0"}}))
+
+      (testing "accepted: no versions"
+        (blocking-send-msg :init-ok socket-3 {:op :init :app-id movies-app-id})))))
+
 (def ^:private query-1987
   {:kw-q  {:movie {:$ {:where {:year 1987}}}}
    :client-resp '({:data
@@ -542,7 +609,7 @@
         (fn [store {{sess-id :id :as socket} :socket}]
           (send-msg socket {:op :init
                             :app-id app-id
-                            :versions {session/core-version-key "0.20.5"}})
+                            :versions {session/core-version-key "v3.0.0"}})
           (let [ret (read-msg socket)]
             (is (= :init-ok (:op ret)))
             (is (contains? ret :attrs)))
@@ -608,7 +675,7 @@
     (fn [_store {:keys [socket movies-app-id]}]
       (send-msg socket {:op :init
                         :app-id movies-app-id
-                        :versions {session/core-version-key "0.20.5"}})
+                        :versions {session/core-version-key "v3.0.0"}})
       (let [ret (read-msg socket)]
         (is (= :init-ok (:op ret)))
         (is (contains? ret :attrs)))
@@ -643,7 +710,7 @@
             refresh! #(#'session/handle-refresh! store sess-id {:op :refresh} (atom {}))]
         (blocking-send-msg :init-ok socket {:op :init
                                            :app-id movies-app-id
-                                           :versions {session/core-version-key "0.20.5"}})
+                                           :versions {session/core-version-key "v3.0.0"}})
         ;; App/query/flag boundaries are covered by query-test. Exercise the
         ;; refresh integration with this disposable app's movie subscription.
         (with-redefs [flags/throttle-refresh? (constantly false)
@@ -840,7 +907,7 @@
       ;; emit a throttle return.
       (send-msg socket {:op :init
                         :app-id movies-app-id
-                        :versions {session/core-version-key "0.20.5"}})
+                        :versions {session/core-version-key "v3.0.0"}})
       (is (= :init-ok (:op (read-msg socket))))
 
       (let [refresh-times (atom [])
@@ -1006,7 +1073,7 @@
             d2      {:a "a" :b "b" :c "c" :e "E" :f "F"}]
         (send-msg socket {:op       :init
                           :app-id   movies-app-id
-                          :versions {session/core-version-key "0.17.6"}})
+                          :versions {session/core-version-key "v3.0.0"}})
         (is (= :init-ok (:op (read-msg socket))))
 
         (send-msg socket {:op :join-room :room-id rid})
@@ -1062,7 +1129,7 @@
             sess-id-2 (:id socket-2)
             d1        {:a "a" :b "b" :c "c" :d "d" :e "e"}
             d2        {:a "a" :b "b" :c "c" :e "E" :f "F"}
-            versions  {session/core-version-key "0.17.6"}]
+            versions  {session/core-version-key "v3.0.0"}]
         ;; socket-1 joining
         (send-msg socket-1 {:op :init, :app-id movies-app-id, :versions versions})
         (is (= :init-ok (:op (read-msg socket-1))))

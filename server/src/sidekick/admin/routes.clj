@@ -170,6 +170,9 @@
 (defn query-sse [req]
   (let [query (ex/get-param! req [:body :query] #(when (map? %) %))
         inference? (-> req :body :inference? boolean)
+        versions (ex/get-optional-param! req [:body :versions] identity)
+        ;; SidekickDB: the same check as the session's `init`
+        _ (session/assert-supported-client! :subscribe-query versions)
         {:keys [app-id] :as perms} (get-perms! req :data/read)
         attrs (attr-model/get-by-app-id app-id)
         ctx (merge {:db {:conn-pool (aurora/conn-pool :read)}
@@ -179,7 +182,7 @@
                     :datalog-loader (d/make-loader)
                     :inference? inference?
                     :query query
-                    :versions (ex/get-optional-param! req [:body :versions] identity)
+                    :versions versions
                     :app (app-model/get-by-id {:id app-id})
                     :creator (sidekick-user-model/get-by-app-id {:app-id app-id})}
                    perms)]
@@ -193,6 +196,9 @@
 
 (defn admin-sse [req]
   (let [inference? (-> req :body :inference? boolean) ;; XXX: Figure out what to do with inference--probably best to stick it in the session
+        versions (ex/get-optional-param! req [:body :versions] identity)
+        ;; SidekickDB: the same check as the session's `init`
+        _ (session/assert-supported-client! :sse versions)
         {:keys [app-id] :as perms} (get-perms! req :data/read)
         attrs (attr-model/get-by-app-id app-id)
         ctx (merge {:db {:conn-pool (aurora/conn-pool :read)}
@@ -201,7 +207,7 @@
                     :datalog-query-fn d/query
                     :datalog-loader (d/make-loader)
                     :inference? inference?
-                    :versions (ex/get-optional-param! req [:body :versions] identity)
+                    :versions versions
                     :app (app-model/get-by-id {:id app-id})
                     :creator (sidekick-user-model/get-by-app-id {:app-id app-id})}
                    perms)]

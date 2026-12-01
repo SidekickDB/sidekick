@@ -940,6 +940,18 @@ test("allowlisted lines keep old names", () => {
   );
 });
 
+test("the server's old package scope, for refusing clients from before 3.0, is kept", () => {
+  const f = "server/src/sidekick/reactive/session.clj";
+  const t = '(def old-package-scope "@instantdb/")\n';
+  assert.ok(lineIsProtected(f, t.trimEnd()));
+  assert.equal(norm(f, t), t);
+  // The session's version keys next to it are renamed as usual.
+  assert.equal(
+    norm(f, '(def core-version-key (keyword "@instantdb/core"))\n'),
+    '(def core-version-key (keyword "@sidekickdb/core"))\n',
+  );
+});
+
 test("an allowlist entry under a moved path protects the file at the new path", () => {
   const m = allowlistByPath([
     ["client/packages/react/src/next-ssr/getUserFromInstantCookie.ts", /x/, "why"],

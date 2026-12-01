@@ -81,12 +81,15 @@ need them: start with [README.md](README.md).
   connects to it.
 - Query updates are sent under new field names (`sideql-query`,
   `sideql-result`). Upgrade the server and your apps' SidekickDB packages
-  together. An app on packages from an earlier release still gets the first
-  result of each query from the new server, but no updates after it: every update
-  fails in the client with `TypeError: Cannot read properties of undefined
-  (reading 'forEach')`, and an admin `subscribeQuery` receives
-  results with no data. An app on the new packages behaves the same way
-  against an earlier server.
+  together. The new server refuses an app on packages from an earlier
+  release, or on packages under the earlier package name, when the app
+  connects or the admin SDK subscribes, with the error "This server needs the
+  @sidekickdb/* client packages at 3.x or later. Upgrade to them, or replace
+  the packages this app uses with them." An app on the
+  new packages against an earlier server still gets the first result of each
+  query, but no updates after it: every update fails in the client with
+  `TypeError: Cannot read properties of undefined (reading 'forEach')`, and
+  an admin `subscribeQuery` receives results with no data.
 - The query language is now called SideQL and the transaction language
   SideML. The packages export the query types only under their new names,
   with no alias for the old ones: `SideQLEntity`, `SideQLEntitySubquery`,

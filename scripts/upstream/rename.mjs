@@ -952,6 +952,13 @@ function mask(file, line) {
 // Each entry is [path, regex, reason].
 
 export const ALLOWLIST = [
+  // The server refuses clients that report their versions under the old
+  // package scope (2.0.x, from before 3.0).
+  [
+    "server/src/sidekick/reactive/session.clj",
+    /^\(def old-package-scope "@instantdb\/"\)\s*$/,
+    "refuses clients from before 3.0",
+  ],
   // The benchmark checks that the old docs route is gone.
   [
     ".github/workflows/sidekick-self-hosted-bench.yml",

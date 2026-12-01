@@ -78,6 +78,11 @@ const db = init({
 If you use the Admin SDK, update its app ID, admin token, and `apiURI` too. Keep
 the PR ready to merge as soon as the final restore finishes.
 
+Your app must use the `@sidekickdb/*` packages, version 3.x or later. A client
+on other packages, or on an earlier version, is refused with the error "This
+server needs the @sidekickdb/\* client packages at 3.x or later. Upgrade to
+them, or replace the packages this app uses with them."
+
 ## Cut over
 
 ### Pause writes on Instant Cloud
