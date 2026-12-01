@@ -86,11 +86,22 @@ scripts/server-tests.sh -n sidekick.foo-test  # one namespace while working
 There is no JVM on the maintainer's machine, so the script needs only Docker.
 Exit 3 means everything passed except a namespace it had to leave out (no
 public DNS-over-HTTPS on this network): not a full pass, CI decides that part.
-Run one job at a time. `scripts/server-tests.sh --help` has the options and
-the timings.
+By default the test container gets at most half the
+machine's cores (at least 2, within Docker's CPU count) and Postgres half of
+that; `--cpus N` changes the
+cap and `--cpus max` lifts it.
+`scripts/server-tests.sh --help` has the options and the timings.
 
 Compose files are rendered in CI (`sidekick-self-hosting-check.yml`); Compose
 versions differ, so do not trust a local render alone.
+
+Heavy jobs are `scripts/server-tests.sh`, the e2e suites, a docs dev-server
+crawl, Docker image builds, `pnpm install`, `pnpm build-packages` and a full
+test run. Run them one at a time, under `nice -n 19`, and never a Docker job
+and a dev server together. When several agents share the machine, the
+orchestrating session sets a shared limit: at most two heavy jobs and one
+Docker job across all agents, each taken by creating a lock directory with
+`mkdir` before the job and removed right after it.
 
 ## 4. Pull request
 
