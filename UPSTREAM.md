@@ -634,7 +634,7 @@ The self-hosted stack works without Instant infrastructure.
   `deploy-swarm.sh`: `SIDEKICK_DISCORD_{SIGNUPS,TEAMS,DEBUG,ERRORS}_CHANNEL_ID`
   are passed to the server (no defaults; see "Removed: upstream's own
   deploys and hosting").
-- PR #NNN: `self-hosting/UPGRADE.md` is deleted, and with it every guard that
+- PR #223: `self-hosting/UPGRADE.md` is deleted, and with it every guard that
   only carried a deployment or project from before the rename across it
   (owner, 2026-12-01: "I don't care, at this point we don't have any users,
   and do whatever needed, no upgrades and etc." and "remove the upgrade guards
