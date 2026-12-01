@@ -29,8 +29,10 @@
 # cache and that of the image release workflow, and the dashboard image
 # built at the same time as the server image. Every step of the sample stays:
 # cold start, workload, every smoke check including the browser check and
-# the backup, and the server restart. About 7 minutes per run when the server
-# layers are cached, 10 to 11 when its dependencies must be downloaded again.
+# the backup, and the server restart. About 9 minutes per run when the server
+# layers are cached, about 11 when its dependencies must be downloaded again
+# (run 46654631062): the two image builds share the runner's 4 CPUs, so the
+# dashboard build takes about 330 s in the background against 190 s alone.
 # A baseline is a run started by hand, which builds cold and uses the inputs
 # below (at least 3 samples).
 name: Self-hosted benchmark
@@ -141,22 +143,19 @@ jobs:
       # build has no layer cache: of its 190 s on a green run (46650467237),
       # 147 s are `pnpm turbo build`, which every change to its sources runs
       # again, and 21 s the dependency install, which a cache could skip but
-      # whose export and import would take a good part of that back. The
-      # build reads its context in its first seconds, before the core build
-      # below writes anything into client/.
+      # whose export and import would take a good part of that back.
       - name: Set up Docker Buildx
         if: github.event_name == 'pull_request'
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
+      # Returns once BuildKit has read the build context (or fails with the
+      # build log), so the core build below cannot change what it reads.
       - name: Start the dashboard image build
         if: github.event_name == 'pull_request'
         run: |
-          date +%s > "$RUNNER_TEMP/dashboard-build.start"
-          (
-            docker buildx build --progress=plain --load --provenance=false \
-              -t sidekick-bench/dashboard:local -f client/Dockerfile.www client
-            echo $? > "$RUNNER_TEMP/dashboard-build.exit"
-          ) > "$RUNNER_TEMP/dashboard-build.log" 2>&1 &
+          bash scripts/bench/self-hosted/background-build.sh start \
+            "$RUNNER_TEMP/dashboard-build" sidekick-bench/dashboard:local \
+            client/Dockerfile.www client
 
       - name: Get pnpm cache directory path
         id: pnpm-cache-dir-path
@@ -210,14 +209,11 @@ jobs:
             type=gha,scope=server-amd64
           cache-to: type=gha,scope=server-ci,mode=max,ignore-error=true
 
+      # Prints the build log, then fails with the build's status, or at once
+      # when the build process is gone without one.
       - name: Wait for the dashboard image build
         if: github.event_name == 'pull_request'
-        timeout-minutes: 20
-        run: |
-          while [ ! -f "$RUNNER_TEMP/dashboard-build.exit" ]; do sleep 2; done
-          cat "$RUNNER_TEMP/dashboard-build.log"
-          echo "Built in $(( $(date -r "$RUNNER_TEMP/dashboard-build.exit" +%s) - $(cat "$RUNNER_TEMP/dashboard-build.start") )) s, next to the steps above"
-          exit "$(cat "$RUNNER_TEMP/dashboard-build.exit")"
+        run: bash scripts/bench/self-hosted/background-build.sh wait "$RUNNER_TEMP/dashboard-build"
 
       # The dashboard image serves only the dashboard, the docs and the admin
       # tools, and carries only the public/ files they load
