@@ -10,7 +10,6 @@ import {
 import weakHash from './utils/weakHash.js';
 import id from './utils/id.ts';
 import IndexedDBStorage from './IndexedDBStorage.ts';
-import { moveStore } from './storeMove.ts';
 import { coerceToDate } from './utils/dates.js';
 import WindowNetworkListener from './WindowNetworkListener.js';
 import { i } from './schema.js';
@@ -1270,8 +1269,6 @@ export {
   StoreInterface,
   type StoreInterfaceClass,
   type StoreInterfaceStoreName,
-  // SidekickDB: the device stores move data stored under the old name.
-  moveStore,
   createSidekickRouteHandler,
   type SidekickRouteHandlerPayloadByType,
   type SidekickRouteHandlerType,
