@@ -24,7 +24,7 @@ text | .claude/** | - | permanent | the upstream write guard and the agent rules
 text | .git-blame-ignore-revs | - | permanent | history: link to the upstream pull request that reformatted the tree
 text | server/resources/migrations/** | - | permanent | applied migrations are history
 text | scripts/bench/self-hosted/results/** | - | permanent | recorded benchmark results
-done-text | self-hosting/deploy-swarm.sh | deployed as `instant`|grep -qx instant;|a stack named instant,|"instant_\$v"|the volume instant_\$v | permanent | the refusal while the old stack or its unmoved volumes exist was removed in pull request NNN
+done-text | self-hosting/deploy-swarm.sh | deployed as `instant`|grep -qx instant;|a stack named instant,|"instant_\$v"|the volume instant_\$v | permanent | the refusal while the old stack or its unmoved volumes exist was removed in pull request 224
 text | scripts/self-hosting/*.mjs | 'INSTANT' | permanent | permanent: tests that the shipped stack never reads the old names (planner, 2026-11-29)
 text | server/** | java\.time\.Instant|\(java\.time [^)\]]*Instant|\[java\.time [^)\]]*Instant|\^Instant\b|\bInstant/[a-zA-Z]+|\(Instant\. |\.toInstant\b|instance\? Instant\b | permanent | the JDK class java.time.Instant
 text | server/** | \bInstant/\.[a-zA-Z]+|/ofInstant\b|\{:tag Instant\}|(?:print-method|add-encoder) Instant\b|"timestamptz" Instant\b|^\s*Instant$ | permanent | the JDK class java.time.Instant (method and type forms) (planner, 2026-11-29)
@@ -74,7 +74,7 @@ done-text | client/www/public/publicSelfHostedVariables.js | __instantConfig | b
 
 ## SQL: card "Remove Instant: SQL objects, Postgres settings and stack defaults, with migration"
 done-text | server/** | \binstant_[a-z_]+ | SQL | tables, indexes, type and constraint
-done-text | self-hosting/** | :-instant\b|instant-bucket|instant-backups|instant-backup- | SQL | stack defaults; the createbuckets guard that named the old default buckets was removed in pull request NNN
+done-text | self-hosting/** | :-instant\b|instant-bucket|instant-backups|instant-backup- | SQL | stack defaults; the createbuckets guard that named the old default buckets was removed in pull request 224
 
 ## SDK types and config files: card "Remove Instant: SDK types Instant* and config files instant.* to Sidekick names"
 done-path | ** | instant\.(schema|perms|config|email)\. | SDK types and config files | config file names

@@ -634,7 +634,7 @@ The self-hosted stack works without Instant infrastructure.
   `deploy-swarm.sh`: `SIDEKICK_DISCORD_{SIGNUPS,TEAMS,DEBUG,ERRORS}_CHANNEL_ID`
   are passed to the server (no defaults; see "Removed: upstream's own
   deploys and hosting").
-- PR #NNN: `self-hosting/UPGRADE.md` is deleted, and with it every guard that
+- PR #224: `self-hosting/UPGRADE.md` is deleted, and with it every guard that
   carried a deployment or project from before 3.0 across the rename; they
   were removed in this pull request (2026-12-01), and upgrades from before 3.0
   are not supported. `createbuckets` in the four stack files no longer stops
@@ -849,7 +849,7 @@ client and server tests that the old variable names are not read. The
 upgrade notes for deployments of earlier releases and the guards that
 stopped an upgraded stack from starting on empty data (in
 `self-hosting/deploy-swarm.sh` and in `createbuckets`) were removed in
-pull request NNN; their entries are deleted or `done-text` (see
+pull request 224; their entries are deleted or `done-text` (see
 "Self-hosting defaults and RustFS").
 
 Removed (heading `migrations`, every entry `done-text`): the warning about
@@ -1020,7 +1020,7 @@ read (`'INSTANT'`).
 
 A schema whose class has the old name gets the CLI's usual "We couldn't find
 your schema export" (`pushSchema.ts`). The stop that named the old packages
-and the old-file check were removed in pull request NNN. An older CLI with
+and the old-file check were removed in pull request 224. An older CLI with
 newer packages also says it cannot find the schema export: upgrade both
 together.
 
@@ -1139,7 +1139,7 @@ it so that tests can replace it; upstream's reads stay `System/getenv`.
 Nothing warns about a variable set under its old name: it is not read, and
 Compose does not pass it to the containers. The upgrade guide's command that
 printed the old names left in `.env`, and its test, were removed with the
-guide in pull request NNN.
+guide in pull request 224.
 
 The CLI's and create-sidekick-app's config files are `sidekick.config`,
 `sidekick.schema`, `sidekick.perms` and `sidekick.email`; they read and write
@@ -1147,7 +1147,7 @@ only those names (see "Moved paths").
 An old-named file is not read and does not stop a command: a project that
 has only an old-named file behaves as one without the file. The check that
 stopped the CLI with a message naming both files was removed in pull
-request NNN.
+request 224.
 
 **Resolving:** a variable needs nothing: the normalizer gives both sides the
 `SIDEKICK_` name. When upstream adds one to the compose files, pass it as
@@ -2544,7 +2544,7 @@ the development database `sidekick` (`config.clj`, `docker-compose-dev.yml`,
 `sidekick-backups`, and the swarm stack is `sidekick`. Upgrading a
 deployment from before 3.0 is not supported (`self-hosting/README.md`,
 "Upgrading"); the upgrade guide that renamed the database, user and buckets
-was removed in pull request NNN. `scripts/smoke/two-node/run.mjs
+was removed in pull request 224. `scripts/smoke/two-node/run.mjs
 --upgrade-from` still runs its own rename steps, because its default
 starting image is a release from before the rename.
 
