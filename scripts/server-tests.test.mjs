@@ -32,6 +32,7 @@ const migrateVersion = read(/download\/(v[0-9.]+)\//);
 // answers like a run whose steps all pass. STUB_RESULT=timeout or oom makes
 // the test container end as timeout(1) or the kernel's OOM killer would,
 // prepfail makes "Prepare database" fail, and hang keeps the test log open.
+// STUB_NCPU is what docker info reports as Docker's CPU count (none if unset).
 const recordingDocker = `#!/bin/sh
 printf 'docker %s\\n' "$*" >> "$DOCKER_LOG"
 prev=
@@ -45,6 +46,7 @@ case "$1 $3" in
   "inspect {{.State.OOMKilled}}") [ "$STUB_RESULT" = oom ] && echo true || echo false ;;
 esac
 [ "$1 $2 $STUB_RESULT" = "logs -f hang" ] && exec sleep 5
+[ "$1" = info ] && [ -n "$STUB_NCPU" ] && echo "$STUB_NCPU"
 case "$1:$STUB_RESULT" in
   create:*) echo stub-container ;;
   wait:timeout) echo 124 ;;
@@ -233,6 +235,25 @@ test('--cpus defaults to a cap of at least 2, and max or 0 lifts it', () => {
   const bad = run(['--cpus', 'all', '--dry-run']);
   assert.equal(bad.status, 2);
   assert.match(bad.stderr, /--cpus needs a number of CPUs, 0 or max/);
+});
+
+for (const [ncpu, tests, pg] of [['4', 2, 2 / 2], ['2', 2, 1], ['1', 1, 1]]) {
+  test(`the default cap fits a Docker VM with ${ncpu} CPUs`, () => {
+    const res = run(['-n', 'sidekick.config-test'], { docker: recordingDocker, env: { STUB_NCPU: ncpu } });
+    assert.equal(res.status, 0, res.stdout + res.stderr);
+    const runs = res.calls.split('\n').filter((c) => c.startsWith('docker run '));
+    for (const [name, cpus] of [['run', tests], ['probe', tests], ['pg', pg], ['prep', pg]])
+      assert.ok(runs.some((c) => c.includes(`--name sk-servertests-${name} `) && c.includes(` --cpus ${cpus} `)), `${name}:\n${res.calls}`);
+  });
+}
+
+test('--cpus above Docker\'s CPU count stops before any container', () => {
+  const res = run(['--cpus', '8', '-n', 'sidekick.config-test'], { docker: recordingDocker, env: { STUB_NCPU: '4' } });
+  assert.equal(res.status, 2, res.stdout + res.stderr);
+  assert.match(res.stderr, /--cpus 8 is more than the 4 CPUs Docker has \(docker info\); use 4 or less, or max/);
+  assert.doesNotMatch(res.calls, /^docker (run|create|volume|network) /m);
+  const max = run(['--cpus', 'max', '-n', 'sidekick.config-test'], { docker: recordingDocker, env: { STUB_NCPU: '4' } });
+  assert.equal(max.status, 0, max.stderr);
 });
 
 test('a test container killed at its time limit is reported as timed out', () => {

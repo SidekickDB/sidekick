@@ -46,9 +46,10 @@ Options:
                    "Prepare database" has its own limit, the step's
                    timeout-minutes (1).
   --cpus N         Cap the test container at N CPUs and Postgres at half of
-                   that, at least 1 (default: half of this machine's cores,
-                   at least 2, so the machine stays usable). 0 or max: no
-                   cap. Also SERVER_TESTS_CPUS.
+                   that, at least 1 (default: half of the cores of this
+                   machine or of Docker's VM, whichever has fewer, at least
+                   2 but no more than Docker has, so the machine stays
+                   usable). 0 or max: no cap. Also SERVER_TESTS_CPUS.
   --no-skip        Run sidekick.webhook-sender-test even when public
                    DNS-over-HTTPS is unreachable (it then fails or hangs).
   --dry-run        Read and check the workflow, print what a run would use,
@@ -123,18 +124,25 @@ fi
 if [ -n "$TIMEOUT" ]; then
   case $TIMEOUT in *[!0-9]*|0) die "--timeout needs whole minutes" ;; esac
 fi
-# Docker's --cpus 0 means no cap.
-if [ -z "$CPUS" ]; then
-  cores=$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null) || cores=
-  case $cores in ''|*[!0-9]*) cores=4 ;; esac
-  CPUS=$((cores / 2))
-  [ "$CPUS" -ge 2 ] || CPUS=2
-fi
+# Docker's --cpus 0 means no cap. The default is set again below once
+# Docker's own CPU count is known.
+cores=$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null) || cores=
+case $cores in ''|*[!0-9]*|0) cores=4 ;; esac
+# Half of $1 cores, at least 2 but no more than $1.
+default_cpus() {
+  c=$(($1 / 2))
+  [ "$c" -ge 2 ] || c=2
+  [ "$c" -le "$1" ] || c=$1
+  echo "$c"
+}
+CPUS_GIVEN=$CPUS
+[ -n "$CPUS" ] || CPUS=$(default_cpus "$cores")
 [ "$CPUS" != max ] || CPUS=0
 case $CPUS in
   *[!0-9.]*|*.*.*|.*|*.|'') die "--cpus needs a number of CPUs, 0 or max" ;;
 esac
-PG_CPUS=$(awk -v n="$CPUS" 'BEGIN { p = n / 2; if (p < 1) p = n < 1 ? n : 1; print p }')
+pg_cpus() { awk -v n="$CPUS" 'BEGIN { p = n / 2; if (p < 1) p = n < 1 ? n : 1; print p }'; }
+PG_CPUS=$(pg_cpus)
 
 # --- Read the clj-check job from clojure.yml -------------------------------
 
@@ -265,6 +273,20 @@ if [ -n "$(docker ps -aq --filter name=sk-servertests)" ]; then
   docker ps -a --filter name=sk-servertests --format '  {{.Names}} ({{.Status}})' >&2
   die "another run is using these containers (one run at a time). If none is running, remove them: docker rm -f -v \$(docker ps -aq --filter name=sk-servertests); docker network rm $NET"
 fi
+
+# Docker's VM may have fewer CPUs than this machine, and docker run refuses a
+# cap above its count. Without the count, the host's stands.
+ncpu=$(docker info -f '{{.NCPU}}' 2>/dev/null) || ncpu=
+case $ncpu in
+  ''|*[!0-9]*|0) ;;
+  *)
+    if [ -z "$CPUS_GIVEN" ]; then
+      [ "$ncpu" -ge "$cores" ] || CPUS=$(default_cpus "$ncpu")
+    elif awk -v c="$CPUS" -v n="$ncpu" 'BEGIN { exit !(c > n) }'; then
+      die "--cpus $CPUS is more than the $ncpu CPUs Docker has (docker info); use $ncpu or less, or max"
+    fi
+    PG_CPUS=$(pg_cpus) ;;
+esac
 
 tmpdir=${TMPDIR:-/tmp}
 TMP=$(mktemp -d "${tmpdir%/}/sk-servertests.XXXXXX")
