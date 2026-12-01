@@ -104,13 +104,13 @@ The compose files and `swarm.yml` pull SidekickDB's images from
 is needed. To stay on one release, set a version tag in `.env`:
 
 ```
-SERVER_IMAGE=ghcr.io/sidekickdb/server:v2.0.3
-DASHBOARD_IMAGE=ghcr.io/sidekickdb/dashboard:v2.0.3
+SERVER_IMAGE=ghcr.io/sidekickdb/server:v3.0.0
+DASHBOARD_IMAGE=ghcr.io/sidekickdb/dashboard:v3.0.0
 ```
 
-Image versions are numbered separately from the `@sidekickdb/*` npm packages.
-A `v2.0.3` image does not mean the npm packages have a 2.0.3 release, or the
-other way round.
+Image versions are numbered separately from the `@sidekickdb/*` npm packages:
+an image release does not need a matching npm release, so the numbers can
+differ.
 
 Each image has the licence in `/licenses/`.
 
