@@ -9,6 +9,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  OUTPUT_CHARS,
+  OUTPUT_LINES,
   REPOSITORY,
   REVISION_LABEL,
   buildSteps,
@@ -20,7 +22,12 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const SHA = "db2e5884e1c0d54753f907830cdc548eabe33d80";
 const IMAGE = "ghcr.io/sidekickdb/server:latest";
 
-function fake({ labels = { [REVISION_LABEL]: SHA }, fail, exists = true } = {}) {
+function fake({
+  labels = { [REVISION_LABEL]: SHA },
+  fail,
+  error = { stderr: "no such commit\n" },
+  exists = true,
+} = {}) {
   const calls = [];
   return {
     calls,
@@ -32,7 +39,7 @@ function fake({ labels = { [REVISION_LABEL]: SHA }, fail, exists = true } = {}) 
       exec: (cmd, argv, cwd) => {
         calls.push([cmd, argv, cwd]);
         if (fail && `${cmd} ${argv.join(" ")}`.includes(fail))
-          throw Object.assign(new Error("exit 1"), { stderr: "no such commit\n" });
+          throw Object.assign(new Error("exit 1"), error);
       },
       exists: () => exists,
     },
@@ -96,9 +103,56 @@ test("a failing build step fails with the commit, the step and its output", () =
     () => releasedClient(IMAGE, "/scratch/rc", f.deps),
     (e) =>
       e.message ===
-      `building @sidekickdb/core at ${SHA} (the commit of ${IMAGE}) failed at \`git fetch -q --depth 1 --filter=blob:none origin ${SHA}\`: no such commit`,
+      `building @sidekickdb/core at ${SHA} (the commit of ${IMAGE}) failed at \`git fetch -q --depth 1 --filter=blob:none origin ${SHA}\`\nstderr:\nno such commit`,
   );
   assert.ok(!f.calls.some(([c]) => c === "pnpm"));
+});
+
+test("a failing step's stdout is in the message: pnpm prints its errors there", () => {
+  const f = fake({
+    fail: "pnpm i",
+    error: {
+      stdout: " ERR_PNPM_OUTDATED_LOCKFILE  Cannot install with \"frozen-lockfile\"\n",
+      stderr: "",
+    },
+  });
+  assert.throws(
+    () => releasedClient(IMAGE, "/scratch/rc", f.deps),
+    (e) =>
+      e.message.endsWith(
+        `failed at \`pnpm i --frozen-lockfile --prefer-offline --filter @sidekickdb/core...\`\nstdout:\n ERR_PNPM_OUTDATED_LOCKFILE  Cannot install with "frozen-lockfile"`,
+      ),
+  );
+});
+
+test("both streams are labelled and cut to their tails", () => {
+  const lines = Array.from({ length: 500 }, (_, i) => `line ${i}`).join("\n");
+  const f = fake({
+    fail: "turbo",
+    error: { stdout: `${lines}\nERR_PNPM_RECURSIVE_RUN_FIRST_FAIL`, stderr: "x".repeat(10000) },
+  });
+  assert.throws(
+    () => releasedClient(IMAGE, "/scratch/rc", f.deps),
+    (e) => {
+      const [, out] = e.message.split("\nstdout");
+      const [stdout, stderr] = out.split("\nstderr");
+      assert.match(stdout, new RegExp(`^ \\(last ${OUTPUT_LINES} of 501 lines\\):\n`));
+      assert.ok(stdout.endsWith("\nERR_PNPM_RECURSIVE_RUN_FIRST_FAIL"));
+      assert.ok(!stdout.includes("line 0\n"));
+      assert.equal(stdout.split("\n").length, OUTPUT_LINES + 1);
+      assert.match(stderr, new RegExp(`^ \\(last ${OUTPUT_CHARS} characters\\):\nx+$`));
+      assert.equal(stderr.split("\n")[1].length, OUTPUT_CHARS);
+      return true;
+    },
+  );
+});
+
+test("a step that printed nothing fails with the error's message", () => {
+  const f = fake({ fail: "--detach", error: { stdout: "", stderr: "  \n" } });
+  assert.throws(
+    () => releasedClient(IMAGE, "/scratch/rc", f.deps),
+    (e) => e.message.endsWith("FETCH_HEAD`\nerror:\nexit 1"),
+  );
 });
 
 test("a build that leaves no core fails", () => {
