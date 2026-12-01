@@ -1293,6 +1293,19 @@ and take its other changes in the file.
   server tests locally in containers. If upstream changes the service, the
   Java version, the "Prepare database" step or the test step's env, run the
   script once and update it if it stops with an error.
+- PR #205: the `@see` docs links of `verifyToken` in
+  `client/packages/admin/src/index.ts`, of `signInWithToken` in
+  `client/packages/core/src/index.ts` and of the connection status functions
+  in `core`, `react-common`, `solidjs`, `svelte` and `vue` name the anchors
+  the docs pages have (`#2-backend-auth-verify-token`,
+  `#2-frontend-db-auth-sign-in-with-token`,
+  `#listen-to-sidekick-db-connection-status`). Upstream's
+  `#custom-endpoints`, `#frontend-auth-sign-in-with-token` and
+  `#connection-status` match no heading. The rename rules do not touch these
+  links. `scripts/docs/check-docs-links.mjs` (SidekickDB's own, run by
+  `sidekick-checks.yml`) fails on a docs link in `server/src` or
+  `client/packages` whose page or anchor is missing: after a sync that adds
+  a link or changes a docs heading, point the link at the heading's id.
 - PR #177: `client/packages/core/src/infiniteQuery.ts`: when
   `subscribeInfiniteQuery` has shown a full first page from optimistic data
   and the starter query's first answer with a start cursor already holds
@@ -1629,8 +1642,19 @@ does not release, add it to `unavailableProjectBases`.
 - `examples/bun-react`: `@sidekickdb/react` is `latest`, and `bun.lock` is
   deleted: it resolved upstream's packages, and the tool deletes lockfiles
   from a new project anyway.
+- `examples/next-js-app-dir/eslint.config.mjs` (new) and `package.json`:
+  `lint` is `eslint .` with `eslint ^9.39.3` and `eslint-config-next ^16.1.6`
+  and a flat config like `vercel-ai-sdk`'s, since Next 16 removed `next lint`.
+  The config allows an empty interface with a single `extends`, for the
+  `AppSchema` interface in `src/sidekick.schema.ts`.
 - `examples/next-js-app-dir/package.json`: `next` is `^16.4` instead of
   `latest`.
+- `examples/solidjs-vite/package.json` and `tsconfig.json`, with the new
+  `tsconfig.app.json` and `tsconfig.node.json`: the config is split like the
+  other vite starters' (`src` with `vite/client` types, `vite.config.ts` with
+  `@types/node ^22.0.0`, `skipLibCheck` in both), and a `typecheck` script
+  runs `tsc -b`. Upstream's single config took in `vite.config.ts` without
+  Node types, so `tsc --noEmit` failed inside vite's own type declarations.
 - `examples/tanstack-start/package.json` and
   `examples/tanstack-start-with-tanstack-query/package.json`: `vite` is
   `^8.0.4`, `@vitejs/plugin-react` `^6.0.1` and `@tanstack/devtools-vite`
@@ -1674,7 +1698,9 @@ Keep SidekickDB's `vite`, `@vitejs/plugin-react`, `@tanstack/devtools-vite`
 and `vitest` ranges in the two TanStack starters unless upstream's are newer,
 and keep `server.host` out of their `vite.config.ts`. Keep their
 exact `nitro` version instead of upstream's nightly; move it to a newer
-release only after testing the starters with it.
+release only after testing the starters with it. Keep `eslint .` and
+`eslint.config.mjs` in `next-js-app-dir`, and the split tsconfig, `@types/node`
+and `typecheck` script in `solidjs-vite`.
 
 ### Brand: READMEs, package descriptions, CLI text and starters
 
@@ -2656,7 +2682,7 @@ The rename lands in five steps:
    transaction or attribute name stop matching (list below).
 4. The client packages, the exported SDK types, the CLI, the starters and the
    sandbox. Done: `SIDEQL_CLIENT_RULES` in `scripts/upstream/rename.mjs`
-   (see "Step 4: the client tree" below).
+   (see "Steps 4 and 5: the client tree and the docs" below).
 5. The docs pages and their URLs, the docs links, and the check's last
    allowances. Done: the pages move to `/docs/sideql` and `/docs/sideml`
    and the images named after the languages to `sideql-*` and `sideml-*`
