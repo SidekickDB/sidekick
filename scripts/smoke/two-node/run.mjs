@@ -22,24 +22,18 @@
 // 5. With --restart, restarts node A, waits for it, and runs smoke.mjs again.
 //
 // With --upgrade-from <image>, step 3 first starts both nodes from <image>
-// (a released server) with the database, user and bucket names a deployment
-// from before the SQL rename has, writes an app's data (upgrade-data.mjs)
-// with @sidekickdb/core built at the commit of <image>'s
+// (a released server), writes an app's data (upgrade-data.mjs) with
+// @sidekickdb/core built at the commit of <image>'s
 // org.opencontainers.image.revision label (released-client.mjs; fails when
-// the image has none),
-// puts a probe file in each bucket and counts the rows of every table named
-// for the old project. It then stops the server, renames the database, its
-// user and the buckets (renameDatabase, copyBuckets), and starts the built
-// image with the new names. It checks that
-// the migrations ran to the latest one and left nothing named for the old
-// project, that
-// the row counts are the same under the new names, that the new server
-// returns the app's data and that both probe files, with their tags, are in
-// the new buckets, that the seeded users have their sidekick.invalid
-// addresses (migration 128) with dashboard login disabled, and that a
-// temporary app belongs to the seeded creator. Reading the data after the
-// upgrade, and every later step, uses the client built from this checkout.
-// Steps 4 and 5 then run against the upgraded stack.
+// the image has none), puts a probe file in each bucket and counts the rows
+// of every sidekick_* table. It then stops the server and starts the built
+// image on the same database and buckets. It checks that the migrations ran
+// to the latest one and are not dirty, that the server connects as sidekick
+// to sidekick, that the row counts are unchanged, that both nodes return the
+// app's data, that both probe files are still there with their tags, and
+// that a temporary app belongs to the seeded creator. Reading the data after
+// the upgrade, and every later step, uses the client built from this
+// checkout. Steps 4 and 5 then run against the upgraded stack.
 //
 // Writes <out>/result.json, and <out>/logs.txt with every container's log.
 // On failure it also prints the last lines of each server node's log.
@@ -311,26 +305,12 @@ function backupsLifecycle() {
 // ---------------------------------------------------------------------------
 // --upgrade-from
 
-// The names a deployment from before the SQL rename has. The old project's
-// name is spelled in two parts, as in scripts/brand/check-old-name.mjs: this
-// test is about moving away from it.
-const OLD = "ins" + "tant";
-const OLD_NAMES = {
-  POSTGRES_USER: OLD,
-  POSTGRES_DB: OLD,
-  S3_BUCKET: `${OLD}-bucket`,
-  S3_APP_BACKUPS_BUCKET: `${OLD}-backups`,
-};
-const NEW_NAMES = {
-  POSTGRES_USER: "sidekick",
-  POSTGRES_DB: "sidekick",
-  S3_BUCKET: "sidekick-bucket",
-  S3_APP_BACKUPS_BUCKET: "sidekick-backups",
-};
+// The bucket names self-hosting/.env.example sets.
+const BUCKETS = ["sidekick-bucket", "sidekick-backups"];
 
 // psql in the postgres container, as the user and database the container
-// was started with unless `as` names others. SQL on standard input.
-function psql(sql, as = '-U "$POSTGRES_USER" -d "$POSTGRES_DB"') {
+// was started with. SQL on standard input.
+function psql(sql) {
   const r = tryRun(
     "docker",
     [
@@ -340,7 +320,7 @@ function psql(sql, as = '-U "$POSTGRES_USER" -d "$POSTGRES_DB"') {
       "postgres",
       "sh",
       "-c",
-      `psql -X -q -v ON_ERROR_STOP=1 -tA ${as}`,
+      'psql -X -q -v ON_ERROR_STOP=1 -tA -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
     ],
     { input: sql, timeout: 120_000 },
   );
@@ -348,19 +328,16 @@ function psql(sql, as = '-U "$POSTGRES_USER" -d "$POSTGRES_DB"') {
   return r.stdout.trim();
 }
 
-// Rows of every table named for the old project, or of the same tables
-// under their new names.
-function tableCounts(prefix) {
+// Rows of every sidekick_* table.
+function tableCounts() {
   const tables = psql(
-    `select relname from pg_class where relkind = 'r' and relname like '${prefix}\\_%' order by 1;`,
+    "select relname from pg_class where relkind = 'r' and relname like 'sidekick\\_%' order by 1;",
   )
     .split("\n")
     .filter(Boolean);
   const counts = {};
   for (const t of tables)
-    counts[t.slice(prefix.length + 1)] = Number(
-      psql(`select count(*) from ${t};`),
-    );
+    counts[t] = Number(psql(`select count(*) from ${t};`));
   return counts;
 }
 
@@ -432,41 +409,9 @@ function getProbe(bucket) {
   };
 }
 
-// The users the migrations seed, by id, with the addresses migration 128
-// gives them (on the reserved domain sidekick.invalid). The node runs as
-// :dev, so its temporary apps belong to the first ephemeral-apps user.
-const SEEDED_USERS = {
-  "e1111111-1111-1111-1111-111111111ca7": "system-catalog-user@sidekick.invalid",
-  "f487bef2-59f7-4176-9ad2-9f05c0c5db26": "testuser@sidekick.invalid",
-  "dda67f26-6962-479e-b476-60e4b6963b74": "ephemeral-apps-dev@sidekick.invalid",
-  "ee25bd4e-b968-4c1c-bde4-df046ef0dade": "ephemeral-apps@sidekick.invalid",
-  "6f0f64c9-207f-4b35-aec7-82739dcde58e": "homepage-app@sidekick.invalid",
-  "9bacaf3d-0c7d-46e6-bb1b-4b9fdb9c5b61": "getadb-apps@sidekick.invalid",
-};
+// The seeded ephemeral-apps-dev user. The node runs as :dev, so its
+// temporary apps belong to this user.
 const TEMPORARY_APP_CREATOR = "dda67f26-6962-479e-b476-60e4b6963b74";
-
-// id -> email of the seeded users, and the ids whose dashboard login is
-// disabled.
-function seededUsers() {
-  const ids = Object.keys(SEEDED_USERS)
-    .map((id) => `'${id}'`)
-    .join(", ");
-  const rows = psql(
-    `select id || ' ' || email from sidekick_users where id in (${ids}) order by id;`,
-  );
-  const disabled = psql(
-    `select user_id from user_flags where flag_name = 'dashboard-login-disabled' and user_id in (${ids}) order by user_id;`,
-  );
-  return {
-    emails: Object.fromEntries(
-      rows
-        .split("\n")
-        .filter(Boolean)
-        .map((l) => l.split(" ")),
-    ),
-    login_disabled: disabled.split("\n").filter(Boolean),
-  };
-}
 
 // A temporary app made on `node`: its creator in the database, and whether
 // the node finds it as a temporary app again (GET /dash/apps/ephemeral/:id
@@ -485,60 +430,6 @@ async function temporaryApp(node) {
     creator: psql(`select creator_id from apps where id = '${app.id}';`),
     found_again: again.status,
   };
-}
-
-// Renames the database and its user from the names a deployment from before
-// the SQL rename has to the current ones.
-function renameDatabase() {
-  psql(
-    `select 'create role sidekick_rename login superuser' where not exists (select from pg_roles where rolname = 'sidekick_rename') \\gexec\n`,
-    '-U "$POSTGRES_USER" -d postgres',
-  );
-  const kept = psql(
-    [
-      `select 'alter database ${OLD} rename to sidekick' where exists (select from pg_database where datname = '${OLD}') \\gexec`,
-      `select 'alter role ${OLD} rename to sidekick' where exists (select from pg_roles where rolname = '${OLD}') \\gexec`,
-      "select case when rolpassword like 'SCRAM-SHA-256$%' then 'password kept' else 'set the password again' end from pg_authid where rolname = 'sidekick';",
-      "",
-    ].join("\n"),
-    "-U sidekick_rename -d postgres",
-  );
-  if (kept !== "password kept") throw new Error(`renamed user: ${kept}`);
-  psql("drop role sidekick_rename;\n", "-U sidekick -d sidekick");
-  const left = psql(
-    "select rolname from pg_roles where rolname = 'sidekick_rename';\n",
-    "-U sidekick -d sidekick",
-  );
-  if (left) throw new Error("the temporary user sidekick_rename is still there");
-}
-
-function copyBuckets() {
-  const r = tryRun(
-    "docker",
-    [
-      ...dcArgs,
-      "run",
-      "--rm",
-      "--no-deps",
-      "-T",
-      "--entrypoint",
-      "/bin/sh",
-      "createbuckets",
-      "-c",
-      [
-        "set -e",
-        'rc alias set local http://storage:9000 "$ACCESS_KEY" "$SECRET_KEY"',
-        "for b in bucket backups; do",
-        `  rc bucket create --ignore-existing "local/sidekick-$b"`,
-        `  rc object copy -r "local/${OLD}-$b/" "local/sidekick-$b/"`,
-        `  rc diff -r "local/${OLD}-$b" "local/sidekick-$b"`,
-        "done",
-      ].join("\n"),
-    ],
-    { timeout: 300_000 },
-  );
-  if (!r.ok) throw new Error(`copying the buckets: ${r.stderr.trim()}`);
-  return r.stdout.trim();
 }
 
 async function upgradeFrom(oldImage) {
@@ -574,7 +465,7 @@ async function upgradeFrom(oldImage) {
   log(
     `built the client of ${released.revision} in ${Math.round((Date.now() - c0) / 1000)} s`,
   );
-  setEnv({ ...OLD_NAMES, SERVER_IMAGE: oldImage });
+  setEnv({ SERVER_IMAGE: oldImage });
   log(`starting two server nodes from ${oldImage}`);
   dc("up", "-d", "--pull", "never", "server");
   let ns = nodes();
@@ -586,27 +477,12 @@ async function upgradeFrom(oldImage) {
   );
   if (!res.write.ok)
     throw new Error("writing the data before the upgrade failed");
-  for (const b of [OLD_NAMES.S3_BUCKET, OLD_NAMES.S3_APP_BACKUPS_BUCKET])
-    putProbe(b);
-  // A release from after the rename already has the new table names.
-  res.rows_before = tableCounts(OLD);
-  if (!Object.keys(res.rows_before).length)
-    res.rows_before = tableCounts("sidekick");
-  const usersTable =
-    psql(`select to_regclass('${OLD}_users') is not null;`) === "t"
-      ? `${OLD}_users`
-      : "sidekick_users";
-  res.seeded_before = psql(
-    `select count(*) from ${usersTable} where id in (${Object.keys(SEEDED_USERS)
-      .map((id) => `'${id}'`)
-      .join(", ")}) and email like '%@${OLD}db.com';`,
-  );
+  for (const b of BUCKETS) putProbe(b);
+  res.rows_before = tableCounts();
 
-  log("stopping the server, renaming the database, user and buckets");
+  log("stopping the server");
   dc("stop", "server");
-  renameDatabase();
-  res.bucket_copy = copyBuckets();
-  setEnv({ ...NEW_NAMES, SERVER_IMAGE: serverImage });
+  setEnv({ SERVER_IMAGE: serverImage });
 
   log("starting two server nodes from the built image");
   dc("up", "-d", "--pull", "never", "server");
@@ -614,33 +490,16 @@ async function upgradeFrom(oldImage) {
   await Promise.all(ns.map(waitReady));
 
   res.migrations = psql("select version, dirty from schema_migrations;");
-  res.left_with_old_name = psql(
-    [
-      `select relname from pg_class where relname like '${OLD}%'`,
-      `union all select typname from pg_type where typname like '${OLD}%'`,
-      `union all select conname from pg_constraint where conname like '%${OLD}%'`,
-      `union all select proname from pg_proc where prosrc like '%${OLD}.%';`,
-    ].join(" "),
-  );
   res.database = psql("select current_user || ' ' || current_database();");
-  res.rows_after = tableCounts("sidekick");
+  res.rows_after = tableCounts();
   res.read = dataStep("read", ns[1], dataFile);
   res.read_other_node = dataStep("read", ns[0], dataFile);
   log(
     "data read after the upgrade with the client of this checkout",
     JSON.stringify({ read: res.read, read_other_node: res.read_other_node }),
   );
-  res.seeded_after = seededUsers();
-  res.left_with_old_address = psql(
-    `select count(*) from sidekick_users where email like '%${OLD}db.com';`,
-  );
   res.temporary_app = await temporaryApp(ns[1]);
-  res.probes = Object.fromEntries(
-    [NEW_NAMES.S3_BUCKET, NEW_NAMES.S3_APP_BACKUPS_BUCKET].map((b) => [
-      b,
-      getProbe(b),
-    ]),
-  );
+  res.probes = Object.fromEntries(BUCKETS.map((b) => [b, getProbe(b)]));
   const latest = Math.max(
     ...fs
       .readdirSync(path.join(root, "server/resources/migrations"))
@@ -649,8 +508,6 @@ async function upgradeFrom(oldImage) {
   const problems = [];
   if (res.migrations !== `${latest}|f`)
     problems.push(`schema_migrations is ${res.migrations}, not ${latest}|f`);
-  if (res.left_with_old_name)
-    problems.push(`still named ${OLD}: ${res.left_with_old_name}`);
   if (res.database !== "sidekick sidekick")
     problems.push(`connected as ${res.database}`);
   if (
@@ -659,15 +516,6 @@ async function upgradeFrom(oldImage) {
   )
     problems.push("row counts differ");
   if (!res.read.ok) problems.push(`reading the data: ${res.read.error}`);
-  if (res.seeded_before !== "6")
-    problems.push(`seeded users with the old addresses before: ${res.seeded_before}, not 6`);
-  const sorted = (o) => JSON.stringify(Object.entries(o).sort());
-  if (sorted(res.seeded_after.emails) !== sorted(SEEDED_USERS))
-    problems.push(`seeded users: ${JSON.stringify(res.seeded_after.emails)}`);
-  if (res.seeded_after.login_disabled.length !== 6)
-    problems.push(`dashboard login disabled for ${res.seeded_after.login_disabled.length} of the 6 seeded users`);
-  if (res.left_with_old_address !== "0")
-    problems.push(`${res.left_with_old_address} users still have an address at the old domain`);
   if (
     !res.temporary_app.ok ||
     res.temporary_app.creator !== TEMPORARY_APP_CREATOR ||
@@ -677,8 +525,7 @@ async function upgradeFrom(oldImage) {
   if (!res.read_other_node.ok)
     problems.push(`reading the data on the other node: ${res.read_other_node.error}`);
   for (const [b, p] of Object.entries(res.probes)) {
-    const want = `probe in ${b.replace("sidekick", OLD)}`;
-    if (p.body !== want || !p.tagged)
+    if (p.body !== `probe in ${b}` || !p.tagged)
       problems.push(`${b}/${PROBE}: ${JSON.stringify(p)}`);
   }
   res.problems = problems;

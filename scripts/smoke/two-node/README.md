@@ -40,25 +40,19 @@ no effect a client can see, so this test does not check it.
 
 With `--upgrade-from <image>` (the workflow passes the last release,
 `ghcr.io/sidekickdb/server:latest`, unless its `upgrade_from` input is
-`none`), both nodes first run that released image with the database, user
-and bucket names of a deployment from before the SQL rename. `upgrade-data.mjs`
+`none`), both nodes first run that released image. `upgrade-data.mjs`
 writes an app's data through node A with `@sidekickdb/core` built at the
 commit the image was built from (`released-client.mjs`: the image's
 `org.opencontainers.image.revision` label, fetched from this repository's URL), as
 a client newer than the released server may speak a wire format it does not
 know. An image without that label fails the test. A tagged probe file goes into each
-bucket, and the rows of every renamed table are counted. The test then stops
-both nodes, renames the database, its user and the buckets
-(`renameDatabase` and `copyBuckets` in `run.mjs`), and starts the built image. It fails
-unless the migrations ran to the latest one and are not dirty, nothing in the
-database is still named for the old project, the server connects as
-`sidekick` to `sidekick`, the row counts are unchanged, node B returns the
-app's data, and both probe files and their tags are in the new buckets. It
-also fails unless the six users the migrations seed had their old addresses
-before and have their `sidekick.invalid` addresses (migration
-`128_sidekick_seed_user_emails`) and a disabled dashboard login after, no
-user has an address at the old domain, and a temporary app made on node B
-belongs to the seeded creator and is found again as a temporary app. Reading
+bucket, and the rows of every `sidekick_*` table are counted. The test then
+stops both nodes and starts the built image on the same database and buckets.
+It fails unless the migrations ran to the latest one and are not dirty, the
+server connects as `sidekick` to `sidekick`, the row counts are unchanged,
+both nodes return the app's data, both probe files are still there with their
+tags, and a temporary app made on node B belongs to the seeded creator and is
+found again as a temporary app. Reading
 the data after the upgrade, and everything after it, uses the core built from
 the checkout; `result.json` names both (`upgrade.write_client`,
 `upgrade.read_client`, and `core` in each data step). The checks above then
@@ -67,11 +61,6 @@ its session received from the server (`trace` in `result.json`).
 
 With `--restart`, it also writes data before node A restarts and reads it
 afterwards through new sessions on both nodes.
-
-One limit: once a server image with migrations `127_sidekick_names` and
-`128_sidekick_seed_user_emails` is released as `latest`, upgrading from
-`latest` no longer runs them; pass `upgrade_from` with an older image (such
-as `ghcr.io/sidekickdb/server:v2.0.3`) to test it again.
 
 It runs on GitHub Actions in `.github/workflows/sidekick-two-node-smoke.yml`.
 
