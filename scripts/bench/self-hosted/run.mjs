@@ -5,11 +5,15 @@
 //
 //   node scripts/bench/self-hosted/run.mjs [--samples 3]
 //     [--modes default,self-hosted] [--idle-seconds 120] [--out bench-out]
-//     [--skip-build] [--browser-image <Playwright image>]
+//     [--skip-build] [--browser-image <Playwright image>] [--check]
 //
 // --modes lists runtime modes (SIDEKICK_RUNTIME_MODE). With more than one,
 // the samples alternate between them in one job, on the same images and
 // machine, and --samples is per mode (at least 3 each).
+//
+// --check is a harness check, not a measurement: one runtime mode, and
+// --samples may be 1. Every step of a sample and every smoke check still
+// runs; the summary says it is not a baseline and shows no spread.
 //
 // Each sample:
 //   1. `docker compose down -v`, then `up -d` on fresh volumes (cold start);
@@ -60,12 +64,18 @@ const { values: args } = parseArgs({
     writes: { type: 'string', default: '100' },
     'interval-ms': { type: 'string', default: '100' },
     'browser-image': { type: 'string' },
+    check: { type: 'boolean', default: false },
   },
 });
 
+const check = args.check;
 const samples = Number(args.samples);
-if (!(samples >= 3)) {
-  console.error('--samples must be at least 3: never report a single sample');
+if (!(Number.isInteger(samples) && samples >= (check ? 1 : 3))) {
+  console.error(
+    check
+      ? '--samples must be a whole number, at least 1'
+      : '--samples must be at least 3: never report a single sample as a measurement (--check runs the harness with 1)',
+  );
   process.exit(2);
 }
 const modes = args.modes
@@ -77,6 +87,10 @@ if (
   modes.some((m) => !['self-hosted', 'default'].includes(m))
 ) {
   console.error('--modes takes self-hosted and/or default, comma-separated');
+  process.exit(2);
+}
+if (check && modes.length > 1) {
+  console.error('--check runs one mode: comparing modes needs a measurement');
   process.exit(2);
 }
 const idleSeconds = Number(args['idle-seconds']);
@@ -799,6 +813,7 @@ async function sample(n, mode) {
 }
 
 const config = {
+  check,
   samples,
   modes,
   idle_seconds: idleSeconds,

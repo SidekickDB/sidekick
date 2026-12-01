@@ -23,6 +23,10 @@
 #   - scripts/docs/*.test.mjs, which fails when a https://sidekickdb.co/docs
 #     link in server/src or client/packages has no page under
 #     client/www/app/docs, or an anchor that no heading of the page has.
+#   - the self-hosted benchmark harness tests (scripts/bench/self-hosted/
+#     *.test.mjs): its summary, its argument checks, its acknowledged-write
+#     helper, its background image build, and that the benchmark's path
+#     filter lists the client packages the dashboard image is built from.
 #
 # The benchmark and the two-node smoke test also call it (workflow_call) as
 # their first job, so they build nothing when these checks fail on the same
@@ -91,6 +95,9 @@ jobs:
 
       - name: Docs links emitted by the server and the packages
         run: node --test scripts/docs/*.test.mjs
+
+      - name: Self-hosted benchmark harness tests
+        run: node --test scripts/bench/self-hosted/*.test.mjs
 
       # HEAD^1 is main for a pull request's merge commit and the previous main
       # after a merge: a regex entry of that allowlist may become done, never

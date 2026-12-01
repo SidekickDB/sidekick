@@ -10,21 +10,31 @@
 # cache (scope server-ci), shared with the two-node smoke and e2e builds.
 # It runs on demand, and on pull requests that change the harness, this
 # file, server/Dockerfile.self-hosted, or anything the dashboard image is
-# built from: client/www, the client packages it bundles, and the client's
+# built from: client/www, the workspace packages that `turbo prune
+# sidekick-www` keeps (admin, cli, components, core, platform, react,
+# react-common, version, webhooks; paths.test.mjs derives them from the
+# package.json files and fails when this list differs), and the client's
 # workspace, lockfile and build files (client/Dockerfile.www and what it
-# copies). The browser smoke check
-# exists to catch dashboard code that breaks only in a browser, such as the
-# code editor's workers (#113), so every such change runs it: 15 to 20
-# minutes per run, next to the JS checks. A pull request that changes only
-# results/ does not start it; on one that also changes the harness, every
-# push runs it, because GitHub matches the paths against the whole pull
-# request.
+# copies). Other client packages, such as create-sidekick-app, mcp or the
+# framework bindings, are not in the image and do not start it. The browser
+# smoke check exists to catch dashboard code that breaks only in a browser,
+# such as the code editor's workers (#113), so every such change runs it. A
+# pull request that changes only results/ does not start it; on one that also
+# changes the harness, every push runs it, because GitHub matches the paths
+# against the whole pull request.
 #
-# A pull request run is a check that the harness still works, not a baseline:
-# one runtime mode, a short idle wait, and a server image built with the
-# shared server-ci layer cache and that of the image release workflow. A
-# baseline is a run started by hand, which builds cold and uses the inputs
-# below.
+# A pull request run is a check that the harness still works, not a baseline
+# (run.mjs --check): one sample of one runtime mode, short waits before the
+# memory snapshots, a server image built with the shared server-ci layer
+# cache and that of the image release workflow, and the dashboard image
+# built at the same time as the server image. Every step of the sample stays:
+# cold start, workload, every smoke check including the browser check and
+# the backup, and the server restart. About 9 minutes per run when the server
+# layers are cached, about 11 when its dependencies must be downloaded again
+# (run 46654631062): the two image builds share the runner's 4 CPUs, so the
+# dashboard build takes about 330 s in the background against 190 s alone.
+# A baseline is a run started by hand, which builds cold and uses the inputs
+# below (at least 3 samples).
 name: Self-hosted benchmark
 
 on:
@@ -56,7 +66,15 @@ on:
       - 'client/turbo.json'
       - 'client/tsconfig.base.json'
       - 'client/www/**'
-      - 'client/packages/**'
+      - 'client/packages/admin/**'
+      - 'client/packages/cli/**'
+      - 'client/packages/components/**'
+      - 'client/packages/core/**'
+      - 'client/packages/platform/**'
+      - 'client/packages/react/**'
+      - 'client/packages/react-common/**'
+      - 'client/packages/version/**'
+      - 'client/packages/webhooks/**'
 
 permissions:
   contents: read
@@ -80,11 +98,13 @@ jobs:
     timeout-minutes: 120
     env:
       BENCH_RUNNER_LABEL: ubuntu-24.04
-      SAMPLES: ${{ inputs.samples || '3' }}
-      # A pull request gets the short profile; a run started by hand gets
+      # A pull request gets the harness check; a run started by hand gets
       # its inputs.
+      CHECK: ${{ github.event_name == 'pull_request' && '--check' || '' }}
+      SAMPLES: ${{ github.event_name == 'pull_request' && '1' || inputs.samples || '3' }}
       MODES: ${{ github.event_name == 'pull_request' && 'self-hosted' || inputs.modes || 'default,self-hosted' }}
-      IDLE_SECONDS: ${{ github.event_name == 'pull_request' && '20' || inputs.idle_seconds || '120' }}
+      IDLE_SECONDS: ${{ github.event_name == 'pull_request' && '5' || inputs.idle_seconds || '120' }}
+      SETTLE_SECONDS: ${{ github.event_name == 'pull_request' && '5' || '30' }}
       # The commit under test: the PR head, not GitHub's merge commit.
       GITHUB_SHA_UNDER_TEST: ${{ github.event.pull_request.head.sha || github.sha }}
       # Chromium for the browser smoke check. Must match the playwright
@@ -107,10 +127,6 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      # Synthetic results only, a second; fails before the long run starts.
-      - name: Test the summary on synthetic results
-        run: node --test scripts/bench/self-hosted/summarize.test.mjs
-
       - name: Check the Playwright image matches the lockfile
         run: |
           v=$(echo "$PLAYWRIGHT_IMAGE" | sed -E 's/.*:v([0-9.]+)-.*/\1/')
@@ -118,6 +134,28 @@ jobs:
             echo "::error::PLAYWRIGHT_IMAGE is v$v; client/pnpm-lock.yaml has another playwright version"
             exit 1
           }
+
+      # Pull requests only: build both images here and hand them to the
+      # harness, which then skips its own cold build and its build timing.
+      # The dashboard image builds in the background from here on, while the
+      # workload client and the server image build: the two image builds
+      # waited on each other before, about 3 minutes each. The dashboard
+      # build has no layer cache: of its 190 s on a green run (46650467237),
+      # 147 s are `pnpm turbo build`, which every change to its sources runs
+      # again, and 21 s the dependency install, which a cache could skip but
+      # whose export and import would take a good part of that back.
+      - name: Set up Docker Buildx
+        if: github.event_name == 'pull_request'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Returns once BuildKit has read the build context (or fails with the
+      # build log), so the core build below cannot change what it reads.
+      - name: Start the dashboard image build
+        if: github.event_name == 'pull_request'
+        run: |
+          bash scripts/bench/self-hosted/background-build.sh start \
+            "$RUNNER_TEMP/dashboard-build" sidekick-bench/dashboard:local \
+            client/Dockerfile.www client
 
       - name: Get pnpm cache directory path
         id: pnpm-cache-dir-path
@@ -153,17 +191,9 @@ jobs:
           echo "--- A set to empty, B unset (expect the error)"
           env -u B A= docker compose -f "$dir/compose.yml" config 2>&1 | grep -E 'X:|error|need' || true
 
-      # Pull requests only: build both images here and hand them to the
-      # harness, which then skips its own cold build and its build timing.
       # The server build reads and writes server-ci, the builder layer cache
       # shared with the two-node smoke and e2e builds, and reads the cache of
-      # the image release workflow, which saves the dependency download. The
-      # dashboard build has no cache: nearly all of its time is the build of
-      # the sources, which a layer cache cannot skip.
-      - name: Set up Docker Buildx
-        if: github.event_name == 'pull_request'
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
+      # the image release workflow, which saves the dependency download.
       - name: Build the server image from cache
         if: github.event_name == 'pull_request'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -179,16 +209,11 @@ jobs:
             type=gha,scope=server-amd64
           cache-to: type=gha,scope=server-ci,mode=max,ignore-error=true
 
-      - name: Build the dashboard image
+      # Prints the build log, then fails with the build's status, or at once
+      # when the build process is gone without one.
+      - name: Wait for the dashboard image build
         if: github.event_name == 'pull_request'
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: ./client
-          file: ./client/Dockerfile.www
-          load: true
-          push: false
-          provenance: false
-          tags: sidekick-bench/dashboard:local
+        run: bash scripts/bench/self-hosted/background-build.sh wait "$RUNNER_TEMP/dashboard-build"
 
       # The dashboard image serves only the dashboard, the docs and the admin
       # tools, and carries only the public/ files they load
@@ -308,10 +333,11 @@ jobs:
         env:
           SKIP_BUILD: ${{ github.event_name == 'pull_request' && '--skip-build' || '' }}
         run: |
-          node scripts/bench/self-hosted/run.mjs $SKIP_BUILD \
+          node scripts/bench/self-hosted/run.mjs $SKIP_BUILD $CHECK \
             --samples "$SAMPLES" \
             --modes "$MODES" \
             --idle-seconds "$IDLE_SECONDS" \
+            --settle-seconds "$SETTLE_SECONDS" \
             --browser-image "$PLAYWRIGHT_IMAGE" \
             --out "$RUNNER_TEMP/bench-out"
 

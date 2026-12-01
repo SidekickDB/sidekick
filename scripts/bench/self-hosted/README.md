@@ -15,13 +15,18 @@ On GitHub: **Actions → Self-hosted benchmark → Run workflow** (inputs:
 samples per runtime mode, the modes to compare, idle seconds). By default it
 compares the `default` and `self-hosted` runtime modes, 3 samples each,
 alternating in one job. It also runs on a pull request that changes this
-directory or the workflow, on every push to it; a pull request that changes
-only `results/` does not start it. A pull request run only checks that the
-harness works: `self-hosted` mode alone, 20 idle seconds, and images built
-by the workflow instead of by the harness (the server one with the shared
-`server-ci` layer cache and the release workflow's), so there are no build
-times.
-Do not keep its numbers as a baseline. The job summary shows the table; the artifact has
+directory, the workflow, or what the dashboard image is built from
+(`client/www`, the client packages it bundles, the client's build files;
+`paths.test.mjs` checks the package list against the `package.json` files),
+on every push to it; a pull request that changes only `results/` does not
+start it. A pull request run only checks that the harness works
+(`run.mjs --check`): one sample of `self-hosted` mode alone, 5 idle and 5
+settle seconds, and images built by the workflow instead of by the harness
+(the server one with the shared `server-ci` layer cache and the release
+workflow's, the dashboard one at the same time), so there are no build
+times. Its summary is titled a harness check and shows each value without a
+spread. Do not keep its numbers as a baseline. Without `--check`, `run.mjs`
+refuses fewer than 3 samples. The job summary shows the table; the artifact has
 `results.json`, `summary.md` and, for a failed sample, the compose logs.
 
 Locally, on a disposable Linux machine with Docker, Node 24 and pnpm:
@@ -88,7 +93,9 @@ Playwright image for the browser check, at the playwright version in
      provider is set, so the one-time code is read from the server log),
      file upload (a session uploads a file and downloads the same bytes from
      its presigned URL) and an on-demand backup (the signed-in user creates
-     an app, writes to it, backs it up, waits for the job and checks that the
+     an app, writes to it, waits until the server acknowledged the write
+     (`server-write.mjs`: a fresh session's `transact` resolves `enqueued`
+     before it is connected), backs it up, waits for the job and checks that the
      backup holds `config.json` and a non-empty `entities/items.jsonl`, the
      entity type it wrote);
    - in the first sample of the run only, with `--browser-image`, the
@@ -116,8 +123,9 @@ Playwright image for the browser check, at the playwright version in
    do not overlap). The smoke table counts every sample: one whose
    `smoke.mjs` did not complete, or that lacks a check, counts as a failure
    of that check, and the header names every failed sample.
-   `summarize.test.mjs` checks this on synthetic results; the workflow runs
-   it before the benchmark.
+   `summarize.test.mjs` checks this on synthetic results; the SidekickDB
+   checks workflow runs it and the other `*.test.mjs` here, also as the
+   benchmark's first job.
 
 ## What it does not measure
 

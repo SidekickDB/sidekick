@@ -148,3 +148,23 @@ test('the browser check counts only in the first sample of the run', () => {
   assert.match(rowOf(md2, 'browser'), /\| 0 of 1 passed \(sandbox editor: worker error\) \|$/);
   assert.match(md2, /\*\*Smoke FAILED\*\* in 1 of 3 samples: #1 self-hosted: browser\./);
 });
+
+test('a harness check says it is not a baseline and shows no spread', () => {
+  const r = results(['self-hosted'], [pass()]);
+  r.config.check = true;
+  r.samples[0].warm_restart_ms = 20000;
+  const md = summarize(r);
+  assert.match(md, /^# Self-hosted stack: harness check, not a baseline$/m);
+  assert.match(md, /\*\*Harness check \(`run\.mjs --check`\), not a baseline:\*\* one sample/);
+  assert.match(md, /\| Metric \(s from `docker compose up -d`\) \| Value per sample \|/);
+  assert.match(md, /\| Warm restart of the server to `GET \/` \| 20\.0 \|$/m);
+  assert.doesNotMatch(md, /Median|spread of the per-sample values/);
+  assert.match(md, /- \*\*Smoke:\*\* Smoke passed in the one sample\./);
+});
+
+test('a measurement keeps median, min and max', () => {
+  const md = summarize(results(['self-hosted'], [pass(), pass(), pass()]));
+  assert.match(md, /^# Self-hosted stack baseline$/m);
+  assert.match(md, /\| Median \| Min \| Max \| Samples \|/);
+  assert.doesNotMatch(md, /harness check/i);
+});
