@@ -1629,8 +1629,19 @@ does not release, add it to `unavailableProjectBases`.
 - `examples/bun-react`: `@sidekickdb/react` is `latest`, and `bun.lock` is
   deleted: it resolved upstream's packages, and the tool deletes lockfiles
   from a new project anyway.
+- `examples/next-js-app-dir/eslint.config.mjs` (new) and `package.json`:
+  `lint` is `eslint .` with `eslint ^9.39.3` and `eslint-config-next ^16.1.6`
+  and a flat config like `vercel-ai-sdk`'s, since Next 16 removed `next lint`.
+  The config allows an empty interface with a single `extends`, for the
+  `AppSchema` interface in `src/sidekick.schema.ts`.
 - `examples/next-js-app-dir/package.json`: `next` is `^16.4` instead of
   `latest`.
+- `examples/solidjs-vite/package.json` and `tsconfig.json`, with the new
+  `tsconfig.app.json` and `tsconfig.node.json`: the config is split like the
+  other vite starters' (`src` with `vite/client` types, `vite.config.ts` with
+  `@types/node ^22.0.0`, `skipLibCheck` in both), and a `typecheck` script
+  runs `tsc -b`. Upstream's single config took in `vite.config.ts` without
+  Node types, so `tsc --noEmit` failed inside vite's own type declarations.
 - `examples/tanstack-start/package.json` and
   `examples/tanstack-start-with-tanstack-query/package.json`: `vite` is
   `^8.0.4`, `@vitejs/plugin-react` `^6.0.1` and `@tanstack/devtools-vite`
@@ -1674,7 +1685,9 @@ Keep SidekickDB's `vite`, `@vitejs/plugin-react`, `@tanstack/devtools-vite`
 and `vitest` ranges in the two TanStack starters unless upstream's are newer,
 and keep `server.host` out of their `vite.config.ts`. Keep their
 exact `nitro` version instead of upstream's nightly; move it to a newer
-release only after testing the starters with it.
+release only after testing the starters with it. Keep `eslint .` and
+`eslint.config.mjs` in `next-js-app-dir`, and the split tsconfig, `@types/node`
+and `typecheck` script in `solidjs-vite`.
 
 ### Brand: READMEs, package descriptions, CLI text and starters
 
