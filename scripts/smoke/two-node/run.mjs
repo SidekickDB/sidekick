@@ -28,9 +28,9 @@
 // org.opencontainers.image.revision label (released-client.mjs; fails when
 // the image has none),
 // puts a probe file in each bucket and counts the rows of every table named
-// for the old project. It then stops the server, runs the upgrade
-// steps of self-hosting/UPGRADE.md ("Renaming the database, user and
-// buckets"), and starts the built image with the new names. It checks that
+// for the old project. It then stops the server, renames the database, its
+// user and the buckets (renameDatabase, copyBuckets), and starts the built
+// image with the new names. It checks that
 // the migrations ran to the latest one and left nothing named for the old
 // project, that
 // the row counts are the same under the new names, that the new server
@@ -487,8 +487,8 @@ async function temporaryApp(node) {
   };
 }
 
-// The upgrade steps, as self-hosting/UPGRADE.md gives them in
-// "Renaming the database, user and buckets". Keep the two the same.
+// Renames the database and its user from the names a deployment from before
+// the SQL rename has to the current ones.
 function renameDatabase() {
   psql(
     `select 'create role sidekick_rename login superuser' where not exists (select from pg_roles where rolname = 'sidekick_rename') \\gexec\n`,

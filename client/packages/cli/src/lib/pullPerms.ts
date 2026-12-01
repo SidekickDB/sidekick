@@ -10,11 +10,8 @@ import { writeTypescript } from './pullSchema.ts';
 import { generatePermsTypescriptFile } from '@sidekickdb/platform';
 import { ProjectInfo } from '../context/projectInfo.ts';
 import { Path } from '@effect/platform';
-import { failOnOldConfigFiles } from '../util/oldConfigFiles.ts';
 
 export const pullPerms = Effect.gen(function* () {
-  // SidekickDB: stop when only an old-named perms file exists.
-  yield* failOnOldConfigFiles(['perms']);
   yield* Effect.log('\nPulling perms...');
   const { appId } = yield* CurrentApp;
   const http = yield* SidekickHttpAuthed;

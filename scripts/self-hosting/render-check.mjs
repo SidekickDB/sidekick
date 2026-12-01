@@ -122,8 +122,6 @@ const envOf = (config, service) =>
 const PG = 'pg-secret-value';
 const AK = 'storage-access-value';
 const SK = 'storage-secret-value';
-const OLD_AK = 'old-minio-user-value';
-const OLD_SK = 'old-minio-password-value';
 const POSTMARK_ACCOUNT = 'postmark-account-token-value';
 
 const cases = [
@@ -133,38 +131,6 @@ const cases = [
       POSTGRES_PASSWORD: PG,
       STORAGE_ACCESS_KEY: AK,
       STORAGE_SECRET_KEY: SK,
-    },
-    expect: { ok: true, access: AK, secret: SK },
-  },
-  {
-    name: 'only MINIO_ROOT_* set (older .env)',
-    values: {
-      POSTGRES_PASSWORD: PG,
-      STORAGE_ACCESS_KEY: '',
-      STORAGE_SECRET_KEY: '',
-      MINIO_ROOT_USER: OLD_AK,
-      MINIO_ROOT_PASSWORD: OLD_SK,
-    },
-    // Must stop, naming the new variables and telling the user to rename the
-    // old ones. Never an empty credential.
-    expect: {
-      ok: false,
-      mentions: [
-        /STORAGE_(ACCESS|SECRET)_KEY/,
-        /MINIO_ROOT_USER/,
-        /MINIO_ROOT_PASSWORD/,
-        /rename/i,
-      ],
-    },
-  },
-  {
-    name: 'both set',
-    values: {
-      POSTGRES_PASSWORD: PG,
-      STORAGE_ACCESS_KEY: AK,
-      STORAGE_SECRET_KEY: SK,
-      MINIO_ROOT_USER: OLD_AK,
-      MINIO_ROOT_PASSWORD: OLD_SK,
     },
     expect: { ok: true, access: AK, secret: SK },
   },

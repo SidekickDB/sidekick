@@ -12,7 +12,6 @@ import type { authEmailPullDef, OptsFromCommand } from '../../../index.ts';
 import { SidekickHttp } from '../../../lib/http.ts';
 import { getAppName } from '../../../util/getAppName.ts';
 import type { EmailConfig } from '../../../lib/email.ts';
-import { failOnOldConfigFiles } from '../../../util/oldConfigFiles.ts';
 
 export const authEmailPullCmd = Effect.fn(function* (
   opts: OptsFromCommand<typeof authEmailPullDef>,
@@ -45,8 +44,6 @@ export const writeEmailTemplate = (
   { emailPath, confirmOverwrite = true }: WriteEmailTemplateOpts = {},
 ) =>
   Effect.gen(function* () {
-    // SidekickDB: stop when only an old-named email file exists.
-    yield* failOnOldConfigFiles(['email'], emailPath);
     const prevEmailFile = yield* Effect.tryPromise({
       try: () => readLocalEmailFile(emailPath),
       catch: (e) =>

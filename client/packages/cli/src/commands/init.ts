@@ -7,12 +7,9 @@ import { pullPerms } from '../lib/pullPerms.ts';
 import { promptOk } from '../lib/ui.ts';
 import { pushSchema } from '../lib/pushSchema.ts';
 import { pushPerms } from '../lib/pushPerms.ts';
-import { failOnOldConfigFiles } from '../util/oldConfigFiles.ts';
 
 export const initCommand = (_options: OptsFromCommand<typeof initDef>) =>
   Effect.gen(function* () {
-    // SidekickDB: stop when only old-named schema or perms files exist.
-    yield* failOnOldConfigFiles(['schema', 'perms']);
     yield* Effect.matchEffect(
       Effect.tryPromise(readLocalSchemaFile).pipe(
         // Throws NoSuchElementException if no file found

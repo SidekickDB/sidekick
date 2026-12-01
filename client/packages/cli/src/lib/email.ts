@@ -4,7 +4,6 @@ import { CurrentApp } from '../context/currentApp.ts';
 import { BadArgsError } from '../errors.ts';
 import { readLocalEmailFile } from '../old.js';
 import { SidekickHttpAuthed } from './http.ts';
-import { failOnOldConfigFiles } from '../util/oldConfigFiles.ts';
 
 export const EmailConfig = Schema.Struct({
   authEmail: Schema.Struct({
@@ -23,8 +22,6 @@ export class NoEmailFileFound extends Schema.TaggedError<NoEmailFileFound>(
 
 export const readEmailConfig = (emailPath?: string) =>
   Effect.gen(function* () {
-    // SidekickDB: stop when only an old-named email file exists.
-    yield* failOnOldConfigFiles(['email'], emailPath);
     const emailFile = yield* Effect.tryPromise({
       try: () => readLocalEmailFile(emailPath),
       catch: (e) =>

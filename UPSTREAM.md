@@ -620,8 +620,8 @@ The self-hosted stack works without Instant infrastructure.
   published port (swarm ignores a host address). Upstream publishes
   `8890:5432` on all interfaces in both.
 - `self-hosting/`: the object store is RustFS (`rustfs/rustfs`, service
-  `storage`, required `STORAGE_ACCESS_KEY`/`STORAGE_SECRET_KEY`; the old
-  `MINIO_ROOT_*` names are no longer read since PR #21), `createbuckets`
+  `storage`, required `STORAGE_ACCESS_KEY`/`STORAGE_SECRET_KEY`; the names
+  the keys had before PR #21 are not read), `createbuckets`
   uses `rustfs/rc` and sets a CORS rule, the server gets
   `AWS_REQUEST_CHECKSUM_CALCULATION=when_required`, neutral image tags, and
   server and dashboard healthchecks. Files: `docker-compose*.yml`, `swarm.yml`,
@@ -634,6 +634,25 @@ The self-hosted stack works without Instant infrastructure.
   `deploy-swarm.sh`: `SIDEKICK_DISCORD_{SIGNUPS,TEAMS,DEBUG,ERRORS}_CHANNEL_ID`
   are passed to the server (no defaults; see "Removed: upstream's own
   deploys and hosting").
+- PR #NNN: `self-hosting/UPGRADE.md` is deleted, and with it every guard that
+  carried a deployment or project from before 3.0 across the rename; they
+  were removed in this pull request (2026-12-01), and upgrades from before 3.0
+  are not supported. `createbuckets` in the four stack files no longer stops
+  when only a bucket with an old default name exists; `deploy-swarm.sh` no
+  longer refuses while the old stack or an unmoved old volume exists (its
+  `server_config` check stays); the `:?` storage-key messages no longer name
+  the variables from before PR #21 (the checks stay); the CLI no longer stops
+  on an old-named config file (`src/util/oldConfigFiles.ts`) or an old schema
+  class; the benchmark no longer adds the old storage variables when Compose
+  rejects its env file, it stops instead. The tests of those steps
+  (`rename-keys.test.mjs`, `old-names.test.mjs`, the guard cases in
+  `stack-names.test.mjs`, `deploy-swarm.test.mjs` and `render-check.mjs`) went
+  with them; the tests that the shipped stack and the CLI never read the old
+  names stay. `self-hosting/README.md` says upgrades from before 3.0 are not
+  supported and keeps the two generic notes on Postgres passwords. Kept: the
+  migrations 127 and 128, the refusal of clients from before 3.0, the rename
+  rules in `scripts/upstream/rename.mjs`, `UPGRADE_DB.md`, and the two-node
+  smoke's own rename steps.
 - `self-hosting/UPGRADE_DB.md` has a new step 4 (old steps 4 and 5 are now 5
   and 6): a query that prints a `pg_resetwal -l` command moving the new
   cluster's write-ahead log past the highest slot-2 position stored in
@@ -824,15 +843,14 @@ guards that refuse upstream's host (`client/packages/core/vitest.config.ts`,
 `client/scripts/network-guard.cjs`), the server tests that fail if
 upstream's host comes back (`config_test.clj`, `superadmin/routes_test.clj`
 and `scripts/mail_daemons_test.clj` in `server/test/sidekick/`) and the
-webhook tests that refuse the old header and host; the upgrade notes for deployments of earlier releases
-(`self-hosting/UPGRADE.md`) with the tests of its old-variable check and
-that the shipped stack never reads the old names (`scripts/self-hosting/`)
-and the client and server tests that the old variable names are not read;
-and the guards that stop an upgraded stack from starting on empty data:
-`self-hosting/deploy-swarm.sh` while the old stack or its unmoved volumes
-exist, and `createbuckets` in the compose
-files and `swarm.yml` while only a bucket with the old default name exists
-(the entry under the `SQL` heading).
+webhook tests that refuse the old header and host; the tests that the
+shipped stack never reads the old names (`scripts/self-hosting/`) and the
+client and server tests that the old variable names are not read. The
+upgrade notes for deployments of earlier releases and the guards that
+stopped an upgraded stack from starting on empty data (in
+`self-hosting/deploy-swarm.sh` and in `createbuckets`) were removed in
+pull request NNN; their entries are deleted or `done-text` (see
+"Self-hosting defaults and RustFS").
 
 Removed (heading `migrations`, every entry `done-text`): the warning about
 variables with the old prefix and the move of data stored under the storage
@@ -1000,10 +1018,11 @@ package README, the test network guard and the webhook tests that refuse
 upstream's host and header, and the tests that the old variable names are not
 read (`'INSTANT'`).
 
-The CLI stops with "Your project's @sidekickdb/* packages are older than this
-CLI" when a schema's class has the old name (`pushSchema.ts`, permanent, like
-the old-file check). An older CLI with newer packages says it cannot find the
-schema export: upgrade both together.
+A schema whose class has the old name gets the CLI's usual "We couldn't find
+your schema export" (`pushSchema.ts`). The stop that named the old packages
+and the old-file check were removed in pull request NNN. An older CLI with
+newer packages also says it cannot find the schema export: upgrade both
+together.
 
 A match is rewritten only when the name is SidekickDB's: one of
 `SDK_IDENTIFIERS` (the identifiers in the tree when the rule was written), or
@@ -1117,27 +1136,18 @@ On the server, `server/src/sidekick/util/env.clj` has only `getenv`
 (`System/getenv`). SidekickDB's own settings in `config.clj` are read through
 it so that tests can replace it; upstream's reads stay `System/getenv`.
 
-Nothing warns about a variable set under its old name: it is not read.
-Compose does not pass an old name to the containers, so
-`self-hosting/UPGRADE.md` ("Upgrading an existing deployment") has a command
-that prints the old names left in `.env`, tested by
-`scripts/self-hosting/old-names.test.mjs`. Both spell the old prefix so that
-the rename rule leaves it alone, and both stay with the upgrade steps.
+Nothing warns about a variable set under its old name: it is not read, and
+Compose does not pass it to the containers. The upgrade guide's command that
+printed the old names left in `.env`, and its test, were removed with the
+guide in pull request NNN.
 
 The CLI's and create-sidekick-app's config files are `sidekick.config`,
 `sidekick.schema`, `sidekick.perms` and `sidekick.email`; they read and write
 only those names (see "Moved paths").
-A project that has no `sidekick.*` file of a kind but an old-named one at one
-of the same places stops with a message that names both files and exits with
-1 (`push`, `pull`, `init`, the email commands, and every command that reads
-the config file): `src/util/oldConfigFiles.ts` in the CLI checks only that the
-old file exists and never reads it; an explicit path is used as given. It
-spells the old prefix so that the rename rules leave it alone, and it stays.
-It searches the working directory and its parents, as the loader does, and
-`push` and `pull` check every kind they touch before any request or write. An
-old variable only warns because the command still works without it; an old
-file stops the command because an ignored file leads to a misleading "not
-found" or a silent second file next to the one the app imports.
+An old-named file is not read and does not stop a command: a project that
+has only an old-named file behaves as one without the file. The check that
+stopped the CLI with a message naming both files was removed in pull
+request NNN.
 
 **Resolving:** a variable needs nothing: the normalizer gives both sides the
 `SIDEKICK_` name. When upstream adds one to the compose files, pass it as
@@ -2531,10 +2541,12 @@ the development database `sidekick` (`config.clj`, `docker-compose-dev.yml`,
 `Makefile`, `scripts/clone_app.sh`). In
 `self-hosting/`: the defaults `POSTGRES_USER`, `POSTGRES_DB`, `S3_BUCKET` and
 `S3_APP_BACKUPS_BUCKET` are `sidekick`, `sidekick`, `sidekick-bucket` and
-`sidekick-backups`, and the swarm stack is `sidekick`. `self-hosting/UPGRADE.md`
-("Renaming the database, user and buckets"), linked from
-`self-hosting/README.md`, has the upgrade steps, and
-`scripts/smoke/two-node/run.mjs --upgrade-from` runs them.
+`sidekick-backups`, and the swarm stack is `sidekick`. Upgrading a
+deployment from before 3.0 is not supported (`self-hosting/README.md`,
+"Upgrading"); the upgrade guide that renamed the database, user and buckets
+was removed in pull request NNN. `scripts/smoke/two-node/run.mjs
+--upgrade-from` still runs its own rename steps, because its default
+starting image is a release from before the rename.
 
 `SQL_RULES` in `scripts/upstream/rename.mjs` rename these names in every file
 under `server/` except the migrations up to 126 and `127_sidekick_names`
@@ -2718,8 +2730,8 @@ Upgrade notes for step 5: the docs moved, and the old URLs return 404
 | `/docs/instaql`, `/docs/instaql.md` | `/docs/sideql`, `/docs/sideql.md` (anchors kept, for example `#select-fields`) |
 | `/docs/instaml`, `/docs/instaml.md` | `/docs/sideml`, `/docs/sideml.md` (anchors kept, for example `#batching-transactions`) |
 
-Upgrade notes for step 3 (`self-hosting/UPGRADE.md` names only the new
-names, since the derived-name check allows the old ones only here): "if you
+Upgrade notes for step 3 (the release notes name only the new names, since
+the derived-name check allows the old ones only here): "if you
 set the toggle `instaql-topic-compiler` in the config app, set
 `sideql-topic-compiler` instead; an old row is ignored and the compiler
 returns to its default, on", and update alerts and dashboards on these names:

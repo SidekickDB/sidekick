@@ -4,9 +4,10 @@
 # node can be read on the other and that presence is shared
 # (scripts/smoke/two-node). See the README there for what is and is not the
 # same as a swarm deployment. The nodes first run the last released image
-# (tag latest), and the test upgrades them to the built one with the upgrade
-# steps of self-hosting/UPGRADE.md, then checks the data and runs the checks on
-# the upgraded stack. The data before the upgrade is written with
+# (tag latest), and the test upgrades them to the built one with its own
+# steps that rename the database, its user and the buckets (renameDatabase and
+# copyBuckets in run.mjs), then checks the data and runs the checks on the
+# upgraded stack. The data before the upgrade is written with
 # @sidekickdb/core built at the released image's commit (its
 # org.opencontainers.image.revision label, fetched from this repository), the
 # data after it is read with the core built from the branch.

@@ -6,10 +6,6 @@ The self-hosting guides are in this repository: [overview](../client/www/app/doc
 
 See [UPGRADE_DB.md](UPGRADE_DB.md) for instructions on upgrading existing backends from postgres 16 to 17.
 
-<!-- SidekickDB: upgrade notes for earlier releases, see UPGRADE.md. -->
-
-Upgrading a deployment created with an earlier release: read [UPGRADE.md](UPGRADE.md) before pulling the new files.
-
 <!-- SidekickDB: backup and restore guide, see BACKUP.md. -->
 
 ## Backup and restore
@@ -19,6 +15,21 @@ state (Postgres, the storage volume, the server's `override.edn` and `.env`),
 and has a backup script with a cron example and the steps to restore it on a
 fresh stack. The on-demand app backups in the dashboard are no substitute: each
 covers one app and is stored in the same storage service.
+
+<!-- SidekickDB: upgrade notes. -->
+
+## Upgrading
+
+Upgrading a deployment created with a release before 3.0 is not supported.
+Before any upgrade, back up the stack as [BACKUP.md](BACKUP.md) describes.
+
+- Keep the values your volumes were created with. Postgres reads
+  `POSTGRES_PASSWORD` only when it initializes an empty data volume, so a
+  newly generated password does not match an existing database and the server
+  fails with `password authentication failed`.
+- To rotate the Postgres password, change it in Postgres first
+  (`ALTER USER ... PASSWORD ...`), then set the same value in `.env` and
+  recreate the server.
 
 ## Variable names
 
@@ -314,16 +325,6 @@ stops its background jobs, so keep the drain below about 35 seconds or raise
 `stop_grace_period` with it. Outside the self-hosted mode, an unset value keeps
 upstream's drain: 1 second in development and 4 minutes otherwise.
 
-### Upgrading across the server namespace rename
-
-Upgrading across the release that renamed the server namespaces to
-`sidekick.*`: stop every replica first (`docker service scale <stack>_server=0`
-for `swarm.yml`) instead of a rolling update, since replicas of the two
-releases cannot share tasks over Hazelcast. Deploying the new release
-(`deploy-swarm.sh` or `docker stack deploy`) sets the replica count from
-`swarm.yml` again. A single server (`docker-compose.yml`) only needs the new
-image.
-
 ## Startup and DNS
 
 The server only prefetches Google's OpenID configuration and signing keys at
@@ -373,8 +374,7 @@ buckets to the new store with an S3 client before switching, and change
 `S3_ENDPOINT` in `.env` from `http://minio:9000` to `http://storage:9000`.
 The upstream `minio/minio` and `minio/mc` images are no longer on Docker Hub.
 Like the compose files, `swarm.yml` reads only `STORAGE_ACCESS_KEY` and
-`STORAGE_SECRET_KEY` (formerly `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD`) and
-refuses to deploy without them.
+`STORAGE_SECRET_KEY` and refuses to deploy without them.
 
 ### Lifecycle rule for app backups
 

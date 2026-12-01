@@ -30,7 +30,6 @@ import { groupSteps, renderSchemaPlan } from '../renderSchemaPlan.ts';
 import type { SuperMigrationTx } from '../renderSchemaPlan.ts';
 import { promptOk } from './ui.ts';
 import { AuthToken } from '../context/authToken.ts';
-import { failOnOldConfigFiles } from '../util/oldConfigFiles.ts';
 
 const FetchSchemaResponse = Schema.Struct({
   schema: Schema.Struct({
@@ -70,8 +69,6 @@ export const pushSchema = (
   rename?: OptsFromCommand<typeof pushDef>['rename'],
 ) =>
   Effect.gen(function* () {
-    // SidekickDB: stop when only an old-named schema file exists.
-    yield* failOnOldConfigFiles(['schema']);
     const localSchemaFile = yield* Effect.tryPromise({
       try: readLocalSchemaFile,
       catch: (e) =>
@@ -82,15 +79,6 @@ export const pushSchema = (
     if (!localSchemaFile || !localSchemaFile?.schema) {
       return yield* ReadSchemaFileError.make({
         message: `We couldn't find your ${chalk.yellow('`sidekick.schema.ts`')} file. Make sure it's in the root directory. (Hint: You can use an SIDEKICK_SCHEMA_FILE_PATH environment variable to specify it.)`,
-      });
-    }
-    // SidekickDB: a schema built with the @sidekickdb/* packages from before
-    // the rename has the old class name; say so instead of "couldn't find".
-    // Spelled in two parts so that the rename leaves it alone.
-    if (localSchemaFile.schema?.constructor?.name === 'Ins' + 'tantSchemaDef') {
-      return yield* SchemaValidationError.make({
-        message:
-          "Your project's @sidekickdb/* packages are older than this CLI. Upgrade the @sidekickdb/* packages to the same release as the CLI, then push again.",
       });
     }
     if (localSchemaFile.schema?.constructor?.name !== 'SidekickSchemaDef') {
