@@ -37,6 +37,10 @@ test('slugify agrees with @sindresorhus/slugify on real headings', () => {
     ['Step 1: Create App ID', 'step-1-create-app-id'],
     ['OAuth2 IDs', 'o-auth2-ids'],
     ["Don't do this", 'dont-do-this'],
+    ['Version ^2.0', 'version-2-0'],
+    ['a^b', 'ab'],
+    ['x`y', 'xy'],
+    ['2. Backend: auth.verifyToken', '2-backend-auth-verify-token'],
   ];
   for (const [text, id] of cases) assert.equal(slugify(text), id, text);
 });
@@ -78,14 +82,40 @@ test('headingIds follows the site rules', () => {
 });
 
 test('resolvePage follows the docs routes', () => {
-  const at = (p) => resolvePage(DOCS, p)?.slice(DOCS.length);
+  const at = (p) => resolvePage(DOCS, p).page?.slice(DOCS.length);
   assert.equal(at(''), '/page.md');
   assert.equal(at('/auth.md'), '/auth/page.md');
   assert.equal(at('/auth/guest-auth.md'), '/auth/guest-auth/page.md');
   assert.equal(at('/auth/magic-codes.md'), '/auth/magic-codes/[[...tab]]/page.md');
+  assert.equal(at('/auth/apple'), '/auth/apple/[[...tab]]/page.md');
   assert.equal(at('/auth/apple/web-popup'), '/auth/apple/[[...tab]]/page.md');
+  assert.equal(at('/auth/apple/native'), '/auth/apple/[[...tab]]/page.md');
   assert.equal(at('/no-such-page'), undefined);
   assert.equal(at('/auth/guest-auth/extra'), undefined);
+  // The tab routes set dynamicParams = false: only the listed tabs exist,
+  // and gen-md-docs.ts writes one Markdown copy per page, without a tab.
+  assert.match(resolvePage(DOCS, '/auth/apple/bogus').error, /serves only: \(none\), web-popup, web-redirect, native/);
+  assert.equal(at('/auth/apple/web-popup/extra'), undefined);
+  assert.match(resolvePage(DOCS, '/auth/apple/web-popup.md').error, /no Markdown copy/);
+});
+
+test('a dynamic folder without a static list of paths is reported', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'docs-routes-'));
+  try {
+    for (const [route, layout] of [
+      ['open', 'export function generateStaticParams() { return [{ tab: [] }]; }'],
+      ['listed', "export const dynamicParams = false;\nexport function generateStaticParams() { return [{ tab: ['a'] }]; }"],
+    ]) {
+      mkdirSync(join(dir, route, '[[...tab]]'), { recursive: true });
+      writeFileSync(join(dir, route, '[[...tab]]', 'page.md'), '## A\n');
+      writeFileSync(join(dir, route, '[[...tab]]', 'layout.tsx'), layout);
+    }
+    assert.match(resolvePage(dir, '/open').error, /\[\[\.\.\.tab\]\] has no static list of paths/);
+    assert.ok(resolvePage(dir, '/listed/a').page);
+    assert.match(resolvePage(dir, '/listed').error, /serves only: a$/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('a broken anchor fails and names the line that emits it', () => {

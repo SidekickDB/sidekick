@@ -1297,7 +1297,7 @@ and take its other changes in the file.
   `client/packages/admin/src/index.ts`, of `signInWithToken` in
   `client/packages/core/src/index.ts` and of the connection status functions
   in `core`, `react-common`, `solidjs`, `svelte` and `vue` name the anchors
-  the docs pages have (`#authenticated-endpoints`,
+  the docs pages have (`#2-backend-auth-verify-token`,
   `#2-frontend-db-auth-sign-in-with-token`,
   `#listen-to-sidekick-db-connection-status`). Upstream's
   `#custom-endpoints`, `#frontend-auth-sign-in-with-token` and

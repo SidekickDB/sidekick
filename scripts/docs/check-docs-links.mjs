@@ -36,6 +36,8 @@ function decamelize(string) {
 
 export function slugify(string) {
   string = string.normalize().replace(/&/g, ' and ');
+  // Transliteration ends by dropping diacritics, which include ^ and `.
+  string = string.normalize('NFD').replace(/\p{Diacritic}/gu, '').normalize();
   string = decamelize(string).toLowerCase();
   string = string.replace(/([a-zA-Z\d]+)'([ts])(\s|$)/g, '$1$2$3');
   string = string.replace(/[^a-z\d]+/g, '-').replace(/\\/g, '');
@@ -131,38 +133,70 @@ function isDir(path) {
   return existsSync(path) && statSync(path).isDirectory();
 }
 
-function catchAll(dir) {
+function dynamicDir(dir) {
   return readdirSync(dir).find(
-    (name) => /^\[\[?\.\.\./.test(name) && isDir(join(dir, name)),
+    (name) => name.startsWith('[') && isDir(join(dir, name)),
   );
 }
 
+// The paths a dynamic folder serves: with `dynamicParams = false`, exactly
+// the values its layout.tsx or page.tsx lists in generateStaticParams, read
+// as `{ <param>: [...] }` literals. Anything else is null: the checker cannot
+// tell which paths exist, so it reports the link instead of accepting it.
+function staticParams(dir, name) {
+  const param = name.match(/^\[{1,2}(?:\.\.\.)?([\w-]+)\]{1,2}$/)?.[1];
+  for (const file of ['layout.tsx', 'page.tsx']) {
+    const path = join(dir, name, file);
+    if (!param || !existsSync(path)) continue;
+    const source = readFileSync(path, 'utf8');
+    if (!/export const dynamicParams\s*=\s*false/.test(source)) return null;
+    const lists = [
+      ...source.matchAll(new RegExp(`\\{\\s*${param}:\\s*\\[([^\\]]*)\\]\\s*\\}`, 'g')),
+    ].map((m) => [...m[1].matchAll(/'([^']*)'|"([^"]*)"/g)].map((v) => v[1] ?? v[2]));
+    return lists.length ? lists.map((l) => l.join('/')) : null;
+  }
+  return null;
+}
+
 // The page.md that serves /docs/<path>, following the App Router: literal
-// directories, then a [...x] or [[...x]] segment that takes the rest. A .md
-// suffix is the same page as markdown (scripts/gen-md-docs.ts).
+// directories, then a dynamic folder whose static params list the rest. A
+// .md URL is the copy scripts/gen-md-docs.ts writes: the page's path with
+// [[...x]] folders left out, so it never carries a tab segment.
+// Returns { page } or { error }.
 export function resolvePage(docsDir, path) {
+  const markdown = path.endsWith('.md');
   const segments = path
     .replace(/\.md$/, '')
     .split('/')
     .filter(Boolean);
   let dir = docsDir;
-  for (let i = 0; i < segments.length; i++) {
+  let i = 0;
+  for (; i < segments.length; i++) {
     const next = join(dir, segments[i]);
-    if (!segments[i].startsWith('[') && isDir(next)) {
-      dir = next;
-      continue;
-    }
-    const rest = catchAll(dir);
-    if (!rest) return null;
-    const page = join(dir, rest, 'page.md');
-    return existsSync(page) ? page : null;
+    if (segments[i].startsWith('[') || !isDir(next)) break;
+    dir = next;
   }
-  if (existsSync(join(dir, 'page.md'))) return join(dir, 'page.md');
-  const optional = readdirSync(dir).find((n) => n.startsWith('[[...'));
-  if (optional && existsSync(join(dir, optional, 'page.md'))) {
-    return join(dir, optional, 'page.md');
+  if (existsSync(join(dir, 'page.md')) && i === segments.length) {
+    return { page: join(dir, 'page.md') };
   }
-  return null;
+  const dynamic = dynamicDir(dir);
+  const page = dynamic && join(dir, dynamic, 'page.md');
+  if (!page || !existsSync(page)) return { error: `no page under ${DOCS_DIR} serves this path` };
+  if (markdown) {
+    return dynamic.startsWith('[[...') && i === segments.length
+      ? { page }
+      : { error: 'gen-md-docs.ts writes no Markdown copy for this path' };
+  }
+  const allowed = staticParams(dir, dynamic);
+  if (!allowed) {
+    return {
+      error: `${DOCS_DIR}${dir.slice(docsDir.length)}/${dynamic} has no static list of paths (dynamicParams = false and generateStaticParams with literal values); the checker cannot tell whether this path exists`,
+    };
+  }
+  const rest = segments.slice(i).join('/');
+  return allowed.includes(rest)
+    ? { page }
+    : { error: `${dynamic} serves only: ${allowed.map((a) => a || '(none)').join(', ')}` };
 }
 
 // Every emitted docs link as { file, line, url }.
@@ -198,10 +232,10 @@ export function checkDocsLinks(root) {
     urls.add(url);
     const [base, anchor] = url.split('#');
     const path = base.replace(/^https:\/\/sidekickdb\.co\/docs/, '');
-    const page = resolvePage(docsDir, path);
+    const { page, error } = resolvePage(docsDir, path);
     const where = `${file}:${line}: ${url}`;
     if (!page) {
-      problems.push(`${where}: no page under ${DOCS_DIR} serves this path`);
+      problems.push(`${where}: ${error}`);
       continue;
     }
     if (!anchor) continue;
