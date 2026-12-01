@@ -86,8 +86,10 @@ scripts/server-tests.sh -n sidekick.foo-test  # one namespace while working
 There is no JVM on the maintainer's machine, so the script needs only Docker.
 Exit 3 means everything passed except a namespace it had to leave out (no
 public DNS-over-HTTPS on this network): not a full pass, CI decides that part.
-Run one job at a time. `scripts/server-tests.sh --help` has the options and
-the timings.
+Run one job at a time. By default the test container gets at most half the
+machine's cores (at least 2) and Postgres half of that; `--cpus N` changes the
+cap and `--cpus max` lifts it.
+`scripts/server-tests.sh --help` has the options and the timings.
 
 Compose files are rendered in CI (`sidekick-self-hosting-check.yml`); Compose
 versions differ, so do not trust a local render alone.
