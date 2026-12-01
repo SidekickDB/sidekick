@@ -6,7 +6,8 @@ export default {
     "adds, and keep SidekickDB/sidekick as the repository in scaffold.ts. Keep @sidekickdb/react in " +
     "examples/bun-react on `latest` and bun-react without bun.lock; if upstream changes that lockfile, delete it again. Keep vercel-ai-sdk offered and " +
     "bundled, the .env handling in backendConfig.ts and env.ts for a starter that reads apiURI from process.env, " +
-    "the next steps index.ts prints for it, its preview's single refresh per chat and error message " +
+    "the next steps index.ts prints for it, the packageManager handling in index.ts and packageManagerField.ts " +
+    "(no starter pnpm value in a new project; removed for bun), its preview's single refresh per chat and error message " +
     "(refreshPreviewApp.ts, refresh-app/route.ts, preview/[subdomain]/page.tsx), and the User-Agent edit in " +
     "examples/ai-chat/src/lib/mockModel.ts. Keep SidekickDB's pinned versions in the starters (typescript, next, react, " +
     "tailwindcss, ai and @ai-sdk/*, @types/*, prettier and its Tailwind plugin) unless upstream's are newer and compatible, the quote style and named " +
