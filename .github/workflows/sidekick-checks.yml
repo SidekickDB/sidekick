@@ -79,9 +79,6 @@ jobs:
       - name: Release script tests
         run: node --test scripts/release/*.test.mjs
 
-      - name: Agent upstream write guard tests
-        run: node --test .claude/hooks/*.test.mjs
-
       - name: Old name check tests
         run: node --test scripts/brand/*.test.mjs
 

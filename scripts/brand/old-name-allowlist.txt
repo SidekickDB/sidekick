@@ -20,7 +20,6 @@ text | README.md | It is not affiliated with or endorsed by Instant\.|Apache-2\.
 text | client/packages/*/README.md | It is not affiliated with or endorsed by Instant\.|Apache-2\.0 InstantDB code | permanent | the attribution line of each published package
 text | UPSTREAM.md | - | permanent | names upstream while syncing continues
 text | scripts/upstream/** | - | permanent | the sync tooling names upstream
-text | .claude/** | - | permanent | the upstream write guard and the agent rules name upstream
 text | .git-blame-ignore-revs | - | permanent | history: link to the upstream pull request that reformatted the tree
 text | server/resources/migrations/** | - | permanent | applied migrations are history
 text | scripts/bench/self-hosted/results/** | - | permanent | recorded benchmark results
