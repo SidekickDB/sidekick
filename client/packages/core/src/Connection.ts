@@ -18,6 +18,23 @@ export interface EventSourceConstructor {
 
 let _connId = 0;
 
+// SidekickDB: the server sends several messages as one array frame. An
+// exception from one message (an app callback that throws) must not drop the
+// messages after it, so each is handled on its own and the exception is
+// rethrown from a timer, where it surfaces as an uncaught error the way an
+// exception from a single-message frame does.
+export function forEachMessage<T>(messages: T[], handle: (msg: T) => void) {
+  for (const msg of messages) {
+    try {
+      handle(msg);
+    } catch (e) {
+      setTimeout(() => {
+        throw e;
+      });
+    }
+  }
+}
+
 type Conn = EventSourceType | WebSocket;
 
 type OpenEvent<T extends Conn> = {
@@ -156,9 +173,7 @@ export class SSEConnection implements Connection<EventSourceType> {
     this.conn.onmessage = (e) => {
       const message = JSON.parse(e.data);
       if (Array.isArray(message)) {
-        for (const msg of message) {
-          this.handleMessage(msg);
-        }
+        forEachMessage(message, (msg) => this.handleMessage(msg));
       } else {
         this.handleMessage(message);
       }

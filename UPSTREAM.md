@@ -1453,8 +1453,17 @@ and take its other changes in the file.
   id. Batches hold up to 500 messages, in queue order. Tests
   `combine-server-broadcast-keeps-order` and
   `server-broadcast-batches-for-clients-that-support-it` in
-  `session_test.clj`. Drop both changes once upstream reads the same key
-  and its `send-event!` takes a batch.
+  `session_test.clj`. On the client, `forEachMessage` in
+  `client/packages/core/src/Connection.ts`, used by the array loops of
+  `SSEConnection` and of `_transportOnMessage` in
+  `client/packages/core/src/Reactor.js`, handles each message of an array
+  frame on its own and rethrows an exception from a timer. Upstream's loops
+  stopped at the first exception (a topic callback that throws), which
+  dropped the rest of the batch. Tests
+  `client/packages/core/__tests__/src/batchedFrames.test.ts`. Drop the
+  server changes once upstream reads the same key and its `send-event!`
+  takes a batch, and the client change once upstream's loops survive an
+  exception.
 - PR #12 (instantdb/instant#2932, no upstream fix): a refresh cancelled by
   the receive timeout no longer removes the session's queries.
   `server/src/sidekick/reactive/{query,session,store}.clj`: a cancelled
