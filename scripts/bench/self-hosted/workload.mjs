@@ -8,7 +8,10 @@
 // @sidekickdb/core, subscribes every subscriber to the same query, then
 // writes one entity at a time from the writer. For each write it records:
 //
-//   - ack: time from db.transact() to its promise resolving (transact-ok);
+//   - ack: time from db.transact() to its promise resolving with status
+//     'synced' (transact-ok). The writer connects before the first write, so
+//     no write resolves 'enqueued' (queued in the client while it connects);
+//     any that does is counted in acks_not_synced, not in the latencies;
 //   - visible: for each subscriber, time from db.transact() to the first
 //     callback whose result contains the new entity.
 //
@@ -60,6 +63,7 @@ import {
   sleep,
   withTimeout,
 } from './client.mjs';
+import { waitForConnection } from './server-write.mjs';
 
 const { id } = core;
 
@@ -125,16 +129,19 @@ await withTimeout(
 const subscribeMs = performance.now() - subscribeStart;
 
 const writer = openDb(app.id, 'bench-writer');
+await waitForConnection(writer, timeoutMs);
 const ackBySeq = new Map();
 const pendingAcks = [];
+let acksNotSynced = 0;
 
 for (let seq = 0; seq < writeCount; seq++) {
   const t0 = performance.now();
   sentAt.set(seq, t0);
   const ack = writer
     .transact(writer.tx.items[id()].update({ run: runId, seq }))
-    .then(() => {
-      ackBySeq.set(seq, performance.now() - t0);
+    .then(({ status }) => {
+      if (status === 'synced') ackBySeq.set(seq, performance.now() - t0);
+      else acksNotSynced++;
     });
   pendingAcks.push(ack);
   await sleep(intervalMs);
@@ -194,7 +201,10 @@ for (let k = 0; k < sequentialWrites; k++) {
   sentAt.set(seq, t0);
   const ack = writer
     .transact(writer.tx.items[id()].update({ run: runId, seq }))
-    .then(() => seqAck.push(performance.now() - t0));
+    .then(({ status }) => {
+      if (status === 'synced') seqAck.push(performance.now() - t0);
+      else acksNotSynced++;
+    });
   const until = performance.now() + timeoutMs;
   while (
     performance.now() < until &&
@@ -224,6 +234,7 @@ const result = {
   warmup_writes: warmup,
   interval_ms: intervalMs,
   missing_updates: missing + seqMissing,
+  acks_not_synced: acksNotSynced,
   initial_subscribe_ms: Math.round(subscribeMs),
   ack_ms: stats(ackIn(warmup, writeCount)),
   visible_ms: stats(visibleIn(warmup, writeCount)),

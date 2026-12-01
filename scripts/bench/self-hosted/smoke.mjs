@@ -19,9 +19,10 @@
 // - storage:  a session uploads a file, finds it in $files, and downloads the
 //             same bytes from its presigned URL (S3_PUBLIC_ENDPOINT, so the
 //             storage service must be reachable at that address);
-// - backup:   the signed-in user creates an app, writes to it, starts an
-//             on-demand backup, waits for the job to complete, and lists the
-//             backup's files, which must include config.json and a
+// - backup:   the signed-in user creates an app, writes to it, waits until
+//             the server acknowledged the write, starts an on-demand
+//             backup, waits for the job to complete, and lists the backup's
+//             files, which must include config.json and a
 //             non-empty entities/items.jsonl (the entity type written);
 // - browser:  only with --browser-ws (a Playwright server): signs in at
 //             --dash in Chromium, opens a new app's Sandbox editor and
@@ -36,6 +37,7 @@ import { performance } from 'node:perf_hooks';
 import { parseArgs } from 'node:util';
 import { browserCheck } from './browser.mjs';
 import { core, createApp, openDb, sleep, withTimeout } from './client.mjs';
+import { transactOnServer } from './server-write.mjs';
 
 const { values: args } = parseArgs({
   options: {
@@ -237,6 +239,8 @@ await check('sse', async () => {
   const transport = sse._reactor._transport?.type;
   if (transport !== 'sse')
     throw new Error(`transport is ${transport}, not sse`);
+  // A write that resolves 'enqueued' is still checked: the SSE session sees
+  // it only once the server committed it.
   const latencies = [];
   for (let seq = 0; seq < 5; seq++) {
     const t0 = performance.now();
@@ -308,9 +312,12 @@ await check('backup', async () => {
     token,
     body: { id: appId, title: `smoke-backup-${Date.now()}`, admin_token: id() },
   });
+  // The backup reads the database directly: the write must be committed
+  // before the backup starts, not only queued in a session still connecting.
   const db = track(openDb(apiURI, appId, 'smoke-backup'));
-  await withTimeout(
-    db.transact(db.tx.items[id()].update({ name: 'backed up' })),
+  await transactOnServer(
+    db,
+    db.tx.items[id()].update({ name: 'backed up' }),
     timeoutMs,
     'write to the app',
   );
@@ -373,8 +380,9 @@ if (args['browser-ws']) {
         const app = apps?.find((a) => a.title === title);
         if (!app) throw new Error(`no app titled ${title} in /dash`);
         const db = track(openDb(apiURI, app.id, 'smoke-browser'));
-        await withTimeout(
-          db.transact(db.tx.items[id()].update({ name: 'browser check' })),
+        await transactOnServer(
+          db,
+          db.tx.items[id()].update({ name: 'browser check' }),
           timeoutMs,
           'write to the app',
         );

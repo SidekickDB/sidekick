@@ -4,6 +4,8 @@
 //
 // Every number is reported over the successful samples as median, min and
 // max, plus the count, so the spread is visible. Never quote a single sample.
+// The one exception is a harness check (run.mjs --check): its summary says
+// so in the title and shows each value without a spread.
 
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -21,10 +23,16 @@ function fmt(x, unit) {
   return Number.isInteger(x) ? String(x) : x.toFixed(1);
 }
 
-function row(label, values, unit) {
+function spreadRow(label, values, unit) {
   const v = values.filter((x) => typeof x === 'number');
   if (!v.length) return `| ${label} | n/a | | | 0 |`;
   return `| ${label} | ${fmt(med(v), unit)} | ${fmt(Math.min(...v), unit)} | ${fmt(Math.max(...v), unit)} | ${v.length} |`;
+}
+
+// A harness check: the value of each sample, no median or spread.
+function checkRow(label, values, unit) {
+  const v = values.filter((x) => typeof x === 'number');
+  return `| ${label} | ${v.length ? v.map((x) => fmt(x, unit)).join(', ') : 'n/a'} |`;
 }
 
 const get = (obj, path) =>
@@ -44,19 +52,30 @@ export function summarize(results) {
   const services = [
     ...new Set(ok.flatMap((s) => Object.keys(s.idle?.services ?? {}))),
   ].sort();
+  const check = Boolean(results.config.check);
+  const row = check ? checkRow : spreadRow;
   const table = (title, unitLabel, rows) =>
     [
       `### ${title}`,
       '',
-      `| Metric (${unitLabel}) | Median | Min | Max | Samples |`,
-      '|---|---|---|---|---|',
+      check
+        ? `| Metric (${unitLabel}) | Value per sample |\n|---|---|`
+        : `| Metric (${unitLabel}) | Median | Min | Max | Samples |\n|---|---|---|---|---|`,
       ...rows,
       '',
     ].join('\n');
 
   const lines = [
-    '# Self-hosted stack baseline',
+    check
+      ? '# Self-hosted stack: harness check, not a baseline'
+      : '# Self-hosted stack baseline',
     '',
+    ...(check
+      ? [
+          `**Harness check (\`run.mjs --check\`), not a baseline:** ${results.samples.length === 1 ? 'one sample' : `${results.samples.length} samples`} with short waits, to show that the stack starts, the workload and the smoke checks pass, and the server restarts. The numbers below have no spread and must not be compared or quoted as measurements. A baseline is a run started by hand with at least 3 samples per mode.`,
+          '',
+        ]
+      : []),
     `- **Commit:** \`${env.commit}\``,
     `- **Measured:** ${env.measured_at}${env.github_run ? ` ([run](${env.github_run}))` : ''}`,
     `- **Runner:** ${env.runner.labels ?? 'n/a'}; ${env.runner.image_os ?? ''} ${env.runner.image_version ?? ''}; ${env.runner.cpus} vCPU (${env.runner.cpu_model ?? 'unknown CPU'}), ${env.runner.mem_total_mib} MiB RAM, kernel ${env.runner.kernel}`,
@@ -182,7 +201,7 @@ export function summarize(results) {
         pick('workload.initial_subscribe_ms'),
       ),
     ]),
-    `Missed updates across all samples: ${pick('workload.missing_updates').reduce((a, b) => a + (b ?? 0), 0)} (must be 0). Latency is measured per subscriber and write. Pipelined: ${ok[0]?.workload?.writes ?? 'n/a'} writes ${ok[0]?.workload?.interval_ms ?? 'n/a'} ms apart without waiting, the first ${ok[0]?.workload?.warmup_writes ?? 'n/a'} not counted, ${ok[0]?.workload?.visible_ms?.count ?? 'n/a'} observations per sample. Sequential: ${ok[0]?.workload?.sequential_writes ?? 'n/a'} writes, each sent after every subscriber saw the previous one, ${ok[0]?.workload?.sequential_visible_ms?.count ?? 'n/a'} observations per sample. Each row shows the spread of the per-sample values.`,
+    `Missed updates across all samples: ${pick('workload.missing_updates').reduce((a, b) => a + (b ?? 0), 0)} (must be 0). Latency is measured per subscriber and write. Pipelined: ${ok[0]?.workload?.writes ?? 'n/a'} writes ${ok[0]?.workload?.interval_ms ?? 'n/a'} ms apart without waiting, the first ${ok[0]?.workload?.warmup_writes ?? 'n/a'} not counted, ${ok[0]?.workload?.visible_ms?.count ?? 'n/a'} observations per sample. Sequential: ${ok[0]?.workload?.sequential_writes ?? 'n/a'} writes, each sent after every subscriber saw the previous one, ${ok[0]?.workload?.sequential_visible_ms?.count ?? 'n/a'} observations per sample.${check ? '' : ' Each row shows the spread of the per-sample values.'}${notSyncedNote(pick('workload.acks_not_synced'))}`,
     '',
   );
 
@@ -198,6 +217,14 @@ export function summarize(results) {
     : 'Samples';
   lines.push(...smokeSection([[modeLabel, ok]]));
   return lines.join('\n');
+}
+
+// Writes whose transact resolved without the server's acknowledgement
+// (workload.mjs acks_not_synced; absent in older results).
+function notSyncedNote(values) {
+  const v = values.filter((x) => typeof x === 'number');
+  if (!v.length) return '';
+  return ` Writes not acknowledged by the server: ${v.reduce((a, b) => a + b, 0)} (not in the transact-ok rows).`;
 }
 
 // Two or more runtime modes measured in one job. For every metric: median,
@@ -395,8 +422,11 @@ export function smokeStatus(samples) {
           : failed.join(', ') || 'failed';
       return `#${s.sample}${s.mode ? ` ${s.mode}` : ''}: ${what}`;
     });
-  return failures.length
-    ? `**Smoke FAILED** in ${failures.length} of ${samples.length} samples: ${failures.join('; ')}.`
+  if (failures.length) {
+    return `**Smoke FAILED** in ${failures.length} of ${samples.length} samples: ${failures.join('; ')}.`;
+  }
+  return samples.length === 1
+    ? 'Smoke passed in the one sample.'
     : `Smoke passed in all ${samples.length} samples.`;
 }
 
