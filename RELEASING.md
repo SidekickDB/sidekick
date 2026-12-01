@@ -107,9 +107,8 @@ repository.
 2. Actions → **Starters** → Run workflow, branch `main`, and wait until every
    starter is green. It scaffolds each create-sidekick-app starter from
    packages built from that commit and runs the project's install, build,
-   type check, lint and Prettier check. The release workflow's `starters` job
-   fails unless a run on the same commit passed, so run it again whenever
-   `main` moves before the release.
+   type check, lint and Prettier check. Release only the commit that run
+   checked: run it again whenever `main` moves before the release.
 3. Actions → **Release npm packages (SidekickDB)** → Run workflow, branch
    `main`, `dry_run` checked (the default). The build job runs first; then
    approve the `npm-release` deployment for the publish job, which runs
