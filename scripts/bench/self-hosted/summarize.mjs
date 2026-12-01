@@ -89,13 +89,6 @@ export function summarize(results) {
     '',
   ];
 
-  if (results.env_file && !results.env_file.as_shipped_env_accepted) {
-    lines.push(
-      `**Deviation:** Compose ${env.compose} rejected the env file written from \`self-hosting/.env.example\` as shipped (${results.env_file.as_shipped_env_error}). To proceed, the harness added MINIO_ROOT_USER and MINIO_ROOT_PASSWORD with the same values as STORAGE_ACCESS_KEY and STORAGE_SECRET_KEY. Everything else ran on the shipped files.`,
-      '',
-    );
-  }
-
   if (results.builds) {
     lines.push(
       `Image builds (cold, informational, one each): server ${results.builds.server.seconds} s, dashboard ${results.builds.dashboard.seconds} s.`,
@@ -291,12 +284,6 @@ export function summarizeModes(results) {
     '**Rule:** values are median (min to max) over the samples of each mode. A difference counts as an effect only when the two ranges do not overlap; otherwise it is reported as no measurable difference. Only the modes within this run are comparable with each other: other runs, including the kept baselines, may have run on different hardware (see the CPU above).',
     '',
   ];
-  if (results.env_file && !results.env_file.as_shipped_env_accepted) {
-    lines.push(
-      `**Deviation:** Compose rejected the env file written from \`.env.example\` (${results.env_file.as_shipped_env_error}); the harness added MINIO_ROOT_* to proceed.`,
-      '',
-    );
-  }
 
   lines.push(
     ...metricTable('Start-up (fresh volumes)', 's', [
