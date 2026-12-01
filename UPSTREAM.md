@@ -1441,6 +1441,20 @@ and take its other changes in the file.
   the two queued refreshes is a snapshot; it used to send only the patch, so
   a session that had just joined could miss the peers already in the room.
   Test `combine-refresh-presence` in `session_test.clj`.
+- PR #BATCH: `handle-server-broadcast!` in
+  `server/src/sidekick/reactive/session.clj` reads `:session/features` to
+  decide whether the client takes batched frames; upstream reads the key
+  without its namespace, which is always nil, so queued `server-broadcast`
+  messages that `combine` merged went out one frame each, even to clients
+  that announce `:batch-messages` (every 3.x client). Turning the batch on
+  also needed `send-event!` in `server/src/sidekick/reactive/store.clj` to
+  take a batch: it `assoc`ed the trace id onto the event, which throws on
+  the sequence of messages a batch is, so now each message gets the trace
+  id. Batches hold up to 500 messages, in queue order. Tests
+  `combine-server-broadcast-keeps-order` and
+  `server-broadcast-batches-for-clients-that-support-it` in
+  `session_test.clj`. Drop both changes once upstream reads the same key
+  and its `send-event!` takes a batch.
 - PR #12 (instantdb/instant#2932, no upstream fix): a refresh cancelled by
   the receive timeout no longer removes the session's queries.
   `server/src/sidekick/reactive/{query,session,store}.clj`: a cancelled

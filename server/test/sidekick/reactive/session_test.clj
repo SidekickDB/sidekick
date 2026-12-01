@@ -1263,6 +1263,73 @@
         (is (= :error op))
         (is (= 400 status))))))
 
+(defn- read-frame
+  "One frame as sent: a message map, or a vector of messages for a batch."
+  [{:keys [ws-conn id]}]
+  (let [ret (ua/<!!-timeout ws-conn)]
+    (cond
+      (= :timeout ret) (throw (ex-info "Timed out waiting for a frame" {:id id}))
+      (map? ret) (dissoc ret :trace-id)
+      :else (mapv #(dissoc % :trace-id) ret))))
+
+(defn- next-frame-or-timeout
+  "Returns :timeout when no frame follows within 200 ms."
+  [{:keys [ws-conn]}]
+  (ua/<!!-timeout ws-conn 200))
+
+(deftest combine-server-broadcast-keeps-order
+  (let [event (fn [i] {:op :server-broadcast :room-id "r" :topic "t" :data {:i i}})
+        combined (reduce #(session/combine nil %1 %2) (map event (range 5)))]
+    (is (= (mapv (fn [i] {:topic "t" :data {:i i}}) (range 5))
+           (::session/payloads combined)))))
+
+(deftest server-broadcast-batches-for-clients-that-support-it
+  (with-session
+    (fn [_store {batching :socket
+                 single :socket-2
+                 movies-app-id :movies-app-id}]
+      (let [rid (str (UUID/randomUUID))
+            payloads (fn [n] (mapv (fn [i] {:topic "t" :data {:i i}}) (range n)))
+            message (fn [{:keys [topic data]}]
+                      {:op :server-broadcast :room-id rid :topic topic :data data})
+            broadcast! (fn [socket ps]
+                         (send-msg socket {:op :server-broadcast
+                                           :app-id movies-app-id
+                                           :room-id rid
+                                           ::session/payloads ps}))]
+        ;; v3.0.0 announces :batch-messages; a client without versions does not
+        (send-msg batching {:op :init :app-id movies-app-id
+                            :versions {session/core-version-key "v3.0.0"}})
+        (is (= :init-ok (:op (read-msg batching))))
+        (send-msg single {:op :init :app-id movies-app-id})
+        (is (= :init-ok (:op (read-msg single))))
+        (doseq [socket [batching single]]
+          (send-msg socket {:op :join-room :room-id rid})
+          (read-msgs 2 socket))
+        (read-msg batching) ;; patch-presence: single joined
+
+        (testing "several payloads go out as one frame, in order"
+          (broadcast! batching (payloads 3))
+          (is (= (mapv message (payloads 3)) (read-frame batching)))
+          (is (= :timeout (next-frame-or-timeout batching))))
+
+        (testing "without the feature, one frame per payload, in order"
+          (broadcast! single (payloads 3))
+          (is (= (mapv message (payloads 3))
+                 (repeatedly 3 #(read-frame single))))
+          (is (= :timeout (next-frame-or-timeout single))))
+
+        (testing "one payload is a single message, not a batch"
+          (broadcast! batching (payloads 1))
+          (is (= (message (first (payloads 1))) (read-frame batching))))
+
+        (testing "batches hold at most 500 messages"
+          (broadcast! batching (payloads 1001))
+          (let [frames (repeatedly 3 #(read-frame batching))]
+            (is (= [500 500 1] (map count frames)))
+            (is (= (mapv message (payloads 1001)) (vec (apply concat frames)))))
+          (is (= :timeout (next-frame-or-timeout batching))))))))
+
 ;; -------
 ;; Streams
 
