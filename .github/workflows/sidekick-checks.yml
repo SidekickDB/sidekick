@@ -52,7 +52,7 @@ jobs:
   checks:
     name: Upstream tooling and network guard
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
       # Full history of this repository: divergence-entry.mjs finds the last
       # merged upstream commit in it (nothing is fetched from upstream).
@@ -98,6 +98,13 @@ jobs:
 
       - name: Self-hosted benchmark harness tests
         run: node --test scripts/bench/self-hosted/*.test.mjs
+
+      - name: Temporary, 200 runs of the background-build tests
+        run: |
+          for i in $(seq 200); do
+            node --test scripts/bench/self-hosted/background-build.test.mjs > out.txt 2>&1 || { cat out.txt; echo "FAIL in run $i"; exit 1; }
+          done
+          echo "200 of 200 runs passed"
 
       # HEAD^1 is main for a pull request's merge commit and the previous main
       # after a merge: a regex entry of that allowlist may become done, never
