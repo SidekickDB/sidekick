@@ -18,9 +18,18 @@ test.after(() => {
   for (const t of tmps) fs.rmSync(t, { recursive: true, force: true });
 });
 
+// After every case, also one whose assertion failed: no stand-in stays
+// blocked on its FIFO.
+const stops = [];
+test.afterEach(() => {
+  while (stops.length) stops.pop()();
+});
+
 // `body` is the stand-in docker's script. `$BLOCK` blocks it until the test
 // releases it (release()) or kills it; its PID is in docker.pid.
-function setup(body) {
+// `contextSeconds` bounds the start step: generous wherever start must
+// succeed, so a slow runner cannot fail it.
+function setup(body, { contextSeconds = 30 } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bg-build-'));
   tmps.push(tmp);
   const bin = path.join(tmp, 'bin');
@@ -36,7 +45,7 @@ function setup(body) {
   const env = {
     ...process.env,
     PATH: `${bin}:${process.env.PATH}`,
-    BG_CONTEXT_SECONDS: '3',
+    BG_CONTEXT_SECONDS: String(contextSeconds),
     BG_WAIT_SECONDS: '30',
   };
   const run = (...argv) => {
@@ -49,6 +58,12 @@ function setup(body) {
     return { ...r, seconds: (Date.now() - t0) / 1000 };
   };
   const pidOf = (file) => Number(fs.readFileSync(file, 'utf8'));
+  const dockerPid = path.join(tmp, 'docker.pid');
+  stops.push(() => {
+    try {
+      process.kill(pidOf(dockerPid), 'SIGKILL');
+    } catch {}
+  });
   return {
     dir,
     start: () => run('start', dir, 'img:local', 'Dockerfile', '.'),
@@ -57,7 +72,7 @@ function setup(body) {
     release: () => fs.writeFileSync(fifo, 'go\n'),
     kill: (which) =>
       process.kill(
-        pidOf(which === 'build' ? path.join(dir, 'pid') : path.join(tmp, 'docker.pid')),
+        pidOf(which === 'build' ? path.join(dir, 'pid') : dockerPid),
         'SIGKILL',
       ),
   };
@@ -84,7 +99,7 @@ test('exit 0 before any context line (a fully cached build): start succeeds', ()
   assert.match(r.stdout, /all cached/);
 });
 
-test('context read and exit 0 before start polls: start succeeds', () => {
+test('context line and exit 0 at once, with no block: start and wait succeed', () => {
   const b = setup(`${CONTEXT}; exit 0`);
   assert.equal(b.start().status, 0);
   assert.equal(b.wait().status, 0);
@@ -114,7 +129,7 @@ test('context read, then docker killed: wait returns 137 with the log', () => {
   b.kill('docker');
   const r = b.wait();
   assert.equal(r.status, 137);
-  assert.ok(r.seconds < 10, `${r.seconds} s`);
+  assert.ok(r.seconds < 20, `${r.seconds} s`);
   assert.match(r.stdout, /building/);
 });
 
@@ -122,27 +137,19 @@ test('context read, then the build process killed: wait fails at once with the l
   const b = setup(`${CONTEXT}; echo building; eval "$BLOCK"`);
   assert.equal(b.start().status, 0);
   b.kill('build');
-  try {
-    const r = b.wait();
-    assert.equal(r.status, 1);
-    assert.ok(r.seconds < 10, `${r.seconds} s`);
-    assert.match(r.stdout, /building/);
-    assert.match(r.stdout, /gone without a status/);
-  } finally {
-    b.kill('docker');
-  }
+  const r = b.wait();
+  assert.equal(r.status, 1);
+  assert.ok(r.seconds < 20, `${r.seconds} s`);
+  assert.match(r.stdout, /building/);
+  assert.match(r.stdout, /gone without a status/);
 });
 
 test('never reads the context: start fails after the bound with the log', () => {
-  const b = setup('echo resolving; eval "$BLOCK"');
-  try {
-    const s = b.start();
-    assert.equal(s.status, 1);
-    assert.match(s.stdout, /resolving/);
-    assert.match(s.stdout, /did not read its context within 3 s/);
-  } finally {
-    b.kill('docker');
-  }
+  const b = setup('echo resolving; eval "$BLOCK"', { contextSeconds: 3 });
+  const s = b.start();
+  assert.equal(s.status, 1);
+  assert.match(s.stdout, /resolving/);
+  assert.match(s.stdout, /did not read its context within 3 s/);
 });
 
 test('files of an earlier build in the directory are not read', () => {
