@@ -104,15 +104,26 @@ repository.
 
 1. Open a PR that changes `client/packages/version/src/version.ts` to the new
    version and merge it. All 17 packages are published with that version.
-2. Actions → **Release npm packages (SidekickDB)** → Run workflow, branch
+2. Actions → **Starters** → Run workflow, branch `main`, and wait until every
+   starter is green. It scaffolds each create-sidekick-app starter from
+   packages built from that commit and runs the project's install, build,
+   type check, lint and Prettier check. Release only the commit that run
+   checked: run it again whenever `main` moves before the release. The
+   release workflow's `starters` job fails unless a successful Starters run
+   started on `main` of this repository (by hand or by the weekly schedule)
+   has the release commit; pull request runs do not count. To release
+   without it, check `skip_starters` (`-f skip_starters=true`): the job then
+   passes with a warning in its summary.
+3. Actions → **Release npm packages (SidekickDB)** → Run workflow, branch
    `main`, `dry_run` checked (the default). The build job runs first; then
    approve the `npm-release` deployment for the publish job, which runs
    `npm publish --dry-run` for every package. Read the log.
-3. Run it again with `dry_run` unchecked.
+4. Run it again with `dry_run` unchecked.
 
 From the command line:
 
 ```sh
+gh workflow run sidekick-starters.yml -R SidekickDB/sidekick --ref main
 gh workflow run sidekick-release-npm.yml -R SidekickDB/sidekick --ref main \
   -f dry_run=false
 ```
