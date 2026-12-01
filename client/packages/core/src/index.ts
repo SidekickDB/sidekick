@@ -391,7 +391,7 @@ class Auth {
   /**
    * Sign in a user with a refresh token
    *
-   * @see https://sidekickdb.co/docs/backend#frontend-auth-sign-in-with-token
+   * @see https://sidekickdb.co/docs/backend#2-frontend-db-auth-sign-in-with-token
    *
    * @example
    *   // Get the token from your backend
@@ -813,7 +813,7 @@ class SidekickCoreDatabase<
    * Listen for connection status changes to SidekickDB. This is useful
    * for building things like connectivity indicators
    *
-   * @see https://sidekickdb.co/docs/patterns#connection-status
+   * @see https://sidekickdb.co/docs/patterns#listen-to-sidekick-db-connection-status
    * @example
    *   const unsub = db.subscribeConnectionStatus((status) => {
    *     const connectionState =

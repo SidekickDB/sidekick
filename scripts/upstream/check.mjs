@@ -13,7 +13,8 @@
 // Fails (exit 1) when:
 //   - a publish/deploy job or step that was disabled before the merge is
 //     enabled, a condition is `false || ...`, a publish-only workflow regains
-//     a trigger, a schedule/pull_request_target trigger appears, or an enabled
+//     a trigger, a schedule (outside sidekick-starters.yml) or
+//     pull_request_target trigger appears, or an enabled
 //     job, a workflow-level block or a local action it uses relies on secrets,
 //     `secrets: inherit`, write permissions, publish or deploy tools, or
 //     Instant-owned hosts;
@@ -293,6 +294,12 @@ export const TWO_NODE_SMOKE_WORKFLOWS = ["sidekick-two-node-smoke.yml"];
 // RISKY rule applies.
 export const E2E_WORKFLOWS = ["sidekick-e2e.yml"];
 
+// SidekickDB's starter check (scripts/starters). Upstream has no file with
+// this name. Its one exception: it may have a schedule trigger, because the
+// dependencies the starters float on can break them with no commit here.
+// Every RISKY rule applies.
+export const STARTERS_WORKFLOWS = ["sidekick-starters.yml"];
+
 // In E2E_WORKFLOWS every value given to SIDEKICK_E2E_API_URI (`KEY: value` or
 // `KEY=value`) must be a localhost URL: the suites talk only to the server
 // the job starts.
@@ -333,6 +340,7 @@ export const KNOWN_WORKFLOWS = [
   ...SELF_HOSTING_CHECK_WORKFLOWS,
   ...TWO_NODE_SMOKE_WORKFLOWS,
   ...E2E_WORKFLOWS,
+  ...STARTERS_WORKFLOWS,
   ...Object.keys(RELEASE_WORKFLOWS),
 ];
 
@@ -800,7 +808,7 @@ export function checkWorkflows(
     if (!KNOWN_WORKFLOWS.includes(f))
       warnings.push(`${rel}: new workflow file, review it by hand`);
     for (const t of triggers) {
-      if (t === "schedule")
+      if (t === "schedule" && !STARTERS_WORKFLOWS.includes(f))
         failures.push(
           `${rel}: has a schedule trigger (SidekickDB runs no scheduled workflows)`,
         );
