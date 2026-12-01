@@ -14,9 +14,7 @@ const config = defineConfig({
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
-  server: {
-    host: "::",
-  },
+  // SidekickDB: no `server.host`, so the dev server listens on localhost by default.
   plugins: [
     devtools(),
     nitro(),
