@@ -457,7 +457,8 @@ unless they start with `client/`):
   is shown while the response loads; an error counts as an answer. Hosted
   builds send no billing request from these pages and keep the "Upgrade to a
   paid plan" callout. Tested in `__tests__/self-hosted-dash-actions.test.tsx`.
-- **Billing follows the server**: `client/www/lib/billing.ts` (new) decides
+- **Billing follows the server** (PR #232): `client/www/lib/billing.ts` (new)
+  decides
   whether billing is shown (`billingShown`: always in a build that is not
   self-hosted; in a self-hosted build only when the billing response says
   `billing-enabled`, not while it loads and not when it fails) and opens

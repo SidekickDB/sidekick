@@ -291,6 +291,8 @@ function Dashboard() {
   const showBilling = billingShown(appBilling);
 
   const screen = ((router.query.s as string) || 'main') as Screen;
+  // queryTab is what the URL asks for and what the effects below write back,
+  // so t=billing survives until the server has said whether billing is on.
   const queryTab = screenTab(screen, router.query.t as string);
   const tab = queryTab === 'billing' && !showBilling ? defaultTab : queryTab;
 
@@ -342,7 +344,7 @@ function Dashboard() {
         query: {
           s: 'main',
           app: app.id,
-          t: tab,
+          t: queryTab,
         },
       });
     }
@@ -372,7 +374,7 @@ function Dashboard() {
         query: {
           s: 'main',
           app: defaultAppId,
-          t: tab,
+          t: queryTab,
         },
       });
 
@@ -408,7 +410,7 @@ function Dashboard() {
                 s: 'main',
                 app: appId,
                 org: res?.app?.org_id,
-                t: tab,
+                t: queryTab,
               },
             });
           } else {
