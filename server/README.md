@@ -137,6 +137,44 @@ Server https address is https://dev.sidekick.localhost:8889
 
 If you want to make any changes to your configuration, update the `resources/config/override.edn` file that was created when you ran `make docker-compose` or `make bootstrap-oss`. `src/sidekick/config_edn.clj` has a spec that describes the data for the file. Without `override.edn` the server stops at start and asks you to run `make bootstrap-oss`.
 
+# Billing
+
+Billing through Stripe is off unless the server's environment has all four of these:
+
+| Variable | Value |
+|---|---|
+| `SIDEKICK_STRIPE_SECRET_KEY` | A secret or restricted key of your Stripe account (`sk_test_...`, `sk_live_...`, `rk_test_...` or `rk_live_...`). The key decides whether Stripe runs in test or live mode. |
+| `SIDEKICK_STRIPE_WEBHOOK_SECRET` | The signing secret of the webhook endpoint below (`whsec_...`). |
+| `SIDEKICK_STRIPE_PRO_PRICE_ID` | The id of a recurring monthly price for the Pro plan, charged per app (`price_...`). |
+| `SIDEKICK_STRIPE_STARTUP_PRICE_ID` | The id of a recurring monthly price for the Startup plan, charged per organisation (`price_...`). |
+
+The files in `self-hosting/` do not pass these variables to the server. Add them with a Compose override file (a second `-f`, or a second `-c` for `docker stack deploy`) or in your deployment's own configuration.
+
+- **None set.** No Stripe call is made. An app's owner activates the included Pro plan and an organisation's member the included Startup plan, for free. `POST /hooks/stripe` answers 404.
+- **Some set.** The server stops at start and names the missing variables. It also stops when a value does not look like what it should be. It makes no call to Stripe at start.
+- **All set.** Apps and organisations start on Free and upgrade through Stripe Checkout. Included plans can no longer be activated.
+
+In your Stripe account:
+
+1. Start in test mode, with a test-mode key and test-mode prices.
+2. Create two products with one recurring monthly price each, and use the price ids above.
+3. Enable the customer portal. The dashboard opens it for cancelling, changing the payment method and invoices.
+4. Add a webhook endpoint `<SIDEKICK_BACKEND_URL>/hooks/stripe` with the events `checkout.session.completed`, `customer.subscription.deleted` and `customer.updated`, and use its signing secret above.
+
+The server writes a log line for each new subscription, cancellation and balance change. When `SIDEKICK_SUPERUSER_EMAIL` and `SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL` are both set it also mails the superuser.
+
+An included plan that was activated while billing was off stays as it is when billing is switched on: the app or organisation keeps the plan for free, and Checkout refuses it because it counts as subscribed. To end one, remove its row and restart the server (it caches apps). The app or organisation is then on Free:
+
+```sql
+-- an app
+UPDATE apps SET subscription_id = NULL WHERE id = '<app id>';
+DELETE FROM sidekick_subscriptions WHERE app_id = '<app id>' AND source = 'self-hosted';
+
+-- an organisation
+UPDATE orgs SET subscription_id = NULL WHERE id = '<org id>';
+DELETE FROM sidekick_subscriptions WHERE org_id = '<org id>' AND source = 'self-hosted';
+```
+
 # Questions?
 
 If you have any questions, open an issue at [github.com/SidekickDB/sidekick](https://github.com/SidekickDB/sidekick/issues).

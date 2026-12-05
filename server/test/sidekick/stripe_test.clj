@@ -1,8 +1,7 @@
 (ns sidekick.stripe-test
   (:require
    [clojure.test :as test :refer [deftest is]]
-   [sidekick.config :as config]
-   [sidekick.fixtures :refer [with-empty-app with-org with-user with-pro-app]]
+   [sidekick.fixtures :refer [real-stripe-tests? with-empty-app with-org with-user with-pro-app]]
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
    [sidekick.model.app :as app-model]
@@ -21,15 +20,24 @@
 
 (defn event-data [{:keys [app-id org-id user-id customer subscription-type-id]}]
   {:object {:customer customer,
-            :subscription "sub_1P70xAL5BwOwpxgUX9Vepd6n",
+            :subscription (str "sub_fake_" (crypt-util/random-hex 8)),
             :metadata {:app-id (str app-id)
                        :user-id (str user-id)
                        :org-id (str org-id)
                        :subscription-type-id (str subscription-type-id)}}})
 
+;; SidekickDB: with a test-mode key in the environment these tests talk to
+;; Stripe; without one (CI) the customer is made up and they still run.
+(defn with-customers [f]
+  (if (real-stripe-tests?)
+    (f)
+    (with-redefs [stripe/create-customer
+                  (fn [_] (str "cus_fake_" (crypt-util/random-hex 8)))]
+      (f))))
+
 (defn with-stripe-customer [f]
-  (when (config/stripe-secret)
-    (with-empty-app
+  (with-customers
+    #(with-empty-app
       (fn [{app-id :id creator-id :creator_id}]
         (let [customer (sidekick-stripe-customer-model/get-or-create-for-user! {:user {:id creator-id}})
               customer-id (:id customer)]
@@ -39,8 +47,8 @@
                           :subscription-type-id plans/PRO_SUBSCRIPTION_TYPE})))))))
 
 (defn with-stripe-org-customer [f]
-  (when (config/stripe-secret)
-    (with-user
+  (with-customers
+    #(with-user
       (fn [u]
         (with-org
           (:id u)
@@ -59,10 +67,10 @@
     (fn [data]
       (let [app-id (-> data :object :metadata :app-id parse-uuid)
             upgrade-event {:type "checkout.session.completed"
-                           :id "evt_upgrade"
+                           :id (str "evt_upgrade_" (crypt-util/random-hex 8))
                            :data data}
             downgrade-event {:type "customer.subscription.deleted"
-                             :id "evt_downgrade"
+                             :id (str "evt_downgrade_" (crypt-util/random-hex 8))
                              :data data}]
 
         ;; No subscription exists at first
@@ -92,10 +100,10 @@
     (fn [data]
       (let [org-id (-> data :object :metadata :org-id parse-uuid)
             upgrade-event {:type "checkout.session.completed"
-                           :id "evt_upgrade"
+                           :id (str "evt_upgrade_" (crypt-util/random-hex 8))
                            :data data}
             downgrade-event {:type "customer.subscription.deleted"
-                             :id "evt_downgrade"
+                             :id (str "evt_downgrade_" (crypt-util/random-hex 8))
                              :data data}]
 
         ;; No subscription exists at first
@@ -155,7 +163,7 @@
                         :app-2-data app-2-data})))))))))))
 
 (deftest credits-subscriptions-for-paid-org
-  (when (config/stripe-secret)
+  (when (real-stripe-tests?)
     (with-setup-credits-subscriptions-for-paid-org
       (fn [{:keys [user org app-1-data app-2-data]}]
         (let [customer (sidekick-stripe-customer-model/get-or-create-for-org!

@@ -213,7 +213,12 @@
      (fn [app#]
        (run-zeneca-byop app# ~f))))
 
-(defn with-pro-app [{:keys [create-fake-objects? free?
+;; SidekickDB: tests that talk to Stripe run only with a test-mode key in the
+;; environment (SIDEKICK_STRIPE_*), never in CI and never with a live key.
+(defn real-stripe-tests? []
+  (and (config/billing-enabled?) (not (config/stripe-live-mode?))))
+
+(defn with-pro-app [{:keys [create-fake-objects? coupon-id
                             skip-billing-cycle-anchor?]}
                     owner
                     f]
@@ -229,7 +234,7 @@
           stripe-subscription-id (:id (stripe/create-pro-subscription {:customer-id (:id stripe-customer)
                                                                        :app app
                                                                        :user owner
-                                                                       :free? free?
+                                                                       :coupon-id coupon-id
                                                                        :skip-billing-cycle-anchor? skip-billing-cycle-anchor?}))
           owner-req (mock-app-req app owner)
           _ (sidekick-subscription-model/create!

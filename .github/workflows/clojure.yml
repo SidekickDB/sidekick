@@ -241,8 +241,6 @@ jobs:
       env:
         DATABASE_URL: "jdbc:postgresql://localhost:5432/test_db?user=test_user&password=test_password"
         TEST: "true"
-        # SidekickDB: no secrets in CI. Upstream value: secrets.STRIPE_TEST_KEY.
-        STRIPE_API_KEY: ''
         NODE_INDEX: ${{ matrix.node_index }}
         # Make sure this matches the length of the matrix
         NODE_COUNT: "5"

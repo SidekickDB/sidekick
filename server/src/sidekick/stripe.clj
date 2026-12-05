@@ -23,12 +23,26 @@
 (def ^:dynamic *create-fake-objects* false)
 
 (defn create-fake-objects? []
-  (and *create-fake-objects* (not (config/prod?))))
+  ;; SidekickDB: never with a live-mode key (upstream: never on its :prod env).
+  (and *create-fake-objects* (not (config/stripe-live-mode?))))
 
 (defn create-customer [^Map opts]
   (if (create-fake-objects?)
     (str "cus_fake_" (crypt-util/random-hex 8))
     (.getId (Customer/create opts))))
+
+;; SidekickDB: Checkout and customer-portal sessions are created here
+;; (upstream: inline in dash/routes.clj), so tests can replace the Stripe
+;; calls. The Checkout Session's url lets the browser redirect without
+;; Stripe.js or a publishable key.
+(defn create-checkout-session [^Map session-params]
+  (let [session (com.stripe.model.checkout.Session/create session-params)]
+    {:id (.getId session)
+     :url (.getUrl session)}))
+
+(defn create-portal-session [^Map session-params]
+  (let [session (com.stripe.model.billingportal.Session/create session-params)]
+    {:url (.getUrl session)}))
 
 (def cancel-now-preview-details
   (.. (InvoiceCreatePreviewParams$SubscriptionDetails/builder)
@@ -204,7 +218,7 @@
   "Intended for use in dev and tests, will create a stripe subscription
   for a customer that matches the subscription that would have been created
   through the checkout process."
-  [{:keys [customer-id user app free? skip-billing-cycle-anchor?]}]
+  [{:keys [customer-id user app coupon-id skip-billing-cycle-anchor?]}]
   (if (create-fake-objects?)
     {:id (str "sub_fake_" (crypt-util/random-hex 8))}
     (let [sub (-> (stripe-client)
@@ -223,9 +237,11 @@
                                              (putMetadata "source" "backend"))]
                              (when-not skip-billing-cycle-anchor?
                                (.setBillingCycleAnchor builder (.toEpochSecond (date/first-of-next-month-est))))
-                             (when free?
+                             ;; SidekickDB: the caller names a coupon of its own
+                             ;; Stripe account (upstream: a coupon id of its account).
+                             (when coupon-id
                                (.addDiscount builder (.. (SubscriptionCreateParams$Discount/builder)
-                                                         (setCoupon "i33t1l5x")
+                                                         (setCoupon ^String coupon-id)
                                                          (build))))
                              (.build builder))))]
       {:id (.getId sub)
@@ -235,7 +251,7 @@
   "Intended for use in dev and tests, will create a stripe subscription
   for a customer that matches the subscription that would have been created
   through the checkout process."
-  [{:keys [customer-id org free?]}]
+  [{:keys [customer-id org coupon-id]}]
   (if (create-fake-objects?)
     {:id (str "sub_fake_" (crypt-util/random-hex 8))}
     (let [sub (-> (stripe-client)
@@ -251,9 +267,11 @@
                                              (putMetadata "org-id" (str (:id org)))
                                              (putMetadata "subscription-type-id" (str plans/STARTUP_SUBSCRIPTION_TYPE))
                                              (putMetadata "source" "backend"))]
-                             (when free?
+                             ;; SidekickDB: the caller names a coupon of its own
+                             ;; Stripe account (upstream: a coupon id of its account).
+                             (when coupon-id
                                (.addDiscount builder (.. (SubscriptionCreateParams$Discount/builder)
-                                                         (setCoupon "i33t1l5x")
+                                                         (setCoupon ^String coupon-id)
                                                          (build))))
                              (.build builder))))]
       {:id (.getId sub)
@@ -263,7 +281,7 @@
   "Adds a default payment method for a customer in test mode."
   [customer-id]
   (when-not (create-fake-objects?)
-    (assert (not (config/prod?)))
+    (assert (not (config/stripe-live-mode?)))
     (let [client (stripe-client)
           setup-intent (-> client
                            (.setupIntents)
@@ -289,7 +307,11 @@
 
 (defn init []
   (if-let [stripe-secret (config/stripe-secret)]
-    (set! (. Stripe -apiKey) stripe-secret)
+    (do
+      (set! (. Stripe -apiKey) stripe-secret)
+      (tracer/record-info!
+        {:name "stripe-billing-enabled"
+         :attributes {:live-mode? (config/stripe-live-mode?)}}))
     (tracer/record-info!
       {:name "missing-stripe-secret"
-       :attributes {:msg "There is no stripe-secret in config, Stripe will be disabled."}})))
+       :attributes {:msg "SIDEKICK_STRIPE_* is not set, Stripe billing is off."}})))

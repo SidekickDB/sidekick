@@ -444,7 +444,7 @@ unless they start with `client/`):
   `client/www/components/admin/AdminPage.tsx` and
   `components/dash/org-management/Members.tsx` read
   `self-hosted-plan-enabled` from the billing response before offering
-  "Activate … for free". It is false when the server has a Stripe key. Then,
+  "Activate … for free". It is false when the server's Stripe billing is on. Then,
   and when the request fails, the Team section says a paid plan is needed and
   to ask the operator, with no button or link (a self-hosted build has no
   Billing page), and the org page shows the disabled Invite button. Nothing
@@ -2149,8 +2149,8 @@ chrome present the product as SidekickDB.
   stack passes to the server, OAuth callbacks are the server's
   `/runtime/oauth/callback` (Google, GitHub and LinkedIn note that the Auth tab
   shows it), Google's shared dev credentials exist only if the operator
-  configured them, the devtool needs `dashURI`, a server without
-  `STRIPE_API_KEY` includes the Pro plan that the owner activates for app
+  configured them, the devtool needs `dashURI`, a self-hosted server
+  includes the Pro plan that the owner activates for app
   teams and has no Billing tab, a platform OAuth app is released by the
   deployment's administrator, app backups are made on demand (the server
   makes no nightly backups), streams are buffered on the reader's server, and
@@ -2500,7 +2500,8 @@ checks this.
 The Stripe webhook's billing mails (a new paying customer, a churned one,
 `server/src/sidekick/stripe_webhook.clj`) go the same way: from the dashboard
 sender to `SIDEKICK_SUPERUSER_EMAIL`, and nothing is sent, with one log line,
-when either is unset (upstream: between its own addresses).
+when either is unset (upstream: between its own addresses). "Billing with the
+operator's own Stripe account" below changed when they are sent.
 
 The users the migrations seed (34, 61, 62, 63 and 105) are found by id:
 `server/src/tasks.clj` disables their dashboard login by id (a seeded user
@@ -2842,6 +2843,85 @@ the normalizer) in `init` is refused: report 3.0.0 or later instead.
 
 **Resolving:** keep the `/.claude/` line if upstream changes the lines
 around it.
+
+### Billing with the operator's own Stripe account
+
+Upstream's server bills through upstream's Stripe account: price ids and a
+coupon id in the source, the secret key and webhook secret in its encrypted
+config, notices to its Discord channels and its own addresses. SidekickDB's
+server bills through the account the operator names in its environment, and
+only when all of it is named.
+
+- `.github/workflows/clojure.yml`: the test job no longer sets a Stripe key
+  variable (upstream: its test-mode key from the repository secrets). The
+  Stripe paths run with Stripe replaced; no key is in CI.
+- `client/www/app/docs/teams/page.md`: says the self-hosted server includes
+  the Pro plan, without naming a Stripe variable.
+- `scripts/upstream/check.mjs`: an added line under `server/src` or
+  `client/www` with a Stripe price id (`price_1`), a publishable key or a
+  literal coupon id fails (`stripeAccountFindings`).
+- `self-hosting/docker-compose.yml`, `docker-compose.with-caddy.yml`,
+  `docker-compose.local.yml`, `swarm.yml`, `deploy-swarm.sh` and
+  `.env.example`: no Stripe variable is passed or listed. The shipped stack
+  has billing off; a deployment that bills adds the four variables itself
+  (`server/README.md`, "Billing").
+- `server/README.md`: a "Billing" section for the operator (the four
+  variables, the Stripe account setup, the webhook endpoint and its events,
+  what none, some and all set mean, how to end an included plan).
+- `server/src/sidekick/config.clj`: `SIDEKICK_STRIPE_SECRET_KEY`,
+  `SIDEKICK_STRIPE_WEBHOOK_SECRET`, `SIDEKICK_STRIPE_PRO_PRICE_ID` and
+  `SIDEKICK_STRIPE_STARTUP_PRICE_ID`, read once (`stripe-settings`). None set:
+  billing is off. Some set, or one malformed: `init` throws and the server
+  stops at start, naming the variables and never a value. Upstream's price-id
+  constants and its test/live switch on the env are gone; the key's prefix
+  says test or live mode (`stripe-live-mode?`). `default-paid-app?` is "billing
+  is off". Upstream's key variable is not read.
+- `server/src/sidekick/config_edn.clj`: `:stripe-secret` and
+  `:stripe-webhook-secret` are gone from the spec, and with them their
+  `SIDEKICK_CONFIG_*` overrides.
+- `server/src/sidekick/dash/admin.clj`: with billing off the revenue and
+  paid-account lists are empty and make no Stripe call; `get-paid` returns
+  nothing for no subscriptions (upstream: a `VALUES` list with no rows).
+- `server/src/sidekick/dash/routes.clj`: the app and organisation billing
+  responses carry `billing-enabled`; checkout returns the Checkout Session's
+  `url` next to its `id`; checkout and the customer portal are refused
+  (`assert-billing-enabled!`) when billing is off, and the organisation
+  billing response asks Stripe for no balance then. The Stripe calls moved to
+  `stripe.clj`.
+- `server/src/sidekick/fixtures.clj`: `with-pro-app` takes `:coupon-id`
+  (upstream: `:free?` and a coupon id of its account); `real-stripe-tests?`
+  gates the tests that talk to Stripe on a test-mode key.
+- `server/src/sidekick/model/org.clj`: moving a paid app into a paid
+  organisation attempts no credit, and makes no Stripe call, when billing is
+  off.
+- `server/src/sidekick/stripe.clj`: `create-checkout-session` and
+  `create-portal-session` (so tests can replace them); fake objects and the
+  test payment method are refused with a live-mode key (upstream: on its
+  `:prod` env); the dev and test subscription helpers take `:coupon-id`.
+- `server/src/sidekick/stripe_webhook.clj`: `POST /hooks/stripe` answers 404
+  when billing is off and 400 when the signature is missing or wrong
+  (upstream: an uncaught exception). Each new subscription, cancellation,
+  balance change and paid-app transfer is a log line; the first three also
+  mail `SIDEKICK_SUPERUSER_EMAIL` from the dashboard sender when both are set,
+  in any env (upstream: Discord pings, and mails on its `:prod` env). A mail
+  that fails does not fail the webhook.
+- `server/test/sidekick/billing_test.clj` (new), `stripe_test.clj`,
+  `dash/routes_test.clj`, `scripts/mail_daemons_test.clj`: the settings, the
+  none-set behaviour, checkout and portal for apps and organisations, the
+  webhook's signature check and each event it handles, the credit when a paid
+  app is in a paid organisation, and included plans staying when billing is
+  switched on, all with Stripe replaced and webhook bodies signed with a
+  made-up secret. Upstream's subscription id in `stripe_test.clj` is a made-up
+  one. The tests that talk to Stripe run only with a test-mode key in the
+  environment.
+
+**Resolving:** keep SidekickDB's settings, the fail-closed start, the 404 and
+the notices. Take upstream's changes to the billing logic itself (plans,
+checkout parameters, webhook events, credits), and move any Stripe call it
+adds in `dash/routes.clj` into `stripe.clj`. If upstream adds a price id, a
+coupon id, a publishable key or a config key for a Stripe secret, replace it
+with a setting; `check.mjs` reports the first three. If upstream adds a
+webhook event, add a test for it to `billing_test.clj`.
 
 ### Upstream sync tooling
 

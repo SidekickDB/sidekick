@@ -4,6 +4,7 @@
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
    [clojure.core :as c]
+   [sidekick.config :as config]
    [sidekick.flags :as flags :refer [get-emails]]
    [sidekick.stripe :as stripe]
    [sidekick.model.app-file :as app-file-model]))
@@ -86,8 +87,11 @@
 
 (defn get-revenue-generating-subscriptions
   []
-  (filter (fn [s] (pos? (:monthly-revenue s)))
-          (stripe/subscriptions)))
+  ;; SidekickDB: none, and no Stripe call, when billing is off.
+  (if (config/billing-enabled?)
+    (filter (fn [s] (pos? (:monthly-revenue s)))
+            (stripe/subscriptions))
+    []))
 
 (defn get-paid
   ([] (get-paid (aurora/conn-pool :read)))
@@ -166,9 +170,12 @@
                 :from {:union [{:select :* :from :app-paid}
                                {:select :* :from :org-paid}]}
                 :order-by [[:start-timestamp :desc]]}]
-     (sql/select ::get-paid
-                 conn
-                 (hsql/format query)))))
+     ;; SidekickDB: a VALUES list with no rows is not valid SQL.
+     (if (empty? subscriptions)
+       []
+       (sql/select ::get-paid
+                   conn
+                   (hsql/format query))))))
 
 (def get-storage-metrics app-file-model/get-all-apps-usage)
 
