@@ -95,13 +95,12 @@
             [ring.util.http-response :as response])
   (:import
    (com.github.luben.zstd ZstdInputStream)
-   (com.stripe.model.checkout Session)
    (java.io BufferedReader BufferedWriter InputStreamReader OutputStreamWriter PipedInputStream PipedOutputStream)
    (java.nio ByteBuffer)
    (java.nio.charset StandardCharsets)
    (java.sql Timestamp)
    (java.time Duration Instant)
-   (java.util Base64 Map UUID)
+   (java.util Base64 UUID)
    (software.amazon.awssdk.services.s3.model S3Exception)))
 
 (def cli-min-version (semver/parse "v0.19.0"))
@@ -1008,8 +1007,16 @@
                         nil
                         (config/default-paid-app?)))
 
+;; SidekickDB: checkout and the customer portal need the Stripe settings;
+;; without them the request is refused before any Stripe call.
+(defn assert-billing-enabled! []
+  (ex/assert-permitted! :billing-enabled
+                        nil
+                        (config/billing-enabled?)))
+
 (defn checkout-session-post [req]
-  (let [{{app-id :id app-title :title} :app
+  (let [_ (assert-billing-enabled!)
+        {{app-id :id app-title :title} :app
          {user-id :id user-email :email :as user} :user} (req->app-and-user! req)
         {:keys [name]} (sidekick-subscription-model/get-by-app-id {:app-id app-id})
         already-subscribed? (not (or (= name default-subscription) (nil? name)))
@@ -1033,12 +1040,13 @@
                                              (.toEpochSecond (date/first-of-next-month-est))}
                         "mode" "subscription"
                         "line_items" [{"price" (config/stripe-pro-subscription)
-                                       "quantity" 1}]}
-        session (Session/create ^Map session-params)]
-    (response/ok {:id (.getId session)})))
+                                       "quantity" 1}]}]
+    ;; SidekickDB: {:id :url}; the dashboard redirects to the url.
+    (response/ok (stripe/create-checkout-session session-params))))
 
 (defn org-checkout-session-post [req]
-  (let [{{org-id :id org-title :title :as org} :org
+  (let [_ (assert-billing-enabled!)
+        {{org-id :id org-title :title :as org} :org
          {user-id :id user-email :email} :user} (req->org-and-user! :collaborator req)
         {:keys [name]} (sidekick-subscription-model/get-by-org-id {:org-id org-id})
         already-subscribed? (not (or (= name default-subscription) (nil? name)))
@@ -1064,27 +1072,27 @@
                                              (.toEpochSecond (date/first-of-next-month-est))}
                         "mode" "subscription"
                         "line_items" [{"price" (config/stripe-startup-subscription)
-                                       "quantity" 1}]}
-        session (Session/create ^Map session-params)]
-    (response/ok {:id (.getId session)})))
+                                       "quantity" 1}]}]
+    ;; SidekickDB: {:id :url}; the dashboard redirects to the url.
+    (response/ok (stripe/create-checkout-session session-params))))
 
 (defn create-portal [req]
-  (let [{{app-id :id} :app user :user} (req->app-and-user! req)
+  (let [_ (assert-billing-enabled!)
+        {{app-id :id} :app user :user} (req->app-and-user! req)
         {customer-id :id} (sidekick-stripe-customer-model/get-or-create-for-user! {:user user})
         session-params {"return_url" (config/stripe-return-url :app app-id)
-                        "customer" customer-id}
-        session (com.stripe.model.billingportal.Session/create ^Map session-params)]
-    (response/ok {:url (.getUrl session)})))
+                        "customer" customer-id}]
+    (response/ok (stripe/create-portal-session session-params))))
 
 (defn org-create-portal [req]
-  (let [{{org-id :id :as org} :org user :user} (req->org-and-user! :collaborator req)
+  (let [_ (assert-billing-enabled!)
+        {{org-id :id :as org} :org user :user} (req->org-and-user! :collaborator req)
         {customer-id :id} (sidekick-stripe-customer-model/get-or-create-for-org!
                            {:org org
                             :user-email (:email user)})
         session-params {"return_url" (config/stripe-return-url :org org-id)
-                        "customer" customer-id}
-        session (com.stripe.model.billingportal.Session/create ^Map session-params)]
-    (response/ok {:url (.getUrl session)})))
+                        "customer" customer-id}]
+    (response/ok (stripe/create-portal-session session-params))))
 
 (defn activate-self-hosted-app-subscription-post [req]
   (let [{{app-id :id} :app {user-id :id} :user} (req->app-and-user! req)]
@@ -1113,6 +1121,8 @@
                   :subscription-source subscription-source
                   :stripe-subscription-id stripe-subscription-id
                   :self-hosted-plan-enabled (config/default-paid-app?)
+                  ;; SidekickDB: true when the Stripe settings are complete
+                  :billing-enabled (config/billing-enabled?)
                   :total-app-bytes total-app-bytes
                   :total-storage-bytes total-storage-bytes})))
 
@@ -1161,6 +1171,8 @@
                   :subscription-source subscription-source
                   :stripe-subscription-id stripe-subscription-id
                   :self-hosted-plan-enabled (config/default-paid-app?)
+                  ;; SidekickDB: true when the Stripe settings are complete
+                  :billing-enabled (config/billing-enabled?)
                   :total-app-bytes total-app-bytes
                   :total-storage-bytes total-storage-bytes
                   :customer-balance customer-balance})))

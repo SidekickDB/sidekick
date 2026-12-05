@@ -476,18 +476,82 @@
 
 ;; ---
 ;; Stripe
-(defn stripe-secret []
-  ;; Add an override from the environment because we need
-  ;; it for the tests
-  (let [env-secret (System/getenv "STRIPE_API_KEY")]
-    (or (when-not (string/blank? env-secret) env-secret)
-        (some-> @config-map :stripe-secret crypt-util/secret-value))))
+;; SidekickDB: billing uses the operator's own Stripe account, set with four
+;; environment variables. Upstream read the secret key from a differently
+;; named variable or the config file, the webhook secret from the config file,
+;; and had the price ids of its own account in this file. Billing is on only when all four are
+;; set. With none set the server makes no Stripe call and offers the included
+;; plans; with only some set `init` stops the server at startup. The key says
+;; whether Stripe runs in test or live mode (sk_test_ / rk_test_ against
+;; sk_live_ / rk_live_).
+(def stripe-env-vars
+  [[:secret-key "SIDEKICK_STRIPE_SECRET_KEY" #"^(sk|rk)_(test|live)_\S+$"
+    "a Stripe secret or restricted key (sk_test_..., sk_live_..., rk_test_... or rk_live_...)"]
+   [:webhook-secret "SIDEKICK_STRIPE_WEBHOOK_SECRET" #"^whsec_\S+$"
+    "the signing secret of the webhook endpoint (whsec_...)"]
+   [:pro-price-id "SIDEKICK_STRIPE_PRO_PRICE_ID" #"^price_\S+$"
+    "the id of the monthly Pro price, charged per app (price_...)"]
+   [:startup-price-id "SIDEKICK_STRIPE_STARTUP_PRICE_ID" #"^price_\S+$"
+    "the id of the monthly Startup price, charged per organisation (price_...)"]])
 
+(defn read-stripe-settings
+  "The Stripe settings from the environment: nil when none of the four
+   variables is set, a map when all are set and well formed. Throws when only
+   some are set or one does not look like what it should be. Values are never
+   put in the message."
+  []
+  (let [values (into {} (for [[k var-name] stripe-env-vars]
+                          [k (non-blank-env var-name)]))
+        missing (for [[k var-name] stripe-env-vars
+                      :when (nil? (get values k))]
+                  var-name)
+        malformed (for [[k var-name pattern expected] stripe-env-vars
+                        :let [v (get values k)]
+                        :when (and v (not (re-find pattern v)))]
+                    (str var-name " must be " expected))]
+    (cond
+      (every? nil? (vals values))
+      nil
+
+      (seq missing)
+      (throw (ex-info (str "Stripe billing is only partly configured. Missing: "
+                           (string/join ", " missing)
+                           ". Set all of "
+                           (string/join ", " (map second stripe-env-vars))
+                           ", or none of them to leave billing off.")
+                      {:missing (vec missing)}))
+
+      (seq malformed)
+      (throw (ex-info (str "Stripe billing is misconfigured. "
+                           (string/join ". " malformed) ".")
+                      {:malformed (vec malformed)}))
+
+      :else
+      (assoc values
+             :live-mode? (boolean (re-find #"^(sk|rk)_live_" (:secret-key values)))))))
+
+(defonce ^:private stripe-settings* (delay (read-stripe-settings)))
+
+(defn stripe-settings
+  "The Stripe settings, read once. nil when billing is off."
+  []
+  @stripe-settings*)
+
+(defn billing-enabled? []
+  (some? (stripe-settings)))
+
+(defn stripe-live-mode? []
+  (boolean (:live-mode? (stripe-settings))))
+
+(defn stripe-secret []
+  (:secret-key (stripe-settings)))
+
+;; True when billing is off: the server then offers the included plans.
 (defn default-paid-app? []
-  (string/blank? (stripe-secret)))
+  (not (billing-enabled?)))
 
 (defn stripe-webhook-secret []
-  (-> @config-map :stripe-webhook-secret crypt-util/secret-value))
+  (:webhook-secret (stripe-settings)))
 
 (defn stripe-return-url [type obj-id]
   (case type
@@ -498,23 +562,11 @@
               "/dash/org?tab=billing&org="
               obj-id)))
 
-(def test-pro-subscription "price_1P4ocVL5BwOwpxgU8Fe6oRWy")
-(def prod-pro-subscription "price_1P4nokL5BwOwpxgUpWoidzdL")
-(defn stripe-pro-subscription
-  ([] (stripe-pro-subscription {:env (get-env)}))
-  ([{:keys [env]}]
-   (case env
-     :prod prod-pro-subscription
-     test-pro-subscription)))
+(defn stripe-pro-subscription []
+  (:pro-price-id (stripe-settings)))
 
-(def test-startup-subscription "price_1RvkYbL5BwOwpxgUoDyhZtzN")
-(def prod-startup-subscription "price_1RvkPZL5BwOwpxgUSVW7f2dd")
-(defn stripe-startup-subscription
-  ([] (stripe-startup-subscription {:env (get-env)}))
-  ([{:keys [env]}]
-   (case env
-     :prod prod-startup-subscription
-     test-startup-subscription)))
+(defn stripe-startup-subscription []
+  (:startup-price-id (stripe-settings)))
 
 (defn get-honeycomb-api-key []
   (some-> @config-map :honeycomb-api-key crypt-util/secret-value))
@@ -773,6 +825,8 @@
   (temporary-apps-enabled-default)
   (temporary-apps-rate-limit)
   (temporary-apps-max-count)
+  ;; SidekickDB: and on a partly set or malformed SIDEKICK_STRIPE_* setting
+  (stripe-settings)
   ;; load the config-map so we can fail early if it's not
   ;; valid
   (let [config @config-map]

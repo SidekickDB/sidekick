@@ -1085,6 +1085,39 @@ export function upstreamAccountFindings(diff) {
   return out;
 }
 
+// Billing uses the operator's own Stripe account, set in the server's
+// environment. A Stripe price id, a publishable key or a coupon id written
+// into the server or the dashboard would tie them to one account again.
+const STRIPE_ACCOUNT_RE = /price_1|pk_(test|live)_|setCoupon "/;
+const STRIPE_ACCOUNT_SCOPE = /^(server\/src|client\/www)\//;
+
+/** Added lines under server/src and client/www in a unified diff (-U0) naming them, as failures. */
+export function stripeAccountFindings(diff) {
+  const out = [];
+  let file = null;
+  let line = 0;
+  for (const l of diff.split("\n")) {
+    const f = l.match(/^\+\+\+ b\/(.*)$/);
+    if (f) {
+      file = f[1];
+      continue;
+    }
+    const h = l.match(/^@@ -\d+(?:,\d+)? \+(\d+)/);
+    if (h) {
+      line = Number(h[1]);
+      continue;
+    }
+    if (l.startsWith("+") && !l.startsWith("+++")) {
+      if (file && STRIPE_ACCOUNT_SCOPE.test(file) && STRIPE_ACCOUNT_RE.test(l))
+        out.push(
+          `${file}:${line}: names a Stripe price id (price_1...), a publishable key (pk_test_ or pk_live_) or a coupon id; billing reads the operator's Stripe account from the server's SIDEKICK_STRIPE_* settings`,
+        );
+      line++;
+    }
+  }
+  return out;
+}
+
 export function checkInstantHosts(base, root) {
   const diff = git(["diff", "--no-color", "--no-ext-diff", "-U0", base, "--"], {
     cwd: root,
@@ -1380,6 +1413,24 @@ export function runChecks({
         cwd: root,
         raw: true,
       }),
+    ),
+  );
+
+  failures.push(
+    ...stripeAccountFindings(
+      git(
+        [
+          "diff",
+          "--no-color",
+          "--no-ext-diff",
+          "-U0",
+          base,
+          "--",
+          "server/src",
+          "client/www",
+        ],
+        { cwd: root, raw: true },
+      ),
     ),
   );
 

@@ -5,7 +5,7 @@
    [sidekick.config :as config]
    [sidekick.dash.ephemeral-app :as ephemeral-app]
    [sidekick.dash.routes :as routes]
-   [sidekick.fixtures :refer [random-email with-empty-app with-org with-pro-app with-startup-org with-free-org with-user]]
+   [sidekick.fixtures :refer [random-email real-stripe-tests? with-empty-app with-org with-pro-app with-startup-org with-free-org with-user]]
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
    [sidekick.model.app :as app-model]
@@ -986,7 +986,7 @@
                (:id org)))))))
 
 (deftest transfer-paid-app-to-paid-org
-  (when (config/stripe-secret)
+  (when (real-stripe-tests?)
     (with-startup-org
       false
       (fn [{:keys [org owner]}]
@@ -1018,10 +1018,13 @@
                               (sql/select-one (aurora/conn-pool :read)
                                               ["select * from sidekick_subscriptions s join orgs o on o.subscription_id = s.id where o.id = ?::uuid" (:id org)]))]
                   (is (neg? (stripe/customer-balance-by-subscription sub-id))))))))
-        (testing "the org gets no credit if they haven't paid anything"
+        ;; SidekickDB: needs a 100% off coupon of the test account, named in
+        ;; SIDEKICK_STRIPE_TEST_COUPON_ID (upstream: a coupon id of its account).
+        (when-let [coupon-id (not-empty (System/getenv "SIDEKICK_STRIPE_TEST_COUPON_ID"))]
+         (testing "the org gets no credit if they haven't paid anything"
           (with-pro-app
             {:create-fake-objects? false
-             :free? true}
+             :coupon-id coupon-id}
             owner
             (fn [{:keys [app stripe-subscription-id]}]
 
@@ -1045,7 +1048,7 @@
                 (let [sub-id (:stripe_subscription_id
                               (sql/select-one (aurora/conn-pool :read)
                                               ["select * from sidekick_subscriptions s join orgs o on o.subscription_id = s.id where o.id = ?::uuid" (:id org)]))]
-                  (is (neg? (stripe/customer-balance-by-subscription sub-id))))))))))))
+                  (is (neg? (stripe/customer-balance-by-subscription sub-id)))))))))))))
 
 (deftest members-transfer-for-paid-orgs
   (with-startup-org
@@ -1107,7 +1110,7 @@
                         (format "user has role `%s` on org after transfer" (:org-role expected)))))))))))))
 
 (deftest transfer-paid-app-to-unpaid-org
-  (when (config/stripe-secret)
+  (when (real-stripe-tests?)
     (with-org-user-and-app
       (fn [{:keys [org user]}]
         (with-pro-app

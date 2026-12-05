@@ -20,6 +20,7 @@ import {
   REMOVED_SITE_PATHS,
   REMOVED_CONFIG_PATHS,
   upstreamAccountFindings,
+  stripeAccountFindings,
   removedPathFindings,
   runChecks,
   scanAddedLines,
@@ -466,6 +467,40 @@ test("upstream's AWS account and KMS key URLs in added server lines fail", () =>
     1,
   );
   assert.deepEqual(removedPathFindings(["server/resources/config/test.edn"]), []);
+});
+
+test("a Stripe price id, publishable key or coupon id in added server or dashboard lines fails", () => {
+  const diff = [
+    "diff --git a/server/src/sidekick/config.clj b/server/src/sidekick/config.clj",
+    "+++ b/server/src/sidekick/config.clj",
+    "@@ -10,0 +11,4 @@",
+    '+(def pro-price "price_1AbCdEfGh")',
+    '+(def startup-price (:startup-price-id (stripe-settings)))',
+    '+   "the id of the monthly Pro price, charged per app (price_...)"',
+    '+  (setCoupon "abc123")',
+    "diff --git a/client/www/lib/config.ts b/client/www/lib/config.ts",
+    "+++ b/client/www/lib/config.ts",
+    "@@ -3,0 +4,2 @@",
+    "+const stripeKey = 'pk_live_51abc';",
+    "+const other = 'pk_test_51abc';",
+    "diff --git a/server/test/sidekick/billing_test.clj b/server/test/sidekick/billing_test.clj",
+    "+++ b/server/test/sidekick/billing_test.clj",
+    "@@ -0,0 +1 @@",
+    '+(def price "price_1AbCdEfGh")',
+    "diff --git a/examples/stripe-one-off/README.md b/examples/stripe-one-off/README.md",
+    "+++ b/examples/stripe-one-off/README.md",
+    "@@ -0,0 +1 @@",
+    "+pk_test_...",
+  ].join("\n");
+  assert.deepEqual(
+    stripeAccountFindings(diff).map((f) => f.split(":").slice(0, 2).join(":")),
+    [
+      "server/src/sidekick/config.clj:11",
+      "server/src/sidekick/config.clj:14",
+      "client/www/lib/config.ts:4",
+      "client/www/lib/config.ts:5",
+    ],
+  );
 });
 
 test("schedule triggers fail anywhere", () => {

@@ -8,6 +8,7 @@
    [sidekick.config :as config]
    [sidekick.flags :as flags]
    [sidekick.model.app :as app-model]
+   [sidekick.model.org :as org-model]
    [sidekick.model.sidekick-user :as sidekick-user-model]
    [sidekick.postmark :as postmark]
    [sidekick.scripts.analytics :as analytics]
@@ -60,9 +61,12 @@
                 (reset! sent [])
                 (stripe-webhook/ping-js-on-new-customer {:user-id (random-uuid) :app-id (random-uuid)})
                 (stripe-webhook/ping-js-on-churned-customer {:user-id (random-uuid) :app-id (random-uuid)})
+                (stripe-webhook/ping-on-balance-changed {:previous-balance 0 :new-balance -500
+                                                         :email "customer@example.com"})
+                (stripe-webhook/ping-on-paid-app-tranferred-to-org {:user-id (random-uuid) :app-id (random-uuid)
+                                                                    :transfer-org-id (random-uuid)})
                 @sent)]
-    (with-redefs [config/prod? (constantly true)
-                  stripe-webhook/send-discord! (constantly nil)
+    (with-redefs [org-model/get-by-id (constantly {:title "An org"})
                   sidekick-user-model/get-by-id (constantly {:email "customer@example.com"})
                   app-model/get-by-id (constantly {:title "An app"})
                   postmark/send! (fn [m] (swap! sent conj m))]
@@ -71,9 +75,16 @@
                       config/superuser-email (constantly "owner@example.com")]
           (is (= {:from "Ops <ops@example.com>" :to "owner@example.com"}
                  (stripe-webhook/email-addresses)))
-          (is (= [{:from "Ops <ops@example.com>" :to "owner@example.com"}
-                  {:from "Ops <ops@example.com>" :to "owner@example.com"}]
-                 (map #(select-keys % [:from :to]) (ping!))))))
+          (testing "a new subscription, a cancellation and a balance change; a transfer is only logged"
+            (is (= [{:from "Ops <ops@example.com>" :to "owner@example.com"}
+                    {:from "Ops <ops@example.com>" :to "owner@example.com"}
+                    {:from "Ops <ops@example.com>" :to "owner@example.com"}]
+                   (map #(select-keys % [:from :to]) (ping!)))))))
+      (testing "a mail that fails does not fail the webhook"
+        (with-redefs [config/dashboard-email-sender (constantly {:name "Ops" :email "ops@example.com"})
+                      config/superuser-email (constantly "owner@example.com")
+                      postmark/send! (fn [_] (throw (ex-info "mail provider down" {})))]
+          (is (empty? (ping!)))))
       (testing "nothing without a sender or a superuser"
         (with-redefs [config/dashboard-email-sender (constantly {:name "Ops" :email nil})
                       config/superuser-email (constantly "owner@example.com")]

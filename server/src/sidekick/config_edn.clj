@@ -55,8 +55,6 @@
 (s/def ::next-database-url ::config-value)
 (s/def ::database-cluster-id string?)
 (s/def ::next-database-cluster-id string?)
-(s/def ::stripe-secret ::config-value)
-(s/def ::stripe-webhook-secret ::config-value)
 (s/def ::honeycomb-api-key ::config-value)
 (s/def ::posthog-api-key ::config-value)
 (s/def ::google-oauth-client ::oauth-client)
@@ -91,8 +89,6 @@
                                  ::resend-token
                                  ::postmark-account-token
                                  ::secret-discord-token
-                                 ::stripe-secret
-                                 ::stripe-webhook-secret
                                  ::honeycomb-api-key
                                  ::posthog-api-key
                                  ::google-oauth-client
@@ -113,8 +109,6 @@
                                       ::postmark-account-token
                                       ::sendgrid-token
                                       ::secret-discord-token
-                                      ::stripe-secret
-                                      ::stripe-webhook-secret
                                       ::honeycomb-api-key
                                       ::google-oauth-client
                                       ::hybrid-keyset
