@@ -247,6 +247,11 @@ services. SidekickDB releases only through its own two release workflows (PR
 - `.github/workflows/clojure.yml`: `clj-check` passes no secrets. Its deploy
   jobs and the timings steps are deleted (see "Removed: upstream's own deploys
   and hosting").
+- `.github/workflows/clojure.yml`: the "Publish Test Report" step of
+  `clj-check` has `annotate_only: true`. The workflow token is read-only, so
+  the action cannot create its check run and logged an error in every shard;
+  the results still go to annotations and the job summary. The job gets no
+  `checks: write`.
 - `.github/workflows/js.yml`: the publish and deploy jobs are deleted (see
   "Removed: upstream's own deploys and hosting"). PR #1 also disabled the
   `build` job's **Run tests** step (`dd309ff5`); PR #9 re-enabled it behind
