@@ -2879,14 +2879,21 @@ only when all of it is named.
 - `server/src/sidekick/config_edn.clj`: `:stripe-secret` and
   `:stripe-webhook-secret` are gone from the spec, and with them their
   `SIDEKICK_CONFIG_*` overrides.
+- `server/src/sidekick/dash/admin.clj`: with billing off the revenue and
+  paid-account lists are empty and make no Stripe call; `get-paid` returns
+  nothing for no subscriptions (upstream: a `VALUES` list with no rows).
 - `server/src/sidekick/dash/routes.clj`: the app and organisation billing
   responses carry `billing-enabled`; checkout returns the Checkout Session's
   `url` next to its `id`; checkout and the customer portal are refused
-  (`assert-billing-enabled!`) when billing is off. The Stripe calls moved to
+  (`assert-billing-enabled!`) when billing is off, and the organisation
+  billing response asks Stripe for no balance then. The Stripe calls moved to
   `stripe.clj`.
 - `server/src/sidekick/fixtures.clj`: `with-pro-app` takes `:coupon-id`
   (upstream: `:free?` and a coupon id of its account); `real-stripe-tests?`
   gates the tests that talk to Stripe on a test-mode key.
+- `server/src/sidekick/model/org.clj`: moving a paid app into a paid
+  organisation attempts no credit, and makes no Stripe call, when billing is
+  off.
 - `server/src/sidekick/stripe.clj`: `create-checkout-session` and
   `create-portal-session` (so tests can replace them); fake objects and the
   test payment method are refused with a live-mode key (upstream: on its

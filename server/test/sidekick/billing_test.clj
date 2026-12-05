@@ -7,6 +7,8 @@
    [clojure.string :as string]
    [clojure.test :refer [deftest is testing]]
    [sidekick.config :as config]
+   [sidekick.dash.admin :as dash-admin]
+   [sidekick.dash.routes :as routes]
    [sidekick.fixtures :refer [with-empty-app with-org with-user]]
    [sidekick.jdbc.aurora :as aurora]
    [sidekick.jdbc.sql :as sql]
@@ -522,3 +524,54 @@
                     (testing "a new included plan is refused"
                       (is (= 400 (:status (http/post (app-url other-app "self_hosted_subscription") (request user)))))
                       (is (nil? (sidekick-subscription-model/get-by-app-id {:app-id (:id other-app)}))))))))))))))
+
+;; ------
+;; Rows from Stripe on a server with billing off
+
+(deftest billing-off-makes-no-stripe-call-for-rows-from-stripe
+  ;; Rows a server keeps from a time when billing was on.
+  (let [unexpected (fn [what] (fn [& _] (throw (ex-info (str "unexpected " what) {}))))]
+    (with-billing-off
+      (with-redefs [stripe/create-customer fake-customer-id
+                    stripe/customer-balance-by-subscription (unexpected "customer balance")
+                    stripe/cancel-subscription-and-credit-customer (unexpected "cancel and credit")
+                    stripe/subscriptions (unexpected "subscription list")
+                    routes/assert-admin-email! (constantly true)]
+        (with-user
+          (fn [user]
+            (with-org
+              (:id user)
+              (fn [org]
+                (with-empty-app
+                  (:id user)
+                  (fn [app]
+                    (subscribe-app! user app)
+                    (sidekick-subscription-model/create!
+                     {:user-id (:id user)
+                      :org-id (:id org)
+                      :subscription-type-id plans/STARTUP_SUBSCRIPTION_TYPE
+                      :stripe-customer-id (org-customer-id org user)
+                      :stripe-subscription-id (str "sub_fake_" (crypt-util/random-hex 8))
+                      :stripe-event-id (str "evt_fake_" (crypt-util/random-hex 8))})
+
+                    (testing "the organisation's billing response has no balance"
+                      (let [resp (http/get (org-url org "billing") (request user))]
+                        (is (= 200 (:status resp)))
+                        (is (= "Startup" (:subscription-name (:body resp))))
+                        (is (nil? (:customer-balance (:body resp))))
+                        (is (false? (:billing-enabled (:body resp))))))
+
+                    (testing "moving a paid app into a paid organisation attempts no credit"
+                      (let [resp (http/post (app-url app (str "transfer_to_org/" (:id org)))
+                                            (request user))]
+                        (is (= 200 (:status resp)))
+                        (is (nil? (:credit (:body resp))))))
+
+                    (testing "the admin pages list no subscriptions"
+                      (is (= [] (dash-admin/get-revenue-generating-subscriptions)))
+                      (let [resp (http/get (str config/server-origin "/dash/paid") (request user))]
+                        (is (= 200 (:status resp)))
+                        (is (= [] (:subscriptions (:body resp)))))
+                      ;; GET /dash/overview/daily reads Stripe only through
+                      ;; get-revenue-generating-subscriptions, checked above.
+                      )))))))))))

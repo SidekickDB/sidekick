@@ -1165,7 +1165,8 @@
         (sidekick-subscription-model/get-by-org-id {:org-id org-id})
         {total-app-bytes :num_bytes} (org-model/org-usage {:org-id org-id})
         total-storage-bytes (:total_byte_size (app-file-model/get-org-usage org-id))
-        customer-balance (when stripe-subscription-id
+        ;; SidekickDB: no Stripe call when billing is off
+        customer-balance (when (and stripe-subscription-id (config/billing-enabled?))
                            (stripe/customer-balance-by-subscription stripe-subscription-id))]
     (response/ok {:subscription-name (or subscription-name default-subscription)
                   :subscription-source subscription-source
