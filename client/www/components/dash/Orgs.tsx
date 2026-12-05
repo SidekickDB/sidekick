@@ -1,10 +1,10 @@
-import config, { stripeKey } from '@/lib/config';
+import config from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
+import { openCheckout, openPortal } from '@/lib/billing';
 import { jsonFetch } from '@/lib/fetch';
 import { useContext, useEffect, useState } from 'react';
 import { Button } from '../ui';
 import { friendlyErrorMessage, useAuthedFetch } from '@/lib/auth';
-import { loadStripe } from '@stripe/stripe-js/pure';
 import { messageFromSidekickError } from '@/lib/errors';
 import { SidekickIssue } from '@sidekickdb/core';
 import { errorToast } from '@/lib/toast';
@@ -37,30 +37,16 @@ function deleteOrg(token: string, params: { id: string }) {
 }
 
 async function createPortalSession(orgId: string, token: string) {
-  const sessionPromise = jsonFetch(
-    `${config.apiURI}/dash/orgs/${orgId}/portal_session`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    },
-  );
-  Promise.all([loadStripe(stripeKey), sessionPromise])
-    .then(([stripe, session]) => {
-      if (!stripe || !session) {
-        throw new Error('Failed to create portal session');
-      }
-      window.open(session.url, '_blank');
-    })
-    .catch((err) => {
+  // SidekickDB: the server's session url is opened directly (lib/billing.ts).
+  openPortal(`${config.apiURI}/dash/orgs/${orgId}/portal_session`, token).catch(
+    (err) => {
       const message =
         messageFromSidekickError(err as SidekickIssue) || stripeErrorMessage();
       const friendlyMessage = friendlyErrorMessage('dash-billing', message);
       errorToast(friendlyMessage);
       console.error(err);
-    });
+    },
+  );
 }
 
 async function rename(
@@ -78,30 +64,17 @@ async function rename(
 }
 
 async function createCheckoutSession(orgId: string, token: string) {
-  const sessionPromise = jsonFetch(
+  // SidekickDB: the server's session url is opened directly (lib/billing.ts).
+  openCheckout(
     `${config.apiURI}/dash/orgs/${orgId}/checkout_session`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    },
-  );
-  Promise.all([loadStripe(stripeKey), sessionPromise])
-    .then(([stripe, session]) => {
-      if (!stripe || !session) {
-        throw new Error('Failed to create checkout session');
-      }
-      stripe.redirectToCheckout({ sessionId: session.id });
-    })
-    .catch((err) => {
-      const message =
-        messageFromSidekickError(err as SidekickIssue) || stripeErrorMessage();
-      const friendlyMessage = friendlyErrorMessage('dash-billing', message);
-      errorToast(friendlyMessage);
-      console.error(err);
-    });
+    token,
+  ).catch((err) => {
+    const message =
+      messageFromSidekickError(err as SidekickIssue) || stripeErrorMessage();
+    const friendlyMessage = friendlyErrorMessage('dash-billing', message);
+    errorToast(friendlyMessage);
+    console.error(err);
+  });
 }
 
 async function transfer(
