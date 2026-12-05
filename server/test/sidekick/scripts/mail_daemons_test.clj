@@ -80,6 +80,17 @@
                     {:from "Ops <ops@example.com>" :to "owner@example.com"}
                     {:from "Ops <ops@example.com>" :to "owner@example.com"}]
                    (map #(select-keys % [:from :to]) (ping!)))))))
+      (testing "titles and emails chosen by customers are escaped in the html"
+        (with-redefs [config/dashboard-email-sender (constantly {:name "Ops" :email "ops@example.com"})
+                      config/superuser-email (constantly "owner@example.com")
+                      app-model/get-by-id (constantly {:title "<img src=x onerror=alert(1)>"})
+                      org-model/get-by-id (constantly {:title "<b>org</b>"})
+                      sidekick-user-model/get-by-id (constantly {:email "\"><script>x</script>@example.com"})]
+          (let [mails (ping!)]
+            (is (= 3 (count mails)))
+            (doseq [{:keys [html]} mails]
+              (is (not (re-find #"<img|<script|<b>" html)) html))
+            (is (string/includes? (:html (first mails)) "&lt;img src=x onerror=alert(1)&gt;")))))
       (testing "a mail that fails does not fail the webhook"
         (with-redefs [config/dashboard-email-sender (constantly {:name "Ops" :email "ops@example.com"})
                       config/superuser-email (constantly "owner@example.com")

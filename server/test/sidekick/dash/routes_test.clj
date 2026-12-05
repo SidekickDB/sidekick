@@ -1021,34 +1021,34 @@
         ;; SidekickDB: needs a 100% off coupon of the test account, named in
         ;; SIDEKICK_STRIPE_TEST_COUPON_ID (upstream: a coupon id of its account).
         (when-let [coupon-id (not-empty (System/getenv "SIDEKICK_STRIPE_TEST_COUPON_ID"))]
-         (testing "the org gets no credit if they haven't paid anything"
-          (with-pro-app
-            {:create-fake-objects? false
-             :coupon-id coupon-id}
-            owner
-            (fn [{:keys [app stripe-subscription-id]}]
+          (testing "the org gets no credit if they haven't paid anything"
+            (with-pro-app
+              {:create-fake-objects? false
+               :coupon-id coupon-id}
+              owner
+              (fn [{:keys [app stripe-subscription-id]}]
 
-              (let [resp (http/post (format "%s/dash/apps/%s/transfer_to_org/%s"
-                                            config/server-origin
-                                            (:id app)
-                                            (:id org))
-                                    {:headers {:Authorization (str "Bearer " (:refresh-token owner))
-                                               :Content-Type "application/json"}
-                                     :as :json})]
-                (is (nil? (-> resp
-                              :body
-                              :credit)))
-                ;; is app transfered
-                (is (nil? (:creator_id (app-model/get-by-id! {:id (:id app)}))))
-                (is (= (:id org) (:org_id (app-model/get-by-id! {:id (:id app)}))))
+                (let [resp (http/post (format "%s/dash/apps/%s/transfer_to_org/%s"
+                                              config/server-origin
+                                              (:id app)
+                                              (:id org))
+                                      {:headers {:Authorization (str "Bearer " (:refresh-token owner))
+                                                 :Content-Type "application/json"}
+                                       :as :json})]
+                  (is (nil? (-> resp
+                                :body
+                                :credit)))
+                  ;; is app transfered
+                  (is (nil? (:creator_id (app-model/get-by-id! {:id (:id app)}))))
+                  (is (= (:id org) (:org_id (app-model/get-by-id! {:id (:id app)}))))
 
-                (is (= "canceled" (.getStatus (stripe/subscription stripe-subscription-id))))
+                  (is (= "canceled" (.getStatus (stripe/subscription stripe-subscription-id))))
 
-                ;; does the customer have a credit
-                (let [sub-id (:stripe_subscription_id
-                              (sql/select-one (aurora/conn-pool :read)
-                                              ["select * from sidekick_subscriptions s join orgs o on o.subscription_id = s.id where o.id = ?::uuid" (:id org)]))]
-                  (is (neg? (stripe/customer-balance-by-subscription sub-id)))))))))))))
+                  ;; does the customer have a credit
+                  (let [sub-id (:stripe_subscription_id
+                                (sql/select-one (aurora/conn-pool :read)
+                                                ["select * from sidekick_subscriptions s join orgs o on o.subscription_id = s.id where o.id = ?::uuid" (:id org)]))]
+                    (is (neg? (stripe/customer-balance-by-subscription sub-id)))))))))))))
 
 (deftest members-transfer-for-paid-orgs
   (with-startup-org

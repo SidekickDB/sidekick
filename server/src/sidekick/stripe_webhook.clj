@@ -13,6 +13,7 @@
    [sidekick.util.uuid :as uuid-util]
    [ring.util.http-response :as response]
    [ring.util.request :refer [body-string]]
+   [clojure.string :as string]
    [clojure.tools.logging :as log])
   (:import
    (com.google.gson JsonSyntaxException)
@@ -36,6 +37,15 @@
   (if-let [addresses (email-addresses)]
     (postmark/send! (assoc addresses :subject subject :html html))
     (log/infof "Not sending billing email %s: SIDEKICK_DASHBOARD_EMAIL_SENDER_EMAIL or SIDEKICK_SUPERUSER_EMAIL is unset" subject)))
+
+;; App and organisation titles and emails are chosen by customers; they go
+;; into the mail's html escaped.
+(defn- escape-html [s]
+  (-> (str s)
+      (string/replace "&" "&amp;")
+      (string/replace "<" "&lt;")
+      (string/replace ">" "&gt;")
+      (string/replace "\"" "&quot;")))
 
 (defn- notify-operator!
   "Logs the billing event and mails the operator when `html` is given. A mail
@@ -72,8 +82,8 @@
      {:user-id user-id :org-id org-id :app-id app-id :email email}
      message
      (str "<div>
-             <p>" message "</p>
-             <p>Email: " email "</p>
+             <p>" (escape-html message) "</p>
+             <p>Email: " (escape-html email) "</p>
            </div>"))))
 
 (defn ping-js-on-churned-customer [{:keys [user-id org-id app-id] :as ids}]
@@ -87,8 +97,8 @@
      {:user-id user-id :org-id org-id :app-id app-id :email email}
      message
      (str "<div>
-             <p>" message "</p>
-             <p>Email: " email "</p>
+             <p>" (escape-html message) "</p>
+             <p>Email: " (escape-html email) "</p>
            </div>"))))
 
 (defn ping-on-paid-app-tranferred-to-org [{:keys [user-id transfer-org-id app-id]}]
@@ -119,7 +129,7 @@
      {:org-id org-id :email email
       :previous-balance previous-balance :new-balance new-balance}
      message
-     (str "<div><p>" message "</p></div>"))))
+     (str "<div><p>" (escape-html message) "</p></div>"))))
 
 (defn credit-org-for-paid-apps [{:keys [org-id org-subscription-id org-customer-id]}]
   (doseq [{:keys [app_id
