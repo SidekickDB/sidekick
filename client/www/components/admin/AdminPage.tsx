@@ -218,7 +218,8 @@ export function Admin({
 
   const canAddMembers = app.pro || isPaidOrg;
   // SidekickDB: the included plan can be activated only when the server says
-  // so (not when it has a Stripe key), so ask it before offering the plan.
+  // so (not when its Stripe billing is on), so ask it before offering the
+  // plan. With billing on, the Upgrade callout and its links are shown.
   const selfHostedBilling = useAuthedFetch<AppsSubscriptionResponse>(
     isSelfHosted && !canAddMembers
       ? `${config.apiURI}/dash/apps/${app.id}/billing`
@@ -226,6 +227,7 @@ export function Admin({
   );
   const selfHostedPlanEnabled =
     selfHostedBilling.data?.['self-hosted-plan-enabled'] === true;
+  const billingEnabled = selfHostedBilling.data?.['billing-enabled'] === true;
   const hasAppPeople =
     Boolean(app.members?.length) || Boolean(displayedInvites?.length);
 
@@ -481,8 +483,9 @@ export function Admin({
             {/* SidekickDB: the server lets only the app's owner activate the
                 included plan, so other admins are told who can. Nothing is
                 shown until the server has said whether the plan is enabled.
-                Without it (or without an answer), a self-hosted build has no
-                Billing page to link to, so it points to the operator. */}
+                Without it (or without an answer), and without billing on the
+                server, a self-hosted build has no Billing page to link to, so
+                it points to the operator. */}
             {!canAddMembers &&
             selfHostedPlanEnabled &&
             isMinRole('owner', role) ? (
@@ -504,7 +507,7 @@ export function Admin({
                   owner of this app can activate it to invite teammates.
                 </FieldHint>
               </Callout>
-            ) : !canAddMembers && isSelfHosted ? (
+            ) : !canAddMembers && isSelfHosted && !billingEnabled ? (
               selfHostedBilling.isLoading && !selfHostedBilling.error ? null : (
                 <Callout>
                   <FieldHint>

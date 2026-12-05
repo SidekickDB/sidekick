@@ -34,6 +34,8 @@ import { usePostHog } from 'posthog-js/react';
 
 import config, { cliOauthParamName, isSelfHosted } from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
+import { useAuthedFetch } from '@/lib/auth';
+import { billingShown } from '@/lib/billing';
 import { jsonFetch } from '@/lib/fetch';
 import { successToast } from '@/lib/toast';
 import {
@@ -181,16 +183,8 @@ const mainTabs: Tab<MainTabId>[] = [
     minRole: 'admin',
     icon: makeIcon(ShieldCheckIcon),
   },
-  // Self-hosted dashboards have no billing.
-  ...(isSelfHosted
-    ? []
-    : [
-        {
-          id: 'billing' as const,
-          title: 'Billing',
-          icon: makeIcon(CreditCardIcon),
-        },
-      ]),
+  // SidekickDB: shown only when billing is (lib/billing.ts, mainTabsFor).
+  { id: 'billing', title: 'Billing', icon: makeIcon(CreditCardIcon) },
   { id: 'oauth-apps', title: 'OAuth Apps', icon: makeIcon(CubeIcon) },
 ];
 
@@ -227,6 +221,13 @@ function DashV2() {
 
 function isTabAvailable(tab: Tab<MainTabId>, role: Role) {
   return tab.minRole ? role && isMinRole(tab.minRole, role) : true;
+}
+
+// SidekickDB: the tabs a role sees; Billing only where billing is shown.
+export function mainTabsFor(role: Role, showBilling: boolean) {
+  return mainTabs.filter(
+    (t) => isTabAvailable(t, role) && (t.id !== 'billing' || showBilling),
+  );
 }
 
 function screenTab(screen: Screen, tab: string | null | undefined) {
@@ -283,8 +284,15 @@ function Dashboard() {
     (router.query.app as string) ||
     getInitialApp(apps, fetchedDash.data.currentWorkspaceId);
 
+  // SidekickDB: a self-hosted dashboard asks the server whether billing is on.
+  const appBilling = useAuthedFetch<AppsSubscriptionResponse>(
+    isSelfHosted && appId ? `${config.apiURI}/dash/apps/${appId}/billing` : '',
+  );
+  const showBilling = billingShown(appBilling);
+
   const screen = ((router.query.s as string) || 'main') as Screen;
-  const tab = screenTab(screen, router.query.t as string);
+  const queryTab = screenTab(screen, router.query.t as string);
+  const tab = queryTab === 'billing' && !showBilling ? defaultTab : queryTab;
 
   const dashResponse = useFetchedDash();
   const cliNormalTicket = router.query.ticket as string | undefined;
@@ -545,15 +553,13 @@ function Dashboard() {
 
   // Role is the max between the org and the app
   const role = getRole(dashResponse.data, app);
-  const availableTabs: TabItem[] = mainTabs
-    .filter((t) => isTabAvailable(t, role))
-    .map((t) => {
-      return {
-        id: t.id,
-        label: t.title,
-        icon: t.icon,
-      };
-    });
+  const availableTabs: TabItem[] = mainTabsFor(role, showBilling).map((t) => {
+    return {
+      id: t.id,
+      label: t.title,
+      icon: t.icon,
+    };
+  });
 
   return (
     <>
@@ -631,6 +637,7 @@ function Dashboard() {
                     nav={nav}
                     onDeleteApp={onDeleteApp}
                     workspace={dashResponse.data.workspace}
+                    showBilling={showBilling}
                   />
                 ) : null}
               </div>
@@ -915,6 +922,7 @@ function DashboardContent({
   role,
   onDeleteApp,
   workspace,
+  showBilling,
 }: {
   connection: { db: SidekickReactClient };
   app: SidekickApp;
@@ -927,6 +935,7 @@ function DashboardContent({
   ) => void;
   onDeleteApp: (app: SidekickApp) => void;
   workspace: Workspace;
+  showBilling: boolean;
 }) {
   // Subscribe to schema changes at the dashboard level
   const schemaData = useSchemaQuery(connection.db);
@@ -981,7 +990,7 @@ function DashboardContent({
           workspace={workspace}
         />
       ) : tab === 'billing' &&
-        !isSelfHosted &&
+        showBilling &&
         isMinRole('collaborator', role) ? (
         <Billing appId={appId} />
       ) : tab === 'oauth-apps' ? (

@@ -9,7 +9,8 @@ import { OrgBilling } from '@/components/dash/org-management/OrgBilling';
 import { OrgManagePage } from '@/components/dash/org-management/OrgManagePage';
 import { Badge, NavTabBar, SmallCopyable } from '@/components/ui';
 import { useAuthedFetch } from '@/lib/auth';
-import config, { isSelfHosted } from '@/lib/config';
+import { billingShown } from '@/lib/billing';
+import config from '@/lib/config';
 import { BuildingOffice2Icon } from '@heroicons/react/24/outline';
 import Head from 'next/head';
 import { parseAsStringEnum, useQueryState } from 'nuqs';
@@ -19,6 +20,18 @@ import { NextPageWithLayout } from '../_app';
 import { capitalize } from 'lodash';
 import useLocalStorage from '@/lib/hooks/useLocalStorage';
 
+// SidekickDB: the tabs a role sees; billing only where billing is shown.
+export function orgTabsFor(myRole: Role, showBilling: boolean) {
+  const tabs = [{ id: 'members', label: 'Members' }];
+  if (showBilling && isMinRole('collaborator', myRole)) {
+    tabs.push({ id: 'billing', label: 'Usage & Billing' });
+  }
+  if (isMinRole('admin', myRole)) {
+    tabs.push({ id: 'manage', label: 'Manage' });
+  }
+  return tabs;
+}
+
 const OrgSettingsPage: NextPageWithLayout = () => {
   const fetchedDash = useFetchedDash();
   const router = useReadyRouter();
@@ -27,8 +40,6 @@ const OrgSettingsPage: NextPageWithLayout = () => {
     'tab',
     parseAsStringEnum(['members', 'billing', 'manage']).withDefault('members'),
   );
-  // Self-hosted dashboards have no billing tab.
-  const tab = isSelfHosted && queryTab === 'billing' ? 'members' : queryTab;
   const org = fetchedDash.data.workspace;
 
   const [hideOrgId, setHideOrgId] = useLocalStorage('hide_org_id', false);
@@ -36,6 +47,9 @@ const OrgSettingsPage: NextPageWithLayout = () => {
   const billingInfo = useAuthedFetch(
     `${config.apiURI}/dash/orgs/${fetchedDash.data.currentWorkspaceId}/billing`,
   );
+  // SidekickDB: the billing tab is there only when billing is (lib/billing.ts).
+  const showBilling = billingShown(billingInfo);
+  const tab = queryTab === 'billing' && !showBilling ? 'members' : queryTab;
 
   if (
     fetchedDash.data.currentWorkspaceId === 'personal' ||
@@ -51,14 +65,7 @@ const OrgSettingsPage: NextPageWithLayout = () => {
     throw new Error('User not found in organization');
   }
 
-  let tabs = [{ id: 'members', label: 'Members' }];
-  // Self-hosted dashboards have no billing.
-  if (!isSelfHosted && isMinRole('collaborator', myRole)) {
-    tabs.push({ id: 'billing', label: 'Usage & Billing' });
-  }
-  if (isMinRole('admin', myRole)) {
-    tabs.push({ id: 'manage', label: 'Manage' });
-  }
+  const tabs = orgTabsFor(myRole, showBilling);
 
   return (
     <>

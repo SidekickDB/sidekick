@@ -449,13 +449,27 @@ unless they start with `client/`):
   `client/www/components/admin/AdminPage.tsx` and
   `components/dash/org-management/Members.tsx` read
   `self-hosted-plan-enabled` from the billing response before offering
-  "Activate … for free". It is false when the server's Stripe billing is on. Then,
-  and when the request fails, the Team section says a paid plan is needed and
-  to ask the operator, with no button or link (a self-hosted build has no
-  Billing page), and the org page shows the disabled Invite button. Nothing
+  "Activate … for free". It is false when the server's Stripe billing is on.
+  When it is false with billing off, and when the request fails, the Team
+  section says a paid plan is needed and to ask the operator, with no button
+  or link (there is no Billing page then), and the org page shows the disabled
+  Invite button. With billing on, see "Billing follows the server" below. Nothing
   is shown while the response loads; an error counts as an answer. Hosted
   builds send no billing request from these pages and keep the "Upgrade to a
   paid plan" callout. Tested in `__tests__/self-hosted-dash-actions.test.tsx`.
+- **Billing follows the server**: `client/www/lib/billing.ts` (new) decides
+  whether billing is shown (`billingShown`: always in a build that is not
+  self-hosted; in a self-hosted build only when the billing response says
+  `billing-enabled`, not while it loads and not when it fails) and opens
+  checkout and the customer portal from the url the server returns.
+  `pages/dash/index.tsx` (`mainTabsFor`) and `pages/dash/org.tsx`
+  (`orgTabsFor`) show the Billing tabs by it; `components/admin/AdminPage.tsx`
+  shows the "Upgrade to a paid plan" callout and its links when the server's
+  billing is on. `components/dash/{Billing,Orgs}.tsx` and
+  `components/dash/org-management/OrgBilling.tsx` no longer load Stripe.js:
+  `@stripe/stripe-js` is gone from `client/www/package.json`, and upstream's
+  publishable keys and customer-portal login URLs are gone from
+  `lib/config.ts`. Tested in `__tests__/billing-follows-server.test.tsx`.
 - **No outside loads** (PR #107): `client/www/lib/monaco.ts` reads the editor
   types from the dashboard instead of unpkg, and `lib/monacoLoader.ts` points
   `@monaco-editor/react` at the dashboard's own Monaco instead of jsdelivr
@@ -486,9 +500,10 @@ unless they start with `client/`):
 - **Build-time fetches made opt-in, then removed** (`8faa256b`):
   `next.config.js`, `lib/ogImage.tsx`.
 
-PR #14, self-hosted dashboard: `loadStripe` comes from `@stripe/stripe-js/pure`
-and Stripe.js loads only when a checkout starts; billing tabs are hidden and
-"Activate … for free" replaces dead ends when self-hosted; "Continue with
+PR #14, self-hosted dashboard: billing tabs are hidden and
+"Activate … for free" replaces dead ends when self-hosted (since changed: the
+tabs follow the server, and Stripe.js is gone, see "Billing follows the
+server" below); "Continue with
 Google" shows only when configured (`dashboardGoogleOAuth`). Files:
 `client/Dockerfile.www`, `components/admin/AdminPage.tsx`,
 `components/dash/{ActivateSelfHostedPlan,Auth,Billing,Orgs}.tsx`,
@@ -498,8 +513,9 @@ and the `self-hosting/` compose files (variable passed to `www`).
 
 **Resolving:** keep the removals. A file SidekickDB deleted stays deleted
 (`sync.mjs` does this). If upstream re-introduces the font, the star count, the
-feedback app or the chat, drop that part. Keep the `/pure` Stripe import and
-the self-hosted billing and Google-login conditions, the owner-only Activate
+feedback app or the chat, drop that part. Keep Stripe.js out of the dashboard
+(checkout opens the server's session url, `lib/billing.ts`), billing shown
+from the server's `billing-enabled`, the Google-login conditions, the owner-only Activate
 callout (gated on `self-hosted-plan-enabled`) and the self-hosted default in
 the Google client form. Keep the
 narrow `public/`
