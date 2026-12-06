@@ -6,10 +6,9 @@ import { afterEach, expect, test, vi } from 'vitest';
 type Billing = { isLoading: boolean; data?: Record<string, unknown> };
 
 const state = vi.hoisted(() => ({
-  billing: { isLoading: true } as {
-    isLoading: boolean;
-    data?: Record<string, unknown>;
-  },
+  billing: { isLoading: true } as Billing,
+  // What the server answers when asked about an app that is not in the list.
+  appLookup: {} as Record<string, unknown>,
   query: {} as Record<string, string>,
   replaced: [] as unknown[],
   effects: [] as (() => unknown)[],
@@ -36,7 +35,7 @@ vi.mock('@/lib/auth', async (importOriginal) => ({
 }));
 vi.mock('@/lib/fetch', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  jsonFetch: async () => ({}),
+  jsonFetch: async () => state.appLookup,
 }));
 vi.mock('@/components/dash/MainDashLayout', () => ({
   MainDashLayout: () => null,
@@ -79,6 +78,7 @@ vi.mock('@/lib/toast', () => ({
 
 afterEach(() => {
   state.billing = { isLoading: true };
+  state.appLookup = {};
   state.query = {};
   state.replaced = [];
   state.effects = [];
@@ -143,6 +143,21 @@ test(
     );
     expect(replaced).toEqual([
       { query: { s: 'main', app: 'app-1', t: 'billing' } },
+    ]);
+  },
+);
+
+test(
+  'a link to the Billing tab of an app in another org keeps t=billing',
+  slow,
+  async () => {
+    state.appLookup = { app: { org_id: 'org-2' } };
+    const { replaced } = await urlWrites(
+      { s: 'main', app: 'gone', t: 'billing' },
+      loading,
+    );
+    expect(replaced).toEqual([
+      { query: { s: 'main', app: 'gone', org: 'org-2', t: 'billing' } },
     ]);
   },
 );
