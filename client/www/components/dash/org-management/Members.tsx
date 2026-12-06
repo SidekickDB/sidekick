@@ -44,8 +44,8 @@ export const Members = () => {
 
   const canAddMembers = paid;
   // SidekickDB: the included plan can be activated only when the server says
-  // so (not when it has a Stripe key); until it has answered, neither action
-  // is shown. Asked only when self-hosted, under the org page's own key.
+  // so (not when its Stripe billing is on); until it has answered, neither
+  // action is shown. Asked only when self-hosted, under the org page's own key.
   const billing = useAuthedFetch<{ 'self-hosted-plan-enabled': boolean }>(
     isSelfHosted
       ? `${config.apiURI}/dash/orgs/${dashResponse.data.currentWorkspaceId}/billing`
@@ -110,7 +110,7 @@ export const Members = () => {
     <div className="">
       <div className="flex items-end justify-between py-2">
         <SubsectionHeading>Current Members</SubsectionHeading>
-        {/* Self-hosted dashboards have no billing tab to activate the plan from. */}
+        {/* With billing off, a self-hosted dashboard has no billing tab to activate the plan from. */}
         {isMinRole('admin', myRole) && canActivatePlan && !canAddMembers && (
           <ActivateSelfHostedPlanButton
             target={{ type: 'org', orgId: org.id }}

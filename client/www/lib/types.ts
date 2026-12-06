@@ -257,6 +257,8 @@ export type AppsSubscriptionResponse = {
   'subscription-name': SubscriptionName;
   'subscription-source': 'stripe' | 'self-hosted' | null;
   'self-hosted-plan-enabled': boolean;
+  // SidekickDB: true when the server's Stripe billing is on
+  'billing-enabled'?: boolean;
   'total-app-bytes': number;
   'total-storage-bytes': number;
 };
