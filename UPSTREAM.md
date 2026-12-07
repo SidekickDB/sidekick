@@ -2955,11 +2955,13 @@ webhook event, add a test for it to `billing_test.clj`.
 ### Dashboard style: Solid Glass
 
 The dashboard is restyled toward [Solid Glass](https://github.com/deeplethe/solid-glass)
-(MIT). So far the look, and React 19 for `client/www`, the components package
-and the Next.js sandbox, the first step toward the library's stack; shadcn/ui
-on Base UI is not adopted yet and the dashboard's components are not
-rewritten. The style lives in SidekickDB's own files, and the inherited ones
-get one line each.
+(MIT). So far that is the look, plus React 19, the first step toward the
+library's stack: `client/www`, the components package and the task-tracker and
+Next.js sandboxes run on it, and the Expo sandbox keeps React 18 with one copy
+of it in its bundle. shadcn/ui on Base UI is not adopted yet and the
+dashboard's components are not rewritten. The style lives in SidekickDB's own
+files; the inherited files carry the hook calls, the import line, the
+dependency changes and the small code changes React 19 needs, listed below.
 
 - `client/packages/components/package.json`: `react`, `react-dom`,
   `@types/react` and `@types/react-dom` 19 in devDependencies (the peer range
@@ -2985,6 +2987,11 @@ get one line each.
   few shared build tools by a patch or minor release (`@babel/core`, `terser`,
   `next` 16.3 to 16.5 for the task-tracker sandbox, whose specifier is
   `latest`).
+- `client/sandbox/react-native-expo/metro.config.js`: `react` is one of the
+  modules Metro resolves from the app (matched by prefix, so
+  `react/jsx-runtime` too). The app runs React 18, while
+  `@sidekickdb/react-common` resolves React 19 in the workspace; without this
+  the bundle held both copies.
 - `client/sandbox/react-nextjs/package.json`: `react` and `react-dom` 19.2.9,
   `@types/react` and `@types/react-dom` 19, and `react-beautiful-dnd` removed
   (unused, and its peer range ends at React 18).
@@ -3035,10 +3042,11 @@ upstream's other changes in those three files. Keep React 19 in the four
 `package.json` files above; if upstream adds a dependency whose peer range
 ends at React 18, take a newer release or leave it out, and if upstream adds
 `react-copy-to-clipboard` back, call `copy()` from `copy-to-clipboard`
-instead. Regenerate the lockfile, do not merge it by hand. If upstream starts using a grey
-scale the stylesheet does not redefine (`zinc`, `stone`), add it there. If
-upstream moves the dashboard to CSS variables of its own, map those in the
-stylesheet instead of the Tailwind scales.
+instead. Keep `react` in the Expo sandbox's Metro singletons while that app
+is on React 18. Regenerate the lockfile, do not merge it by hand. If upstream
+starts using a grey scale the stylesheet does not redefine (`zinc`, `stone`),
+add it there. If upstream moves the dashboard to CSS variables of its own,
+map those in the stylesheet instead of the Tailwind scales.
 
 ### Upstream sync tooling
 

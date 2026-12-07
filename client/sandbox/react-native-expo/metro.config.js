@@ -29,7 +29,10 @@ config.resolver.disableHierarchicalLookup = false;
 // typecheck against. In the workspace those copies are symlinked into the adapter, so
 // Metro resolves them instead of this app's, and we end up bundling a second react-native.
 // Resolve them from the app so there's only ever one copy.
-const singletonModules = ['expo-sqlite', 'react-native-mmkv'];
+// SidekickDB: react too. The workspace's @sidekickdb/react-common resolves
+// React 19 (the dashboard's), and this app runs React 18; matching by prefix
+// also covers react/jsx-runtime.
+const singletonModules = ['expo-sqlite', 'react-native-mmkv', 'react'];
 const defaultResolveRequest = config.resolver.resolveRequest;
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
