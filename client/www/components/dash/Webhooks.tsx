@@ -31,19 +31,21 @@ import {
   Checkbox,
   Content,
   Dialog,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
   Label,
   SectionHeading,
   SubsectionHeading,
   TextInput,
+  useDialog,
+} from '@/components/dash/ui';
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-  useDialog,
-} from '@/components/dash/ui';
+  UiDropdownMenu as DropdownMenu,
+  UiDropdownMenuContent as DropdownMenuContent,
+  UiDropdownMenuItem as DropdownMenuItem,
+  UiDropdownMenuTrigger as DropdownMenuTrigger,
+} from '@/components/dash/ui/legacy';
 import { useFetchedDash } from '@/components/dash/MainDashLayout';
 import { WebhookEventsPage } from '@/components/dash/WebhookEvents';
 import {

@@ -300,7 +300,10 @@ test('the shared Pages Router entries never reach the dashboard controls', () =>
   for (const target of [
     'components/dash/ui/index.ts',
     'components/dash/ui/button.tsx',
+    'components/dash/ui/copyable.tsx',
     'components/dash/ui/fields.tsx',
+    'components/dash/ui/overlays.tsx',
+    'components/dash/ui/tabs.tsx',
     'components/dash/DarkModeToggle.tsx',
   ]) {
     expect(reached, target).not.toContain(path.join(www, target));
