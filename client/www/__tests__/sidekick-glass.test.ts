@@ -35,11 +35,30 @@ function selectors(text: string): string[] {
   return found;
 }
 
+// A selector list split at its commas, leaving those inside brackets alone.
+function topLevelParts(selector: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let part = '';
+  for (const ch of selector) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(part);
+      part = '';
+    } else {
+      part += ch;
+    }
+  }
+  parts.push(part);
+  return parts;
+}
+
 test('every rule is scoped to .sidekick-glass', () => {
   const all = selectors(css);
   expect(all.length).toBeGreaterThan(5);
   for (const selector of all) {
-    for (const part of selector.split(/,(?![^(]*\))/)) {
+    for (const part of topLevelParts(selector)) {
       expect(part.trim(), selector).toMatch(/^\.sidekick-glass(?![\w-])/);
     }
   }
@@ -52,6 +71,10 @@ test('reduced transparency turns the blur off in light and in dark', () => {
   const start = css.indexOf('@media (prefers-reduced-transparency: reduce)');
   expect(start).toBeGreaterThan(-1);
   const block = css.slice(start);
+  // The block is the last thing in the file, so nothing after it can win.
+  expect(block.trimEnd().endsWith('}')).toBe(true);
+  expect(block.match(/@media/g)).toHaveLength(1);
+  expect(css.lastIndexOf('--glass-blur: blur')).toBeLessThan(start);
   const rule = (selector: string) => {
     const match = block.match(
       new RegExp(`${selector.replace(/\./g, '\\.')}\\s*\\{([^}]*)\\}`),
@@ -69,12 +92,21 @@ test('reduced transparency turns the blur off in light and in dark', () => {
   }
 });
 
+// A component picks its text colour for its own face. A rule here that
+// repainted the face of a menu or a tooltip would leave some text unreadable.
+test('no rule repaints a face or a border', () => {
+  // Properties, not the custom properties that happen to end the same way.
+  expect(css).not.toMatch(/(?<![-\w])background(-color)?\s*:/);
+  expect(css).not.toMatch(/(?<![-\w])border(-[a-z-]+)?\s*:/);
+  expect(css).not.toMatch(/(?<![-\w])color\s*:/);
+});
+
 test('the file has no at-rule that reaches outside the scope', () => {
   const atRules = css.match(/@[a-z-]+/g) ?? [];
   expect(new Set(atRules)).toEqual(new Set(['@media']));
 });
 
-test('globals.css imports it, and only the dashboard hook sets the class', () => {
+test('globals.css imports it, and the hook adds and removes the class', () => {
   const globals = fs.readFileSync(path.join(www, 'styles/globals.css'), 'utf8');
   expect(globals).toContain("@import './sidekick-glass.css';");
 

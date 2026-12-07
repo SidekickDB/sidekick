@@ -2973,7 +2973,8 @@ in SidekickDB's own files, and the inherited ones get one line each.
   Tailwind's `--color-gray-*`, `--color-neutral-*` and `--color-slate-*` under
   the scope, so the components' own colour classes take Solid Glass's greys
   with no edit to them, and gives dialogs, menus and popovers the edge finish
-  through the roles and attributes Radix and Headless UI already set. Its
+  (shadows only: their faces and borders stay the components' own) through
+  the roles and attributes Radix and Headless UI already set. Its
   token values are copied from Solid Glass (`./NOTICE` names the copy).
 
 **Resolving:** keep the import line and the two hook calls, and take

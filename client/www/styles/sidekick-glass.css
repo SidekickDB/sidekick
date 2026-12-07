@@ -187,14 +187,20 @@
    The finish is at the edge: rim, hairline, shadow. Nothing is done to a
    face. Only what floats above the page gets it here (dialogs, menus,
    popovers, tooltips), found by the roles and attributes Radix and Headless
-   UI already put on them. Panes that lie on the page need hooks in the
-   components and are not part of this file yet. */
+   UI already put on them. Each keeps the face and the border its component
+   gave it: a component picks its text colour for its own face, so changing
+   the face from here would leave some text unreadable. The faces are opaque,
+   so there is nothing to blur yet. Panes that lie on the page need hooks in
+   the components and are not part of this file yet.
+
+   The code editor's suggestion list is a listbox too, and has its own frame:
+   it is left alone. */
 
 .sidekick-glass
   :is(
     [role='dialog'],
     [role='menu'],
-    [role='listbox'],
+    [role='listbox']:not(.monaco-editor *),
     [data-radix-popper-content-wrapper] > *
   ) {
   box-shadow:
@@ -205,23 +211,12 @@
     0 6px 16px -6px var(--glass-lift);
 }
 
-/* A menu or a popover is the thickest pane: nearly opaque, and what little
-   shows through is blurred. A dialog keeps the face its component gave it. */
-.sidekick-glass
-  :is(
-    [role='menu'],
-    [role='listbox'],
-    [data-radix-popper-content-wrapper] > *
-  ) {
-  border-color: transparent;
-  background-color: var(--popover);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-}
-
 /* Blur costs the browser work and puts text over whatever shows through.
-   When the system asks for less transparency, the panes are opaque and the
-   blur is gone; the rim, the hairline and the shadow stay. */
+   When the system asks for less transparency, the translucent tokens are
+   opaque and the blur is none, for whatever is drawn with them; the rim, the
+   hairline and the shadow stay. Nothing in this file is translucent yet, so
+   today this changes nothing on screen. It must stay the last block: a media
+   query adds no specificity, so a token rule after it would win. */
 @media (prefers-reduced-transparency: reduce) {
   .sidekick-glass {
     --panel: oklch(0.975 0.004 265);
