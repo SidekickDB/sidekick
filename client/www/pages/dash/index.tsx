@@ -1083,6 +1083,9 @@ function AppCombobox({
       filter={null}
       value={currentApp}
       itemToStringLabel={(app) => app.title}
+      // The hidden form input holds the id, not the whole app (and its
+      // admin token).
+      itemToStringValue={(app) => app.id}
       isItemEqualToValue={(a, b) => a.id === b.id}
       onValueChange={(app) => {
         if (!app) {
