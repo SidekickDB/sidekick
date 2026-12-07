@@ -286,6 +286,32 @@ test('the shared entries and the App Router never reach the dashboard stylesheet
   }
 });
 
+// _app.tsx is in every Pages Router page's bundle, so the dashboard's
+// controls (and Base UI with them) must not be reachable from it.
+test('the shared Pages Router entries never reach the dashboard controls', () => {
+  const reached = reachable([
+    path.join(www, 'pages/_app.tsx'),
+    path.join(www, 'pages/_document.tsx'),
+  ]);
+  // The walk does reach the dashboard: _app mounts BackupDownloadDialog.
+  expect(reached).toContain(
+    path.join(www, 'components/dash/BackupDownloadDialog.tsx'),
+  );
+  for (const target of [
+    'components/dash/ui/index.ts',
+    'components/dash/ui/button.tsx',
+    'components/dash/ui/fields.tsx',
+    'components/dash/DarkModeToggle.tsx',
+  ]) {
+    expect(reached, target).not.toContain(path.join(www, target));
+  }
+  expect(
+    [...reached].filter((file) =>
+      file.startsWith(path.join(www, 'components/shadcn/')),
+    ),
+  ).toEqual([]);
+});
+
 // Every source file of the site, outside dependencies, build output and tests.
 function sourceFiles(dir: string): string[] {
   const skip = new Set(['node_modules', '.next', 'public', 'out', '__tests__']);

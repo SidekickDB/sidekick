@@ -1,4 +1,10 @@
-import { Button, Content, Dialog, SectionHeading, useDialog } from '../ui';
+import {
+  Button,
+  Content,
+  Dialog,
+  SectionHeading,
+  useDialog,
+} from '@/components/dash/ui';
 import { claimTicket, voidTicket } from '@/lib/auth';
 import { errorToast } from '@/lib/toast';
 import { TicketSystem } from '@/lib/hooks/useTicketSystem';

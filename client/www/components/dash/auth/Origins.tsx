@@ -19,7 +19,7 @@ import {
   Select,
   TextInput,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { InformationCircleIcon, TrashIcon } from '@heroicons/react/24/solid';
 import {
   DevicePhoneMobileIcon,

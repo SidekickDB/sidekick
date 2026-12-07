@@ -43,7 +43,7 @@ import {
   TooltipContent,
   TooltipTrigger,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { useFetchedDash } from '@/components/dash/MainDashLayout';
 import { WebhookEventsPage } from '@/components/dash/WebhookEvents';
 import {

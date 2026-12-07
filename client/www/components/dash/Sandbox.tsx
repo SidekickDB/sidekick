@@ -13,7 +13,7 @@ import {
   Select,
   TextInput,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import config from '@/lib/config';
 import useLocalStorage from '@/lib/hooks/useLocalStorage';
 import { attrsToSchema, dbAttrsToExplorerSchema } from '@/lib/schema';
@@ -808,7 +808,9 @@ export function Sandbox({
                   </code>
                 </Label>
                 <TextInput
-                  className='dark:text-white" px-2 py-0.5 text-xs dark:border-neutral-600 dark:bg-neutral-800'
+                  // SidekickDB: h-auto and md:text-xs, as tall as its text
+                  // like before; the stock input is h-8 with md:text-sm.
+                  className='dark:text-white" h-auto px-2 py-0.5 text-xs md:text-xs dark:border-neutral-600 dark:bg-neutral-800'
                   value={ipOverride || ''}
                   onChange={setIpOverride}
                   onKeyDown={(e) => {
@@ -827,7 +829,9 @@ export function Sandbox({
                   </code>
                 </Label>
                 <TextInput
-                  className='dark:text-white" px-2 py-0.5 text-xs dark:border-neutral-600 dark:bg-neutral-800'
+                  // SidekickDB: h-auto and md:text-xs, as tall as its text
+                  // like before; the stock input is h-8 with md:text-sm.
+                  className='dark:text-white" h-auto px-2 py-0.5 text-xs md:text-xs dark:border-neutral-600 dark:bg-neutral-800'
                   value={originOverride || ''}
                   onChange={setOriginOverride}
                   onKeyDown={(e) => {

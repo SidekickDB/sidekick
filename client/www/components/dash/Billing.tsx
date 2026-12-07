@@ -1,4 +1,4 @@
-import { SectionHeading, Button, Content } from '@/components/ui';
+import { SectionHeading, Button, Content } from '@/components/dash/ui';
 import { friendlyErrorMessage, useAuthedFetch } from '@/lib/auth';
 import { messageFromSidekickError } from '@/lib/errors';
 import config from '@/lib/config';

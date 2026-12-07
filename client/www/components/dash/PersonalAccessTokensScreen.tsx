@@ -18,7 +18,7 @@ import {
   Label,
   SectionHeading,
   SubsectionHeading,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { TokenContext } from '@/lib/contexts';
 import { errorToast, successToast } from '@/lib/toast';
 

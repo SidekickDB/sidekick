@@ -2963,10 +2963,23 @@ unmodified in `client/www/styles/solid-glass/` (commit
 6e8903e494a15491ceda38fafea5056c95a74d44; `client/www/__tests__/sidekick-glass.test.ts`
 checks its sha256). The stock components the CLI writes live in
 `client/www/components/shadcn/ui/`, clear of the inherited Radix files in
-`components/components/ui/` and of `components/ui.tsx`. The dashboard's own
-screens still use their own components; they move to the shadcn/ui ones screen
-by screen, and until then `client/www/styles/sidekick-glass.css` maps their
-greys onto Solid Glass's.
+`components/components/ui/` and of `components/ui.tsx`. Dashboard files take
+their controls from `client/www/components/dash/ui/` (`@/components/dash/ui`,
+SidekickDB's own) instead of `@/components/ui`, which docs, landing and labs
+pages keep using unchanged. Its `Button`, `IconButton`, `ActionButton`,
+`TextInput`, `TextArea`, `Checkbox`, `Select`, `Label` and `Badge` are thin
+wrappers over the stock components that keep the old props (`Badge` takes the
+secondary variant when the caller brings its own background, which Solid
+Glass's rule for the default badge would cover); `Switch` and the `BaseSelect`
+parts are the stock components themselves. It re-exports everything else from
+`@/components/ui` until it moves. `pages/_app.tsx` mounts
+`components/dash/BackupDownloadDialog.tsx` on every page, where
+`dashboard.css` is not loaded, so that dialog keeps the old controls and
+nothing it imports may reach the module
+(`client/www/__tests__/sidekick-glass.test.ts` checks this); the module must
+not import `dashboard.css` either. The rest of the dashboard's own markup
+moves to the shadcn/ui components screen by screen, and until then
+`client/www/styles/sidekick-glass.css` maps its greys onto Solid Glass's.
 
 Solid Glass's stylesheet has global rules (`:root`, `html`, `body`, colour
 utilities), so it is loaded only on the dashboard: `client/www/styles/dashboard.css`
@@ -3052,13 +3065,43 @@ sources and the Geist fonts.
   say to delete.
 - `client/www/components/clientOnlyPage.tsx`: `React.JSX.IntrinsicAttributes`
   for `JSX.IntrinsicAttributes`.
+- `client/www/components/dash/`, `components/admin/`, `pages/dash/`,
+  `pages/_devtool/` and `pages/platform/`: every file that imported
+  `@/components/ui` (or `../ui`) imports `@/components/dash/ui` instead, a
+  one-line change made by a codemod, except
+  `components/dash/BackupDownloadDialog.tsx`.
+- `client/www/components/dash/AuthorizedOAuthAppsScreen.tsx` and
+  `client/www/components/dash/OAuthApps.tsx`: a button shown on hover uses
+  `group-hover:inline-flex` (or `group-hover/delete-parent:inline-flex`)
+  instead of `group-hover:block`, since the new button lays out as a flex
+  box.
+- `client/www/components/dash/BackupDownloadDialog.tsx` and
+  `client/www/components/dash/DarkModeToggle.tsx`: `useDarkMode` and
+  `getDefaultDarkMode` move to `components/dash/darkMode.ts` (SidekickDB's
+  own), which imports no control; `DarkModeToggle.tsx` re-exports them and
+  the dialog imports the hook from there, so `_app.tsx` does not bundle the
+  dashboard's controls into every Pages Router page.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
   (`client/www/lib/hooks/useSidekickGlass.ts`, SidekickDB's own), which puts
   the class `sidekick-glass` on `<html>` while a dashboard page is mounted and
   removes it on unmount. On `<html>`, not on the layout's element, because
   dialogs and menus render into `<body>`.
+- `client/www/components/dash/Perms.tsx`: both version selects pass their
+  `items`, so Base UI's `SelectValue` shows labels instead of raw values, and
+  ignore the `null` it reports when nothing is picked.
 - `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the copy
   buttons call `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
+- `client/www/components/dash/ProfilePanel.tsx`: the two tooltip triggers
+  around a link take `asChild`, so the link is the trigger instead of a link
+  inside a button.
+- `client/www/components/dash/Sandbox.tsx`: the two context inputs
+  (`request.ip`, `request.origin`) take `h-auto` and `md:text-xs`, so they
+  keep the height and size of their text instead of the stock input's `h-8`
+  and `md:text-sm`.
+- `client/www/components/dash/org-management/Members.tsx`: the Invite
+  button's tooltip trigger is a `<span>` (`asChild`) instead of a button around
+  the button, so buttons are not nested and the tooltip opens while the button
+  is disabled.
 - `client/www/components/docs/Fence.jsx`: the code block's copy button calls
   `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
 - `client/www/components/marketingUi.tsx`: `useRef(undefined)`; React 19's
@@ -3097,8 +3140,13 @@ sources and the Geist fonts.
   of Solid Glass's tokens: those come from its stylesheet.
 
 **Resolving:** keep the import line and the hook calls, and take upstream's
-other changes in those files. Keep `components.json` as it is here; if
-upstream adds shadcn components, they are Radix ones for
+other changes in those files. In the dashboard directories above, an import of
+`@/components/ui` (or `../ui`) stays `@/components/dash/ui`, also in new
+upstream files there, except in `BackupDownloadDialog.tsx`; if upstream
+changes `useDarkMode` in `DarkModeToggle.tsx`, make the change in
+`components/dash/darkMode.ts`; if upstream uses a control or prop that
+`components/dash/ui/` does not have yet, add it there. Keep `components.json`
+as it is here; if upstream adds shadcn components, they are Radix ones for
 `components/components/ui/`: write them there by hand or leave them out, and
 add Base UI ones with the CLI into `components/shadcn/ui/`. Never edit the
 vendored `solid-glass.css`; to update it, run the shadcn CLI with the new
