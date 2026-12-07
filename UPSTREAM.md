@@ -3095,8 +3095,9 @@ sources and the Geist fonts.
   around a link take `asChild`, so the link is the trigger instead of a link
   inside a button.
 - `client/www/components/dash/Sandbox.tsx`: the two context inputs
-  (`request.ip`, `request.origin`) take `h-auto`, so they keep the height of
-  their text instead of the stock input's `h-8`.
+  (`request.ip`, `request.origin`) take `h-auto` and `md:text-xs`, so they
+  keep the height and size of their text instead of the stock input's `h-8`
+  and `md:text-sm`.
 - `client/www/components/dash/org-management/Members.tsx`: the Invite
   button's tooltip trigger is a `<span>` (`asChild`) instead of a button around
   the button, so buttons are not nested and the tooltip opens while the button
