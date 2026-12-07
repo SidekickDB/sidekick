@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  cn,
-  Fence,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@lib/components/ui';
+import { cn, Fence } from '@lib/components/ui';
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from './controls';
 import {
   Cell,
   flexRender,
@@ -106,8 +101,10 @@ export const TableHeader = ({
       }}
     >
       {header.id !== 'select-col' && (
-        <button
-          className="absolute inset-0 z-0 hover:cursor-grab active:cursor-grabbing"
+        <Button
+          variant="subtle"
+          aria-label={`Move column ${headerText}`}
+          className="absolute inset-0 z-0 h-auto rounded-none hover:cursor-grab hover:bg-transparent active:cursor-grabbing dark:hover:bg-transparent"
           {...attributes}
           {...listeners}
           ref={setActivatorNodeRef}
@@ -128,8 +125,10 @@ export const TableHeader = ({
             className={`flex shrink items-center gap-1 truncate px-2 py-1 font-semibold th-${header.column.id}`}
           >
             {isSortable ? (
-              <button
-                className="relative z-50 flex items-center gap-1 py-2 pr-5"
+              <Button
+                variant="subtle"
+                size="nano"
+                className="relative z-50 h-auto gap-1 px-0 py-2 pr-5 font-semibold hover:bg-transparent dark:hover:bg-transparent"
                 onClick={() => {
                   if (onSort) {
                     let thisAttrName =
@@ -163,7 +162,7 @@ export const TableHeader = ({
                     <ArrowsUpDownIcon strokeWidth={3} width={10} />
                   )}
                 </span>
-              </button>
+              </Button>
             ) : (
               <>
                 {header.isPlaceholder
@@ -327,10 +326,12 @@ export const TableCell = ({ cell }: { cell: Cell<any, unknown> }) => {
         )}
       </span>
       {showEditButton ? (
-        <button
-          type="button"
+        <Button
+          variant="subtle"
+          size="icon-xs"
           title={`Edit ${meta.attr.name}`}
-          className="absolute top-1/2 right-1 z-20 -translate-y-1/2 rounded-xs p-0.5 opacity-0 transition-opacity group-hover/cell:opacity-100 hover:bg-neutral-100 focus-visible:bg-neutral-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:outline-hidden dark:hover:bg-neutral-700 dark:focus-visible:bg-neutral-700 dark:focus-visible:ring-neutral-500"
+          aria-label={`Edit ${meta.attr.name}`}
+          className="absolute top-1/2 right-1 z-20 -translate-y-1/2 opacity-0 transition-opacity group-hover/cell:opacity-100 focus-visible:opacity-100 active:not-aria-[haspopup]:-translate-y-1/2"
           onClick={(e) => {
             e.stopPropagation();
             setDialog({
@@ -341,7 +342,7 @@ export const TableCell = ({ cell }: { cell: Cell<any, unknown> }) => {
           }}
         >
           <PencilSquareIcon className="h-4 w-4 text-neutral-500 dark:text-neutral-400" />
-        </button>
+        </Button>
       ) : null}
     </div>
   );
@@ -351,16 +352,12 @@ export const TableCell = ({ cell }: { cell: Cell<any, unknown> }) => {
   }
 
   return (
-    <Tooltip delayDuration={400}>
-      {' '}
-      <TooltipTrigger className="text-left" asChild>
-        {cellInner}
-      </TooltipTrigger>
+    <Tooltip>
+      <TooltipTrigger delay={400} render={cellInner} />
       {shouldShowTooltip && !resizing && (
         <TooltipContent
-          collisionPadding={10}
           className={cn(
-            'max-h-[min(50vh,var(--radix-popper-available-height))] max-w-[min(75rem,80vw)] min-w-0 overflow-x-hidden overflow-y-auto wrap-break-word whitespace-pre-wrap [&_code]:wrap-break-word [&_pre]:wrap-break-word [&_pre]:whitespace-pre-wrap',
+            'max-h-[min(50vh,var(--available-height))] max-w-[min(75rem,80vw)] min-w-0 overflow-x-hidden overflow-y-auto wrap-break-word whitespace-pre-wrap [&_code]:wrap-break-word [&_pre]:wrap-break-word [&_pre]:whitespace-pre-wrap',
             isObject(realValue) && 'p-0',
           )}
           side="bottom"

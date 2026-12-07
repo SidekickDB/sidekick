@@ -17,14 +17,11 @@ import {
   PencilSquareIcon,
 } from '@heroicons/react/24/solid';
 import { errorToast, successToast } from '@lib/components/toast';
+import { ActionForm, cn, Content, Divider } from '@lib/components/ui';
 import {
   ActionButton,
-  ActionForm,
   Button,
   Checkbox,
-  cn,
-  Content,
-  Divider,
   IconButton,
   InfoTip,
   Label,
@@ -32,7 +29,7 @@ import {
   Select,
   TextInput,
   ToggleGroup,
-} from '@lib/components/ui';
+} from './controls';
 import {
   RelationshipKinds,
   relationshipConstraints,
@@ -53,7 +50,6 @@ import {
   jobIsErrored,
 } from '@lib/utils/indexingJobs';
 import { EditSchemaScreen, useExplorerProps, useExplorerState } from './index';
-import { useClose } from '@headlessui/react';
 import {
   PendingJob,
   useEditBlobConstraints,
@@ -150,14 +146,17 @@ export function EditNamespaceDialog({
     />
   ) : screen.kind === 'rename' ? (
     <div className="px-2">
-      <button
+      <Button
+        variant="subtle"
+        size="icon-sm"
+        aria-label="Back"
         onClick={() => {
           setScreen({ kind: 'main' });
         }}
         className="mb-3"
       >
         <ArrowLeftIcon className="h-4 w-4 cursor-pointer" />
-      </button>
+      </Button>
       <h6 className="text-md pb-2 font-bold">Rename {namespace.name}</h6>
       <form
         onSubmit={(e) => {
@@ -687,7 +686,7 @@ function IndexingJobError({
 }: {
   indexingJob?: SidekickIndexingJob | null;
   attr: SchemaAttr;
-  onClose: () => void;
+  onClose?: () => void;
 }) {
   const { history } = useExplorerState();
   if (!indexingJob) return;
@@ -717,7 +716,7 @@ function IndexingJobError({
               where: ['id', t.entity_id],
             });
             // It would be nice to have a way to minimize the dialog so you could go back
-            onClose();
+            onClose?.();
           }}
         />
       </div>
@@ -737,7 +736,7 @@ function IndexingJobError({
               where: ['id', t.entity_id],
             });
             // It would be nice to have a way to minimize the dialog so you could go back
-            onClose();
+            onClose?.();
           }}
         />
       </div>
@@ -760,7 +759,7 @@ function IndexingJobError({
               where: ['id', t.entity_id],
             });
             // It would be nice to have a way to minimize the dialog so you could go back
-            onClose();
+            onClose?.();
           }}
         />
       </div>
@@ -788,7 +787,7 @@ function IndexingJobError({
                         namespace: attr.namespace,
                         where: [attr.name, indexingJob.invalid_unique_value],
                       });
-                      onClose();
+                      onClose?.();
                     }
               }
             >
@@ -806,7 +805,7 @@ function IndexingJobError({
               namespace: attr.namespace,
               where: ['id', t.entity_id],
             });
-            onClose();
+            onClose?.();
           }}
         />
       </div>
@@ -1196,8 +1195,6 @@ const EditCheckedDataTypeControl: BlobConstraintControlComponent<
   attr,
 }) => {
   const notRunning = !runningJob || jobIsCompleted(runningJob);
-  const closeDialog = useClose();
-
   // Revert to previous value if job errored
   useEffect(() => {
     if (runningJob && jobIsErrored(runningJob)) {
@@ -1267,11 +1264,7 @@ const EditCheckedDataTypeControl: BlobConstraintControlComponent<
         )}
       </div>
       {runningJob && jobIsErrored(runningJob) && (
-        <IndexingJobError
-          indexingJob={runningJob}
-          attr={attr}
-          onClose={closeDialog}
-        />
+        <IndexingJobError indexingJob={runningJob} attr={attr} />
       )}
     </>
   );
@@ -1286,8 +1279,6 @@ const EditRequiredControl: BlobConstraintControlComponent<boolean> = ({
   disabledReason,
   attr,
 }) => {
-  const closeDialog = useClose();
-
   // If job is errored, revert the value
   useEffect(() => {
     if (runningJob && jobIsErrored(runningJob)) {
@@ -1328,11 +1319,7 @@ const EditRequiredControl: BlobConstraintControlComponent<boolean> = ({
         )}
       </div>
       {runningJob && jobIsErrored(runningJob) && (
-        <IndexingJobError
-          indexingJob={runningJob}
-          attr={attr}
-          onClose={closeDialog}
-        />
+        <IndexingJobError indexingJob={runningJob} attr={attr} />
       )}
     </>
   );
@@ -1347,8 +1334,6 @@ const EditIndexedControl: BlobConstraintControlComponent<boolean> = ({
   disabledReason,
   attr,
 }) => {
-  const closeDialog = useClose();
-
   // If job is errored, revert the value
   useEffect(() => {
     if (runningJob && jobIsErrored(runningJob)) {
@@ -1389,11 +1374,7 @@ const EditIndexedControl: BlobConstraintControlComponent<boolean> = ({
         )}
       </div>
       {runningJob && jobIsErrored(runningJob) && (
-        <IndexingJobError
-          indexingJob={runningJob}
-          attr={attr}
-          onClose={closeDialog}
-        />
+        <IndexingJobError indexingJob={runningJob} attr={attr} />
       )}
     </>
   );
@@ -1408,8 +1389,6 @@ const EditUniqueControl: BlobConstraintControlComponent<boolean> = ({
   disabledReason,
   attr,
 }) => {
-  const closeDialog = useClose();
-
   // If job is errored, revert the value
   useEffect(() => {
     if (runningJob && jobIsErrored(runningJob)) {
@@ -1450,11 +1429,7 @@ const EditUniqueControl: BlobConstraintControlComponent<boolean> = ({
         )}
       </div>
       {runningJob && jobIsErrored(runningJob) && (
-        <IndexingJobError
-          indexingJob={runningJob}
-          attr={attr}
-          onClose={closeDialog}
-        />
+        <IndexingJobError indexingJob={runningJob} attr={attr} />
       )}
     </>
   );
@@ -1594,8 +1569,6 @@ function EditAttrForm({
   );
 
   const stopFetchLoop = useRef<null | (() => void)>(null);
-  const closeDialog = useClose();
-
   useEffect(() => {
     return () => stopFetchLoop.current?.();
   }, [stopFetchLoop]);
@@ -1788,10 +1761,7 @@ function EditAttrForm({
           <IndexingJobError
             indexingJob={indexingJob}
             attr={attr}
-            onClose={() => {
-              closeDialog();
-              onClose();
-            }}
+            onClose={onClose}
           />
 
           <div className="flex flex-col gap-6">

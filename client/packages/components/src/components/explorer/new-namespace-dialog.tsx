@@ -2,7 +2,8 @@ import React from 'react';
 import { id, SidekickReactWebDatabase } from '@sidekickdb/react';
 import { useState } from 'react';
 import { DBAttr } from '@lib/types';
-import { ActionButton, ActionForm, TextInput } from '../ui';
+import { ActionForm } from '../ui';
+import { ActionButton, TextInput } from './controls';
 
 export function NewNamespaceDialog({
   db,

@@ -1,9 +1,4 @@
-import {
-  Combobox,
-  ComboboxInput,
-  ComboboxOption,
-  ComboboxOptions,
-} from '@headlessui/react';
+import { Autocomplete } from '@base-ui/react/autocomplete';
 import { SearchFilter } from '@lib/hooks/explorer';
 import { SchemaAttr } from '@lib/types';
 import { debounce, last } from 'lodash';
@@ -14,7 +9,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { cn } from '../ui';
+import { ComboboxContent, ComboboxInput, ComboboxList } from './controls';
 
 const excludedSearchAttrs: [string, string][] = [
   // Exclude computed fields
@@ -266,7 +261,9 @@ export function SearchInput({
     return ops;
   });
 
-  const activeOption = useRef<(typeof comboOptions)[0] | null>(null);
+  type ComboOption = (typeof comboOptions)[0];
+  const [open, setOpen] = useState(false);
+  const activeOption = useRef<ComboOption | undefined>(undefined);
 
   function completeQuery(optionDisplay: string) {
     let q;
@@ -287,30 +284,36 @@ export function SearchInput({
     }
   }, [initialFilters]);
 
+  // An option is only the start of a filter (a field and an operator), so
+  // choosing one completes the last word of the query instead of replacing
+  // the query, and Tab does the same with the highlighted (or first) option.
   return (
-    <Combobox
+    <Autocomplete.Root
+      items={comboOptions}
+      mode="none"
+      itemToStringValue={(o: ComboOption) => o.display}
       value={query}
-      onChange={(option) => {
-        if (option) {
-          completeQuery(option);
+      onValueChange={(value, details) => {
+        if (details.reason === 'item-press') {
+          completeQuery(value);
+          return;
         }
+        setQuery(value);
+        searchDebounce(value);
       }}
-      immediate={true}
+      open={open && comboOptions.length > 0}
+      onOpenChange={setOpen}
+      openOnInputClick
+      onItemHighlighted={(o: ComboOption | undefined) => {
+        activeOption.current = o;
+      }}
     >
       <ComboboxInput
         size={32}
-        className="rounded-md border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-500"
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          searchDebounce(e.target.value);
-        }}
+        showTrigger={false}
+        placeholder="Filter..."
+        onFocus={() => setOpen(true)}
         onKeyDown={(e) => {
-          // Prevent the combobox's default action that inserts
-          // the active option and tabs out of the input.
-          // Inserting the option doesn't work in our case, because
-          // it's just the start of a query, you still need to add
-          // the value
           if (e.key === 'Tab' && comboOptions.length) {
             e.preventDefault();
 
@@ -320,31 +323,20 @@ export function SearchInput({
             }
           }
         }}
-        placeholder="Filter..."
       />
-      <ComboboxOptions
-        anchor="bottom start"
-        modal={false}
-        className="z-10 mt-1 w-(--input-width) divide-y overflow-auto rounded-md border border-neutral-300 bg-white shadow-lg dark:divide-neutral-700 dark:border-neutral-700 dark:bg-neutral-800"
-      >
-        {comboOptions.map((o, i) => (
-          <ComboboxOption
-            key={i}
-            value={o.display}
-            className={cn(
-              'px-3 py-1 data-focus:bg-blue-100 dark:text-white dark:data-focus:bg-neutral-700',
-              {},
-            )}
-          >
-            {({ focus }) => {
-              if (focus) {
-                activeOption.current = o;
-              }
-              return <span>{o.display}</span>;
-            }}
-          </ComboboxOption>
-        ))}
-      </ComboboxOptions>
-    </Combobox>
+      <ComboboxContent>
+        <ComboboxList>
+          {(o: ComboOption) => (
+            <Autocomplete.Item
+              key={o.display}
+              value={o}
+              className="data-highlighted:bg-accent data-highlighted:text-accent-foreground relative flex w-full cursor-default items-center gap-2 rounded-md px-1.5 py-1 text-sm outline-hidden select-none"
+            >
+              {o.display}
+            </Autocomplete.Item>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Autocomplete.Root>
   );
 }

@@ -3,7 +3,7 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
 } from '@heroicons/react/24/outline';
-import { Button } from '@lib/components/ui';
+import { Button } from './controls';
 import {
   DBAttr,
   relationshipConstraintsInverse,

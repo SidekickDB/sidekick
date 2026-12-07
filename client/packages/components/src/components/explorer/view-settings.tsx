@@ -1,6 +1,6 @@
 import React from 'react';
-import { Switch } from '@lib/components/ui';
-import { Checkbox, Dialog, Divider, IconButton } from '@lib/components/ui';
+import { Divider } from '@lib/components/ui';
+import { Button, Checkbox, Dialog, IconButton, Switch } from './controls';
 import { useColumnVisibility } from '@lib/hooks/useColumnVisibility';
 import { Cog6ToothIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
@@ -32,9 +32,14 @@ export const ViewSettings = ({
       >
         <div className="flex items-center justify-between">
           <div className="text-lg">Explorer View Settings</div>
-          <button onClick={() => setDialogOpen(false)}>
+          <Button
+            variant="subtle"
+            size="icon-sm"
+            aria-label="Close"
+            onClick={() => setDialogOpen(false)}
+          >
             <XMarkIcon className="h-4 w-4 cursor-pointer" />
-          </button>
+          </Button>
         </div>
 
         <div className="py-2">
@@ -61,9 +66,7 @@ export const ViewSettings = ({
         <div className="flex items-center gap-2">
           <div>Show Dates in Local Time</div>
           <Switch
-            onClick={(e) => {
-              setLocalDates(!localDates);
-            }}
+            onCheckedChange={(checked) => setLocalDates(checked)}
             checked={localDates}
           ></Switch>
         </div>
