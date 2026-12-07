@@ -30,9 +30,20 @@ export default defineConfig(({ mode }) => ({
         resolve(__dirname, 'src', 'index.tsx'),
         resolve(__dirname, 'src', 'style.css'),
       ],
-      fileName: 'index',
+      // SidekickDB: each module keeps its path (see preserveModules below).
+      // The bundled prism-react-renderer goes to vendor/, not to a
+      // node_modules folder, which npm leaves out of the tarball.
+      fileName: (format, entryName) =>
+        `${entryName.replace(/^node_modules\/.*\/node_modules\//, 'vendor/')}.${format === 'es' ? 'js' : 'cjs'}`,
     },
     rollupOptions: {
+      // SidekickDB: one file per module, with "sideEffects" in package.json,
+      // so an app that imports only the old controls or a helper does not
+      // also bundle the Explorer and Base UI.
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: 'src',
+      },
       external: (id) => {
         // Bundle prism-react-renderer to avoid CJS/ESM interop issues
         if (
