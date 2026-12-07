@@ -2954,14 +2954,42 @@ webhook event, add a test for it to `billing_test.clj`.
 
 ### Dashboard style: Solid Glass
 
-The dashboard is restyled toward [Solid Glass](https://github.com/deeplethe/solid-glass)
-(MIT). So far that is the look, plus React 19, the first step toward the
-library's stack: `client/www`, the components package and the task-tracker and
-Next.js sandboxes run on it, and the Expo sandbox keeps React 18 with one copy
-of it in its bundle. shadcn/ui on Base UI is not adopted yet and the
-dashboard's components are not rewritten. The style lives in SidekickDB's own
-files; the inherited files carry the hook calls, the import line, the
-dependency changes and the small code changes React 19 needs, listed below.
+The dashboard adopts [Solid Glass](https://github.com/deeplethe/solid-glass)
+(MIT) and its stack: React 19 (`client/www`, the components package and the
+task-tracker and Next.js sandboxes run on it; the Expo sandbox keeps React 18
+with one copy of it in its bundle), shadcn/ui components on Base UI, and Solid
+Glass's own stylesheet, installed with the shadcn CLI as its docs say and kept
+unmodified in `client/www/styles/solid-glass/` (commit
+6e8903e494a15491ceda38fafea5056c95a74d44; `client/www/__tests__/sidekick-glass.test.ts`
+checks its sha256). The stock components the CLI writes live in
+`client/www/components/shadcn/ui/`, clear of the inherited Radix files in
+`components/components/ui/` and of `components/ui.tsx`. The dashboard's own
+screens still use their own components; they move to the shadcn/ui ones screen
+by screen, and until then `client/www/styles/sidekick-glass.css` maps their
+greys onto Solid Glass's.
+
+Solid Glass's stylesheet has global rules (`:root`, `html`, `body`, colour
+utilities), so it is loaded only on the dashboard: `client/www/styles/dashboard.css`
+(Tailwind, `tw-animate-css`, `shadcn/tailwind.css`, Geist and Geist Mono from
+`@fontsource-variable`, then Solid Glass) is imported only by
+`client/www/lib/hooks/useSidekickGlass.ts`, and only pages that call that hook
+load it. It also adds `@tailwindcss/forms` again: its own preflight comes after
+`globals.css` and would otherwise take the white, bordered faces off the
+screens' bare `<input>`, `<select>` and `<textarea>`. Next.js allows a global CSS import from any module because
+`client/www` has an `app/` directory; in a production build it adds and
+removes a page's stylesheets as the page changes. In `next dev` the styles stay
+after leaving the dashboard, so check the docs on a production build.
+`globals.css`, `pages/_app.tsx` and `app/layout.tsx` do not import it. The
+demo page `/dash/glass` (`client/www/pages/dash/glass.tsx`, behind sign-in, not
+linked) shows the stock components. These are SidekickDB's own files; the
+inherited files carry the hook calls, the import line, the shadcn
+configuration, the dependency changes and the small code changes React 19
+needs, listed below. `NOTICE` names Solid Glass, the shadcn/ui component
+sources and the Geist fonts.
+
+- `client/Dockerfile.www`: copies the license texts of Solid Glass, the
+  shadcn/ui components and Geist and Geist Mono into `www/licenses/` in the
+  image (not served).
 
 - `client/packages/components/package.json`: `react`, `react-dom`,
   `@types/react` and `@types/react-dom` 19 in devDependencies (the peer range
@@ -2986,7 +3014,10 @@ dependency changes and the small code changes React 19 needs, listed below.
   copies of React through `@sidekickdb/react`. Re-resolving them also moved a
   few shared build tools by a patch or minor release (`@babel/core`, `terser`,
   `next` 16.3 to 16.5 for the task-tracker sandbox, whose specifier is
-  `latest`).
+  `latest`). Adding the Solid Glass dependencies to `client/www` (below) let
+  pnpm resolve the auto-installed `zod` peer of `ai` and `@ai-sdk/react` in
+  `sandbox/react-nextjs` to `zod` 4 (which `shadcn` brings), and the
+  `picomatch` peer of `svelte-check` in `packages/svelte` to 4.0.7.
 - `client/sandbox/react-native-expo/metro.config.js`: `react` is one of the
   modules Metro resolves from the app (matched by prefix, so
   `react/jsx-runtime` too). The app runs React 18, while
@@ -3004,6 +3035,21 @@ dependency changes and the small code changes React 19 needs, listed below.
   failed with React 18 types next to them.
 - `client/www/app/tutorial/content.tsx`: the terminal copy button calls
   `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
+- `client/www/components.json`: the shadcn CLI's configuration, for Base UI
+  and Solid Glass: style `base-nova`, CSS variables, base colour neutral,
+  `styles/dashboard.css` as the CSS entry, no Tailwind config file,
+  `menuColor` default (opaque menus: Solid Glass has no rules for the
+  see-through `bg-popover/70`), `menuAccent` subtle (the menus' highlight
+  stays a light tint, as in Solid Glass's own `components.json`), and the
+  `ui`, `utils` and `lib` aliases on `@/components/shadcn/ui`, `@/lib/cn` and
+  `@/lib`. `@/lib/cn` is not a file on purpose: the CLI only needs the alias
+  to resolve inside `client/www` (pointing it at `@sidekickdb/components`, a
+  workspace package, makes the CLI stop), and the components it writes import
+  `cn` from the npm package `cn` whatever `utils` says, so a module there
+  would be unused. Write the file by hand; do not run `shadcn init` in
+  `client/www`, which rewrites the aliases onto the inherited
+  `components/components/ui` and appends variables that Solid Glass's docs
+  say to delete.
 - `client/www/components/clientOnlyPage.tsx`: `React.JSX.IntrinsicAttributes`
   for `JSX.IntrinsicAttributes`.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
@@ -3023,22 +3069,41 @@ dependency changes and the small code changes React 19 needs, listed below.
   `@types/react-dom` 19, `@monaco-editor/react` ^4.7.0, `@docsearch/react`
   ^3.9.0 (the first release whose peer range has React 19), and
   `react-copy-to-clipboard` with its types and the unused
-  `@testing-library/react` 12 removed.
+  `@testing-library/react` 12 removed. For Solid Glass: `@base-ui/react` and
+  `cn` (the class merger the generated components import), and in
+  devDependencies `shadcn` 4.24.1 (the CLI, and `shadcn/tailwind.css`),
+  `tw-animate-css`, `@fontsource-variable/geist` and
+  `@fontsource-variable/geist-mono` (only the build reads them), and
+  `css-select` and `domhandler`, with which `__tests__/sidekick-glass.test.ts`
+  runs the bridge's selectors against markup. The other lines keep upstream's
+  order.
 - `client/www/pages/_devtool/index.tsx`: the same call. The devtool does not
   mount `MainDashLayout`.
+- `client/www/pages/dash/oauth/callback.tsx`: the same call, on the OAuth
+  callback page.
+- `client/www/pages/platform/oauth/start.tsx`: the same call, on the platform
+  OAuth consent page.
 - `client/www/styles/globals.css`: imports `./sidekick-glass.css` (SidekickDB's
   own) directly after Tailwind. Every rule in that file is under
   `.sidekick-glass`, so the docs and the other pages that share `globals.css`
-  do not change (`client/www/__tests__/sidekick-glass.test.ts`). It redefines
-  Tailwind's `--color-gray-*`, `--color-neutral-*` and `--color-slate-*` (50
-  to 950) under the scope as one grey scale per theme, so the components' own
-  colour classes take Solid Glass's greys with no edit to them, and gives dialogs, menus and popovers the edge finish
-  (shadows only: their faces and borders stay the components' own) through
-  the roles and attributes Radix and Headless UI already set. Its
-  token values are copied from Solid Glass (`./NOTICE` names the copy).
+  do not change (`client/www/__tests__/sidekick-glass.test.ts`). It is the
+  bridge for the screens not yet on shadcn/ui: it redefines Tailwind's
+  `--color-gray-*`, `--color-neutral-*` and `--color-slate-*` (50 to 950)
+  under the scope as one grey scale per theme, so the components' own colour
+  classes take Solid Glass's greys with no edit to them, and gives the
+  dialogs, menus and popovers that Radix and Headless UI draw Solid Glass's
+  edge finish (shadows only: their faces and borders stay the components'
+  own), leaving shadcn/ui's `.bg-popover` popups to Solid Glass. It sets none
+  of Solid Glass's tokens: those come from its stylesheet.
 
-**Resolving:** keep the import line and the two hook calls, and take
-upstream's other changes in those three files. Keep React 19 in the four
+**Resolving:** keep the import line and the hook calls, and take upstream's
+other changes in those files. Keep `components.json` as it is here; if
+upstream adds shadcn components, they are Radix ones for
+`components/components/ui/`: write them there by hand or leave them out, and
+add Base UI ones with the CLI into `components/shadcn/ui/`. Never edit the
+vendored `solid-glass.css`; to update it, run the shadcn CLI with the new
+commit and update the sha256 in the test and the commit in `NOTICE`. Keep the
+license copies in `Dockerfile.www`. Keep React 19 in the four
 `package.json` files above; if upstream adds a dependency whose peer range
 ends at React 18, take a newer release or leave it out, and if upstream adds
 `react-copy-to-clipboard` back, call `copy()` from `copy-to-clipboard`

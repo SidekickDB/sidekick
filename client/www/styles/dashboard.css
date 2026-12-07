@@ -1,0 +1,31 @@
+/*
+ * SidekickDB: the dashboard's stylesheet, Solid Glass as its docs install it
+ * (https://deeplethe.github.io/solid-glass/docs/installation).
+ *
+ * Only lib/hooks/useSidekickGlass.ts imports this file, so only the pages
+ * that call that hook load it: in a production build Next.js adds and
+ * removes a page's stylesheets as the page changes. The docs and the landing
+ * pages never load it and keep globals.css alone.
+ *
+ * solid-glass/solid-glass.css is the registry file, unmodified (its sha256 is
+ * checked in __tests__/sidekick-glass.test.ts); its licence is beside it.
+ */
+@import 'tailwindcss';
+/* The dashboard's screens also use the components package. */
+@source '../node_modules/@sidekickdb/components/src';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import './solid-glass/solid-glass.css';
+/* This file's Tailwind brings its own preflight, which comes after
+   globals.css and would reset the faces that @tailwindcss/forms gives the
+   screens' bare fields (white, bordered). Added again so they keep them. */
+@plugin '@tailwindcss/forms';
+
+/* globals.css paints html and body outside any layer, which beats Solid
+   Glass's `body { bg-background }` in the base layer. */
+html,
+body {
+  background-color: var(--background);
+}

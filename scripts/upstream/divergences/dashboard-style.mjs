@@ -2,12 +2,17 @@ export default {
   title: "Dashboard style: Solid Glass",
   resolve:
     "Keep the `@import './sidekick-glass.css'` line at the top of client/www/styles/globals.css and the " +
-    "useSidekickGlass() calls in components/dash/MainDashLayout.tsx and pages/_devtool/index.tsx; take " +
+    "useSidekickGlass() calls in components/dash/MainDashLayout.tsx, pages/_devtool/index.tsx and the two OAuth pages " +
+    "(pages/dash/oauth/callback.tsx, pages/platform/oauth/start.tsx); take " +
     "upstream's other changes in those files. The style itself is in SidekickDB's own files " +
-    "(styles/sidekick-glass.css, lib/hooks/useSidekickGlass.ts), which upstream does not have. If upstream " +
+    "(styles/dashboard.css, styles/solid-glass/, styles/sidekick-glass.css, lib/hooks/useSidekickGlass.ts, components/shadcn/ui/), " +
+    "which upstream does not have. If upstream " +
     "adds a page that mounts neither, and it belongs to the dashboard, call the hook there too. " +
     "client/www, packages/components, sandbox/react-nextjs and sandbox/task-tracker are on React 19: keep it, replace an " +
     "upstream dependency whose peer range ends at React 18, use copy() from copy-to-clipboard instead " +
     "of react-copy-to-clipboard, keep react in the Expo sandbox metro.config.js singletons while that app is on React 18, " +
-    "and regenerate client/pnpm-lock.yaml instead of merging it.",
+    "and regenerate client/pnpm-lock.yaml instead of merging it. client/www/components.json stays SidekickDB's (base-nova, " +
+    "aliases on components/shadcn/ui; never run shadcn init there), and the Solid Glass dependencies stay in client/www/package.json. " +
+    "Never edit styles/solid-glass/solid-glass.css: update it only with the shadcn CLI at a new commit, with its sha256 in " +
+    "__tests__/sidekick-glass.test.ts. Keep the license copies in client/Dockerfile.www.",
 };

@@ -76,6 +76,12 @@ COPY --from=builder /monorepo/www/public/llm-rules ./www/public/llm-rules
 # prebuild (scripts/copy-editor-assets.mjs).
 COPY --from=builder /monorepo/www/public/monaco ./www/public/monaco
 COPY --from=builder /monorepo/www/public/docs.md /monorepo/www/public/llms.txt /monorepo/www/public/llms-full.txt /monorepo/www/public/native-file-system-adapter-sw.js /monorepo/www/public/publicSelfHostedVariables.js ./www/public/
+# SidekickDB: the license texts of what the dashboard ships from others
+# (NOTICE): Solid Glass's stylesheet, shadcn/ui's components, the Geist fonts.
+COPY --from=builder /monorepo/www/styles/solid-glass/LICENSE ./www/licenses/solid-glass.txt
+COPY --from=builder /monorepo/www/components/shadcn/ui/LICENSE ./www/licenses/shadcn-ui.txt
+COPY --from=builder /monorepo/www/node_modules/@fontsource-variable/geist/LICENSE ./www/licenses/geist.txt
+COPY --from=builder /monorepo/www/node_modules/@fontsource-variable/geist-mono/LICENSE ./www/licenses/geist-mono.txt
 
 COPY <<'EOF' /app/start.sh
 #!/bin/sh
