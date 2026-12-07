@@ -8,13 +8,12 @@ import {
   useState,
 } from 'react';
 import {
-  ArrowDownTrayIcon,
-  CommandLineIcon,
+  DownloadIcon,
   EllipsisVerticalIcon,
   PlusIcon,
-  TrashIcon,
-} from '@heroicons/react/24/outline';
-import { Transition } from '@headlessui/react';
+  SquareTerminalIcon,
+  Trash2Icon,
+} from 'lucide-react';
 
 import config from '@/lib/config';
 import { backupDownloadCommand } from '@/lib/backupDownloadCommand';
@@ -30,24 +29,30 @@ import {
 
 import {
   Button,
+  Card,
   Content,
   Dialog,
-  Label,
-  SectionHeading,
-  SubsectionHeading,
-  TextInput,
-  useDialog,
-} from '@/components/dash/ui';
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+  Label,
+  SectionHeading,
+  SubsectionHeading,
+  TextInput,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from '@/components/dash/ui/legacy';
+  cn,
+  useDialog,
+} from '@/components/dash/ui';
 import {
   ErrorMessage,
   Loading,
@@ -55,14 +60,6 @@ import {
 } from '@/components/dash/shared';
 import { CopyableText } from '@/components/dash/Webhooks';
 import { useBackupDownloads } from '@/components/dash/BackupDownloadDialog';
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemTitle,
-} from '@/components/components/ui/item';
 
 function createBackup(token: string, appId: string, description?: string) {
   return jsonMutate<{ job: SidekickAppBackupJob }>(
@@ -102,15 +99,12 @@ function BackupItem({
   corner?: ReactNode;
 }) {
   return (
-    <Item
-      variant="outline"
-      className="group relative bg-white dark:border-neutral-700 dark:bg-neutral-800"
-    >
+    <Item variant="outline" className="group bg-card relative">
       {corner ? <div className="absolute top-2 right-2">{corner}</div> : null}
       <ItemContent>
         <ItemTitle>{title}</ItemTitle>
         {description ? <ItemDescription>{description}</ItemDescription> : null}
-        <dl className="grid grid-cols-[max-content_1fr] items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-neutral-500">
+        <dl className="text-muted-foreground grid grid-cols-[max-content_1fr] items-center gap-x-3 gap-y-1 text-xs">
           {rows.map(([label, value]) => [
             <dt key={`${label}-dt`}>{label}</dt>,
             <dd key={`${label}-dd`}>{value}</dd>,
@@ -124,9 +118,9 @@ function BackupItem({
 
 function ProgressBar({ pct }: { pct: number }) {
   return (
-    <div className="h-1.5 w-full max-w-[12rem] overflow-hidden rounded-full bg-gray-200 dark:bg-neutral-800">
+    <div className="bg-foreground/10 h-1.5 w-full max-w-[12rem] overflow-hidden rounded-full">
       <div
-        className="h-full rounded-full bg-gray-500 transition-[width] duration-150 dark:bg-neutral-400"
+        className="bg-muted-foreground h-full rounded-full transition-[width] duration-150"
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -198,7 +192,7 @@ function BackupJobRow({
           <Dialog title="Cancel backup" {...confirmDialog}>
             <div className="flex flex-col gap-4">
               <SubsectionHeading>Cancel backup</SubsectionHeading>
-              <Content className="text-sm text-gray-500 dark:text-neutral-500">
+              <Content className="text-muted-foreground text-sm">
                 Cancel this backup? Progress so far will be discarded and no
                 snapshot will be saved.
               </Content>
@@ -312,7 +306,7 @@ function BackupRow({
       className={blockedByOther ? 'pointer-events-none' : undefined}
       onClick={blockedByOther ? undefined : () => open(app, backup, token)}
     >
-      <ArrowDownTrayIcon width={14} /> {downloadLabel}
+      <DownloadIcon /> {downloadLabel}
     </Button>
   );
 
@@ -322,29 +316,26 @@ function BackupRow({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Backup actions"
-        className="cursor-pointer rounded p-1 text-gray-400 opacity-0 transition-opacity group-hover:opacity-100 hover:text-gray-600 focus-visible:opacity-100 data-[state=open]:opacity-100 dark:text-neutral-500 dark:hover:text-neutral-300"
+        className="text-muted-foreground hover:text-foreground cursor-pointer rounded p-1 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100"
       >
-        <EllipsisVerticalIcon width={16} />
+        <EllipsisVerticalIcon className="size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="w-auto">
         <DropdownMenuItem
           className="cursor-pointer"
-          onSelect={copyCliDownloadCommand}
+          onClick={copyCliDownloadCommand}
         >
-          <CommandLineIcon width={14} /> Copy CLI download command
+          <SquareTerminalIcon /> Copy CLI download command
         </DropdownMenuItem>
         {canDelete ? (
           <>
-            <DropdownMenuSeparator className="bg-gray-200 dark:bg-neutral-700" />
+            <DropdownMenuSeparator />
             <DropdownMenuItem
-              className="cursor-pointer text-red-600 focus:text-red-600 dark:text-red-400 dark:focus:text-red-400"
-              onSelect={openDeleteDialog}
+              variant="destructive"
+              className="cursor-pointer"
+              onClick={openDeleteDialog}
             >
-              <TrashIcon
-                width={14}
-                className="text-red-600 dark:text-red-400"
-              />{' '}
-              Delete backup
+              <Trash2Icon /> Delete backup
             </DropdownMenuItem>
           </>
         ) : null}
@@ -369,11 +360,12 @@ function BackupRow({
         ]}
         action={
           blockedByOther ? (
-            <Tooltip delayDuration={0}>
-              <TooltipTrigger asChild>
-                <span className="inline-flex cursor-not-allowed">
-                  {downloadButton}
-                </span>
+            <Tooltip>
+              <TooltipTrigger
+                delay={0}
+                render={<span className="inline-flex cursor-not-allowed" />}
+              >
+                {downloadButton}
               </TooltipTrigger>
               <TooltipContent>
                 You can only download one backup at a time.
@@ -388,11 +380,11 @@ function BackupRow({
       <Dialog title="Delete backup" {...deleteDialog}>
         <div className="flex flex-col gap-3">
           <SubsectionHeading>Delete backup</SubsectionHeading>
-          <Content className="text-sm text-gray-500 dark:text-neutral-500">
+          <Content className="text-muted-foreground text-sm">
             This removes the backup from your dashboard and can't be undone.
           </Content>
           {deleteError ? (
-            <div className="rounded-sm bg-red-100 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">
+            <div className="bg-destructive/10 text-destructive rounded-sm p-3 text-sm">
               {deleteError}
             </div>
           ) : null}
@@ -523,7 +515,7 @@ export function Backups({ app }: { app: SidekickApp }) {
       className={hasActive ? 'pointer-events-none' : undefined}
       onClick={openCreateDialog}
     >
-      <PlusIcon width={14} /> Create backup
+      <PlusIcon /> Create backup
     </Button>
   );
 
@@ -532,16 +524,17 @@ export function Backups({ app }: { app: SidekickApp }) {
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <SectionHeading>Backups</SectionHeading>
-          <Content className="text-sm text-gray-500 dark:text-neutral-500">
+          <Content className="text-muted-foreground text-sm">
             Point-in-time snapshots of your app's data.
           </Content>
         </div>
         {hasActive ? (
-          <Tooltip delayDuration={0}>
-            <TooltipTrigger asChild>
-              <span className="inline-flex cursor-not-allowed">
-                {createButton}
-              </span>
+          <Tooltip>
+            <TooltipTrigger
+              delay={0}
+              render={<span className="inline-flex cursor-not-allowed" />}
+            >
+              {createButton}
             </TooltipTrigger>
             <TooltipContent>A backup is already in progress.</TooltipContent>
           </Tooltip>
@@ -551,9 +544,9 @@ export function Backups({ app }: { app: SidekickApp }) {
       </div>
 
       {jobs.length === 0 && backups.length === 0 ? (
-        <div className="rounded-sm border bg-gray-50 p-8 text-center text-sm text-gray-500 dark:border-neutral-700 dark:bg-neutral-800/50 dark:text-neutral-500">
+        <Card className="text-muted-foreground p-8 text-center">
           No backups yet.
-        </div>
+        </Card>
       ) : (
         <ItemGroup className="gap-2">
           {jobs.map((job) => (
@@ -578,7 +571,7 @@ export function Backups({ app }: { app: SidekickApp }) {
       <Dialog title="Create backup" {...createDialog}>
         <form onSubmit={onCreate} className="flex flex-col gap-4">
           <SubsectionHeading>Create backup</SubsectionHeading>
-          <Content className="text-sm text-gray-500 dark:text-neutral-500">
+          <Content className="text-muted-foreground text-sm">
             Take a point-in-time snapshot of your app's data. Large apps can
             take a while.
           </Content>
@@ -591,19 +584,19 @@ export function Backups({ app }: { app: SidekickApp }) {
               placeholder="e.g. Before migration"
             />
           </div>
-          <Transition
-            as="div"
-            show={!!createError}
-            className="overflow-hidden rounded-sm bg-red-100 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300"
-            enter="transition-all duration-300 ease-out"
-            enterFrom="opacity-0 -translate-y-1 max-h-0 p-0!"
-            enterTo="opacity-100 translate-y-0 max-h-40"
-            leave="transition-all duration-200 ease-in"
-            leaveFrom="opacity-100 translate-y-0 max-h-40"
-            leaveTo="opacity-0 -translate-y-1 max-h-0 p-0!"
+          {/* Folded away (the negative margin takes back the form's gap)
+              rather than unmounted, so it can slide in and out. */}
+          <div
+            aria-hidden={!createError}
+            className={cn(
+              'bg-destructive/10 text-destructive overflow-hidden rounded-sm text-sm transition-all',
+              createError
+                ? 'max-h-40 translate-y-0 p-3 opacity-100 duration-300 ease-out'
+                : '-mt-4 max-h-0 -translate-y-1 p-0 opacity-0 duration-200 ease-in',
+            )}
           >
             {createError ?? lastCreateError.current}
-          </Transition>
+          </div>
           <div className="flex flex-row gap-2">
             <Button type="submit" variant="primary" loading={creating}>
               Create backup
