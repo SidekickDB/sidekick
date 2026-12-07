@@ -1181,7 +1181,8 @@ type BlobConstraintControlComponent<V> = (props: {
   disabled: boolean;
   disabledReason?: string;
   attr: SchemaAttr;
-}) => JSX.Element;
+  // SidekickDB: React 19 types have no global JSX namespace.
+}) => React.JSX.Element;
 
 const EditCheckedDataTypeControl: BlobConstraintControlComponent<
   CheckedDataType | 'any'

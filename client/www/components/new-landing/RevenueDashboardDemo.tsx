@@ -51,7 +51,8 @@ const categories: CategoryConfig[] = [
 
 function useCountUp(target: number, active: boolean, duration = 800) {
   const [value, setValue] = useState(0);
-  const rafRef = useRef<number>();
+  // SidekickDB: React 19's useRef needs an initial value.
+  const rafRef = useRef<number>(undefined);
 
   useEffect(() => {
     if (!active) return;
