@@ -144,7 +144,9 @@
 
    shadcn/ui's popups carry the same roles and are drawn on `.bg-popover`,
    which Solid Glass finishes itself (with the same shadow): they are left
-   out here, or this rule would win over Solid Glass's. The code editor's
+   out here, or this rule would win over Solid Glass's. So is what is inside
+   them: Base UI's select puts `role="listbox"` on a list inside its popup,
+   which would get a second frame. The code editor's
    suggestion list is a listbox too, and has its own frame: it is left alone
    as well. */
 
@@ -154,7 +156,7 @@
     [role='menu'],
     [role='listbox']:not(.monaco-editor *),
     [data-radix-popper-content-wrapper] > *
-  ):not(.bg-popover) {
+  ):not(.bg-popover, .bg-popover *) {
   box-shadow:
     inset 0 1px 0 var(--glass-rim),
     inset 0 -1px 0 var(--popover-under),

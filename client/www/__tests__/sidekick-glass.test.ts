@@ -5,6 +5,8 @@
 // every other page share: they must reach only the dashboard, which carries
 // `.sidekick-glass` on <html> (lib/hooks/useSidekickGlass.ts).
 import crypto from 'crypto';
+import { selectAll } from 'css-select';
+import { Document, Element } from 'domhandler';
 import fs from 'fs';
 import path from 'path';
 import { expect, test } from 'vitest';
@@ -94,11 +96,62 @@ test('the bridge sets only the grey scales, no Solid Glass token', () => {
 });
 
 // shadcn/ui's popups are drawn on `.bg-popover`, which Solid Glass finishes.
-// The bridge's shadow on roles must not win over it.
-test('the edge finish leaves shadcn/ui popups to Solid Glass', () => {
+// The bridge's shadow on roles must not win over it, nor frame what is inside
+// such a popup a second time. The rule's own selector is run against the
+// markup each library renders.
+test('the edge finish reaches Radix and Headless UI panes, not shadcn/ui popups', () => {
   const rules = selectors(css).filter((s) => s.includes("[role='menu']"));
   expect(rules).toHaveLength(1);
-  expect(rules[0]).toMatch(/\):not\(\.bg-popover\)$/);
+  const selector = rules[0].replace(/\s+/g, ' ');
+
+  const el = (
+    name: string,
+    attribs: Record<string, string>,
+    children: Element[] = [],
+  ) => {
+    const node = new Element(name, attribs, children);
+    for (const child of children) child.parent = node;
+    return node;
+  };
+  const body = el('body', {}, [
+    // Base UI select: a presentation popup on bg-popover, a listbox inside.
+    el(
+      'div',
+      { id: 'select-popup', class: 'bg-popover', role: 'presentation' },
+      [el('div', { id: 'select-list', role: 'listbox' })],
+    ),
+    // Base UI menu and dialog popups.
+    el('div', { id: 'base-menu', class: 'bg-popover', role: 'menu' }),
+    el('div', { id: 'base-dialog', class: 'bg-popover', role: 'dialog' }, [
+      el('div', { id: 'base-dialog-list', role: 'listbox' }),
+    ]),
+    // Radix: a menu in its popper wrapper, and the components package's
+    // dialog, which carries a data-slot of its own.
+    el('div', { 'data-radix-popper-content-wrapper': '' }, [
+      el('div', { id: 'radix-menu', role: 'menu' }),
+    ]),
+    el('div', {
+      id: 'radix-dialog',
+      role: 'dialog',
+      'data-slot': 'dialog-content',
+    }),
+    // Headless UI listbox options.
+    el('ul', { id: 'headless-listbox', role: 'listbox' }),
+    // The code editor's suggestion list.
+    el('div', { class: 'monaco-editor' }, [
+      el('div', { id: 'monaco-list', role: 'listbox' }),
+    ]),
+  ]);
+  const html = el('html', { class: 'sidekick-glass' }, [body]);
+  const doc = new Document([html]);
+  html.parent = doc;
+
+  const matched = selectAll(selector, [html]).map((e) => e.attribs.id);
+  expect(matched.sort()).toEqual([
+    'headless-listbox',
+    'radix-dialog',
+    'radix-menu',
+  ]);
 });
 
 test('globals.css imports it, and the hook adds and removes the class', () => {
@@ -155,53 +208,115 @@ test('the vendored Solid Glass stylesheet is the registry file, unmodified', () 
   );
 });
 
-// Every source file of the site, outside dependencies and build output.
+// The files a file imports by relative or `@/` path (CSS `@import`
+// included). Package imports are left out: no package imports the
+// dashboard's files.
+function importsOf(file: string): string[] {
+  if (!/\.(css|tsx?|jsx?|mjs)$/.test(file)) return [];
+  const extensions = ['', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.css'];
+  const resolve = (spec: string) => {
+    let base: string;
+    if (spec.startsWith('@/')) base = path.join(www, spec.slice(2));
+    else if (spec.startsWith('.'))
+      base = path.resolve(path.dirname(file), spec);
+    else return null;
+    for (const candidate of [
+      ...extensions.map((ext) => base + ext),
+      ...extensions.slice(1).map((ext) => path.join(base, 'index' + ext)),
+    ]) {
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return candidate;
+      }
+    }
+    return null;
+  };
+  const specifiers =
+    /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*|@import\s+)['"]([^'"]+)['"]/g;
+  return [...fs.readFileSync(file, 'utf8').matchAll(specifiers)]
+    .map((match) => resolve(match[1]))
+    .filter((target): target is string => target !== null);
+}
+
+// Every file the entries reach, through any number of imports.
+function reachable(entries: string[]): Set<string> {
+  const seen = new Set<string>();
+  const queue = [...entries];
+  while (queue.length > 0) {
+    const file = queue.pop()!;
+    if (seen.has(file)) continue;
+    seen.add(file);
+    queue.push(...importsOf(file));
+  }
+  return seen;
+}
+
+// Every file under a directory.
+function filesUnder(dir: string): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    return entry.isDirectory() ? filesUnder(full) : [full];
+  });
+}
+
+// Next.js loads a module's CSS on the pages whose import graph reaches the
+// module. The docs and the landing pages (the App Router) and the shared
+// Pages Router entry files must never reach Solid Glass, whose :root, html
+// and body rules are global.
+test('the shared entries and the App Router never reach the dashboard stylesheet', () => {
+  const appRoutes = filesUnder(path.join(www, 'app')).filter((file) =>
+    /\/(page|layout|template|loading|error|not-found|default|route|opengraph-image)\.(tsx?|jsx?)$/.test(
+      file,
+    ),
+  );
+  expect(appRoutes.length).toBeGreaterThan(5);
+  const entries = [
+    path.join(www, 'pages/_app.tsx'),
+    path.join(www, 'pages/_document.tsx'),
+    ...appRoutes,
+  ].filter((file) => fs.existsSync(file));
+  const reached = reachable(entries);
+  // The walk does follow imports: the docs reach globals.css through the layout.
+  expect(reached).toContain(path.join(www, 'styles/globals.css'));
+  for (const target of [
+    'styles/dashboard.css',
+    'styles/solid-glass/solid-glass.css',
+    'lib/hooks/useSidekickGlass.ts',
+  ]) {
+    expect(reached, target).not.toContain(path.join(www, target));
+  }
+});
+
+// Every source file of the site, outside dependencies, build output and tests.
 function sourceFiles(dir: string): string[] {
-  const skip = new Set(['node_modules', '.next', 'public', 'out']);
+  const skip = new Set(['node_modules', '.next', 'public', 'out', '__tests__']);
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       return skip.has(entry.name) ? [] : sourceFiles(full);
     }
-    return /\.(css|tsx?|jsx?|mjs|md)$/.test(entry.name) ? [full] : [];
+    return /\.(css|tsx?|jsx?|mjs)$/.test(entry.name) ? [full] : [];
   });
 }
 
-// Next.js loads a module's CSS on the pages that import the module. The
-// docs and the landing pages must never load Solid Glass, whose :root, html
-// and body rules are global.
-test('only the hook module loads the dashboard stylesheet', () => {
-  const importers = (name: string) =>
-    sourceFiles(www)
-      .filter((file) => !file.includes(`${path.sep}__tests__${path.sep}`))
-      // Its own comments show how it is imported.
-      .filter((file) => !file.endsWith('solid-glass.css'))
-      .filter((file) =>
-        new RegExp(`import\\s[^;]*['"][^'"]*${name}['"]`).test(
-          fs.readFileSync(file, 'utf8'),
-        ),
-      )
-      .map((file) => path.relative(www, file));
+test('the dashboard pages reach it through the hook', () => {
+  const reached = reachable([path.join(www, 'pages/dash/glass.tsx')]);
+  expect(reached).toContain(path.join(www, 'lib/hooks/useSidekickGlass.ts'));
+  expect(reached).toContain(path.join(www, 'styles/dashboard.css'));
+  expect(reached).toContain(
+    path.join(www, 'styles/solid-glass/solid-glass.css'),
+  );
 
-  expect(importers('dashboard\\.css')).toEqual([
+  // The hook module is the only way in, and dashboard.css the only way to
+  // Solid Glass.
+  const importersOf = (target: string) =>
+    sourceFiles(www)
+      .filter((file) => file !== path.join(www, target))
+      .filter((file) => importsOf(file).includes(path.join(www, target)))
+      .map((file) => path.relative(www, file));
+  expect(importersOf('styles/dashboard.css')).toEqual([
     path.join('lib', 'hooks', 'useSidekickGlass.ts'),
   ]);
-  expect(importers('solid-glass\\.css')).toEqual([
+  expect(importersOf('styles/solid-glass/solid-glass.css')).toEqual([
     path.join('styles', 'dashboard.css'),
   ]);
-
-  const dashboardCss = fs.readFileSync(
-    path.join(www, 'styles/dashboard.css'),
-    'utf8',
-  );
-  expect(dashboardCss).toContain("@import './solid-glass/solid-glass.css';");
-  for (const file of [
-    'pages/_app.tsx',
-    'app/layout.tsx',
-    'styles/globals.css',
-    'styles/docs/tailwind.css',
-  ]) {
-    const text = fs.readFileSync(path.join(www, file), 'utf8');
-    expect(text, file).not.toMatch(/dashboard\.css|solid-glass\.css/);
-  }
 });

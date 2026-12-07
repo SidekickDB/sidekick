@@ -1839,9 +1839,15 @@ importers:
       '@types/ws':
         specifier: ^8.5.3
         version: 8.5.14
+      css-select:
+        specifier: ^5.1.0
+        version: 5.1.0
       csv-parse:
         specifier: ^5.1.0
         version: 5.6.0
+      domhandler:
+        specifier: ^5.0.3
+        version: 5.0.3
       next-sitemap:
         specifier: ^4.2.3
         version: 4.2.3(next@15.5.7(@babel/core@7.29.17)(@opentelemetry/api@1.9.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9))

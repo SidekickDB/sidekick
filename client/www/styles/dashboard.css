@@ -18,6 +18,10 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 @import './solid-glass/solid-glass.css';
+/* This file's Tailwind brings its own preflight, which comes after
+   globals.css and would reset the faces that @tailwindcss/forms gives the
+   screens' bare fields (white, bordered). Added again so they keep them. */
+@plugin '@tailwindcss/forms';
 
 /* globals.css paints html and body outside any layer, which beats Solid
    Glass's `body { bg-background }` in the base layer. */

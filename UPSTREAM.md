@@ -2973,7 +2973,9 @@ utilities), so it is loaded only on the dashboard: `client/www/styles/dashboard.
 (Tailwind, `tw-animate-css`, `shadcn/tailwind.css`, Geist and Geist Mono from
 `@fontsource-variable`, then Solid Glass) is imported only by
 `client/www/lib/hooks/useSidekickGlass.ts`, and only pages that call that hook
-load it. Next.js allows a global CSS import from any module because
+load it. It also adds `@tailwindcss/forms` again: its own preflight comes after
+`globals.css` and would otherwise take the white, bordered faces off the
+screens' bare `<input>`, `<select>` and `<textarea>`. Next.js allows a global CSS import from any module because
 `client/www` has an `app/` directory; in a production build it adds and
 removes a page's stylesheets as the page changes. In `next dev` the styles stay
 after leaving the dashboard, so check the docs on a production build.
@@ -3037,12 +3039,17 @@ sources and the Geist fonts.
   and Solid Glass: style `base-nova`, CSS variables, base colour neutral,
   `styles/dashboard.css` as the CSS entry, no Tailwind config file,
   `menuColor` default (opaque menus: Solid Glass has no rules for the
-  see-through `bg-popover/70`), and the `ui`, `utils` and `lib` aliases on
-  `@/components/shadcn/ui`, `@/lib/cn` and `@/lib`. Write it by hand; do not
-  run `shadcn init` in `client/www`, which rewrites the aliases onto the
-  inherited `components/components/ui` and appends variables that Solid
-  Glass's docs say to delete. The generated components import `cn` from the
-  npm package `cn` whatever `utils` says.
+  see-through `bg-popover/70`), `menuAccent` subtle (the menus' highlight
+  stays a light tint, as in Solid Glass's own `components.json`), and the
+  `ui`, `utils` and `lib` aliases on `@/components/shadcn/ui`, `@/lib/cn` and
+  `@/lib`. `@/lib/cn` is not a file on purpose: the CLI only needs the alias
+  to resolve inside `client/www` (pointing it at `@sidekickdb/components`, a
+  workspace package, makes the CLI stop), and the components it writes import
+  `cn` from the npm package `cn` whatever `utils` says, so a module there
+  would be unused. Write the file by hand; do not run `shadcn init` in
+  `client/www`, which rewrites the aliases onto the inherited
+  `components/components/ui` and appends variables that Solid Glass's docs
+  say to delete.
 - `client/www/components/clientOnlyPage.tsx`: `React.JSX.IntrinsicAttributes`
   for `JSX.IntrinsicAttributes`.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
@@ -3066,8 +3073,10 @@ sources and the Geist fonts.
   `cn` (the class merger the generated components import), and in
   devDependencies `shadcn` 4.24.1 (the CLI, and `shadcn/tailwind.css`),
   `tw-animate-css`, `@fontsource-variable/geist` and
-  `@fontsource-variable/geist-mono` (only the build reads them). The other
-  lines keep upstream's order.
+  `@fontsource-variable/geist-mono` (only the build reads them), and
+  `css-select` and `domhandler`, with which `__tests__/sidekick-glass.test.ts`
+  runs the bridge's selectors against markup. The other lines keep upstream's
+  order.
 - `client/www/pages/_devtool/index.tsx`: the same call. The devtool does not
   mount `MainDashLayout`.
 - `client/www/pages/dash/oauth/callback.tsx`: the same call, on the OAuth
