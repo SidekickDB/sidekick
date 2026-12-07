@@ -441,7 +441,7 @@ function DownloadView({ download }: { download: Download }) {
           </Content>
         ) : null}
         {pickerError ? (
-          <Content className="text-destructive">
+          <Content className="text-red-600 dark:text-red-400">
             Couldn't prepare the download. Please retry.
           </Content>
         ) : null}
@@ -582,7 +582,7 @@ function DownloadView({ download }: { download: Download }) {
         <div className="flex min-w-0 flex-col gap-4">
           <SubsectionHeading>Download failed</SubsectionHeading>
           {progressBlock}
-          <div className="border-destructive/30 bg-destructive/10 text-destructive rounded-sm border p-3 text-sm break-words">
+          <div className="rounded-sm border border-red-200 bg-red-50 p-3 text-sm break-words text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
             {state.message}
           </div>
           <div>

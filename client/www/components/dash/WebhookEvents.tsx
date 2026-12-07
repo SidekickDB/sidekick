@@ -169,14 +169,14 @@ const STATUS_BADGE_CLASS: Record<SidekickWebhookEventStatus, string> = {
   success:
     'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
   error: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-  failed: 'bg-destructive/10 text-destructive',
+  failed: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
 };
 
 const ACTION_BADGE_CLASS: Record<SidekickWebhookAction, string> = {
   create:
     'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
   update: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-  delete: 'bg-destructive/10 text-destructive',
+  delete: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
 };
 
 function StatusBadge({ status }: { status: SidekickWebhookEventStatus }) {
@@ -238,7 +238,7 @@ function CodeBlock({
     <pre
       className={`overflow-x-auto rounded-xs p-2 font-mono text-xs ${
         tone === 'error'
-          ? 'bg-destructive/10 text-destructive'
+          ? 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200'
           : 'bg-muted text-foreground'
       }`}
     >
@@ -287,7 +287,7 @@ function AttemptDetails({ attempt }: { attempt: SidekickWebhookAttempt }) {
         ) : success ? (
           <span className="text-green-700 dark:text-green-300">Success</span>
         ) : (
-          <span className="text-destructive">Failure</span>
+          <span className="text-red-700 dark:text-red-300">Failure</span>
         ),
     },
     { label: 'Status code', value: code != null ? code : '—' },
@@ -333,7 +333,9 @@ function AttemptOneLiner({ attempt }: { attempt: SidekickWebhookAttempt }) {
       {code != null ? (
         <span
           className={
-            success ? 'text-green-700 dark:text-green-300' : 'text-destructive'
+            success
+              ? 'text-green-700 dark:text-green-300'
+              : 'text-red-700 dark:text-red-300'
           }
         >
           HTTP {code}
@@ -342,7 +344,9 @@ function AttemptOneLiner({ attempt }: { attempt: SidekickWebhookAttempt }) {
       {ms != null ? (
         <span className="text-muted-foreground">{ms} ms</span>
       ) : null}
-      {errType ? <span className="text-destructive">{errType}</span> : null}
+      {errType ? (
+        <span className="text-red-700 dark:text-red-300">{errType}</span>
+      ) : null}
     </div>
   );
 }
@@ -472,7 +476,7 @@ function EventPayload({
       {isLoading && !data ? (
         <Content className="text-muted-foreground text-sm">Loading…</Content>
       ) : error ? (
-        <Content className="text-destructive text-sm">
+        <Content className="text-sm text-red-700 dark:text-red-300">
           Failed to load payload.
         </Content>
       ) : !data ? null : (
@@ -847,7 +851,7 @@ function EventsListPage({
                       Active
                     </span>
                   ) : (
-                    <span className="text-destructive font-mono text-xs">
+                    <span className="font-mono text-xs text-red-700 dark:text-red-300">
                       Disabled
                     </span>
                   ),
@@ -893,7 +897,7 @@ function EventsListPage({
                     {
                       label: 'Disabled reason',
                       value: (
-                        <span className="text-destructive">
+                        <span className="text-red-700 dark:text-red-300">
                           {webhook.disabled_reason}
                         </span>
                       ),
@@ -912,7 +916,7 @@ function EventsListPage({
       {isLoading && events.length === 0 ? (
         <Content className="text-muted-foreground text-sm">Loading…</Content>
       ) : error ? (
-        <Content className="text-destructive text-sm">
+        <Content className="text-sm text-red-700 dark:text-red-300">
           Failed to load events.
         </Content>
       ) : events.length === 0 ? (

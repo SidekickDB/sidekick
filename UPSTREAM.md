@@ -3100,7 +3100,9 @@ sources and the Geist fonts.
   download survives that remount, and any other client-side route change, as
   it did at the app root. The dialog uses the module's `Button` and `Dialog`,
   the pill is a stock `Card`, the icons are lucide's, and the greys are
-  token classes (`text-muted-foreground`, `text-destructive`).
+  token classes (`text-muted-foreground`). The reds stay Tailwind's here and
+  on the screens below: `text-destructive` on Solid Glass's light faces comes
+  out under 4.5:1.
 - `client/www/components/dash/Backups.tsx`,
   `client/www/components/dash/ProfilePanel.tsx`,
   `client/www/components/dash/Webhooks.tsx` and
@@ -3139,9 +3141,9 @@ sources and the Geist fonts.
   `@/components/dash/ui` instead of the Radix ones in `legacy` and
   `components/components/ui/` (tabs, cards, item, tooltip, menu with
   `onClick` items); the status and action labels are stock badges (pending a
-  plain secondary one, failed and delete in the destructive colour), the
-  empty states are `Card`s, the icons are lucide's, and the greys and reds are
-  token classes.
+  plain secondary one, the others with their colours as before), the empty
+  states are `Card`s, the icons are lucide's, and the greys are token
+  classes.
 - `client/www/components/dash/explorer/QueryInspector.tsx`: the saved and
   past queries' tooltips are the stock tooltip (`delay={200}` on the trigger,
   `max-w-none`), which Solid Glass paints as a popover in both themes; the
