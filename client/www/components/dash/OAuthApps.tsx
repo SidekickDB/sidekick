@@ -393,7 +393,8 @@ function DeleteClientSecret({
         </div>
       </Dialog>
       <Button
-        className="hidden group-hover:block"
+        // SidekickDB: the button lays out as a flex box.
+        className="hidden group-hover:inline-flex"
         variant="destructive"
         size="mini"
         onClick={() => setShowConfirm(true)}

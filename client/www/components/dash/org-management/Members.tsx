@@ -118,14 +118,18 @@ export const Members = () => {
         )}
         {isMinRole('admin', myRole) && (canAddMembers || paidOnlyInvite) && (
           <Tooltip>
-            <TooltipTrigger>
-              <Button
-                disabled={!canAddMembers}
-                onClick={() => dialog.onOpen()}
-                size="mini"
-              >
-                Invite
-              </Button>
+            {/* SidekickDB: a span trigger, so the button is not nested in
+                another button and the tooltip opens while it is disabled. */}
+            <TooltipTrigger asChild>
+              <span tabIndex={canAddMembers ? undefined : 0}>
+                <Button
+                  disabled={!canAddMembers}
+                  onClick={() => dialog.onOpen()}
+                  size="mini"
+                >
+                  Invite
+                </Button>
+              </span>
             </TooltipTrigger>
             {!canAddMembers && (
               <TooltipContent>
