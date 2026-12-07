@@ -31,6 +31,21 @@ export function useDialog() {
   };
 }
 
+// Where focus goes back to when a dialog closes: the element that had focus
+// when it opened. A dialog opened from a menu item would send it to an item
+// that is gone by then, so it goes back to the button that opened the menu.
+export function returnFocusTarget(
+  opener: Element | null | undefined,
+): HTMLElement | null {
+  if (!opener) return null;
+  const menu = opener.closest('[role="menu"]');
+  const triggerId = menu?.getAttribute('aria-labelledby');
+  if (menu && triggerId) {
+    return opener.ownerDocument.getElementById(triggerId);
+  }
+  return opener as HTMLElement;
+}
+
 // The dashboard's dialog props, kept so call sites do not change. The title is
 // read by screen readers only, as before.
 export function Dialog({
@@ -53,6 +68,15 @@ export function Dialog({
   onOpen?: () => void;
   toggleOpen?: () => void;
 }) {
+  const returnTo = React.useRef<HTMLElement | null>(null);
+  const wasOpen = React.useRef(false);
+  // Read while rendering the opening: by the time effects run, the dialog
+  // may already have taken focus.
+  if (open && !wasOpen.current && typeof document !== 'undefined') {
+    returnTo.current = returnFocusTarget(document.activeElement);
+  }
+  wasOpen.current = open;
+
   return (
     <StockDialog
       open={open}
@@ -62,6 +86,10 @@ export function Dialog({
     >
       <DialogContent
         showCloseButton={!hideCloseButton}
+        // The default (the element focused at opening) when it is gone.
+        finalFocus={() =>
+          returnTo.current?.isConnected ? returnTo.current : true
+        }
         onFocusCapture={
           stopFocusPropagation ? (e) => e.stopPropagation() : undefined
         }

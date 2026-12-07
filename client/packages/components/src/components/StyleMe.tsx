@@ -1,58 +1,36 @@
-import {
-  ReactNode,
-  useRef,
-  useState,
-  useEffect,
-  createContext,
-  useContext,
-} from 'react';
+import { ReactNode, useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import React from 'react';
 
-// @ts-ignore
-import myStyles from '../style.css?inline';
 import { cn } from './ui';
-import { useExplorerProps } from './explorer';
+// SidekickDB: the context lives in its own module, which the vendored
+// shadcn/ui components import too. The hooks stay exported from here.
+import { ShadowRootContext } from './shadow-root';
+export {
+  usePortalContainer,
+  useShadowRoot,
+  useShadowDarkMode,
+} from './shadow-root';
 
-// Context for shadow root - used by portaled components (Dialog, Tooltip, etc.)
-type ShadowRootContextType = {
-  shadowRoot: ShadowRoot | null;
-  container: HTMLDivElement | null;
-  darkMode: boolean;
-};
-const ShadowRootContext = createContext<ShadowRootContextType>({
-  shadowRoot: null,
-  container: null,
-  darkMode: false,
-});
-
-/**
- * Returns the shadow root container element for portaling components.
- * This is the container div inside the shadow root that has the dark class applied.
- */
-export function useShadowRoot(): HTMLDivElement | null {
-  return useContext(ShadowRootContext).container;
-}
-
-/**
- * Returns the dark mode state from the shadow root context.
- * Used by portaled components to apply dark mode styles.
- */
-export function useShadowDarkMode(): boolean {
-  return useContext(ShadowRootContext).darkMode;
-}
-
-export const StyleMe = ({ children }: { children: ReactNode }) => {
+// SidekickDB: dark mode comes in as a prop (the Explorer passes its own), so
+// StyleMe no longer needs to sit inside an Explorer.
+export const StyleMe = ({
+  children,
+  darkMode = false,
+}: {
+  children: ReactNode;
+  darkMode?: boolean;
+}) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const shadowRoot = useRef<ShadowRoot | null>(null);
   const [mountNode, setMountNode] = useState<HTMLDivElement | null>(null);
 
-  const explorerProps = useExplorerProps();
-  const darkMode = explorerProps.darkMode;
-
   // Initialize shadow DOM
   useEffect(() => {
-    if (hostRef.current && !mountNode) {
+    if (!hostRef.current || mountNode) return;
+    let cancelled = false;
+    const attach = (myStyles: string) => {
+      if (cancelled || !hostRef.current) return;
       try {
         const shadow = hostRef.current.attachShadow({ mode: 'open' });
         shadowRoot.current = shadow;
@@ -60,6 +38,10 @@ export const StyleMe = ({ children }: { children: ReactNode }) => {
         const style = document.createElement('style');
         style.textContent = myStyles;
         const container = document.createElement('div');
+        // SidekickDB: the shadow root's `body` for the stylesheet
+        // (shadow-host.mjs), so the page background and text colour
+        // follow the dark class.
+        container.setAttribute('data-sidekick-body', '');
 
         container.setAttribute('class', darkMode ? 'h-full dark' : 'h-full');
 
@@ -68,7 +50,21 @@ export const StyleMe = ({ children }: { children: ReactNode }) => {
 
         setMountNode(container);
       } catch (err) {}
-    }
+    };
+    // SidekickDB: the stylesheet is its own chunk, loaded when a shadow root
+    // is made, so pages that never use one do not carry it. If the chunk
+    // cannot be loaded, the content still renders, unstyled, rather than
+    // leaving an empty box.
+    // @ts-ignore
+    import('../style.css?inline')
+      .then(({ default: myStyles }) => attach(myStyles))
+      .catch((err) => {
+        console.error('Could not load the stylesheet for the shadow root', err);
+        attach('');
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [mountNode]);
 
   // Update dark mode class when darkMode prop changes
@@ -81,7 +77,7 @@ export const StyleMe = ({ children }: { children: ReactNode }) => {
   const contextValue = React.useMemo(
     () => ({
       shadowRoot: shadowRoot.current,
-      container: mountNode,
+      container: mountNode ?? undefined,
       darkMode,
     }),
     [mountNode, darkMode],
