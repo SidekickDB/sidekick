@@ -1,7 +1,8 @@
 import { RefObject, useEffect } from 'react';
 
+// SidekickDB: React 19's useRef(null) gives RefObject<T | null>.
 export function useClickOutside(
-  ref: RefObject<HTMLElement>,
+  ref: RefObject<HTMLElement | null>,
   callback: () => void,
 ) {
   const handleClick = (e: MouseEvent) => {

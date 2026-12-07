@@ -15,7 +15,9 @@ import { AnimateIn } from '@/components/new-landing/AnimateIn';
 import useLocalStorage from '@/lib/hooks/useLocalStorage';
 import clsx from 'clsx';
 import { CheckIcon, ClipboardDocumentIcon } from '@heroicons/react/24/solid';
-import CopyToClipboard from 'react-copy-to-clipboard';
+// SidekickDB: copy-to-clipboard instead of react-copy-to-clipboard, whose
+// peer range ends at React 18.
+import copy from 'copy-to-clipboard';
 import { AnimatePresence, motion } from 'motion/react';
 import { rosePineDawnColors as c } from '@/lib/rosePineDawnTheme';
 
@@ -228,53 +230,50 @@ function TerminalCopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
 
   return (
-    <CopyToClipboard
-      text={text}
-      onCopy={() => {
+    <button
+      className="relative flex h-9 w-9 items-center justify-center overflow-hidden transition-opacity hover:opacity-70"
+      style={{ color: c.punctuation }}
+      onClick={() => {
+        copy(text);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }}
     >
-      <button
-        className="relative flex h-9 w-9 items-center justify-center overflow-hidden transition-opacity hover:opacity-70"
-        style={{ color: c.punctuation }}
-      >
-        <AnimatePresence initial={false} custom={copied}>
-          <motion.span
-            key={copied ? 'copied' : 'copy'}
-            custom={copied}
-            className="absolute inset-0 flex items-center justify-center"
-            variants={{
-              enter: (isCopied: boolean) => ({ y: isCopied ? -24 : 24 }),
-              center: { y: 0 },
-              exit: (isCopied: boolean) => ({ y: isCopied ? 24 : -24 }),
-            }}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.2, ease: 'easeInOut' }}
-          >
-            {copied ? (
-              <CheckIcon className="h-5 w-5 text-green-400" />
-            ) : (
-              <ClipboardDocumentIcon className="h-5 w-5" />
-            )}
-          </motion.span>
-        </AnimatePresence>
-        {copied && (
-          <>
-            {confettiColors.map((color, i) => (
-              <ConfettiParticle
-                key={i}
-                delay={i * 0.03}
-                x={(i % 2 === 0 ? -1 : 1) * (12 + i * 6)}
-                color={color}
-              />
-            ))}
-          </>
-        )}
-      </button>
-    </CopyToClipboard>
+      <AnimatePresence initial={false} custom={copied}>
+        <motion.span
+          key={copied ? 'copied' : 'copy'}
+          custom={copied}
+          className="absolute inset-0 flex items-center justify-center"
+          variants={{
+            enter: (isCopied: boolean) => ({ y: isCopied ? -24 : 24 }),
+            center: { y: 0 },
+            exit: (isCopied: boolean) => ({ y: isCopied ? 24 : -24 }),
+          }}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: 0.2, ease: 'easeInOut' }}
+        >
+          {copied ? (
+            <CheckIcon className="h-5 w-5 text-green-400" />
+          ) : (
+            <ClipboardDocumentIcon className="h-5 w-5" />
+          )}
+        </motion.span>
+      </AnimatePresence>
+      {copied && (
+        <>
+          {confettiColors.map((color, i) => (
+            <ConfettiParticle
+              key={i}
+              delay={i * 0.03}
+              x={(i % 2 === 0 ? -1 : 1) * (12 + i * 6)}
+              color={color}
+            />
+          ))}
+        </>
+      )}
+    </button>
   );
 }
 

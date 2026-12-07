@@ -1,7 +1,9 @@
 'use client';
 
 import { Fragment, useContext, useEffect, useState } from 'react';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
+// SidekickDB: copy-to-clipboard instead of react-copy-to-clipboard, whose
+// peer range ends at React 18.
+import copy from 'copy-to-clipboard';
 import { ClipboardDocumentIcon } from '@heroicons/react/24/outline';
 import Highlight, { defaultProps, Prism } from 'prism-react-renderer';
 import { SelectedAppContext } from '@/lib/SelectedAppContext';
@@ -173,23 +175,22 @@ export function Fence({ children, language, showCopy, lineHighlight }) {
             )}
           {showCopy && (
             <div className="absolute top-0 right-0 m-2">
-              <CopyToClipboard text={code}>
-                <button
-                  onClick={() => {
-                    setCopyLabel('Copied!');
-                    setTimeout(() => {
-                      setCopyLabel('Copy');
-                    }, 2500);
-                  }}
-                  className="flex items-center gap-x-1 bg-white px-2 py-1 text-xs font-semibold text-gray-900 shadow-xs ring-1 ring-gray-300 ring-inset hover:bg-gray-50"
-                >
-                  <ClipboardDocumentIcon
-                    className="-ml-0.5 h-4 w-4"
-                    aria-hidden="true"
-                  />
-                  {copyLabel}
-                </button>
-              </CopyToClipboard>
+              <button
+                onClick={() => {
+                  copy(code);
+                  setCopyLabel('Copied!');
+                  setTimeout(() => {
+                    setCopyLabel('Copy');
+                  }, 2500);
+                }}
+                className="flex items-center gap-x-1 bg-white px-2 py-1 text-xs font-semibold text-gray-900 shadow-xs ring-1 ring-gray-300 ring-inset hover:bg-gray-50"
+              >
+                <ClipboardDocumentIcon
+                  className="-ml-0.5 h-4 w-4"
+                  aria-hidden="true"
+                />
+                {copyLabel}
+              </button>
             </div>
           )}
         </div>

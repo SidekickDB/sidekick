@@ -48,7 +48,6 @@ import {
   EyeSlashIcon,
   XMarkIcon,
 } from '@heroicons/react/24/solid';
-import CopyToClipboard from 'react-copy-to-clipboard';
 import { errorToast, successToast } from './toast';
 
 import { useMonacoJSONSchema } from '@lib/hooks/useMonacoJSONSchema';
@@ -1087,26 +1086,27 @@ export function Copyable({
             )}
           </button>
         )}
-        <CopyToClipboard text={value}>
-          <button
-            onClick={() => {
-              setCopyLabel('Copied!');
-              setTimeout(() => {
-                setCopyLabel('Copy');
-              }, 2500);
-            }}
-            className={cn(
-              'flex items-center gap-x-1 rounded-sm bg-white px-2 py-1 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 dark:bg-neutral-600/20 dark:ring-neutral-600 dark:hover:bg-neutral-600',
-              { 'text-xs': size === 'normal', 'text-sm': size === 'large' },
-            )}
-          >
-            <ClipboardDocumentIcon
-              className="-ml-0.5 h-4 w-4"
-              aria-hidden="true"
-            />
-            {copyLabel}
-          </button>
-        </CopyToClipboard>
+        {/* SidekickDB: copy-to-clipboard instead of react-copy-to-clipboard,
+            whose peer range ends at React 18. */}
+        <button
+          onClick={() => {
+            copy(value);
+            setCopyLabel('Copied!');
+            setTimeout(() => {
+              setCopyLabel('Copy');
+            }, 2500);
+          }}
+          className={cn(
+            'flex items-center gap-x-1 rounded-sm bg-white px-2 py-1 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 dark:bg-neutral-600/20 dark:ring-neutral-600 dark:hover:bg-neutral-600',
+            { 'text-xs': size === 'normal', 'text-sm': size === 'large' },
+          )}
+        >
+          <ClipboardDocumentIcon
+            className="-ml-0.5 h-4 w-4"
+            aria-hidden="true"
+          />
+          {copyLabel}
+        </button>
       </div>
     </div>
   );
@@ -1114,6 +1114,15 @@ export function Copyable({
 
 export function Copytext({ value }: { value: string }) {
   const [showCopied, setShowCopied] = useState(false);
+
+  const onCopy = () => {
+    if (copy(value)) {
+      setShowCopied(true);
+      setTimeout(() => {
+        setShowCopied(false);
+      }, 2500);
+    }
+  };
 
   return (
     <span className="inline-flex items-center rounded-sm bg-gray-100 px-2 text-sm text-gray-800 dark:bg-neutral-700 dark:text-neutral-200">
@@ -1130,26 +1139,17 @@ export function Copytext({ value }: { value: string }) {
       >
         {value}
       </code>
-      <CopyToClipboard
-        text={value}
-        onCopy={(text, result) => {
-          if (result) {
-            setShowCopied(true);
-            setTimeout(() => {
-              setShowCopied(false);
-            }, 2500);
-          }
-        }}
-      >
-        {showCopied ? (
-          <CheckCircleIcon className="pl-1" height={'1em'} />
-        ) : (
-          <ClipboardDocumentIcon
-            className="cursor-pointer pl-1"
-            height={'1em'}
-          />
-        )}
-      </CopyToClipboard>
+      {/* SidekickDB: copy-to-clipboard instead of react-copy-to-clipboard,
+          whose peer range ends at React 18. */}
+      {showCopied ? (
+        <CheckCircleIcon className="pl-1" height={'1em'} onClick={onCopy} />
+      ) : (
+        <ClipboardDocumentIcon
+          className="cursor-pointer pl-1"
+          height={'1em'}
+          onClick={onCopy}
+        />
+      )}
     </span>
   );
 }

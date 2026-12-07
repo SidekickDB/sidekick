@@ -58,8 +58,9 @@ const SelectionArea: FC<{ area: Dimension | null; color?: string }> = ({
   );
 };
 
+// SidekickDB: React 19's useRef(null) gives RefObject<T | null>.
 const useSelectionArea = (
-  canvasRef: React.RefObject<HTMLDivElement>,
+  canvasRef: React.RefObject<HTMLDivElement | null>,
 ): Dimension | null => {
   const [selectionArea, setSelectionArea] = useState<Dimension | null>(null);
   const selectionStateStart = useRef<Point | null>(null);

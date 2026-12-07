@@ -216,7 +216,8 @@ export function LogoType({
 
 function ProductDropdownDesktop() {
   const [isOpen, setIsOpen] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  // SidekickDB: React 19's useRef needs an initial value.
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const open = () => {
     if (timeoutRef.current != null) clearTimeout(timeoutRef.current);

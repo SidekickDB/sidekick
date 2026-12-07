@@ -1,7 +1,9 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { ClipboardDocumentIcon, PlusIcon } from '@heroicons/react/24/outline';
 import format from 'date-fns/format';
-import CopyToClipboard from 'react-copy-to-clipboard';
+// SidekickDB: copy-to-clipboard instead of react-copy-to-clipboard, whose
+// peer range ends at React 18.
+import copy from 'copy-to-clipboard';
 
 import config from '@/lib/config';
 import { jsonFetch } from '@/lib/fetch';
@@ -119,22 +121,21 @@ function CopyButton({ value }: { value: string }) {
   const [isCopied, setIsCopied] = useState(false);
 
   const handleClick = () => {
+    copy(value);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2500);
   };
 
   return (
-    <CopyToClipboard text={value}>
-      <Button
-        className="w-20"
-        variant="secondary"
-        size="mini"
-        onClick={handleClick}
-      >
-        {!isCopied && <ClipboardDocumentIcon className="-ml-0.5 h-4 w-4" />}
-        {isCopied ? 'Copied!' : 'Copy'}
-      </Button>
-    </CopyToClipboard>
+    <Button
+      className="w-20"
+      variant="secondary"
+      size="mini"
+      onClick={handleClick}
+    >
+      {!isCopied && <ClipboardDocumentIcon className="-ml-0.5 h-4 w-4" />}
+      {isCopied ? 'Copied!' : 'Copy'}
+    </Button>
   );
 }
 
@@ -150,19 +151,18 @@ function CopyText({
   const [isCopied, setIsCopied] = useState(false);
 
   const handleClick = () => {
+    copy(value);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2500);
   };
 
   return (
-    <CopyToClipboard text={value}>
-      <button
-        className={cn(className, isCopied ? 'opacity-60' : '')}
-        onClick={handleClick}
-      >
-        {isCopied ? <span>Copied to clipboard!</span> : <span>{label}</span>}
-      </button>
-    </CopyToClipboard>
+    <button
+      className={cn(className, isCopied ? 'opacity-60' : '')}
+      onClick={handleClick}
+    >
+      {isCopied ? <span>Copied to clipboard!</span> : <span>{label}</span>}
+    </button>
   );
 }
 
