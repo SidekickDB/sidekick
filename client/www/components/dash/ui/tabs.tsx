@@ -33,9 +33,11 @@ export function TabBar({
       }}
       className={className}
     >
+      {/* Start-aligned: a centred list that overflows cannot scroll back to
+          its first tabs. */}
       <TabsList
         variant="line"
-        className="no-scrollbar max-w-full overflow-x-auto"
+        className="no-scrollbar max-w-full justify-start overflow-x-auto"
       >
         {tabs.map((t) => (
           <TabsTrigger
