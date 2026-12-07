@@ -23,5 +23,8 @@ export default {
     "Backups.tsx, ProfilePanel.tsx, Webhooks.tsx, org-management/Members.tsx and org-management/MemberMenu.tsx " +
     "(under client/www/components/dash) import their Radix tooltips and menus from components/dash/ui/legacy.ts: keep " +
     "that until each moves to the stock parts, then delete legacy.ts; keep sm:max-w-[400px] on MemberMenu's Change Role dialog. " +
-    "useDarkMode lives in components/dash/darkMode.ts (DarkModeToggle.tsx re-exports it): port upstream changes to it there.",
+    "useDarkMode lives in components/dash/darkMode.ts (DarkModeToggle.tsx re-exports it): port upstream changes to it there. " +
+    "Screens already on the stock parts (components/dash/AppAuth.tsx, components/dash/auth/, OAuthApps.tsx, " +
+    "AuthorizedOAuthAppsScreen.tsx, PersonalAccessTokensScreen.tsx, Billing.tsx, components/admin/AdminPage.tsx): port " +
+    "upstream's markup changes onto those parts and the colour tokens, with no grey classes or Heroicons.",
 };

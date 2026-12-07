@@ -3070,6 +3070,12 @@ sources and the Geist fonts.
   `client/www`, which rewrites the aliases onto the inherited
   `components/components/ui` and appends variables that Solid Glass's docs
   say to delete.
+- `client/www/components/admin/AdminPage.tsx`: the app's admin screen on the
+  stock parts: the member lists are a `Card`, the invite status a `Badge`, the
+  row actions, the invite row and the danger-zone actions `Button`s, its greys
+  colour tokens and its Heroicons lucide icons. Text, links and behaviour are
+  unchanged (`__tests__/billing-follows-server.test.tsx` and
+  `__tests__/self-hosted-dash-actions.test.tsx` render it).
 - `client/www/components/clientOnlyPage.tsx`: `React.JSX.IntrinsicAttributes`
   for `JSX.IntrinsicAttributes`.
 - `client/www/components/dash/`, `components/admin/`, `pages/dash/`,
@@ -3077,11 +3083,24 @@ sources and the Geist fonts.
   `@/components/ui` (or `../ui`) imports `@/components/dash/ui` instead, a
   one-line change made by a codemod, except
   `components/dash/BackupDownloadDialog.tsx`.
+- `client/www/components/dash/AppAuth.tsx` and the files in
+  `client/www/components/dash/auth/`: the auth screens on the stock parts. The
+  client and origin lists, the test users and the email's verification steps
+  are `Card`s, the client rows and the magic-code summary `Item`s rendering
+  their links, pills `Badge`s, the delete buttons `IconButton`s, the provider
+  picker and the other raw buttons `Button`s, the email's Edit and Preview a
+  `ToggleGroup`, and the DNS records and Apple's web redirect section (Radix
+  before) the stock `Collapsible`. Greys become colour tokens, Heroicons
+  lucide icons. Secret fields keep the sensitive input and its opt-out
+  attributes.
 - `client/www/components/dash/AuthorizedOAuthAppsScreen.tsx` and
   `client/www/components/dash/OAuthApps.tsx`: a button shown on hover uses
   `group-hover:inline-flex` (or `group-hover/delete-parent:inline-flex`)
   instead of `group-hover:block`, since the new button lays out as a flex
   box.
+- `client/www/components/dash/AuthorizedOAuthAppsScreen.tsx`: the refresh
+  button is an `IconButton` named Refresh with a lucide icon; its text takes
+  the muted colour token.
 - `client/www/components/dash/BackupDownloadDialog.tsx` and
   `client/www/components/dash/DarkModeToggle.tsx`: `useDarkMode` and
   `getDefaultDarkMode` move to `components/dash/darkMode.ts` (SidekickDB's
@@ -3096,16 +3115,28 @@ sources and the Geist fonts.
   imported from `@/components/dash/ui/legacy` instead, a change to the import
   lines only. Webhooks takes the components package's menu under its `Ui`
   names, the others the one in `components/DropdownMenu.tsx`.
+- `client/www/components/dash/Billing.tsx`: the usage panel is a `Card`, the
+  free plan an outline `Badge`, the progress bar on the muted and primary
+  tokens (`OrgBilling.tsx` shows the same bar). The Manage Organization
+  Billing button renders its link (`render`, link role kept) instead of
+  sitting inside it. The texts the billing tests look for are unchanged.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
   (`client/www/lib/hooks/useSidekickGlass.ts`, SidekickDB's own), which puts
   the class `sidekick-glass` on `<html>` while a dashboard page is mounted and
   removes it on unmount. On `<html>`, not on the layout's element, because
   dialogs and menus render into `<body>`.
+- `client/www/components/dash/OAuthApps.tsx`: the create forms sit in
+  `Card`s, the app rows are `Item`s rendering their links, the client secrets
+  a stock `Table`, and the greys, slates and Heroicons are colour tokens and
+  lucide icons.
 - `client/www/components/dash/Perms.tsx`: both version selects pass their
   `items`, so Base UI's `SelectValue` shows labels instead of raw values, and
   ignore the `null` it reports when nothing is picked.
 - `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the copy
   buttons call `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
+- `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the token
+  list is a stock `Table`, the nickname field a `TextInput`, and its greys and
+  Heroicons colour tokens and lucide icons.
 - `client/www/components/dash/ProfilePanel.tsx`: the two tooltip triggers
   around a link take `asChild`, so the link is the trigger instead of a link
   inside a button.
