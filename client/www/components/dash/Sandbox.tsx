@@ -1202,16 +1202,14 @@ function EmailInput({
       open={open}
       onOpenChange={setOpen}
     >
-      <InputGroup ref={anchorRef} className="h-6 w-auto">
+      <InputGroup ref={anchorRef} className="h-6 w-80">
         <InputGroupAddon>
           <InputGroupText className="font-mono text-xs">
             auth.email
           </InputGroupText>
         </InputGroupAddon>
         <Autocomplete.Input
-          render={
-            <InputGroupInput size={32} className="h-6 text-xs md:text-xs" />
-          }
+          render={<InputGroupInput className="h-6 text-xs md:text-xs" />}
           aria-label="auth.email"
           autoComplete="off"
           placeholder="happyuser@example.com"
@@ -1270,12 +1268,11 @@ function ContextInput({
   onEnter: () => void;
 }) {
   return (
-    <InputGroup className="h-6 w-auto">
+    <InputGroup className="h-6 w-80">
       <InputGroupAddon>
         <InputGroupText className="font-mono text-xs">{name}</InputGroupText>
       </InputGroupAddon>
       <InputGroupInput
-        size={32}
         aria-label={name}
         className="h-6 text-xs md:text-xs"
         value={value}
