@@ -252,6 +252,11 @@ services. SidekickDB releases only through its own two release workflows (PR
   the action cannot create its check run and logged an error in every shard;
   the results still go to annotations and the job summary. The job gets no
   `checks: write`.
+- `.github/workflows/clojure.yml` and `.github/workflows/js.yml`: the
+  "Detect changes" step of `detect_changes` uses `actions/github-script@v8`
+  (Node 24) where upstream has `v7`. `v7` targets Node 20, which runners force
+  onto Node 24 with a deprecation warning on every run. It stays a tag, as
+  upstream's other actions in these two files do.
 - `.github/workflows/js.yml`: the publish and deploy jobs are deleted (see
   "Removed: upstream's own deploys and hosting"). PR #1 also disabled the
   `build` job's **Run tests** step (`dd309ff5`); PR #9 re-enabled it behind
@@ -299,6 +304,8 @@ here; if upstream adds a trigger, add it
 only if it cannot publish or deploy. If upstream changes the `build` job's
 turbo or pnpm cache steps, keep the restore/save split, the `main`-only save
 and `prune-turbo-cache`; if it renames `build`, update that job's `needs`.
+If upstream moves `actions/github-script` to `v8` or later, take upstream's
+line and drop the comment above it.
 
 ### JS tests offline in CI behind a network guard
 

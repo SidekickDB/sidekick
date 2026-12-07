@@ -9,5 +9,6 @@ export default {
     "clj-check, update its `needs`. Keep `annotate_only: true` on its test report step (no `checks: write`). In js.yml keep the turbo restore/save split, the main-only saves, " +
     "the pnpm save skipped on a cache hit and the prune-turbo-cache job (no checkout, no action; " +
     "JOB_RIGHTS in check.mjs); if upstream renames `build`, update its `needs`. " +
+    "If upstream moves actions/github-script in the detect_changes jobs to v8 or later, take upstream's line. " +
     "Then run scripts/upstream/check.mjs.",
 };
