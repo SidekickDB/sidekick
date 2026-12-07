@@ -9,6 +9,8 @@ import { SidekickIssue } from '@/lib/types';
 import { usePostHog } from 'posthog-js/react';
 import { Toaster } from '@sidekickdb/components';
 import { useDarkMode } from '@/components/dash/DarkModeToggle';
+// SidekickDB: the Solid Glass style, see the call below.
+import { useSidekickGlass } from '@/lib/hooks/useSidekickGlass';
 
 type CallbackState =
   | { type: 'router-loading' }
@@ -96,6 +98,8 @@ export default function OAuthCallback() {
   const posthog = usePostHog();
 
   const { darkMode } = useDarkMode();
+  // SidekickDB: the OAuth pages wear the Solid Glass style, like the dashboard.
+  useSidekickGlass();
 
   const [state, setState] = useState<CallbackState>(stateFromRouter(router));
 

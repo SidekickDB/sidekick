@@ -1,6 +1,10 @@
-// SidekickDB: styles/sidekick-glass.css is imported by globals.css, which the
-// docs and every other page share. Its rules must reach only the dashboard,
-// which carries `.sidekick-glass` on <html> (lib/hooks/useSidekickGlass.ts).
+// SidekickDB: the dashboard's style. Solid Glass's own stylesheet
+// (styles/solid-glass/solid-glass.css, unmodified) is loaded only through
+// styles/dashboard.css, which only the hook module imports. The bridge rules
+// in styles/sidekick-glass.css are imported by globals.css, which the docs and
+// every other page share: they must reach only the dashboard, which carries
+// `.sidekick-glass` on <html> (lib/hooks/useSidekickGlass.ts).
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { expect, test } from 'vitest';
@@ -56,38 +60,10 @@ function topLevelParts(selector: string): string[] {
 
 test('every rule is scoped to .sidekick-glass', () => {
   const all = selectors(css);
-  expect(all.length).toBeGreaterThan(5);
+  expect(all.length).toBeGreaterThan(3);
   for (const selector of all) {
     for (const part of topLevelParts(selector)) {
       expect(part.trim(), selector).toMatch(/^\.sidekick-glass(?![\w-])/);
-    }
-  }
-});
-
-// A media query adds no specificity, so a token that `.sidekick-glass.dark`
-// sets outside the query must be set again for `.sidekick-glass.dark` inside
-// it, or dark keeps the value the query was meant to replace.
-test('reduced transparency turns the blur off in light and in dark', () => {
-  const start = css.indexOf('@media (prefers-reduced-transparency: reduce)');
-  expect(start).toBeGreaterThan(-1);
-  const block = css.slice(start);
-  // The block is the last thing in the file, so nothing after it can win.
-  expect(block.trimEnd().endsWith('}')).toBe(true);
-  expect(block.match(/@media/g)).toHaveLength(1);
-  expect(css.lastIndexOf('--glass-blur: blur')).toBeLessThan(start);
-  const rule = (selector: string) => {
-    const match = block.match(
-      new RegExp(`${selector.replace(/\./g, '\\.')}\\s*\\{([^}]*)\\}`),
-    );
-    return match?.[1] ?? '';
-  };
-  expect(rule('.sidekick-glass')).toContain('--glass-blur: none');
-  expect(rule('.sidekick-glass.dark')).toContain('--glass-blur: none');
-  for (const pane of ['--panel', '--card', '--popover']) {
-    for (const selector of ['.sidekick-glass', '.sidekick-glass.dark']) {
-      const value = rule(selector).match(new RegExp(`${pane}:([^;]*);`))?.[1];
-      expect(value, `${selector} ${pane}`).toBeDefined();
-      expect(value, `${selector} ${pane}`).not.toContain('/');
     }
   }
 });
@@ -102,8 +78,27 @@ test('no rule repaints a face or a border', () => {
 });
 
 test('the file has no at-rule that reaches outside the scope', () => {
-  const atRules = css.match(/@[a-z-]+/g) ?? [];
-  expect(new Set(atRules)).toEqual(new Set(['@media']));
+  expect(css.match(/@[a-z-]+/g)).toBeNull();
+});
+
+// Solid Glass's stylesheet defines these, in :root and .dark. A rule here
+// under `.sidekick-glass.dark` would out-rank its `.dark`.
+test('the bridge sets only the grey scales, no Solid Glass token', () => {
+  const properties = css.match(/--[\w-]+(?=\s*:)/g) ?? [];
+  expect(properties.length).toBeGreaterThan(0);
+  for (const property of properties) {
+    expect(property).toMatch(
+      /^--(color-(gray|neutral|slate)-\d+|sidekick-grey-\d+)$/,
+    );
+  }
+});
+
+// shadcn/ui's popups are drawn on `.bg-popover`, which Solid Glass finishes.
+// The bridge's shadow on roles must not win over it.
+test('the edge finish leaves shadcn/ui popups to Solid Glass', () => {
+  const rules = selectors(css).filter((s) => s.includes("[role='menu']"));
+  expect(rules).toHaveLength(1);
+  expect(rules[0]).toMatch(/\):not\(\.bg-popover\)$/);
 });
 
 test('globals.css imports it, and the hook adds and removes the class', () => {
@@ -114,14 +109,18 @@ test('globals.css imports it, and the hook adds and removes the class', () => {
     path.join(www, 'lib/hooks/useSidekickGlass.ts'),
     'utf8',
   );
+  expect(hook).toContain("import '@/styles/dashboard.css';");
   expect(hook).toContain("classList.add('sidekick-glass')");
   expect(hook).toContain("classList.remove('sidekick-glass')");
 });
 
-test('the dashboard layout and the devtool call the hook', () => {
+test('the dashboard pages call the hook', () => {
   for (const file of [
     'components/dash/MainDashLayout.tsx',
     'pages/_devtool/index.tsx',
+    'pages/dash/glass.tsx',
+    'pages/dash/oauth/callback.tsx',
+    'pages/platform/oauth/start.tsx',
   ]) {
     const text = fs.readFileSync(path.join(www, file), 'utf8');
     expect(text, file).toMatch(/^\s*useSidekickGlass\(\);$/m);
@@ -141,5 +140,68 @@ test('gray, neutral and slate are one scale, in both themes', () => {
       new RegExp(`--sidekick-grey-${step}: oklch\\(`, 'g'),
     );
     expect(defined, `grey ${step}`).toHaveLength(2);
+  }
+});
+
+test('the vendored Solid Glass stylesheet is the registry file, unmodified', () => {
+  const dir = path.join(www, 'styles/solid-glass');
+  // Read as latin1 so every byte is hashed as it is on disk.
+  const file = fs.readFileSync(path.join(dir, 'solid-glass.css'), 'latin1');
+  expect(crypto.createHash('sha256').update(file, 'latin1').digest('hex')).toBe(
+    'c3c9e4e739f2b3f991d2412c07970f53df4a54f9d416ec3e8e1c0d5261e84bc3',
+  );
+  expect(fs.readFileSync(path.join(dir, 'LICENSE'), 'utf8')).toContain(
+    'Copyright (c) 2026 DeepLethe',
+  );
+});
+
+// Every source file of the site, outside dependencies and build output.
+function sourceFiles(dir: string): string[] {
+  const skip = new Set(['node_modules', '.next', 'public', 'out']);
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      return skip.has(entry.name) ? [] : sourceFiles(full);
+    }
+    return /\.(css|tsx?|jsx?|mjs|md)$/.test(entry.name) ? [full] : [];
+  });
+}
+
+// Next.js loads a module's CSS on the pages that import the module. The
+// docs and the landing pages must never load Solid Glass, whose :root, html
+// and body rules are global.
+test('only the hook module loads the dashboard stylesheet', () => {
+  const importers = (name: string) =>
+    sourceFiles(www)
+      .filter((file) => !file.includes(`${path.sep}__tests__${path.sep}`))
+      // Its own comments show how it is imported.
+      .filter((file) => !file.endsWith('solid-glass.css'))
+      .filter((file) =>
+        new RegExp(`import\\s[^;]*['"][^'"]*${name}['"]`).test(
+          fs.readFileSync(file, 'utf8'),
+        ),
+      )
+      .map((file) => path.relative(www, file));
+
+  expect(importers('dashboard\\.css')).toEqual([
+    path.join('lib', 'hooks', 'useSidekickGlass.ts'),
+  ]);
+  expect(importers('solid-glass\\.css')).toEqual([
+    path.join('styles', 'dashboard.css'),
+  ]);
+
+  const dashboardCss = fs.readFileSync(
+    path.join(www, 'styles/dashboard.css'),
+    'utf8',
+  );
+  expect(dashboardCss).toContain("@import './solid-glass/solid-glass.css';");
+  for (const file of [
+    'pages/_app.tsx',
+    'app/layout.tsx',
+    'styles/globals.css',
+    'styles/docs/tailwind.css',
+  ]) {
+    const text = fs.readFileSync(path.join(www, file), 'utf8');
+    expect(text, file).not.toMatch(/dashboard\.css|solid-glass\.css/);
   }
 });

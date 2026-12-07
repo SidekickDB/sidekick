@@ -1,26 +1,23 @@
 /*
- * SidekickDB: the dashboard in the Solid Glass style.
+ * SidekickDB: a bridge from the dashboard's own components to Solid Glass.
+ *
+ * Solid Glass itself is styles/solid-glass/solid-glass.css, loaded through
+ * styles/dashboard.css. It styles shadcn/ui components. The dashboard's
+ * screens still use their own components, which write their greys as
+ * Tailwind classes (`bg-gray-100`, `dark:bg-neutral-800`, ...) and draw
+ * their dialogs and menus with Radix and Headless UI. Until each screen moves
+ * to the shadcn/ui components, this file maps those greys onto Solid Glass's
+ * and gives those popups its edge finish.
  *
  * Everything here applies only under `.sidekick-glass`, which
- * lib/hooks/useSidekickGlass.ts puts on <html> while a dashboard page
- * (components/dash/MainDashLayout.tsx) or the devtool (pages/_devtool) is
+ * lib/hooks/useSidekickGlass.ts puts on <html> while a dashboard page is
  * mounted. Docs and the other pages that share globals.css are not touched.
+ * The variables it reads (`--glass-rim`, `--popover-edge`, ...) are Solid
+ * Glass's own, defined in its stylesheet.
  *
- * Solid Glass stands between flat design and liquid glass: every surface is
- * a thick pane that reads as solid from a distance, and what makes it glass
- * is at its edges (a line of light along the top, a hairline all round, a
- * shadow gathered underneath). The page and the panes are neutral grey.
- *
- * The dashboard's components write their greys as Tailwind classes
- * (`bg-gray-100`, `dark:bg-neutral-800`, ...). Tailwind reads those from
- * `--color-*` variables, so the palette is changed by redefining the
- * variables under the scope, and no component is edited.
- *
- * The variables in "Tokens" are copied from Solid Glass, src/solid-glass.css,
- * https://github.com/deeplethe/solid-glass at commit
- * 6e8903e494a15491ceda38fafea5056c95a74d44, under the licence below. The grey
- * scales, the rules under "The material" and the opaque values used for
- * reduced transparency are SidekickDB's, written to those tokens.
+ * The grey values are SidekickDB's, written to Solid Glass's palette
+ * (https://github.com/deeplethe/solid-glass at commit
+ * 6e8903e494a15491ceda38fafea5056c95a74d44, licence below).
  */
 
 /*!
@@ -48,71 +45,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
-/* ---- Tokens: the panes in daylight ---------------------------------------- */
-
-.sidekick-glass {
-  --background: oklch(0.925 0.007 265);
-  --foreground: oklch(0.16 0 0);
-
-  /* Thickness: panel < card < popover. */
-  --panel: oklch(0.975 0.004 265 / 44%);
-  --card: oklch(0.98 0.004 265 / 60%);
-  --popover: oklch(0.985 0.003 265 / 96%);
-
-  --muted-foreground: oklch(0.47 0 0);
-  --border: oklch(0.3 0.02 265 / 13%);
-  --input: oklch(0.3 0.02 265 / 15%);
-
-  /* The finish. Rim: the line of light on a pane's top edge. Inner: a faint
-     second line inside it. Edge: the hairline round the outside. Shade: the
-     shadow underneath. */
-  --glass-rim: oklch(1 0 0 / 90%);
-  --glass-inner: oklch(1 0 0 / 35%);
-  --glass-edge: oklch(0.38 0.03 265 / 10%);
-  --popover-edge: oklch(0.38 0.03 265 / 22%);
-  --popover-under: oklch(0.38 0.03 265 / 16%);
-  --glass-shade: oklch(0.3 0.06 265 / 28%);
-  --glass-contact: oklch(0.25 0.03 265 / 6%);
-  --glass-lift: oklch(0.25 0.03 265 / 14%);
-  --glass-blur: blur(26px) saturate(180%);
-
-  /* A field is a pane of clear glass to type on. */
-  --field: oklch(1 0 0 / 60%);
-  --field-rim: oklch(1 0 0);
-  --field-edge: oklch(0.3 0.02 265 / 14%);
-  --focus-line: oklch(0.2 0 0 / 50%);
-}
-
-/* ---- Tokens: Solid Glass (dark, the material as designed) ----------------- */
-
-.sidekick-glass.dark {
-  --background: oklch(0.16 0 0);
-  --foreground: oklch(0.985 0 0);
-
-  --panel: oklch(1 0 0 / 4.5%);
-  --card: oklch(0.31 0 0 / 46%);
-  --popover: oklch(0.22 0 0 / 96%);
-
-  --muted-foreground: oklch(0.72 0 0);
-  --border: oklch(1 0 0 / 11%);
-  --input: oklch(1 0 0 / 13%);
-
-  --glass-rim: oklch(1 0 0 / 16%);
-  --glass-inner: oklch(1 0 0 / 4%);
-  --glass-edge: oklch(1 0 0 / 6%);
-  --popover-edge: var(--glass-edge);
-  --popover-under: oklch(0 0 0 / 0%);
-  --glass-shade: oklch(0 0 0 / 60%);
-  --glass-contact: oklch(0 0 0 / 10%);
-  --glass-lift: oklch(0 0 0 / 22%);
-  --glass-blur: blur(26px);
-
-  --field: oklch(1 0 0 / 6%);
-  --field-rim: oklch(1 0 0 / 15%);
-  --field-edge: oklch(1 0 0 / 8%);
-  --focus-line: oklch(1 0 0 / 40%);
-}
 
 /* ---- The palette -----------------------------------------------------------
 
@@ -200,24 +132,21 @@
   --sidekick-grey-950: oklch(0.125 0 0);
 }
 
-.sidekick-glass body {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
 /* ---- The material ----------------------------------------------------------
 
    The finish is at the edge: rim, hairline, shadow. Nothing is done to a
    face. Only what floats above the page gets it here (dialogs, menus,
-   popovers, tooltips), found by the roles and attributes Radix and Headless
-   UI already put on them. Each keeps the face and the border its component
-   gave it: a component picks its text colour for its own face, so changing
-   the face from here would leave some text unreadable. The faces are opaque,
-   so there is nothing to blur yet. Panes that lie on the page need hooks in
-   the components and are not part of this file yet.
+   popovers, tooltips) when a Radix or Headless UI component draws it, found
+   by the roles and attributes those libraries put on it. Each keeps the face
+   and the border its component gave it: a component picks its text colour
+   for its own face, so changing the face from here would leave some text
+   unreadable.
 
-   The code editor's suggestion list is a listbox too, and has its own frame:
-   it is left alone. */
+   shadcn/ui's popups carry the same roles and are drawn on `.bg-popover`,
+   which Solid Glass finishes itself (with the same shadow): they are left
+   out here, or this rule would win over Solid Glass's. The code editor's
+   suggestion list is a listbox too, and has its own frame: it is left alone
+   as well. */
 
 .sidekick-glass
   :is(
@@ -225,34 +154,11 @@
     [role='menu'],
     [role='listbox']:not(.monaco-editor *),
     [data-radix-popper-content-wrapper] > *
-  ) {
+  ):not(.bg-popover) {
   box-shadow:
     inset 0 1px 0 var(--glass-rim),
     inset 0 -1px 0 var(--popover-under),
     0 0 0 1px var(--popover-edge),
     0 24px 60px -18px var(--glass-shade),
     0 6px 16px -6px var(--glass-lift);
-}
-
-/* Blur costs the browser work and puts text over whatever shows through.
-   When the system asks for less transparency, the translucent tokens are
-   opaque and the blur is none, for whatever is drawn with them; the rim, the
-   hairline and the shadow stay. Nothing in this file is translucent yet, so
-   today this changes nothing on screen. It must stay the last block: a media
-   query adds no specificity, so a token rule after it would win. */
-@media (prefers-reduced-transparency: reduce) {
-  .sidekick-glass {
-    --panel: oklch(0.975 0.004 265);
-    --card: oklch(0.98 0.004 265);
-    --popover: oklch(0.985 0.003 265);
-    --glass-blur: none;
-  }
-  /* Named again here: the dark tokens above set the blur with a more
-     specific selector than the rule before this one. */
-  .sidekick-glass.dark {
-    --panel: oklch(0.2 0 0);
-    --card: oklch(0.23 0 0);
-    --popover: oklch(0.22 0 0);
-    --glass-blur: none;
-  }
 }

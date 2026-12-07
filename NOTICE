@@ -26,8 +26,24 @@ in src/eventsource/ in the @sidekickdb/admin package, and is licensed under
 the MIT License, Copyright (c) EventSource GitHub organisation. The license
 text is in the LICENSE file in that directory.
 
-The dashboard's stylesheet client/www/styles/sidekick-glass.css contains
-variable values copied from Solid Glass
-(https://github.com/deeplethe/solid-glass), src/solid-glass.css at commit
-6e8903e494a15491ceda38fafea5056c95a74d44, licensed under the MIT License,
-Copyright (c) 2026 DeepLethe. The license text is at the top of that file.
+The dashboard contains Solid Glass (https://github.com/deeplethe/solid-glass),
+src/solid-glass.css at commit 6e8903e494a15491ceda38fafea5056c95a74d44,
+unmodified, in client/www/styles/solid-glass/ in the repository and in the
+dashboard's stylesheets. It is licensed under the MIT License, Copyright (c)
+2026 DeepLethe. The license text is in the LICENSE file in that directory.
+The grey values in client/www/styles/sidekick-glass.css are written to its
+palette.
+
+The dashboard contains component sources from shadcn/ui
+(https://github.com/shadcn-ui/ui), in client/www/components/shadcn/ui/ in
+the repository and in the dashboard's scripts. They are licensed under the
+MIT License, Copyright (c) 2023 shadcn. The license text is in the LICENSE
+file in that directory.
+
+The dashboard serves the Geist and Geist Mono fonts
+(https://github.com/vercel/geist-font), from the npm packages
+@fontsource-variable/geist and @fontsource-variable/geist-mono. They are
+Copyright 2024 The Geist Project Authors and licensed under the SIL Open Font
+License, Version 1.1. The license text is in the LICENSE file of each package.
+
+The dashboard image carries these license texts in www/licenses/.
