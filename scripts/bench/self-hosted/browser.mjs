@@ -288,7 +288,8 @@ export async function browserCheck({
 
     mark('devtool');
     await page.goto(`${dashURI}/_devtool?appId=${app.id}`);
-    await page.getByRole('button', { name: 'Explorer' }).first().waitFor();
+    // The devtool's tab bar is a tab list (Base UI tabs).
+    await page.getByRole('tab', { name: 'Explorer' }).first().waitFor();
     await page.getByText(app.namespace, { exact: true }).first().waitFor();
     for (const text of [
       "Let's log you in",
