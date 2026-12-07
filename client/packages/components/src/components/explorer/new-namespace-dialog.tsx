@@ -2,6 +2,7 @@ import React from 'react';
 import { id, SidekickReactWebDatabase } from '@sidekickdb/react';
 import { useState } from 'react';
 import { DBAttr } from '@lib/types';
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import { ActionForm } from '../ui';
 import { ActionButton, TextInput } from './controls';
 

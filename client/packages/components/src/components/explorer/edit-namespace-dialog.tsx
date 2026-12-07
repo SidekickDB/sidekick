@@ -18,6 +18,7 @@ import {
 } from '@heroicons/react/24/solid';
 import { errorToast, successToast } from '@lib/components/toast';
 import { ActionForm, cn, Content, Divider } from '@lib/components/ui';
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import {
   ActionButton,
   Button,
@@ -686,6 +687,7 @@ function IndexingJobError({
 }: {
   indexingJob?: SidekickIndexingJob | null;
   attr: SchemaAttr;
+  // SidekickDB: optional; the callers passed Headless UI's useClose(), a no-op here.
   onClose?: () => void;
 }) {
   const { history } = useExplorerState();

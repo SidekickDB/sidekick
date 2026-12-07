@@ -51,6 +51,7 @@ import { useExplorerDialog, useExplorerProps, useExplorerState } from '.';
 import { SearchInput } from './search-input';
 
 import { errorToast, successToast } from '@lib/components/toast';
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import { ActionForm, cn, Content, Fence } from '@lib/components/ui';
 import {
   ActionButton,
@@ -433,6 +434,7 @@ export const InnerExplorer: React.FC<{
             <Checkbox
               className="relative z-10 text-[#2563EB] dark:checked:border-[#2563EB] dark:checked:bg-[#2563EB]"
               checked={row.getIsSelected()}
+              // SidekickDB: the stock checkbox passes the native event.
               onChange={(checked, e) => {
                 const isShiftPressed = (e as MouseEvent).shiftKey ?? false;
 
@@ -1253,6 +1255,7 @@ export const InnerExplorer: React.FC<{
           {numItemsSelected > 0 && (
             <div className="flex items-center gap-2 pl-4">
               <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+                {/* SidekickDB: Base UI menu; items close the menu themselves. */}
                 <DropdownMenuTrigger render={<Button variant="secondary" />}>
                   <ArrowUpOnSquareIcon width={14} />
                   Export ({numItemsSelected})

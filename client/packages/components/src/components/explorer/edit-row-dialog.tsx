@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { ActionForm, CodeEditor } from '@lib/components/ui';
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import {
   ActionButton,
   Button,
@@ -277,6 +278,7 @@ function RefItemTooltip({
   );
 
   return (
+    // SidekickDB: Base UI tooltip, opened by the button.
     <Tooltip open={open}>
       <TooltipTrigger
         delay={0}
@@ -452,8 +454,9 @@ function LinkCombobox({
 
   return (
     <div className="relative mt-1 w-full">
-      {/* The list sits under the input, inside the dialog, as before: an
-          inline combobox that is always open. */}
+      {/* SidekickDB: Base UI Combobox instead of Headless UI's. The list
+          sits under the input, inside the dialog, as before: an inline
+          combobox that is always open. */}
       <Combobox
         inline
         open

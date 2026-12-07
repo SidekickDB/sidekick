@@ -1,4 +1,5 @@
 import React from 'react';
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import { Divider } from '@lib/components/ui';
 import { Button, Checkbox, Dialog, IconButton, Switch } from './controls';
 import { useColumnVisibility } from '@lib/hooks/useColumnVisibility';

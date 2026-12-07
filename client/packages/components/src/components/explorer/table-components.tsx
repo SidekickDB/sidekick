@@ -1,4 +1,5 @@
 import React from 'react';
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import { cn, Fence } from '@lib/components/ui';
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from './controls';
 import {
@@ -352,6 +353,7 @@ export const TableCell = ({ cell }: { cell: Cell<any, unknown> }) => {
   }
 
   return (
+    // SidekickDB: Base UI tooltip (delay on the trigger, render for asChild).
     <Tooltip>
       <TooltipTrigger delay={400} render={cellInner} />
       {shouldShowTooltip && !resizing && (

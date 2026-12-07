@@ -1,3 +1,4 @@
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { SearchFilter } from '@lib/hooks/explorer';
 import { SchemaAttr } from '@lib/types';
@@ -284,6 +285,7 @@ export function SearchInput({
     }
   }, [initialFilters]);
 
+  // SidekickDB: Base UI Autocomplete instead of Headless UI's Combobox.
   // An option is only the start of a filter (a field and an operator), so
   // choosing one completes the last word of the query instead of replacing
   // the query, and Tab does the same with the highlighted (or first) option.

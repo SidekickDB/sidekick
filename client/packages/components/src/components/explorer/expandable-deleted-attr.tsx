@@ -3,6 +3,7 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
 } from '@heroicons/react/24/outline';
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import { Button } from './controls';
 import {
   DBAttr,

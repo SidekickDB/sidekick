@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useExplorerDialog, useExplorerProps } from '.';
 import { SchemaNamespace } from '@lib/types';
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import { cn } from '../ui';
 import { Button, Dialog, ToggleCollection } from './controls';
 import {
