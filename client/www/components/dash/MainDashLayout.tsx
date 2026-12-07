@@ -1,6 +1,7 @@
 import { useDashFetch } from '@/lib/hooks/useDashFetch';
 import Head from 'next/head';
 import { ReactNode, useEffect, useState } from 'react';
+// SidekickDB: the Solid Glass style, see the call below.
 import { useSidekickGlass } from '@/lib/hooks/useSidekickGlass';
 import { cn, FullscreenLoading } from '../ui';
 import { FullscreenErrorMessage } from '@/pages/dash';

@@ -116,65 +116,88 @@
 
 /* ---- The palette -----------------------------------------------------------
 
-   In daylight the dashboard is written in `gray` (page `gray-100`, lines
-   `gray-200`/`gray-300`, text `gray-500` and darker) on white panes. The
-   scale becomes Solid Glass's cool grey: the page is `--background`, and each
-   step keeps its place relative to it. `slate` is used in a few places for
-   the same things and follows. */
+   The dashboard writes its greys in three of Tailwind's scales: `gray` and a
+   little `slate` in daylight, `neutral` in the dark, and each of them here
+   and there in the other theme. All three become one grey per theme, so that
+   two elements written in different scales never show as two palettes. */
 
-.sidekick-glass:not(.dark) {
-  --color-gray-50: oklch(0.962 0.004 265);
-  --color-gray-100: oklch(0.925 0.007 265);
-  --color-gray-200: oklch(0.875 0.009 265);
-  --color-gray-300: oklch(0.82 0.011 265);
-  --color-gray-400: oklch(0.68 0.012 265);
-  --color-gray-500: oklch(0.54 0.01 265);
-  --color-gray-600: oklch(0.47 0.008 265);
-  --color-gray-700: oklch(0.37 0.006 265);
-  --color-gray-800: oklch(0.26 0.004 265);
-  --color-gray-900: oklch(0.16 0 0);
-  --color-gray-950: oklch(0.12 0 0);
+.sidekick-glass {
+  --color-gray-50: var(--sidekick-grey-50);
+  --color-gray-100: var(--sidekick-grey-100);
+  --color-gray-200: var(--sidekick-grey-200);
+  --color-gray-300: var(--sidekick-grey-300);
+  --color-gray-400: var(--sidekick-grey-400);
+  --color-gray-500: var(--sidekick-grey-500);
+  --color-gray-600: var(--sidekick-grey-600);
+  --color-gray-700: var(--sidekick-grey-700);
+  --color-gray-800: var(--sidekick-grey-800);
+  --color-gray-900: var(--sidekick-grey-900);
+  --color-gray-950: var(--sidekick-grey-950);
 
-  --color-slate-50: var(--color-gray-50);
-  --color-slate-100: var(--color-gray-100);
-  --color-slate-200: var(--color-gray-200);
-  --color-slate-300: var(--color-gray-300);
-  --color-slate-400: var(--color-gray-400);
-  --color-slate-500: var(--color-gray-500);
-  --color-slate-600: var(--color-gray-600);
-  --color-slate-700: var(--color-gray-700);
-  --color-slate-800: var(--color-gray-800);
-  --color-slate-900: var(--color-gray-900);
+  --color-neutral-50: var(--sidekick-grey-50);
+  --color-neutral-100: var(--sidekick-grey-100);
+  --color-neutral-200: var(--sidekick-grey-200);
+  --color-neutral-300: var(--sidekick-grey-300);
+  --color-neutral-400: var(--sidekick-grey-400);
+  --color-neutral-500: var(--sidekick-grey-500);
+  --color-neutral-600: var(--sidekick-grey-600);
+  --color-neutral-700: var(--sidekick-grey-700);
+  --color-neutral-800: var(--sidekick-grey-800);
+  --color-neutral-900: var(--sidekick-grey-900);
+  --color-neutral-950: var(--sidekick-grey-950);
+
+  --color-slate-50: var(--sidekick-grey-50);
+  --color-slate-100: var(--sidekick-grey-100);
+  --color-slate-200: var(--sidekick-grey-200);
+  --color-slate-300: var(--sidekick-grey-300);
+  --color-slate-400: var(--sidekick-grey-400);
+  --color-slate-500: var(--sidekick-grey-500);
+  --color-slate-600: var(--sidekick-grey-600);
+  --color-slate-700: var(--sidekick-grey-700);
+  --color-slate-800: var(--sidekick-grey-800);
+  --color-slate-900: var(--sidekick-grey-900);
+  --color-slate-950: var(--sidekick-grey-950);
 }
 
-/* In the dark the dashboard is written in `neutral`: the page is
-   `neutral-900`, what lies on it `neutral-800`, lines and raised things
-   `neutral-700` and `neutral-600`, text runs from `neutral-400` up. The page
-   becomes `--background`, a surface what a card looks like lying on it, and a
-   line what Solid Glass's border (11% of white) looks like on the page. The
-   steps stay opaque: the same class is a line in one place and a menu's face
-   in another. No hue: a pane that leans blue beside a grey one reads as a
-   second palette. */
+/* In daylight the page is `gray-100`, lines are 200 and 300, text is 500 and
+   darker, and panes are white. The grey is Solid Glass's cool one: the page
+   is `--background`, and each step keeps its place relative to it. */
+
+.sidekick-glass:not(.dark) {
+  --sidekick-grey-50: oklch(0.962 0.004 265);
+  --sidekick-grey-100: oklch(0.925 0.007 265);
+  --sidekick-grey-200: oklch(0.875 0.009 265);
+  --sidekick-grey-300: oklch(0.82 0.011 265);
+  --sidekick-grey-400: oklch(0.68 0.012 265);
+  --sidekick-grey-500: oklch(0.54 0.01 265);
+  --sidekick-grey-600: oklch(0.47 0.008 265);
+  --sidekick-grey-700: oklch(0.37 0.006 265);
+  --sidekick-grey-800: oklch(0.26 0.004 265);
+  --sidekick-grey-900: oklch(0.16 0 0);
+  --sidekick-grey-950: oklch(0.12 0 0);
+}
+
+/* In the dark the page is `neutral-900`, what lies on it 800, lines and
+   raised things 700 and 600, text runs from 400 up. The page is
+   `--background`, a surface what a card looks like lying on it, and a line
+   what Solid Glass's border (11% of white) looks like on the page. The steps
+   stay opaque: the same class is a line in one place and a menu's face in
+   another. No hue: a pane that leans blue beside a grey one reads as a second
+   palette. */
 
 .sidekick-glass.dark {
-  --color-neutral-50: oklch(0.985 0 0);
-  --color-neutral-100: oklch(0.955 0 0);
-  --color-neutral-200: oklch(0.9 0 0);
-  --color-neutral-300: oklch(0.83 0 0);
-  --color-neutral-400: oklch(0.72 0 0);
-  --color-neutral-500: oklch(0.58 0 0);
-  --color-neutral-600: oklch(0.36 0 0);
-  --color-neutral-700: oklch(0.275 0 0);
-  --color-neutral-800: oklch(0.215 0 0);
-  --color-neutral-900: oklch(0.16 0 0);
-  --color-neutral-950: oklch(0.125 0 0);
-
-  --color-gray-700: oklch(0.275 0 0);
-  --color-gray-800: oklch(0.215 0 0);
-  --color-gray-900: oklch(0.16 0 0);
-  --color-gray-950: oklch(0.125 0 0);
-
-  --color-slate-800: oklch(0.215 0 0);
+  --sidekick-grey-50: oklch(0.985 0 0);
+  --sidekick-grey-100: oklch(0.955 0 0);
+  --sidekick-grey-200: oklch(0.9 0 0);
+  --sidekick-grey-300: oklch(0.83 0 0);
+  --sidekick-grey-400: oklch(0.72 0 0);
+  --sidekick-grey-500: oklch(0.58 0 0);
+  /* Used for text as well as for lines: it stays where Tailwind had it. */
+  --sidekick-grey-600: oklch(0.44 0 0);
+  --sidekick-grey-700: oklch(0.275 0 0);
+  --sidekick-grey-800: oklch(0.215 0 0);
+  --sidekick-grey-900: oklch(0.16 0 0);
+  --sidekick-grey-950: oklch(0.125 0 0);
 }
 
 .sidekick-glass body {

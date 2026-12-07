@@ -2970,9 +2970,9 @@ in SidekickDB's own files, and the inherited ones get one line each.
   own) directly after Tailwind. Every rule in that file is under
   `.sidekick-glass`, so the docs and the other pages that share `globals.css`
   do not change (`client/www/__tests__/sidekick-glass.test.ts`). It redefines
-  Tailwind's `--color-gray-*`, `--color-neutral-*` and `--color-slate-*` under
-  the scope, so the components' own colour classes take Solid Glass's greys
-  with no edit to them, and gives dialogs, menus and popovers the edge finish
+  Tailwind's `--color-gray-*`, `--color-neutral-*` and `--color-slate-*` (50
+  to 950) under the scope as one grey scale per theme, so the components' own
+  colour classes take Solid Glass's greys with no edit to them, and gives dialogs, menus and popovers the edge finish
   (shadows only: their faces and borders stay the components' own) through
   the roles and attributes Radix and Headless UI already set. Its
   token values are copied from Solid Glass (`./NOTICE` names the copy).

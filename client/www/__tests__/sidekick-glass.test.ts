@@ -117,3 +117,29 @@ test('globals.css imports it, and the hook adds and removes the class', () => {
   expect(hook).toContain("classList.add('sidekick-glass')");
   expect(hook).toContain("classList.remove('sidekick-glass')");
 });
+
+test('the dashboard layout and the devtool call the hook', () => {
+  for (const file of [
+    'components/dash/MainDashLayout.tsx',
+    'pages/_devtool/index.tsx',
+  ]) {
+    const text = fs.readFileSync(path.join(www, file), 'utf8');
+    expect(text, file).toMatch(/^\s*useSidekickGlass\(\);$/m);
+  }
+});
+
+// Two elements written in different grey scales must not show two greys.
+test('gray, neutral and slate are one scale, in both themes', () => {
+  const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+  for (const step of steps) {
+    for (const name of ['gray', 'neutral', 'slate']) {
+      expect(css).toContain(
+        `--color-${name}-${step}: var(--sidekick-grey-${step});`,
+      );
+    }
+    const defined = css.match(
+      new RegExp(`--sidekick-grey-${step}: oklch\\(`, 'g'),
+    );
+    expect(defined, `grey ${step}`).toHaveLength(2);
+  }
+});
