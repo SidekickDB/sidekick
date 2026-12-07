@@ -116,6 +116,12 @@ export {
   ItemSeparator,
   ItemTitle,
 } from '@/components/shadcn/ui/item';
+export {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '@/components/shadcn/ui/input-group';
 
 // Not moved yet.
 export { ProgressButton } from '@/components/ui';
