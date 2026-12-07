@@ -20,8 +20,12 @@ export default {
     "their controls from @/components/dash/ui, not @/components/ui or ../ui: keep that, point new upstream imports " +
     "there too (except components/dash/BackupDownloadDialog.tsx, which _app.tsx mounts on every page), and add a " +
     "control or prop upstream starts using to components/dash/ui/ instead of changing components/ui.tsx. " +
-    "Backups.tsx, ProfilePanel.tsx, Webhooks.tsx, org-management/Members.tsx and org-management/MemberMenu.tsx " +
+    "Backups.tsx, Webhooks.tsx, org-management/Members.tsx and org-management/MemberMenu.tsx " +
     "(under client/www/components/dash) import their Radix tooltips and menus from components/dash/ui/legacy.ts: keep " +
     "that until each moves to the stock parts, then delete legacy.ts; keep sm:max-w-[400px] on MemberMenu's Change Role dialog. " +
-    "useDarkMode lives in components/dash/darkMode.ts (DarkModeToggle.tsx re-exports it): port upstream changes to it there.",
+    "useDarkMode lives in components/dash/darkMode.ts (DarkModeToggle.tsx re-exports it): port upstream changes to it there. " +
+    "The dashboard frame (components/dash/Auth.tsx, MainDashLayout.tsx, ProfilePanel.tsx, TopBar.tsx, the frame and app " +
+    "picker in pages/dash/index.tsx, pages/_devtool/index.tsx and the two OAuth pages) is on the stock sidebar, popover, " +
+    "combobox and card: port upstream changes there by hand, and keep the cleanup in MainDashLayout.tsx that removes the " +
+    "dark class from <html> on unmount.",
 };
