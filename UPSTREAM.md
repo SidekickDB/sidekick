@@ -3010,8 +3010,6 @@ sources and the Geist fonts.
   ^4.7.0 (the first release whose peer range has React 19), and
   `react-copy-to-clipboard` with its types removed (its peer range ends at
   React 18).
-- `client/packages/components/package.json`: `"sideEffects": ["*.css"]`,
-  so bundlers drop the modules an app does not use (see `vite.config.ts`).
 - `client/packages/components/src/components/explorer/edit-namespace-dialog.tsx`:
   `React.JSX.Element` for `JSX.Element`; React 19's types have no global `JSX`
   namespace.
@@ -3225,6 +3223,8 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   `react-dom` peers `^19.0.0` (the components take `ref` as a prop). The same
   versions as `client/www`, so pnpm keeps one copy. The other lines keep
   upstream's order.
+- `client/packages/components/package.json`: `"sideEffects": ["*.css"]`,
+  so bundlers drop the modules an app does not use (see `vite.config.ts`).
 - `client/packages/components/src/components/StyleMe.tsx`: takes `darkMode`
   as a prop instead of reading the Explorer's context, so it also works
   outside an Explorer; loads the stylesheet with `import('../style.css?inline')`
