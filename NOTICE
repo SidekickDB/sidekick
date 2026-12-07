@@ -25,3 +25,9 @@ which adds a "messageEvent" option, with one type taken from eventsource
 in src/eventsource/ in the @sidekickdb/admin package, and is licensed under
 the MIT License, Copyright (c) EventSource GitHub organisation. The license
 text is in the LICENSE file in that directory.
+
+The dashboard's stylesheet client/www/styles/sidekick-glass.css contains
+variable values copied from Solid Glass
+(https://github.com/deeplethe/solid-glass), src/solid-glass.css at commit
+6e8903e494a15491ceda38fafea5056c95a74d44, licensed under the MIT License,
+Copyright (c) 2026 DeepLethe. The license text is at the top of that file.

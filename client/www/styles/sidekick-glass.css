@@ -1,0 +1,231 @@
+/*
+ * SidekickDB: the dashboard in the Solid Glass style.
+ *
+ * Everything here applies only under `.sidekick-glass`, which
+ * components/dash/MainDashLayout.tsx puts on <html> while a dashboard page is
+ * mounted. Docs and the other pages that share globals.css are not touched.
+ *
+ * Solid Glass stands between flat design and liquid glass: every surface is
+ * a thick pane that reads as solid from a distance, and what makes it glass
+ * is at its edges (a line of light along the top, a hairline all round, a
+ * shadow gathered underneath). The page and the panes are neutral grey.
+ *
+ * The dashboard's components write their greys as Tailwind classes
+ * (`bg-gray-100`, `dark:bg-neutral-800`, ...). Tailwind reads those from
+ * `--color-*` variables, so the palette is changed by redefining the
+ * variables under the scope, and no component is edited.
+ *
+ * The variables in "Tokens" are copied from Solid Glass, src/solid-glass.css,
+ * https://github.com/deeplethe/solid-glass at commit
+ * 6e8903e494a15491ceda38fafea5056c95a74d44. The grey scales and the rules
+ * under "The material" are SidekickDB's, written to those tokens.
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 DeepLethe
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+/* ---- Tokens: the panes in daylight ---------------------------------------- */
+
+.sidekick-glass {
+  --background: oklch(0.925 0.007 265);
+  --foreground: oklch(0.16 0 0);
+
+  /* Thickness: panel < card < popover. */
+  --panel: oklch(0.975 0.004 265 / 44%);
+  --card: oklch(0.98 0.004 265 / 60%);
+  --popover: oklch(0.985 0.003 265 / 96%);
+
+  --muted-foreground: oklch(0.47 0 0);
+  --border: oklch(0.3 0.02 265 / 13%);
+  --input: oklch(0.3 0.02 265 / 15%);
+
+  /* The finish. Rim: the line of light on a pane's top edge. Inner: a faint
+     second line inside it. Edge: the hairline round the outside. Shade: the
+     shadow underneath. */
+  --glass-rim: oklch(1 0 0 / 90%);
+  --glass-inner: oklch(1 0 0 / 35%);
+  --glass-edge: oklch(0.38 0.03 265 / 10%);
+  --popover-edge: oklch(0.38 0.03 265 / 22%);
+  --popover-under: oklch(0.38 0.03 265 / 16%);
+  --glass-shade: oklch(0.3 0.06 265 / 28%);
+  --glass-contact: oklch(0.25 0.03 265 / 6%);
+  --glass-lift: oklch(0.25 0.03 265 / 14%);
+  --glass-blur: blur(26px) saturate(180%);
+
+  /* A field is a pane of clear glass to type on. */
+  --field: oklch(1 0 0 / 60%);
+  --field-rim: oklch(1 0 0);
+  --field-edge: oklch(0.3 0.02 265 / 14%);
+  --focus-line: oklch(0.2 0 0 / 50%);
+}
+
+/* ---- Tokens: Solid Glass (dark, the material as designed) ----------------- */
+
+.sidekick-glass.dark {
+  --background: oklch(0.16 0 0);
+  --foreground: oklch(0.985 0 0);
+
+  --panel: oklch(1 0 0 / 4.5%);
+  --card: oklch(0.31 0 0 / 46%);
+  --popover: oklch(0.22 0 0 / 96%);
+
+  --muted-foreground: oklch(0.72 0 0);
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 13%);
+
+  --glass-rim: oklch(1 0 0 / 16%);
+  --glass-inner: oklch(1 0 0 / 4%);
+  --glass-edge: oklch(1 0 0 / 6%);
+  --popover-edge: var(--glass-edge);
+  --popover-under: oklch(0 0 0 / 0%);
+  --glass-shade: oklch(0 0 0 / 60%);
+  --glass-contact: oklch(0 0 0 / 10%);
+  --glass-lift: oklch(0 0 0 / 22%);
+  --glass-blur: blur(26px);
+
+  --field: oklch(1 0 0 / 6%);
+  --field-rim: oklch(1 0 0 / 15%);
+  --field-edge: oklch(1 0 0 / 8%);
+  --focus-line: oklch(1 0 0 / 40%);
+}
+
+/* ---- The palette -----------------------------------------------------------
+
+   In daylight the dashboard is written in `gray` (page `gray-100`, lines
+   `gray-200`/`gray-300`, text `gray-500` and darker) on white panes. The
+   scale becomes Solid Glass's cool grey: the page is `--background`, and each
+   step keeps its place relative to it. `slate` is used in a few places for
+   the same things and follows. */
+
+.sidekick-glass:not(.dark) {
+  --color-gray-50: oklch(0.962 0.004 265);
+  --color-gray-100: oklch(0.925 0.007 265);
+  --color-gray-200: oklch(0.875 0.009 265);
+  --color-gray-300: oklch(0.82 0.011 265);
+  --color-gray-400: oklch(0.68 0.012 265);
+  --color-gray-500: oklch(0.54 0.01 265);
+  --color-gray-600: oklch(0.47 0.008 265);
+  --color-gray-700: oklch(0.37 0.006 265);
+  --color-gray-800: oklch(0.26 0.004 265);
+  --color-gray-900: oklch(0.16 0 0);
+  --color-gray-950: oklch(0.12 0 0);
+
+  --color-slate-50: var(--color-gray-50);
+  --color-slate-100: var(--color-gray-100);
+  --color-slate-200: var(--color-gray-200);
+  --color-slate-300: var(--color-gray-300);
+  --color-slate-400: var(--color-gray-400);
+  --color-slate-500: var(--color-gray-500);
+  --color-slate-600: var(--color-gray-600);
+  --color-slate-700: var(--color-gray-700);
+  --color-slate-800: var(--color-gray-800);
+  --color-slate-900: var(--color-gray-900);
+}
+
+/* In the dark the dashboard is written in `neutral`: the page is
+   `neutral-900`, what lies on it `neutral-800`, lines and raised things
+   `neutral-700` and `neutral-600`, text runs from `neutral-400` up. The page
+   becomes `--background`, a surface what a card looks like lying on it, and a
+   line what Solid Glass's border (11% of white) looks like on the page. The
+   steps stay opaque: the same class is a line in one place and a menu's face
+   in another. No hue: a pane that leans blue beside a grey one reads as a
+   second palette. */
+
+.sidekick-glass.dark {
+  --color-neutral-50: oklch(0.985 0 0);
+  --color-neutral-100: oklch(0.955 0 0);
+  --color-neutral-200: oklch(0.9 0 0);
+  --color-neutral-300: oklch(0.83 0 0);
+  --color-neutral-400: oklch(0.72 0 0);
+  --color-neutral-500: oklch(0.58 0 0);
+  --color-neutral-600: oklch(0.36 0 0);
+  --color-neutral-700: oklch(0.275 0 0);
+  --color-neutral-800: oklch(0.215 0 0);
+  --color-neutral-900: oklch(0.16 0 0);
+  --color-neutral-950: oklch(0.125 0 0);
+
+  --color-gray-700: oklch(0.275 0 0);
+  --color-gray-800: oklch(0.215 0 0);
+  --color-gray-900: oklch(0.16 0 0);
+  --color-gray-950: oklch(0.125 0 0);
+
+  --color-slate-800: oklch(0.215 0 0);
+}
+
+.sidekick-glass body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- The material ----------------------------------------------------------
+
+   The finish is at the edge: rim, hairline, shadow. Nothing is done to a
+   face. Only what floats above the page gets it here (dialogs, menus,
+   popovers, tooltips), found by the roles and attributes Radix and Headless
+   UI already put on them. Panes that lie on the page need hooks in the
+   components and are not part of this file yet. */
+
+.sidekick-glass
+  :is(
+    [role='dialog'],
+    [role='menu'],
+    [role='listbox'],
+    [data-radix-popper-content-wrapper] > *
+  ) {
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 -1px 0 var(--popover-under),
+    0 0 0 1px var(--popover-edge),
+    0 24px 60px -18px var(--glass-shade),
+    0 6px 16px -6px var(--glass-lift);
+}
+
+/* A menu or a popover is the thickest pane: nearly opaque, and what little
+   shows through is blurred. A dialog keeps the face its component gave it. */
+.sidekick-glass
+  :is(
+    [role='menu'],
+    [role='listbox'],
+    [data-radix-popper-content-wrapper] > *
+  ) {
+  border-color: transparent;
+  background-color: var(--popover);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Blur costs the browser work and puts text over whatever shows through.
+   When the system asks for less transparency, the panes are opaque and the
+   blur is gone; the rim, the hairline and the shadow stay. */
+@media (prefers-reduced-transparency: reduce) {
+  .sidekick-glass {
+    --panel: oklch(0.975 0.004 265);
+    --card: oklch(0.98 0.004 265);
+    --popover: oklch(0.985 0.003 265);
+    --glass-blur: none;
+  }
+  .sidekick-glass.dark {
+    --panel: oklch(0.2 0 0);
+    --card: oklch(0.23 0 0);
+    --popover: oklch(0.22 0 0);
+  }
+}

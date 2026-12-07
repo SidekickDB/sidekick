@@ -2952,6 +2952,36 @@ coupon id, a publishable key or a config key for a Stripe secret, replace it
 with a setting; `check.mjs` reports the first three. If upstream adds a
 webhook event, add a test for it to `billing_test.clj`.
 
+### Dashboard style: Solid Glass
+
+The dashboard is restyled toward [Solid Glass](https://github.com/deeplethe/solid-glass)
+(MIT), the look only: the library's stack (shadcn/ui on Base UI, React 19) is
+not adopted and the dashboard's components are not rewritten. The style lives
+in SidekickDB's own files, and the inherited ones get one line each.
+
+- `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
+  (`client/www/lib/hooks/useSidekickGlass.ts`, SidekickDB's own), which puts
+  the class `sidekick-glass` on `<html>` while a dashboard page is mounted and
+  removes it on unmount. On `<html>`, not on the layout's element, because
+  dialogs and menus render into `<body>`.
+- `client/www/pages/_devtool/index.tsx`: the same call. The devtool does not
+  mount `MainDashLayout`.
+- `client/www/styles/globals.css`: imports `./sidekick-glass.css` (SidekickDB's
+  own) directly after Tailwind. Every rule in that file is under
+  `.sidekick-glass`, so the docs and the other pages that share `globals.css`
+  do not change (`client/www/__tests__/sidekick-glass.test.ts`). It redefines
+  Tailwind's `--color-gray-*`, `--color-neutral-*` and `--color-slate-*` under
+  the scope, so the components' own colour classes take Solid Glass's greys
+  with no edit to them, and gives dialogs, menus and popovers the edge finish
+  through the roles and attributes Radix and Headless UI already set. Its
+  token values are copied from Solid Glass (`./NOTICE` names the copy).
+
+**Resolving:** keep the import line and the two hook calls, and take
+upstream's other changes in those three files. If upstream starts using a grey
+scale the stylesheet does not redefine (`zinc`, `stone`), add it there. If
+upstream moves the dashboard to CSS variables of its own, map those in the
+stylesheet instead of the Tailwind scales.
+
 ### Upstream sync tooling
 
 `UPSTREAM.md` and `scripts/upstream/`. Upstream has neither, so they never
