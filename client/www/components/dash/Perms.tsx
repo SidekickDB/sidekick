@@ -207,7 +207,7 @@ export function Perms({
           <SelectItem value="current">latest</SelectItem>
           <SelectSeparator />
           <SelectGroup>
-            <SelectLabel className="text-xs text-gray-400">Changes</SelectLabel>
+            <SelectLabel>Changes</SelectLabel>
             {sortedVersions.map((v, i) => (
               <SelectItem key={v.version} value={String(v.version)}>
                 v{v.version}
@@ -269,9 +269,9 @@ export function Perms({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-      <div className="flex min-h-0 min-w-[260px] flex-col gap-4 border-r p-4 text-sm md:basis-96 md:text-base dark:border-r-neutral-700">
+      <div className="border-border flex min-h-0 min-w-[260px] flex-col gap-4 border-r p-4 text-sm md:basis-96 md:text-base">
         <SectionHeading>Permissions</SectionHeading>
-        <Content className="dark:text-neutral-300">
+        <Content className="text-muted-foreground">
           <p>
             Ready to share your app with the world? You likely need to add some
             permissions. You can define them here
@@ -290,11 +290,11 @@ export function Perms({
           Learn how to use CEL expressions to secure your app
         </HomeButton>
       </div>
-      <div className="flex w-full flex-1 flex-col justify-start dark:bg-neutral-800">
+      <div className="flex w-full flex-1 flex-col justify-start">
         {errorRes && (
-          <div className="bg-red-100 p-4 text-sm">
+          <div className="bg-destructive/10 p-4 text-sm">
             <div className="max-w-sm">
-              <h4 className="font-bold text-red-700">
+              <h4 className="text-destructive font-bold">
                 There was an error in {errorRes?.in?.join('->') || 'the rules'}
               </h4>
               <pre className="whitespace-pre-wrap">{errorRes.message}</pre>
@@ -342,8 +342,8 @@ export function Perms({
             />
           </>
         ) : historyUnavailable ? (
-          <div className="flex h-full min-h-0 flex-col bg-gray-50 dark:bg-[#252525]">
-            <div className="flex items-center justify-between gap-4 border-b px-4 py-2 dark:border-b-neutral-700">
+          <div className="bg-muted flex h-full min-h-0 flex-col">
+            <div className="border-border flex items-center justify-between gap-4 border-b px-4 py-2">
               <div className="font-mono">{editorLabel}</div>
               <Button
                 variant="secondary"
@@ -353,7 +353,7 @@ export function Perms({
                 Close
               </Button>
             </div>
-            <div className="flex flex-1 items-center justify-center text-sm text-gray-500 dark:text-neutral-400">
+            <div className="text-muted-foreground flex flex-1 items-center justify-center text-sm">
               Version history unavailable for this selection.
             </div>
           </div>
@@ -383,19 +383,17 @@ export function Perms({
         onClose={restoreDialog.onClose}
       >
         <div className="flex flex-col gap-4">
-          <h3 className="text-lg font-semibold dark:text-neutral-100">
-            Restore permissions
-          </h3>
-          <p className="text-sm text-gray-600 dark:text-neutral-300">
+          <h3 className="text-lg font-semibold">Restore permissions</h3>
+          <p className="text-muted-foreground text-sm">
             This will replace your latest permissions with the selected version.
             Review the changes below.
           </p>
-          <div className="h-[70vh] rounded border dark:border-neutral-700">
+          <div className="border-border h-[70vh] overflow-hidden rounded-lg border">
             <JSONDiffEditor
               darkMode={darkMode}
               {...stringifyForDiff(app.rules, restoreTarget)}
               label={
-                <span className="text-xs text-gray-500 dark:text-neutral-400">
+                <span className="text-muted-foreground text-xs">
                   latest → restored
                 </span>
               }
