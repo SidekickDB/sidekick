@@ -542,7 +542,8 @@ function Client({ client }: { client: OAuthAppClient }) {
   return (
     <div className="group/delete-parent relative flex flex-col gap-4">
       <Button
-        className="absolute top-0 right-0 hidden group-hover/delete-parent:block"
+        // SidekickDB: the button lays out as a flex box.
+        className="absolute top-0 right-0 hidden group-hover/delete-parent:inline-flex"
         variant="destructive"
         size="mini"
         onClick={() => setShowDeleteClientDialog(true)}
@@ -1029,7 +1030,8 @@ function App({ app }: { app: OAuthApp }) {
       <div className="relative flex max-w-md flex-col gap-4">
         <div className="group/delete-parent flex flex-col gap-4">
           <Button
-            className="absolute top-0 right-0 hidden group-hover/delete-parent:block"
+            // SidekickDB: the button lays out as a flex box.
+            className="absolute top-0 right-0 hidden group-hover/delete-parent:inline-flex"
             variant="destructive"
             size="mini"
             onClick={() => setShowDeleteAppDialog(true)}
