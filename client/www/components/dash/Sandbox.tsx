@@ -1009,7 +1009,7 @@ export function Sandbox({
                                 {Boolean(cr.check) ? (
                                   <Badge
                                     variant="outline"
-                                    className="font-bold text-emerald-600 dark:text-emerald-400"
+                                    className="font-bold text-emerald-700 dark:text-emerald-400"
                                   >
                                     Pass
                                   </Badge>
@@ -1057,7 +1057,7 @@ export function Sandbox({
                         <p className="bg-background rounded-sm border border-emerald-200 px-1 py-1 dark:border-emerald-600">
                           <Badge
                             variant="outline"
-                            className="font-bold text-emerald-600 dark:text-emerald-400"
+                            className="font-bold text-emerald-700 dark:text-emerald-400"
                           >
                             Success
                           </Badge>{' '}
@@ -1076,7 +1076,7 @@ export function Sandbox({
                         <p className="bg-background rounded-sm border border-amber-200 px-1 py-1 dark:border-amber-600">
                           <Badge
                             variant="outline"
-                            className="font-bold text-amber-600 dark:text-amber-400"
+                            className="font-bold text-amber-700 dark:text-amber-400"
                           >
                             Dry run
                           </Badge>{' '}
@@ -1102,7 +1102,7 @@ export function Sandbox({
                             {cr['check-pass?'] ? (
                               <Badge
                                 variant="outline"
-                                className="font-bold text-emerald-600 dark:text-emerald-400"
+                                className="font-bold text-emerald-700 dark:text-emerald-400"
                               >
                                 Pass
                               </Badge>
