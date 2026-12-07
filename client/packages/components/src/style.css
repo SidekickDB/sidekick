@@ -1,43 +1,22 @@
+/*! Solid Glass (https://github.com/deeplethe/solid-glass), MIT License, Copyright (c) 2026 DeepLethe. Component styles from shadcn/ui (https://github.com/shadcn-ui/ui), MIT License, Copyright (c) 2023 shadcn. */
+
+/*
+ * SidekickDB: the components' stylesheet is Solid Glass, as the dashboard's
+ * (client/www/styles/dashboard.css). styles/solid-glass/solid-glass.css is
+ * the registry file, unmodified (src/__tests__/solid-glass.test.ts checks
+ * it); its licence is beside it. Its dark variant is the one in use, and
+ * its own `* { border-color }` rule sets the default border colour. Fonts
+ * are the host page's: an @font-face inside a shadow root is ignored.
+ *
+ * Inside StyleMe's shadow root, the `:root`, `html` and `body` rules match
+ * nothing; shadow-host.mjs (in the Vite config) makes them match `:host` too.
+ */
 @import 'tailwindcss';
-
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import './styles/solid-glass/solid-glass.css';
+/* The Explorer's own controls and bare fields still need its faces. */
 @plugin '@tailwindcss/forms';
-
-@layer base {
-  @font-face {
-    font-family: 'Switzer';
-    font-weight: normal;
-    font-style: normal;
-    font-stretch: normal;
-    src: url('/fonts/Switzer-Variable.woff2') format('woff2');
-    font-display: swap;
-  }
-}
-
-@theme {
-  --default-font-family: 'Switzer', var(--font-switzer), 'Georgia';
-  --default-mono-font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
-    'Courier New', monospace;
-  --font-mono: var(--default-mono-font-family);
-}
-
-@custom-variant dark (&:where(.dark, .dark *));
-
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: oklch(92.8% 0.006 264.531);
-  }
-}
-
-html {
-  --default-mono-font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
-    'Courier New', monospace;
-}
 
 /* Mirrored in www/styles/globals.css for the dashboard's non-shadow-DOM mount. */
 @keyframes filter-shadow-r-fade {
