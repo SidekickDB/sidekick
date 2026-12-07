@@ -259,7 +259,8 @@ function getEffectiveRefLinkCount(
   return existingCount + newLinkCount;
 }
 
-function RefItemTooltip({
+// SidekickDB: exported for the components harness (app/explorer-parts.tsx).
+export function RefItemTooltip({
   db,
   namespace,
   item,
@@ -378,7 +379,8 @@ function LinkComboboxItem({
   );
 }
 
-function LinkCombobox({
+// SidekickDB: exported for the components harness (app/explorer-parts.tsx).
+export function LinkCombobox({
   db,
   namespace,
   onLinkRef,
@@ -480,6 +482,13 @@ function LinkCombobox({
         <ComboboxInput
           autoFocus={true}
           showTrigger={false}
+          // The first Escape closes the search, not the dialog around it.
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              onClose();
+            }
+          }}
           className="w-full"
           placeholder={`Search ${namespace.name}...`}
         />

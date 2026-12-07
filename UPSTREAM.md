@@ -3188,7 +3188,9 @@ configuration for the package, on the `@lib/` alias, written by hand like
 `client/www`'s); the tests in `src/__tests__/`; and a page with no backend,
 `harness.html` with `app/harness.tsx` and `app/HarnessPanel.tsx`, which
 `pnpm dev:demo` serves at `/harness.html?dom=shadow&theme=dark` (or
-`dom=light`, `theme=light`).
+`dom=light`, `theme=light`), and `app/explorer-parts.tsx`, the Explorer's
+link search and row tooltip on a stand-in database, at
+`/harness.html?parts=explorer`.
 
 The six components that portal (combobox, dialog, dropdown-menu, popover,
 select, tooltip) take `container={usePortalContainer()}`: inside `StyleMe`'s
@@ -3241,10 +3243,12 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   in `edit-row-dialog.tsx` is Base UI's `Combobox` (`inline`, `open`) and the
   filter field in `search-input.tsx` Base UI's `Autocomplete`, both instead
   of Headless UI's `Combobox`; raw buttons, inputs and the textarea are the
-  stock ones; `edit-namespace-dialog.tsx` drops Headless UI's `useClose()`
-  (a no-op outside a Headless UI dialog), so `IndexingJobError`'s `onClose`
-  is optional. `query-inspector.tsx`, which nothing imported, is deleted
-  (the dashboard has its own `client/www/components/dash/explorer/QueryInspector.tsx`).
+  stock ones; `edit-row-dialog.tsx` exports `LinkCombobox` and
+  `RefItemTooltip` for the harness; `edit-namespace-dialog.tsx` drops
+  Headless UI's `useClose()` (a no-op outside a Headless UI dialog), so
+  `IndexingJobError`'s `onClose` is optional. `query-inspector.tsx`, which
+  nothing imported, is deleted (the dashboard has its own
+  `client/www/components/dash/explorer/QueryInspector.tsx`).
 - `client/packages/components/src/components/explorer/index.tsx`: renders
   `<StyleMe darkMode={props.darkMode}>` around its content when
   `useShadowDOM` is on, instead of choosing between `StyleMe` and a fragment.

@@ -300,6 +300,9 @@ export function SearchInput({
           completeQuery(value);
           return;
         }
+        // Escape with the list closed would clear the field (and the
+        // filter); it did not before.
+        if (details.reason === 'escape-key') return;
         setQuery(value);
         searchDebounce(value);
       }}
