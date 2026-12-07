@@ -3014,9 +3014,10 @@ sources and the Geist fonts.
 
 - `client/packages/components/package.json`: `react`, `react-dom`,
   `@types/react` and `@types/react-dom` 19 in devDependencies (the peer range
-  stays `^18.3.1 || ^19.0.0`), `@monaco-editor/react` ^4.7.0 (the first release
-  whose peer range has React 19), and `react-copy-to-clipboard` with its types
-  removed (its peer range ends at React 18).
+  is in "Components package style: Solid Glass"), `@monaco-editor/react`
+  ^4.7.0 (the first release whose peer range has React 19), and
+  `react-copy-to-clipboard` with its types removed (its peer range ends at
+  React 18).
 - `client/packages/components/src/components/explorer/edit-namespace-dialog.tsx`:
   `React.JSX.Element` for `JSX.Element`; React 19's types have no global `JSX`
   namespace.
@@ -3222,6 +3223,100 @@ is on React 18. Regenerate the lockfile, do not merge it by hand. If upstream
 starts using a grey scale the stylesheet does not redefine (`zinc`, `stone`),
 add it there. If upstream moves the dashboard to CSS variables of its own,
 map those in the stylesheet instead of the Tailwind scales.
+
+### Components package style: Solid Glass
+
+The components package (`@sidekickdb/components`, `client/packages/components`)
+moves to the dashboard's style: its stylesheet is Solid Glass, and it carries
+the stock shadcn/ui Base UI components, so the Explorer can move onto them in
+later steps. The Explorer's own files and the Radix and Headless UI controls in
+`src/components/ui.tsx` and `select.tsx` are unchanged so far: the docs, the
+landing pages and the rest of `client/www` keep using those exports.
+
+SidekickDB's own files, which upstream does not have:
+`src/styles/solid-glass/` (Solid Glass's `solid-glass.css` at commit
+6e8903e494a15491ceda38fafea5056c95a74d44, unmodified, and its LICENSE);
+`src/components/shadcn/ui/` (the dashboard's copies of button, badge,
+checkbox, dialog, dropdown-menu, input, label, popover, select, switch,
+textarea and tooltip, with sibling imports made relative, plus combobox,
+input-group, toggle and toggle-group from the shadcn/ui registry's base-nova
+style, and shadcn's LICENSE); `src/components/shadow-root.ts` (the
+shadow-root context, moved out of `StyleMe.tsx`, with `usePortalContainer()`);
+`shadow-host.mjs` (a PostCSS plugin); `components.json` (the shadcn CLI's
+configuration for the package, on the `@lib/` alias, written by hand like
+`client/www`'s); the tests in `src/__tests__/`; and a page with no backend,
+`harness.html` with `app/harness.tsx` and `app/HarnessPanel.tsx`, which
+`pnpm dev:demo` serves at `/harness.html?dom=shadow&theme=dark` (or
+`dom=light`, `theme=light`).
+
+The six components that portal (combobox, dialog, dropdown-menu, popover,
+select, tooltip) take `container={usePortalContainer()}`: inside `StyleMe`'s
+shadow root that is the container div, which carries the `dark` class, and
+outside it is `undefined` (the body). Base UI reads an explicit `null` as "no
+container yet" and renders no popup. `src/__tests__/solid-glass.test.ts`
+checks the sha256 of `solid-glass.css`, that it and its LICENSE are byte for
+byte `client/www`'s, and that each component `client/www` also has is its
+copy apart from the relative imports and the portal line.
+
+Inside a shadow root, Solid Glass's `:root`, `html` and `body` rules match
+nothing, and Chrome ignores `@property`, so Tailwind's borders, shadows and
+rings resolved to nothing there (also with upstream's stylesheet).
+`shadow-host.mjs` runs on the compiled CSS: it adds `:host` to rules whose
+selector list has `:root` or `html`, adds `[data-sidekick-body]` (StyleMe's
+container div, which carries the `dark` class) to rules for `body`, so the
+page background and text colour follow the theme and the host element paints
+nothing, and drops the `@supports` around Tailwind's `@layer properties`
+fallback so its initial values always apply.
+`src/__tests__/shadow-host.test.ts` runs it through the package's Vite
+config. The package ships no fonts (an `@font-face` in a shadow root is
+ignored); Solid Glass names Geist and falls back to system fonts.
+
+- `./NOTICE`: the Solid Glass and shadcn/ui entries also name the package's
+  copies, which the release puts in the `@sidekickdb/components` tarball.
+- `client/packages/components/package.json`: `@base-ui/react`, `cn` and
+  `class-variance-authority` added, `@radix-ui/react-collapsible` and `motion`
+  removed (nothing imports them), `shadcn` 4.24.1 and `tw-animate-css` in
+  devDependencies (only the build reads them), and the `react` and
+  `react-dom` peers `^19.0.0` (the components take `ref` as a prop). The same
+  versions as `client/www`, so pnpm keeps one copy. The other lines keep
+  upstream's order.
+- `client/packages/components/src/components/StyleMe.tsx`: takes `darkMode`
+  as a prop instead of reading the Explorer's context, so it also works
+  outside an Explorer; loads the stylesheet with `import('../style.css?inline')`
+  when it makes the shadow root, so the stylesheet is its own chunk and pages
+  that never use shadow DOM (the dashboard) do not load it (if the chunk
+  fails to load, it logs the error and renders the content unstyled); marks
+  its container div `data-sidekick-body`; and re-exports the hooks from
+  `shadow-root.ts`.
+- `client/packages/components/src/components/explorer/index.tsx`: renders
+  `<StyleMe darkMode={props.darkMode}>` around its content when
+  `useShadowDOM` is on, instead of choosing between `StyleMe` and a fragment.
+- `client/packages/components/src/style.css`: Tailwind, `tw-animate-css`,
+  `shadcn/tailwind.css`, Solid Glass and the forms plugin (the old controls
+  and bare fields need it), with a `/*!` licence banner. The Switzer
+  `@font-face` (its URL never resolved for npm users), the mono font theme
+  (it overrode Solid Glass's `--font-mono`), the package's own dark variant
+  (Solid Glass has one) and the `border-color` compatibility rule (it
+  overrode Solid Glass's border colour) are removed; the `filter-shadow`
+  utilities stay.
+- `client/packages/components/tsconfig.json`: `jsx` is `react-jsx`, the
+  runtime the build uses; the shadcn/ui components do not import React.
+- `client/packages/components/vite.config.ts`: the `shadowHost()` plugin in
+  `css.postcss.plugins`, which applies to `dist/style.css` and to the
+  stylesheet `StyleMe` puts in the shadow root.
+- `client/pnpm-lock.yaml`: regenerated by `pnpm install` for the dependency
+  changes. pnpm also deduplicated `browserslist`, `postcss-selector-parser`
+  and the `postcss` of `postcss-values-parser`.
+
+**Resolving:** keep SidekickDB's `src/style.css` and take upstream's new
+utilities into it. Keep the plugin line in `vite.config.ts`, `react-jsx` in
+`tsconfig.json`, StyleMe's `darkMode` prop and lazy import, and the
+`StyleMe darkMode` line in `explorer/index.tsx`; take upstream's other changes
+in those files. Keep the peers at `^19.0.0` and the Base UI dependencies, and
+regenerate the lockfile. If upstream adds Radix controls to `ui.tsx`, take
+them: they use `useShadowRoot()`, which is the same container. Never edit the
+vendored `solid-glass.css` or shadcn/ui files by hand: update them in
+`client/www` first and copy them, as the equality test requires.
 
 ### Upstream sync tooling
 

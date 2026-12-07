@@ -262,19 +262,24 @@ export const Explorer = (_props: WithOptional<ExplorerProps>) => {
     [props, pushExplorerState, popExplorerState, explorerStateHistory],
   );
 
-  const Wrapper = props.useShadowDOM ? StyleMe : React.Fragment;
+  const content = (
+    <ErrorBoundary>
+      <ExplorerLayout
+        appId={props.appId}
+        db={db}
+        namespaces={schemaData.namespaces || []}
+      />
+    </ErrorBoundary>
+  );
 
+  // SidekickDB: StyleMe takes dark mode as a prop.
   return (
     <ExplorerPropsContext.Provider value={contextValue}>
-      <Wrapper>
-        <ErrorBoundary>
-          <ExplorerLayout
-            appId={props.appId}
-            db={db}
-            namespaces={schemaData.namespaces || []}
-          />
-        </ErrorBoundary>
-      </Wrapper>
+      {props.useShadowDOM ? (
+        <StyleMe darkMode={props.darkMode}>{content}</StyleMe>
+      ) : (
+        content
+      )}
     </ExplorerPropsContext.Provider>
   );
 };
