@@ -167,8 +167,20 @@ test('a dialog opened from a menu item gives focus back to the menu trigger', ()
   expect(returnFocusTarget(button)).toBe(trigger);
 
   const plain = element({});
+  plain.ownerDocument = ownerDocument;
   expect(returnFocusTarget(plain)).toBe(plain);
   expect(returnFocusTarget(null)).toBeNull();
+
+  // Nothing focused at opening: no target, so the dialog keeps its default.
+  const body = element({});
+  const html = element({});
+  body.ownerDocument = html.ownerDocument = {
+    ...ownerDocument,
+    body,
+    documentElement: html,
+  };
+  expect(returnFocusTarget(body)).toBeNull();
+  expect(returnFocusTarget(html)).toBeNull();
 });
 
 test('a closing legacy menu leaves focus alone while a dialog is open', () => {
