@@ -3166,10 +3166,10 @@ map those in the stylesheet instead of the Tailwind scales.
 
 The components package (`@sidekickdb/components`, `client/packages/components`)
 moves to the dashboard's style: its stylesheet is Solid Glass, and it carries
-the stock shadcn/ui Base UI components, so the Explorer can move onto them in
-later steps. The Explorer's own files and the Radix and Headless UI controls in
-`src/components/ui.tsx` and `select.tsx` are unchanged so far: the docs, the
-landing pages and the rest of `client/www` keep using those exports.
+the stock shadcn/ui Base UI components, and the Explorer's controls are built
+on them. The Radix and Headless UI controls in `src/components/ui.tsx` and
+`select.tsx` are unchanged: the docs, the landing pages and the rest of
+`client/www` keep using those exports.
 
 SidekickDB's own files, which upstream does not have:
 `src/styles/solid-glass/` (Solid Glass's `solid-glass.css` at commit
@@ -3180,7 +3180,10 @@ textarea and tooltip, with sibling imports made relative, plus combobox,
 input-group, toggle and toggle-group from the shadcn/ui registry's base-nova
 style, and shadcn's LICENSE); `src/components/shadow-root.ts` (the
 shadow-root context, moved out of `StyleMe.tsx`, with `usePortalContainer()`);
-`shadow-host.mjs` (a PostCSS plugin); `components.json` (the shadcn CLI's
+`shadow-host.mjs` (a PostCSS plugin); `src/components/explorer/controls.tsx`
+(the Explorer's controls on those components, keeping the old props, like
+the dashboard's `client/www/components/dash/ui`) with its test
+`src/components/explorer/__tests__/controls.test.tsx`; `components.json` (the shadcn CLI's
 configuration for the package, on the `@lib/` alias, written by hand like
 `client/www`'s); the tests in `src/__tests__/`; and a page with no backend,
 `harness.html` with `app/harness.tsx` and `app/HarnessPanel.tsx`, which
@@ -3226,6 +3229,22 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   fails to load, it logs the error and renders the content unstyled); marks
   its container div `data-sidekick-body`; and re-exports the hooks from
   `shadow-root.ts`.
+- `client/packages/components/src/components/explorer/`: the Explorer's
+  files import their controls from `./controls` instead of `../ui` (only
+  `cn`, `Fence`, `CodeEditor`, `Content`, `Divider` and `ActionForm` still
+  come from there), each import marked `SidekickDB:`. By hand: the export
+  menu in `inner-explorer.tsx` is the stock dropdown menu (trigger
+  `render={<Button/>}`, items `onClick` with `closeOnClick={false}`), and the
+  row checkbox reads the native event; the cell tooltip in
+  `table-components.tsx` and the two in `edit-row-dialog.tsx` are the stock
+  tooltip (`delay` on the trigger, `render` for `asChild`); the link search
+  in `edit-row-dialog.tsx` is Base UI's `Combobox` (`inline`, `open`) and the
+  filter field in `search-input.tsx` Base UI's `Autocomplete`, both instead
+  of Headless UI's `Combobox`; raw buttons, inputs and the textarea are the
+  stock ones; `edit-namespace-dialog.tsx` drops Headless UI's `useClose()`
+  (a no-op outside a Headless UI dialog), so `IndexingJobError`'s `onClose`
+  is optional. `query-inspector.tsx`, which nothing imported, is deleted
+  (the dashboard has its own `client/www/components/dash/explorer/QueryInspector.tsx`).
 - `client/packages/components/src/components/explorer/index.tsx`: renders
   `<StyleMe darkMode={props.darkMode}>` around its content when
   `useShadowDOM` is on, instead of choosing between `StyleMe` and a fragment.
@@ -3252,7 +3271,12 @@ utilities into it. Keep the plugin line in `vite.config.ts`, `react-jsx` in
 `StyleMe darkMode` line in `explorer/index.tsx`; take upstream's other changes
 in those files. Keep the peers at `^19.0.0` and the Base UI dependencies, and
 regenerate the lockfile. If upstream adds Radix controls to `ui.tsx`, take
-them: they use `useShadowRoot()`, which is the same container. Never edit the
+them: they use `useShadowRoot()`, which is the same container. If upstream
+changes an Explorer file, keep its imports from `./controls` and the Base UI
+parts above, and port a new control use to the matching wrapper; never add
+an import of Radix, Headless UI or a control from `../ui` there (the test in
+`explorer/__tests__/controls.test.tsx` fails on one). If upstream changes
+`query-inspector.tsx`, keep it deleted. Never edit the
 vendored `solid-glass.css` or shadcn/ui files by hand: update them in
 `client/www` first and copy them, as the equality test requires.
 
