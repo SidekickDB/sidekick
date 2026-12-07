@@ -2975,7 +2975,7 @@ props (`Badge` takes the secondary variant when the caller brings its own
 background, which Solid Glass's rule for the default badge would cover);
 `Switch` and the `BaseSelect` parts are the stock components themselves. It
 also exports the stock tooltip, menu, popover, collapsible, combobox, tabs,
-card, table and item parts under their own names, and re-exports the rest
+card, table, item and input group parts under their own names, and re-exports the rest
 from `@/components/ui` until it moves. The Radix tooltips and menus, whose
 props differ from the stock ones (`asChild`, `onSelect`, `delayDuration`),
 stay in `components/dash/ui/legacy.ts` for the files whose call sites still
@@ -3104,15 +3104,30 @@ sources and the Geist fonts.
 - `client/www/components/dash/Perms.tsx`: both version selects pass their
   `items`, so Base UI's `SelectValue` shows labels instead of raw values, and
   ignore the `null` it reports when nothing is picked.
+- `client/www/components/dash/Perms.tsx`,
+  `client/www/components/dash/Schema.tsx` and
+  `client/www/components/dash/Sandbox.tsx` (the permissions, schema and
+  sandbox screens): their own markup is on Solid Glass's tokens instead of
+  grey, white and hex colour classes (`bg-muted`, `bg-background`, `bg-card`,
+  `border-border`, `text-muted-foreground`, `text-destructive`), and their
+  Heroicons are lucide icons. In the sandbox, each entry of the output is a
+  stock `Card` (Solid Glass draws its edge, so the entry's type shows only in
+  its coloured title), the pass, fail, success and dry-run marks are stock
+  badges, and the run-as email field is a Base UI `Autocomplete` (free text
+  with suggestions, opened on focus, filtered by the query) with parts styled
+  in the file, instead of the Headless UI `Combobox`. The JSON viewer's
+  background is transparent over `bg-background`. The editors keep Monaco's
+  `vs`/`vs-dark` themes, chosen by the dashboard's dark mode as before.
 - `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the copy
   buttons call `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
 - `client/www/components/dash/ProfilePanel.tsx`: the two tooltip triggers
   around a link take `asChild`, so the link is the trigger instead of a link
   inside a button.
-- `client/www/components/dash/Sandbox.tsx`: the two context inputs
-  (`request.ip`, `request.origin`) take `h-auto` and `md:text-xs`, so they
-  keep the height and size of their text instead of the stock input's `h-8`
-  and `md:text-sm`.
+- `client/www/components/dash/Sandbox.tsx`: the three context fields
+  (`auth.email`, `request.ip`, `request.origin`) are stock input groups 24
+  pixels high with the variable's name as the addon, so each field and its
+  name share one set of corners; they used to be a square `<code>` label next
+  to a rounded input.
 - `client/www/components/dash/org-management/MemberMenu.tsx`: its menu is
   imported from `@/components/dash/ui/legacy`, and the Change Role dialog's
   width is `sm:max-w-[400px]` instead of `max-w-[400px]`, so it wins over the
