@@ -3092,7 +3092,9 @@ sources and the Geist fonts.
   the tab bar). The app picker is a Base UI combobox that filters the apps
   itself (`filter={null}`) and only by what is typed; its pin button calls
   `preventDefault` on pointer down and click so pinning neither picks the app
-  nor closes the list. The workspace popover is the stock popover, opened and
+  nor closes the list, and its hidden input holds the app's id
+  (`itemToStringValue`) rather than the whole app with its admin token.
+  The workspace popover is the stock popover, opened and
   closed by the component so that it closes when a link in it is followed,
   with stock tooltips on its links (`render`) and the chosen workspace marked
   with Solid Glass's `glass-chosen` instead of an indigo edge. The New app
