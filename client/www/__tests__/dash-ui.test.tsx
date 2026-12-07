@@ -2,7 +2,7 @@
 // on the server.
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Badge, Checkbox, Select } from '@/components/dash/ui';
+import { Badge, Checkbox, Select, TextInput } from '@/components/dash/ui';
 
 test('a Select with boolean values shows the chosen label', () => {
   const options = [
@@ -49,4 +49,38 @@ test('Checkbox passes unknown props to the checkbox', () => {
     /<span(?=[^>]*aria-describedby="hint")(?=[^>]*data-slot="checkbox")/,
   );
   expect(html).toContain('data-checked');
+});
+
+test("a caller's props cannot weaken a sensitive input", () => {
+  const html = renderToStaticMarkup(
+    <TextInput
+      type="sensitive"
+      value="secret"
+      onChange={() => {}}
+      style={{ color: 'red' }}
+      autoComplete="current-password"
+      spellCheck
+    />,
+  );
+  expect(html).toContain('type="text"');
+  expect(html).toMatch(/style="[^"]*color:red[^"]*-webkit-text-security:disc/);
+  expect(html).toContain('autoComplete="off"');
+  expect(html).not.toContain('current-password');
+  expect(html).toContain('spellCheck="false"');
+  expect(html).toContain('data-lpignore="true"');
+});
+
+test('a plain input keeps the attributes its caller passes', () => {
+  const html = renderToStaticMarkup(
+    <TextInput
+      type="email"
+      value=""
+      onChange={() => {}}
+      style={{ color: 'red' }}
+      autoComplete="email"
+    />,
+  );
+  expect(html).toContain('autoComplete="email"');
+  expect(html).toContain('style="color:red"');
+  expect(html).not.toContain('data-lpignore');
 });
