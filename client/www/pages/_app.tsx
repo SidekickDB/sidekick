@@ -20,7 +20,6 @@ import { SWRConfig } from 'swr';
 import { localStorageProvider } from '@/lib/swrCache';
 import posthog from '@/lib/posthog';
 import { PostHogProvider } from 'posthog-js/react';
-import { BackupDownloadProvider } from '@/components/dash/BackupDownloadDialog';
 // SidekickDB: load the code editor from the dashboard, not a CDN.
 import '@/lib/monacoLoader';
 
@@ -65,9 +64,9 @@ function App({ Component, pageProps }: AppPropsWithLayout) {
             provider: localStorageProvider,
           }}
         >
-          <NuqsAdapter>
-            <BackupDownloadProvider>{mainEl}</BackupDownloadProvider>
-          </NuqsAdapter>
+          {/* SidekickDB: the backup download's dialog is mounted by
+              components/dash/MainDashLayout.tsx, on dashboard pages only. */}
+          <NuqsAdapter>{mainEl}</NuqsAdapter>
         </SWRConfig>
       </ErrorBoundary>
       {!isDev && !isSelfHosted && googleAnalyticsId && (
