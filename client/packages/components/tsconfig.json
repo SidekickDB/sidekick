@@ -9,7 +9,9 @@
     "module": "ESNext",
     "rootDirs": ["src", "app"],
     "sourceMap": true,
-    "jsx": "react",
+    // SidekickDB: the automatic runtime, which the build uses too; the
+    // vendored shadcn/ui components do not import React.
+    "jsx": "react-jsx",
     "checkJs": false,
     "lib": ["dom", "dom.iterable", "esnext"],
     "skipLibCheck": true,
