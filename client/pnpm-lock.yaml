@@ -214,6 +214,9 @@ importers:
       '@babel/types':
         specifier: ^8.0.0-beta.0
         version: 8.0.0-beta.0
+      '@base-ui/react':
+        specifier: ^1.9.0
+        version: 1.9.0(@types/react@19.2.18)(date-fns@2.30.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@dnd-kit/core':
         specifier: ^6.1.0
         version: 6.3.1(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
@@ -235,9 +238,6 @@ importers:
       '@monaco-editor/react':
         specifier: ^4.7.0
         version: 4.7.0(monaco-editor@0.52.2)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
-      '@radix-ui/react-collapsible':
-        specifier: ^1.0.3
-        version: 1.1.2(@types/react-dom@19.2.7(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@radix-ui/react-dialog':
         specifier: ^1.1.15
         version: 1.1.15(@types/react-dom@19.2.7(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
@@ -277,9 +277,15 @@ importers:
       '@tanstack/react-table':
         specifier: ^8.21.3
         version: 8.21.3(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
       clsx:
         specifier: ^2.1.0
         version: 2.1.1
+      cn:
+        specifier: ^0.5.2
+        version: 0.5.2
       copy-to-clipboard:
         specifier: ^3.3.3
         version: 3.3.3
@@ -301,9 +307,6 @@ importers:
       markdown-table:
         specifier: ^3.0.4
         version: 3.0.4
-      motion:
-        specifier: ^12.4.0
-        version: 12.4.0(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       nuqs:
         specifier: ^2.6.0
         version: 2.6.0(next@16.5.0(@babel/core@7.28.5)(@opentelemetry/api@1.9.0)(@types/node@18.19.74)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.9(react@19.2.9))(react@19.2.9))(react@19.2.9)
@@ -374,6 +377,9 @@ importers:
       react-dom:
         specifier: ^19.2.9
         version: 19.2.9(react@19.2.9)
+      shadcn:
+        specifier: 4.24.1
+        version: 4.24.1
       swc:
         specifier: link:@vitejs/plugin-react/swc
         version: link:@vitejs/plugin-react/swc
@@ -383,6 +389,9 @@ importers:
       tshy:
         specifier: ^3.0.2
         version: 3.0.2
+      tw-animate-css:
+        specifier: ^1.4.0
+        version: 1.4.0
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -14996,10 +15005,6 @@ packages:
 
   postcss-selector-parser@6.1.2:
     resolution: {integrity: sha512-Q8qQfPiZ+THO/3ZrOrO0cJJKfpYCagtMUkXbnEfmgUjwXg6z/WBeOyS9APBBPCTSiDV+s4SwQGu8yFsiMRIudg==}
-    engines: {node: '>=4'}
-
-  postcss-selector-parser@7.1.0:
-    resolution: {integrity: sha512-8sLjZwK0R+JlxlYcTuVnyT2v+htpdrjDOKuMcOVdYjt52Lh8hWRYpxBPoKx/Zg+bcjc3wx6fmQevMmUztS/ccA==}
     engines: {node: '>=4'}
 
   postcss-selector-parser@7.2.1:
@@ -29798,8 +29803,8 @@ snapshots:
 
   caniuse-api@3.0.0:
     dependencies:
-      browserslist: 4.28.2
-      caniuse-lite: 1.0.30001791
+      browserslist: 4.29.6
+      caniuse-lite: 1.0.30001830
       lodash.memoize: 4.1.2
       lodash.uniq: 4.5.0
 
@@ -30858,8 +30863,8 @@ snapshots:
   detective-postcss@6.1.3:
     dependencies:
       is-url: 1.2.4
-      postcss: 8.5.8
-      postcss-values-parser: 6.0.2(postcss@8.5.8)
+      postcss: 8.5.23
+      postcss-values-parser: 6.0.2(postcss@8.5.23)
 
   detective-sass@5.0.3:
     dependencies:
@@ -36185,7 +36190,7 @@ snapshots:
   postcss-calc@10.1.1(postcss@8.5.8):
     dependencies:
       postcss: 8.5.8
-      postcss-selector-parser: 7.1.0
+      postcss-selector-parser: 7.2.1
       postcss-value-parser: 4.2.0
 
   postcss-calc@8.2.4(postcss@8.5.1):
@@ -36201,7 +36206,7 @@ snapshots:
 
   postcss-colormin@7.0.3(postcss@8.5.8):
     dependencies:
-      browserslist: 4.28.2
+      browserslist: 4.29.6
       caniuse-api: 3.0.0
       colord: 2.9.3
       postcss: 8.5.8
@@ -36209,7 +36214,7 @@ snapshots:
 
   postcss-convert-values@7.0.5(postcss@8.5.8):
     dependencies:
-      browserslist: 4.28.2
+      browserslist: 4.29.6
       postcss: 8.5.8
       postcss-value-parser: 4.2.0
 
@@ -36223,7 +36228,7 @@ snapshots:
   postcss-discard-comments@7.0.4(postcss@8.5.8):
     dependencies:
       postcss: 8.5.8
-      postcss-selector-parser: 7.1.0
+      postcss-selector-parser: 7.2.1
 
   postcss-discard-duplicates@7.0.2(postcss@8.5.8):
     dependencies:
@@ -36273,11 +36278,11 @@ snapshots:
 
   postcss-merge-rules@7.0.5(postcss@8.5.8):
     dependencies:
-      browserslist: 4.28.2
+      browserslist: 4.29.6
       caniuse-api: 3.0.0
       cssnano-utils: 5.0.1(postcss@8.5.8)
       postcss: 8.5.8
-      postcss-selector-parser: 7.1.0
+      postcss-selector-parser: 7.2.1
 
   postcss-minify-font-values@7.0.1(postcss@8.5.8):
     dependencies:
@@ -36293,7 +36298,7 @@ snapshots:
 
   postcss-minify-params@7.0.3(postcss@8.5.8):
     dependencies:
-      browserslist: 4.28.2
+      browserslist: 4.29.6
       cssnano-utils: 5.0.1(postcss@8.5.8)
       postcss: 8.5.8
       postcss-value-parser: 4.2.0
@@ -36302,7 +36307,7 @@ snapshots:
     dependencies:
       cssesc: 3.0.0
       postcss: 8.5.8
-      postcss-selector-parser: 7.1.0
+      postcss-selector-parser: 7.2.1
 
   postcss-nested@5.0.6(postcss@8.5.1):
     dependencies:
@@ -36345,7 +36350,7 @@ snapshots:
 
   postcss-normalize-unicode@7.0.3(postcss@8.5.8):
     dependencies:
-      browserslist: 4.28.2
+      browserslist: 4.29.6
       postcss: 8.5.8
       postcss-value-parser: 4.2.0
 
@@ -36367,7 +36372,7 @@ snapshots:
 
   postcss-reduce-initial@7.0.3(postcss@8.5.8):
     dependencies:
-      browserslist: 4.28.2
+      browserslist: 4.29.6
       caniuse-api: 3.0.0
       postcss: 8.5.8
 
@@ -36386,11 +36391,6 @@ snapshots:
       cssesc: 3.0.0
       util-deprecate: 1.0.2
 
-  postcss-selector-parser@7.1.0:
-    dependencies:
-      cssesc: 3.0.0
-      util-deprecate: 1.0.2
-
   postcss-selector-parser@7.2.1:
     dependencies:
       util-deprecate: 1.0.2
@@ -36404,15 +36404,15 @@ snapshots:
   postcss-unique-selectors@7.0.4(postcss@8.5.8):
     dependencies:
       postcss: 8.5.8
-      postcss-selector-parser: 7.1.0
+      postcss-selector-parser: 7.2.1
 
   postcss-value-parser@4.2.0: {}
 
-  postcss-values-parser@6.0.2(postcss@8.5.8):
+  postcss-values-parser@6.0.2(postcss@8.5.23):
     dependencies:
       color-name: 1.1.4
       is-url-superb: 4.0.0
-      postcss: 8.5.8
+      postcss: 8.5.23
       quote-unquote: 1.0.0
 
   postcss@8.4.31:
@@ -38441,9 +38441,9 @@ snapshots:
 
   stylehacks@7.0.5(postcss@8.5.8):
     dependencies:
-      browserslist: 4.28.2
+      browserslist: 4.29.6
       postcss: 8.5.8
-      postcss-selector-parser: 7.1.0
+      postcss-selector-parser: 7.2.1
 
   styleq@0.1.3: {}
 
