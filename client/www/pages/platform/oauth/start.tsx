@@ -1,7 +1,7 @@
 import { asClientOnlyPage, useReadyRouter } from '@/components/clientOnlyPage';
 import Auth from '@/components/dash/Auth';
 import { AppLogo } from '@/components/dash/OAuthApps';
-import { Button, Content, FullscreenLoading } from '@/components/ui';
+import { Button, Content, FullscreenLoading } from '@/components/dash/ui';
 import { useAuthToken } from '@/lib/auth';
 import config from '@/lib/config';
 import { messageFromSidekickError } from '@/lib/errors';

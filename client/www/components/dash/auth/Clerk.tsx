@@ -10,7 +10,7 @@ import {
   Fence,
   SubsectionHeading,
   TextInput,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { messageFromSidekickError } from '@/lib/errors';
 import { addClient, findName, updateClient, updateClientMeta } from './shared';
 import config from '@/lib/config';

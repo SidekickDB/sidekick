@@ -3,7 +3,7 @@ import Head from 'next/head';
 import { ReactNode, useEffect, useState } from 'react';
 // SidekickDB: the Solid Glass style, see the call below.
 import { useSidekickGlass } from '@/lib/hooks/useSidekickGlass';
-import { cn, FullscreenLoading } from '../ui';
+import { cn, FullscreenLoading } from '@/components/dash/ui';
 import { FullscreenErrorMessage } from '@/pages/dash';
 import { useAuthToken } from '@/lib/auth';
 import Auth from './Auth';

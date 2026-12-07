@@ -1,6 +1,12 @@
 import { ReactNode, useState } from 'react';
 import { sendMagicCode, verifyMagicCode } from '../../lib/auth';
-import { Button, Content, Divider, ScreenHeading, TextInput } from '../ui';
+import {
+  Button,
+  Content,
+  Divider,
+  ScreenHeading,
+  TextInput,
+} from '@/components/dash/ui';
 import config, {
   isDashboardGoogleOAuthEnabled,
   isDev,

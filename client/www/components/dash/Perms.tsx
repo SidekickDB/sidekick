@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import config from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
 import { useTokenFetch } from '@/lib/auth';
@@ -171,6 +171,16 @@ export function Perms({
 
   const selectedTriggerLabel = `v${selectedVersion}${isCurrentVersion ? ' (latest)' : ''}`;
 
+  // SidekickDB: Base UI's SelectValue shows an item's label only when the
+  // Select knows its items, and it reports null when nothing is picked.
+  const versionItems = [
+    { value: 'current', label: 'latest' },
+    ...sortedVersions.map((v) => ({
+      value: String(v.version),
+      label: `v${v.version}`,
+    })),
+  ];
+
   const versionPicker =
     sortedVersions.length > 0 &&
     (selectedVersion === 'current' ? (
@@ -182,7 +192,11 @@ export function Perms({
         Diff
       </Button>
     ) : (
-      <BaseSelect value={selectedVersion} onValueChange={setSelectedVersion}>
+      <BaseSelect
+        items={versionItems}
+        value={selectedVersion}
+        onValueChange={(v) => v && setSelectedVersion(v)}
+      >
         <SelectTrigger
           size="sm"
           className="px-2 py-1 text-xs data-[size=sm]:h-auto"
@@ -215,8 +229,12 @@ export function Perms({
 
   const diffBaseSelect = showingDiff && !isCurrentVersion && (
     <BaseSelect
+      items={[
+        { value: 'previous', label: `compare v${previousVersionNum}` },
+        { value: 'current', label: `compare v${latestVersionNum} (latest)` },
+      ]}
       value={diffBase}
-      onValueChange={(v) => setDiffBase(v as 'current' | 'previous')}
+      onValueChange={(v) => v && setDiffBase(v as 'current' | 'previous')}
     >
       <SelectTrigger
         size="sm"

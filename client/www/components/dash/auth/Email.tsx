@@ -13,7 +13,7 @@ import {
   SubsectionHeading,
   TextInput,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { displaySidekickStandardError, useForm } from '@/lib/hooks/useForm';
 import { errorToast, successToast } from '@/lib/toast';
 import clsx from 'clsx';

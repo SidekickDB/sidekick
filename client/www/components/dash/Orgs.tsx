@@ -3,7 +3,7 @@ import { TokenContext } from '@/lib/contexts';
 import { openCheckout, openPortal } from '@/lib/billing';
 import { jsonFetch } from '@/lib/fetch';
 import { useContext, useEffect, useState } from 'react';
-import { Button } from '../ui';
+import { Button } from '@/components/dash/ui';
 import { friendlyErrorMessage, useAuthedFetch } from '@/lib/auth';
 import { messageFromSidekickError } from '@/lib/errors';
 import { SidekickIssue } from '@sidekickdb/core';

@@ -16,7 +16,7 @@ import {
   SubsectionHeading,
   TextInput,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { errorToast, successToast } from '@/lib/toast';
 import { messageFromSidekickError } from '@/lib/errors';
 

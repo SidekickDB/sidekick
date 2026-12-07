@@ -34,7 +34,7 @@ import {
   Switch,
   TextInput,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { useForm } from '@/lib/hooks/useForm';
 import { HomeButton, isMinRole, Role, TabContent } from '@/pages/dash';
 import { Workspace } from '@/lib/hooks/useWorkspace';

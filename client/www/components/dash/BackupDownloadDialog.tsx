@@ -27,7 +27,8 @@ import { SidekickApp, SidekickAppBackup, SidekickIssue } from '@/lib/types';
 import { Button, Content, Dialog, SubsectionHeading } from '@/components/ui';
 
 import { formatTimestamp } from '@/components/dash/shared';
-import { useDarkMode } from '@/components/dash/DarkModeToggle';
+// SidekickDB: from the module without the toggle button (see darkMode.ts).
+import { useDarkMode } from '@/components/dash/darkMode';
 
 type DownloadProgress = BackupDownloadProgress & {
   // The picker-chosen destination name, folded into progress so the dialog
