@@ -125,8 +125,11 @@ export function Checkbox({
   disabled,
   required,
   title,
-  style,
-}: {
+  ...props
+}: Omit<
+  React.ComponentProps<typeof StockCheckbox>,
+  'checked' | 'onChange' | 'onCheckedChange' | 'title'
+> & {
   label?: React.ReactNode;
   error?: React.ReactNode;
   checked: boolean;
@@ -136,7 +139,6 @@ export function Checkbox({
   disabled?: boolean;
   required?: boolean;
   title?: string;
-  style?: React.CSSProperties;
 }) {
   return (
     <label
@@ -149,12 +151,12 @@ export function Checkbox({
     >
       <StockCheckbox
         className={cn('mt-1', className)}
-        style={style}
         checked={checked}
         disabled={disabled}
         required={required}
         aria-invalid={error ? true : undefined}
         onCheckedChange={(c, details) => onChange(c, details.event)}
+        {...props}
       />
       <span className="flex flex-col gap-1">
         {label}
@@ -178,7 +180,11 @@ export function Select<Value extends string | boolean>({
   visibleValue,
   title,
   tabIndex,
-}: {
+  ...props
+}: Omit<
+  React.ComponentProps<typeof SelectTrigger>,
+  'value' | 'onChange' | 'children' | 'title'
+> & {
   value?: Value;
   options: Option<Value>[];
   className?: string;
@@ -201,7 +207,12 @@ export function Select<Value extends string | boolean>({
       disabled={disabled}
       onValueChange={(v) => onChange(options.find((o) => o.value === v))}
     >
-      <SelectTrigger className={className} title={title} tabIndex={tabIndex}>
+      <SelectTrigger
+        className={className}
+        title={title}
+        tabIndex={tabIndex}
+        {...props}
+      >
         <SelectValue placeholder={emptyLabel}>
           {selected === null ? undefined : visibleValue}
         </SelectValue>

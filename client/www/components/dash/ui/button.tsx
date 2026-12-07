@@ -102,7 +102,11 @@ export function IconButton({
   labelDirection,
   variant,
   className,
-}: {
+  ...props
+}: Omit<
+  React.ComponentProps<typeof StockButton>,
+  'variant' | 'size' | 'onClick' | 'children'
+> & {
   icon: React.ReactNode;
   label: string;
   onClick: () => void;
@@ -122,6 +126,7 @@ export function IconButton({
             disabled={disabled}
             onClick={onClick}
             className={className}
+            {...props}
           />
         }
       >
@@ -167,7 +172,11 @@ export function ActionButton({
   onClick,
   tabIndex,
   title,
-}: {
+  ...props
+}: Omit<
+  React.ComponentProps<typeof Button>,
+  'type' | 'variant' | 'onClick' | 'children' | 'loading'
+> & {
   type?: 'button' | 'submit';
   variant?: 'primary' | 'secondary' | 'destructive';
   disabled?: boolean;
@@ -207,6 +216,7 @@ export function ActionButton({
       className={className}
       onClick={_onClick}
       title={title}
+      {...props}
     >
       {submitting ? submitLabel : label}
     </Button>

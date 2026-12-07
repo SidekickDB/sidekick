@@ -7,7 +7,7 @@
 export { Button, IconButton, ActionButton } from './button';
 export { Label, TextInput, TextArea, Checkbox, Select } from './fields';
 export { Switch } from '@/components/shadcn/ui/switch';
-export { Badge } from '@/components/shadcn/ui/badge';
+export { Badge } from './badge';
 export {
   Select as BaseSelect,
   SelectContent,

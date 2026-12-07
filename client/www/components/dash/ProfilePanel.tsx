@@ -87,7 +87,9 @@ export const ProfilePanel = () => {
                   </div>
                 </button>
                 <Tooltip>
-                  <TooltipTrigger onClick={() => {}}>
+                  {/* SidekickDB: asChild, so the link is the trigger and
+                      not a link inside a button. */}
+                  <TooltipTrigger asChild onClick={() => {}}>
                     <Link href="/dash/user-settings" onClick={() => close()}>
                       <div className="p-3 transition-colors hover:bg-gray-200 dark:invert dark:hover:bg-neutral-500">
                         <UserSettingsIcon />
@@ -140,7 +142,8 @@ export const ProfilePanel = () => {
 
                   {org.role !== 'app-member' && (
                     <Tooltip>
-                      <TooltipTrigger>
+                      {/* SidekickDB: asChild, as above. */}
+                      <TooltipTrigger asChild>
                         <Link
                           href="/dash/org"
                           onClick={() => {

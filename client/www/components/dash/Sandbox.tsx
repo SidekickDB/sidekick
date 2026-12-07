@@ -808,7 +808,9 @@ export function Sandbox({
                   </code>
                 </Label>
                 <TextInput
-                  className='dark:text-white" px-2 py-0.5 text-xs dark:border-neutral-600 dark:bg-neutral-800'
+                  // SidekickDB: h-auto, as tall as its text like before; the
+                  // stock input is h-8.
+                  className='dark:text-white" h-auto px-2 py-0.5 text-xs dark:border-neutral-600 dark:bg-neutral-800'
                   value={ipOverride || ''}
                   onChange={setIpOverride}
                   onKeyDown={(e) => {
@@ -827,7 +829,9 @@ export function Sandbox({
                   </code>
                 </Label>
                 <TextInput
-                  className='dark:text-white" px-2 py-0.5 text-xs dark:border-neutral-600 dark:bg-neutral-800'
+                  // SidekickDB: h-auto, as tall as its text like before; the
+                  // stock input is h-8.
+                  className='dark:text-white" h-auto px-2 py-0.5 text-xs dark:border-neutral-600 dark:bg-neutral-800'
                   value={originOverride || ''}
                   onChange={setOriginOverride}
                   onKeyDown={(e) => {
