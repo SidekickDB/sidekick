@@ -1,5 +1,5 @@
 import { SunIcon, MoonIcon } from '@heroicons/react/24/solid';
-import { Button } from '@/components/ui';
+import { Button } from '@/components/dash/ui';
 import { atom, useAtom } from 'jotai';
 import { useRouter } from 'next/router';
 

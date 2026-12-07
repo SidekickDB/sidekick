@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import config from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
 import { useTokenFetch } from '@/lib/auth';

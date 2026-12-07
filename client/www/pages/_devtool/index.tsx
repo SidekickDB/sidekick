@@ -23,7 +23,7 @@ import {
   useDialog,
   ScreenHeading,
   FullscreenLoading,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import Auth from '@/components/dash/Auth';
 import { getRole, isMinRole } from '@/pages/dash/index';
 import { TrashIcon, XMarkIcon } from '@heroicons/react/24/solid';

@@ -1,7 +1,7 @@
 import { FormEventHandler, useContext, useState } from 'react';
 import { errorToast, successToast } from '@/lib/toast';
 import { TokenContext } from '@/lib/contexts';
-import { Button, Copyable, TextInput, TextArea } from '@/components/ui';
+import { Button, Copyable, TextInput, TextArea } from '@/components/dash/ui';
 import * as Collapsible from '@radix-ui/react-collapsible';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid';
 import { messageFromSidekickError } from '@/lib/errors';

@@ -1,4 +1,4 @@
-import { Button, SectionHeading, TextInput } from '@/components/ui';
+import { Button, SectionHeading, TextInput } from '@/components/dash/ui';
 import { useContext, useState } from 'react';
 import { useFetchedDash } from '../MainDashLayout';
 import { jsonFetch } from '@/lib/fetch';

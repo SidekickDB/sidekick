@@ -1,7 +1,7 @@
 import { TokenContext } from '@/lib/contexts';
 import { useContext } from 'react';
 import { useFetchedDash } from './MainDashLayout';
-import { ActionButton, Content, SectionHeading } from '../ui';
+import { ActionButton, Content, SectionHeading } from '@/components/dash/ui';
 import { jsonMutate } from '@/lib/fetch';
 import config from '@/lib/config';
 

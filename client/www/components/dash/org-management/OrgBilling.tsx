@@ -15,7 +15,7 @@ import {
   Content,
   SectionHeading,
   SubsectionHeading,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { OrgWorkspace } from '@/lib/hooks/useWorkspace';
 
 // SidekickDB: only the self-hosted message; the other asked for upstream's Discord.

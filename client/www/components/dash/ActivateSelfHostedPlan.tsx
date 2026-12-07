@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
 import { useSWRConfig } from 'swr';
-import { Button } from '@/components/ui';
+import { Button } from '@/components/dash/ui';
 import { useFetchedDash } from '@/components/dash/MainDashLayout';
 import { friendlyErrorMessage } from '@/lib/auth';
 import config from '@/lib/config';

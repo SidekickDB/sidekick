@@ -9,7 +9,7 @@ import {
   Label,
   Content,
   redactedValue,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { useAuthedFetch, useAuthToken } from '@/lib/auth';
 import { messageFromSidekickError } from '@/lib/errors';
 import config from '@/lib/config';

@@ -8,7 +8,7 @@ import {
   Fence,
   SubsectionHeading,
   TextInput,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { TokenContext } from '@/lib/contexts';
 import {
   SidekickApp,

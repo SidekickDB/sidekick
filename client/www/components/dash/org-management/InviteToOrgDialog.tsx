@@ -5,7 +5,7 @@ import {
   Select,
   TextInput,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import config from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
 import { jsonMutate } from '@/lib/fetch';

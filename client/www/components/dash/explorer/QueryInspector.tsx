@@ -4,7 +4,7 @@ import * as Tooltip from '@radix-ui/react-tooltip';
 import { StarIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { ArrowRightIcon } from '@heroicons/react/24/solid';
 
-import { Button, CodeEditor, cn } from '@/components/ui';
+import { Button, CodeEditor, cn } from '@/components/dash/ui';
 import { errorToast } from '@/lib/toast';
 import { init, SidekickReactWebDatabase } from '@sidekickdb/react';
 import { DBAttr, SchemaNamespace } from '@/lib/types';

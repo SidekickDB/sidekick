@@ -11,7 +11,7 @@ import {
   SectionHeading,
   SubsectionHeading,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { useAuthedFetch } from '@/lib/auth';
 import {
   AppsAuthResponse,

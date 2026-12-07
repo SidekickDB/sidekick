@@ -4,7 +4,7 @@ import {
   SubsectionHeading,
   TextInput,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { useContext, useState } from 'react';
 import { useFetchedDash } from '../MainDashLayout';
 import { jsonFetch } from '@/lib/fetch';

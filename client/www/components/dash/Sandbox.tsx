@@ -13,7 +13,7 @@ import {
   Select,
   TextInput,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import config from '@/lib/config';
 import useLocalStorage from '@/lib/hooks/useLocalStorage';
 import { attrsToSchema, dbAttrsToExplorerSchema } from '@/lib/schema';

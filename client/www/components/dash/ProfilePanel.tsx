@@ -17,7 +17,7 @@ import {
   TooltipContent,
   TooltipTrigger,
   useDialog,
-} from '../ui';
+} from '@/components/dash/ui';
 import { useFetchedDash } from './MainDashLayout';
 import { CreateOrgModal } from './org-management/CreateOrgModal';
 import { useFlag } from '@/lib/hooks/useFlag';

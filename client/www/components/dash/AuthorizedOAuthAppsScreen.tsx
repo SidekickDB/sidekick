@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import config from '@/lib/config';
 import { jsonFetch } from '@/lib/fetch';
-import { Button, cn, Content, SectionHeading } from '@/components/ui';
+import { Button, cn, Content, SectionHeading } from '@/components/dash/ui';
 import { TokenContext } from '@/lib/contexts';
 import { errorToast } from '@/lib/toast';
 import { AppLogo } from './OAuthApps';

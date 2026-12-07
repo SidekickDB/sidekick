@@ -9,7 +9,7 @@ import {
   TooltipContent,
   TooltipTrigger,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { InviteToOrgDialog } from './InviteToOrgDialog';
 import { isMinRole, Role } from '@/pages/dash';
 import config, { isSelfHosted } from '@/lib/config';

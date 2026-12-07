@@ -1,5 +1,5 @@
 import { PlusIcon } from '@heroicons/react/24/solid';
-import { Button } from '../ui';
+import { Button } from '@/components/dash/ui';
 import { ProfilePanel } from './ProfilePanel';
 import Link from 'next/link';
 import {

@@ -8,7 +8,12 @@ import React, {
 
 import { v4 } from 'uuid';
 
-import { Button, Content, ScreenHeading, TextInput } from '@/components/ui';
+import {
+  Button,
+  Content,
+  ScreenHeading,
+  TextInput,
+} from '@/components/dash/ui';
 import { signOut } from '@/lib/auth';
 import config, { isSelfHosted } from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
