@@ -8,6 +8,8 @@ import { APIResponse, signOut, useAuthToken, useTokenFetch } from '@/lib/auth';
 import { Sandbox } from '@/components/dash/Sandbox';
 import { init } from '@sidekickdb/react';
 import { useEffect, useState, useContext, useMemo } from 'react';
+// SidekickDB: the Solid Glass style, see the call below.
+import { useSidekickGlass } from '@/lib/hooks/useSidekickGlass';
 import {
   Button,
   Checkbox,
@@ -44,6 +46,8 @@ function DevtoolComp() {
   const authToken = useAuthToken();
   const appId = router.query.appId as string | undefined;
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
+  // SidekickDB: the devtool wears the Solid Glass style, like the dashboard.
+  useSidekickGlass();
 
   useEffect(() => {
     if (appId && authToken) {

@@ -1,6 +1,8 @@
 import { useDashFetch } from '@/lib/hooks/useDashFetch';
 import Head from 'next/head';
 import { ReactNode, useEffect, useState } from 'react';
+// SidekickDB: the Solid Glass style, see the call below.
+import { useSidekickGlass } from '@/lib/hooks/useSidekickGlass';
 import { cn, FullscreenLoading } from '../ui';
 import { FullscreenErrorMessage } from '@/pages/dash';
 import { useAuthToken } from '@/lib/auth';
@@ -136,6 +138,9 @@ export const MainDashLayout: React.FC<{
     document.documentElement.classList.toggle('dark', darkMode);
     document.documentElement.style.colorScheme = darkMode ? 'dark' : 'light';
   }, [darkMode]);
+
+  // SidekickDB: the dashboard wears the Solid Glass style.
+  useSidekickGlass();
 
   const handleVerified = () => {
     const returnTo = router.query['return-to'];
