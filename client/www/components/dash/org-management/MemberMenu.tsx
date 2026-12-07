@@ -2,6 +2,10 @@ import {
   ActionButton,
   Button,
   Dialog,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   Select,
   useDialog,
 } from '@/components/dash/ui';
@@ -13,18 +17,12 @@ import { getAssignableRoles } from '@/lib/orgRoles';
 import { errorToast } from '@/lib/toast';
 import { isMinRole, Role } from '@/pages/dash';
 import {
-  ArrowLeftStartOnRectangleIcon,
+  EllipsisIcon,
   LockOpenIcon,
+  LogOutIcon,
   UserMinusIcon,
-} from '@heroicons/react/24/outline';
-import { EllipsisHorizontalIcon } from '@heroicons/react/24/solid';
+} from 'lucide-react';
 import { useContext, useState } from 'react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/dash/ui/legacy';
 import { useFetchedDash } from '../MainDashLayout';
 
 interface Member {
@@ -133,49 +131,47 @@ export const MemberMenu = ({ member }: MemberMenuProps) => {
 
   return (
     <>
+      {/* SidekickDB: the stock menu; an item opens its dialog with onClick, so
+          the dialog takes focus and gives it back to the trigger. */}
       <DropdownMenu>
-        <DropdownMenuTrigger>
-          <EllipsisHorizontalIcon opacity={'50%'} width={20} />
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="subtle"
+              size="mini"
+              aria-label={`Actions for ${member.email}`}
+              className="text-muted-foreground w-7 px-0"
+            />
+          }
+        >
+          <EllipsisIcon />
         </DropdownMenuTrigger>
-        <DropdownMenuContent>
+        <DropdownMenuContent align="end" className="w-auto">
           {member.email === myEmail ? (
             <DropdownMenuItem
+              variant="destructive"
               disabled={org.members.length === 1}
-              className="group"
+              onClick={() => leaveOrgDialog.onOpen()}
             >
-              <button
-                className="flex items-center gap-2 text-red-500 group-disabled:text-gray-400"
-                onClick={() => leaveOrgDialog.onOpen()}
-              >
-                <ArrowLeftStartOnRectangleIcon width={14} />
-                <div>Leave Organization</div>
-              </button>
+              <LogOutIcon />
+              Leave Organization
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem
+              variant="destructive"
               disabled={!isMinRole('admin', myRole)}
-              className="group"
+              onClick={() => deleteDialog.onOpen()}
             >
-              <button
-                className="flex items-center gap-2 text-red-500 group-disabled:text-gray-400"
-                onClick={() => deleteDialog.onOpen()}
-              >
-                <UserMinusIcon width={14} />
-                <div>Remove Member</div>
-              </button>
+              <UserMinusIcon />
+              Remove Member
             </DropdownMenuItem>
           )}
           <DropdownMenuItem
-            className="group"
             disabled={assignableRoles.length === 0}
+            onClick={() => changeRoleDialog.onOpen()}
           >
-            <button
-              className="flex items-center gap-2 group-disabled:text-gray-400"
-              onClick={() => changeRoleDialog.onOpen()}
-            >
-              <LockOpenIcon width={14} />
-              Change Role
-            </button>
+            <LockOpenIcon />
+            Change Role
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
