@@ -135,8 +135,15 @@ export const MainDashLayout: React.FC<{
   const { darkMode } = useDarkMode();
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
-    document.documentElement.style.colorScheme = darkMode ? 'dark' : 'light';
+    const html = document.documentElement;
+    html.classList.toggle('dark', darkMode);
+    html.style.colorScheme = darkMode ? 'dark' : 'light';
+    // SidekickDB: take the class off again when the dashboard unmounts, so a
+    // docs page reached by a client-side navigation keeps its light look.
+    return () => {
+      html.classList.remove('dark');
+      html.style.colorScheme = '';
+    };
   }, [darkMode]);
 
   // SidekickDB: the dashboard wears the Solid Glass style.
@@ -185,12 +192,15 @@ export const MainDashLayout: React.FC<{
           />
         )}
       >
-        <div
-          className={cn('fixed inset-0 flex flex-col', darkMode ? 'dark' : '')}
-        >
+        {/* SidekickDB: no background of its own, so the page's Solid Glass
+            backdrop shows; the `dark` class is on <html> (above). */}
+        <div className="text-foreground fixed inset-0 flex flex-col">
           <TopBar />
           <div
-            className={`flex w-full grow flex-col overflow-hidden dark:bg-neutral-900 dark:text-white ${className}`}
+            className={cn(
+              'flex w-full grow flex-col overflow-hidden',
+              className,
+            )}
           >
             {children}
           </div>
