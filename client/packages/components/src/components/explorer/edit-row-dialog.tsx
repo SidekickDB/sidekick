@@ -454,14 +454,19 @@ export function LinkCombobox({
 
   const options = data?.[namespace.name]?.filter((o) => !ignoreIds.has(o.id));
 
+  const searchRef = useRef<HTMLDivElement>(null);
+
   return (
-    <div className="relative mt-1 w-full">
+    <div ref={searchRef} className="relative mt-1 w-full">
       {/* SidekickDB: Base UI Combobox instead of Headless UI's. The list
           sits under the input, inside the dialog, as before: an inline
           combobox that is always open. */}
       <Combobox
         inline
         open
+        // As with Headless UI: the first match is highlighted, so Enter
+        // right after typing links it.
+        autoHighlight
         items={options || []}
         filter={null}
         itemToStringLabel={(o: any) => o.id}
@@ -488,6 +493,12 @@ export function LinkCombobox({
               e.stopPropagation();
               onClose();
             }
+          }}
+          // An inline combobox is never dismissed: leaving the search (a
+          // click elsewhere, or Tab) closes it, as before.
+          onBlur={(e) => {
+            const next = e.relatedTarget as Node | null;
+            if (!next || !searchRef.current?.contains(next)) onClose();
           }}
           className="w-full"
           placeholder={`Search ${namespace.name}...`}

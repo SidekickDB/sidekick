@@ -293,6 +293,9 @@ export function SearchInput({
     <Autocomplete.Root
       items={comboOptions}
       mode="none"
+      // The first option is highlighted as soon as the list opens, as it was
+      // with Headless UI, so Enter completes it.
+      autoHighlight="always"
       itemToStringValue={(o: ComboOption) => o.display}
       value={query}
       onValueChange={(value, details) => {

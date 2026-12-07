@@ -408,7 +408,7 @@ export const InnerExplorer: React.FC<{
       header: ({ table }) => {
         return (
           <Checkbox
-            className="relative z-10 text-[#2563EB] dark:checked:border-[#2563EB] dark:checked:bg-[#2563EB]"
+            className="relative z-10 text-[#2563EB]"
             style={{
               pointerEvents: 'auto',
             }}
@@ -432,7 +432,7 @@ export const InnerExplorer: React.FC<{
         return (
           <div className="flex h-full w-full items-center gap-2">
             <Checkbox
-              className="relative z-10 text-[#2563EB] dark:checked:border-[#2563EB] dark:checked:bg-[#2563EB]"
+              className="relative z-10 text-[#2563EB]"
               checked={row.getIsSelected()}
               // SidekickDB: the stock checkbox passes the native event.
               onChange={(checked, e) => {
@@ -872,7 +872,7 @@ export const InnerExplorer: React.FC<{
               label={`Delete ${rowText}`}
               submitLabel={`Deleting ${rowText}...`}
               errorMessage={`Failed to delete ${rowText}`}
-              className="border-red-500 text-red-500"
+              variant="destructive"
               title={
                 readOnlyNs
                   ? `The ${selectedNamespace?.name} namespace is read-only.`
