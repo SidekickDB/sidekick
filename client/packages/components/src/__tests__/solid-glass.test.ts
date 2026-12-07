@@ -44,10 +44,6 @@ const portalling = [
   'tooltip.tsx',
 ];
 
-// Not in the dashboard yet. Copies of the shadcn/ui registry's base-nova
-// files, formatted, with the same changes as the others.
-const packageOnly = ['combobox.tsx', 'input-group.tsx'];
-
 const patchImport =
   "\nimport { usePortalContainer } from '../../shadow-root';\n";
 const patchProp = ' container={usePortalContainer()}';
@@ -61,7 +57,12 @@ function asDashboardFile(text: string) {
     .replace(/from '\.\/([a-z-]+)'/g, "from '@/components/shadcn/ui/$1'");
 }
 
+// Components the dashboard does not have yet (combobox, input-group, toggle,
+// toggle-group) are copies of the shadcn/ui registry's base-nova files,
+// formatted, with the same changes as the others. Each is compared once the
+// dashboard has it too.
 test('the components are the dashboard copies, plus the portal container', () => {
+  let compared = 0;
   const files = fs.readdirSync(ours).filter((f) => f.endsWith('.tsx'));
   expect(files.length).toBeGreaterThan(10);
   for (const name of files) {
@@ -72,14 +73,13 @@ test('the components are the dashboard copies, plus the portal container', () =>
     expect(text, name).not.toContain("from '@/");
 
     const dashboardFile = path.join(theirs, name);
-    if (packageOnly.includes(name)) {
-      expect(fs.existsSync(dashboardFile), name).toBe(false);
-      continue;
-    }
+    if (!fs.existsSync(dashboardFile)) continue;
     expect(asDashboardFile(text), name).toBe(
       fs.readFileSync(dashboardFile, 'utf8'),
     );
+    compared++;
   }
+  expect(compared).toBeGreaterThanOrEqual(12);
   expect(
     fs
       .readFileSync(path.join(ours, 'LICENSE'))

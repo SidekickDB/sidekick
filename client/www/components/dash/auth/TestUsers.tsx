@@ -12,7 +12,7 @@ import {
   SectionHeading,
   TextInput,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { TrashIcon } from '@heroicons/react/24/solid';
 import { errorToast, successToast } from '@/lib/toast';
 

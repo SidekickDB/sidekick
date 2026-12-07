@@ -5,7 +5,7 @@ import {
 import { NextPageWithLayout } from '../_app';
 import { ClientOnly } from '@/components/clientOnlyPage';
 import { parseAsStringEnum, useQueryState } from 'nuqs';
-import { Button, NavTabBar, TabItem } from '@/components/ui';
+import { Button, NavTabBar, TabItem } from '@/components/dash/ui';
 import PersonalAccessTokensTab from '@/components/dash/PersonalAccessTokensScreen';
 import OAuthAppsTab from '@/components/dash/AuthorizedOAuthAppsScreen';
 import { useRouter } from 'next/router';

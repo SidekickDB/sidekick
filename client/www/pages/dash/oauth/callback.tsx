@@ -1,7 +1,7 @@
 import { NextRouter, useRouter } from 'next/router';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
-import { Button, Content, ScreenHeading } from '@/components/ui';
+import { Button, Content, ScreenHeading } from '@/components/dash/ui';
 import { exchangeOAuthCodeForToken } from '@/lib/auth';
 import { messageFromSidekickError } from '@/lib/errors';
 import config, { cliOauthParamName } from '@/lib/config';

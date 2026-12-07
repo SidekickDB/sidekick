@@ -189,6 +189,7 @@ test(
     const org = orgMembers();
     expect(org).not.toContain('Activate Startup for free');
     expect(org).toContain('>Invite<');
+    expect(org).not.toMatch(/<button[^>]*><button/);
     expectNoBillingLink(org);
   },
 );

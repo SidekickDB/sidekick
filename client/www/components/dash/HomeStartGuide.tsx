@@ -10,7 +10,7 @@ import {
   Content,
   Select,
   Button,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 
 /**
  * Converts an app title to a valid directory name.

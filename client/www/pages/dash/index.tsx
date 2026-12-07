@@ -77,7 +77,7 @@ import {
   TabItem,
   ToggleCollection,
   twel,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { SearchFilter, useSchemaQuery } from '@/lib/hooks/explorer';
 import useLocalStorage from '@/lib/hooks/useLocalStorage';
 import { getLocallySavedApp, setLocallySavedApp } from '@/lib/locallySavedApp';

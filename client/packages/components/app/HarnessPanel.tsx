@@ -76,7 +76,9 @@ export function HarnessPanel({ darkMode }: { darkMode: boolean }) {
   return (
     <div
       data-testid="panel"
-      className="bg-background text-foreground flex h-full text-sm"
+      // No colours of its own: the page background and text colour come
+      // from the document's body, or StyleMe's container in shadow DOM.
+      className="flex h-full text-sm"
     >
       <aside className="glass-panel m-2 flex w-40 flex-col gap-1 rounded-lg p-2">
         {namespaces.map((n) => (
@@ -341,6 +343,7 @@ export function HarnessPanel({ darkMode }: { darkMode: boolean }) {
             </div>
           ))}
         </div>
+        <p data-testid="plain-text">Plain text, with no colour of its own.</p>
         <pre data-testid="log" className="text-muted-foreground text-xs">
           {log.join(' ')}
         </pre>

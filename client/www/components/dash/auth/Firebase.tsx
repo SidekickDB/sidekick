@@ -8,7 +8,7 @@ import {
   Fence,
   SubsectionHeading,
   TextInput,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { messageFromSidekickError } from '@/lib/errors';
 import { addClient, findName, updateClient } from './shared';
 import {

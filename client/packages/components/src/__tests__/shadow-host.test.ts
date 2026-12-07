@@ -20,7 +20,10 @@ async function run(css: string) {
   return (await preprocessCSS(css, path.join(pkg, 'sample.css'), config)).code;
 }
 
-test('rules for :root, html and body also match :host', async () => {
+// :root and html map to the host; body maps to StyleMe's container div, which
+// carries the dark class, so the page colours follow the theme and the host
+// paints nothing.
+test('rules for :root and html also match :host, body the container', async () => {
   const out = await run(
     [
       ':root { --background: white; }',
@@ -35,9 +38,10 @@ test('rules for :root, html and body also match :host', async () => {
   );
   expect(out).toContain(':root, :host {');
   expect(out).toContain('html, :host {');
-  expect(out).toContain('body, :host {');
+  expect(out).toContain('body, [data-sidekick-body] {');
   expect(out).toContain(':root, .light, :host {');
-  expect(out).toContain('body, :host { margin: 0; }');
+  expect(out).toContain('body, [data-sidekick-body] { margin: 0; }');
+  expect(out).not.toContain('body, :host');
   // A rule that already has :host, and compound selectors, are left alone.
   expect(out).not.toContain('html, :host, :host');
   expect(out).toContain('.dark { --background: black; }');
@@ -60,16 +64,18 @@ test("Tailwind's @property fallback applies without its @supports", async () => 
   expect(out).toContain('@supports (display: grid)');
 });
 
-test('every :root, html and body rule of Solid Glass gains :host', async () => {
+test('every :root, html and body rule of Solid Glass gains its shadow-root match', async () => {
   const css = fs.readFileSync(
     path.join(pkg, 'src/styles/solid-glass/solid-glass.css'),
     'utf8',
   );
   const out = await run(css);
-  const before = css.match(/^\s*(:root|html|body) \{/gm) ?? [];
-  expect(before.length).toBeGreaterThanOrEqual(3);
-  expect(out.match(/^\s*(:root|html|body) \{/gm)).toBeNull();
-  expect(out.match(/^\s*(:root|html|body), :host \{/gm)).toHaveLength(
-    before.length,
-  );
+  const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
+  const roots = count(css, /^\s*(:root|html) \{/gm);
+  const bodies = count(css, /^\s*body \{/gm);
+  expect(roots).toBeGreaterThanOrEqual(2);
+  expect(bodies).toBeGreaterThanOrEqual(1);
+  expect(count(out, /^\s*(:root|html|body) \{/gm)).toBe(0);
+  expect(count(out, /^\s*(:root|html), :host \{/gm)).toBe(roots);
+  expect(count(out, /^\s*body, \[data-sidekick-body\] \{/gm)).toBe(bodies);
 });

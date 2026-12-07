@@ -27,7 +27,7 @@ import {
   SubsectionHeading,
   TextInput,
   ToggleGroup,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { useDarkMode } from '../DarkModeToggle';
 import { defaultOAuthCallbackURL, isSelfHosted } from '@/lib/config';
 

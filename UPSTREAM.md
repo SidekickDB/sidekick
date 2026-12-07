@@ -2963,10 +2963,23 @@ unmodified in `client/www/styles/solid-glass/` (commit
 6e8903e494a15491ceda38fafea5056c95a74d44; `client/www/__tests__/sidekick-glass.test.ts`
 checks its sha256). The stock components the CLI writes live in
 `client/www/components/shadcn/ui/`, clear of the inherited Radix files in
-`components/components/ui/` and of `components/ui.tsx`. The dashboard's own
-screens still use their own components; they move to the shadcn/ui ones screen
-by screen, and until then `client/www/styles/sidekick-glass.css` maps their
-greys onto Solid Glass's.
+`components/components/ui/` and of `components/ui.tsx`. Dashboard files take
+their controls from `client/www/components/dash/ui/` (`@/components/dash/ui`,
+SidekickDB's own) instead of `@/components/ui`, which docs, landing and labs
+pages keep using unchanged. Its `Button`, `IconButton`, `ActionButton`,
+`TextInput`, `TextArea`, `Checkbox`, `Select`, `Label` and `Badge` are thin
+wrappers over the stock components that keep the old props (`Badge` takes the
+secondary variant when the caller brings its own background, which Solid
+Glass's rule for the default badge would cover); `Switch` and the `BaseSelect`
+parts are the stock components themselves. It re-exports everything else from
+`@/components/ui` until it moves. `pages/_app.tsx` mounts
+`components/dash/BackupDownloadDialog.tsx` on every page, where
+`dashboard.css` is not loaded, so that dialog keeps the old controls and
+nothing it imports may reach the module
+(`client/www/__tests__/sidekick-glass.test.ts` checks this); the module must
+not import `dashboard.css` either. The rest of the dashboard's own markup
+moves to the shadcn/ui components screen by screen, and until then
+`client/www/styles/sidekick-glass.css` maps its greys onto Solid Glass's.
 
 Solid Glass's stylesheet has global rules (`:root`, `html`, `body`, colour
 utilities), so it is loaded only on the dashboard: `client/www/styles/dashboard.css`
@@ -2993,9 +3006,10 @@ sources and the Geist fonts.
 
 - `client/packages/components/package.json`: `react`, `react-dom`,
   `@types/react` and `@types/react-dom` 19 in devDependencies (the peer range
-  is in "Components package style: Solid Glass"), `@monaco-editor/react` ^4.7.0 (the first release
-  whose peer range has React 19), and `react-copy-to-clipboard` with its types
-  removed (its peer range ends at React 18).
+  is in "Components package style: Solid Glass"), `@monaco-editor/react`
+  ^4.7.0 (the first release whose peer range has React 19), and
+  `react-copy-to-clipboard` with its types removed (its peer range ends at
+  React 18).
 - `client/packages/components/src/components/explorer/edit-namespace-dialog.tsx`:
   `React.JSX.Element` for `JSX.Element`; React 19's types have no global `JSX`
   namespace.
@@ -3052,13 +3066,43 @@ sources and the Geist fonts.
   say to delete.
 - `client/www/components/clientOnlyPage.tsx`: `React.JSX.IntrinsicAttributes`
   for `JSX.IntrinsicAttributes`.
+- `client/www/components/dash/`, `components/admin/`, `pages/dash/`,
+  `pages/_devtool/` and `pages/platform/`: every file that imported
+  `@/components/ui` (or `../ui`) imports `@/components/dash/ui` instead, a
+  one-line change made by a codemod, except
+  `components/dash/BackupDownloadDialog.tsx`.
+- `client/www/components/dash/AuthorizedOAuthAppsScreen.tsx` and
+  `client/www/components/dash/OAuthApps.tsx`: a button shown on hover uses
+  `group-hover:inline-flex` (or `group-hover/delete-parent:inline-flex`)
+  instead of `group-hover:block`, since the new button lays out as a flex
+  box.
+- `client/www/components/dash/BackupDownloadDialog.tsx` and
+  `client/www/components/dash/DarkModeToggle.tsx`: `useDarkMode` and
+  `getDefaultDarkMode` move to `components/dash/darkMode.ts` (SidekickDB's
+  own), which imports no control; `DarkModeToggle.tsx` re-exports them and
+  the dialog imports the hook from there, so `_app.tsx` does not bundle the
+  dashboard's controls into every Pages Router page.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
   (`client/www/lib/hooks/useSidekickGlass.ts`, SidekickDB's own), which puts
   the class `sidekick-glass` on `<html>` while a dashboard page is mounted and
   removes it on unmount. On `<html>`, not on the layout's element, because
   dialogs and menus render into `<body>`.
+- `client/www/components/dash/Perms.tsx`: both version selects pass their
+  `items`, so Base UI's `SelectValue` shows labels instead of raw values, and
+  ignore the `null` it reports when nothing is picked.
 - `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the copy
   buttons call `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
+- `client/www/components/dash/ProfilePanel.tsx`: the two tooltip triggers
+  around a link take `asChild`, so the link is the trigger instead of a link
+  inside a button.
+- `client/www/components/dash/Sandbox.tsx`: the two context inputs
+  (`request.ip`, `request.origin`) take `h-auto` and `md:text-xs`, so they
+  keep the height and size of their text instead of the stock input's `h-8`
+  and `md:text-sm`.
+- `client/www/components/dash/org-management/Members.tsx`: the Invite
+  button's tooltip trigger is a `<span>` (`asChild`) instead of a button around
+  the button, so buttons are not nested and the tooltip opens while the button
+  is disabled.
 - `client/www/components/docs/Fence.jsx`: the code block's copy button calls
   `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
 - `client/www/components/marketingUi.tsx`: `useRef(undefined)`; React 19's
@@ -3097,8 +3141,13 @@ sources and the Geist fonts.
   of Solid Glass's tokens: those come from its stylesheet.
 
 **Resolving:** keep the import line and the hook calls, and take upstream's
-other changes in those files. Keep `components.json` as it is here; if
-upstream adds shadcn components, they are Radix ones for
+other changes in those files. In the dashboard directories above, an import of
+`@/components/ui` (or `../ui`) stays `@/components/dash/ui`, also in new
+upstream files there, except in `BackupDownloadDialog.tsx`; if upstream
+changes `useDarkMode` in `DarkModeToggle.tsx`, make the change in
+`components/dash/darkMode.ts`; if upstream uses a control or prop that
+`components/dash/ui/` does not have yet, add it there. Keep `components.json`
+as it is here; if upstream adds shadcn components, they are Radix ones for
 `components/components/ui/`: write them there by hand or leave them out, and
 add Base UI ones with the CLI into `components/shadcn/ui/`. Never edit the
 vendored `solid-glass.css`; to update it, run the shadcn CLI with the new
@@ -3127,15 +3176,16 @@ SidekickDB's own files, which upstream does not have:
 6e8903e494a15491ceda38fafea5056c95a74d44, unmodified, and its LICENSE);
 `src/components/shadcn/ui/` (the dashboard's copies of button, badge,
 checkbox, dialog, dropdown-menu, input, label, popover, select, switch,
-textarea and tooltip, with sibling imports made relative, plus combobox and
-input-group from the shadcn/ui registry's base-nova style, and shadcn's
-LICENSE); `src/components/shadow-root.ts` (the shadow-root context, moved out
-of `StyleMe.tsx`, with `usePortalContainer()`); `shadow-host.mjs` (a PostCSS
-plugin); `components.json` (the shadcn CLI's configuration for the package,
-on the `@lib/` alias, written by hand like `client/www`'s); the tests in
-`src/__tests__/`; and a page with no backend, `harness.html` with
-`app/harness.tsx` and `app/HarnessPanel.tsx`, which `pnpm dev:demo` serves
-at `/harness.html?dom=shadow&theme=dark` (or `dom=light`, `theme=light`).
+textarea and tooltip, with sibling imports made relative, plus combobox,
+input-group, toggle and toggle-group from the shadcn/ui registry's base-nova
+style, and shadcn's LICENSE); `src/components/shadow-root.ts` (the
+shadow-root context, moved out of `StyleMe.tsx`, with `usePortalContainer()`);
+`shadow-host.mjs` (a PostCSS plugin); `components.json` (the shadcn CLI's
+configuration for the package, on the `@lib/` alias, written by hand like
+`client/www`'s); the tests in `src/__tests__/`; and a page with no backend,
+`harness.html` with `app/harness.tsx` and `app/HarnessPanel.tsx`, which
+`pnpm dev:demo` serves at `/harness.html?dom=shadow&theme=dark` (or
+`dom=light`, `theme=light`).
 
 The six components that portal (combobox, dialog, dropdown-menu, popover,
 select, tooltip) take `container={usePortalContainer()}`: inside `StyleMe`'s
@@ -3143,15 +3193,18 @@ shadow root that is the container div, which carries the `dark` class, and
 outside it is `undefined` (the body). Base UI reads an explicit `null` as "no
 container yet" and renders no popup. `src/__tests__/solid-glass.test.ts`
 checks the sha256 of `solid-glass.css`, that it and its LICENSE are byte for
-byte `client/www`'s, and that each component is `client/www`'s copy apart
-from the relative imports and the portal line.
+byte `client/www`'s, and that each component `client/www` also has is its
+copy apart from the relative imports and the portal line.
 
 Inside a shadow root, Solid Glass's `:root`, `html` and `body` rules match
 nothing, and Chrome ignores `@property`, so Tailwind's borders, shadows and
 rings resolved to nothing there (also with upstream's stylesheet).
 `shadow-host.mjs` runs on the compiled CSS: it adds `:host` to rules whose
-selector list has `:root`, `html` or `body`, and drops the `@supports` around
-Tailwind's `@layer properties` fallback so its initial values always apply.
+selector list has `:root` or `html`, adds `[data-sidekick-body]` (StyleMe's
+container div, which carries the `dark` class) to rules for `body`, so the
+page background and text colour follow the theme and the host element paints
+nothing, and drops the `@supports` around Tailwind's `@layer properties`
+fallback so its initial values always apply.
 `src/__tests__/shadow-host.test.ts` runs it through the package's Vite
 config. The package ships no fonts (an `@font-face` in a shadow root is
 ignored); Solid Glass names Geist and falls back to system fonts.
@@ -3169,8 +3222,10 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   as a prop instead of reading the Explorer's context, so it also works
   outside an Explorer; loads the stylesheet with `import('../style.css?inline')`
   when it makes the shadow root, so the stylesheet is its own chunk and pages
-  that never use shadow DOM (the dashboard) do not load it; and re-exports
-  the hooks from `shadow-root.ts`.
+  that never use shadow DOM (the dashboard) do not load it (if the chunk
+  fails to load, it logs the error and renders the content unstyled); marks
+  its container div `data-sidekick-body`; and re-exports the hooks from
+  `shadow-root.ts`.
 - `client/packages/components/src/components/explorer/index.tsx`: renders
   `<StyleMe darkMode={props.darkMode}>` around its content when
   `useShadowDOM` is on, instead of choosing between `StyleMe` and a fragment.

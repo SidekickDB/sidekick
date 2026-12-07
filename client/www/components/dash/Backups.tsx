@@ -40,7 +40,7 @@ import {
   TooltipContent,
   TooltipTrigger,
   useDialog,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import {
   DropdownMenu,
   DropdownMenuContent,

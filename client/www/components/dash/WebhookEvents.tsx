@@ -28,7 +28,7 @@ import {
   SidekickWebhookPayloadRecord,
   SchemaNamespace,
 } from '@/lib/types';
-import { Button, Content, SectionHeading } from '@/components/ui';
+import { Button, Content, SectionHeading } from '@/components/dash/ui';
 import { useReadyRouter } from '@/components/clientOnlyPage';
 import {
   ALL_ACTIONS,

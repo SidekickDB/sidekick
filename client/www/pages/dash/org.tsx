@@ -7,7 +7,7 @@ import {
 import { Members } from '@/components/dash/org-management/Members';
 import { OrgBilling } from '@/components/dash/org-management/OrgBilling';
 import { OrgManagePage } from '@/components/dash/org-management/OrgManagePage';
-import { Badge, NavTabBar, SmallCopyable } from '@/components/ui';
+import { Badge, NavTabBar, SmallCopyable } from '@/components/dash/ui';
 import { useAuthedFetch } from '@/lib/auth';
 import { billingShown } from '@/lib/billing';
 import config from '@/lib/config';

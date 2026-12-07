@@ -4,7 +4,7 @@ import {
   Label,
   SectionHeading,
   Select,
-} from '@/components/ui';
+} from '@/components/dash/ui';
 import { DBAttr } from '@/lib/types';
 import {
   apiSchemaToSidekickSchemaDef,
