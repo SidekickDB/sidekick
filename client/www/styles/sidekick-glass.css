@@ -2,7 +2,8 @@
  * SidekickDB: the dashboard in the Solid Glass style.
  *
  * Everything here applies only under `.sidekick-glass`, which
- * components/dash/MainDashLayout.tsx puts on <html> while a dashboard page is
+ * lib/hooks/useSidekickGlass.ts puts on <html> while a dashboard page
+ * (components/dash/MainDashLayout.tsx) or the devtool (pages/_devtool) is
  * mounted. Docs and the other pages that share globals.css are not touched.
  *
  * Solid Glass stands between flat design and liquid glass: every surface is
@@ -17,8 +18,13 @@
  *
  * The variables in "Tokens" are copied from Solid Glass, src/solid-glass.css,
  * https://github.com/deeplethe/solid-glass at commit
- * 6e8903e494a15491ceda38fafea5056c95a74d44. The grey scales and the rules
- * under "The material" are SidekickDB's, written to those tokens.
+ * 6e8903e494a15491ceda38fafea5056c95a74d44, under the licence below. The grey
+ * scales, the rules under "The material" and the opaque values used for
+ * reduced transparency are SidekickDB's, written to those tokens.
+ */
+
+/*!
+ * Solid Glass (https://github.com/deeplethe/solid-glass)
  *
  * MIT License
  *
@@ -223,9 +229,12 @@
     --popover: oklch(0.985 0.003 265);
     --glass-blur: none;
   }
+  /* Named again here: the dark tokens above set the blur with a more
+     specific selector than the rule before this one. */
   .sidekick-glass.dark {
     --panel: oklch(0.2 0 0);
     --card: oklch(0.23 0 0);
     --popover: oklch(0.22 0 0);
+    --glass-blur: none;
   }
 }

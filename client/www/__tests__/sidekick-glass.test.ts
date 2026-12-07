@@ -40,7 +40,31 @@ test('every rule is scoped to .sidekick-glass', () => {
   expect(all.length).toBeGreaterThan(5);
   for (const selector of all) {
     for (const part of selector.split(/,(?![^(]*\))/)) {
-      expect(part.trim(), selector).toMatch(/^\.sidekick-glass\b/);
+      expect(part.trim(), selector).toMatch(/^\.sidekick-glass(?![\w-])/);
+    }
+  }
+});
+
+// A media query adds no specificity, so a token that `.sidekick-glass.dark`
+// sets outside the query must be set again for `.sidekick-glass.dark` inside
+// it, or dark keeps the value the query was meant to replace.
+test('reduced transparency turns the blur off in light and in dark', () => {
+  const start = css.indexOf('@media (prefers-reduced-transparency: reduce)');
+  expect(start).toBeGreaterThan(-1);
+  const block = css.slice(start);
+  const rule = (selector: string) => {
+    const match = block.match(
+      new RegExp(`${selector.replace(/\./g, '\\.')}\\s*\\{([^}]*)\\}`),
+    );
+    return match?.[1] ?? '';
+  };
+  expect(rule('.sidekick-glass')).toContain('--glass-blur: none');
+  expect(rule('.sidekick-glass.dark')).toContain('--glass-blur: none');
+  for (const pane of ['--panel', '--card', '--popover']) {
+    for (const selector of ['.sidekick-glass', '.sidekick-glass.dark']) {
+      const value = rule(selector).match(new RegExp(`${pane}:([^;]*);`))?.[1];
+      expect(value, `${selector} ${pane}`).toBeDefined();
+      expect(value, `${selector} ${pane}`).not.toContain('/');
     }
   }
 });
