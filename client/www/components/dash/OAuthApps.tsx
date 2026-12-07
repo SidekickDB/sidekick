@@ -1,3 +1,4 @@
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
 import {
   SectionHeading,
   Button,
@@ -9,6 +10,14 @@ import {
   Label,
   Content,
   redactedValue,
+  Card,
+  Item,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@/components/dash/ui';
 import { useAuthedFetch, useAuthToken } from '@/lib/auth';
 import { messageFromSidekickError } from '@/lib/errors';
@@ -33,11 +42,7 @@ import {
 import { Loading, ErrorMessage } from '@/components/dash/shared';
 import { errorToast, successToast } from '@/lib/toast';
 
-import {
-  ArrowUpTrayIcon,
-  PlusIcon,
-  TrashIcon,
-} from '@heroicons/react/24/solid';
+import { PlusIcon, Trash2Icon, UploadIcon } from 'lucide-react';
 import { useReadyRouter } from '../clientOnlyPage';
 import { encode } from 'querystring';
 import Link from 'next/link';
@@ -399,7 +404,7 @@ function DeleteClientSecret({
         size="mini"
         onClick={() => setShowConfirm(true)}
       >
-        <TrashIcon height="1em" />
+        <Trash2Icon />
       </Button>
     </>
   );
@@ -445,7 +450,7 @@ function ClientRedirectUrl({
         onClick={removeRedirectUrl}
         loading={loading}
       >
-        <TrashIcon height={'1em'} />
+        <Trash2Icon />
       </Button>
     </div>
   );
@@ -548,7 +553,7 @@ function Client({ client }: { client: OAuthAppClient }) {
         size="mini"
         onClick={() => setShowDeleteClientDialog(true)}
       >
-        <TrashIcon height={'1.2em'} />
+        <Trash2Icon />
       </Button>
       <Dialog
         title="Delete OAuth Client"
@@ -591,33 +596,35 @@ function Client({ client }: { client: OAuthAppClient }) {
         <Label>Client Secrets</Label>
         <div>
           {client.clientSecrets?.length ? (
-            <table className="mx-2 my-2 flex-1 text-left text-xs">
-              <thead className="text-xs text-gray-500">
-                <th className="pr-2 text-xs text-gray-500">Secret</th>
-                <th className="pr-2">Create Date</th>
-                <th className="pr-2"></th>
-              </thead>
-              <tbody>
+            <Table className="my-2 text-xs">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Secret</TableHead>
+                  <TableHead>Create Date</TableHead>
+                  <TableHead></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {client.clientSecrets?.map((clientSecret) => (
-                  <tr key={clientSecret.id} className="group">
-                    <td className="pr-2">
+                  <TableRow key={clientSecret.id} className="group">
+                    <TableCell>
                       <pre className="text-sm">
                         {clientSecret.firstFour}
                         {redactedValue(' '.repeat(16))}
                       </pre>
-                    </td>
-                    <td className="pr-2">
+                    </TableCell>
+                    <TableCell>
                       {format(new Date(clientSecret.createdAt), 'MMM dd, yyyy')}
-                    </td>
-                    <td className="mr-2 w-12 pr-2">
+                    </TableCell>
+                    <TableCell className="w-12">
                       <div className="hidden group-hover:block">
                         <DeleteClientSecret clientSecret={clientSecret} />
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           ) : null}
           <Button
             variant="secondary"
@@ -625,7 +632,7 @@ function Client({ client }: { client: OAuthAppClient }) {
             onClick={handleCreateClientSecret}
             loading={loadingClientSecret}
           >
-            <PlusIcon height={'1em'} /> Create client secret
+            <PlusIcon /> Create client secret
           </Button>
         </div>
       </label>
@@ -665,7 +672,7 @@ function Client({ client }: { client: OAuthAppClient }) {
               }}
               loading={loadingAddRedirectUrl}
             >
-              <PlusIcon height={'1em'} /> Add redirect URL
+              <PlusIcon /> Add redirect URL
             </Button>
           </div>
         )}
@@ -719,7 +726,7 @@ function AuthorizedRedirectUrlsInput({
               variant="destructive"
               size="mini"
             >
-              <TrashIcon height={'1em'} />
+              <Trash2Icon />
             </Button>
           </div>
         ))}
@@ -739,7 +746,7 @@ function AuthorizedRedirectUrlsInput({
           />
         </div>
         <Button variant="subtle" size="mini" onClick={handleAddUrl}>
-          <PlusIcon height={'1em'} />
+          <PlusIcon />
         </Button>
       </div>
     </div>
@@ -809,33 +816,35 @@ function CreateClientForm({
   };
 
   return (
-    <form
-      className="rounted flex flex-col gap-2 border p-4 dark:border-neutral-700"
-      onSubmit={onSubmit}
-      autoComplete="off"
-      data-lpignore="true"
-    >
-      <SubsectionHeading>Create a new Client</SubsectionHeading>
-      <TextInput
-        value={clientName}
-        onChange={setClientName}
-        label="Unique name"
-        placeholder="Unique name"
-        required={true}
-        ignorePasswordManager
-      />
-      <AuthorizedRedirectUrlsInput
-        urls={authorizedRedirectUrls}
-        onAdd={onAddUrl}
-        onRemove={onRemoveUrl}
-      />
-      <Button loading={isLoading} type="submit">
-        Add OAuth Client
-      </Button>
-      <Button variant="secondary" onClick={onClose}>
-        Cancel
-      </Button>
-    </form>
+    <Card className="p-4">
+      <form
+        className="flex flex-col gap-2"
+        onSubmit={onSubmit}
+        autoComplete="off"
+        data-lpignore="true"
+      >
+        <SubsectionHeading>Create a new Client</SubsectionHeading>
+        <TextInput
+          value={clientName}
+          onChange={setClientName}
+          label="Unique name"
+          placeholder="Unique name"
+          required={true}
+          ignorePasswordManager
+        />
+        <AuthorizedRedirectUrlsInput
+          urls={authorizedRedirectUrls}
+          onAdd={onAddUrl}
+          onRemove={onRemoveUrl}
+        />
+        <Button loading={isLoading} type="submit">
+          Add OAuth Client
+        </Button>
+        <Button variant="secondary" onClick={onClose}>
+          Cancel
+        </Button>
+      </form>
+    </Card>
   );
 }
 
@@ -851,7 +860,7 @@ function CreateClient({
   if (!showForm) {
     return (
       <Button variant="secondary" onClick={() => setShowForm(true)}>
-        <PlusIcon height={'1em'} /> Create Client
+        <PlusIcon /> Create Client
       </Button>
     );
   }
@@ -872,8 +881,8 @@ export function AppLogo({
   return app.appLogo ? (
     <img className="h-12 w-12" src={app.appLogo} />
   ) : (
-    <div className="flex h-12 w-12 items-center justify-center bg-gray-200">
-      <span className="text-2xl font-semibold text-gray-700">
+    <div className="bg-muted flex h-12 w-12 items-center justify-center">
+      <span className="text-muted-foreground text-2xl font-semibold">
         {app.appName.substring(0, 1).toUpperCase()}
       </span>
     </div>
@@ -927,7 +936,7 @@ function EditableAppInput({
       <Label>{labelOfEditableAppField(field)}</Label>
       {editing ? (
         <TextInput
-          className="max-w-sm rounded-none border-0 border-b border-gray-300 p-0 outline-hidden focus:shadow-none focus:ring-0 focus:outline-hidden"
+          className="border-input max-w-sm rounded-none border-0 border-b p-0 outline-hidden focus:shadow-none focus:ring-0 focus:outline-hidden"
           value={value || ''}
           onChange={setValue}
           autoFocus={true}
@@ -1014,8 +1023,8 @@ function App({ app }: { app: OAuthApp }) {
   return (
     <>
       {app.isPublic ? null : (
-        <div className="flex max-w-md bg-sky-50 dark:bg-slate-800/60 dark:ring-1 dark:ring-slate-300/10">
-          <Content className="prose-a:text-sky-900 prose-code:text-sky-900 dark:prose-code:text-slate-300 m-4 text-sm text-sky-800 [--tw-prose-background:var(--color-sky-50)] dark:text-slate-300">
+        <div className="flex max-w-md rounded-sm bg-sky-50 dark:bg-sky-950/40 dark:ring-1 dark:ring-sky-300/10">
+          <Content className="prose-a:text-sky-900 prose-code:text-sky-900 dark:prose-code:text-sky-200 m-4 text-sm text-sky-800 [--tw-prose-background:var(--color-sky-50)] dark:text-sky-200">
             {/* SidekickDB: no link to upstream's Discord; the server's
                 administrator releases an app. */}
             <>
@@ -1036,7 +1045,7 @@ function App({ app }: { app: OAuthApp }) {
             size="mini"
             onClick={() => setShowDeleteAppDialog(true)}
           >
-            <TrashIcon height={'1.2em'} />
+            <Trash2Icon />
           </Button>
           <Dialog
             title="Delete App"
@@ -1072,7 +1081,7 @@ function App({ app }: { app: OAuthApp }) {
             {app.appLogo ? (
               <div className="group relative h-12 w-12">
                 <AppLogo app={app} />
-                <div className="absolute top-0 hidden bg-white/75 group-hover:block">
+                <div className="bg-background/75 absolute top-0 hidden group-hover:block">
                   <UploadLogoInput onDataUrl={onDataUrl} simple={true} />
                 </div>
               </div>
@@ -1119,13 +1128,10 @@ function AppSummaryRow({ app }: { app: OAuthApp }) {
   params.set('oauthapp', app.id);
   const href = `${router.pathname}?${params.toString()}`;
   return (
-    <Link
-      href={href}
-      className="flex w-full cursor-pointer flex-row items-center gap-4 p-2 transition-colors duration-200 hover:bg-gray-100 dark:hover:bg-neutral-700"
-    >
+    <Item render={<Link href={href} />} className="gap-4 p-2">
       <AppLogo app={app} />
       <SectionHeading>{app.appName}</SectionHeading>
-    </Link>
+    </Item>
   );
 }
 
@@ -1158,7 +1164,7 @@ function UploadLogoInput({
       className={clsx(
         'flex h-12 w-12 cursor-pointer place-content-center items-center text-center',
         {
-          'rounded-lg border-2 border-dashed border-gray-400 bg-gray-100 dark:border-neutral-600 dark:bg-neutral-700':
+          'border-muted-foreground/50 bg-muted rounded-lg border-2 border-dashed':
             !simple,
         },
       )}
@@ -1206,7 +1212,7 @@ function UploadLogoInput({
         }}
       />
       <label htmlFor="upload" className="cursor-pointer">
-        <ArrowUpTrayIcon height={'1em'} className="m-auto" />
+        <UploadIcon className="m-auto size-4" />
       </label>
     </div>
   );
@@ -1264,82 +1270,84 @@ function CreateAppForm({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <form
-      className="flex flex-col gap-2 rounded-sm border bg-white p-4 dark:border-neutral-700 dark:bg-neutral-800"
-      onSubmit={onSubmit}
-      autoComplete="off"
-      data-lpignore="true"
-    >
-      <SubsectionHeading>Create a new OAuth App</SubsectionHeading>
-      <Label>App Logo (optional)</Label>
-      <Content className="text-sm">
-        Choose a square, static image less than 1mb.
-      </Content>
+    <Card className="p-4">
+      <form
+        className="flex flex-col gap-2"
+        onSubmit={onSubmit}
+        autoComplete="off"
+        data-lpignore="true"
+      >
+        <SubsectionHeading>Create a new OAuth App</SubsectionHeading>
+        <Label>App Logo (optional)</Label>
+        <Content className="text-sm">
+          Choose a square, static image less than 1mb.
+        </Content>
 
-      {logoDataUrl ? (
-        /* n.b. if you change the dimensions here, make sure to also
+        {logoDataUrl ? (
+          /* n.b. if you change the dimensions here, make sure to also
            change them in pages/platform/oauth/start.tsx (and make sure
            they work with all existing images) */
-        <div className="relative h-12 w-12">
-          <div className="group absolute h-full w-full">
-            <div className="hidden h-full w-full place-content-center bg-black/50 text-center transition duration-300 group-hover:block">
-              <Button
-                variant="destructive"
-                size="mini"
-                className="m-0 border-none bg-transparent p-0"
-                onClick={() => {
-                  setLogoDataUrl(null);
-                }}
-              >
-                <TrashIcon height="1.5em" />
-              </Button>
+          <div className="relative h-12 w-12">
+            <div className="group absolute h-full w-full">
+              <div className="hidden h-full w-full place-content-center bg-black/50 text-center transition duration-300 group-hover:block">
+                <Button
+                  variant="destructive"
+                  size="mini"
+                  className="m-0 border-none bg-transparent p-0"
+                  onClick={() => {
+                    setLogoDataUrl(null);
+                  }}
+                >
+                  <Trash2Icon className="size-6" />
+                </Button>
+              </div>
             </div>
+            <img className="h-12 w-12" src={logoDataUrl} />
           </div>
-          <img className="h-12 w-12" src={logoDataUrl} />
-        </div>
-      ) : (
-        <UploadLogoInput onDataUrl={setLogoDataUrl} />
-      )}
+        ) : (
+          <UploadLogoInput onDataUrl={setLogoDataUrl} />
+        )}
 
-      <TextInput
-        value={appName}
-        onChange={setAppName}
-        label="Unique name"
-        placeholder="Unique name"
-        required={true}
-        ignorePasswordManager
-      />
-      <TextInput
-        value={homepageUrl}
-        onChange={setHomepageUrl}
-        label="Homepage URL (optional)"
-        placeholder="Your homepage, e.g. https://example.com"
-      />
-      <TextInput
-        value={appPrivacyPolicyLink}
-        onChange={setAppPrivacyPolicyLink}
-        label="Privacy Policy URL (optional)"
-        placeholder="Your public privacy policy"
-      />
-      <TextInput
-        value={appTosLink}
-        onChange={setAppTosLink}
-        label="Terms of Service URL (optional)"
-        placeholder="Your public Terms of Service"
-      />
-      <TextInput
-        value={supportEmail}
-        onChange={setSupportEmail}
-        label="Support email (optional)"
-        placeholder="Your support email"
-      />
-      <Button loading={isLoading} type="submit">
-        Add OAuth App
-      </Button>
-      <Button variant="secondary" onClick={onClose}>
-        Cancel
-      </Button>
-    </form>
+        <TextInput
+          value={appName}
+          onChange={setAppName}
+          label="Unique name"
+          placeholder="Unique name"
+          required={true}
+          ignorePasswordManager
+        />
+        <TextInput
+          value={homepageUrl}
+          onChange={setHomepageUrl}
+          label="Homepage URL (optional)"
+          placeholder="Your homepage, e.g. https://example.com"
+        />
+        <TextInput
+          value={appPrivacyPolicyLink}
+          onChange={setAppPrivacyPolicyLink}
+          label="Privacy Policy URL (optional)"
+          placeholder="Your public privacy policy"
+        />
+        <TextInput
+          value={appTosLink}
+          onChange={setAppTosLink}
+          label="Terms of Service URL (optional)"
+          placeholder="Your public Terms of Service"
+        />
+        <TextInput
+          value={supportEmail}
+          onChange={setSupportEmail}
+          label="Support email (optional)"
+          placeholder="Your support email"
+        />
+        <Button loading={isLoading} type="submit">
+          Add OAuth App
+        </Button>
+        <Button variant="secondary" onClick={onClose}>
+          Cancel
+        </Button>
+      </form>
+    </Card>
   );
 }
 
@@ -1349,7 +1357,7 @@ function CreateApp() {
   if (!showForm) {
     return (
       <Button variant="secondary" onClick={() => setShowForm(true)}>
-        <PlusIcon height={14} /> Create OAuth App
+        <PlusIcon /> Create OAuth App
       </Button>
     );
   }
@@ -1621,7 +1629,7 @@ export default function OAuthApps({ appId }: { appId: string }) {
             <App app={focusedApp} />
           ) : (
             <div className="flex flex-col gap-4">
-              <Content className="max-w-md dark:text-neutral-400">
+              <Content className="text-muted-foreground max-w-md">
                 OAuth apps allow you to perform actions on behalf of a
                 SidekickDB user, like creating apps in their account or managing
                 their schema.

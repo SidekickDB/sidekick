@@ -1,5 +1,4 @@
-import { TrashIcon } from '@heroicons/react/24/outline';
-import { PlusIcon } from '@heroicons/react/24/solid';
+import { PlusIcon, Trash2Icon } from 'lucide-react';
 import produce from 'immer';
 import { capitalize } from 'lodash';
 import { ReactNode, useContext, useState } from 'react';
@@ -19,10 +18,13 @@ import {
 } from '@/lib/types';
 
 import { useFetchedDash } from '@/components/dash/MainDashLayout';
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
 import {
   ActionButton,
   ActionForm,
+  Badge,
   Button,
+  Card,
   Checkbox,
   Content,
   Copyable,
@@ -56,9 +58,7 @@ function SectionHeader({
     <div className="flex flex-col gap-1">
       <SectionHeading>{title}</SectionHeading>
       {description ? (
-        <p className="text-sm text-gray-500 dark:text-neutral-400">
-          {description}
-        </p>
+        <p className="text-muted-foreground text-sm">{description}</p>
       ) : null}
     </div>
   );
@@ -66,33 +66,27 @@ function SectionHeader({
 
 // Muted helper text under a field label.
 function FieldHint({ children }: { children: ReactNode }) {
-  return (
-    <p className="text-sm text-gray-500 dark:text-neutral-400">{children}</p>
-  );
+  return <p className="text-muted-foreground text-sm">{children}</p>;
 }
 
 // Small muted badge for secondary metadata (e.g. an invite's status).
 function Pill({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded-full border px-2 py-0.5 text-xs text-gray-500 dark:border-neutral-700 dark:text-neutral-400">
+    <Badge variant="outline" className="text-muted-foreground">
       {children}
-    </span>
+    </Badge>
   );
 }
 
 // Bordered, divided list container shared by the member lists.
 function RowList({ children }: { children: ReactNode }) {
-  return (
-    <div className="divide-y overflow-hidden rounded-sm border dark:divide-neutral-700 dark:border-neutral-700">
-      {children}
-    </div>
-  );
+  return <Card className="gap-0 divide-y py-0 text-base">{children}</Card>;
 }
 
 // Centered callout used for the empty / upgrade states.
 function Callout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-sm border border-dashed px-6 py-8 text-center dark:border-neutral-700">
+    <div className="flex flex-col items-center gap-3 rounded-sm border border-dashed px-6 py-8 text-center">
       {children}
     </div>
   );
@@ -109,17 +103,18 @@ function RowAction({
   destructive?: boolean;
 }) {
   return (
-    <button
-      type="button"
+    <Button
+      variant="subtle"
+      size="mini"
       onClick={onClick}
       className={
         destructive
-          ? 'cursor-pointer text-sm text-gray-400 hover:text-red-500 dark:text-neutral-500 dark:hover:text-red-400'
-          : 'cursor-pointer text-sm text-gray-400 hover:text-gray-700 dark:text-neutral-500 dark:hover:text-neutral-200'
+          ? 'text-muted-foreground hover:text-destructive'
+          : 'text-muted-foreground'
       }
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -142,7 +137,7 @@ function PersonRow({
       </div>
       <div className="flex shrink-0 items-center gap-3">
         {role ? (
-          <span className="text-sm text-gray-400 dark:text-neutral-500">
+          <span className="text-muted-foreground text-sm">
             {capitalize(role)}
           </span>
         ) : null}
@@ -167,18 +162,17 @@ function DangerRow({
     <div className="flex items-center justify-between gap-4 p-4">
       <div className="flex min-w-0 flex-col">
         <span className="font-medium">{title}</span>
-        <span className="text-sm text-gray-500 dark:text-neutral-400">
-          {description}
-        </span>
+        <span className="text-muted-foreground text-sm">{description}</span>
       </div>
-      <button
-        type="button"
+      <Button
+        variant="destructive"
+        size="mini"
         onClick={onClick}
-        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-red-300 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/40"
+        className="shrink-0"
       >
-        <TrashIcon height={'1rem'} />
+        <Trash2Icon />
         {actionLabel}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -459,14 +453,14 @@ export function Admin({
                   />
                 ))}
                 {canAddMembers ? (
-                  <button
-                    type="button"
+                  <Button
+                    variant="subtle"
                     onClick={inviteDialog.onOpen}
-                    className="flex w-full cursor-pointer items-center gap-2 px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                    className="h-auto w-full justify-start gap-2 rounded-none px-4 py-3"
                   >
-                    <PlusIcon height={14} /> Invite a team member
+                    <PlusIcon /> Invite a team member
                     {isPaidOrg ? ' to this app only' : ''}
-                  </button>
+                  </Button>
                 ) : null}
               </RowList>
             ) : canAddMembers ? (
@@ -475,7 +469,7 @@ export function Admin({
                   Invite teammates to collaborate on this app.
                 </FieldHint>
                 <Button variant="primary" onClick={inviteDialog.onOpen}>
-                  <PlusIcon height={14} /> Invite a team member
+                  <PlusIcon /> Invite a team member
                 </Button>
               </Callout>
             ) : null}
@@ -914,7 +908,7 @@ function ReadOnlyModeRow({ app }: { app: SidekickApp }) {
             <Pill>disabled</Pill>
           ) : null}
         </div>
-        <span className="text-sm text-gray-500 dark:text-neutral-400">
+        <span className="text-muted-foreground text-sm">
           {isAppDisabled
             ? 'Reads and writes are paused. Contact your deployment administrator to re-enable this app.'
             : 'Pause all writes while you migrate data or debug an issue.'}
@@ -1050,7 +1044,7 @@ const TransferApp = ({ app }: { app: SidekickApp }) => {
         <div className="flex items-center gap-2">
           <div className="flex-1">
             <Select<string>
-              className="w-full focus-visible:border-gray-300 focus-visible:ring-0 dark:focus-visible:border-neutral-700"
+              className="focus-visible:border-input w-full focus-visible:ring-0"
               value={org?.id}
               onChange={(option) => {
                 if (!option) return;

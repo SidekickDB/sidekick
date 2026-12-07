@@ -3,21 +3,28 @@ import config from '@/lib/config';
 import { jsonMutate } from '@/lib/fetch';
 import { TokenContext } from '@/lib/contexts';
 import { SidekickApp } from '@/lib/types';
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
 import {
   ActionButton,
+  Badge,
   Button,
+  Card,
   CodeEditor,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Content,
   Dialog,
   Label,
   SubsectionHeading,
   TextInput,
+  ToggleGroup,
   useDialog,
 } from '@/components/dash/ui';
 import { displaySidekickStandardError, useForm } from '@/lib/hooks/useForm';
 import { errorToast, successToast } from '@/lib/toast';
 import clsx from 'clsx';
-import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid';
+import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import { useFetchedDash } from '../MainDashLayout';
 import { useDarkMode } from '../DarkModeToggle';
 import { useCustomSenderVerification } from '@/lib/hooks/useCustomSenderVerification';
@@ -248,28 +255,27 @@ export function Email({
                     />
                   </div>
                   {senderInfo ? (
-                    <span
+                    <Badge
                       className={clsx(
-                        'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
                         fullyVerified
                           ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
                           : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
                       )}
                     >
                       {fullyVerified ? 'Verified' : 'Pending'}
-                    </span>
+                    </Badge>
                   ) : null}
                 </div>
 
                 {!senderInfo ? (
-                  <p className="text-sm text-gray-500 dark:text-neutral-400">
+                  <p className="text-muted-foreground text-sm">
                     Save to email a confirmation link to this address.
                   </p>
                 ) : (
-                  <div className="divide-y overflow-hidden rounded-sm border dark:divide-neutral-700 dark:border-neutral-700">
+                  <Card className="gap-0 divide-y py-0">
                     <div className="flex flex-col gap-1 px-3 py-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-medium text-gray-700 dark:text-neutral-300">
+                        <span className="text-sm font-medium">
                           Domain confirmation
                         </span>
                         <StatusLabel
@@ -278,7 +284,7 @@ export function Email({
                         />
                       </div>
                       {!verification.postmarkVerified ? (
-                        <Content className="text-sm text-gray-500 dark:text-neutral-400">
+                        <Content className="text-muted-foreground text-sm">
                           Check {senderInfo.EmailAddress} for a confirmation
                           link, then{' '}
                           <button
@@ -294,7 +300,7 @@ export function Email({
 
                     <div className="flex flex-col gap-2 px-3 py-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-medium text-gray-700 dark:text-neutral-300">
+                        <span className="text-sm font-medium">
                           Email confirmation
                         </span>
                         <StatusLabel
@@ -307,32 +313,25 @@ export function Email({
                       ) : null}
                     </div>
 
-                    <div>
-                      <button
-                        type="button"
-                        onClick={() => setShowDnsRecords((v) => !v)}
-                        className="flex w-full cursor-pointer items-center justify-between px-3 py-2.5 text-left text-sm hover:bg-gray-50 dark:hover:bg-neutral-800"
-                      >
-                        <span className="text-gray-600 dark:text-neutral-300">
+                    <Collapsible
+                      open={showDnsRecords}
+                      onOpenChange={setShowDnsRecords}
+                    >
+                      <CollapsibleTrigger className="hover:bg-muted flex w-full cursor-pointer items-center justify-between px-3 py-2.5 text-left text-sm">
+                        <span>
                           DNS records{' '}
-                          <span className="text-gray-400 dark:text-neutral-500">
+                          <span className="text-muted-foreground">
                             (optional, improves deliverability)
                           </span>
                         </span>
                         {showDnsRecords ? (
-                          <ChevronUpIcon
-                            height={14}
-                            className="text-gray-400"
-                          />
+                          <ChevronUpIcon className="text-muted-foreground size-3.5" />
                         ) : (
-                          <ChevronDownIcon
-                            height={14}
-                            className="text-gray-400"
-                          />
+                          <ChevronDownIcon className="text-muted-foreground size-3.5" />
                         )}
-                      </button>
-                      {showDnsRecords ? (
-                        <div className="flex flex-col gap-3 border-t p-3 dark:border-neutral-700">
+                      </CollapsibleTrigger>
+                      <CollapsibleContent>
+                        <div className="flex flex-col gap-3 border-t p-3">
                           <DnsRecord
                             label="DKIM"
                             type="TXT"
@@ -351,31 +350,31 @@ export function Email({
                             value={senderInfo.ReturnPathDomainCNAMEValue}
                           />
                         </div>
-                      ) : null}
-                    </div>
-                  </div>
+                      </CollapsibleContent>
+                    </Collapsible>
+                  </Card>
                 )}
 
-                <button
-                  type="button"
+                <Button
+                  variant="subtle"
+                  size="mini"
                   onClick={useSidekickSender}
-                  className="self-start text-sm text-gray-500 hover:text-gray-700 dark:text-neutral-400 dark:hover:text-neutral-200"
+                  className="text-muted-foreground self-start"
                 >
                   Use the server's address instead
-                </button>
+                </Button>
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-2 rounded-sm bg-gray-50 px-3 py-2 text-sm dark:bg-neutral-800">
-                <span className="text-gray-600 dark:text-neutral-300">
-                  {defaultSenderEmail}
-                </span>
-                <button
-                  type="button"
+              <div className="bg-muted flex items-center justify-between gap-2 rounded-sm px-3 py-2 text-sm">
+                <span>{defaultSenderEmail}</span>
+                <Button
+                  variant="secondary"
+                  size="mini"
                   onClick={() => setCustomSender(true)}
-                  className="shrink-0 text-blue-600 hover:underline dark:text-blue-400"
+                  className="shrink-0"
                 >
                   Use your own domain
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -386,23 +385,15 @@ export function Email({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <Label>Body</Label>
-              <div className="inline-flex items-center rounded-sm bg-gray-100 p-0.5 text-sm dark:bg-neutral-800">
-                {(['edit', 'preview'] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setBodyTab(t)}
-                    className={clsx(
-                      'rounded px-2.5 py-1 capitalize',
-                      bodyTab === t
-                        ? 'bg-white shadow-sm dark:bg-neutral-700'
-                        : 'text-gray-500 dark:text-neutral-400',
-                    )}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
+              <ToggleGroup
+                items={[
+                  { id: 'edit', label: 'Edit' },
+                  { id: 'preview', label: 'Preview' },
+                ]}
+                selectedId={bodyTab}
+                onChange={({ id }) => setBodyTab(id as 'edit' | 'preview')}
+                ariaLabel="Body view"
+              />
             </div>
             <Button
               type="button"
@@ -417,7 +408,7 @@ export function Email({
 
           {bodyTab === 'edit' ? (
             <>
-              <div className="flex flex-wrap items-center gap-1.5 text-xs text-gray-400 dark:text-neutral-500">
+              <div className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
                 <span>Variables:</span>
                 <VariableName>code</VariableName>
                 <VariableName>app_title</VariableName>
@@ -425,40 +416,34 @@ export function Email({
                 <VariableName>expiration</VariableName>
               </div>
               <div
-                className={clsx(
-                  'h-[28rem] overflow-hidden rounded-sm border dark:border-neutral-700',
-                  {
-                    'border-red-500': form.getError('bodyHtml'),
-                  },
-                )}
+                className={clsx('h-[28rem] overflow-hidden rounded-sm border', {
+                  'border-destructive': form.getError('bodyHtml'),
+                })}
               >
                 <CodeEditor
                   darkMode={darkMode}
-                  className="dark:border-neutral-600"
                   language="html"
                   {...form.inputProps('bodyHtml')}
                 />
               </div>
               {form.getError('bodyHtml') ? (
-                <div className="text-sm text-red-600">
+                <div className="text-destructive text-sm">
                   {form.getError('bodyHtml')}
                 </div>
               ) : null}
             </>
           ) : (
             <>
-              <div className="overflow-hidden rounded-sm border dark:border-neutral-700">
-                <div className="flex flex-col gap-0.5 border-b bg-gray-50 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800">
+              <div className="overflow-hidden rounded-sm border">
+                <div className="bg-muted flex flex-col gap-0.5 border-b px-3 py-2 text-sm">
                   <div className="flex gap-2">
-                    <span className="w-14 shrink-0 text-gray-400 dark:text-neutral-500">
+                    <span className="text-muted-foreground w-14 shrink-0">
                       From
                     </span>
-                    <span className="truncate text-gray-600 dark:text-neutral-300">
-                      {previewFrom}
-                    </span>
+                    <span className="truncate">{previewFrom}</span>
                   </div>
                   <div className="flex gap-2">
-                    <span className="w-14 shrink-0 text-gray-400 dark:text-neutral-500">
+                    <span className="text-muted-foreground w-14 shrink-0">
                       Subject
                     </span>
                     <span className="truncate font-medium">
@@ -473,7 +458,7 @@ export function Email({
                   className="h-[28rem] w-full bg-white"
                 />
               </div>
-              <p className="text-xs text-gray-400 dark:text-neutral-500">
+              <p className="text-muted-foreground text-xs">
                 A live approximation. Send a test to see it in a real inbox.
               </p>
             </>
@@ -524,7 +509,7 @@ function SenderOtpVerification({
 
   return (
     <div className="flex flex-col gap-2">
-      <Content className="text-sm text-gray-500 dark:text-neutral-400">
+      <Content className="text-muted-foreground text-sm">
         {verification.justSentCode
           ? `We emailed ${address} a six-digit code. Check your inbox and enter it below to confirm you can receive email at this address.`
           : `Send a one-time passcode to ${address}, then enter the 6 digits here to confirm you can receive email at this address.`}
@@ -599,7 +584,7 @@ function StatusLabel({
         className={clsx(
           'flex h-3 w-3 items-center justify-center rounded-full',
           loading
-            ? 'animate-pulse bg-gray-400'
+            ? 'bg-muted-foreground animate-pulse'
             : verified
               ? 'bg-green-500'
               : 'bg-amber-400',
@@ -614,7 +599,7 @@ function StatusLabel({
           'text-xs',
           verified
             ? 'font-medium text-green-600 dark:text-green-400'
-            : 'text-gray-500 dark:text-neutral-400',
+            : 'text-muted-foreground',
         )}
       >
         {verified ? 'Confirmed' : 'Pending'}
@@ -638,21 +623,17 @@ function DnsRecord({
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2 text-sm">
         <span className="font-medium">{label}</span>
-        <span className="text-gray-400 dark:text-neutral-500">{type}</span>
+        <span className="text-muted-foreground">{type}</span>
       </div>
       <div>
-        <div className="mb-1 text-xs text-gray-500 dark:text-neutral-400">
-          Hostname
-        </div>
-        <code className="block rounded-sm bg-gray-100 px-2 py-1 text-xs break-all select-all dark:bg-neutral-800">
+        <div className="text-muted-foreground mb-1 text-xs">Hostname</div>
+        <code className="bg-muted block rounded-sm px-2 py-1 text-xs break-all select-all">
           {host}
         </code>
       </div>
       <div>
-        <div className="mb-1 text-xs text-gray-500 dark:text-neutral-400">
-          Value
-        </div>
-        <code className="block rounded-sm bg-gray-100 px-2 py-1 text-xs break-all select-all dark:bg-neutral-800">
+        <div className="text-muted-foreground mb-1 text-xs">Value</div>
+        <code className="bg-muted block rounded-sm px-2 py-1 text-xs break-all select-all">
           {value}
         </code>
       </div>
@@ -694,10 +675,11 @@ function MagicCodeExpirationSection({ app }: { app: SidekickApp }) {
   };
 
   return (
-    <div className="border-t pt-4 dark:border-neutral-800">
-      <button
-        type="button"
-        className="text-sm text-gray-500 hover:text-gray-700 dark:text-neutral-400 dark:hover:text-neutral-200"
+    <div className="border-t pt-4">
+      <Button
+        variant="subtle"
+        size="mini"
+        className="text-muted-foreground"
         onClick={() => {
           setSelected(currentExpiry);
           dialog.onOpen();
@@ -705,7 +687,7 @@ function MagicCodeExpirationSection({ app }: { app: SidekickApp }) {
       >
         Codes expire after {expirationLabel(app.magic_code_expiry_minutes)} ·
         Change
-      </button>
+      </Button>
       <Dialog title="Magic Code Lifetime" {...dialog}>
         <div className="flex flex-col gap-4">
           <SubsectionHeading>Magic Code Lifetime</SubsectionHeading>
@@ -720,7 +702,7 @@ function MagicCodeExpirationSection({ app }: { app: SidekickApp }) {
             {EXPIRY_OPTIONS.map((option) => (
               <label
                 key={option.value}
-                className="flex cursor-pointer items-center gap-2 rounded border p-3 dark:border-neutral-700"
+                className="flex cursor-pointer items-center gap-2 rounded border p-3"
               >
                 <input
                   type="radio"
@@ -754,7 +736,7 @@ function MagicCodeExpirationSection({ app }: { app: SidekickApp }) {
 
 function VariableName({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-sm border bg-white px-1 font-mono dark:border-neutral-700 dark:bg-neutral-800">
+    <span className="bg-muted rounded-sm px-1 font-mono">
       {'{'}
       {children}
       {'}'}
