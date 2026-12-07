@@ -18,5 +18,6 @@ export default {
     "Dashboard files (client/www/components/dash, components/admin, pages/dash, pages/_devtool, pages/platform) import " +
     "their controls from @/components/dash/ui, not @/components/ui or ../ui: keep that, point new upstream imports " +
     "there too (except components/dash/BackupDownloadDialog.tsx, which _app.tsx mounts on every page), and add a " +
-    "control or prop upstream starts using to components/dash/ui/ instead of changing components/ui.tsx.",
+    "control or prop upstream starts using to components/dash/ui/ instead of changing components/ui.tsx. " +
+    "useDarkMode lives in components/dash/darkMode.ts (DarkModeToggle.tsx re-exports it): port upstream changes to it there.",
 };

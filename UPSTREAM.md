@@ -2970,10 +2970,12 @@ pages keep using unchanged. Its buttons (`Button`, `IconButton`,
 `ActionButton`) and fields (`TextInput`, `TextArea`, `Checkbox`, `Select` and
 the `BaseSelect` parts, `Switch`, `Label`, `Badge`) are thin wrappers over the
 stock components that keep the old props; it re-exports everything else from
-`@/components/ui` until it moves. It must not import `dashboard.css`:
-`pages/_app.tsx` reaches it on every page through
-`components/dash/BackupDownloadDialog.tsx` and `DarkModeToggle.tsx`, and that
-dialog keeps the old controls for the same reason. The rest of the dashboard's
+`@/components/ui` until it moves. `pages/_app.tsx` mounts
+`components/dash/BackupDownloadDialog.tsx` on every page, where
+`dashboard.css` is not loaded, so that dialog keeps the old controls and
+nothing it imports may reach the module
+(`client/www/__tests__/sidekick-glass.test.ts` checks this); the module must
+not import `dashboard.css` either. The rest of the dashboard's
 own markup moves to the shadcn/ui components screen by screen, and until then
 `client/www/styles/sidekick-glass.css` maps its greys onto Solid Glass's.
 
@@ -3070,6 +3072,12 @@ sources and the Geist fonts.
   `client/www/components/dash/OAuthApps.tsx`: a button shown on hover uses
   `group-hover:inline-flex` instead of `group-hover:block`, since the new
   button lays out as a flex box.
+- `client/www/components/dash/BackupDownloadDialog.tsx` and
+  `client/www/components/dash/DarkModeToggle.tsx`: `useDarkMode` and
+  `getDefaultDarkMode` move to `components/dash/darkMode.ts` (SidekickDB's
+  own), which imports no control; `DarkModeToggle.tsx` re-exports them and
+  the dialog imports the hook from there, so `_app.tsx` does not bundle the
+  dashboard's controls into every Pages Router page.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
   (`client/www/lib/hooks/useSidekickGlass.ts`, SidekickDB's own), which puts
   the class `sidekick-glass` on `<html>` while a dashboard page is mounted and
@@ -3124,7 +3132,9 @@ sources and the Geist fonts.
 **Resolving:** keep the import line and the hook calls, and take upstream's
 other changes in those files. In the dashboard directories above, an import of
 `@/components/ui` (or `../ui`) stays `@/components/dash/ui`, also in new
-upstream files there, except in `BackupDownloadDialog.tsx`; if upstream uses a
+upstream files there, except in `BackupDownloadDialog.tsx`; if upstream
+changes `useDarkMode` in `DarkModeToggle.tsx`, make the change in
+`components/dash/darkMode.ts`; if upstream uses a
 control or prop that `components/dash/ui/` does not have yet, add it there. Keep `components.json` as it is here; if
 upstream adds shadcn components, they are Radix ones for
 `components/components/ui/`: write them there by hand or leave them out, and
