@@ -14,5 +14,9 @@ export default {
     "and regenerate client/pnpm-lock.yaml instead of merging it. client/www/components.json stays SidekickDB's (base-nova, " +
     "aliases on components/shadcn/ui; never run shadcn init there), and the Solid Glass dependencies stay in client/www/package.json. " +
     "Never edit styles/solid-glass/solid-glass.css: update it only with the shadcn CLI at a new commit, with its sha256 in " +
-    "__tests__/sidekick-glass.test.ts. Keep the license copies in client/Dockerfile.www.",
+    "__tests__/sidekick-glass.test.ts. Keep the license copies in client/Dockerfile.www. " +
+    "Dashboard files (client/www/components/dash, components/admin, pages/dash, pages/_devtool, pages/platform) import " +
+    "their controls from @/components/dash/ui, not @/components/ui or ../ui: keep that, point new upstream imports " +
+    "there too (except components/dash/BackupDownloadDialog.tsx, which _app.tsx mounts on every page), and add a " +
+    "control or prop upstream starts using to components/dash/ui/ instead of changing components/ui.tsx.",
 };
