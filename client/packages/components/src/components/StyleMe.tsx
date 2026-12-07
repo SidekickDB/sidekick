@@ -29,10 +29,7 @@ export const StyleMe = ({
   useEffect(() => {
     if (!hostRef.current || mountNode) return;
     let cancelled = false;
-    // SidekickDB: the stylesheet is its own chunk, loaded when a shadow root
-    // is made, so pages that never use one do not carry it.
-    // @ts-ignore
-    import('../style.css?inline').then(({ default: myStyles }) => {
+    const attach = (myStyles: string) => {
       if (cancelled || !hostRef.current) return;
       try {
         const shadow = hostRef.current.attachShadow({ mode: 'open' });
@@ -41,6 +38,10 @@ export const StyleMe = ({
         const style = document.createElement('style');
         style.textContent = myStyles;
         const container = document.createElement('div');
+        // SidekickDB: the shadow root's `body` for the stylesheet
+        // (shadow-host.mjs), so the page background and text colour
+        // follow the dark class.
+        container.setAttribute('data-sidekick-body', '');
 
         container.setAttribute('class', darkMode ? 'h-full dark' : 'h-full');
 
@@ -49,7 +50,18 @@ export const StyleMe = ({
 
         setMountNode(container);
       } catch (err) {}
-    });
+    };
+    // SidekickDB: the stylesheet is its own chunk, loaded when a shadow root
+    // is made, so pages that never use one do not carry it. If the chunk
+    // cannot be loaded, the content still renders, unstyled, rather than
+    // leaving an empty box.
+    // @ts-ignore
+    import('../style.css?inline')
+      .then(({ default: myStyles }) => attach(myStyles))
+      .catch((err) => {
+        console.error('Could not load the stylesheet for the shadow root', err);
+        attach('');
+      });
     return () => {
       cancelled = true;
     };
