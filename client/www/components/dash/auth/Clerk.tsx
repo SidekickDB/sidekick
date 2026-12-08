@@ -2,6 +2,7 @@ import { FormEventHandler, useContext, useState } from 'react';
 import { clerkDomainFromPublishableKey } from '@sidekickdb/platform';
 import { errorToast, successToast } from '@/lib/toast';
 import { TokenContext } from '@/lib/contexts';
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
 import {
   Button,
   Checkbox,
@@ -316,7 +317,7 @@ export function ClerkClient({
             label="Allow unverified emails"
           />
           <Content>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-muted-foreground text-sm">
               {allowUnverifiedEmail ? (
                 <>
                   When checked, we will store the email for users even if their
@@ -491,7 +492,7 @@ export function AddClerkClientForm({
         }
         placeholder=""
       />
-      <div className="flex flex-col gap-2 rounded-sm border bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-800">
+      <div className="bg-muted flex flex-col gap-2 rounded-sm p-4">
         <Content>
           Navigate to your{' '}
           <a

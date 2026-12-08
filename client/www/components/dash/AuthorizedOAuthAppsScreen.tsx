@@ -1,11 +1,18 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import config from '@/lib/config';
 import { jsonFetch } from '@/lib/fetch';
-import { Button, cn, Content, SectionHeading } from '@/components/dash/ui';
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
+import {
+  Button,
+  cn,
+  Content,
+  IconButton,
+  SectionHeading,
+} from '@/components/dash/ui';
 import { TokenContext } from '@/lib/contexts';
 import { errorToast } from '@/lib/toast';
 import { AppLogo } from './OAuthApps';
-import { ArrowPathIcon } from '@heroicons/react/24/solid';
+import { RefreshCwIcon } from 'lucide-react';
 
 type OAuthApp = {
   id: string;
@@ -127,17 +134,14 @@ export default function OAuthAppsTab({ className }: { className?: string }) {
         <SectionHeading className="font-bold">
           Authorized OAuth Apps
         </SectionHeading>
-        <Button
-          className="bg-transparent py-2"
+        <IconButton
+          icon={<RefreshCwIcon />}
+          label="Refresh"
           onClick={refresh}
-          variant="subtle"
-          size="mini"
-        >
-          <ArrowPathIcon height={20} />
-        </Button>
+        />
       </div>
       {error ? <div>{error.message}</div> : null}
-      <Content className="dark:text-neutral-400">
+      <Content className="text-muted-foreground">
         <p>
           Below are any OAuth apps that you have granted access to your
           SidekickDB Account.
@@ -197,7 +201,7 @@ export default function OAuthAppsTab({ className }: { className?: string }) {
               </Content>
               <Button
                 // SidekickDB: the button lays out as a flex box.
-                className="ml-4 hidden text-sm group-hover:inline-flex"
+                className="ml-4 hidden text-sm text-red-800 group-hover:inline-flex dark:text-red-300"
                 variant="destructive"
                 onClick={() => handleRevokeAccess({ id, name })}
               >

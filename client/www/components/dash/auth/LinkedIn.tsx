@@ -1,5 +1,6 @@
 import { FormEventHandler, useContext, useState } from 'react';
 
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
 import {
   Button,
   Content,
@@ -176,13 +177,13 @@ export function AddLinkedInClientForm({
 
       <RedirectUrlInput value={redirectTo} onChange={setRedirectTo} />
 
-      <div className="flex flex-col gap-2 rounded-sm border bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-800">
+      <div className="bg-muted flex flex-col gap-2 rounded-sm p-4">
         <p className="overflow-hidden">
           Add <Copytext value={redirectTo || defaultOAuthCallbackURL} /> as a
           redirect URI for your LinkedIn app.
         </p>
         {redirectTo && <RedirectForwardingNote redirectTo={redirectTo} />}
-        <p className="text-sm text-gray-500 dark:text-neutral-400">
+        <p className="text-muted-foreground text-sm">
           LinkedIn requires exact matches for redirect URLs. Make sure the URI
           above is added in the "Authorized redirect URLs" section of your app
           configuration.

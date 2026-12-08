@@ -106,6 +106,23 @@ test('a loading button is busy and disabled', () => {
   expect(html).toMatch(/<button(?=[^>]*aria-busy="true")(?=[^>]*disabled)/);
 });
 
+test('a button rendering a link has no type, a native one keeps it', () => {
+  const link = renderToStaticMarkup(
+    <Button nativeButton={false} role={undefined} render={<a href="/x" />}>
+      Go
+    </Button>,
+  );
+  expect(link).toMatch(/^<a [^>]*href="\/x"/);
+  expect(link).not.toContain('type=');
+  expect(link).not.toContain('role=');
+  expect(renderToStaticMarkup(<Button>Save</Button>)).toMatch(
+    /<button[^>]*type="button"/,
+  );
+  expect(renderToStaticMarkup(<Button type="submit">Save</Button>)).toMatch(
+    /<button[^>]*type="submit"/,
+  );
+});
+
 test('an icon button keeps its label', () => {
   const html = renderToStaticMarkup(
     <IconButton

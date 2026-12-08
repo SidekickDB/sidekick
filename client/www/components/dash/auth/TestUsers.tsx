@@ -4,16 +4,19 @@ import { jsonMutate } from '@/lib/fetch';
 import { TokenContext } from '@/lib/contexts';
 import { useAuthedFetch } from '@/lib/auth';
 import { SidekickApp } from '@/lib/types';
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
 import {
   BlockHeading,
   Button,
+  Card,
   Content,
   Dialog,
+  IconButton,
   SectionHeading,
   TextInput,
   useDialog,
 } from '@/components/dash/ui';
-import { TrashIcon } from '@heroicons/react/24/solid';
+import { Trash2Icon } from 'lucide-react';
 import { errorToast, successToast } from '@/lib/toast';
 
 type TestUser = {
@@ -105,7 +108,7 @@ export function TestUsers({ app }: { app: SidekickApp }) {
           onChange={setEmail}
         />
       </div>
-      <span className="shrink-0 text-xs text-gray-400 dark:text-neutral-500">
+      <span className="text-muted-foreground shrink-0 text-xs">
         signs in with
       </span>
       <div className="w-28 shrink-0">
@@ -125,19 +128,17 @@ export function TestUsers({ app }: { app: SidekickApp }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <BlockHeading className="text-sm font-semibold text-gray-700 dark:text-neutral-300">
-        Test users
-      </BlockHeading>
-      <p className="text-sm text-gray-500 dark:text-neutral-400">
+      <BlockHeading className="text-sm font-semibold">Test users</BlockHeading>
+      <p className="text-muted-foreground text-sm">
         Static magic codes that never expire, so a test user can sign in with a
         fixed code instead of a real email. Handy for development, automated
         testing, and app store review.
       </p>
 
       {fetchResult.isLoading ? (
-        <div className="text-sm text-gray-400">Loading...</div>
+        <div className="text-muted-foreground text-sm">Loading...</div>
       ) : testUsers.length > 0 ? (
-        <div className="divide-y overflow-hidden rounded-sm border bg-gray-50 dark:divide-neutral-700 dark:border-neutral-700 dark:bg-neutral-800/50">
+        <Card className="gap-0 divide-y py-0 text-base">
           {testUsers.map((user) => (
             <div
               key={user.id}
@@ -145,29 +146,26 @@ export function TestUsers({ app }: { app: SidekickApp }) {
             >
               <span className="truncate font-medium">{user.email}</span>
               <div className="flex shrink-0 items-center gap-3">
-                <span className="text-xs text-gray-400 dark:text-neutral-500">
+                <span className="text-muted-foreground text-xs">
                   signs in with
                 </span>
-                <span className="rounded-sm bg-gray-100 px-2 py-0.5 font-mono text-sm dark:bg-neutral-700">
+                <span className="bg-muted rounded-sm px-2 py-0.5 font-mono text-sm">
                   {user.code}
                 </span>
-                <button
-                  type="button"
-                  aria-label="Remove user"
-                  title="Remove user"
-                  className="cursor-pointer text-gray-400 hover:text-red-500 dark:text-neutral-500 dark:hover:text-red-400"
+                <IconButton
+                  icon={<Trash2Icon />}
+                  label="Remove user"
                   onClick={() => {
                     setDeletingUser(user);
                     deleteDialog.onOpen();
                   }}
-                >
-                  <TrashIcon height="1rem" />
-                </button>
+                  className="text-muted-foreground hover:text-destructive"
+                />
               </div>
             </div>
           ))}
           <div className="px-4 py-3">{addForm}</div>
-        </div>
+        </Card>
       ) : (
         addForm
       )}
@@ -184,6 +182,7 @@ export function TestUsers({ app }: { app: SidekickApp }) {
             </Button>
             <Button
               variant="destructive"
+              className="text-red-800 dark:text-red-300"
               loading={isDeleting}
               onClick={handleDelete}
             >

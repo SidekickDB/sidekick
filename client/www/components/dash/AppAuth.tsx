@@ -3,10 +3,18 @@ import config from '@/lib/config';
 import { ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
 import {
+  Badge,
   Button,
+  Card,
   Content,
   Dialog,
+  IconButton,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemMedia,
   Label,
   SectionHeading,
   SubsectionHeading,
@@ -52,11 +60,11 @@ import linkedinIconSvg from '../../public/img/linkedin.svg';
 import clerkLogoSvg from '../../public/img/clerk_logo_black.svg';
 import firebaseLogoSvg from '../../public/img/firebase_auth.svg';
 import {
-  PlusIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  TrashIcon,
-} from '@heroicons/react/24/solid';
+  PlusIcon,
+  Trash2Icon,
+} from 'lucide-react';
 
 type ProviderType =
   | 'google'
@@ -155,9 +163,10 @@ function ProviderPickerButton({
 }) {
   const cfg = PROVIDER_CONFIG[providerType];
   return (
-    <button
+    <Button
+      variant="secondary"
       onClick={onClick}
-      className="flex cursor-pointer flex-col items-center gap-2 rounded-sm border p-4 transition-colors hover:border-gray-300 hover:bg-gray-50 dark:border-neutral-700 dark:hover:border-neutral-600 dark:hover:bg-neutral-700"
+      className="h-auto flex-col gap-2 p-4 font-normal"
     >
       <Image
         alt={`${cfg.label} icon`}
@@ -166,8 +175,8 @@ function ProviderPickerButton({
         height={24}
         className={cfg.darkInvert ? 'dark:invert' : ''}
       />
-      <span className="text-sm">{cfg.label}</span>
-    </button>
+      <span>{cfg.label}</span>
+    </Button>
   );
 }
 
@@ -182,13 +191,9 @@ function ProviderPickerContent({
     <>
       <div className="flex items-center justify-between">
         <Label>Choose a provider</Label>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="cursor-pointer text-sm text-gray-500 hover:text-gray-700 dark:text-neutral-400 dark:hover:text-neutral-200"
-        >
+        <Button variant="subtle" size="mini" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
       <div className="grid grid-cols-3 gap-2">
         {PROVIDER_ORDER.map((providerType) => (
@@ -211,9 +216,9 @@ function ProviderPicker({
   onCancel: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-sm border bg-white p-4 dark:border-neutral-700 dark:bg-neutral-800">
+    <Card className="gap-3 p-4">
       <ProviderPickerContent onSelect={onSelect} onCancel={onCancel} />
-    </div>
+    </Card>
   );
 }
 
@@ -379,9 +384,9 @@ function AuthBackLink() {
   return (
     <Link
       href={authLandingHref(router)}
-      className="flex items-center gap-1 self-start text-sm text-gray-500 hover:text-gray-700 dark:text-neutral-400 dark:hover:text-white"
+      className="text-muted-foreground hover:text-foreground flex items-center gap-1 self-start text-sm"
     >
-      <ChevronLeftIcon height={14} /> Back to auth methods
+      <ChevronLeftIcon className="size-3.5" /> Back to auth methods
     </Link>
   );
 }
@@ -423,9 +428,7 @@ function AuthDetailLayout({
       <div className="flex flex-col gap-1">
         <SectionHeading>{title}</SectionHeading>
         {description ? (
-          <p className="text-sm text-gray-500 dark:text-neutral-400">
-            {description}
-          </p>
+          <p className="text-muted-foreground text-sm">{description}</p>
         ) : null}
       </div>
       {children}
@@ -445,9 +448,7 @@ function SectionHeader({
   return (
     <div className="flex flex-col gap-1">
       <SectionHeading>{title}</SectionHeading>
-      <p className="text-sm text-gray-500 dark:text-neutral-400">
-        {description}
-      </p>
+      <p className="text-muted-foreground text-sm">{description}</p>
     </div>
   );
 }
@@ -464,12 +465,12 @@ function ClientRow({
   const cfg = providerConfig(providerName);
   const label = cfg?.label ?? providerName;
   return (
-    <Link
-      href={href}
-      className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-neutral-700"
+    <Item
+      render={<Link href={href} />}
+      className="border-border rounded-none border-0 border-b px-4 py-3 text-base"
     >
-      <div className="flex items-center gap-3">
-        {cfg ? (
+      {cfg ? (
+        <ItemMedia>
           <Image
             alt={`${label} logo`}
             src={cfg.icon}
@@ -477,17 +478,16 @@ function ClientRow({
             height={20}
             className={cfg.darkInvert ? 'dark:invert' : ''}
           />
-        ) : null}
+        </ItemMedia>
+      ) : null}
+      <ItemContent className="flex-row items-center gap-3">
         <span className="font-medium">{client.client_name}</span>
-        <span className="text-sm text-gray-400 dark:text-neutral-500">
-          {label}
-        </span>
-      </div>
-      <ChevronRightIcon
-        height={18}
-        className="text-gray-300 dark:text-neutral-600"
-      />
-    </Link>
+        <span className="text-muted-foreground text-sm">{label}</span>
+      </ItemContent>
+      <ItemActions>
+        <ChevronRightIcon className="text-muted-foreground size-4.5" />
+      </ItemActions>
+    </Item>
   );
 }
 
@@ -545,7 +545,7 @@ function ClientDetail({
 
   return (
     <AuthDetailLayout title={`${label} client`}>
-      <div className="flex items-center justify-between gap-3 rounded-sm border bg-white px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800">
+      <Card className="flex-row items-center justify-between gap-3 px-4 py-3 text-base">
         <div className="flex items-center gap-3">
           {cfg ? (
             <Image
@@ -558,26 +558,23 @@ function ClientDetail({
           ) : null}
           <span className="font-medium">{client.client_name}</span>
           {appTypeLabel ? (
-            <span className="rounded-full border px-2 py-0.5 text-xs text-gray-500 dark:border-neutral-700 dark:text-neutral-400">
+            <Badge variant="outline" className="text-muted-foreground">
               {appTypeLabel}
-            </span>
+            </Badge>
           ) : null}
           {client.use_shared_credentials ? (
-            <span className="rounded-full border px-2 py-0.5 text-xs text-gray-500 dark:border-neutral-700 dark:text-neutral-400">
+            <Badge variant="outline" className="text-muted-foreground">
               Shared dev keys
-            </span>
+            </Badge>
           ) : null}
         </div>
-        <button
-          type="button"
-          aria-label="Delete client"
-          title="Delete client"
+        <IconButton
+          icon={<Trash2Icon />}
+          label="Delete client"
           onClick={deleteDialog.onOpen}
-          className="cursor-pointer text-gray-400 hover:text-red-500 dark:text-neutral-500 dark:hover:text-red-400"
-        >
-          <TrashIcon height="1rem" />
-        </button>
-      </div>
+          className="text-muted-foreground hover:text-destructive"
+        />
+      </Card>
 
       <ClientItem
         app={app}
@@ -596,6 +593,7 @@ function ClientDetail({
           <Button
             loading={isDeleting}
             variant="destructive"
+            className="text-red-800 dark:text-red-300"
             onClick={handleDelete}
           >
             Delete client
@@ -675,7 +673,7 @@ function AddClientView({
 
 function EmptyState({ onAddClient }: { onAddClient: () => void }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-sm border border-dashed bg-white px-6 py-10 text-center dark:border-neutral-700 dark:bg-neutral-800">
+    <div className="flex flex-col items-center gap-4 rounded-sm border border-dashed px-6 py-10 text-center">
       <div className="flex items-center gap-3">
         {PROVIDER_ORDER.slice(0, 5).map((providerType) => (
           <Image
@@ -691,15 +689,13 @@ function EmptyState({ onAddClient }: { onAddClient: () => void }) {
         ))}
       </div>
       <div className="flex flex-col gap-1">
-        <div className="font-semibold dark:text-white">
-          No social logins yet
-        </div>
-        <p className="mx-auto max-w-xs text-sm text-gray-500 dark:text-neutral-400">
+        <div className="font-semibold">No social logins yet</div>
+        <p className="text-muted-foreground mx-auto max-w-xs text-sm">
           Add a provider to let users sign in with their existing accounts.
         </p>
       </div>
       <Button onClick={onAddClient} variant="primary">
-        <PlusIcon height={14} /> Add client
+        <PlusIcon /> Add client
       </Button>
     </div>
   );
@@ -918,7 +914,7 @@ export function AppAuth({
           />
 
           {hasClients ? (
-            <div className="divide-y overflow-hidden rounded-sm border bg-white dark:divide-neutral-700 dark:border-neutral-700 dark:bg-neutral-800">
+            <Card className="gap-0 py-0">
               {clients.map((client) => {
                 const provider = providersById[client.provider_id];
                 const providerName = provider?.provider_name || 'unknown';
@@ -941,15 +937,15 @@ export function AppAuth({
                   />
                 </div>
               ) : (
-                <button
-                  type="button"
+                <Button
+                  variant="subtle"
                   onClick={() => router.push(pickerHref(router))}
-                  className="flex w-full cursor-pointer items-center gap-2 px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:text-neutral-300 dark:hover:bg-neutral-700"
+                  className="h-auto w-full justify-start gap-2 rounded-none px-4 py-3"
                 >
-                  <PlusIcon height={14} /> Add client
-                </button>
+                  <PlusIcon /> Add client
+                </Button>
               )}
-            </div>
+            </Card>
           ) : showPicker ? (
             <ProviderPicker
               onSelect={(providerType) =>
@@ -977,21 +973,22 @@ export function AppAuth({
             description="Customize the email with the one-time sign-in code users receive."
           />
 
-          <Link
-            href={authViewHref(router, 'magic-email')}
-            className="flex items-center justify-between gap-3 rounded-sm border bg-white px-4 py-3 hover:bg-gray-50 dark:border-neutral-700 dark:bg-neutral-800 dark:hover:bg-neutral-700"
+          <Item
+            variant="outline"
+            render={<Link href={authViewHref(router, 'magic-email')} />}
+            className="flex-nowrap justify-between gap-3 rounded-sm px-4 py-3"
           >
-            <div className="flex min-w-0 flex-col gap-0.5 text-sm">
+            <ItemContent className="min-w-0 gap-0.5">
               <div className="flex gap-2">
-                <span className="w-14 shrink-0 text-gray-400 dark:text-neutral-500">
+                <span className="text-muted-foreground w-14 shrink-0">
                   From
                 </span>
-                <span className="truncate text-gray-600 dark:text-neutral-300">
+                <span className="truncate">
                   {app.magic_code_email_template?.name || app.title}
                 </span>
               </div>
               <div className="flex gap-2">
-                <span className="w-14 shrink-0 text-gray-400 dark:text-neutral-500">
+                <span className="text-muted-foreground w-14 shrink-0">
                   Subject
                 </span>
                 <span className="truncate font-medium">
@@ -1002,12 +999,9 @@ export function AppAuth({
                   )}
                 </span>
               </div>
-            </div>
-            <ChevronRightIcon
-              height={18}
-              className="text-gray-300 dark:text-neutral-600"
-            />
-          </Link>
+            </ItemContent>
+            <ChevronRightIcon className="text-muted-foreground size-4.5 shrink-0" />
+          </Item>
         </div>
 
         <TestUsers app={app} />

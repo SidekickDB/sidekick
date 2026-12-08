@@ -1,9 +1,17 @@
 import { FormEventHandler, useContext, useState } from 'react';
 import { errorToast, successToast } from '@/lib/toast';
 import { TokenContext } from '@/lib/contexts';
-import { Button, Copyable, TextInput, TextArea } from '@/components/dash/ui';
-import * as Collapsible from '@radix-ui/react-collapsible';
-import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/solid';
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
+import {
+  Button,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  Copyable,
+  TextInput,
+  TextArea,
+} from '@/components/dash/ui';
+import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import { messageFromSidekickError } from '@/lib/errors';
 import { addProvider, addClient, findName, updateClient } from './shared';
 import {
@@ -192,7 +200,7 @@ function AppleCredentialsEditor({
         rows={6}
         placeholder={'-----BEGIN PRIVATE KEY-----\n-----END PRIVATE KEY-----'}
       />
-      <p className="text-sm text-gray-500 dark:text-neutral-400">
+      <p className="text-muted-foreground text-sm">
         Leave the private key blank to keep the current one.
       </p>
       <div className="flex gap-2">
@@ -363,22 +371,22 @@ export function AddClientExpanded({
         }
         placeholder=""
       />
-      <Collapsible.Root
+      <Collapsible
         open={redirectOpen}
         onOpenChange={setRedirectOpen}
-        className="flex flex-col rounded-sm border dark:border-neutral-700 dark:bg-neutral-800"
+        className="flex flex-col overflow-hidden rounded-sm border"
       >
-        <Collapsible.Trigger className="flex cursor-pointer bg-gray-50 p-4 hover:bg-gray-100 dark:bg-neutral-800 dark:hover:bg-neutral-700">
+        <CollapsibleTrigger className="bg-muted hover:bg-accent flex cursor-pointer p-4">
           <div className="flex flex-1 items-center justify-between">
             Redirect flow for Web (optional)
             {redirectOpen ? (
-              <ChevronDownIcon height={24} />
+              <ChevronDownIcon className="size-6" />
             ) : (
-              <ChevronUpIcon height={24} />
+              <ChevronUpIcon className="size-6" />
             )}
           </div>
-        </Collapsible.Trigger>
-        <Collapsible.Content>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
           <div className="p-4">
             <TextInput
               tabIndex={3}
@@ -429,8 +437,8 @@ export function AddClientExpanded({
               }
             />
           </div>
-        </Collapsible.Content>
-      </Collapsible.Root>
+        </CollapsibleContent>
+      </Collapsible>
       <div className="flex gap-2 pt-1">
         <Button loading={isLoading} type="submit">
           Add client

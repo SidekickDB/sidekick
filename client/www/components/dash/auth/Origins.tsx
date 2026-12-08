@@ -10,21 +10,20 @@ import {
 import { jsonFetch } from '@/lib/fetch';
 import { TokenContext } from '@/lib/contexts';
 import { messageFromSidekickError } from '@/lib/errors';
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
 import {
   BlockHeading,
   Button,
+  Card,
   Content,
   Dialog,
+  IconButton,
   SubsectionHeading,
   Select,
   TextInput,
   useDialog,
 } from '@/components/dash/ui';
-import { InformationCircleIcon, TrashIcon } from '@heroicons/react/24/solid';
-import {
-  DevicePhoneMobileIcon,
-  GlobeAltIcon,
-} from '@heroicons/react/24/outline';
+import { GlobeIcon, InfoIcon, SmartphoneIcon, Trash2Icon } from 'lucide-react';
 import NetlifyIcon from '../../icons/NetlifyIcon';
 import VercelIcon from '../../icons/VercelIcon';
 
@@ -172,7 +171,7 @@ export function AuthorizedOriginsForm({
     return (
       <Content className="flex flex-row items-center gap-1 text-sm">
         <span>
-          <InformationCircleIcon className="" height="1em" />
+          <InfoIcon className="size-[1em]" />
         </span>
         <span>{text}</span>
       </Content>
@@ -233,15 +232,15 @@ export function originDisplay(origin: AuthorizedOrigin) {
 export function originIcon(origin: AuthorizedOrigin) {
   switch (origin.service) {
     case 'generic':
-      return GlobeAltIcon;
+      return GlobeIcon;
     case 'netlify':
       return NetlifyIcon;
     case 'vercel':
       return VercelIcon;
     case 'custom-scheme':
-      return DevicePhoneMobileIcon;
+      return SmartphoneIcon;
     default:
-      return GlobeAltIcon;
+      return GlobeIcon;
   }
 }
 
@@ -331,21 +330,24 @@ export function AuthorizedOriginRow({
   return (
     <div className="flex items-center justify-between gap-3 px-4 py-3">
       <div className="flex items-center gap-3">
-        <Icon height="1.25em" className="text-gray-400 dark:text-neutral-500" />
+        <Icon
+          width="1.25em"
+          height="1.25em"
+          className="text-muted-foreground shrink-0"
+        />
         <div className="flex flex-col leading-tight">
-          <span className="text-xs text-gray-400 dark:text-neutral-500">
+          <span className="text-muted-foreground text-xs">
             {originSource(origin)}
           </span>
           <span className="font-medium">{originDisplay(origin)}</span>
         </div>
       </div>
-      <button
-        aria-label="Delete origin"
-        className="cursor-pointer text-gray-400 hover:text-red-500 dark:text-neutral-500 dark:hover:text-red-400"
+      <IconButton
+        icon={<Trash2Icon />}
+        label="Delete origin"
         onClick={deleteDialog.onOpen}
-      >
-        <TrashIcon height="1rem" />
-      </button>
+        className="text-muted-foreground hover:text-destructive"
+      />
       <Dialog title="Delete Origin" {...deleteDialog}>
         <div className="flex flex-col gap-2">
           <SubsectionHeading>Delete {originDisplay(origin)}</SubsectionHeading>
@@ -356,6 +358,7 @@ export function AuthorizedOriginRow({
           <Button
             loading={isLoading}
             variant="destructive"
+            className="text-red-800 dark:text-red-300"
             onClick={handleRemoveOrigin}
           >
             Delete
@@ -380,17 +383,17 @@ export function AuthorizedOrigins({
   return (
     <div className="flex flex-col gap-2">
       <div>
-        <BlockHeading className="text-sm font-semibold text-gray-700 dark:text-neutral-300">
+        <BlockHeading className="text-sm font-semibold">
           Redirect origins
         </BlockHeading>
-        <p className="text-sm text-gray-500 dark:text-neutral-400">
+        <p className="text-muted-foreground text-sm">
           Add your site's url so that you can initiate the OAuth flow from your
           site.
         </p>
       </div>
 
       {origins.length > 0 ? (
-        <div className="divide-y overflow-hidden rounded-sm border bg-gray-50 dark:divide-neutral-700 dark:border-neutral-700 dark:bg-neutral-800/50">
+        <Card className="gap-0 divide-y py-0 text-base">
           {origins.map((o) => (
             <AuthorizedOriginRow
               key={o.id}
@@ -402,7 +405,7 @@ export function AuthorizedOrigins({
           <div className="px-4 py-3">
             <AuthorizedOriginsForm app={app} onAddOrigin={onAddOrigin} />
           </div>
-        </div>
+        </Card>
       ) : (
         <AuthorizedOriginsForm app={app} onAddOrigin={onAddOrigin} />
       )}

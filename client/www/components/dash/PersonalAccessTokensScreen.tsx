@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
-import { ClipboardDocumentIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { ClipboardIcon, PlusIcon } from 'lucide-react';
 import format from 'date-fns/format';
 // SidekickDB: copy-to-clipboard instead of react-copy-to-clipboard, whose
 // peer range ends at React 18.
@@ -7,6 +7,7 @@ import copy from 'copy-to-clipboard';
 
 import config from '@/lib/config';
 import { jsonFetch } from '@/lib/fetch';
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
 import {
   ActionButton,
   ActionForm,
@@ -18,6 +19,13 @@ import {
   Label,
   SectionHeading,
   SubsectionHeading,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TextInput,
 } from '@/components/dash/ui';
 import { TokenContext } from '@/lib/contexts';
 import { errorToast, successToast } from '@/lib/toast';
@@ -133,7 +141,7 @@ function CopyButton({ value }: { value: string }) {
       size="mini"
       onClick={handleClick}
     >
-      {!isCopied && <ClipboardDocumentIcon className="-ml-0.5 h-4 w-4" />}
+      {!isCopied && <ClipboardIcon className="-ml-0.5" />}
       {isCopied ? 'Copied!' : 'Copy'}
     </Button>
   );
@@ -249,17 +257,17 @@ export default function PersonalAccessTokensTab({
       ) : null}
       <div className="flex flex-row items-center justify-between">
         <div className="pt-1 pb-4">
-          <div className="prose dark:text-neutral-300">
+          <div className="prose text-foreground">
             <SectionHeading className="font-bold">
               Personal Access Tokens <sup className="text-sm">[BETA]</sup>
             </SectionHeading>
             <p>
               Welcome to the Platform Beta! You can create{' '}
-              <code className="dark:bg-neutral-800 dark:text-white">
+              <code className="dark:bg-muted dark:text-foreground">
                 Personal Access Tokens
               </code>{' '}
               here. <br />
-              <a className="dark:text-white" href="/labs/platform_demo">
+              <a className="dark:text-foreground" href="/labs/platform_demo">
                 Take a look at this guide
               </a>{' '}
               to see how to use the platform API, and create apps on demand!
@@ -273,7 +281,7 @@ export default function PersonalAccessTokensTab({
           size="mini"
           onClick={() => setIsCreatingNewToken(true)}
         >
-          <PlusIcon className="mr-1 h-4 w-4" />
+          <PlusIcon />
           New access token
         </Button>
         <TokensTable
@@ -295,16 +303,11 @@ export default function PersonalAccessTokensTab({
                 <div className="flex items-center justify-between">
                   <Label className="font-mono">Nickname</Label>
                 </div>
-                <div className="flex flex-col gap-1">
-                  <input
-                    className="flex w-full flex-1 rounded-xs border-gray-200 bg-white px-3 py-1 placeholder:text-gray-400 dark:border-neutral-700 dark:bg-neutral-800"
-                    placeholder="My default token"
-                    value={newPersonalAccessTokenName ?? ''}
-                    onChange={(e) =>
-                      setNewPersonalAccessTokenName(e.target.value)
-                    }
-                  />
-                </div>
+                <TextInput
+                  placeholder="My default token"
+                  value={newPersonalAccessTokenName ?? ''}
+                  onChange={setNewPersonalAccessTokenName}
+                />
               </div>
             </div>
             <div className="mt-4 flex flex-row items-center justify-end gap-1">
@@ -342,62 +345,43 @@ export const TokensTable = ({
 }) => {
   if (tokens.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-8 text-gray-500 dark:text-neutral-400">
+      <div className="text-muted-foreground flex flex-col items-center justify-center py-8">
         <p className="text-sm">No personal access tokens created yet.</p>
       </div>
     );
   }
 
   return (
-    <table className="z-0 w-full flex-1 text-left font-mono text-xs text-gray-500 dark:text-neutral-300">
-      <thead className="sticky top-0 z-20 border-b dark:border-b-neutral-600">
-        <tr>
-          <th
-            className={cn(
-              'z-10 cursor-pointer px-4 py-1 whitespace-nowrap select-none',
-            )}
-          >
-            Name
-          </th>
-          <th
-            className={cn(
-              'z-10 cursor-pointer px-4 py-1 whitespace-nowrap select-none',
-            )}
-          >
-            Created
-          </th>
-          <th
-            className={cn(
-              'z-10 cursor-pointer px-4 py-1 whitespace-nowrap select-none',
-            )}
-          ></th>
-        </tr>
-      </thead>
-      <tbody className="font-mono">
+    <Table className="font-mono text-xs">
+      <TableHeader>
+        <TableRow>
+          <TableHead className="px-4">Name</TableHead>
+          <TableHead className="px-4">Created</TableHead>
+          <TableHead className="px-4"></TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {tokens.map(({ id, name, created_at }) => (
-          <tr
-            key={id}
-            className="group border-b bg-white dark:border-b-neutral-700 dark:bg-neutral-800"
-          >
-            <td className="px-4 py-1 whitespace-nowrap">{name}</td>
-            <td className="px-4 py-1 whitespace-nowrap">
+          <TableRow key={id} className="group">
+            <TableCell className="px-4">{name}</TableCell>
+            <TableCell className="text-muted-foreground px-4">
               {format(new Date(created_at), 'MMM dd, h:mma')}
-            </td>
-            <td className="px-4 py-1" style={{}}>
+            </TableCell>
+            <TableCell className="px-4">
               <div className="flex items-center gap-1">
                 <Button
                   variant="destructive"
+                  className="text-red-800 hover:text-red-900 dark:text-red-300 dark:hover:text-red-300"
                   size="mini"
                   onClick={() => handleDeleteToken(id)}
                 >
                   Delete
                 </Button>
               </div>
-            </td>
-          </tr>
+            </TableCell>
+          </TableRow>
         ))}
-        <tr className="h-full"></tr>
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 };

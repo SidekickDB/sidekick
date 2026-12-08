@@ -7,6 +7,7 @@ import {
   OAuthServiceProvider,
   OAuthClient,
 } from '@/lib/types';
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
 import {
   Button,
   Content,
@@ -207,7 +208,7 @@ function RedirectUrlLabel() {
     <span className="flex items-center gap-1">
       Custom Redirect URI (optional)
       <InfoTip>
-        <div className="max-w-sm space-y-3 p-2 text-sm leading-relaxed text-gray-700 dark:text-neutral-300">
+        <div className="max-w-sm space-y-3 p-2 text-sm leading-relaxed">
           <p>
             By default, OAuth providers redirect users to the server's callback.
             During this redirect, users see "Redirecting to{' '}
@@ -219,7 +220,7 @@ function RedirectUrlLabel() {
           </p>
           <p>
             Your URI must forward to{' '}
-            <code className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-800 dark:bg-neutral-700 dark:text-neutral-200">
+            <code className="bg-muted rounded px-1.5 py-0.5 text-xs">
               {defaultOAuthCallbackURL}
             </code>{' '}
             with all query parameters preserved.
@@ -273,7 +274,7 @@ export function TestRedirectButton({ redirectTo }: { redirectTo: string }) {
               Click here to test your redirect
             </a>
           </Content>
-          <Content className="text-sm text-gray-500 dark:text-neutral-400">
+          <Content className="text-muted-foreground text-sm">
             If it worked, you should see a page that says your redirect looks
             good.
           </Content>
@@ -292,7 +293,7 @@ export function TestRedirectButton({ redirectTo }: { redirectTo: string }) {
 export function RedirectForwardingNote({ redirectTo }: { redirectTo: string }) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm text-gray-500 dark:text-neutral-400">
+      <p className="text-muted-foreground text-sm">
         Your redirect URI must forward all query parameters to the server's
         callback.
       </p>
@@ -414,7 +415,7 @@ export function EditableRedirectUrl({
                 Click here to test your redirect
               </a>
             </Content>
-            <Content className="text-sm text-gray-500 dark:text-neutral-400">
+            <Content className="text-muted-foreground text-sm">
               If it worked, you should see a page that says your redirect looks
               good.
             </Content>
@@ -554,7 +555,7 @@ export function OAuthCredentialsEditor({
         label={clientSecretLabel}
         placeholder="Enter a new secret to replace the current one"
       />
-      <p className="text-sm text-gray-500 dark:text-neutral-400">
+      <p className="text-muted-foreground text-sm">
         Leave the secret blank to keep the current one.
       </p>
       <div className="flex gap-2">
