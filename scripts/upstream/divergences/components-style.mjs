@@ -1,0 +1,14 @@
+export default {
+  title: "Components package style: Solid Glass",
+  resolve:
+    "client/packages/components carries Solid Glass and the shadcn/ui Base UI components in SidekickDB's own files " +
+    "(src/styles/solid-glass/, src/components/shadcn/ui/ with the registry copies of combobox, input-group, toggle and toggle-group, src/components/shadow-root.ts, shadow-host.mjs, components.json, " +
+    "src/__tests__/, harness.html and app/harness.tsx with app/HarnessPanel.tsx), which upstream does not have. " +
+    "Keep SidekickDB's src/style.css (Tailwind, tw-animate-css, shadcn/tailwind.css, Solid Glass, the forms plugin; " +
+    "no Switzer font, no own dark variant, no border-color rule) and take upstream's new utilities into it. " +
+    "Keep the shadowHost() plugin in vite.config.ts, the automatic JSX runtime in tsconfig.json, StyleMe's darkMode prop " +
+    "and lazy stylesheet import, the data-sidekick-body attribute on its container (shadow-host.mjs targets it), and the Explorer passing darkMode to StyleMe in src/components/explorer/index.tsx. " +
+    "Keep the React peer range at ^19.0.0 and the Base UI dependencies in package.json, and regenerate client/pnpm-lock.yaml. " +
+    "Never edit the vendored solid-glass.css or the shadcn/ui copies except as the tests in src/__tests__/solid-glass.test.ts allow: " +
+    "the ones client/www also has must equal its copies.",
+};

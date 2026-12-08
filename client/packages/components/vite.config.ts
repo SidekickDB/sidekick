@@ -4,12 +4,15 @@ import path from 'path';
 import react from '@vitejs/plugin-react-swc';
 import { resolve } from 'path';
 import dts from 'unplugin-dts/vite';
+// SidekickDB: lets the stylesheet work inside StyleMe's shadow root.
+import shadowHost from './shadow-host.mjs';
 
 import { peerDependencies, dependencies } from './package.json';
 
 export default defineConfig(({ mode }) => ({
   clearScreen: false,
   plugins: [react({}), tailwindcss({ optimize: true }), dts({})],
+  css: { postcss: { plugins: [shadowHost()] } },
   resolve: {
     alias: {
       '@lib': path.resolve(__dirname, 'src'),
