@@ -109,7 +109,7 @@ function RowAction({
       onClick={onClick}
       className={
         destructive
-          ? 'text-muted-foreground hover:text-destructive'
+          ? 'text-muted-foreground hover:text-red-800 dark:hover:text-red-300'
           : 'text-muted-foreground'
       }
     >
