@@ -19,6 +19,7 @@ const licences = {
   'styles/solid-glass/LICENSE': 'src/styles/solid-glass/LICENSE',
   'components/shadcn/ui/LICENSE': 'src/components/shadcn/ui/LICENSE',
   // Compiled into the stylesheet.
+  'licenses/tailwindcss/LICENSE': 'licenses/tailwindcss/LICENSE',
   'licenses/tw-animate-css/LICENSE': 'licenses/tw-animate-css/LICENSE',
   'licenses/tailwindcss-forms/LICENSE': 'licenses/tailwindcss-forms/LICENSE',
 };

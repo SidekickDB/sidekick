@@ -130,9 +130,14 @@ test('the Solid Glass and shadcn/ui licences ship beside their compiled code', (
   }
 });
 
-test("tw-animate-css's and @tailwindcss/forms's MIT notices ship with the stylesheet", () => {
+test("Tailwind CSS's, tw-animate-css's and @tailwindcss/forms's MIT notices ship with the stylesheet", () => {
   const lf = (s: string) => s.replace(/\r\n/g, '\n').trim();
   for (const [name, shipped, copyright] of [
+    [
+      'tailwindcss',
+      'dist/licenses/tailwindcss/LICENSE',
+      'Copyright (c) Tailwind Labs, Inc.',
+    ],
     [
       'tw-animate-css',
       'dist/licenses/tw-animate-css/LICENSE',

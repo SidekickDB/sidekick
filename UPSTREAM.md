@@ -3419,9 +3419,10 @@ prop) with its tests `src/components/explorer/__tests__/monaco-source.test.tsx`
 and `monaco-source-loader.test.ts`;
 `licenses/prism-react-renderer/LICENSE` (the licence of the bundled
 prism-react-renderer 1.3.5 and of the Prism copy inside it, which the build
-puts in `dist/vendor/prism-react-renderer/`); `licenses/tw-animate-css/LICENSE`
-and `licenses/tailwindcss-forms/LICENSE` (the licences of tw-animate-css 1.4.0
-and @tailwindcss/forms 0.5.10, which `src/style.css` compiles into the
+puts in `dist/vendor/prism-react-renderer/`); `licenses/tailwindcss/LICENSE`,
+`licenses/tw-animate-css/LICENSE` and `licenses/tailwindcss-forms/LICENSE`
+(the licences of tailwindcss 4.1.17, tw-animate-css 1.4.0 and
+@tailwindcss/forms 0.5.10, which `src/style.css` compiles into the
 package's stylesheets; the build puts them in `dist/licenses/`);
 `components.json` (the shadcn CLI's
 configuration for the package, on the `@lib/` alias, written by hand like
@@ -3458,8 +3459,8 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   copies in the repository and, compiled, in the `@sidekickdb/components`
   tarball, with their licence files in its `dist/`; an entry names prism-react-renderer and
   Prism, which the package bundles into `dist/vendor/prism-react-renderer/`;
-  an entry names tw-animate-css and @tailwindcss/forms, which its
-  stylesheets contain, with their licence files in `dist/licenses/`.
+  an entry names Tailwind CSS, tw-animate-css and @tailwindcss/forms, which
+  its stylesheets contain, with their licence files in `dist/licenses/`.
 - `client/packages/components/README.md`: describes the Explorer in a shadow
   root as the only way to embed it (no Tailwind scanning setup, no "In www/"
   section), the admin token kept out of the bundle, the fonts, the Monaco CDN
@@ -3483,7 +3484,8 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   copy as the release does (`npm pack --dry-run`, after a build) and fails
   on any other file, on a missing target of `exports`, `main` or `types`,
   on a bundled dependency in `dist/vendor/` without its licence, on a
-  missing licence of tw-animate-css or @tailwindcss/forms, on a source map,
+  missing licence of Tailwind CSS, tw-animate-css or @tailwindcss/forms, on
+  a source map,
   and on a relative import in a declaration that does not name a shipped
   declaration by its `.js` file name.
 - `client/packages/components/src/components/StyleMe.tsx`: takes `darkMode`
@@ -3575,7 +3577,8 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   writes the licences of third-party code compiled into `dist` beside it
   (`dist/vendor/prism-react-renderer/LICENSE`,
   `dist/styles/solid-glass/LICENSE`, `dist/components/shadcn/ui/LICENSE`,
-  and for the stylesheet `dist/licenses/tw-animate-css/LICENSE` and
+  and for the stylesheet `dist/licenses/tailwindcss/LICENSE`,
+  `dist/licenses/tw-animate-css/LICENSE` and
   `dist/licenses/tailwindcss-forms/LICENSE`), where `NOTICE` names them,
   since `src/` no longer ships; and `dts()` excludes `src/**/__tests__/**`,
   so no declarations are emitted for the tests.

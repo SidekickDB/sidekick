@@ -55,13 +55,15 @@ file in that directory, and in
 client/packages/components/licenses/prism-react-renderer/ in the repository.
 
 The stylesheets of the @sidekickdb/components package (dist/style.css and
-the stylesheet chunk) contain tw-animate-css
-(https://github.com/Wombosvideo/tw-animate-css), licensed under the MIT
-License, Copyright (c) 2025 Wombosvideo, and @tailwindcss/forms
-(https://github.com/tailwindlabs/tailwindcss-forms), licensed under the MIT
-License, Copyright (c) Tailwind Labs, Inc. Their license texts are in
-dist/licenses/tw-animate-css/ and dist/licenses/tailwindcss-forms/ in the
-package, and in client/packages/components/licenses/ in the repository.
+the stylesheet chunk) contain Tailwind CSS's preflight, theme variables and
+utilities (https://github.com/tailwindlabs/tailwindcss) and
+@tailwindcss/forms (https://github.com/tailwindlabs/tailwindcss-forms), both
+licensed under the MIT License, Copyright (c) Tailwind Labs, Inc., and
+tw-animate-css (https://github.com/Wombosvideo/tw-animate-css), licensed
+under the MIT License, Copyright (c) 2025 Wombosvideo. Their license texts
+are in dist/licenses/tailwindcss/, dist/licenses/tailwindcss-forms/ and
+dist/licenses/tw-animate-css/ in the package, and in
+client/packages/components/licenses/ in the repository.
 
 The dashboard serves the Geist and Geist Mono fonts
 (https://github.com/vercel/geist-font), from the npm packages
