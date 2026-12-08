@@ -3393,7 +3393,11 @@ prop) with its tests `src/components/explorer/__tests__/monaco-source.test.tsx`
 and `monaco-source-loader.test.ts`;
 `licenses/prism-react-renderer/LICENSE` (the licence of the bundled
 prism-react-renderer 1.3.5 and of the Prism copy inside it, which the build
-puts in `dist/vendor/prism-react-renderer/`); `components.json` (the shadcn CLI's
+puts in `dist/vendor/prism-react-renderer/`); `licenses/tw-animate-css/LICENSE`
+and `licenses/tailwindcss-forms/LICENSE` (the licences of tw-animate-css 1.4.0
+and @tailwindcss/forms 0.5.10, which `src/style.css` compiles into the
+package's stylesheets; the build puts them in `dist/licenses/`);
+`components.json` (the shadcn CLI's
 configuration for the package, on the `@lib/` alias, written by hand like
 `client/www`'s); the tests in `src/__tests__/`; and a page with no backend,
 `harness.html` with `app/harness.tsx` and `app/HarnessPanel.tsx`, which
@@ -3427,12 +3431,15 @@ ignored); Solid Glass names Geist and falls back to system fonts.
 - `./NOTICE`: the Solid Glass and shadcn/ui entries also name the package's
   copies in the repository and, compiled, in the `@sidekickdb/components`
   tarball, with their licence files in its `dist/`; an entry names prism-react-renderer and
-  Prism, which the package bundles into `dist/vendor/prism-react-renderer/`.
+  Prism, which the package bundles into `dist/vendor/prism-react-renderer/`;
+  an entry names tw-animate-css and @tailwindcss/forms, which its
+  stylesheets contain, with their licence files in `dist/licenses/`.
 - `client/packages/components/README.md`: describes the Explorer in a shadow
   root as the only way to embed it (no Tailwind scanning setup, no "In www/"
   section), the admin token kept out of the bundle, the fonts, the Monaco CDN
-  default and `monacoPath`, the demo and harness pages, and the build with
-  `shadow-host.mjs`. It ships in the tarball, so it names no file under
+  default and `monacoPath` (an `http:` or `https:` URL only), the demo and
+  harness pages (the demo's `.env` with the admin token for local
+  development only), and the build with `shadow-host.mjs`. It ships in the tarball, so it names no file under
   `src/`, which the tarball does not have.
 - `client/packages/components/package.json`: `@base-ui/react`, `cn` and
   `class-variance-authority` added, `@radix-ui/react-collapsible` and `motion`
@@ -3449,7 +3456,10 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   `harness.html` or `.turbo`. `src/__tests__/package-files.test.ts` packs a
   copy as the release does (`npm pack --dry-run`, after a build) and fails
   on any other file, on a missing target of `exports`, `main` or `types`,
-  and on a bundled dependency in `dist/vendor/` without its licence.
+  on a bundled dependency in `dist/vendor/` without its licence, on a
+  missing licence of tw-animate-css or @tailwindcss/forms, on a source map,
+  and on a relative import in a declaration that does not name a shipped
+  declaration by its `.js` file name.
 - `client/packages/components/src/components/StyleMe.tsx`: takes `darkMode`
   as a prop instead of reading the Explorer's context, so it also works
   outside an Explorer; loads the stylesheet with `import('../style.css?inline')`
@@ -3494,6 +3504,13 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   its `onClick`, which Enter on the highlighted row also fires), so its first
   row is highlighted as soon as the list shows, as it was with Headless UI;
   Base UI's `Combobox` cannot highlight before typing.
+- `client/packages/components/src/components/explorer/`: `format-value.ts`,
+  `search-input.tsx` and `table-components.tsx` import each lodash function
+  from its own module (`lodash/isObject.js`, `lodash/debounce.js`,
+  `lodash/last.js`) instead of naming it from `lodash`, each import marked
+  `SidekickDB:`. Node's ESM loader cannot take named exports from the
+  CommonJS `lodash` entry, so `import('@sidekickdb/components')` failed in
+  Node.
 - `client/packages/components/src/components/explorer/index.tsx`: renders
   `<StyleMe darkMode={props.darkMode}>` around its content when
   `useShadowDOM` is on, instead of choosing between `StyleMe` and a fragment.
@@ -3503,7 +3520,8 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   while it renders, before any editor below it mounts, which calls
   `loader.config` of `@monaco-editor/react` with it as an absolute folder
   URL (trimmed, resolved against `document.baseURI`, query and hash
-  dropped; an invalid value is logged and skipped). That call also makes the
+  dropped; an invalid value, or one that is not `http:` or `https:` once
+  resolved, is logged and skipped). That call also makes the
   loader drop a Monaco instance the host passed with `loader.config({ monaco })`.
   Without it the loader keeps its default (the CDN) or the host app's
   configuration; the dashboard passes none, so `client/www/lib/monacoLoader.ts`
@@ -3530,22 +3548,34 @@ ignored); Solid Glass names Geist and falls back to system fonts.
 - `client/packages/components/vite.config.ts`: a `sidekick-licences` plugin
   writes the licences of third-party code compiled into `dist` beside it
   (`dist/vendor/prism-react-renderer/LICENSE`,
-  `dist/styles/solid-glass/LICENSE`, `dist/components/shadcn/ui/LICENSE`),
-  where `NOTICE` names them, since `src/` no longer ships; and `dts()`
-  excludes `src/**/__tests__/**`, so no declarations are emitted for the
-  tests.
+  `dist/styles/solid-glass/LICENSE`, `dist/components/shadcn/ui/LICENSE`,
+  and for the stylesheet `dist/licenses/tw-animate-css/LICENSE` and
+  `dist/licenses/tailwindcss-forms/LICENSE`), where `NOTICE` names them,
+  since `src/` no longer ships; and `dts()` excludes `src/**/__tests__/**`,
+  so no declarations are emitted for the tests.
+- `client/packages/components/vite.config.ts`: `dts()` emits no declaration
+  maps (they pointed into `src/`, which does not ship), and its
+  `beforeWriteFile` gives each relative import in the declarations the file
+  name of the module it names (`./components/ui.js`,
+  `./components/explorer/index.js`): in a `"type": "module"` package,
+  TypeScript's `node16` and `nodenext` resolution needs it and found none of
+  the package's types before. The JavaScript output is unchanged.
 - `client/pnpm-lock.yaml`: regenerated by `pnpm install` for the dependency
   changes. pnpm also deduplicated `browserslist`, `postcss-selector-parser`
   and the `postcss` of `postcss-values-parser`.
 - `client/www/app/docs/explorer-component/page.md`: the Explorer in its
   default shadow root as the only way to embed it (the Tailwind sections and
   the `useShadowDOM={false}` sample are gone), why it uses one, the React 19
-  requirement, the fonts, and that the code editors load Monaco from
-  `cdn.jsdelivr.net` unless `monacoPath` names a self-hosted copy.
+  requirement, the admin token kept out of the page's code (never in a
+  build-time variable such as `VITE_SIDEKICK_ADMIN_TOKEN`), the fonts, and
+  that the code editors load Monaco from `cdn.jsdelivr.net` unless
+  `monacoPath` (an `http:` or `https:` URL) names a self-hosted copy of
+  `monaco-editor` 0.55.1, the version the default loads.
 
 **Resolving:** keep SidekickDB's `src/style.css` and take upstream's new
 utilities into it. Keep the plugin line, `preserveModules`, the `fileName` function, the
-`sidekick-licences` plugin and the `dts()` exclude in `vite.config.ts`,
+`sidekick-licences` plugin and the `dts()` options (the exclude, no
+declaration maps, `beforeWriteFile`) in `vite.config.ts`,
 `"sideEffects"` and `"files"` in `package.json`, `react-jsx` in
 `tsconfig.json`, StyleMe's `darkMode` prop and lazy import, and the
 `StyleMe darkMode` line, the `monacoPath` prop and the `configureMonacoSource`
@@ -3558,16 +3588,18 @@ only what is still true of SidekickDB's package. Keep the peers at
 `^19.0.0` and the Base UI dependencies, and
 regenerate the lockfile. If upstream adds Radix controls to `ui.tsx`, take
 them: they use `useShadowRoot()`, which is the same container. If upstream
-changes an Explorer file, keep its imports from `./controls` and the Base UI
-parts above, and port a new control use to the matching wrapper; never add
+changes an Explorer file, keep its imports from `./controls`, the Base UI
+parts above and the lodash imports from one module per function (write a
+lodash import upstream adds as `lodash/<name>.js`), and port a new control use to the matching wrapper; never add
 an import of Radix, Headless UI or a control from `../ui` there (the test in
 `explorer/__tests__/controls.test.tsx` fails on one). Write a colour that
 upstream adds to an Explorer file as a Solid Glass token (the same test fails
 on a grey, white or hex colour class there). If upstream changes
 `query-inspector.tsx`, keep it deleted. If upstream bundles another
-dependency (the `external` function in `vite.config.ts`), add its licence to
-`licenses/`, the plugin's map and `NOTICE` (`package-files.test.ts` fails
-until then); if it adds a file the package must ship outside `dist`, add it
+dependency (the `external` function in `vite.config.ts`) or compiles another
+library into `src/style.css`, add its licence to `licenses/`, the plugin's
+map and `NOTICE` (`package-files.test.ts` fails until then for a bundled
+dependency); if it adds a file the package must ship outside `dist`, add it
 to `"files"`. Never edit the
 vendored `solid-glass.css` or shadcn/ui files by hand: update them in
 `client/www` first and copy them, as the equality test requires.
