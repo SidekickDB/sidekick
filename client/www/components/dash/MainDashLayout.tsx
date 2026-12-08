@@ -9,6 +9,8 @@ import { useAuthToken } from '@/lib/auth';
 import Auth from './Auth';
 import { TokenContext } from '@/lib/contexts';
 import { CLILoginDialog } from './CLILoginDialog';
+// SidekickDB: the backup download's dialog, here instead of in pages/_app.tsx.
+import { BackupDownloadDialog } from './BackupDownloadDialog';
 import { useTicketSystem } from '@/lib/hooks/useTicketSystem';
 import { createInitializedContext } from '@/lib/createInitializedContext';
 import { TopBar } from './TopBar';
@@ -157,11 +159,15 @@ export const MainDashLayout: React.FC<{
 
   if (!token) {
     return (
-      <Auth
-        key="anonymous"
-        ticket={tickets.cliNormalTicket}
-        onVerified={handleVerified}
-      />
+      <>
+        <Auth
+          key="anonymous"
+          ticket={tickets.cliNormalTicket}
+          onVerified={handleVerified}
+        />
+        {/* SidekickDB: a download still running after sign-out keeps its pill. */}
+        <BackupDownloadDialog />
+      </>
     );
   }
 
@@ -200,6 +206,7 @@ export const MainDashLayout: React.FC<{
         </div>
       </DashFetchProvider>
       <CLILoginDialog tickets={tickets} />
+      <BackupDownloadDialog />
     </TokenContext.Provider>
   );
 };
