@@ -35,6 +35,7 @@ function renderExplorer(monacoPath?: string) {
 
 function inBrowser(href: string) {
   vi.stubGlobal('window', { location: { href } });
+  vi.stubGlobal('document', { baseURI: href });
 }
 
 test('on the server the Explorer configures nothing', () => {
@@ -46,6 +47,18 @@ test('without monacoPath the Explorer leaves the loader alone', () => {
   inBrowser('https://app.example.test/admin');
   renderExplorer();
   expect(loader.config).not.toHaveBeenCalled();
+});
+
+test('a blank or invalid monacoPath configures nothing and does not throw', () => {
+  inBrowser('https://app.example.test/admin');
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  renderExplorer('   ');
+  expect(loader.config).not.toHaveBeenCalled();
+  expect(error).not.toHaveBeenCalled();
+  renderExplorer('http://');
+  expect(loader.config).not.toHaveBeenCalled();
+  expect(error).toHaveBeenCalledTimes(1);
+  error.mockRestore();
 });
 
 test('monacoPath reaches loader.config as an absolute URL', () => {
@@ -66,5 +79,16 @@ test('monacoPath reaches loader.config as an absolute URL', () => {
   expect(loader.config).toHaveBeenCalledTimes(2);
   expect(loader.config).toHaveBeenLastCalledWith({
     paths: { vs: 'https://static.example.test/monaco/vs' },
+  });
+});
+
+test('monacoPath loses its query and hash and resolves against the base URL', () => {
+  vi.stubGlobal('window', {
+    location: { href: 'https://app.example.test/a/b' },
+  });
+  vi.stubGlobal('document', { baseURI: 'https://app.example.test/static/' });
+  renderExplorer(' monaco/vs/?v=1#x ');
+  expect(loader.config).toHaveBeenCalledWith({
+    paths: { vs: 'https://app.example.test/static/monaco/vs' },
   });
 });
