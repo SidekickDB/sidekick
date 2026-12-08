@@ -1090,8 +1090,10 @@ export const InnerExplorer: React.FC<{
                 <InputGroupAddon>
                   <InputGroupText>File Path:</InputGroupText>
                 </InputGroupAddon>
+                {/* SidekickDB: named, not only by its placeholder. */}
                 <InputGroupInput
                   type="text"
+                  aria-label="File path"
                   placeholder="Enter a custom path (optional)"
                   value={customPath}
                   onChange={(e) => setCustomPath(e.target.value)}
