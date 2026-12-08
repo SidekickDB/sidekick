@@ -1234,6 +1234,10 @@ function EmailInput({
           autoComplete="off"
           placeholder="happyuser@example.com"
           onFocus={() => setOpen(true)}
+          // Base UI reports a close only while the list is shown; with no
+          // match it is hidden, so leaving the field closes it here, or a
+          // later answer would open it under an unfocused field.
+          onBlur={() => setOpen(false)}
           onKeyDown={(e) => {
             // Base UI clears the field on Escape while the popup is
             // closed; the stored email stays, as before.
