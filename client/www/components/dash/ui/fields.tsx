@@ -54,33 +54,38 @@ export function TextInput({
   return (
     <label className="flex flex-col gap-1.5">
       {label ? <Label>{label}</Label> : null}
+      {/* The caller's props come first, so they cannot undo the
+          protections below. */}
       <Input
+        {...props}
         // Try to prevent password managers (LastPass, 1Password,
         // BitWarden) from attaching to or saving the input.
-        autoComplete={ignorePw ? 'off' : undefined}
-        data-lpignore={ignorePw ? 'true' : undefined}
-        data-1p-ignore={ignorePw ? 'true' : undefined}
-        data-bwignore={ignorePw ? 'true' : undefined}
-        data-form-type={ignorePw ? 'other' : undefined}
+        {...(ignorePw && {
+          autoComplete: 'off',
+          'data-lpignore': 'true',
+          'data-1p-ignore': 'true',
+          'data-bwignore': 'true',
+          'data-form-type': 'other',
+        })}
         // LastPass attaches its UI to any <input type="password"> even when
         // data-lpignore="true" is set, so a sensitive field is type="text"
         // masked with -webkit-text-security.
         type={sensitive ? 'text' : (type ?? 'text')}
-        style={
-          sensitive
-            ? ({ WebkitTextSecurity: 'disc' } as React.CSSProperties)
-            : undefined
-        }
         // type="text" spellchecks, autocorrects and autocapitalizes, any of
         // which can change a secret or train the keyboard on it.
-        spellCheck={sensitive ? false : undefined}
-        autoCapitalize={sensitive ? 'none' : undefined}
-        autoCorrect={sensitive ? 'off' : undefined}
-        aria-invalid={error ? true : undefined}
+        {...(sensitive && {
+          style: {
+            ...props.style,
+            WebkitTextSecurity: 'disc',
+          } as React.CSSProperties,
+          spellCheck: false,
+          autoCapitalize: 'none',
+          autoCorrect: 'off',
+        })}
+        {...(error && { 'aria-invalid': true })}
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value)}
         className={className}
-        {...props}
       />
       {error ? <FieldError>{error}</FieldError> : null}
     </label>
@@ -104,11 +109,11 @@ export function TextArea({
     <label className="flex flex-col gap-1.5">
       {label ? <Label>{label}</Label> : null}
       <Textarea
-        aria-invalid={error ? true : undefined}
+        {...props}
+        {...(error && { 'aria-invalid': true })}
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value)}
         className={className}
-        {...props}
       />
       {error ? <FieldError>{error}</FieldError> : null}
     </label>
@@ -128,7 +133,12 @@ export function Checkbox({
   ...props
 }: Omit<
   React.ComponentProps<typeof StockCheckbox>,
-  'checked' | 'onChange' | 'onCheckedChange' | 'title'
+  | 'checked'
+  | 'onChange'
+  | 'onCheckedChange'
+  | 'title'
+  | 'render'
+  | 'nativeButton'
 > & {
   label?: React.ReactNode;
   error?: React.ReactNode;
@@ -150,13 +160,13 @@ export function Checkbox({
       )}
     >
       <StockCheckbox
+        {...props}
+        {...(error && { 'aria-invalid': true })}
         className={cn('mt-1', className)}
         checked={checked}
         disabled={disabled}
         required={required}
-        aria-invalid={error ? true : undefined}
         onCheckedChange={(c, details) => onChange(c, details.event)}
-        {...props}
       />
       <span className="flex flex-col gap-1">
         {label}
@@ -183,7 +193,7 @@ export function Select<Value extends string | boolean>({
   ...props
 }: Omit<
   React.ComponentProps<typeof SelectTrigger>,
-  'value' | 'onChange' | 'children' | 'title'
+  'value' | 'onChange' | 'children' | 'title' | 'render' | 'nativeButton'
 > & {
   value?: Value;
   options: Option<Value>[];
@@ -208,10 +218,10 @@ export function Select<Value extends string | boolean>({
       onValueChange={(v) => onChange(options.find((o) => o.value === v))}
     >
       <SelectTrigger
+        {...props}
         className={className}
         title={title}
         tabIndex={tabIndex}
-        {...props}
       >
         <SelectValue placeholder={emptyLabel}>
           {selected === null ? undefined : visibleValue}

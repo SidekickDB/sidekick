@@ -19,26 +19,106 @@ export {
   SelectValue,
 } from '@/components/shadcn/ui/select';
 
-// Not moved yet: overlays, tabs and the other Radix and Headless UI controls.
+export { Dialog, useDialog, InfoTip } from './overlays';
+export { TabBar, ToggleGroup } from './tabs';
+export { Copyable, SmallCopyable } from './copyable';
+
+// Stock parts under their own names. The Radix tooltips and menus that some
+// screens still use are in './legacy'.
 export {
-  Copyable,
-  Dialog,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  InfoTip,
-  ProgressButton,
-  SmallCopyable,
-  TabBar,
-  ToggleGroup,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-  useDialog,
-} from '@/components/ui';
+} from '@/components/shadcn/ui/tooltip';
+export {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@/components/shadcn/ui/dropdown-menu';
+export {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/shadcn/ui/popover';
+export {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/shadcn/ui/collapsible';
+export {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLabel,
+  ComboboxList,
+  ComboboxSeparator,
+  ComboboxTrigger,
+  ComboboxValue,
+  useComboboxAnchor,
+} from '@/components/shadcn/ui/combobox';
+export {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/shadcn/ui/tabs';
+export {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/shadcn/ui/card';
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/shadcn/ui/table';
+export {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemFooter,
+  ItemGroup,
+  ItemHeader,
+  ItemMedia,
+  ItemSeparator,
+  ItemTitle,
+} from '@/components/shadcn/ui/item';
+
+// Not moved yet.
+export { ProgressButton } from '@/components/ui';
 
 // Stays custom.
 export {

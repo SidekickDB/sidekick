@@ -61,6 +61,7 @@ export function Button({
     const { onClick, ...rest } = props as React.ComponentProps<'a'>;
     return (
       <a
+        {...rest}
         data-slot="button"
         className={cn(
           buttonVariants({ variant: variants[variant], size: sizes[size] }),
@@ -72,7 +73,6 @@ export function Button({
           ? { target: '_blank', rel: 'noopener noreferrer' }
           : {})}
         {...(inactive ? { 'aria-disabled': true } : { href, onClick })}
-        {...rest}
       >
         {children}
       </a>
@@ -81,13 +81,13 @@ export function Button({
 
   return (
     <StockButton
+      {...props}
       type={type === 'submit' ? 'submit' : 'button'}
       variant={variants[variant]}
       size={sizes[size]}
       disabled={inactive}
-      aria-busy={loading || undefined}
+      {...(loading && { 'aria-busy': true })}
       className={cn(loading && 'cursor-wait', className)}
-      {...props}
     >
       {children}
     </StockButton>
@@ -120,13 +120,13 @@ export function IconButton({
       <TooltipTrigger
         render={
           <StockButton
+            {...props}
             variant={variants[variant ?? 'subtle']}
             size="icon"
             aria-label={label}
             disabled={disabled}
             onClick={onClick}
             className={className}
-            {...props}
           />
         }
       >
@@ -175,7 +175,7 @@ export function ActionButton({
   ...props
 }: Omit<
   React.ComponentProps<typeof Button>,
-  'type' | 'variant' | 'onClick' | 'children' | 'loading'
+  'type' | 'variant' | 'onClick' | 'children' | 'loading' | 'href'
 > & {
   type?: 'button' | 'submit';
   variant?: 'primary' | 'secondary' | 'destructive';
@@ -209,6 +209,7 @@ export function ActionButton({
 
   return (
     <Button
+      {...props}
       tabIndex={tabIndex}
       variant={variant ?? 'secondary'}
       type={type}
@@ -216,7 +217,6 @@ export function ActionButton({
       className={className}
       onClick={_onClick}
       title={title}
-      {...props}
     >
       {submitting ? submitLabel : label}
     </Button>

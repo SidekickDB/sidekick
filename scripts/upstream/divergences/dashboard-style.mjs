@@ -5,7 +5,8 @@ export default {
     "useSidekickGlass() calls in components/dash/MainDashLayout.tsx, pages/_devtool/index.tsx and the two OAuth pages " +
     "(pages/dash/oauth/callback.tsx, pages/platform/oauth/start.tsx); take " +
     "upstream's other changes in those files. The style itself is in SidekickDB's own files " +
-    "(styles/dashboard.css, styles/solid-glass/, styles/sidekick-glass.css, lib/hooks/useSidekickGlass.ts, components/shadcn/ui/), " +
+    "(styles/dashboard.css, styles/solid-glass/, styles/sidekick-glass.css, lib/hooks/useSidekickGlass.ts, components/shadcn/ui/, " +
+    "components/hooks/use-mobile.ts), " +
     "which upstream does not have. If upstream " +
     "adds a page that mounts neither, and it belongs to the dashboard, call the hook there too. " +
     "client/www, packages/components, sandbox/react-nextjs and sandbox/task-tracker are on React 19: keep it, replace an " +
@@ -19,5 +20,8 @@ export default {
     "their controls from @/components/dash/ui, not @/components/ui or ../ui: keep that, point new upstream imports " +
     "there too (except components/dash/BackupDownloadDialog.tsx, which _app.tsx mounts on every page), and add a " +
     "control or prop upstream starts using to components/dash/ui/ instead of changing components/ui.tsx. " +
+    "Backups.tsx, ProfilePanel.tsx, Webhooks.tsx, org-management/Members.tsx and org-management/MemberMenu.tsx " +
+    "(under client/www/components/dash) import their Radix tooltips and menus from components/dash/ui/legacy.ts: keep " +
+    "that until each moves to the stock parts, then delete legacy.ts; keep sm:max-w-[400px] on MemberMenu's Change Role dialog. " +
     "useDarkMode lives in components/dash/darkMode.ts (DarkModeToggle.tsx re-exports it): port upstream changes to it there.",
 };

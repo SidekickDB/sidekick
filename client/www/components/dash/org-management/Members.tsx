@@ -5,9 +5,6 @@ import {
   Button,
   Content,
   SubsectionHeading,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
   useDialog,
 } from '@/components/dash/ui';
 import { InviteToOrgDialog } from './InviteToOrgDialog';
@@ -22,7 +19,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/DropdownMenu';
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/dash/ui/legacy';
 import {
   ArrowUturnLeftIcon,
   EllipsisHorizontalIcon,
