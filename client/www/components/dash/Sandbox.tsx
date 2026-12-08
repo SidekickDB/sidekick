@@ -1257,9 +1257,12 @@ function EmailInput({
           sideOffset={4}
           className="isolate z-50"
         >
+          {/* Hidden while empty or closing: a close that starts while the
+              list is empty never finishes its exit, and the closed pane
+              would show again once items arrive. */}
           <Autocomplete.Popup
             data-slot="autocomplete-content"
-            className="bg-popover text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg shadow-md ring-1 duration-100 data-empty:hidden"
+            className="bg-popover text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg shadow-md ring-1 duration-100 data-empty:hidden data-ending-style:hidden"
           >
             <Autocomplete.List
               data-slot="autocomplete-list"
