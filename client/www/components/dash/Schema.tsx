@@ -47,6 +47,8 @@ export function Schema({ attrs }: { attrs: Record<string, DBAttr> | null }) {
 
   const { darkMode } = useDarkMode();
 
+  // SidekickDB: Solid Glass's token classes and a lucide icon instead of
+  // grey classes and a Heroicon.
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
       <div className="border-border flex min-h-0 flex-col gap-4 border-r p-4 text-sm md:text-base lg:basis-96">
