@@ -1,8 +1,4 @@
-import {
-  ArrowUturnLeftIcon,
-  ChevronDownIcon,
-  ChevronRightIcon,
-} from '@heroicons/react/24/outline';
+import { ChevronDownIcon, ChevronRightIcon, Undo2Icon } from 'lucide-react';
 // SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import { Button } from './controls';
 import {
@@ -118,14 +114,14 @@ export const ExpandableDeletedAttr: React.FC<ExpandableDeletedAttrProps> = ({
       >
         <div className="flex items-center gap-3">
           {isExpanded ? (
-            <ChevronDownIcon width={14} className="text-gray-400" />
+            <ChevronDownIcon size={14} className="text-muted-foreground" />
           ) : (
-            <ChevronRightIcon width={14} className="text-gray-400" />
+            <ChevronRightIcon size={14} className="text-muted-foreground" />
           )}
           <span className="font-mono text-sm font-medium">
             {attr['forward-identity'][2]}
           </span>
-          <span className="font-mono text-xs text-gray-400">
+          <span className="text-muted-foreground font-mono text-xs">
             expires {formatDistanceToNow(date, { includeSeconds: false })}
           </span>
         </div>
@@ -138,28 +134,26 @@ export const ExpandableDeletedAttr: React.FC<ExpandableDeletedAttrProps> = ({
             onRestore(attr.id);
           }}
         >
-          <ArrowUturnLeftIcon width={14} />
+          <Undo2Icon />
           Restore
         </Button>
       </div>
 
       {isExpanded && (
         <div className="pb-3 pl-6">
-          <table className="mt-2 w-full text-left font-mono text-xs text-gray-500">
+          <table className="text-muted-foreground mt-2 w-full text-left font-mono text-xs">
             <tbody>
               {tableRows.map((row, index) => (
                 <tr
                   key={row.label}
                   className={
-                    index === tableRows.length - 1
-                      ? 'pl-2'
-                      : 'border-b border-gray-200'
+                    index === tableRows.length - 1 ? 'pl-2' : 'border-b'
                   }
                 >
-                  <td className="py-1 pr-4 pl-2 font-medium text-gray-700">
+                  <td className="text-foreground py-1 pr-4 pl-2 font-medium">
                     {row.label}
                   </td>
-                  <td className="py-1 text-gray-600">{row.value}</td>
+                  <td className="py-1">{row.value}</td>
                 </tr>
               ))}
             </tbody>
