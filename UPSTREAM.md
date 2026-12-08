@@ -3105,8 +3105,8 @@ sources and the Geist fonts.
 - `client/www/components/dash/Auth.tsx`, `DarkModeToggle.tsx`,
   `MainDashLayout.tsx`, `ProfilePanel.tsx`, `TopBar.tsx` and `shared.tsx`
   (under `client/www/components/dash/`), `client/www/pages/dash/index.tsx`
-  (the frame, the app picker and the app tabs; the app home is not changed
-  here), `client/www/pages/_devtool/index.tsx`,
+  (the frame, the app picker and the app tabs; the app home has a bullet of
+  its own), `client/www/pages/_devtool/index.tsx`,
   `client/www/pages/dash/oauth/callback.tsx` and
   `client/www/pages/platform/oauth/start.tsx`: the dashboard's frame is built
   from the stock components. The top bar and the devtool's title bar are
@@ -3147,6 +3147,36 @@ sources and the Geist fonts.
 - `client/www/components/dash/AuthorizedOAuthAppsScreen.tsx`: the refresh
   button is an `IconButton` named Refresh with a lucide icon; its text takes
   the muted colour token.
+- `client/www/components/dash/BackToAppsButton.tsx`,
+  `client/www/components/dash/HomeStartGuide.tsx`,
+  `client/www/components/dash/Onboarding.tsx`, `client/www/pages/dash/index.tsx`
+  (the app home and `HomeButton`) and `client/www/pages/dash/new.tsx`: the
+  app home, the new app form and the onboarding steps are built from the
+  stock components. The new app form and each onboarding step are stock
+  cards; the app statistics are a card with the sessions per origin in a
+  stock table (with a Sessions column heading, and the counts as secondary
+  badges); `HomeButton`, which the Permissions and Admin screens also use, is
+  the stock outline item drawn as the link itself. Solid Glass's rule for
+  that item sets its background, border and shadow over the item's own hover
+  and focus ring, so its hover is Solid Glass's `--hover` tint laid over the
+  pane as a background image and its keyboard focus is a 2px outline in the
+  foreground colour (Solid Glass's `--ring` reads about 2:1 on the light
+  page). The
+  onboarding's experience answers are buttons with `aria-pressed` in a group
+  labelled by its question; the chosen one wears Solid Glass's `glass-chosen`
+  instead of a blue edge, only the others take the fainter hover, and their
+  keyboard focus is the same foreground outline as the tiles'. The
+  onboarding's error text is dark on an orange tint instead of orange on
+  grey. The step that says "Got it working?" shows a lucide check in
+  `text-green-700` instead of a ✓ in `text-green-600` (2.93:1 on its green
+  disc in light). Back to Apps
+  is a link with the stock ghost button's classes. Texts that were the
+  `Content` prose take `text-muted-foreground`, grey colour classes are token
+  classes and Heroicons are lucide icons in these files; links stay blue, a
+  shade darker in light and lighter in dark. Apart from the Sessions heading
+  and the answers' group above, texts, roles, placeholders and button names
+  are upstream's; the self-hosted benchmark
+  (`scripts/bench/self-hosted/browser.mjs`) relies on them.
 - `client/www/components/dash/BackupDownloadDialog.tsx` and
   `client/www/components/dash/DarkModeToggle.tsx`: `useDarkMode` and
   `getDefaultDarkMode` move to `components/dash/darkMode.ts` (SidekickDB's
@@ -3190,7 +3220,9 @@ sources and the Geist fonts.
   Revoke row action and the Clear app and Delete app dialog headings in
   `AdminPage.tsx`, and the hover of the tokens' Delete in
   `PersonalAccessTokensScreen.tsx` (their bullets say which).
-- `client/www/components/dash/Invites.tsx`: the empty list's text takes
+- `client/www/components/dash/Invites.tsx`: each pending invite is a stock
+  outline item in a stock item group, with its Accept and Decline buttons as
+  the item's actions, and the empty list's text takes
   `text-muted-foreground` instead of a grey.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
   (`client/www/lib/hooks/useSidekickGlass.ts`, SidekickDB's own), which puts

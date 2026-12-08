@@ -1,7 +1,15 @@
 import { TokenContext } from '@/lib/contexts';
 import { useContext } from 'react';
 import { useFetchedDash } from './MainDashLayout';
-import { ActionButton, Content, SectionHeading } from '@/components/dash/ui';
+import {
+  ActionButton,
+  Content,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemGroup,
+  SectionHeading,
+} from '@/components/dash/ui';
 import { jsonMutate } from '@/lib/fetch';
 import config from '@/lib/config';
 
@@ -14,19 +22,19 @@ export function Invites() {
     <div className="flex w-full max-w-2xl flex-col gap-4 px-4 py-8">
       <div className="mb-2 flex text-4xl">📫</div>
       <SectionHeading>Team Invites</SectionHeading>
-      <div className="flex flex-1 flex-col gap-4">
-        {invites.length ? (
-          invites.map((invite) => (
-            <div
-              key={invite.id}
-              className="flex flex-col justify-between gap-2"
-            >
-              <div>
-                <strong>{invite.inviter_email}</strong> invited you to{' '}
-                <strong>{invite.title}</strong> as{' '}
-                <strong>{invite.invitee_role}</strong>.
-              </div>
-              <div className="flex gap-1">
+      {/* SidekickDB: each invite is a stock item (Solid Glass). */}
+      {invites.length ? (
+        <ItemGroup className="flex-1">
+          {invites.map((invite) => (
+            <Item key={invite.id} role="listitem" variant="outline">
+              <ItemContent className="text-base">
+                <div>
+                  <strong>{invite.inviter_email}</strong> invited you to{' '}
+                  <strong>{invite.title}</strong> as{' '}
+                  <strong>{invite.invitee_role}</strong>.
+                </div>
+              </ItemContent>
+              <ItemActions className="gap-1">
                 <ActionButton
                   variant="primary"
                   label="Accept"
@@ -64,16 +72,16 @@ export function Invites() {
                     }
                   }}
                 />
-              </div>
-            </div>
-          ))
-        ) : (
-          // SidekickDB: a token colour (Solid Glass).
-          <Content className="text-muted-foreground italic">
-            You have no pending invites.
-          </Content>
-        )}
-      </div>
+              </ItemActions>
+            </Item>
+          ))}
+        </ItemGroup>
+      ) : (
+        // SidekickDB: a token colour (Solid Glass).
+        <Content className="text-muted-foreground italic">
+          You have no pending invites.
+        </Content>
+      )}
     </div>
   );
 }
