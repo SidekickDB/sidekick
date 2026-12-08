@@ -1,6 +1,6 @@
 export function Loading() {
   return (
-    <div className="animate-slow-pulse flex w-full flex-1 flex-col bg-gray-300"></div>
+    <div className="animate-slow-pulse bg-muted flex w-full flex-1 flex-col"></div>
   );
 }
 

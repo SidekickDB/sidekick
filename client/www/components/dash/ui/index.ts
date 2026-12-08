@@ -116,6 +116,18 @@ export {
   ItemSeparator,
   ItemTitle,
 } from '@/components/shadcn/ui/item';
+export { buttonVariants } from '@/components/shadcn/ui/button';
+export { Separator } from '@/components/shadcn/ui/separator';
+export {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+} from '@/components/shadcn/ui/sidebar';
 
 // Not moved yet.
 export { ProgressButton } from '@/components/ui';

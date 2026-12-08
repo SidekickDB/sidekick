@@ -1,35 +1,31 @@
 import {
-  Combobox,
-  ComboboxButton,
-  ComboboxInput,
-  ComboboxOption,
-  ComboboxOptions,
-} from '@headlessui/react';
-import {
-  ArchiveBoxIcon,
-  ArrowTopRightOnSquareIcon,
-  BeakerIcon,
-  CodeBracketIcon,
+  ArchiveIcon,
+  BoxIcon,
+  CodeIcon,
   CreditCardIcon,
-  CubeIcon,
+  ExternalLinkIcon,
+  FlaskConicalIcon,
   FunnelIcon,
   HomeIcon,
-  IdentificationIcon,
-  LockClosedIcon,
-  MagnifyingGlassIcon,
+  IdCardIcon,
+  LockIcon,
+  SearchIcon,
   ShieldCheckIcon,
-  StarIcon as StarOutlineIcon,
-} from '@heroicons/react/24/outline';
+  StarIcon,
+} from 'lucide-react';
 import { Explorer as NewExplorer } from '@sidekickdb/components';
-import {
-  ChevronDownIcon,
-  StarIcon as StarSolidIcon,
-} from '@heroicons/react/24/solid';
 import { init } from '@sidekickdb/react';
 import produce from 'immer';
 import Head from 'next/head';
 import NextLink from 'next/link';
-import { ReactElement, useContext, useEffect, useRef, useState } from 'react';
+import {
+  Fragment,
+  ReactElement,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { usePostHog } from 'posthog-js/react';
 
 import config, { cliOauthParamName, isSelfHosted } from '@/lib/config';
@@ -70,12 +66,24 @@ import { Webhooks } from '@/components/dash/Webhooks';
 import WebhookIcon from '@/components/icons/WebhookIcon';
 import {
   Badge,
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxSeparator,
   Copyable,
   SectionHeading,
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
   SmallCopyable,
   TabBar,
   TabItem,
-  ToggleCollection,
   twel,
 } from '@/components/dash/ui';
 import { SearchFilter, useSchemaQuery } from '@/lib/hooks/explorer';
@@ -163,20 +171,20 @@ interface Tab<TabId> {
   minRole?: 'admin' | 'owner';
 }
 
-const makeIcon = (Icon: typeof HomeIcon) => {
-  return <Icon width={14} />;
+const makeIcon = (Icon: React.ComponentType<{ className?: string }>) => {
+  return <Icon className="size-3.5" />;
 };
 
 const mainTabs: Tab<MainTabId>[] = [
   { id: 'home', title: 'Home', icon: makeIcon(HomeIcon) },
   { id: 'explorer', title: 'Explorer', icon: makeIcon(FunnelIcon) },
-  { id: 'schema', title: 'Schema', icon: makeIcon(CodeBracketIcon) },
-  { id: 'perms', title: 'Permissions', icon: makeIcon(LockClosedIcon) },
-  { id: 'auth', title: 'Auth', icon: makeIcon(IdentificationIcon) },
+  { id: 'schema', title: 'Schema', icon: makeIcon(CodeIcon) },
+  { id: 'perms', title: 'Permissions', icon: makeIcon(LockIcon) },
+  { id: 'auth', title: 'Auth', icon: makeIcon(IdCardIcon) },
   { id: 'webhooks', title: 'Webhooks', icon: makeIcon(WebhookIcon) },
-  { id: 'backups', title: 'Backups', icon: makeIcon(ArchiveBoxIcon) },
-  { id: 'repl', title: 'Query Inspector', icon: makeIcon(MagnifyingGlassIcon) },
-  { id: 'sandbox', title: 'Sandbox', icon: makeIcon(BeakerIcon) },
+  { id: 'backups', title: 'Backups', icon: makeIcon(ArchiveIcon) },
+  { id: 'repl', title: 'Query Inspector', icon: makeIcon(SearchIcon) },
+  { id: 'sandbox', title: 'Sandbox', icon: makeIcon(FlaskConicalIcon) },
   {
     id: 'admin',
     title: 'Admin',
@@ -185,7 +193,7 @@ const mainTabs: Tab<MainTabId>[] = [
   },
   // SidekickDB: shown only when billing is (lib/billing.ts, mainTabsFor).
   { id: 'billing', title: 'Billing', icon: makeIcon(CreditCardIcon) },
-  { id: 'oauth-apps', title: 'OAuth Apps', icon: makeIcon(CubeIcon) },
+  { id: 'oauth-apps', title: 'OAuth Apps', icon: makeIcon(BoxIcon) },
 ];
 
 const userTabs: Tab<UserSettingsTabId>[] = [
@@ -208,9 +216,7 @@ export default Dash;
 Dash.getLayout = function getLayout(page: ReactElement) {
   return (
     <ClientOnly>
-      <MainDashLayout className="bg-gray-100 dark:bg-neutral-800 dark:text-white">
-        {page}
-      </MainDashLayout>
+      <MainDashLayout>{page}</MainDashLayout>
     </ClientOnly>
   );
 };
@@ -565,8 +571,8 @@ function Dashboard() {
 
   return (
     <>
-      <div className="bg-gray-50 dark:bg-neutral-800/90">
-        <div className="flex flex-col justify-between border-b border-b-gray-300 px-3 py-2 md:flex-row md:gap-4 dark:border-b-neutral-700">
+      <div>
+        <div className="border-border flex flex-col justify-between border-b px-3 py-2 md:flex-row md:gap-4">
           <div className="flex items-center gap-2">
             <h2 className="font-semibold md:text-xl">{app.title}</h2>
             {app.status === 'read-only' && (
@@ -583,15 +589,20 @@ function Dashboard() {
               <Badge>{capitalize(dashResponse.data.workspace.org.role)}</Badge>
             )}
           </div>
-          <SmallCopyable
-            size="normal"
-            label="Public App ID"
-            value={app.id}
-            hideValue={hideAppId}
-            onChangeHideValue={() => {
-              setHideAppId(!hideAppId);
-            }}
-          />
+          {/* SidekickDB: the copy field fades its text with nested
+              opacities (2.3:1 on the header); here it takes the muted
+              foreground at full opacity instead (4.5:1 or more). */}
+          <div className="text-muted-foreground **:opacity-100">
+            <SmallCopyable
+              size="normal"
+              label="Public App ID"
+              value={app.id}
+              hideValue={hideAppId}
+              onChangeHideValue={() => {
+                setHideAppId(!hideAppId);
+              }}
+            />
+          </div>
         </div>
       </div>
       <div className="flex w-full grow flex-col overflow-hidden md:flex-row">
@@ -1069,11 +1080,19 @@ function AppCombobox({
   const hasPinnedAndUnpinned =
     firstUnpinnedIndex > 0 && firstUnpinnedIndex < sortedApps.length;
 
+  // SidekickDB: a Base UI combobox. The list is filtered here (filter={null}),
+  // and only what the user types filters it, not the label of the app picked.
   return (
-    <Combobox
-      immediate={true}
+    <Combobox<SidekickApp>
+      items={sortedApps}
+      filter={null}
       value={currentApp}
-      onChange={(app: SidekickApp | null) => {
+      itemToStringLabel={(app) => app.title}
+      // The hidden form input holds the id, not the whole app (and its
+      // admin token).
+      itemToStringValue={(app) => app.id}
+      isItemEqualToValue={(a, b) => a.id === b.id}
+      onValueChange={(app) => {
         if (!app) {
           return;
         }
@@ -1086,56 +1105,40 @@ function AppCombobox({
           },
         );
       }}
-      onClose={() => setAppQuery('')}
+      onInputValueChange={(value, details) =>
+        setAppQuery(details.reason === 'input-change' ? value : '')
+      }
+      onOpenChange={(open) => !open && setAppQuery('')}
     >
-      <div className="relative">
-        <ComboboxInput
-          ref={comboboxInputRef}
-          className={clsx(
-            'w-full min-w-0! basis-[35%] truncate rounded-xs border-gray-300 py-1 text-sm md:w-full md:basis-full dark:border-neutral-700 dark:bg-neutral-700/40',
-            'pr-8 pl-3 text-sm/6',
-            'ring-0 focus:outline-hidden data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-white/25',
-          )}
-          displayValue={(app: SidekickApp | null) => (app ? app.title : '')}
-          onChange={(e) => setAppQuery(e.target.value)}
-        />
-        <ComboboxButton className="group absolute inset-y-0 right-0 px-2.5">
-          <ChevronDownIcon
-            height={'1em'}
-            className="fill-gray/300 group-data-hover:fill-gray"
-          />
-        </ComboboxButton>
-      </div>
-      <ComboboxOptions
-        anchor="bottom"
-        transition
-        className={clsx(
-          'z-50 border border-gray-300 bg-white shadow-lg empty:invisible md:min-w-(--input-width) dark:divide-neutral-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white',
-          'mx-2 my-1 border [--anchor-gap:var(--spacing-1)]',
-          'transition duration-100 ease-in data-leave:data-closed:opacity-0',
-        )}
-      >
-        {sortedApps.map((app, i) => {
-          const isPinned = pinnedIds.has(app.id);
-          return (
-            <div key={app.id}>
-              {hasPinnedAndUnpinned && i === firstUnpinnedIndex && (
-                <div className="border-t border-gray-200 dark:border-neutral-600" />
-              )}
-              <ComboboxOption
-                value={app}
-                className="group/item cursor-pointer px-3 py-1 data-focus:bg-gray-100 dark:data-focus:bg-neutral-700/80"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate">{app.title}</span>
+      <ComboboxInput
+        ref={comboboxInputRef}
+        aria-label="App"
+        className="w-[35vw] min-w-0 md:w-56"
+      />
+      <ComboboxContent className="md:min-w-(--anchor-width)">
+        <ComboboxList>
+          {sortedApps.map((app, i) => {
+            const isPinned = pinnedIds.has(app.id);
+            return (
+              <Fragment key={app.id}>
+                {hasPinnedAndUnpinned && i === firstUnpinnedIndex && (
+                  <ComboboxSeparator />
+                )}
+                <ComboboxItem value={app} className="group/item pr-2">
+                  <span className="flex-1 truncate">{app.title}</span>
                   <button
                     className={clsx(
                       'flex-none',
                       isPinned
                         ? 'text-yellow-500 dark:text-yellow-400'
-                        : 'text-gray-300 opacity-0 group-data-focus/item:opacity-100 dark:text-neutral-600',
+                        : 'text-muted-foreground opacity-0 group-data-highlighted/item:opacity-100',
                     )}
+                    // Keep the press from choosing the item or closing the list.
                     onPointerDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
                       const wsId = localStorage.getItem('workspace');
@@ -1144,18 +1147,16 @@ function AppCombobox({
                     }}
                     title={isPinned ? 'Unpin app' : 'Pin app to top'}
                   >
-                    {isPinned ? (
-                      <StarSolidIcon className="h-3.5 w-3.5" />
-                    ) : (
-                      <StarOutlineIcon className="h-3.5 w-3.5" />
-                    )}
+                    <StarIcon
+                      className={clsx('size-3.5', isPinned && 'fill-current')}
+                    />
                   </button>
-                </div>
-              </ComboboxOption>
-            </div>
-          );
-        })}
-      </ComboboxOptions>
+                </ComboboxItem>
+              </Fragment>
+            );
+          })}
+        </ComboboxList>
+      </ComboboxContent>
     </Combobox>
   );
 }
@@ -1178,8 +1179,23 @@ function Nav({
   screen: string;
 }) {
   const showAppNav = apps;
+
+  // SidekickDB: the stock SidebarProvider toggles the sidebar on Ctrl/Cmd+B
+  // from a keydown listener on window, and prevents the key's default
+  // everywhere on the page. This sidebar cannot collapse, so the key is
+  // stopped on document, after the page's own handlers (an editor's bold)
+  // have seen it and before it reaches window; its default is left alone.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const keepShortcut = (e: KeyboardEvent) => {
+      if (e.key === 'b' && (e.metaKey || e.ctrlKey)) e.stopPropagation();
+    };
+    document.addEventListener('keydown', keepShortcut);
+    return () => document.removeEventListener('keydown', keepShortcut);
+  }, []);
+
   return (
-    <div className="flex flex-col gap-2 border-b border-gray-300 bg-gray-50 md:w-48 md:gap-0 md:border-r md:border-b-0 dark:border-neutral-700/80 dark:bg-neutral-800/40">
+    <>
       {showAppNav ? (
         <>
           {createPortal(
@@ -1193,27 +1209,34 @@ function Nav({
           )}
         </>
       ) : null}
-      <div className="hidden h-full flex-row overflow-auto bg-gray-50 md:visible md:static md:flex md:flex-col dark:bg-neutral-800/40">
-        <ToggleCollection
-          className="gap-0 text-sm"
-          buttonClassName="rounded-none py-2"
-          onChange={(t) => nav({ t: t.id }, { trackClick: true })}
-          selectedId={tab}
-          items={availableTabs.map((t) => ({
-            ...t,
-            label: (
-              <div className="flex items-center gap-2">
-                {t.icon !== undefined && <span>{t.icon}</span>}
-                <span>{t.label}</span>
-                {t.id === 'docs' && (
-                  <ArrowTopRightOnSquareIcon className="h-4 w-4" />
-                )}
-              </div>
-            ),
-          }))}
-        />
-      </div>
-    </div>
+      {/* SidekickDB: the app's tabs as the stock sidebar on desktop; phones
+          get the tab bar above the content instead. */}
+      <SidebarProvider
+        className="hidden min-h-0 w-auto md:flex"
+        style={{ '--sidebar-width': '12rem' } as React.CSSProperties}
+      >
+        <Sidebar collapsible="none" className="border-sidebar-border border-r">
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarMenu className="gap-0.5">
+                {availableTabs.map((t) => (
+                  <SidebarMenuItem key={t.id}>
+                    <SidebarMenuButton
+                      isActive={t.id === tab}
+                      onClick={() => nav({ t: t.id }, { trackClick: true })}
+                    >
+                      {t.icon}
+                      <span>{t.label}</span>
+                      {t.id === 'docs' && <ExternalLinkIcon />}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
+      </SidebarProvider>
+    </>
   );
 }
 

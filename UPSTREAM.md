@@ -2975,7 +2975,8 @@ props (`Badge` takes the secondary variant when the caller brings its own
 background, which Solid Glass's rule for the default badge would cover);
 `Switch` and the `BaseSelect` parts are the stock components themselves. It
 also exports the stock tooltip, menu, popover, collapsible, combobox, tabs,
-card, table and item parts under their own names, and re-exports the rest
+card, table, item, separator and sidebar parts and
+`buttonVariants` under their own names, and re-exports the rest
 from `@/components/ui` until it moves. The Radix tooltips and menus, whose
 props differ from the stock ones (`asChild`, `onSelect`, `delayDuration`),
 stay in `components/dash/ui/legacy.ts` for the files whose call sites still
@@ -3094,6 +3095,43 @@ sources and the Geist fonts.
   before) the stock `Collapsible`. Greys become colour tokens, Heroicons
   lucide icons. Secret fields keep the sensitive input and its opt-out
   attributes.
+- `client/www/components/dash/Auth.tsx`, `DarkModeToggle.tsx`,
+  `MainDashLayout.tsx`, `ProfilePanel.tsx`, `TopBar.tsx` and `shared.tsx`
+  (under `client/www/components/dash/`), `client/www/pages/dash/index.tsx`
+  (the frame, the app picker and the app tabs; the app home is not changed
+  here), `client/www/pages/_devtool/index.tsx`,
+  `client/www/pages/dash/oauth/callback.tsx` and
+  `client/www/pages/platform/oauth/start.tsx`: the dashboard's frame is built
+  from the stock components. The top bar and the devtool's title bar are
+  `bg-sidebar` panes; the frame has no background of its own, so Solid
+  Glass's page backdrop shows. On desktop the app's tabs are the stock sidebar
+  (`collapsible="none"` in a `SidebarProvider`, hidden on phones, which keep
+  the tab bar). The provider's Ctrl/Cmd+B shortcut, which would prevent the
+  key's default on the whole page, is stopped on `document` while the sidebar
+  is mounted, so editors and the browser keep the key. The app picker is a Base UI combobox that filters the apps
+  itself (`filter={null}`) and only by what is typed; its pin button calls
+  `preventDefault` on pointer down and click so pinning neither picks the app
+  nor closes the list, and its hidden input holds the app's id
+  (`itemToStringValue`) rather than the whole app with its admin token.
+  The workspace popover is the stock popover, opened and
+  closed by the component so that it closes when a link in it is followed,
+  with stock tooltips on its links (`render`) and the chosen workspace marked
+  with Solid Glass's `glass-chosen` instead of an indigo edge. The New app
+  link has the button's classes instead of wrapping a button. The login form,
+  the OAuth consent page and the callback's screens are stock cards, and both
+  OAuth pages follow the dashboard's dark mode setting
+  (`useDarkModeSetting` and `useDarkModeClass` in
+  `client/www/components/dash/darkMode.ts`, SidekickDB's own, which
+  `MainDashLayout.tsx` uses too), so the callback's toasts and the page
+  match; the callback's error bubble has a dark face. In the header, the
+  Docs link takes the bar's own text colour and the Public App ID field is
+  wrapped so its faded text reads at full opacity in the muted colour, both
+  at 4.5:1 or more. Grey
+  colour classes are token classes and Heroicons are lucide icons in these
+  files. `MainDashLayout.tsx` also removes the `dark` class and the
+  `colorScheme` style from `<html>` when it unmounts (upstream leaves them),
+  so a docs page reached by a client-side navigation from a dark dashboard
+  keeps its light look.
 - `client/www/components/dash/AuthorizedOAuthAppsScreen.tsx` and
   `client/www/components/dash/OAuthApps.tsx`: a button shown on hover uses
   `group-hover:inline-flex` (or `group-hover/delete-parent:inline-flex`)
@@ -3108,13 +3146,12 @@ sources and the Geist fonts.
   own), which imports no control; `DarkModeToggle.tsx` re-exports them and
   the dialog imports the hook from there, so `_app.tsx` does not bundle the
   dashboard's controls into every Pages Router page.
-- `client/www/components/dash/Backups.tsx`,
-  `client/www/components/dash/ProfilePanel.tsx` and
+- `client/www/components/dash/Backups.tsx` and
   `client/www/components/dash/Webhooks.tsx`: their tooltips and
   menus (Radix, from `@/components/ui` or `@/components/DropdownMenu`) are
   imported from `@/components/dash/ui/legacy` instead, a change to the import
   lines only. Webhooks takes the components package's menu under its `Ui`
-  names, the others the one in `components/DropdownMenu.tsx`.
+  names, Backups the one in `components/DropdownMenu.tsx`.
 - `client/www/components/dash/Billing.tsx`: the usage panel is a `Card`, the
   free plan an outline `Badge`, the progress bar on the muted and primary
   tokens (`OrgBilling.tsx` shows the same bar). The Manage Organization
@@ -3145,9 +3182,6 @@ sources and the Geist fonts.
 - `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the token
   list is a stock `Table`, the nickname field a `TextInput`, and its greys and
   Heroicons colour tokens and lucide icons.
-- `client/www/components/dash/ProfilePanel.tsx`: the two tooltip triggers
-  around a link take `asChild`, so the link is the trigger instead of a link
-  inside a button.
 - `client/www/components/dash/Sandbox.tsx`: the two context inputs
   (`request.ip`, `request.origin`) take `h-auto` and `md:text-xs`, so they
   keep the height and size of their text instead of the stock input's `h-8`

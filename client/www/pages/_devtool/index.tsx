@@ -26,7 +26,7 @@ import {
 } from '@/components/dash/ui';
 import Auth from '@/components/dash/Auth';
 import { getRole, isMinRole } from '@/pages/dash/index';
-import { TrashIcon, XMarkIcon } from '@heroicons/react/24/solid';
+import { Trash2Icon, XIcon } from 'lucide-react';
 import { asClientOnlyPage, useReadyRouter } from '@/components/clientOnlyPage';
 import {
   DashFetchProvider,
@@ -76,7 +76,7 @@ function DevtoolComp() {
         <Auth
           emailOnly
           info={
-            <div className="rounded-sm border bg-gray-100 p-4">
+            <div className="bg-muted rounded-md p-4">
               <Help />
             </div>
           }
@@ -272,7 +272,7 @@ function DevtoolWithData({
               ) : null}
               We tried to access your app but couldn't.
             </p>
-            <div className="bg-gray-50 p-2">
+            <div className="bg-muted rounded-md p-2">
               <AppIdLabel appId={appId} />
             </div>
             <p>
@@ -342,7 +342,7 @@ function DevtoolWithData({
   return (
     <DevtoolWindow app={app}>
       <div className="flex h-full w-full flex-col">
-        <div className="border-b bg-gray-50">
+        <div className="border-b">
           <AppIdLabel appId={app.id} />
         </div>
         <TabBar
@@ -403,14 +403,14 @@ function DevtoolWindow({
     // SidekickDB: h-screen, not h-full: #__next has no height, so the Sandbox editor collapsed.
     <div className="h-screen w-full">
       <div className="flex h-full w-full flex-col">
-        <div className="flex border-b bg-gray-100 p-2 text-xs">
+        {/* SidekickDB: the title bar is a Solid Glass sidebar pane. */}
+        <div className="bg-sidebar text-sidebar-foreground border-sidebar-border flex items-center border-b p-2 text-xs">
           <div className="flex-1 font-mono">
             SidekickDB Devtools {app?.title ? `• ${app?.title}` : ''}
             {isLocalHost ? ' • localhost' : ''}
           </div>
-          <XMarkIcon
-            className="cursor-pointer"
-            height="1rem"
+          <XIcon
+            className="size-4 cursor-pointer"
             onClick={() => {
               parent.postMessage(
                 {
@@ -432,7 +432,7 @@ function AppIdLabel({ appId }: { appId: string }) {
     <div className="flex gap-2 px-2 py-1 font-mono text-xs">
       <span>App ID</span>
       <code
-        className="rounded-sm border bg-white px-2"
+        className="bg-background rounded-sm border px-2"
         onClick={(e) => {
           const node = e.currentTarget;
           const selection = window.getSelection();
@@ -533,7 +533,7 @@ function Admin({
           <div>
             <div className="flex flex-col space-y-6">
               <Button variant="destructive" onClick={clearDialog.onOpen}>
-                <TrashIcon height={'1rem'} /> Clear app
+                <Trash2Icon /> Clear app
               </Button>
             </div>
           </div>
@@ -622,7 +622,7 @@ function Help() {
   );
 }
 
-const Code = twel('code', 'bg-gray-200 px-1 rounded-sm text-xs font-mono');
+const Code = twel('code', 'bg-muted px-1 rounded-sm text-xs font-mono');
 
 function isEmptyObj(obj: object) {
   return Object.keys(obj).length === 0;
