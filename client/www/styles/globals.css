@@ -1,6 +1,4 @@
 @import 'tailwindcss';
-/* SidekickDB: the dashboard's Solid Glass style, scoped to `.sidekick-glass`. */
-@import './sidekick-glass.css';
 
 @theme {
   --default-mono-font-family:

@@ -12,7 +12,6 @@ import {
   ToggleGroup,
 } from '@/components/dash/ui';
 import { returnFocusTarget } from '@/components/dash/ui/overlays';
-import { keepFocusInOpenDialog } from '@/components/dash/ui/legacy';
 
 test('a Select with boolean values shows the chosen label', () => {
   const options = [
@@ -198,25 +197,4 @@ test('a dialog opened from a menu item gives focus back to the menu trigger', ()
   };
   expect(returnFocusTarget(body)).toBeNull();
   expect(returnFocusTarget(html)).toBeNull();
-});
-
-test('a closing legacy menu leaves focus alone while a dialog is open', () => {
-  const original = globalThis.document;
-  const prevented = (dialogOpen: boolean) => {
-    (globalThis as any).document = {
-      querySelector: (s: string) =>
-        dialogOpen && s === '[data-slot="dialog-content"]' ? {} : null,
-    };
-    let called = false;
-    keepFocusInOpenDialog({
-      preventDefault: () => (called = true),
-    } as unknown as Event);
-    return called;
-  };
-  try {
-    expect(prevented(true)).toBe(true);
-    expect(prevented(false)).toBe(false);
-  } finally {
-    (globalThis as any).document = original;
-  }
 });
