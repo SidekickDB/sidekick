@@ -1193,13 +1193,15 @@ function EmailInput({
   const users: { id: string; email: string }[] = data?.$users || [];
 
   // SidekickDB: a Base UI Autocomplete (free text with suggestions) in
-  // place of the Headless UI Combobox. It opens on focus, as `immediate`
-  // did, and the server does the filtering.
+  // place of the Headless UI Combobox. It opens on focus and stays open
+  // when the text is cleared, as `immediate` did, and the server does the
+  // filtering. It is open only while there is something to show.
   const items = [
     ...(email ? [] : [{ value: '', label: '<none>' }]),
     ...users.map((user) => ({ value: user.email, label: user.email })),
   ];
   const [open, setOpen] = useState(false);
+  const shown = open && items.length > 0;
   const anchorRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -1209,8 +1211,9 @@ function EmailInput({
       itemToStringValue={(item) => item.value}
       value={email}
       onValueChange={(value) => setEmail(value)}
-      open={open}
+      open={shown}
       onOpenChange={setOpen}
+      openOnInputClick
     >
       <InputGroup ref={anchorRef} className="h-6 w-80">
         <InputGroupAddon>
@@ -1225,6 +1228,11 @@ function EmailInput({
           placeholder="happyuser@example.com"
           onFocus={() => setOpen(true)}
           onKeyDown={(e) => {
+            // Base UI clears the field on Escape while the popup is
+            // closed; the stored email stays, as before.
+            if (e.key === 'Escape' && !shown) {
+              e.preventBaseUIHandler();
+            }
             if (e.metaKey && e.key === 'Enter') {
               onEnter();
             }
@@ -1240,7 +1248,7 @@ function EmailInput({
         >
           <Autocomplete.Popup
             data-slot="autocomplete-content"
-            className="bg-popover text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg shadow-md ring-1 duration-100 data-empty:hidden"
+            className="bg-popover text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg shadow-md ring-1 duration-100"
           >
             <Autocomplete.List
               data-slot="autocomplete-list"
