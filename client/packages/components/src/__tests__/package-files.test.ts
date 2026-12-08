@@ -129,3 +129,65 @@ test('the Solid Glass and shadcn/ui licences ship beside their compiled code', (
     ).toBe(true);
   }
 });
+
+test("tw-animate-css's and @tailwindcss/forms's MIT notices ship with the stylesheet", () => {
+  const lf = (s: string) => s.replace(/\r\n/g, '\n').trim();
+  for (const [name, shipped, copyright] of [
+    [
+      'tw-animate-css',
+      'dist/licenses/tw-animate-css/LICENSE',
+      'Copyright (c) 2025 Wombosvideo',
+    ],
+    [
+      '@tailwindcss/forms',
+      'dist/licenses/tailwindcss-forms/LICENSE',
+      'Copyright (c) Tailwind Labs, Inc.',
+    ],
+  ]) {
+    // The package's own devDependency (tw-animate-css does not export its
+    // package.json).
+    const installed = path.join(pkg, 'node_modules', name);
+    const { version } = JSON.parse(
+      fs.readFileSync(path.join(installed, 'package.json'), 'utf8'),
+    );
+    expect(files).toContain(shipped);
+    const text = lf(fs.readFileSync(path.join(dir, shipped), 'utf8'));
+    expect(text).toContain(`${name} ${version} `);
+    expect(text).toContain(
+      lf(fs.readFileSync(path.join(installed, 'LICENSE'), 'utf8')),
+    );
+    expect(text).toContain(copyright);
+    expect(fs.readFileSync(path.join(dir, 'NOTICE'), 'utf8')).toContain(
+      path.dirname(shipped) + '/',
+    );
+  }
+});
+
+test('no source maps ship: src/, where they would point, does not', () => {
+  expect(files.filter((f) => f.endsWith('.map'))).toEqual([]);
+  for (const f of files.filter((f) => /\.(c?js|d\.ts|css)$/.test(f)))
+    expect(fs.readFileSync(path.join(dir, f), 'utf8'), f).not.toMatch(
+      /[#@] sourceMappingURL=/,
+    );
+});
+
+test('every relative import in the declarations names a declaration that ships', () => {
+  // TypeScript's node16 and nodenext resolution needs the file name.
+  const declarations = files.filter((f) => f.endsWith('.d.ts'));
+  expect(declarations).toContain('dist/index.d.ts');
+  const bad: string[] = [];
+  for (const f of declarations) {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8');
+    for (const [, spec] of text.matchAll(
+      /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)['"](\.\.?\/[^'"]*)['"]/g,
+    )) {
+      const target = path.posix.join(path.posix.dirname(f), spec);
+      if (
+        !spec.endsWith('.js') ||
+        !files.includes(target.replace(/\.js$/, '.d.ts'))
+      )
+        bad.push(`${f}: ${spec}`);
+    }
+  }
+  expect(bad).toEqual([]);
+});

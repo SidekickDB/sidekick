@@ -56,6 +56,15 @@ License, Copyright (c) 2012 Lea Verou. Both license texts are in the LICENSE
 file in that directory, and in
 client/packages/components/licenses/prism-react-renderer/ in the repository.
 
+The stylesheets of the @sidekickdb/components package (dist/style.css and
+the stylesheet chunk) contain tw-animate-css
+(https://github.com/Wombosvideo/tw-animate-css), licensed under the MIT
+License, Copyright (c) 2025 Wombosvideo, and @tailwindcss/forms
+(https://github.com/tailwindlabs/tailwindcss-forms), licensed under the MIT
+License, Copyright (c) Tailwind Labs, Inc. Their license texts are in
+dist/licenses/tw-animate-css/ and dist/licenses/tailwindcss-forms/ in the
+package, and in client/packages/components/licenses/ in the repository.
+
 The dashboard serves the Geist and Geist Mono fonts
 (https://github.com/vercel/geist-font), from the npm packages
 @fontsource-variable/geist and @fontsource-variable/geist-mono. They are
