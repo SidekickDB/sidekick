@@ -13,7 +13,15 @@ The package needs React 19 (`react` and `react-dom` `^19.0.0`).
 ```tsx
 import { Explorer, Toaster } from '@sidekickdb/components';
 
-function App() {
+// Render this only for your signed-in admins, with the app ID and admin
+// token your server sends them.
+export function DataExplorer({
+  appId,
+  adminToken,
+}: {
+  appId: string;
+  adminToken: string;
+}) {
   return (
     <div style={{ height: '100vh' }}>
       <Explorer
@@ -21,16 +29,16 @@ function App() {
         darkMode={false}
         // URL of your SidekickDB server. Required: there is no default.
         apiURI={import.meta.env.VITE_SIDEKICK_API_URI}
-        appId={import.meta.env.VITE_SIDEKICK_APP_ID}
-        adminToken={import.meta.env.VITE_SIDEKICK_ADMIN_TOKEN}
+        appId={appId}
+        adminToken={adminToken}
       />
       <Toaster position="top-right" />
     </div>
   );
 }
-
-export default App;
 ```
+
+With the admin token the Explorer can read and change all of the app's data and schema, and anyone who can load your page's code can read a token in it. Don't put the admin token in a build-time variable such as `VITE_SIDEKICK_ADMIN_TOKEN`, which ends up in your public JavaScript. Put the Explorer behind your app's own sign-in, and have your server send the token only to signed-in admins.
 
 The docs page has the details: https://sidekickdb.co/docs/explorer-component
 
@@ -47,18 +55,24 @@ The package's other exports, such as its form controls, are what SidekickDB's ow
 
 ## Monaco
 
-The Explorer's code editors use `@monaco-editor/react`, which loads Monaco from `cdn.jsdelivr.net` by default when the first editor opens. To serve Monaco from your own site, pass the URL of a copy of the `min/vs` folder of the `monaco-editor` package:
+The Explorer's code editors use `@monaco-editor/react`, which loads Monaco from `cdn.jsdelivr.net` by default when the first editor opens. To serve Monaco from your own site, copy the `min/vs` folder of `monaco-editor` 0.55.1 (the version the default loads; keep it at that version) and pass the folder's URL:
+
+```sh
+npm install monaco-editor@0.55.1
+mkdir -p public/monaco
+cp -R node_modules/monaco-editor/min/vs public/monaco/
+```
 
 ```tsx
 <Explorer
   apiURI={import.meta.env.VITE_SIDEKICK_API_URI}
-  appId={import.meta.env.VITE_SIDEKICK_APP_ID}
-  adminToken={import.meta.env.VITE_SIDEKICK_ADMIN_TOKEN}
+  appId={appId}
+  adminToken={adminToken}
   monacoPath="/monaco/vs"
 />
 ```
 
-`monacoPath` sets the `vs` path of `@monaco-editor/react`'s `loader`, which is shared by the whole page. Without `monacoPath` the Explorer leaves the loader alone, so an app that configures it itself keeps its configuration.
+`monacoPath` is a folder URL, full or a path on your site (a query or hash is dropped). It sets the `vs` path of `@monaco-editor/react`'s `loader`, which is shared by the whole page: Monaco loads once, from the path set when the first editor opens, so give every Explorer on a page the same value. Without `monacoPath` the Explorer leaves the loader alone, so an app that configures it itself keeps its configuration. An app that passes its own Monaco to the loader (`loader.config({ monaco })`) must not pass `monacoPath`: it makes the loader drop that instance.
 
 # Development
 

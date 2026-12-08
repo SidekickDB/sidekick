@@ -2247,8 +2247,10 @@ renamed.
   `next.config.js` (no `/pricing` redirect to the announcement essay),
   `next-sitemap.config.js` (no essays, no `/pricing`), `middleware.ts`,
   `package.json` (no `gen-rss`), `styles/globals.css`, `tailwind.config.js`,
-  `.prettierignore`, the `_posts` line of the Tailwind example in
-  `app/docs/explorer-component/page.md`, `client/package.json`,
+  `.prettierignore`, `app/docs/explorer-component/page.md` (the `_posts`
+  line of its Tailwind example; the page has had no Tailwind example since
+  the Explorer docs were rewritten, see "Components package style: Solid
+  Glass"), `client/package.json`,
   `client/pnpm-workspace.yaml`, `client/.dockerignore`, `.gitignore`.
 - Deleted, served only that content: `client/www/app/essays/`,
   `components/essays/`, `pages/launch-todo/` (the architecture essay's demo),
@@ -3387,7 +3389,8 @@ shadow-root context, moved out of `StyleMe.tsx`, with `usePortalContainer()`);
 the dashboard's `client/www/components/dash/ui`) with its test
 `src/components/explorer/__tests__/controls.test.tsx`;
 `src/components/explorer/monaco-source.ts` (the Explorer's `monacoPath`
-prop) with its test `src/components/explorer/__tests__/monaco-source.test.tsx`;
+prop) with its tests `src/components/explorer/__tests__/monaco-source.test.tsx`
+and `monaco-source-loader.test.ts`;
 `components.json` (the shadcn CLI's
 configuration for the package, on the `@lib/` alias, written by hand like
 `client/www`'s); the tests in `src/__tests__/`; and a page with no backend,
@@ -3485,7 +3488,10 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   optional `monacoPath` prop, the URL of a self-hosted Monaco `vs` folder.
   The Explorer passes it to `configureMonacoSource` (`monaco-source.ts`)
   while it renders, before any editor below it mounts, which calls
-  `loader.config` of `@monaco-editor/react` with it as an absolute URL.
+  `loader.config` of `@monaco-editor/react` with it as an absolute folder
+  URL (trimmed, resolved against `document.baseURI`, query and hash
+  dropped; an invalid value is logged and skipped). That call also makes the
+  loader drop a Monaco instance the host passed with `loader.config({ monaco })`.
   Without it the loader keeps its default (the CDN) or the host app's
   configuration; the dashboard passes none, so `client/www/lib/monacoLoader.ts`
   still decides there.
@@ -3523,9 +3529,12 @@ utilities into it. Keep the plugin line, `preserveModules` and the `fileName` fu
 `tsconfig.json`, StyleMe's `darkMode` prop and lazy import, and the
 `StyleMe darkMode` line, the `monacoPath` prop and the `configureMonacoSource`
 call in `explorer/index.tsx`; take upstream's other changes in those files.
-Keep SidekickDB's `README.md` and `client/www/app/docs/explorer-component/page.md`
-(the Explorer in a shadow root only, the Monaco default and `monacoPath`): if
-upstream changes either, take only what is still true of SidekickDB's package. Keep the peers at `^19.0.0` and the Base UI dependencies, and
+Keep SidekickDB's `client/packages/components/README.md` and
+`client/www/app/docs/explorer-component/page.md` (the Explorer in a shadow
+root only, the admin token kept out of the bundle, the Monaco default and
+`monacoPath` with `monaco-editor` 0.55.1): if upstream changes either, take
+only what is still true of SidekickDB's package. Keep the peers at
+`^19.0.0` and the Base UI dependencies, and
 regenerate the lockfile. If upstream adds Radix controls to `ui.tsx`, take
 them: they use `useShadowRoot()`, which is the same container. If upstream
 changes an Explorer file, keep its imports from `./controls` and the Base UI

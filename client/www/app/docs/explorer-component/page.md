@@ -20,15 +20,23 @@ npm install @sidekickdb/components
 ```tsx
 import { Explorer, Toaster } from '@sidekickdb/components';
 
-function App() {
+// Render this only for your signed-in admins, with the app ID and admin
+// token your server sends them.
+function DataExplorer({
+  appId,
+  adminToken,
+}: {
+  appId: string;
+  adminToken: string;
+}) {
   return (
     <div style={{ height: '100vh' }}>
       <Explorer
         className="h-full"
         darkMode={false}
         apiURI="__API_URI__"
-        appId={import.meta.env.VITE_SIDEKICK_APP_ID}
-        adminToken={import.meta.env.VITE_SIDEKICK_ADMIN_TOKEN}
+        appId={appId}
+        adminToken={adminToken}
       />
       <Toaster position="top-right" />
     </div>
@@ -37,10 +45,14 @@ function App() {
 ```
 
 - `apiURI` is your SidekickDB server's URL. It is required. The Explorer connects to the server's WebSocket at the address it derives from `apiURI`; pass `websocketURI` to use another one.
-- `appId` and `adminToken` are the app's ID and admin token. The Explorer can read and change all of the app's data and schema, so only show it to people who may do that.
+- `appId` and `adminToken` are the app's ID and admin token. With the admin token the Explorer can read and change all of the app's data and schema.
 - `darkMode` switches the Explorer to its dark theme. It defaults to `false`, and the Explorer does not follow your page's theme on its own: pass your page's setting.
 - `className="h-full"` makes the Explorer fill the height of the element you put it in. The class is applied inside the shadow root (see below), so only classes from the Explorer's own stylesheet, like `h-full`, take effect.
 - `Toaster` shows the Explorer's notifications. Render it once on the page.
+
+{% callout type="warning" %}
+Anyone who can load your page's code can read a token in it. Don't put the admin token in a build-time variable such as `VITE_SIDEKICK_ADMIN_TOKEN`, which ends up in your public JavaScript. Put the Explorer behind your app's own sign-in, and have your server send the token only to signed-in admins.
+{% /callout %}
 
 {% callout %}
 The component accepts `explorerState` and `setExplorerState` props for manual control over the state of the Explorer.
@@ -73,10 +85,10 @@ The fonts have to be loaded by your page: the package does not include them.
 
 The Explorer's code editors use [Monaco](https://microsoft.github.io/monaco-editor/). By default they load it from `cdn.jsdelivr.net` when the first editor opens.
 
-To serve Monaco yourself, copy the `min/vs` folder of the `monaco-editor` package to your static files and pass its URL as `monacoPath`:
+To serve Monaco yourself, copy the `min/vs` folder of `monaco-editor` 0.55.1, the version the default loads, to your static files and pass the folder's URL as `monacoPath`. Keep `monaco-editor` at that version:
 
 ```shell
-npm install monaco-editor
+npm install monaco-editor@0.55.1
 mkdir -p public/monaco
 cp -R node_modules/monaco-editor/min/vs public/monaco/
 ```
@@ -84,10 +96,10 @@ cp -R node_modules/monaco-editor/min/vs public/monaco/
 ```tsx
 <Explorer
   apiURI="__API_URI__"
-  appId={import.meta.env.VITE_SIDEKICK_APP_ID}
-  adminToken={import.meta.env.VITE_SIDEKICK_ADMIN_TOKEN}
+  appId={appId}
+  adminToken={adminToken}
   monacoPath="/monaco/vs"
 />
 ```
 
-`monacoPath` takes a full URL or a path on your site. Monaco is loaded once per page, from the path that is set when the first editor on the page opens, so give every Explorer on a page the same `monacoPath`. If your app configures the `loader` of `@monaco-editor/react` itself, leave `monacoPath` out and the Explorer uses your configuration.
+`monacoPath` is the URL of the folder, either a full URL or a path on your site; a query or hash in it is dropped. Monaco is loaded once per page, from the path that is set when the first editor on the page opens, so give every Explorer on a page the same `monacoPath`. If your app configures the `loader` of `@monaco-editor/react` itself, leave `monacoPath` out and the Explorer uses your configuration. This matters most if you pass your own Monaco to the loader (`loader.config({ monaco })`): `monacoPath` makes the loader drop it.

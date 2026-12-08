@@ -3,7 +3,7 @@ export default {
   resolve:
     "client/packages/components carries Solid Glass and the shadcn/ui Base UI components in SidekickDB's own files " +
     "(src/styles/solid-glass/, src/components/shadcn/ui/ with the registry copies of combobox, input-group, toggle and toggle-group, src/components/shadow-root.ts, shadow-host.mjs, components.json, " +
-    "src/components/explorer/controls.tsx and src/components/explorer/monaco-source.ts with their tests, src/__tests__/, harness.html and app/harness.tsx with app/HarnessPanel.tsx and app/explorer-parts.tsx), which upstream does not have. " +
+    "src/components/explorer/controls.tsx and src/components/explorer/monaco-source.ts with their tests (monaco-source.test.tsx, monaco-source-loader.test.ts), src/__tests__/, harness.html and app/harness.tsx with app/HarnessPanel.tsx and app/explorer-parts.tsx), which upstream does not have. " +
     "Keep SidekickDB's src/style.css (Tailwind, tw-animate-css, shadcn/tailwind.css, Solid Glass, the forms plugin; " +
     "no Switzer font, no own dark variant, no border-color rule) and take upstream's new utilities into it. " +
     "Keep the shadowHost() plugin, preserveModules and the fileName function in vite.config.ts and \"sideEffects\" in package.json, the automatic JSX runtime in tsconfig.json, StyleMe's darkMode prop " +
