@@ -36,9 +36,6 @@ import {
   SectionHeading,
   SubsectionHeading,
   TextInput,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
   useDialog,
 } from '@/components/dash/ui';
 import {
@@ -47,7 +44,10 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/DropdownMenu';
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/dash/ui/legacy';
 import {
   ErrorMessage,
   Loading,

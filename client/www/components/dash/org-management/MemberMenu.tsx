@@ -24,7 +24,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '../../DropdownMenu';
+} from '@/components/dash/ui/legacy';
 import { useFetchedDash } from '../MainDashLayout';
 
 interface Member {
@@ -229,9 +229,10 @@ export const MemberMenu = ({ member }: MemberMenuProps) => {
           />
         </div>
       </Dialog>
+      {/* SidekickDB: sm: so it wins over the dialog's own sm:max-w-xl. */}
       <Dialog
         title="Change Role"
-        className="max-w-[400px]"
+        className="sm:max-w-[400px]"
         open={changeRoleDialog.open}
         onClose={changeRoleDialog.onClose}
       >

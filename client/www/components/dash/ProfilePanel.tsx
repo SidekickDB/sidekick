@@ -10,14 +10,12 @@ import clsx from 'clsx';
 import Link from 'next/link';
 import { useReadyRouter } from '../clientOnlyPage';
 import { UserSettingsIcon } from '../icons/UserSettingsIcon';
+import { Button, cn, useDialog } from '@/components/dash/ui';
 import {
-  Button,
-  cn,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-  useDialog,
-} from '@/components/dash/ui';
+} from '@/components/dash/ui/legacy';
 import { useFetchedDash } from './MainDashLayout';
 import { CreateOrgModal } from './org-management/CreateOrgModal';
 import { useFlag } from '@/lib/hooks/useFlag';
