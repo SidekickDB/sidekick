@@ -30,20 +30,31 @@ The dashboard and the components package contain Solid Glass
 (https://github.com/deeplethe/solid-glass), src/solid-glass.css at commit
 6e8903e494a15491ceda38fafea5056c95a74d44, unmodified, in
 client/www/styles/solid-glass/ and client/packages/components/src/styles/solid-glass/
-in the repository, in the dashboard's stylesheets, and in src/styles/solid-glass/
-and the compiled stylesheets of the @sidekickdb/components package. It is
-licensed under the MIT License, Copyright (c) 2026 DeepLethe. The license
-text is in the LICENSE file in each of those directories.
+in the repository, in the dashboard's stylesheets, and in the compiled
+stylesheets of the @sidekickdb/components package. It is licensed under the
+MIT License, Copyright (c) 2026 DeepLethe. The license text is in the LICENSE
+file in each of those directories, and in dist/styles/solid-glass/ in the
+@sidekickdb/components package.
 The grey values in client/www/styles/sidekick-glass.css are written to its
 palette.
 
 The dashboard and the components package contain component sources from
 shadcn/ui (https://github.com/shadcn-ui/ui), in client/www/components/shadcn/ui/
 and client/packages/components/src/components/shadcn/ui/ in the repository,
-in the dashboard's scripts, and in src/components/shadcn/ui/ and the compiled
-scripts and stylesheets of the @sidekickdb/components package. They are
-licensed under the MIT License, Copyright (c) 2023 shadcn. The license text
-is in the LICENSE file in each of those directories.
+in the dashboard's scripts, and in the compiled scripts and stylesheets of
+the @sidekickdb/components package. They are licensed under the MIT License,
+Copyright (c) 2023 shadcn. The license text is in the LICENSE file in each of
+those directories, and in dist/components/shadcn/ui/ in the
+@sidekickdb/components package.
+
+The @sidekickdb/components package contains prism-react-renderer
+(https://github.com/FormidableLabs/prism-react-renderer), compiled into
+dist/vendor/prism-react-renderer/, which includes a modified copy of Prism
+(https://github.com/PrismJS/prism). prism-react-renderer is licensed under
+the MIT License, Copyright (c) 2018 Formidable, and Prism under the MIT
+License, Copyright (c) 2012 Lea Verou. Both license texts are in the LICENSE
+file in that directory, and in
+client/packages/components/licenses/prism-react-renderer/ in the repository.
 
 The dashboard serves the Geist and Geist Mono fonts
 (https://github.com/vercel/geist-font), from the npm packages
