@@ -787,11 +787,14 @@ export function HomeButton({
   target?: string;
 }) {
   // SidekickDB: the stock item, drawn as the link itself (Solid Glass's
-  // outline item is the thinnest pane).
+  // outline item is the thinnest pane). Solid Glass's rule for that pane
+  // sets its background, border and shadow over the item's own hover and
+  // focus ring, so the hover is a tint laid over the pane as an image and
+  // the focus is an outline.
   return (
     <Item
       variant="outline"
-      className="p-4"
+      className="focus-visible:outline-ring p-4 hover:bg-[linear-gradient(var(--hover),var(--hover))] focus-visible:outline-2 focus-visible:outline-offset-2"
       render={
         <NextLink
           href={formatRouteParams(href)}

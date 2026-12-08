@@ -214,8 +214,9 @@ function ProfileScreen(props: {
               <Label id="experience-label">
                 What's your coding experience?
               </Label>
-              {/* SidekickDB: token colours; the chosen answer wears Solid Glass's
-              glass-chosen. */}
+              {/* SidekickDB: token colours; the chosen answer wears Solid
+                  Glass's glass-chosen; only the others take the fainter
+                  hover, which would otherwise cover the chosen face. */}
               <div
                 role="group"
                 aria-labelledby="experience-label"
@@ -228,8 +229,10 @@ function ProfileScreen(props: {
                     aria-pressed={experience === option.value}
                     onClick={() => setExperience(option.value)}
                     className={cn(
-                      'border-border hover:bg-muted flex flex-col gap-1 rounded-lg border p-3 text-left transition-colors hover:cursor-pointer',
-                      experience === option.value && 'glass-chosen',
+                      'border-border flex flex-col gap-1 rounded-lg border p-3 text-left transition-colors hover:cursor-pointer',
+                      experience === option.value
+                        ? 'glass-chosen'
+                        : 'hover:bg-muted/50',
                     )}
                   >
                     <span className="font-medium">{option.label}</span>
