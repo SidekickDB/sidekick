@@ -1,7 +1,7 @@
 // SidekickDB: the dashboard's controls. Dashboard files import controls from
-// here instead of '@/components/ui', so they move to the Base UI shadcn
-// components (components/shadcn/ui) while docs and landing pages keep the
-// old ones. This module must not import styles/dashboard.css: _app.tsx
+// here instead of '@/components/ui': the Base UI shadcn components
+// (components/shadcn/ui) and the dashboard's own, on Solid Glass's colour
+// tokens, while docs and landing pages keep the old ones. This module must not import styles/dashboard.css: _app.tsx
 // reaches it on every page through components/dash/DarkModeToggle.tsx.
 
 export { Button, IconButton, ActionButton } from './button';
@@ -20,11 +20,10 @@ export {
 } from '@/components/shadcn/ui/select';
 
 export { Dialog, useDialog, InfoTip } from './overlays';
-export { TabBar, ToggleGroup } from './tabs';
+export { TabBar, ToggleGroup, type TabButton, type TabItem } from './tabs';
 export { Copyable, SmallCopyable } from './copyable';
 
-// Stock parts under their own names. The Radix tooltips and menus that some
-// screens still use are in './legacy'.
+// Stock parts under their own names.
 export {
   Tooltip,
   TooltipContent,
@@ -135,34 +134,25 @@ export {
   InputGroupText,
 } from '@/components/shadcn/ui/input-group';
 
-// Not moved yet.
-export { ProgressButton } from '@/components/ui';
-
-// Stays custom.
+export {
+  CodeEditor,
+  Fence,
+  FullscreenLoading,
+  JSONDiffEditor,
+  JSONEditor,
+  type FenceLanguage,
+} from './code';
 export {
   ActionForm,
   BlockHeading,
-  CodeEditor,
   Content,
   Copytext,
   Divider,
-  Fence,
-  FullscreenLoading,
-  Group,
-  Hint,
-  JSONDiffEditor,
-  JSONEditor,
-  LogoIcon,
-  NavTabBar,
   ScreenHeading,
   SectionHeading,
   Stack,
   SubsectionHeading,
-  ToggleCollection,
-  cn,
   redactedValue,
   twel,
-  type FenceLanguage,
-  type TabButton,
-  type TabItem,
-} from '@/components/ui';
+} from './content';
+export { cn } from 'cn';

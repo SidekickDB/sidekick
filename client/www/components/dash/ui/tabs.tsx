@@ -7,7 +7,15 @@ import {
   ToggleGroup as StockToggleGroup,
   ToggleGroupItem,
 } from '@/components/shadcn/ui/toggle-group';
-import type { TabButton, TabItem } from '@/components/ui';
+
+export type TabItem = {
+  id: string;
+  label: React.ReactNode;
+  icon?: React.ReactNode;
+  link?: { href: string; target?: '_blank' };
+};
+
+export type TabButton = Omit<TabItem, 'link'>;
 
 // The tab bar on the stock line tabs. A tab with a link renders a Next.js
 // link, so it navigates and still takes part in the arrow-key focus.

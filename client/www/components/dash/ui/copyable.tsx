@@ -4,21 +4,22 @@ import * as React from 'react';
 import clsx from 'clsx';
 import { cn } from 'cn';
 import copy from 'copy-to-clipboard';
+import { CopyIcon, EyeIcon, EyeOffIcon } from 'lucide-react';
+import { Button } from '@/components/shadcn/ui/button';
 import {
-  ClipboardDocumentIcon,
-  EyeIcon,
-  EyeSlashIcon,
-} from '@heroicons/react/24/solid';
+  InputGroup,
+  InputGroupAddon,
+} from '@/components/shadcn/ui/input-group';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/shadcn/ui/tooltip';
-import { redactedValue } from '@/components/ui';
+import { redactedValue } from './content';
 
 // The value, copied on click when no text is selected, with a "Copied!"
-// tooltip. The markup of the components package's Copyable and
-// SmallCopyable, on the stock tooltip.
+// tooltip. The components package's Copyable and SmallCopyable on the stock
+// tooltip, input group and buttons, in Solid Glass's colour tokens.
 function CopyableValue({
   value,
   hidden,
@@ -84,41 +85,43 @@ export function SmallCopyable({
     onChangeHideValue || (defaultHidden ? () => setHidden(!hidden) : null);
 
   return (
-    <div className="flex items-center rounded font-mono text-xs opacity-70">
-      {label ? (
-        <div
-          className="py-1.5 opacity-50"
-          style={{
-            borderTopLeftRadius: 'calc(0.25rem - 1px)',
-            borderBottomLeftRadius: 'calc(0.25rem - 1px)',
-          }}
-        >
-          {label}:
-        </div>
-      ) : null}
+    <div className="text-muted-foreground flex items-center font-mono text-xs">
+      {label ? <div className="py-1.5">{label}:</div> : null}
       <CopyableValue
         value={value}
         hidden={hideValue || hidden}
         multiline={multiline}
       />
-      <div className="">
-        {!!handleChangeHideValue && (
-          <button
-            onClick={handleChangeHideValue}
-            className={cn(
-              'flex items-center gap-x-1 rounded-sm px-2 py-1 opacity-50 transition-colors hover:bg-gray-50 dark:hover:bg-neutral-700',
-              { 'text-xs': size === 'normal', 'text-sm': size === 'large' },
-            )}
-          >
-            {hideValue || hidden ? (
-              <EyeSlashIcon className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <EyeIcon className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
-        )}
-      </div>
+      {!!handleChangeHideValue && (
+        <HideButton
+          hidden={!!(hideValue || hidden)}
+          onClick={handleChangeHideValue}
+        />
+      )}
     </div>
+  );
+}
+
+function HideButton({
+  hidden,
+  onClick,
+}: {
+  hidden: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon-xs"
+      aria-label={hidden ? 'Show value' : 'Hide value'}
+      onClick={onClick}
+    >
+      {hidden ? (
+        <EyeOffIcon aria-hidden="true" />
+      ) : (
+        <EyeIcon aria-hidden="true" />
+      )}
+    </Button>
   );
 }
 
@@ -147,25 +150,16 @@ export function Copyable({
     onChangeHideValue || (defaultHidden ? () => setHidden(!hidden) : null);
 
   return (
-    <div
-      className={cn(
-        'flex items-center rounded border bg-white font-mono dark:border-neutral-700 dark:bg-neutral-800',
-        {
-          'text-sm': size === 'normal',
-          'text-base': size === 'large',
-        },
-      )}
+    <InputGroup
+      className={cn('h-auto font-mono', {
+        'text-sm': size === 'normal',
+        'text-base': size === 'large',
+      })}
     >
       {label ? (
-        <div
-          className="border-r bg-gray-50 px-3 py-1.5 dark:border-r-neutral-700 dark:bg-neutral-700"
-          style={{
-            borderTopLeftRadius: 'calc(0.25rem - 1px)',
-            borderBottomLeftRadius: 'calc(0.25rem - 1px)',
-          }}
-        >
+        <InputGroupAddon className="border-border text-foreground self-stretch border-r pr-3 font-mono [font-size:inherit] font-normal">
           {label}
-        </div>
+        </InputGroupAddon>
       ) : null}
       <CopyableValue
         value={value}
@@ -175,21 +169,14 @@ export function Copyable({
       />
       <div className="flex gap-1 px-1">
         {!!handleChangeHideValue && (
-          <button
+          <HideButton
+            hidden={!!(hideValue || hidden)}
             onClick={handleChangeHideValue}
-            className={cn(
-              'flex items-center gap-x-1 rounded-sm bg-white px-2 py-1 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 dark:bg-neutral-600/20 dark:ring-neutral-600 dark:hover:bg-neutral-600',
-              { 'text-xs': size === 'normal', 'text-sm': size === 'large' },
-            )}
-          >
-            {hideValue || hidden ? (
-              <EyeSlashIcon className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <EyeIcon className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
+          />
         )}
-        <button
+        <Button
+          variant="outline"
+          size={size === 'large' ? 'sm' : 'xs'}
           onClick={() => {
             copy(value);
             setCopyLabel('Copied!');
@@ -197,18 +184,11 @@ export function Copyable({
               setCopyLabel('Copy');
             }, 2500);
           }}
-          className={cn(
-            'flex items-center gap-x-1 rounded-sm bg-white px-2 py-1 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 dark:bg-neutral-600/20 dark:ring-neutral-600 dark:hover:bg-neutral-600',
-            { 'text-xs': size === 'normal', 'text-sm': size === 'large' },
-          )}
         >
-          <ClipboardDocumentIcon
-            className="-ml-0.5 h-4 w-4"
-            aria-hidden="true"
-          />
+          <CopyIcon aria-hidden="true" />
           {copyLabel}
-        </button>
+        </Button>
       </div>
-    </div>
+    </InputGroup>
   );
 }
