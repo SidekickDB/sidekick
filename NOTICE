@@ -34,8 +34,6 @@ in the repository, in the dashboard's stylesheets, and in src/styles/solid-glass
 and the compiled stylesheets of the @sidekickdb/components package. It is
 licensed under the MIT License, Copyright (c) 2026 DeepLethe. The license
 text is in the LICENSE file in each of those directories.
-The grey values in client/www/styles/sidekick-glass.css are written to its
-palette.
 
 The dashboard and the components package contain component sources from
 shadcn/ui (https://github.com/shadcn-ui/ui), in client/www/components/shadcn/ui/

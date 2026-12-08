@@ -2954,8 +2954,23 @@ webhook event, add a test for it to `billing_test.clj`.
 
 ### Dashboard style: Solid Glass
 
-The dashboard adopts [Solid Glass](https://github.com/deeplethe/solid-glass)
-(MIT) and its stack: React 19 (`client/www`, the components package and the
+The dashboard's UI is SidekickDB's own fork of upstream's: it is built from
+shadcn/ui's components on Base UI and styled by
+[Solid Glass](https://github.com/deeplethe/solid-glass) (MIT). It covers the
+pages that mount `client/www/components/dash/MainDashLayout.tsx` (the
+`client/www/pages/dash/` pages: the app list and app home, new app,
+onboarding, org and user settings, and the login screen the layout renders),
+the devtool (`client/www/pages/_devtool/index.tsx`) and the two OAuth pages
+(`client/www/pages/dash/oauth/callback.tsx`,
+`client/www/pages/platform/oauth/start.tsx`), and the files they are made of
+in `client/www/components/dash/` and `client/www/components/admin/`. Upstream
+changes to those paths are ported by hand, onto the stock components and Solid
+Glass's colour tokens. Docs, landing and labs pages keep upstream's look and
+the old controls (`components/ui.tsx`, `components/DropdownMenu.tsx`,
+`components/components/ui/`, the components package's `ui.tsx`), which stay
+upstream's.
+
+The stack is React 19 (`client/www`, the components package and the
 task-tracker and Next.js sandboxes run on it; the Expo sandbox keeps React 18
 with one copy of it in its bundle), shadcn/ui components on Base UI, and Solid
 Glass's own stylesheet, installed with the shadcn CLI as its docs say and kept
@@ -2964,52 +2979,63 @@ unmodified in `client/www/styles/solid-glass/` (commit
 checks its sha256). The stock components the CLI writes live in
 `client/www/components/shadcn/ui/` (and the sidebar's `use-mobile` hook in
 `client/www/components/hooks/`), clear of the inherited Radix files in
-`components/components/ui/` and of `components/ui.tsx`. Dashboard files take
-their controls from `client/www/components/dash/ui/` (`@/components/dash/ui`,
-SidekickDB's own) instead of `@/components/ui`, which docs, landing and labs
-pages keep using unchanged. Its `Button`, `IconButton`, `ActionButton`,
-`TextInput`, `TextArea`, `Checkbox`, `Select`, `Label`, `Badge`, `Dialog`
-with `useDialog`, `TabBar`, `ToggleGroup`, `InfoTip`, `Copyable` and
-`SmallCopyable` are thin wrappers over the stock components that keep the old
-props (`Badge` takes the secondary variant when the caller brings its own
-background, which Solid Glass's rule for the default badge would cover);
-`Switch` and the `BaseSelect` parts are the stock components themselves. It
-also exports the stock tooltip, menu, popover, collapsible, combobox, tabs,
-card, table, item, separator, sidebar and input group parts and
-`buttonVariants` under their own names, and re-exports the rest
-from `@/components/ui` until it moves. The Radix tooltips and menus whose
-props differ from the stock ones (`asChild`, `onSelect`, `delayDuration`)
-are still re-exported from `components/dash/ui/legacy.ts`, but no dashboard
-file imports them any more: every screen uses the stock parts (only
-`client/www/__tests__/dash-ui.test.tsx` imports its focus helper).
-`pages/_app.tsx` is
-part of every Pages Router page, where `dashboard.css` is not loaded, so
-nothing it imports may reach the module
+`components/components/ui/` and of `components/ui.tsx`.
+
+Dashboard files take their controls from `client/www/components/dash/ui/`
+(`@/components/dash/ui`, SidekickDB's own) instead of `@/components/ui`. Its
+`Button`, `IconButton`, `ActionButton`, `TextInput`, `TextArea`, `Checkbox`,
+`Select`, `Label`, `Badge`, `Dialog` with `useDialog`, `TabBar`,
+`ToggleGroup`, `InfoTip`, `Copyable` and `SmallCopyable` are thin wrappers
+over the stock components that keep the old props (`Badge` takes the
+secondary variant when the caller brings its own background, which Solid
+Glass's rule for the default badge would cover); `Switch` and the
+`BaseSelect` parts are the stock components themselves. It also exports the
+stock tooltip, menu, popover, collapsible, combobox, tabs, card, table, item,
+separator, sidebar and input group parts and `buttonVariants` under their own
+names. The components package's text, code and editor helpers have
+dashboard versions on the colour tokens there (`content.tsx`: `Content`, the
+headings, `Stack`, `Divider`, `Copytext`, `ActionForm`, `twel`,
+`redactedValue`; `code.tsx`: `CodeEditor`, `JSONEditor`, `JSONDiffEditor`,
+`Fence`, `FullscreenLoading`), with the same props. `Content`'s prose takes
+its colours from the tokens. `Fence` colours its tokens with Tailwind classes
+that read at 4.5:1 or more on the dashboard's panes in both themes (violet,
+emerald, amber, sky and rose at 800 in light and 300 in dark, comments in
+`text-muted-foreground`) instead of the Rosé Pine Dawn theme and white on
+`#262626`. The editors keep Monaco's `vs` and `vs-dark` themes. The module
+imports nothing from `@/components/ui`.
+
+`client/www/__tests__/dash-guard.test.ts` fails when any file under
+`components/dash`, `components/admin`, `pages/dash`, `pages/_devtool` or
+`pages/platform` imports `@radix-ui/*`, `@headlessui/*`, `@heroicons/react`,
+`@/components/ui` (or `../ui`), `@/components/DropdownMenu` or
+`@/components/components/ui/*`, or uses a gray, neutral, slate, zinc or stone
+colour class. There are no exceptions.
+
+`pages/_app.tsx` is part of every Pages Router page, where `dashboard.css` is
+not loaded, so nothing it imports may reach the module
 (`client/www/__tests__/sidekick-glass.test.ts` checks this); the module must
 not import `dashboard.css` either. That is why the backup download's dialog,
 which upstream mounts from `_app.tsx` on every page, is mounted by
-`MainDashLayout` on the dashboard only. The rest of the dashboard's own markup
-moves to the shadcn/ui components screen by screen, and until then
-`client/www/styles/sidekick-glass.css` maps its greys onto Solid Glass's.
+`MainDashLayout` on the dashboard only.
 
 Solid Glass's stylesheet has global rules (`:root`, `html`, `body`, colour
 utilities), so it is loaded only on the dashboard: `client/www/styles/dashboard.css`
 (Tailwind, `tw-animate-css`, `shadcn/tailwind.css`, Geist and Geist Mono from
 `@fontsource-variable`, then Solid Glass) is imported only by
 `client/www/lib/hooks/useSidekickGlass.ts`, and only pages that call that hook
-load it. It also adds `@tailwindcss/forms` again: its own preflight comes after
-`globals.css` and would otherwise take the white, bordered faces off the
-screens' bare `<input>`, `<select>` and `<textarea>`. Next.js allows a global CSS import from any module because
-`client/www` has an `app/` directory; in a production build it adds and
-removes a page's stylesheets as the page changes. In `next dev` the styles stay
-after leaving the dashboard, so check the docs on a production build.
-`globals.css`, `pages/_app.tsx` and `app/layout.tsx` do not import it. The
-demo page `/dash/glass` (`client/www/pages/dash/glass.tsx`, behind sign-in, not
-linked) shows the stock components. These are SidekickDB's own files; the
-inherited files carry the hook calls, the import line, the shadcn
-configuration, the dependency changes and the small code changes React 19
-needs, listed below. `NOTICE` names Solid Glass, the shadcn/ui component
-sources and the Geist fonts.
+load it. It also adds `@tailwindcss/forms` again: its own preflight comes
+after `globals.css` and would otherwise take the white, bordered faces off the
+screens' bare `<input>`, `<select>` and `<textarea>`. Next.js allows a global
+CSS import from any module because `client/www` has an `app/` directory; in a
+production build it adds and removes a page's stylesheets as the page
+changes. In `next dev` the styles stay after leaving the dashboard, so check
+the docs on a production build. `globals.css`, `pages/_app.tsx`,
+`app/layout.tsx` and the Markdoc components (`markdoc/tags.js`,
+`markdoc/nodes.js`) do not reach it (`sidekick-glass.test.ts`). These are
+SidekickDB's own files; the inherited files carry the hook calls, the shadcn
+configuration, the dependency changes, the small code changes React 19 needs
+and the screens' markup, listed below. `NOTICE` names Solid Glass, the
+shadcn/ui component sources and the Geist fonts.
 
 - `client/Dockerfile.www`: copies the license texts of Solid Glass, the
   shadcn/ui components and Geist and Geist Mono into `www/licenses/` in the
@@ -3082,10 +3108,11 @@ sources and the Geist fonts.
   unchanged (`__tests__/billing-follows-server.test.tsx` and
   `__tests__/self-hosted-dash-actions.test.tsx` render it). Besides the red
   stopgap on its destructive buttons (see `CLILoginDialog.tsx` below), the
-  Revoke row action, a ghost button, turns `hover:text-red-800`
-  (`dark:hover:text-red-300`) instead of `hover:text-destructive` (3.52:1),
-  and the red-600 headings of the Clear app and Delete app dialogs add
-  `dark:text-red-300` (3.63:1 in dark without it).
+  Revoke row action turns `hover:text-red-800` (`dark:hover:text-red-300`)
+  instead of upstream's `hover:text-red-500` (`dark:hover:text-red-400`),
+  which reads under 4.5:1 on Solid Glass's light faces, and the red-600
+  headings of the Clear app and Delete app dialogs add `dark:text-red-300`
+  (3.63:1 in dark without it).
 - `client/www/components/clientOnlyPage.tsx`: `React.JSX.IntrinsicAttributes`
   for `JSX.IntrinsicAttributes`.
 - `client/www/components/dash/`, `components/admin/`, `pages/dash/`,
@@ -3115,8 +3142,9 @@ sources and the Geist fonts.
   (`collapsible="none"` in a `SidebarProvider`, hidden on phones, which keep
   the tab bar). The provider's Ctrl/Cmd+B shortcut, which would prevent the
   key's default on the whole page, is stopped on `document` while the sidebar
-  is mounted, so editors and the browser keep the key. The app picker is a Base UI combobox that filters the apps
-  itself (`filter={null}`) and only by what is typed; its pin button calls
+  is mounted, so editors and the browser keep the key. The app picker is a
+  Base UI combobox that filters the apps itself (`filter={null}`) and only by
+  what is typed; its pin button calls
   `preventDefault` on pointer down and click so pinning neither picks the app
   nor closes the list, and its hidden input holds the app's id
   (`itemToStringValue`) rather than the whole app with its admin token.
@@ -3190,15 +3218,15 @@ sources and the Geist fonts.
   `BackupDownloadProvider`, which `_app.tsx` no longer mounts.
   `MainDashLayout` mounts `BackupDownloadDialog` (the dialog, and the pill
   while it is minimized), also next to its sign-in screen, so they show on
-  dashboard pages only, where their stylesheet is loaded. Each dashboard page mounts its own layout; the
-  download survives that remount, and any other client-side route change, as
-  it did at the app root. The dialog uses the module's `Button` and `Dialog`,
-  the pill is a stock `Card`, the icons are lucide's, and the greys are
-  token classes (`text-muted-foreground`). The reds stay Tailwind's here and
+  dashboard pages only, where their stylesheet is loaded. Each dashboard page
+  mounts its own layout; the download survives that remount, and any other
+  client-side route change, as it did at the app root. The dialog uses the
+  module's `Button` and `Dialog`, the pill is a stock `Card`, the icons are
+  lucide's, and the greys are token classes (`text-muted-foreground`). The reds stay Tailwind's here and
   on the screens below: `text-destructive` on Solid Glass's light faces comes
   out under 4.5:1.
 - `client/www/components/dash/Backups.tsx`: on the stock parts from
-  `@/components/dash/ui` (it no longer imports `legacy`): tooltips with
+  `@/components/dash/ui` instead of the Radix tooltip and menu: tooltips with
   `delay` and `render` on the trigger, the menu with `onClick` items and
   `data-popup-open:` on its trigger, the delete item as the menu's
   destructive variant, rows as stock `Item`s on `bg-card`, and the empty state
@@ -3225,10 +3253,8 @@ sources and the Geist fonts.
   the item's actions, and the empty list's text takes
   `text-muted-foreground` instead of a grey.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
-  (`client/www/lib/hooks/useSidekickGlass.ts`, SidekickDB's own), which puts
-  the class `sidekick-glass` on `<html>` while a dashboard page is mounted and
-  removes it on unmount. On `<html>`, not on the layout's element, because
-  dialogs and menus render into `<body>`.
+  (`client/www/lib/hooks/useSidekickGlass.ts`, SidekickDB's own), whose module
+  imports `styles/dashboard.css`. The hook itself does nothing.
 - `client/www/components/dash/OAuthApps.tsx`: the create forms sit in
   `Card`s, the app rows are `Item`s rendering their links, the client secrets
   a stock `Table`, and the greys, slates and Heroicons are colour tokens and
@@ -3270,7 +3296,7 @@ sources and the Geist fonts.
   to a rounded input.
 - `client/www/components/dash/WebhookEvents.tsx` and
   `client/www/components/dash/Webhooks.tsx`: on the stock parts from
-  `@/components/dash/ui` instead of the Radix ones in `legacy` and
+  `@/components/dash/ui` instead of the Radix tooltip and menu and
   `components/components/ui/` (tabs, cards, item, tooltip, menu with
   `onClick` items); the status and action labels are stock badges (pending a
   plain secondary one, the others with their colours as before), the empty
@@ -3296,6 +3322,9 @@ sources and the Geist fonts.
   upstream's.
 - `client/www/components/docs/Fence.jsx`: the code block's copy button calls
   `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
+- `client/www/components/icons/UserSettingsIcon.tsx`: deleted. Upstream's
+  profile menu in `ProfilePanel.tsx` was its only user, and it shows a lucide
+  icon here.
 - `client/www/components/marketingUi.tsx`: `useRef(undefined)`; React 19's
   `useRef` needs an argument.
 - `client/www/components/new-landing/RevenueDashboardDemo.tsx`:
@@ -3308,10 +3337,8 @@ sources and the Geist fonts.
   `cn` (the class merger the generated components import), and in
   devDependencies `shadcn` 4.24.1 (the CLI, and `shadcn/tailwind.css`),
   `tw-animate-css`, `@fontsource-variable/geist` and
-  `@fontsource-variable/geist-mono` (only the build reads them), and
-  `css-select` and `domhandler`, with which `__tests__/sidekick-glass.test.ts`
-  runs the bridge's selectors against markup. The other lines keep upstream's
-  order.
+  `@fontsource-variable/geist-mono` (only the build reads them). The other
+  lines keep upstream's order.
 - `client/www/pages/_devtool/index.tsx`: the same call. The devtool does not
   mount `MainDashLayout`.
 - `client/www/pages/dash/oauth/callback.tsx`: the same call, on the OAuth
@@ -3323,46 +3350,45 @@ sources and the Geist fonts.
   the panes.
 - `client/www/pages/platform/oauth/start.tsx`: the same call, on the platform
   OAuth consent page.
-- `client/www/styles/globals.css`: imports `./sidekick-glass.css` (SidekickDB's
-  own) directly after Tailwind. Every rule in that file is under
-  `.sidekick-glass`, so the docs and the other pages that share `globals.css`
-  do not change (`client/www/__tests__/sidekick-glass.test.ts`). It is the
-  bridge for the screens not yet on shadcn/ui: it redefines Tailwind's
-  `--color-gray-*`, `--color-neutral-*` and `--color-slate-*` (50 to 950)
-  under the scope as one grey scale per theme, so the components' own colour
-  classes take Solid Glass's greys with no edit to them, and gives the
-  dialogs, menus and popovers that Radix and Headless UI draw Solid Glass's
-  edge finish (shadows only: their faces and borders stay the components'
-  own), leaving shadcn/ui's `.bg-popover` popups to Solid Glass. It sets none
-  of Solid Glass's tokens: those come from its stylesheet.
-
-**Resolving:** keep the import line and the hook calls, and take upstream's
-other changes in those files. In the dashboard directories above, an import of
-`@/components/ui` (or `../ui`) stays `@/components/dash/ui`, also in new
-upstream files there; keep `BackupDownloadProvider` out of `_app.tsx` and
-port upstream changes to the download into the store in
-`BackupDownloadDialog.tsx`. The screens on the stock parts (backups,
-webhooks, the query inspector) are SidekickDB's markup now: port upstream
-changes to them by hand. If upstream
-changes `useDarkMode` in `DarkModeToggle.tsx`, make the change in
-`components/dash/darkMode.ts`; if upstream uses a control or prop that
-`components/dash/ui/` does not have yet, add it there. Port an upstream
-tooltip or menu to the stock parts, never to `components/dash/ui/legacy.ts`,
-which no dashboard file imports any more. Keep `components.json`
-as it is here; if upstream adds shadcn components, they are Radix ones for
-`components/components/ui/`: write them there by hand or leave them out, and
-add Base UI ones with the CLI into `components/shadcn/ui/`. Never edit the
-vendored `solid-glass.css`; to update it, run the shadcn CLI with the new
-commit and update the sha256 in the test and the commit in `NOTICE`. Keep the
-license copies in `Dockerfile.www`. Keep React 19 in the four
-`package.json` files above; if upstream adds a dependency whose peer range
-ends at React 18, take a newer release or leave it out, and if upstream adds
-`react-copy-to-clipboard` back, call `copy()` from `copy-to-clipboard`
-instead. Keep `react` in the Expo sandbox's Metro singletons while that app
-is on React 18. Regenerate the lockfile, do not merge it by hand. If upstream
-starts using a grey scale the stylesheet does not redefine (`zinc`, `stone`),
-add it there. If upstream moves the dashboard to CSS variables of its own,
-map those in the stylesheet instead of the Tailwind scales.
+**Resolving:** the dashboard's files are SidekickDB's markup now: port
+upstream changes to them by hand, onto the stock parts and the colour tokens,
+with no grey colour classes, Heroicons, Radix, Headless UI or old controls
+(`dash-guard.test.ts` fails otherwise). Keep the `useSidekickGlass()` calls in
+`MainDashLayout.tsx`, `pages/_devtool/index.tsx` and the two OAuth pages, and
+call it on a new upstream page that belongs to the dashboard and does not
+mount `MainDashLayout`. In the dashboard directories above, an import of
+`@/components/ui` (or `../ui`) becomes `@/components/dash/ui`, also in new
+upstream files there; if upstream uses a control or prop that
+`components/dash/ui/` does not have yet, add it there instead of changing
+`components/ui.tsx`. If upstream changes `Content`, the headings, `Divider`,
+`Copytext`, the editors or `Fence` in the components package's `ui.tsx`, port
+the change to `components/dash/ui/content.tsx` or `code.tsx` too, on the
+tokens. Keep `UserSettingsIcon.tsx` deleted. Keep `BackupDownloadProvider` out
+of `_app.tsx` and port upstream changes to the download into the store in
+`BackupDownloadDialog.tsx`. If upstream changes `useDarkMode` in
+`DarkModeToggle.tsx`, make the change in `components/dash/darkMode.ts`; keep
+the cleanup in `MainDashLayout.tsx` that removes the `dark` class from
+`<html>` on unmount (`useDarkModeClass`, which the two OAuth pages call with
+`useDarkModeSetting`). Keep the provider's Ctrl/Cmd+B guard while the sidebar
+is mounted, `sm:max-w-[400px]` on `MemberMenu`'s Change Role dialog, and the
+texts, roles, placeholders and button names that
+`scripts/bench/self-hosted/browser.mjs` uses. Keep the red stopgap classes
+named in the bullets above (`text-red-800 dark:text-red-300` on the
+destructive buttons and the Deny button, the Revoke row action's hover, the
+Clear app and Delete app dialog headings, the tokens' Delete hover) instead
+of upstream's reds or `text-destructive` until the destructive token is
+fixed. Keep `components.json` as it is here; if upstream adds shadcn
+components, they are Radix ones for `components/components/ui/`: write them
+there by hand or leave them out, and add Base UI ones with the CLI into
+`components/shadcn/ui/`. Never edit the vendored `solid-glass.css`; to update
+it, run the shadcn CLI with the new commit and update the sha256 in the test
+and the commit in `NOTICE`. Keep the license copies in `Dockerfile.www`. Keep
+React 19 in the four `package.json` files above; if upstream adds a
+dependency whose peer range ends at React 18, take a newer release or leave
+it out, and if upstream adds `react-copy-to-clipboard` back, call `copy()`
+from `copy-to-clipboard` instead. Keep `react` in the Expo sandbox's Metro
+singletons while that app is on React 18. Regenerate the lockfile, do not
+merge it by hand.
 
 ### Components package style: Solid Glass
 
