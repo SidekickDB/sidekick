@@ -3090,13 +3090,14 @@ sources and the Geist fonts.
   the dialog imports the hook from there, so `_app.tsx` does not bundle the
   dashboard's controls into every Pages Router page.
 - `client/www/components/dash/Backups.tsx`,
-  `client/www/components/dash/ProfilePanel.tsx`,
-  `client/www/components/dash/Webhooks.tsx` and
-  `client/www/components/dash/org-management/Members.tsx`: their tooltips and
+  `client/www/components/dash/ProfilePanel.tsx` and
+  `client/www/components/dash/Webhooks.tsx`: their tooltips and
   menus (Radix, from `@/components/ui` or `@/components/DropdownMenu`) are
   imported from `@/components/dash/ui/legacy` instead, a change to the import
   lines only. Webhooks takes the components package's menu under its `Ui`
   names, the others the one in `components/DropdownMenu.tsx`.
+- `client/www/components/dash/Invites.tsx`: the empty list's text takes
+  `text-muted-foreground` instead of a grey.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
   (`client/www/lib/hooks/useSidekickGlass.ts`, SidekickDB's own), which puts
   the class `sidekick-glass` on `<html>` while a dashboard page is mounted and
@@ -3133,14 +3134,19 @@ sources and the Geist fonts.
   pixels high with the variable's name as the addon, so each field and its
   name share one set of corners; they used to be a square `<code>` label next
   to a rounded input.
-- `client/www/components/dash/org-management/MemberMenu.tsx`: its menu is
-  imported from `@/components/dash/ui/legacy`, and the Change Role dialog's
-  width is `sm:max-w-[400px]` instead of `max-w-[400px]`, so it wins over the
-  new dialog's `sm:max-w-xl`.
-- `client/www/components/dash/org-management/Members.tsx`: the Invite
-  button's tooltip trigger is a `<span>` (`asChild`) instead of a button around
-  the button, so buttons are not nested and the tooltip opens while the button
-  is disabled.
+- `client/www/components/dash/org-management/` (`Members.tsx`,
+  `MemberMenu.tsx`, `OrgBilling.tsx`): the members and pending invites are
+  stock tables in cards and the usage box is a card, with lucide icons and
+  token colours instead of Heroicons and greys. The two row menus are the
+  stock menu (`onClick` on the item instead of a button inside it; the
+  trigger is a ghost icon button with an `aria-label`), so a dialog opened
+  from an item takes focus and gives it back to the menu's trigger. The
+  Invite button's tooltip is the stock one; its trigger is a `<span>`
+  (`render`) instead of a button around the button, so buttons are not
+  nested and the tooltip opens while the button is disabled. The Change Role
+  dialog's width is `sm:max-w-[400px]` instead of `max-w-[400px]`, so it wins
+  over the new dialog's `sm:max-w-xl`. `OrgBilling`'s texts and behaviour are
+  upstream's.
 - `client/www/components/docs/Fence.jsx`: the code block's copy button calls
   `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
 - `client/www/components/marketingUi.tsx`: `useRef(undefined)`; React 19's
@@ -3163,6 +3169,11 @@ sources and the Geist fonts.
   mount `MainDashLayout`.
 - `client/www/pages/dash/oauth/callback.tsx`: the same call, on the OAuth
   callback page.
+- `client/www/pages/dash/org.tsx` and `client/www/pages/dash/user-settings.tsx`:
+  the tab bar is the module's `TabBar` (stock line tabs) instead of
+  `NavTabBar`, the org's header has a lucide icon and token colours, and the
+  layout is not given a grey background, so Solid Glass's page shows behind
+  the panes.
 - `client/www/pages/platform/oauth/start.tsx`: the same call, on the platform
   OAuth consent page.
 - `client/www/styles/globals.css`: imports `./sidekick-glass.css` (SidekickDB's
