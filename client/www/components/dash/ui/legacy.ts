@@ -32,7 +32,7 @@ function keepingDialogFocus<
   };
 }
 
-// The components package's menu (Webhooks).
+// The components package's menu. No dashboard file imports it any more.
 export {
   DropdownMenu as UiDropdownMenu,
   DropdownMenuItem as UiDropdownMenuItem,
@@ -40,8 +40,8 @@ export {
 } from '@/components/ui';
 export const UiDropdownMenuContent = keepingDialogFocus(UiContent);
 
-// The site's own menu in components/DropdownMenu.tsx (Backups, Members,
-// MemberMenu).
+// The site's own menu in components/DropdownMenu.tsx. No dashboard file
+// imports it any more.
 export {
   DropdownMenu,
   DropdownMenuItem,

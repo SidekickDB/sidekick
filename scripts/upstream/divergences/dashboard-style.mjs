@@ -20,9 +20,11 @@ export default {
     "their controls from @/components/dash/ui, not @/components/ui or ../ui: keep that, point new upstream imports " +
     "there too, and add a " +
     "control or prop upstream starts using to components/dash/ui/ instead of changing components/ui.tsx. " +
-    "ProfilePanel.tsx, org-management/Members.tsx and org-management/MemberMenu.tsx " +
-    "(under client/www/components/dash) import their Radix tooltips and menus from components/dash/ui/legacy.ts: keep " +
-    "that until each moves to the stock parts, then delete legacy.ts; keep sm:max-w-[400px] on MemberMenu's Change Role dialog. " +
+    "ProfilePanel.tsx (under client/www/components/dash) imports its Radix tooltips from components/dash/ui/legacy.ts: keep " +
+    "that until it moves to the stock parts, then delete legacy.ts. The org and user settings screens " +
+    "(pages/dash/org.tsx, pages/dash/user-settings.tsx, components/dash/Invites.tsx, components/dash/org-management/) " +
+    "are on the stock parts: port upstream's changes to them by hand onto that markup; keep sm:max-w-[400px] on " +
+    "MemberMenu's Change Role dialog. " +
     "useDarkMode lives in components/dash/darkMode.ts (DarkModeToggle.tsx re-exports it): port upstream changes to it there. " +
     "The backup download lives in components/dash/BackupDownloadDialog.tsx and MainDashLayout.tsx mounts its dialog: keep " +
     "BackupDownloadProvider out of pages/_app.tsx and port upstream changes to the download into that module. Backups.tsx, " +
