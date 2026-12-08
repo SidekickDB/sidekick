@@ -29,6 +29,15 @@ export default {
     "BackToAppsButton.tsx) are on the stock card, table and item: port upstream's changes there by hand, and keep " +
     "the texts, placeholders and button names that scripts/bench/self-hosted/browser.mjs uses. " +
     "useDarkMode lives in components/dash/darkMode.ts (DarkModeToggle.tsx re-exports it): port upstream changes to it there. " +
+    "Screens already on the stock parts (components/dash/AppAuth.tsx, components/dash/auth/, OAuthApps.tsx, " +
+    "AuthorizedOAuthAppsScreen.tsx, PersonalAccessTokensScreen.tsx, Billing.tsx, components/admin/AdminPage.tsx): port " +
+    "upstream's markup changes onto those parts and the colour tokens, with no grey classes or Heroicons. Their destructive " +
+    "buttons, and the Deny button in components/dash/CLILoginDialog.tsx, carry text-red-800 dark:text-red-300 until the " +
+    "destructive token is fixed: keep those classes on upstream's destructive buttons there. Keep also the other red " +
+    "classes of that stopgap: hover:text-red-800 dark:hover:text-red-300 on the Revoke row action and dark:text-red-300 on " +
+    "the red-600 Clear app and Delete app dialog headings in components/admin/AdminPage.tsx, and hover:text-red-900 " +
+    "dark:hover:text-red-300 on the tokens' Delete in PersonalAccessTokensScreen.tsx, instead of upstream's " +
+    "hover:text-destructive or plain text-red-600. " +
     "The backup download lives in components/dash/BackupDownloadDialog.tsx and MainDashLayout.tsx mounts its dialog: keep " +
     "BackupDownloadProvider out of pages/_app.tsx and port upstream changes to the download into that module. Backups.tsx, " +
     "Webhooks.tsx, WebhookEvents.tsx and explorer/QueryInspector.tsx are on the stock parts: port upstream changes to them by hand. " +

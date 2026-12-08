@@ -1,4 +1,12 @@
-import { SectionHeading, Button, Content } from '@/components/dash/ui';
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Content,
+  SectionHeading,
+} from '@/components/dash/ui';
 import { friendlyErrorMessage, useAuthedFetch } from '@/lib/auth';
 import { messageFromSidekickError } from '@/lib/errors';
 import config from '@/lib/config';
@@ -71,10 +79,10 @@ async function createPortalSession(appId: string, token: string) {
 
 export function ProgressBar({ width }: { width: number }) {
   return (
-    <div className="relative h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
+    <div className="bg-muted relative h-1.5 overflow-hidden rounded-full">
       <div
         style={{ width: `${width}%` }}
-        className="absolute top-0 left-0 h-full bg-indigo-500"
+        className="bg-primary absolute top-0 left-0 h-full"
       />
     </div>
   );
@@ -142,9 +150,15 @@ export default function Billing({ appId }: { appId: string }) {
       <div className="">
         <div className="parent rounded-sm p-3">
           <div className="p-2">This app is part of a paid organization.</div>
-          <Link href={'/dash/org?tab=billing'}>
-            <Button>Manage Organization Billing</Button>
-          </Link>
+          {/* SidekickDB: the button renders the link instead of sitting in
+              it; a link keeps its own role. */}
+          <Button
+            nativeButton={false}
+            role={undefined}
+            render={<Link href={'/dash/org?tab=billing'} />}
+          >
+            Manage Organization Billing
+          </Button>
         </div>
       </div>
     );
@@ -191,9 +205,7 @@ export default function Billing({ appId }: { appId: string }) {
       <div className="flex items-center gap-2">
         <h1 className="font-bold">Current plan</h1>
         {isFreeTier ? (
-          <div className="rounded-sm border px-2 py-1 font-bold dark:border-neutral-600">
-            {subscriptionName}
-          </div>
+          <Badge variant="outline">{subscriptionName}</Badge>
         ) : (
           <div style={{ animation: 'wiggle 5s infinite' }}>
             <div
@@ -220,24 +232,21 @@ export default function Billing({ appId }: { appId: string }) {
         )}
       </div>
 
-      <div className="gap flex flex-col rounded-sm border bg-white px-2 pt-1 pb-3 dark:border-neutral-700 dark:bg-neutral-800">
-        <h2 className="flex justify-between gap-2 p-2">
-          <span className="font-bold">Usage</span>{' '}
-          <span className="font-mono text-sm">
-            {friendlyUsage(totalUsageBytes)} / {friendlyUsage(progressDen)}
-          </span>
-        </h2>
-        <ProgressBar width={progress} />
-        <div className="flex justify-start gap-4 pt-3 pl-2 text-sm">
-          <span className="font-mono text-sm text-gray-500 dark:text-neutral-400">
-            DB ({friendlyUsage(totalAppBytes)})
-          </span>
-
-          <span className="font-mono text-sm text-gray-500 dark:text-neutral-400">
-            Storage ({friendlyUsage(totalStorageBytes)})
-          </span>
-        </div>
-      </div>
+      <Card size="sm">
+        <CardContent className="flex flex-col gap-3">
+          <h2 className="flex justify-between gap-2">
+            <span className="font-bold">Usage</span>{' '}
+            <span className="font-mono">
+              {friendlyUsage(totalUsageBytes)} / {friendlyUsage(progressDen)}
+            </span>
+          </h2>
+          <ProgressBar width={progress} />
+          <div className="text-muted-foreground flex justify-start gap-4 font-mono">
+            <span>DB ({friendlyUsage(totalAppBytes)})</span>
+            <span>Storage ({friendlyUsage(totalStorageBytes)})</span>
+          </div>
+        </CardContent>
+      </Card>
       {isSelfHostedSubscription ? (
         <Content className="rounded-sm border border-purple-400 bg-purple-100 px-2 py-2 text-sm text-purple-800 dark:border-purple-500/50 dark:bg-purple-500/20 dark:text-white">
           <span className="font-bold">Self-hosted Pro mode</span>

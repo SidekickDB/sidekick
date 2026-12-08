@@ -16,6 +16,7 @@ import {
   updateClient,
 } from './shared';
 import { messageFromSidekickError } from '@/lib/errors';
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
 import {
   Button,
   Checkbox,
@@ -78,9 +79,7 @@ function TypeControl({
         onChange={onChange}
         ariaLabel="Client type"
       />
-      <p className="text-sm text-gray-500 dark:text-neutral-400">
-        {selected.desc}
-      </p>
+      <p className="text-muted-foreground text-sm">{selected.desc}</p>
     </div>
   );
 }
@@ -221,18 +220,19 @@ export function AddGoogleClientForm({
       />
 
       {useSharedCredentials ? (
-        <div className="rounded-sm bg-gray-50 p-3 text-sm text-gray-600 dark:bg-neutral-800 dark:text-neutral-400">
+        <div className="bg-muted text-muted-foreground rounded-sm p-3 text-sm">
           <p>
             If this server has shared dev credentials configured, you can test
             Google sign-in in development without any setup.
           </p>
-          <button
-            type="button"
-            className="mt-2 text-blue-600 hover:underline dark:text-blue-400"
+          <Button
+            variant="secondary"
+            size="mini"
+            className="mt-2"
             onClick={() => setCredentialMode('custom')}
           >
             Ready for production? Add your own credentials
-          </button>
+          </Button>
         </div>
       ) : (
         <>
@@ -281,7 +281,7 @@ export function AddGoogleClientForm({
             <RedirectUrlInput value={redirectTo} onChange={setRedirectTo} />
           )}
           {appType === 'web' && (
-            <div className="flex flex-col gap-2 rounded-sm border bg-gray-50 p-4 dark:border-neutral-700 dark:bg-neutral-800">
+            <div className="bg-muted flex flex-col gap-2 rounded-sm p-4">
               <p className="overflow-hidden">
                 Add <Copytext value={redirectTo || defaultOAuthCallbackURL} />{' '}
                 to the "Authorized redirect URIs" on your{' '}
@@ -407,7 +407,7 @@ function CredentialsEditor({
       data-bwignore="true"
       data-form-type="other"
     >
-      <p className="text-sm text-gray-500 dark:text-neutral-400">
+      <p className="text-muted-foreground text-sm">
         Find your credentials in the {googleConsoleLink} under "OAuth 2.0 Client
         IDs".
       </p>
@@ -437,7 +437,7 @@ function CredentialsEditor({
 
   if (client.use_shared_credentials) {
     return (
-      <div className="rounded-sm bg-gray-50 p-3 text-sm text-gray-600 dark:bg-neutral-800 dark:text-neutral-400">
+      <div className="bg-muted text-muted-foreground rounded-sm p-3 text-sm">
         <p>
           Using shared dev credentials. These work in development only, and only
           if this server has them configured.

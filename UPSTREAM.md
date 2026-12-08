@@ -3075,12 +3075,33 @@ sources and the Geist fonts.
   `client/www`, which rewrites the aliases onto the inherited
   `components/components/ui` and appends variables that Solid Glass's docs
   say to delete.
+- `client/www/components/admin/AdminPage.tsx`: the app's admin screen on the
+  stock parts: the member lists are a `Card`, the invite status a `Badge`, the
+  row actions, the invite row and the danger-zone actions `Button`s, its greys
+  colour tokens and its Heroicons lucide icons. Text, links and behaviour are
+  unchanged (`__tests__/billing-follows-server.test.tsx` and
+  `__tests__/self-hosted-dash-actions.test.tsx` render it). Besides the red
+  stopgap on its destructive buttons (see `CLILoginDialog.tsx` below), the
+  Revoke row action, a ghost button, turns `hover:text-red-800`
+  (`dark:hover:text-red-300`) instead of `hover:text-destructive` (3.52:1),
+  and the red-600 headings of the Clear app and Delete app dialogs add
+  `dark:text-red-300` (3.63:1 in dark without it).
 - `client/www/components/clientOnlyPage.tsx`: `React.JSX.IntrinsicAttributes`
   for `JSX.IntrinsicAttributes`.
 - `client/www/components/dash/`, `components/admin/`, `pages/dash/`,
   `pages/_devtool/` and `pages/platform/`: every file that imported
   `@/components/ui` (or `../ui`) imports `@/components/dash/ui` instead, a
   one-line change made by a codemod.
+- `client/www/components/dash/AppAuth.tsx` and the files in
+  `client/www/components/dash/auth/`: the auth screens on the stock parts. The
+  client and origin lists, the test users and the email's verification steps
+  are `Card`s, the client rows and the magic-code summary `Item`s rendering
+  their links, pills `Badge`s, the delete buttons `IconButton`s, the provider
+  picker and the other raw buttons `Button`s, the email's Edit and Preview a
+  `ToggleGroup`, and the DNS records and Apple's web redirect section (Radix
+  before) the stock `Collapsible`. Greys become colour tokens, Heroicons
+  lucide icons. Secret fields keep the sensitive input and its opt-out
+  attributes.
 - `client/www/components/dash/Auth.tsx`, `DarkModeToggle.tsx`,
   `MainDashLayout.tsx`, `ProfilePanel.tsx`, `TopBar.tsx` and `shared.tsx`
   (under `client/www/components/dash/`), `client/www/pages/dash/index.tsx`
@@ -3123,6 +3144,9 @@ sources and the Geist fonts.
   `group-hover:inline-flex` (or `group-hover/delete-parent:inline-flex`)
   instead of `group-hover:block`, since the new button lays out as a flex
   box.
+- `client/www/components/dash/AuthorizedOAuthAppsScreen.tsx`: the refresh
+  button is an `IconButton` named Refresh with a lucide icon; its text takes
+  the muted colour token.
 - `client/www/components/dash/BackToAppsButton.tsx`,
   `client/www/components/dash/HomeStartGuide.tsx`,
   `client/www/components/dash/Onboarding.tsx`, `client/www/pages/dash/index.tsx`
@@ -3182,6 +3206,20 @@ sources and the Geist fonts.
   `role="alert"`, slides open and shut with CSS transitions instead of
   Headless UI's `Transition`. Icons are lucide's, and
   the greys are token classes.
+- `client/www/components/dash/Billing.tsx`: the usage panel is a `Card`, the
+  free plan an outline `Badge`, the progress bar on the muted and primary
+  tokens (`OrgBilling.tsx` shows the same bar). The Manage Organization
+  Billing button renders its link (`render`, link role kept) instead of
+  sitting inside it. The texts the billing tests look for are unchanged.
+- `client/www/components/dash/CLILoginDialog.tsx`: the Deny button's text is
+  `text-red-800` (`dark:text-red-300`), as on every destructive button of the
+  auth, OAuth apps, tokens and admin screens: the stock destructive text on its
+  own tint measured 3.2:1 in light and 4.46:1 in a dark dialog. The button
+  that removes a chosen logo in `OAuthApps.tsx` sits on a dark overlay and is
+  white instead. Three more red classes belong to the same stopgap: the
+  Revoke row action and the Clear app and Delete app dialog headings in
+  `AdminPage.tsx`, and the hover of the tokens' Delete in
+  `PersonalAccessTokensScreen.tsx` (their bullets say which).
 - `client/www/components/dash/Invites.tsx`: each pending invite is a stock
   outline item in a stock item group, with its Accept and Decline buttons as
   the item's actions, and the empty list's text takes
@@ -3191,6 +3229,10 @@ sources and the Geist fonts.
   the class `sidekick-glass` on `<html>` while a dashboard page is mounted and
   removes it on unmount. On `<html>`, not on the layout's element, because
   dialogs and menus render into `<body>`.
+- `client/www/components/dash/OAuthApps.tsx`: the create forms sit in
+  `Card`s, the app rows are `Item`s rendering their links, the client secrets
+  a stock `Table`, and the greys, slates and Heroicons are colour tokens and
+  lucide icons.
 - `client/www/components/dash/Perms.tsx`: both version selects pass their
   `items`, so Base UI's `SelectValue` shows labels instead of raw values, and
   ignore the `null` it reports when nothing is picked.
@@ -3216,6 +3258,11 @@ sources and the Geist fonts.
   dated items off.
 - `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the copy
   buttons call `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
+- `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the token
+  list is a stock `Table`, the nickname field a `TextInput`, and its greys and
+  Heroicons colour tokens and lucide icons. Its Delete button carries the red
+  stopgap and also `hover:text-red-900` (`dark:hover:text-red-300`): with
+  `text-red-800` alone its hover state measured 4.36:1 in light.
 - `client/www/components/dash/Sandbox.tsx`: the three context fields
   (`auth.email`, `request.ip`, `request.origin`) are stock input groups 24
   pixels high with the variable's name as the addon, so each field and its
