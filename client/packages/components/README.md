@@ -42,7 +42,7 @@ Most components are rexported in client/www/components/ui.tsx .
 
 ### In projects that use tailwind
 
-Make sure you add `./node_modules/@sidekickdb/components/src/**/*.{js,ts,jsx,tsx,md}'` to the content field in your tailwind config.
+Make sure you add `./node_modules/@sidekickdb/components/dist/**/*.{js,cjs}` to the content field in your tailwind config.
 
 ### In projects that don't use Tailwind
 
