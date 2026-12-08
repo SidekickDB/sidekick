@@ -116,6 +116,18 @@ export {
   ItemSeparator,
   ItemTitle,
 } from '@/components/shadcn/ui/item';
+export { buttonVariants } from '@/components/shadcn/ui/button';
+export { Separator } from '@/components/shadcn/ui/separator';
+export {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+} from '@/components/shadcn/ui/sidebar';
 export {
   InputGroup,
   InputGroupAddon,

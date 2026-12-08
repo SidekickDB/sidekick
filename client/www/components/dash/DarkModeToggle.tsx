@@ -1,4 +1,4 @@
-import { SunIcon, MoonIcon } from '@heroicons/react/24/solid';
+import { MoonIcon, SunIcon } from 'lucide-react';
 import { Button } from '@/components/dash/ui';
 // SidekickDB: the hook lives in ./darkMode, which imports no control.
 import { useDarkMode } from './darkMode';
@@ -12,14 +12,14 @@ export function DarkModeToggle() {
     <Button
       size="nano"
       variant="subtle"
-      className="rounded-sm bg-transparent py-2"
+      className="text-muted-foreground size-7 px-0"
       onClick={toggleDarkMode}
       aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
     >
       {darkMode ? (
-        <SunIcon className="h-5 w-5 opacity-50" />
+        <SunIcon className="size-4" />
       ) : (
-        <MoonIcon className="h-4 w-4 opacity-40" />
+        <MoonIcon className="size-4" />
       )}
     </Button>
   );

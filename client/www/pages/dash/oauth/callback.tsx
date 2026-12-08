@@ -1,14 +1,24 @@
 import { NextRouter, useRouter } from 'next/router';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
-import { Button, Content, ScreenHeading } from '@/components/dash/ui';
+import {
+  Button,
+  Card,
+  CardContent,
+  Content,
+  ScreenHeading,
+} from '@/components/dash/ui';
 import { exchangeOAuthCodeForToken } from '@/lib/auth';
 import { messageFromSidekickError } from '@/lib/errors';
 import config, { cliOauthParamName } from '@/lib/config';
 import { SidekickIssue } from '@/lib/types';
 import { usePostHog } from 'posthog-js/react';
 import { Toaster } from '@sidekickdb/components';
-import { useDarkMode } from '@/components/dash/DarkModeToggle';
+// SidekickDB: the dark mode setting, which this page also puts on <html>.
+import {
+  useDarkModeClass,
+  useDarkModeSetting,
+} from '@/components/dash/darkMode';
 // SidekickDB: the Solid Glass style, see the call below.
 import { useSidekickGlass } from '@/lib/hooks/useSidekickGlass';
 
@@ -28,7 +38,7 @@ function LoadingScreen() {
   );
 }
 const ErrorBubble: React.FC<{ error: string }> = ({ error }) => (
-  <div className="rounded-sm bg-red-100 px-3 py-1.5 text-sm text-red-600">
+  <div className="rounded-sm bg-red-100 px-3 py-1.5 text-sm text-red-700 dark:bg-red-500/20 dark:text-red-200">
     {error}
   </div>
 );
@@ -36,15 +46,18 @@ const ErrorBubble: React.FC<{ error: string }> = ({ error }) => (
 function ErrorScreen({ error }: { error: string }) {
   return (
     <div className="flex h-full w-full items-center justify-center">
-      <div className="flex w-full max-w-sm flex-col gap-4 p-4">
-        <p className="text-center text-2xl font-bold text-gray-600">
-          There was an error
-        </p>
-        <ErrorBubble error={error} />
-        <Button type="link" href="/dash">
-          Back to the dash
-        </Button>
-      </div>
+      {/* SidekickDB: a Solid Glass card, like the login screen. */}
+      <Card className="mx-4 w-full max-w-sm">
+        <CardContent className="flex flex-col gap-4">
+          <p className="text-muted-foreground text-center text-2xl font-bold">
+            There was an error
+          </p>
+          <ErrorBubble error={error} />
+          <Button type="link" href="/dash">
+            Back to the dash
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -52,12 +65,14 @@ function ErrorScreen({ error }: { error: string }) {
 function LoginScreen() {
   return (
     <div className="flex h-full w-full items-center justify-center">
-      <div className="flex w-full max-w-sm flex-col gap-4 p-4">
-        <ScreenHeading className="text-center">Log in</ScreenHeading>
-        <Content className="text-center">
-          <a href={`${config.apiURI}/dash/oauth/start`}>Log in with Google</a>
-        </Content>
-      </div>
+      <Card className="mx-4 w-full max-w-sm">
+        <CardContent className="flex flex-col gap-4">
+          <ScreenHeading className="text-center">Log in</ScreenHeading>
+          <Content className="text-center">
+            <a href={`${config.apiURI}/dash/oauth/start`}>Log in with Google</a>
+          </Content>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -97,7 +112,8 @@ export default function OAuthCallback() {
   const router = useRouter();
   const posthog = usePostHog();
 
-  const { darkMode } = useDarkMode();
+  const darkMode = useDarkModeSetting();
+  useDarkModeClass(darkMode);
   // SidekickDB: the OAuth pages wear the Solid Glass style, like the dashboard.
   useSidekickGlass();
 
@@ -171,7 +187,7 @@ export default function OAuthCallback() {
   }, [state]);
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden md:flex-row">
+    <div className="text-foreground flex h-screen w-full flex-col overflow-hidden md:flex-row">
       <Head>
         <title>SidekickDB - Log in with Google</title>
       </Head>

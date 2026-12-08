@@ -2,6 +2,9 @@ import { ReactNode, useState } from 'react';
 import { sendMagicCode, verifyMagicCode } from '../../lib/auth';
 import {
   Button,
+  Card,
+  CardContent,
+  CardHeader,
   Content,
   Divider,
   ScreenHeading,
@@ -50,7 +53,7 @@ function CodeStep(props: {
       <ScreenHeading>Enter your code</ScreenHeading>
       <Content>
         We sent an email to{' '}
-        <strong className="dark:text-white">{props.sentEmail}</strong>. Check
+        <strong className="text-foreground">{props.sentEmail}</strong>. Check
         your email, and paste the code you see.
       </Content>
       <TextInput
@@ -118,9 +121,7 @@ function EmailStep(props: {
       {props.emailOnly || !isDashboardGoogleOAuthEnabled() ? null : (
         <>
           <Divider>
-            <span className="mx-4 text-xs text-gray-900 dark:text-neutral-400">
-              OR
-            </span>
+            <span className="text-muted-foreground mx-4 text-xs">OR</span>
           </Divider>
           <Button
             variant="secondary"
@@ -227,13 +228,16 @@ export default function Auth(props: {
     }));
   };
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center p-4 dark:bg-neutral-900">
-      <div className="max-w-sm">
-        {/* SidekickDB: plain-text name instead of upstream's logo. */}
-        <span className="inline-flex items-center space-x-2">
-          <span className="font-mono text-sm">SidekickDB</span>
-        </span>
-        <div className="flex flex-col gap-4">
+    // SidekickDB: the login form is a Solid Glass card on the page's backdrop.
+    <div className="text-foreground flex min-h-[100dvh] items-center justify-center p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          {/* SidekickDB: plain-text name instead of upstream's logo. */}
+          <span className="inline-flex items-center space-x-2">
+            <span className="font-mono text-sm">SidekickDB</span>
+          </span>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
           {sentEmail ? (
             <CodeStep
               sentEmail={sentEmail}
@@ -259,8 +263,8 @@ export default function Auth(props: {
             />
           )}
           {props.info ?? null}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

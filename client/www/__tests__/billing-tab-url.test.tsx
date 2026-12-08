@@ -18,6 +18,12 @@ const state = vi.hoisted(() => ({
 vi.mock('react', async (importOriginal) => {
   const react = await importOriginal<typeof import('react')>();
   const useEffect = (effect: () => unknown) => {
+    // The sidebar's own effects (its keyboard shortcut, the phone-width
+    // check) need a browser window and write nothing to the URL.
+    const stack = new Error().stack ?? '';
+    if (/components\/(shadcn\/ui\/sidebar|hooks\/use-mobile)\./.test(stack)) {
+      return;
+    }
     state.effects.push(effect);
   };
   return { ...react, default: { ...react, useEffect }, useEffect };

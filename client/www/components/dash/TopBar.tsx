@@ -1,12 +1,7 @@
-import { PlusIcon } from '@heroicons/react/24/solid';
-import { Button } from '@/components/dash/ui';
+import { ExternalLinkIcon, MailIcon, PlusIcon } from 'lucide-react';
+import { buttonVariants } from '@/components/dash/ui';
 import { ProfilePanel } from './ProfilePanel';
 import Link from 'next/link';
-import {
-  ArrowTopRightOnSquareIcon,
-  EnvelopeIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
 import { useFetchedDash } from './MainDashLayout';
 import { DarkModeToggle } from './DarkModeToggle';
 import { useReadyRouter } from '../clientOnlyPage';
@@ -28,7 +23,8 @@ export const TopBar: React.FC<{}> = () => {
   const hasInvites = (dash.data.invites || []).length > 0;
 
   return (
-    <div className="relative flex flex-col gap-2 border-b border-b-gray-300 px-2 py-2 md:px-4 dark:border-b-neutral-700 dark:bg-neutral-800 dark:text-white">
+    // SidekickDB: a Solid Glass sidebar pane along the top.
+    <div className="bg-sidebar text-sidebar-foreground border-sidebar-border relative flex flex-col gap-2 border-b px-2 py-2 md:px-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-row items-center gap-2">
           <ProfilePanel />
@@ -38,24 +34,27 @@ export const TopBar: React.FC<{}> = () => {
           {hasInvites && (
             <Link className="ml-3" href={'/dash/user-settings?tab=invites'}>
               <div className="flex animate-bounce gap-2 text-sm">
-                <EnvelopeIcon width={14} />
+                <MailIcon className="size-3.5" />
                 Pending Invites ({(dash.data.invites || []).length})
               </div>
             </Link>
           )}
           <Link
             target="_blank"
-            className="flex items-center gap-1 text-sm opacity-50 hover:underline"
+            className="flex items-center gap-1 text-sm hover:underline"
             href={docsUrl}
           >
             Docs
-            <ArrowTopRightOnSquareIcon className="h-4 w-4" />
+            <ExternalLinkIcon className="size-4" />
           </Link>
           <DarkModeToggle />
-          <Link href={'/dash/new'}>
-            <Button size="mini" variant="primary">
-              <PlusIcon height={14} /> New app
-            </Button>
+          {/* SidekickDB: the link is the button, not a button inside a link. */}
+          <Link
+            href={'/dash/new'}
+            data-slot="button"
+            className={buttonVariants({ size: 'sm' })}
+          >
+            <PlusIcon /> New app
           </Link>
         </div>
       </div>
