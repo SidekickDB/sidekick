@@ -12,17 +12,19 @@ import {
 import {
   ArrowLeftIcon,
   PlusIcon,
-  TrashIcon,
-  ArrowUturnLeftIcon,
-  PencilSquareIcon,
-} from '@heroicons/react/24/solid';
+  SquarePenIcon,
+  Trash2Icon,
+  Undo2Icon,
+} from 'lucide-react';
 import { errorToast, successToast } from '@lib/components/toast';
-import { ActionForm, cn, Content, Divider } from '@lib/components/ui';
+import { ActionForm, cn } from '@lib/components/ui';
 // SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import {
   ActionButton,
   Button,
   Checkbox,
+  Content,
+  Divider,
   IconButton,
   InfoTip,
   Label,
@@ -167,8 +169,7 @@ export function EditNamespaceDialog({
       >
         <Content className="pb-2 text-sm">
           This will immediately rename the namespace. You'll need to{' '}
-          <strong className="dark:text-white">update your code</strong> to the
-          new name.
+          <strong>update your code</strong> to the new name.
         </Content>
         <TextInput
           disabled={isSystemCatalogNs}
@@ -198,9 +199,7 @@ export function EditNamespaceDialog({
           onClick={() => {
             setScreen({ kind: 'rename' });
           }}
-          icon={
-            <PencilSquareIcon className="h-4 w-4 opacity-50"></PencilSquareIcon>
-          }
+          icon={<SquarePenIcon className="opacity-50" />}
           label="Rename"
         ></IconButton>
 
@@ -216,7 +215,7 @@ export function EditNamespaceDialog({
           variant="secondary"
           onClick={() => setIsDeleting(true)}
         >
-          <TrashIcon className="inline" height="1rem" />
+          <Trash2Icon />
           Delete
         </Button>
       </div>
@@ -228,7 +227,7 @@ export function EditNamespaceDialog({
               <span className="py-0.5 font-bold">{attr.name}</span>
               {notes.notes[attr.id]?.message && (
                 <InfoTip>
-                  <div className="px-2 text-xs text-gray-500 dark:text-neutral-400">
+                  <div className="text-muted-foreground px-2 text-xs">
                     {notes.notes[attr.id].message}
                   </div>
                 </InfoTip>
@@ -261,7 +260,7 @@ export function EditNamespaceDialog({
           variant="secondary"
           onClick={() => setScreen({ kind: 'add-attr', attrKind: 'data' })}
         >
-          <PlusIcon className="inline" height="12px" />
+          <PlusIcon />
           New attribute
         </Button>
       </div>
@@ -319,8 +318,7 @@ function DeleteForm({
     <ActionForm className="min flex flex-col gap-4">
       <h5 className="flex items-center gap-2 text-lg font-bold">
         <ArrowLeftIcon
-          height="1rem"
-          className="cursor-pointer"
+          className="size-4 cursor-pointer"
           onClick={() => onClose()}
         />
         Delete {name}
@@ -443,7 +441,7 @@ function AddAttrForm({
   return (
     <ActionForm className="min flex flex-col gap-4">
       <h5 className="flex items-center gap-2 text-lg font-bold">
-        <ArrowLeftIcon className="h-4 w-4 cursor-pointer" onClick={onClose} />
+        <ArrowLeftIcon className="size-4 cursor-pointer" onClick={onClose} />
         Add an attribute
       </h5>
 
@@ -599,7 +597,7 @@ function AddAttrForm({
           submitLabel="Creating attribute..."
           errorMessage="Failed to create attribute"
           disabled={!canSubmit}
-          className="border-gray-500 disabled:opacity-20"
+          className="disabled:opacity-20"
           onClick={addAttr}
         />
         {linkValidation.shouldShowSelfLinkNameError ? (
@@ -650,8 +648,8 @@ function InvalidTriplesSample({
   return (
     <div>
       Here are the first few invalid entities we found:
-      <table className="dark:text-netural-500 mx-2 my-2 flex-1 text-left font-mono text-xs text-gray-500">
-        <thead className="bg-white text-gray-700 dark:bg-neutral-800 dark:text-white">
+      <table className="text-muted-foreground mx-2 my-2 flex-1 text-left font-mono text-xs">
+        <thead className="text-foreground">
           <tr>
             <th className="pr-2">id</th>
             <th className="max-w-fit pr-2">{attr.name}</th>
@@ -662,7 +660,7 @@ function InvalidTriplesSample({
           {indexingJob.invalid_triples_sample.slice(0, 3).map((t, i) => (
             <tr
               key={i}
-              className="cursor-pointer rounded-md px-2 whitespace-nowrap hover:bg-gray-200"
+              className="hover:bg-muted cursor-pointer rounded-md px-2 whitespace-nowrap"
               onClick={() => onClickSample(t)}
             >
               <td className="pr-2">
@@ -881,7 +879,7 @@ function RelationshipConfigurator({
             value={attrName}
             onChange={(n) => setAttrName(n)}
           />
-          <div className="rounded-xs py-0.5 text-xs text-gray-500 dark:text-neutral-400">
+          <div className="text-muted-foreground rounded-xs py-0.5 text-xs">
             {isFullLink ? (
               <>
                 <strong>
@@ -903,7 +901,7 @@ function RelationshipConfigurator({
             value={reverseAttrName}
             onChange={(n) => setReverseAttrName(n)}
           />
-          <div className="rounded-xs py-0.5 text-xs text-gray-500 dark:text-neutral-400">
+          <div className="text-muted-foreground rounded-xs py-0.5 text-xs">
             {isFullLink ? (
               <>
                 <strong>
@@ -934,11 +932,7 @@ function RelationshipConfigurator({
             constraints.attr.disabled ? constraints.attr.message : undefined
           }
         />
-        <div
-          className={
-            'text-xs wrap-break-word text-gray-500 dark:text-neutral-400'
-          }
-        >
+        <div className={'text-muted-foreground text-xs wrap-break-word'}>
           {isFullLink ? (
             relationshipDescriptions[relationship](
               namespaceName,
@@ -959,7 +953,7 @@ function RelationshipConfigurator({
           onChange={setIsCascade}
           title={constraints.attr.message}
           label={
-            <span className="dark:text-neutral-200">
+            <span>
               <div>
                 <strong>
                   Cascade Delete {reverseNamespaceName} → {namespaceName}
@@ -980,7 +974,7 @@ function RelationshipConfigurator({
           onChange={setIsCascadeReverse}
           title={constraints.attr.message}
           label={
-            <span className="dark:text-neutral-200">
+            <span>
               <div>
                 <strong>
                   Cascade Delete {namespaceName} → {reverseNamespaceName}
@@ -1219,10 +1213,7 @@ const EditCheckedDataTypeControl: BlobConstraintControlComponent<
       </div>
       <div className="flex items-center gap-2">
         <Select
-          className={cn(
-            pendingJob &&
-              'border-[#606AF4] ring-1 ring-[#606AF4] ring-inset focus:ring-[#606AF4]',
-          )}
+          className={cn(pendingJob && 'ring-link ring-1 ring-inset')}
           disabled={disabled || (runningJob && !jobIsCompleted(runningJob))}
           title={disabled ? disabledReason : undefined}
           value={value}
@@ -1256,12 +1247,11 @@ const EditCheckedDataTypeControl: BlobConstraintControlComponent<
           ]}
         />
         {pendingJob && notRunning && (
-          <ArrowUturnLeftIcon
+          <Undo2Icon
             onClick={() => {
               setValue(attr.checkedDataType || 'any');
             }}
-            height="1.2rem"
-            className="cursor-pointer pr-2 text-[#606AF4]"
+            className="text-link mr-2 size-[1.2rem] shrink-0 cursor-pointer"
           />
         )}
       </div>
@@ -1302,7 +1292,7 @@ const EditRequiredControl: BlobConstraintControlComponent<boolean> = ({
                 disabled || (runningJob && !jobIsCompleted(runningJob))
                   ? 'cursor-default'
                   : 'cursor-pointer',
-                pendingJob && 'text-[#606AF4]',
+                pendingJob && 'text-link',
               )}
             >
               <strong>Require this attribute</strong> so all entities will be
@@ -1311,12 +1301,11 @@ const EditRequiredControl: BlobConstraintControlComponent<boolean> = ({
           }
         />
         {pendingJob && (
-          <ArrowUturnLeftIcon
+          <Undo2Icon
             onClick={() => {
               setValue(!value);
             }}
-            height="1.2rem"
-            className="cursor-pointer pr-2 text-[#606AF4]"
+            className="text-link mr-2 size-[1.2rem] shrink-0 cursor-pointer"
           />
         )}
       </div>
@@ -1357,7 +1346,7 @@ const EditIndexedControl: BlobConstraintControlComponent<boolean> = ({
                 disabled || (runningJob && !jobIsCompleted(runningJob))
                   ? 'cursor-default'
                   : 'cursor-pointer',
-                pendingJob && 'text-[#606AF4]',
+                pendingJob && 'text-link',
               )}
             >
               <strong>Index this attribute</strong> to improve lookup
@@ -1366,12 +1355,11 @@ const EditIndexedControl: BlobConstraintControlComponent<boolean> = ({
           }
         />
         {pendingJob && (
-          <ArrowUturnLeftIcon
+          <Undo2Icon
             onClick={() => {
               setValue(!value);
             }}
-            height="1.2rem"
-            className="cursor-pointer pr-2 text-[#606AF4]"
+            className="text-link mr-2 size-[1.2rem] shrink-0 cursor-pointer"
           />
         )}
       </div>
@@ -1412,7 +1400,7 @@ const EditUniqueControl: BlobConstraintControlComponent<boolean> = ({
                 disabled || (runningJob && !jobIsCompleted(runningJob))
                   ? 'cursor-default'
                   : 'cursor-pointer',
-                pendingJob && 'text-[#606AF4]',
+                pendingJob && 'text-link',
               )}
             >
               <strong>Enforce uniqueness</strong> so no two entities can have
@@ -1421,12 +1409,11 @@ const EditUniqueControl: BlobConstraintControlComponent<boolean> = ({
           }
         />
         {pendingJob && (
-          <ArrowUturnLeftIcon
+          <Undo2Icon
             onClick={() => {
               setValue(!value);
             }}
-            height="1.2rem"
-            className="cursor-pointer pr-2 text-[#606AF4]"
+            className="text-link mr-2 size-[1.2rem] shrink-0 cursor-pointer"
           />
         )}
       </div>
@@ -1680,7 +1667,7 @@ function EditAttrForm({
     <div className="flex flex-col gap-4">
       <div className="mr-8 flex gap-4">
         <div className="flex items-center gap-2">
-          <ArrowLeftIcon className="h-4 w-4 cursor-pointer" onClick={onClose} />
+          <ArrowLeftIcon className="size-4 cursor-pointer" onClick={onClose} />
           <h5 className="flex items-center text-lg font-bold">
             Edit {attr.namespace}.{attr.name}
           </h5>
@@ -1693,7 +1680,7 @@ function EditAttrForm({
           size="mini"
           onClick={() => setScreen({ type: 'delete' })}
         >
-          <TrashIcon className="inline" height="1rem" />
+          <Trash2Icon />
           Delete
         </Button>
       </div>
@@ -1712,8 +1699,7 @@ function EditAttrForm({
             <h6 className="text-md font-bold">Rename</h6>
             <Content className="text-sm">
               This will immediately rename the attribute. You'll need to{' '}
-              <strong className="dark:text-white">update your code</strong> to
-              the new name.
+              <strong>update your code</strong> to the new name.
             </Content>
             <TextInput
               disabled={constraints.attr.disabled}

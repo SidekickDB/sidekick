@@ -1,9 +1,15 @@
 import React from 'react';
 // SidekickDB: controls from ./controls (Base UI shadcn/ui components).
-import { Divider } from '@lib/components/ui';
-import { Button, Checkbox, Dialog, IconButton, Switch } from './controls';
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  Divider,
+  IconButton,
+  Switch,
+} from './controls';
 import { useColumnVisibility } from '@lib/hooks/useColumnVisibility';
-import { Cog6ToothIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { SettingsIcon, XIcon } from 'lucide-react';
 import { useState } from 'react';
 
 interface ViewSettingsProps {
@@ -21,7 +27,7 @@ export const ViewSettings = ({
   return (
     <>
       <IconButton
-        icon={<Cog6ToothIcon width={16} />}
+        icon={<SettingsIcon />}
         label="View Settings"
         onClick={() => setDialogOpen(true)}
       />
@@ -39,7 +45,7 @@ export const ViewSettings = ({
             aria-label="Close"
             onClick={() => setDialogOpen(false)}
           >
-            <XMarkIcon className="h-4 w-4 cursor-pointer" />
+            <XIcon />
           </Button>
         </div>
 
@@ -71,7 +77,7 @@ export const ViewSettings = ({
             checked={localDates}
           ></Switch>
         </div>
-        <div className="text-xs opacity-40">
+        <div className="text-muted-foreground text-xs">
           Copy to clipboard will still use the original value.
         </div>
       </Dialog>

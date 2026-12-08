@@ -1,7 +1,13 @@
 import React from 'react';
 // SidekickDB: controls from ./controls (Base UI shadcn/ui components).
-import { cn, Fence } from '@lib/components/ui';
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from './controls';
+import { cn } from '@lib/components/ui';
+import {
+  Button,
+  Fence,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from './controls';
 import {
   Cell,
   flexRender,
@@ -16,14 +22,14 @@ import clsx from 'clsx';
 import { CSSProperties, useEffect, useState } from 'react';
 import {
   ArrowDownIcon,
-  ArrowsUpDownIcon,
+  ArrowUpDownIcon,
   ArrowUpIcon,
-  PencilSquareIcon,
-} from '@heroicons/react/24/outline';
+  SquarePenIcon,
+} from 'lucide-react';
 import { useIsOverflow } from '@lib/hooks/useIsOverflow';
 import { isObject } from 'lodash';
 import copy from 'copy-to-clipboard';
-import { useExplorerDialog, useExplorerProps, useExplorerState } from '.';
+import { useExplorerDialog, useExplorerState } from '.';
 import { TableColMeta } from './inner-explorer';
 import { formatVal } from './format-value';
 
@@ -155,12 +161,12 @@ export const TableHeader = ({
                 >
                   {isCurrentSort ? (
                     currentSortAsc ? (
-                      <ArrowUpIcon strokeWidth={3} width={10} />
+                      <ArrowUpIcon strokeWidth={3} size={10} />
                     ) : (
-                      <ArrowDownIcon strokeWidth={3} width={10} />
+                      <ArrowDownIcon strokeWidth={3} size={10} />
                     )
                   ) : (
-                    <ArrowsUpDownIcon strokeWidth={3} width={10} />
+                    <ArrowUpDownIcon strokeWidth={3} size={10} />
                   )}
                 </span>
               </Button>
@@ -199,7 +205,7 @@ export const TableHeader = ({
               }}
             >
               {headerGroup.headers.length - 1 !== index && (
-                <div className="h-full w-0.5 bg-neutral-200 dark:bg-neutral-700"></div>
+                <div className="bg-border h-full w-0.5"></div>
               )}
             </div>
           </div>
@@ -342,7 +348,7 @@ export const TableCell = ({ cell }: { cell: Cell<any, unknown> }) => {
             });
           }}
         >
-          <PencilSquareIcon className="h-4 w-4 text-neutral-500 dark:text-neutral-400" />
+          <SquarePenIcon className="text-muted-foreground" />
         </Button>
       ) : null}
     </div>
@@ -399,16 +405,9 @@ function isCopyableCellValue(
 
 function Val({ data, pretty }: { data: any; pretty?: boolean }) {
   const sanitized = formatVal(data, pretty);
-  const explorerProps = useExplorerProps();
 
   if (pretty && isObject(data)) {
-    return (
-      <Fence
-        darkMode={explorerProps.darkMode}
-        code={sanitized}
-        language="json"
-      />
-    );
+    return <Fence code={sanitized} language="json" />;
   }
 
   return <>{sanitized}</>;
