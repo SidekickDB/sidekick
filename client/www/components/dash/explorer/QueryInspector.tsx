@@ -1,10 +1,15 @@
 import JsonParser from 'json5';
 import { useEffect, useMemo, useState } from 'react';
-import * as Tooltip from '@radix-ui/react-tooltip';
-import { StarIcon, TrashIcon } from '@heroicons/react/24/outline';
-import { ArrowRightIcon } from '@heroicons/react/24/solid';
+import { ArrowRightIcon, StarIcon, Trash2Icon } from 'lucide-react';
 
-import { Button, CodeEditor, cn } from '@/components/dash/ui';
+import {
+  Button,
+  CodeEditor,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  cn,
+} from '@/components/dash/ui';
 import { errorToast } from '@/lib/toast';
 import { init, SidekickReactWebDatabase } from '@sidekickdb/react';
 import { DBAttr, SchemaNamespace } from '@/lib/types';
@@ -210,10 +215,10 @@ export function QueryInspector({
 
   return (
     <div className={cn('flex flex-1', className)}>
-      <div className="flex max-w-lg flex-1 flex-col dark:bg-neutral-800">
+      <div className="bg-card flex max-w-lg flex-1 flex-col">
         <h2 className="mt-4 mb-1 px-3 text-sm font-semibold">SideQL query</h2>
 
-        <div className="relative h-64 overflow-hidden rounded-sm border-y dark:border-y-neutral-800">
+        <div className="relative h-64 overflow-hidden rounded-sm border-y">
           <CodeEditor
             darkMode={darkMode}
             language="json"
@@ -267,29 +272,26 @@ export function QueryInspector({
                 return (
                   <div
                     key={item.ts}
-                    className="group mb-1 flex items-center justify-between gap-2 text-gray-700 dark:text-neutral-200"
+                    className="group text-foreground mb-1 flex items-center justify-between gap-2"
                   >
-                    <Tooltip.Provider>
-                      <Tooltip.Root delayDuration={200}>
-                        <Tooltip.Trigger asChild>
-                          <div className="truncate font-mono text-xs">
-                            {item.query}
-                          </div>
-                        </Tooltip.Trigger>
-                        <Tooltip.Portal>
-                          <Tooltip.Content
-                            className="animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 overflow-hidden rounded-md border bg-white px-3 py-1 text-sm text-gray-900 shadow-md dark:border-neutral-800"
-                            side="top"
-                            align="start"
-                            sideOffset={8}
-                          >
-                            <pre>
-                              <code className="text-xs">{item.query}</code>
-                            </pre>
-                          </Tooltip.Content>
-                        </Tooltip.Portal>
-                      </Tooltip.Root>
-                    </Tooltip.Provider>
+                    <Tooltip>
+                      <TooltipTrigger
+                        delay={200}
+                        render={<div className="truncate font-mono text-xs" />}
+                      >
+                        {item.query}
+                      </TooltipTrigger>
+                      <TooltipContent
+                        side="top"
+                        align="start"
+                        sideOffset={8}
+                        className="max-w-none"
+                      >
+                        <pre>
+                          <code className="text-xs">{item.query}</code>
+                        </pre>
+                      </TooltipContent>
+                    </Tooltip>
                     <div className="flex items-center gap-1">
                       <Button
                         className="px-1 opacity-0 transition-opacity group-hover:opacity-100"
@@ -297,7 +299,7 @@ export function QueryInspector({
                         size="mini"
                         onClick={() => handleRemoveFromSaved(item.ts)}
                       >
-                        <TrashIcon className="h-4 w-4" />
+                        <Trash2Icon className="h-4 w-4" />
                       </Button>
                       <Button
                         className="px-1 opacity-0 transition-opacity group-hover:opacity-100"
@@ -312,12 +314,14 @@ export function QueryInspector({
                 );
               })
             ) : (
-              <div className="py-1 text-gray-400">Nothing here yet!</div>
+              <div className="text-muted-foreground py-1">
+                Nothing here yet!
+              </div>
             )}
           </div>
         </div>
 
-        <div className="mt-4 border-t py-4 dark:border-t-neutral-700">
+        <div className="mt-4 border-t py-4">
           <h2 className="mb-1 px-3 text-sm font-semibold">Query history</h2>
 
           <div className="px-3 text-sm">
@@ -326,29 +330,26 @@ export function QueryInspector({
                 return (
                   <div
                     key={item.ts}
-                    className="group mb-1 flex items-center justify-between gap-2 text-gray-700 dark:text-neutral-300"
+                    className="group text-foreground mb-1 flex items-center justify-between gap-2"
                   >
-                    <Tooltip.Provider>
-                      <Tooltip.Root delayDuration={200}>
-                        <Tooltip.Trigger asChild>
-                          <div className="truncate font-mono text-xs">
-                            {item.query}
-                          </div>
-                        </Tooltip.Trigger>
-                        <Tooltip.Portal>
-                          <Tooltip.Content
-                            className="animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 overflow-hidden rounded-md border bg-white px-3 py-1 text-sm text-gray-900 shadow-md"
-                            side="top"
-                            align="start"
-                            sideOffset={8}
-                          >
-                            <pre>
-                              <code className="text-xs">{item.query}</code>
-                            </pre>
-                          </Tooltip.Content>
-                        </Tooltip.Portal>
-                      </Tooltip.Root>
-                    </Tooltip.Provider>
+                    <Tooltip>
+                      <TooltipTrigger
+                        delay={200}
+                        render={<div className="truncate font-mono text-xs" />}
+                      >
+                        {item.query}
+                      </TooltipTrigger>
+                      <TooltipContent
+                        side="top"
+                        align="start"
+                        sideOffset={8}
+                        className="max-w-none"
+                      >
+                        <pre>
+                          <code className="text-xs">{item.query}</code>
+                        </pre>
+                      </TooltipContent>
+                    </Tooltip>
                     <div className="flex items-center gap-1">
                       <Button
                         className="px-1 opacity-0 transition-opacity group-hover:opacity-100"
@@ -356,7 +357,7 @@ export function QueryInspector({
                         size="mini"
                         onClick={() => handleRemoveFromHistory(item.ts)}
                       >
-                        <TrashIcon className="h-4 w-4" />
+                        <Trash2Icon className="h-4 w-4" />
                       </Button>
                       <Button
                         className="px-1 opacity-0 transition-opacity group-hover:opacity-100"
@@ -371,14 +372,16 @@ export function QueryInspector({
                 );
               })
             ) : (
-              <div className="py-1 text-gray-400">Nothing here yet!</div>
+              <div className="text-muted-foreground py-1">
+                Nothing here yet!
+              </div>
             )}
           </div>
         </div>
       </div>
-      <div className="flex max-h-full flex-1 flex-col overflow-scroll border-l dark:border-l-neutral-700 dark:bg-neutral-800">
+      <div className="bg-card flex max-h-full flex-1 flex-col overflow-scroll border-l">
         <h2 className="mt-4 mb-1 px-3 text-sm font-semibold">Query results</h2>
-        <div className="flex-1 overflow-hidden rounded-sm border-y dark:border-y-neutral-700">
+        <div className="flex-1 overflow-hidden rounded-sm border-y">
           <CodeEditor
             darkMode={darkMode}
             loading={isLoading}

@@ -1,6 +1,5 @@
-// SidekickDB: the dark mode hook, apart from the toggle button, so that
-// pages/_app.tsx (through components/dash/BackupDownloadDialog.tsx) does not
-// pull the dashboard's controls into every page.
+// SidekickDB: the dark mode hook, apart from the toggle button, so that a
+// module can read the setting without importing the dashboard's controls.
 import { atom, useAtom } from 'jotai';
 import { useRouter } from 'next/router';
 import { useEffect } from 'react';
