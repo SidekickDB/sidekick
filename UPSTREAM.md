@@ -3420,9 +3420,11 @@ config. The package ships no fonts (an `@font-face` in a shadow root is
 ignored); Solid Glass names Geist and falls back to system fonts.
 
 - `./NOTICE`: the Solid Glass and shadcn/ui entries also name the package's
-  copies, which the release puts in the `@sidekickdb/components` tarball, and
-  their licence files in its `dist/`; an entry names prism-react-renderer and
+  copies in the repository and, compiled, in the `@sidekickdb/components`
+  tarball, with their licence files in its `dist/`; an entry names prism-react-renderer and
   Prism, which the package bundles into `dist/vendor/prism-react-renderer/`.
+- `client/packages/components/README.md`: Tailwind users are told to scan
+  `dist/**/*.{js,cjs}` instead of `src/`, which the tarball no longer has.
 - `client/packages/components/package.json`: `@base-ui/react`, `cn` and
   `class-variance-authority` added, `@radix-ui/react-collapsible` and `motion`
   removed (nothing imports them), `shadcn` 4.24.1 and `tw-animate-css` in
