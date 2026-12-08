@@ -203,7 +203,8 @@ export function Perms({
         >
           <SelectValue>{selectedTriggerLabel}</SelectValue>
         </SelectTrigger>
-        <SelectContent>
+        {/* SidekickDB: as wide as its longest item, not only the trigger. */}
+        <SelectContent className="w-auto max-w-(--available-width) min-w-(--anchor-width)">
           <SelectItem value="current">latest</SelectItem>
           <SelectSeparator />
           <SelectGroup>
@@ -242,7 +243,7 @@ export function Perms({
       >
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="w-auto max-w-(--available-width) min-w-(--anchor-width)">
         <SelectItem value="previous">compare v{previousVersionNum}</SelectItem>
         <SelectItem value="current">
           compare v{latestVersionNum} (latest)

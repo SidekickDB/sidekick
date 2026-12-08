@@ -3119,7 +3119,10 @@ sources and the Geist fonts.
   with suggestions, opened on focus, filtered by the query) with parts styled
   in the file, instead of the Headless UI `Combobox`. The JSON viewer's
   background is transparent over `bg-background`. The editors keep Monaco's
-  `vs`/`vs-dark` themes, chosen by the dashboard's dark mode as before.
+  `vs`/`vs-dark` themes, chosen by the dashboard's dark mode as before. The
+  permissions screen's two version selects open as wide as their longest
+  item (`w-auto`, at least the trigger's width) instead of the trigger's
+  width, which cut the dated items off.
 - `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the copy
   buttons call `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
 - `client/www/components/dash/ProfilePanel.tsx`: the two tooltip triggers
