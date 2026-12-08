@@ -57,10 +57,9 @@ function asDashboardFile(text: string) {
     .replace(/from '\.\/([a-z-]+)'/g, "from '@/components/shadcn/ui/$1'");
 }
 
-// Components the dashboard does not have yet (combobox, input-group, toggle,
-// toggle-group) are copies of the shadcn/ui registry's base-nova files,
-// formatted, with the same changes as the others. Each is compared once the
-// dashboard has it too.
+// Every component is compared with the dashboard's copy when the dashboard
+// has one; one the dashboard does not have is a copy of the shadcn/ui
+// registry's base-nova file, formatted, with the same changes as the others.
 test('the components are the dashboard copies, plus the portal container', () => {
   let compared = 0;
   const files = fs.readdirSync(ours).filter((f) => f.endsWith('.tsx'));

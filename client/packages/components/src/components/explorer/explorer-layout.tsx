@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useExplorerDialog, useExplorerProps } from '.';
 import { SchemaNamespace } from '@lib/types';
-import { Button, cn, Dialog, ToggleCollection } from '../ui';
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
+import { cn } from '../ui';
+import { Button, Dialog, ToggleCollection } from './controls';
 import {
   RecentlyDeletedNamespaces,
   useRecentlyDeletedNamespaces,
@@ -179,15 +181,17 @@ export const ExplorerLayout = ({
         )}
       </div>
       <div className="flex flex-col gap-2 border-r border-gray-300 bg-neutral-100 p-1 md:hidden dark:border-neutral-700 dark:bg-neutral-800">
-        <button
-          className="flex cursor-pointer items-center gap-1 rounded-sm px-1 py-0.5 select-none hover:bg-neutral-300 dark:hover:bg-neutral-700"
+        <Button
+          variant="subtle"
+          size="icon-sm"
+          aria-label="Namespaces"
           onClick={(e) => {
             e.stopPropagation();
             setIsNsOpen(true);
           }}
         >
           <Bars3Icon height="1rem" className="dark:text-white" />
-        </button>
+        </Button>
       </div>
 
       {props.explorerState && <InnerExplorer namespaces={namespaces} db={db} />}

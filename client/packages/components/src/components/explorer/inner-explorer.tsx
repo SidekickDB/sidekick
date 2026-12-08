@@ -51,23 +51,22 @@ import { useExplorerDialog, useExplorerProps, useExplorerState } from '.';
 import { SearchInput } from './search-input';
 
 import { errorToast, successToast } from '@lib/components/toast';
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
+import { ActionForm, cn, Content, Fence } from '@lib/components/ui';
 import {
   ActionButton,
-  ActionForm,
   Button,
   Checkbox,
-  cn,
-  Content,
   Dialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Fence,
   IconButton,
+  Input,
   Select,
-} from '@lib/components/ui';
+} from './controls';
 import {
   SearchFilter,
   resolveFilters,
@@ -409,7 +408,7 @@ export const InnerExplorer: React.FC<{
       header: ({ table }) => {
         return (
           <Checkbox
-            className="relative z-10 text-[#2563EB] dark:checked:border-[#2563EB] dark:checked:bg-[#2563EB]"
+            className="relative z-10 text-[#2563EB]"
             style={{
               pointerEvents: 'auto',
             }}
@@ -433,20 +432,19 @@ export const InnerExplorer: React.FC<{
         return (
           <div className="flex h-full w-full items-center gap-2">
             <Checkbox
-              className="relative z-10 text-[#2563EB] dark:checked:border-[#2563EB] dark:checked:bg-[#2563EB]"
+              className="relative z-10 text-[#2563EB]"
               checked={row.getIsSelected()}
-              onChange={(_, e) => {
-                const isShiftPressed = e.nativeEvent
-                  ? (e.nativeEvent as MouseEvent).shiftKey
-                  : false;
+              // SidekickDB: the stock checkbox passes the native event.
+              onChange={(checked, e) => {
+                const isShiftPressed = (e as MouseEvent).shiftKey ?? false;
 
                 if (isShiftPressed && lastSelectedIdRef.current) {
-                  handleRangeSelection(row.id as string, e.target.checked);
+                  handleRangeSelection(row.id as string, checked);
                 } else {
                   // Regular single click selection
                   setCheckedIds((prev) => {
                     const newCheckedIds = { ...prev };
-                    if (e.target.checked) {
+                    if (checked) {
                       newCheckedIds[row.id] = true;
                     } else {
                       delete newCheckedIds[row.id];
@@ -459,14 +457,16 @@ export const InnerExplorer: React.FC<{
               }}
             />
             {readOnlyNs ? null : (
-              <button
-                type="button"
+              <Button
+                variant="subtle"
+                size="icon-xs"
                 title="Edit row"
-                className="rounded-xs p-0.5 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                aria-label="Edit row"
+                className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
                 onClick={() => setDialog({ type: 'edit-row', rowId: row.id })}
               >
                 <PencilSquareIcon className="h-4 w-4 text-neutral-500 dark:text-neutral-400" />
-              </button>
+              </Button>
             )}
           </div>
         );
@@ -872,7 +872,7 @@ export const InnerExplorer: React.FC<{
               label={`Delete ${rowText}`}
               submitLabel={`Deleting ${rowText}...`}
               errorMessage={`Failed to delete ${rowText}`}
-              className="border-red-500 text-red-500"
+              variant="destructive"
               title={
                 readOnlyNs
                   ? `The ${selectedNamespace?.name} namespace is read-only.`
@@ -1067,10 +1067,10 @@ export const InnerExplorer: React.FC<{
           <div className="flex gap-2 px-2 py-2">
             <div className="flex w-full gap-2">
               <div className="flex shrink-0 gap-2">
-                <input
+                <Input
                   ref={fileInputRef}
                   type="file"
-                  className="flex cursor-pointer rounded-sm border border-neutral-200 bg-transparent px-1 pt-1.5 text-sm shadow-xs transition-colors file:rounded-xs file:border-none file:border-neutral-200 file:bg-transparent file:p-2 file:pt-1 file:text-sm file:font-medium file:shadow-none placeholder:text-neutral-500 focus-visible:ring-1 focus-visible:ring-neutral-950 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:file:border-neutral-700 dark:file:text-white dark:placeholder:text-neutral-400 dark:focus-visible:ring-neutral-400"
+                  className="h-9 w-auto cursor-pointer"
                   onChange={(e: React.ChangeEvent<any>) => {
                     const files = e.target.files;
                     setSelectedFiles(files);
@@ -1094,12 +1094,12 @@ export const InnerExplorer: React.FC<{
                 <span className="absolute inset-y-0 left-0 flex items-center rounded-l bg-neutral-100 px-3 text-sm text-neutral-500 dark:bg-neutral-700 dark:text-neutral-400">
                   File Path:
                 </span>
-                <input
+                <Input
                   type="text"
                   placeholder="Enter a custom path (optional)"
                   value={customPath}
                   onChange={(e) => setCustomPath(e.target.value)}
-                  className="h-9 w-full rounded-sm border-0 bg-transparent py-1 pr-3 pl-24 text-sm ring-0 placeholder:text-neutral-500 focus:outline-none dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400"
+                  className="h-9 rounded-sm border-0 pl-24 focus-visible:ring-0"
                 />
               </div>
             </div>
@@ -1161,8 +1161,10 @@ export const InnerExplorer: React.FC<{
                 </>
               ))}
           </div>
-          <button
-            className="flex items-center justify-center"
+          <Button
+            variant="subtle"
+            size="icon-xs"
+            aria-label="Previous page"
             disabled={currentPage <= 1}
             onClick={() => {
               setOffsets({
@@ -1181,7 +1183,7 @@ export const InnerExplorer: React.FC<{
               })}
               height="1rem"
             />
-          </button>
+          </Button>
           <div className="flex items-center space-x-1 overflow-hidden">
             {[...new Array(numPages)].map((_, i) => {
               const page = i + 1;
@@ -1199,10 +1201,13 @@ export const InnerExplorer: React.FC<{
                 return null;
               }
               return (
-                <button
+                <Button
                   key={page}
+                  variant="subtle"
+                  size="nano"
+                  aria-current={page === currentPage ? 'page' : undefined}
                   className={cn(
-                    'rounded-md px-3 py-1 text-neutral-600 dark:text-neutral-300',
+                    'px-3 text-neutral-600 disabled:opacity-100 dark:text-neutral-300',
                     page === currentPage
                       ? 'bg-neutral-200 dark:bg-neutral-700'
                       : 'hover:bg-neutral-100 dark:hover:bg-neutral-800',
@@ -1220,12 +1225,14 @@ export const InnerExplorer: React.FC<{
                   disabled={page === currentPage}
                 >
                   {page}
-                </button>
+                </Button>
               );
             })}
           </div>
-          <button
-            className="flex items-center justify-center"
+          <Button
+            variant="subtle"
+            size="icon-xs"
+            aria-label="Next page"
             disabled={currentPage >= numPages}
             onClick={() => {
               setOffsets({
@@ -1244,30 +1251,24 @@ export const InnerExplorer: React.FC<{
               })}
               height="1rem"
             />
-          </button>
+          </Button>
           {numItemsSelected > 0 && (
             <div className="flex items-center gap-2 pl-4">
               <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-                <DropdownMenuTrigger>
-                  <Button
-                    onClick={() => {
-                      setDropdownOpen(true);
-                    }}
-                    variant="secondary"
-                  >
-                    <ArrowUpOnSquareIcon width={14} />
-                    Export ({numItemsSelected})
-                  </Button>
+                {/* SidekickDB: Base UI menu; items close the menu themselves. */}
+                <DropdownMenuTrigger render={<Button variant="secondary" />}>
+                  <ArrowUpOnSquareIcon width={14} />
+                  Export ({numItemsSelected})
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-                  className="z-100"
+                  className="w-auto min-w-48"
                   align="end"
                   side="bottom"
                   sideOffset={5}
                 >
                   <DropdownMenuItem
-                    onSelect={(e) => {
-                      e.preventDefault();
+                    closeOnClick={false}
+                    onClick={() => {
                       const selectedRows = getSelectedRows(
                         allItems,
                         checkedIds,
@@ -1286,8 +1287,8 @@ export const InnerExplorer: React.FC<{
                     {isShiftPressed ? 'Download as CSV' : 'Copy as CSV'}
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onSelect={(e) => {
-                      e.preventDefault();
+                    closeOnClick={false}
+                    onClick={() => {
                       const selectedRows = getSelectedRows(
                         allItems,
                         checkedIds,
@@ -1308,8 +1309,8 @@ export const InnerExplorer: React.FC<{
                       : 'Copy as Markdown'}
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onSelect={(e) => {
-                      e.preventDefault();
+                    closeOnClick={false}
+                    onClick={() => {
                       const selectedRows = getSelectedRows(
                         allItems,
                         checkedIds,
