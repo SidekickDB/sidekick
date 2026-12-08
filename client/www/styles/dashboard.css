@@ -60,16 +60,20 @@ body {
 }
 
 /* An item drawn as a link or a button. Solid Glass's rule for the outline
-   and muted items sets their fill and shadow over the stock item's hover
-   and focus ring: the hover is a tint laid over the pane, and the ring is
-   drawn again with the pane's line of light. */
+   and muted items sets their fill and shadow over the stock item's hover and
+   focus ring: the hover is a tint laid over the pane, and the focus ring is
+   drawn inside the item (rows in a card are clipped at its edge), beside the
+   pane's line of light. */
+:is(a, button)[data-slot='item']:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus-line);
+}
 :is(a, button)[data-slot='item']:is(
     [data-variant='outline'],
     [data-variant='muted']
   ):focus-visible {
   box-shadow:
     inset 0 1px 0 var(--glass-inner),
-    var(--tw-ring-shadow, 0 0 #0000);
+    inset 0 0 0 2px var(--focus-line);
 }
 @media (hover: hover) {
   :is(a, button)[data-slot='item']:is(
@@ -81,4 +85,17 @@ body {
   :is(a, button)[data-slot='item'][data-variant='default']:hover {
     background-color: var(--hover);
   }
+}
+
+/* A menu row or a list option that has the keyboard's focus: Solid Glass's
+   one state (a faint tint) is the only mark, under 3:1, so the row also
+   gets the ring, inside it. */
+:is(
+    [role='menu'] [role^='menuitem'],
+    [role='option']
+  )[data-highlighted]:focus-visible {
+  box-shadow:
+    inset 0 1px 0 var(--glass-state-rim),
+    0 0 0 1px var(--glass-state-edge),
+    inset 0 0 0 2px var(--focus-line);
 }
