@@ -1086,7 +1086,7 @@ export function Sandbox({
                         <p className="bg-background rounded-sm border border-amber-200 px-1 py-1 dark:border-amber-600">
                           <Badge
                             variant="outline"
-                            className="font-bold text-amber-700 dark:text-amber-400"
+                            className="font-bold text-amber-800 dark:text-amber-400"
                           >
                             Dry run
                           </Badge>{' '}
