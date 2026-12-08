@@ -2977,15 +2977,18 @@ background, which Solid Glass's rule for the default badge would cover);
 also exports the stock tooltip, menu, popover, collapsible, combobox, tabs,
 card, table, item, separator, sidebar and input group parts and
 `buttonVariants` under their own names, and re-exports the rest
-from `@/components/ui` until it moves. The Radix tooltips and menus, whose
-props differ from the stock ones (`asChild`, `onSelect`, `delayDuration`),
-stay in `components/dash/ui/legacy.ts` for the files whose call sites still
-use them, until each screen moves to the stock parts. `pages/_app.tsx` mounts
-`components/dash/BackupDownloadDialog.tsx` on every page, where
-`dashboard.css` is not loaded, so that dialog keeps the old controls and
+from `@/components/ui` until it moves. The Radix tooltips and menus whose
+props differ from the stock ones (`asChild`, `onSelect`, `delayDuration`)
+are still re-exported from `components/dash/ui/legacy.ts`, but no dashboard
+file imports them any more: every screen uses the stock parts (only
+`client/www/__tests__/dash-ui.test.tsx` imports its focus helper).
+`pages/_app.tsx` is
+part of every Pages Router page, where `dashboard.css` is not loaded, so
 nothing it imports may reach the module
 (`client/www/__tests__/sidekick-glass.test.ts` checks this); the module must
-not import `dashboard.css` either. The rest of the dashboard's own markup
+not import `dashboard.css` either. That is why the backup download's dialog,
+which upstream mounts from `_app.tsx` on every page, is mounted by
+`MainDashLayout` on the dashboard only. The rest of the dashboard's own markup
 moves to the shadcn/ui components screen by screen, and until then
 `client/www/styles/sidekick-glass.css` maps its greys onto Solid Glass's.
 
@@ -3077,8 +3080,7 @@ sources and the Geist fonts.
 - `client/www/components/dash/`, `components/admin/`, `pages/dash/`,
   `pages/_devtool/` and `pages/platform/`: every file that imported
   `@/components/ui` (or `../ui`) imports `@/components/dash/ui` instead, a
-  one-line change made by a codemod, except
-  `components/dash/BackupDownloadDialog.tsx`.
+  one-line change made by a codemod.
 - `client/www/components/dash/Auth.tsx`, `DarkModeToggle.tsx`,
   `MainDashLayout.tsx`, `ProfilePanel.tsx`, `TopBar.tsx` and `shared.tsx`
   (under `client/www/components/dash/`), `client/www/pages/dash/index.tsx`
@@ -3125,14 +3127,31 @@ sources and the Geist fonts.
   `client/www/components/dash/DarkModeToggle.tsx`: `useDarkMode` and
   `getDefaultDarkMode` move to `components/dash/darkMode.ts` (SidekickDB's
   own), which imports no control; `DarkModeToggle.tsx` re-exports them and
-  the dialog imports the hook from there, so `_app.tsx` does not bundle the
-  dashboard's controls into every Pages Router page.
-- `client/www/components/dash/Backups.tsx` and
-  `client/www/components/dash/Webhooks.tsx`: their tooltips and
-  menus (Radix, from `@/components/ui` or `@/components/DropdownMenu`) are
-  imported from `@/components/dash/ui/legacy` instead, a change to the import
-  lines only. Webhooks takes the components package's menu under its `Ui`
-  names, Backups the one in `components/DropdownMenu.tsx`.
+  the dialog imports the hook from there, so a module can read the setting
+  without importing the dashboard's controls.
+- `client/www/components/dash/BackupDownloadDialog.tsx`,
+  `client/www/components/dash/MainDashLayout.tsx` and
+  `client/www/pages/_app.tsx`: the backup download is kept in the dialog's
+  module (a small store read with `useSyncExternalStore`) instead of in
+  `BackupDownloadProvider`, which `_app.tsx` no longer mounts.
+  `MainDashLayout` mounts `BackupDownloadDialog` (the dialog, and the pill
+  while it is minimized), also next to its sign-in screen, so they show on
+  dashboard pages only, where their stylesheet is loaded. Each dashboard page mounts its own layout; the
+  download survives that remount, and any other client-side route change, as
+  it did at the app root. The dialog uses the module's `Button` and `Dialog`,
+  the pill is a stock `Card`, the icons are lucide's, and the greys are
+  token classes (`text-muted-foreground`). The reds stay Tailwind's here and
+  on the screens below: `text-destructive` on Solid Glass's light faces comes
+  out under 4.5:1.
+- `client/www/components/dash/Backups.tsx`: on the stock parts from
+  `@/components/dash/ui` (it no longer imports `legacy`): tooltips with
+  `delay` and `render` on the trigger, the menu with `onClick` items and
+  `data-popup-open:` on its trigger, the delete item as the menu's
+  destructive variant, rows as stock `Item`s on `bg-card`, and the empty state
+  as a `Card`. The create dialog's error box, an always-mounted
+  `role="alert"`, slides open and shut with CSS transitions instead of
+  Headless UI's `Transition`. Icons are lucide's, and
+  the greys are token classes.
 - `client/www/components/dash/Invites.tsx`: the empty list's text takes
   `text-muted-foreground` instead of a grey.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
@@ -3170,6 +3189,19 @@ sources and the Geist fonts.
   pixels high with the variable's name as the addon, so each field and its
   name share one set of corners; they used to be a square `<code>` label next
   to a rounded input.
+- `client/www/components/dash/WebhookEvents.tsx` and
+  `client/www/components/dash/Webhooks.tsx`: on the stock parts from
+  `@/components/dash/ui` instead of the Radix ones in `legacy` and
+  `components/components/ui/` (tabs, cards, item, tooltip, menu with
+  `onClick` items); the status and action labels are stock badges (pending a
+  plain secondary one, the others with their colours as before), the empty
+  states are `Card`s, the icons are lucide's, and the greys are token
+  classes.
+- `client/www/components/dash/explorer/QueryInspector.tsx`: the saved and
+  past queries' tooltips are the stock tooltip (`delay={200}` on the trigger,
+  `max-w-none`), which Solid Glass paints as a popover in both themes; the
+  two panes are on `bg-card`, the icons are lucide's, and the greys are token
+  classes.
 - `client/www/components/dash/org-management/` (`Members.tsx`,
   `MemberMenu.tsx`, `OrgBilling.tsx`): the members and pending invites are
   stock tables in cards and the usage box is a card, with lucide icons and
@@ -3228,13 +3260,16 @@ sources and the Geist fonts.
 **Resolving:** keep the import line and the hook calls, and take upstream's
 other changes in those files. In the dashboard directories above, an import of
 `@/components/ui` (or `../ui`) stays `@/components/dash/ui`, also in new
-upstream files there, except in `BackupDownloadDialog.tsx`; if upstream
+upstream files there; keep `BackupDownloadProvider` out of `_app.tsx` and
+port upstream changes to the download into the store in
+`BackupDownloadDialog.tsx`. The screens on the stock parts (backups,
+webhooks, the query inspector) are SidekickDB's markup now: port upstream
+changes to them by hand. If upstream
 changes `useDarkMode` in `DarkModeToggle.tsx`, make the change in
 `components/dash/darkMode.ts`; if upstream uses a control or prop that
-`components/dash/ui/` does not have yet, add it there. In the files that
-import `components/dash/ui/legacy.ts`, an upstream tooltip or menu stays on
-`legacy` until that file moves to the stock parts; once no file imports it,
-delete `legacy.ts`. Keep `components.json`
+`components/dash/ui/` does not have yet, add it there. Port an upstream
+tooltip or menu to the stock parts, never to `components/dash/ui/legacy.ts`,
+which no dashboard file imports any more. Keep `components.json`
 as it is here; if upstream adds shadcn components, they are Radix ones for
 `components/components/ui/`: write them there by hand or leave them out, and
 add Base UI ones with the CLI into `components/shadcn/ui/`. Never edit the
