@@ -36,5 +36,7 @@ export default {
     "picker in pages/dash/index.tsx, pages/_devtool/index.tsx and the two OAuth pages) is on the stock sidebar, popover, " +
     "combobox and card: port upstream changes there by hand, and keep the cleanup in MainDashLayout.tsx that removes the " +
     "dark class from <html> on unmount (useDarkModeClass in components/dash/darkMode.ts, which the two OAuth pages " +
-    "call with useDarkModeSetting so they follow the dark mode setting outside /dash).",
+    "call with useDarkModeSetting so they follow the dark mode setting outside /dash). " +
+    "Perms.tsx, Sandbox.tsx and Schema.tsx (under client/www/components/dash) are on the stock parts and Solid Glass's token " +
+    "classes: port upstream changes to their markup by hand, without grey or white colour classes, Heroicons or Headless UI.",
 };

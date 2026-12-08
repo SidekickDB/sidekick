@@ -5,10 +5,16 @@ import { darkTheme } from '@uiw/react-json-view/dark';
 import { lightTheme } from '@uiw/react-json-view/light';
 
 import {
+  Badge,
   Button,
+  Card,
   Checkbox,
   Dialog,
   IconButton,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
   Label,
   Select,
   TextInput,
@@ -18,19 +24,7 @@ import config from '@/lib/config';
 import useLocalStorage from '@/lib/hooks/useLocalStorage';
 import { attrsToSchema, dbAttrsToExplorerSchema } from '@/lib/schema';
 import { DBAttr, SidekickApp, SchemaNamespace } from '@/lib/types';
-import {
-  Combobox,
-  ComboboxInput,
-  ComboboxOption,
-  ComboboxOptions,
-} from '@headlessui/react';
-import {
-  ArrowPathIcon,
-  ClipboardIcon,
-  PlayIcon,
-  PlusIcon,
-  TrashIcon,
-} from '@heroicons/react/24/outline';
+import { Autocomplete } from '@base-ui/react';
 import { SidekickReactWebDatabase } from '@sidekickdb/react';
 import { Editor, Monaco, type OnMount } from '@monaco-editor/react';
 
@@ -44,7 +38,18 @@ import {
   ResizablePanelGroup,
 } from '../resizable';
 import { useDarkMode } from './DarkModeToggle';
-import { Save } from 'lucide-react';
+import {
+  ArrowRightLeftIcon,
+  CircleAlertIcon,
+  ClipboardIcon,
+  PlayIcon,
+  PlusIcon,
+  RefreshCwIcon,
+  Save,
+  SearchIcon,
+  TerminalIcon,
+  TrashIcon,
+} from 'lucide-react';
 import { infoToast, errorToast } from '@/lib/toast';
 import { useSavedQueryState } from '@/lib/hooks/useSavedQueryState';
 import { addSidekickLibs } from '@/lib/monaco';
@@ -574,7 +579,6 @@ export function Sandbox({
     return (
       <div className="flex items-center gap-2">
         <Select
-          contentClassName="bg-white"
           onChange={(val) => {
             if (val) {
               loadPreset(val.value);
@@ -598,12 +602,12 @@ export function Sandbox({
           <>
             <IconButton
               variant="subtle"
-              className="text-red-400 dark:text-red-300"
+              className="text-destructive"
               onClick={() => {
                 deleteSandbox(selectedSandbox);
               }}
               label="Delete Sandbox"
-              icon={<TrashIcon width={18} />}
+              icon={<TrashIcon />}
             />
 
             <IconButton
@@ -611,14 +615,14 @@ export function Sandbox({
               onClick={() => {
                 saveCurrent(selectedSandbox.trim());
               }}
-              icon={<Save strokeWidth={1.5} width={18} />}
+              icon={<Save />}
               label={`Save "${selectedSandbox}" with current sandbox`}
               variant="subtle"
             />
           </>
         )}
         <IconButton
-          icon={<PlusIcon width={18} />}
+          icon={<PlusIcon />}
           label="Save As..."
           onClick={() => {
             saveCurrentDialog.onOpen();
@@ -657,7 +661,7 @@ export function Sandbox({
           </div>
         </form>
       </Dialog>
-      <div className="flex w-full justify-between border-b bg-white p-2 px-3 dark:border-b-neutral-600 dark:bg-neutral-800">
+      <div className="border-border bg-background flex w-full justify-between border-b p-2 px-3">
         <PresetManager />
         <div className="flex items-center gap-8">
           <IconButton
@@ -666,7 +670,7 @@ export function Sandbox({
             onClick={() => {
               copyLink();
             }}
-            icon={<ClipboardIcon width={18} />}
+            icon={<ClipboardIcon />}
           />
 
           <Checkbox
@@ -676,9 +680,9 @@ export function Sandbox({
           />
           <Button onClick={() => execRef.current()} disabled={showRunning}>
             {showRunning ? (
-              <ArrowPathIcon className="animate-spin" width={18} />
+              <RefreshCwIcon className="animate-spin" />
             ) : (
-              <PlayIcon width={18} />
+              <PlayIcon />
             )}
 
             {showRunning ? 'Running...' : 'Run'}
@@ -691,7 +695,7 @@ export function Sandbox({
           app's DB!
         </div>
       ) : (
-        <div className="border-b border-b-sky-200 bg-sky-50 px-2 py-1 text-xs text-sky-600 dark:border-b-neutral-600 dark:bg-sky-900/80 dark:text-sky-400/90">
+        <div className="border-b border-b-sky-200 bg-sky-50 px-2 py-1 text-xs text-sky-600 dark:border-b-sky-800 dark:bg-sky-900/80 dark:text-sky-400/90">
           <strong>Debug mode.</strong> Transactions will not update your app's
           DB.
         </div>
@@ -700,11 +704,11 @@ export function Sandbox({
         direction="horizontal"
         className="flex h-full flex-1 overflow-y-hidden"
       >
-        <ResizablePanel className="flex min-w-[24em] flex-1 flex-col border-r dark:border-r-neutral-600">
+        <ResizablePanel className="border-border flex min-w-[24em] flex-1 flex-col border-r">
           <ResizablePanelGroup direction="vertical">
             <ResizablePanel
               minSize={20}
-              className="flex flex-1 flex-col border-b dark:border-b-neutral-600"
+              className="border-border flex flex-1 flex-col border-b"
             >
               <div className="flex-1">
                 <Editor
@@ -780,18 +784,15 @@ export function Sandbox({
             <ResizableHandle />
             <ResizablePanel
               minSize={10}
-              className="flex flex-col border-b dark:border-b-neutral-700"
+              className="border-border flex flex-col border-b"
             >
-              <div className="flex flex-col gap-1 border-b bg-gray-50 px-2 py-1 text-xs dark:border-b-neutral-700 dark:bg-neutral-800">
+              <div className="border-border bg-muted flex flex-col gap-1 border-b px-2 py-1 text-xs">
                 Context
               </div>
+              {/* SidekickDB: each context field is an input group, the
+                  variable as its addon, so the corners match. */}
               <div className="flex items-center gap-2 px-2 py-1">
-                <Label className="text-xs font-normal">
-                  Set{' '}
-                  <code className="border bg-white px-2 dark:border-neutral-600 dark:bg-neutral-800">
-                    auth.email
-                  </code>
-                </Label>
+                <Label className="text-xs font-normal">Set</Label>
                 <EmailInput
                   key={app.id}
                   db={db}
@@ -801,49 +802,26 @@ export function Sandbox({
                 />
               </div>
               <div className="flex items-center gap-2 px-2 py-1">
-                <Label className="text-xs font-normal">
-                  Set{' '}
-                  <code className="border bg-white px-2 dark:border-neutral-600 dark:bg-neutral-800">
-                    request.ip
-                  </code>
-                </Label>
-                <TextInput
-                  // SidekickDB: h-auto and md:text-xs, as tall as its text
-                  // like before; the stock input is h-8 with md:text-sm.
-                  className='dark:text-white" h-auto px-2 py-0.5 text-xs md:text-xs dark:border-neutral-600 dark:bg-neutral-800'
+                <Label className="text-xs font-normal">Set</Label>
+                <ContextInput
+                  name="request.ip"
                   value={ipOverride || ''}
                   onChange={setIpOverride}
-                  onKeyDown={(e) => {
-                    if (e.metaKey && e.key === 'Enter') {
-                      execRef.current();
-                    }
-                  }}
+                  onEnter={() => execRef.current()}
                 />
               </div>
-
               <div className="flex items-center gap-2 px-2 py-1">
-                <Label className="text-xs font-normal">
-                  Set{' '}
-                  <code className="border bg-white px-2 dark:border-neutral-600 dark:bg-neutral-800">
-                    request.origin
-                  </code>
-                </Label>
-                <TextInput
-                  // SidekickDB: h-auto and md:text-xs, as tall as its text
-                  // like before; the stock input is h-8 with md:text-sm.
-                  className='dark:text-white" h-auto px-2 py-0.5 text-xs md:text-xs dark:border-neutral-600 dark:bg-neutral-800'
+                <Label className="text-xs font-normal">Set</Label>
+                <ContextInput
+                  name="request.origin"
                   value={originOverride || ''}
                   onChange={setOriginOverride}
-                  onKeyDown={(e) => {
-                    if (e.metaKey && e.key === 'Enter') {
-                      execRef.current();
-                    }
-                  }}
+                  onEnter={() => execRef.current()}
                 />
               </div>
 
               <div className="flex flex-1 flex-col">
-                <div className="flex items-center gap-2 border-b bg-gray-50 px-2 py-1 text-xs dark:border-b-neutral-700 dark:bg-neutral-800">
+                <div className="border-border bg-muted flex items-center gap-2 border-b px-2 py-1 text-xs">
                   Permissions
                   <div>
                     <Checkbox
@@ -859,7 +837,7 @@ export function Sandbox({
                     evaluated with these rules.
                   </div>
                 )}
-                <div className="flex flex-1 overflow-hidden bg-white dark:bg-neutral-800">
+                <div className="bg-background flex flex-1 overflow-hidden">
                   <div
                     className={clsx('flex-1', useAppPerms ? 'opacity-50' : '')}
                   >
@@ -922,7 +900,7 @@ export function Sandbox({
         </ResizablePanel>
         <ResizableHandle></ResizableHandle>
         <ResizablePanel className="flex min-w-[24em] flex-1 flex-col overflow-hidden">
-          <div className="flex flex-col gap-1 border-b bg-gray-50 px-2 py-1 text-xs dark:border-b-neutral-700 dark:bg-neutral-800">
+          <div className="border-border bg-muted flex flex-col gap-1 border-b px-2 py-1 text-xs">
             <div className="flex gap-2">
               Output
               <Button size="nano" onClick={() => setOutput([])}>
@@ -964,33 +942,18 @@ export function Sandbox({
           </div>
           <div
             ref={consoleRef}
-            className="flex w-full flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto bg-gray-100 p-4 text-xs dark:bg-neutral-800/40"
+            className="bg-muted/50 flex w-full flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4 text-xs"
           >
             {output.map((o, i) =>
               o.type === 'eval' ? (
-                <div
-                  key={i}
-                  className="my-6 border-b border-gray-300 dark:border-b-neutral-600"
-                ></div>
+                <div key={i} className="border-border my-6 border-b"></div>
               ) : (
-                <div
-                  key={i}
-                  className={clsx(
-                    'rounded-sm border bg-gray-50 shadow-xs transition-all hover:shadow-sm dark:bg-neutral-800',
-                    {
-                      'border-sky-200 dark:border-sky-600/50': o.type === 'log',
-                      'border-red-200 dark:border-red-600/50':
-                        o.type === 'error',
-                      'border-teal-200 dark:border-teal-600/50':
-                        o.type === 'query',
-                      'border-purple-200 dark:border-purple-600/50':
-                        o.type === 'transaction',
-                    },
-                  )}
-                >
+                // SidekickDB: a card; the coloured title names the entry's
+                // type (Solid Glass draws a card's edge itself).
+                <Card key={i} size="sm" className="shrink-0 gap-0 py-0 text-xs">
                   <div
                     className={clsx(
-                      'px-2 pt-1 text-center font-mono font-bold',
+                      'flex items-center justify-center gap-1.5 px-2 pt-1 font-mono font-bold',
                       {
                         'text-sky-600 dark:text-sky-400': o.type === 'log',
                         'text-red-600 dark:text-red-400': o.type === 'error',
@@ -1000,6 +963,9 @@ export function Sandbox({
                       },
                     )}
                   >
+                    {/* SidekickDB: an icon per type, the entry's cue besides
+                        the title's colour now that the card draws its edge. */}
+                    <OutputIcon type={o.type} />
                     {o.type}{' '}
                     {o.execTimeMs != null
                       ? ` - (${o.execTimeMs.toFixed(1)} ms)`
@@ -1018,7 +984,7 @@ export function Sandbox({
                   )}
                   {o.type === 'error' && (
                     <div className="flex p-3">
-                      <pre className="w-full overflow-x-auto bg-white p-1 dark:bg-neutral-800">
+                      <pre className="bg-background w-full overflow-x-auto p-1">
                         {o.data.message}
                       </pre>
                     </div>
@@ -1037,7 +1003,7 @@ export function Sandbox({
                             <div
                               key={cr.entity + '-' + cr.id + cr.label}
                               className={clsx(
-                                'flex flex-col gap-1 rounded-sm border bg-gray-100 px-2 py-1 dark:bg-neutral-800',
+                                'bg-muted flex flex-col gap-1 rounded-sm border px-2 py-1',
                                 {
                                   'border-emerald-200 dark:border-emerald-600':
                                     Boolean(cr.check),
@@ -1048,13 +1014,19 @@ export function Sandbox({
                             >
                               <div className="flex items-baseline gap-2">
                                 {Boolean(cr.check) ? (
-                                  <span className="border border-emerald-300 bg-white px-1 font-bold text-emerald-600 dark:border-emerald-800 dark:bg-neutral-800">
+                                  <Badge
+                                    variant="outline"
+                                    className="font-bold text-emerald-700 dark:text-emerald-400"
+                                  >
                                     Pass
-                                  </span>
+                                  </Badge>
                                 ) : (
-                                  <span className="border border-rose-300 bg-white px-1 font-bold text-rose-600 dark:bg-neutral-800">
+                                  <Badge
+                                    variant="destructive"
+                                    className="dark:text-destructive font-bold text-red-700"
+                                  >
                                     Fail
-                                  </span>
+                                  </Badge>
                                 )}
                                 <strong>{cr.entity}</strong>
                                 <code>{cr.id}</code>
@@ -1063,13 +1035,13 @@ export function Sandbox({
                               <div>Record</div>
                               <Data data={cr.record} collapsed={0} />
                               <div>Check</div>
-                              <div className="border bg-white dark:border-neutral-600 dark:bg-neutral-800">
-                                <span className="border-r bg-gray-50 px-2 font-bold dark:border-neutral-600 dark:bg-neutral-700">
+                              <div className="border-border bg-background border">
+                                <span className="border-border bg-muted border-r px-2 font-bold">
                                   view
                                 </span>
-                                <code className="bg-white px-2 dark:bg-neutral-800">
+                                <code className="px-2">
                                   {cr.program?.['display-code'] ?? (
-                                    <span className="text-gray-400 dark:text-neutral-500">
+                                    <span className="text-muted-foreground">
                                       none
                                     </span>
                                   )}
@@ -1089,26 +1061,35 @@ export function Sandbox({
                   {o.type === 'transaction' && !collapseTransaction && (
                     <div className="flex flex-col gap-2 p-3">
                       {o.data.response['all-checks-ok?'] ? (
-                        <p className="rounded-sm border border-emerald-200 bg-white px-1 py-1 dark:border-emerald-600 dark:bg-neutral-800">
-                          <span className="border border-emerald-200 bg-white px-1 font-bold text-emerald-600 dark:border-emerald-600 dark:bg-neutral-800">
+                        <p className="bg-background rounded-sm border border-emerald-200 px-1 py-1 dark:border-emerald-600">
+                          <Badge
+                            variant="outline"
+                            className="font-bold text-emerald-700 dark:text-emerald-400"
+                          >
                             Success
-                          </span>{' '}
+                          </Badge>{' '}
                           All checks passed!
                         </p>
                       ) : (
-                        <p className="rounded-sm border border-rose-200 bg-white px-1 py-1 dark:border-rose-600 dark:bg-neutral-800">
-                          <span className="border border-rose-300 bg-white px-1 font-bold text-rose-600 dark:border-rose-600 dark:bg-neutral-800">
+                        <p className="bg-background rounded-sm border border-rose-200 px-1 py-1 dark:border-rose-600">
+                          <Badge
+                            variant="destructive"
+                            className="dark:text-destructive font-bold text-red-700"
+                          >
                             Failed
-                          </span>{' '}
+                          </Badge>{' '}
                           Some checks did not pass.
                         </p>
                       )}
 
                       {o.data.response['committed?'] ? null : (
-                        <p className="rounded-sm border border-amber-200 bg-white px-1 py-1 dark:border-amber-600 dark:bg-neutral-800">
-                          <span className="border border-amber-300 bg-white px-1 font-bold text-amber-600 dark:border-amber-600 dark:bg-neutral-800">
+                        <p className="bg-background rounded-sm border border-amber-200 px-1 py-1 dark:border-amber-600">
+                          <Badge
+                            variant="outline"
+                            className="font-bold text-amber-800 dark:text-amber-400"
+                          >
                             Dry run
-                          </span>{' '}
+                          </Badge>{' '}
                           Changes were not written to the database.
                         </p>
                       )}
@@ -1118,7 +1099,7 @@ export function Sandbox({
                         <div
                           key={cr.entity + '-' + cr.id}
                           className={clsx(
-                            'flex flex-col gap-1 rounded-sm border bg-gray-100 px-2 py-1 dark:bg-neutral-800',
+                            'bg-muted flex flex-col gap-1 rounded-sm border px-2 py-1',
                             {
                               'border-emerald-200 dark:border-emerald-600':
                                 cr['check-pass?'],
@@ -1129,15 +1110,21 @@ export function Sandbox({
                         >
                           <div className="flex gap-2">
                             {cr['check-pass?'] ? (
-                              <span className="border border-emerald-300 bg-white px-1 font-bold text-emerald-600 dark:border-emerald-800 dark:bg-neutral-800 dark:text-emerald-800">
+                              <Badge
+                                variant="outline"
+                                className="font-bold text-emerald-700 dark:text-emerald-400"
+                              >
                                 Pass
-                              </span>
+                              </Badge>
                             ) : (
-                              <span className="border border-rose-300 bg-white px-1 font-bold text-rose-600 dark:border-rose-600 dark:bg-neutral-800">
+                              <Badge
+                                variant="destructive"
+                                className="dark:text-destructive font-bold text-red-700"
+                              >
                                 Fail
-                              </span>
+                              </Badge>
                             )}
-                            <strong className="rountded border bg-white px-1 text-gray-700 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                            <strong className="border-border bg-background text-foreground rounded-sm border px-1">
                               {cr.action}
                             </strong>
                             <strong>{cr.etype}</strong>
@@ -1149,13 +1136,13 @@ export function Sandbox({
                             collapsed={0}
                           />
                           <div>Check</div>
-                          <div className="border bg-white dark:border-neutral-600 dark:bg-neutral-800">
-                            <span className="border-r bg-gray-50 px-2 font-bold dark:border-neutral-600 dark:bg-neutral-700">
+                          <div className="border-border bg-background border">
+                            <span className="border-border bg-muted border-r px-2 font-bold">
                               {cr.action}
                             </span>
-                            <code className="bg-white px-2 dark:bg-neutral-800">
+                            <code className="px-2">
                               {cr.program?.['display-code'] ?? (
-                                <span className="text-gray-400 dark:text-neutral-500">
+                                <span className="text-muted-foreground">
                                   none
                                 </span>
                               )}
@@ -1169,7 +1156,7 @@ export function Sandbox({
                       ))}
                     </div>
                   )}
-                </div>
+                </Card>
               ),
             )}
           </div>
@@ -1203,64 +1190,145 @@ function EmailInput({
   });
 
   // @ts-ignore: expects users to have unknown properties
-  const comboOptions: { id: string; email: string }[] = data?.$users || [];
+  const users: { id: string; email: string }[] = data?.$users || [];
+
+  // SidekickDB: a Base UI Autocomplete (free text with suggestions) in
+  // place of the Headless UI Combobox. It opens on focus and stays open
+  // when the text is cleared, as `immediate` did, and the server does the
+  // filtering. It is open only while there is something to show.
+  const items = [
+    ...(email ? [] : [{ value: '', label: '<none>' }]),
+    ...users.map((user) => ({ value: user.email, label: user.email })),
+  ];
+  const [open, setOpen] = useState(false);
+  const shown = open && items.length > 0;
+  const anchorRef = useRef<HTMLDivElement>(null);
 
   return (
-    <Combobox
+    <Autocomplete.Root
+      items={items}
+      filter={null}
+      itemToStringValue={(item) => item.value}
       value={email}
-      onChange={(email) => {
-        setEmail(email ?? '');
+      onValueChange={(value, details) => {
+        setEmail(value);
+        // Base UI opens on typed text only; the full list and <none> show
+        // again once the text is deleted.
+        if (value === '' && details.reason === 'input-change') {
+          setOpen(true);
+        }
       }}
-      immediate={true}
+      open={shown}
+      onOpenChange={setOpen}
+      openOnInputClick
     >
-      <ComboboxInput
-        size={32}
-        className="px-2 py-0.5 text-xs dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
-        value={email}
-        onChange={(e) => {
-          setEmail(e.target.value);
-        }}
+      <InputGroup ref={anchorRef} className="h-6 w-80">
+        <InputGroupAddon>
+          <InputGroupText className="font-mono text-xs">
+            auth.email
+          </InputGroupText>
+        </InputGroupAddon>
+        <Autocomplete.Input
+          render={<InputGroupInput className="h-6 text-xs md:text-xs" />}
+          aria-label="auth.email"
+          autoComplete="off"
+          placeholder="happyuser@example.com"
+          onFocus={() => setOpen(true)}
+          // Base UI reports a close only while the list is shown; with no
+          // match it is hidden, so leaving the field closes it here, or a
+          // later answer would open it under an unfocused field.
+          onBlur={() => setOpen(false)}
+          onKeyDown={(e) => {
+            // Base UI clears the field on Escape while the popup is
+            // closed; the stored email stays, as before.
+            if (e.key === 'Escape' && !shown) {
+              e.preventBaseUIHandler();
+            }
+            if (e.metaKey && e.key === 'Enter') {
+              onEnter();
+            }
+          }}
+        />
+      </InputGroup>
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner
+          anchor={anchorRef}
+          align="start"
+          sideOffset={4}
+          className="isolate z-50"
+        >
+          {/* Hidden while empty or closing: a close that starts while the
+              list is empty never finishes its exit, and the closed pane
+              would show again once items arrive. */}
+          <Autocomplete.Popup
+            data-slot="autocomplete-content"
+            className="bg-popover text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg shadow-md ring-1 duration-100 data-empty:hidden data-ending-style:hidden"
+          >
+            <Autocomplete.List
+              data-slot="autocomplete-list"
+              className="max-h-72 scroll-py-1 overflow-y-auto overscroll-contain p-1"
+            >
+              {(item: { value: string; label: string }) => (
+                <Autocomplete.Item
+                  key={item.value}
+                  value={item}
+                  data-slot="autocomplete-item"
+                  className="data-highlighted:bg-accent data-highlighted:text-accent-foreground flex cursor-default items-center rounded-md px-2 py-1 text-xs outline-hidden select-none"
+                >
+                  {item.label}
+                </Autocomplete.Item>
+              )}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  );
+}
+
+// SidekickDB: a request value to run the sandbox with, as an input group
+// with the variable as its addon (the email field above has the same shape).
+function ContextInput({
+  name,
+  value,
+  onChange,
+  onEnter,
+}: {
+  name: string;
+  value: string;
+  onChange: (value: string) => void;
+  onEnter: () => void;
+}) {
+  return (
+    <InputGroup className="h-6 w-80">
+      <InputGroupAddon>
+        <InputGroupText className="font-mono text-xs">{name}</InputGroupText>
+      </InputGroupAddon>
+      <InputGroupInput
+        aria-label={name}
+        className="h-6 text-xs md:text-xs"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
           if (e.metaKey && e.key === 'Enter') {
             onEnter();
           }
         }}
-        autoComplete="off"
-        placeholder="happyuser@example.com"
       />
-      <ComboboxOptions
-        anchor="bottom start"
-        modal={false}
-        className="z-10 mt-1 w-(--input-width) divide-y overflow-auto border border-gray-300 bg-white shadow-lg dark:divide-neutral-600 dark:border-neutral-600 dark:bg-neutral-700"
-      >
-        {!email ? (
-          <ComboboxOption
-            key="none"
-            value=""
-            className={clsx(
-              'px-2 py-0.5 text-xs data-focus:bg-blue-100 dark:text-white dark:data-focus:bg-neutral-600',
-              {},
-            )}
-          >
-            <span>{'<none>'}</span>
-          </ComboboxOption>
-        ) : null}
-
-        {comboOptions.map((user, i) => (
-          <ComboboxOption
-            key={user.id}
-            value={user.email}
-            className={clsx(
-              'px-2 py-0.5 text-xs data-focus:bg-blue-100 dark:text-white dark:data-focus:bg-neutral-600',
-              {},
-            )}
-          >
-            <span>{user.email}</span>
-          </ComboboxOption>
-        ))}
-      </ComboboxOptions>
-    </Combobox>
+    </InputGroup>
   );
+}
+
+function OutputIcon({ type }: { type: string }) {
+  const Icon =
+    type === 'log'
+      ? TerminalIcon
+      : type === 'error'
+        ? CircleAlertIcon
+        : type === 'query'
+          ? SearchIcon
+          : ArrowRightLeftIcon;
+  return <Icon aria-hidden className="size-3.5 shrink-0" />;
 }
 
 function Data({
@@ -1274,7 +1342,7 @@ function Data({
   const { darkMode: isDark } = useDarkMode();
 
   return (
-    <div className="rounded-sm bg-white p-1 dark:bg-[#262626]">
+    <div className="bg-background rounded-sm p-1">
       {isObject ? (
         <Json
           value={data}
@@ -1283,9 +1351,10 @@ function Data({
           displayObjectSize={false}
           enableClipboard={false}
           indentWidth={2}
-          style={
-            isDark ? { ...darkTheme, backgroundColor: '#262626' } : lightTheme
-          }
+          style={{
+            ...(isDark ? darkTheme : lightTheme),
+            backgroundColor: 'transparent',
+          }}
         />
       ) : (
         <pre style={{ fontSize: '0.675rem' }} className="overflow-x-auto">
