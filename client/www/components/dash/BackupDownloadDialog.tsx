@@ -234,7 +234,7 @@ function loadPicker(run: number) {
 }
 
 // Open (or focus) the download dialog for a backup.
-function openDownload(
+export function openDownload(
   app: SidekickApp,
   backup: SidekickAppBackup,
   token: string,
@@ -280,10 +280,18 @@ function cancel(run: number) {
   dismiss(run);
 }
 
-async function start(run: number) {
+export async function startDownload(run: number) {
   const download = current;
   const showSaveFilePicker = saveFilePicker;
-  if (download?.run !== run || !showSaveFilePicker) return;
+  // Only from the confirm step: a second click before the dialog re-renders
+  // would otherwise start a second run.
+  if (
+    download?.run !== run ||
+    download.state.kind !== 'confirm' ||
+    !showSaveFilePicker
+  ) {
+    return;
+  }
   const controller = new AbortController();
   abortControllers.set(run, controller);
 
@@ -351,6 +359,11 @@ async function start(run: number) {
     abortControllers.delete(run);
     window.removeEventListener('beforeunload', warnBeforeUnload);
   }
+}
+
+// The current download, for tests.
+export function currentDownload() {
+  return current;
 }
 
 type BackupDownloadsApi = {
@@ -458,7 +471,7 @@ function DownloadView({ download }: { download: Download }) {
             <Button
               type="button"
               variant="primary"
-              onClick={() => start(run)}
+              onClick={() => startDownload(run)}
               disabled={!pickerReady}
             >
               Download
