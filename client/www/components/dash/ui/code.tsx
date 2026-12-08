@@ -97,10 +97,10 @@ export function JSONEditor(props: {
   }, [props.value]);
 
   return (
-    <div className="bg-muted flex h-full min-h-0 flex-col">
+    <div className="bg-card flex h-full min-h-0 flex-col">
       <EditorHeader label={props.label}>
         <Button
-          size="mini"
+          size="nano"
           disabled={draft === props.value}
           title={draft === props.value ? 'No changes' : undefined}
           onClick={() => props.onSave(draft)}
@@ -165,7 +165,7 @@ export function JSONDiffEditor(props: {
   }, [sideBySide]);
 
   return (
-    <div className="bg-muted flex h-full min-h-0 flex-col">
+    <div className="bg-card flex h-full min-h-0 flex-col">
       <EditorHeader label={props.label}>
         <div className="flex items-center gap-2">
           <Button
@@ -219,7 +219,8 @@ export type FenceLanguage =
   | 'json'
   | 'sql';
 
-// The code sample's colours, one class per Prism token type. Every one reads
+// The code sample's colours, one class per Prism token type; any other token
+// (punctuation, operators, plain names) takes the text colour. Every one reads
 // at 4.5:1 or more on the dashboard's panes and page in both themes.
 const tokenClasses: [string[], string][] = [
   [['comment', 'prolog', 'doctype', 'cdata'], 'text-muted-foreground'],
@@ -250,10 +251,11 @@ const tokenClasses: [string[], string][] = [
   ],
 ];
 
-function tokenClass(types: string[]): string | undefined {
+function tokenClass(types: string[]): string {
   for (const [names, className] of tokenClasses) {
     if (types.some((type) => names.includes(type))) return className;
   }
+  return 'text-foreground';
 }
 
 // `darkMode` is kept for the callers: the colours follow the `dark` class.

@@ -117,9 +117,9 @@ function HideButton({
       onClick={onClick}
     >
       {hidden ? (
-        <EyeOffIcon aria-hidden="true" />
+        <EyeOffIcon className="size-4" aria-hidden="true" />
       ) : (
-        <EyeIcon aria-hidden="true" />
+        <EyeIcon className="size-4" aria-hidden="true" />
       )}
     </Button>
   );
