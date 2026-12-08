@@ -3077,8 +3077,7 @@ sources and the Geist fonts.
 - `client/www/components/dash/`, `components/admin/`, `pages/dash/`,
   `pages/_devtool/` and `pages/platform/`: every file that imported
   `@/components/ui` (or `../ui`) imports `@/components/dash/ui` instead, a
-  one-line change made by a codemod, except
-  `components/dash/BackupDownloadDialog.tsx`.
+  one-line change made by a codemod.
 - `client/www/components/dash/AuthorizedOAuthAppsScreen.tsx` and
   `client/www/components/dash/OAuthApps.tsx`: a button shown on hover uses
   `group-hover:inline-flex` (or `group-hover/delete-parent:inline-flex`)
@@ -3088,16 +3087,16 @@ sources and the Geist fonts.
   `client/www/components/dash/DarkModeToggle.tsx`: `useDarkMode` and
   `getDefaultDarkMode` move to `components/dash/darkMode.ts` (SidekickDB's
   own), which imports no control; `DarkModeToggle.tsx` re-exports them and
-  the dialog imports the hook from there, so `_app.tsx` does not bundle the
-  dashboard's controls into every Pages Router page.
+  the dialog imports the hook from there, so a module can read the setting
+  without importing the dashboard's controls.
 - `client/www/components/dash/BackupDownloadDialog.tsx`,
   `client/www/components/dash/MainDashLayout.tsx` and
   `client/www/pages/_app.tsx`: the backup download is kept in the dialog's
   module (a small store read with `useSyncExternalStore`) instead of in
   `BackupDownloadProvider`, which `_app.tsx` no longer mounts.
   `MainDashLayout` mounts `BackupDownloadDialog` (the dialog, and the pill
-  while it is minimized), so they show on dashboard pages only, where their
-  stylesheet is loaded. Each dashboard page mounts its own layout; the
+  while it is minimized), also next to its sign-in screen, so they show on
+  dashboard pages only, where their stylesheet is loaded. Each dashboard page mounts its own layout; the
   download survives that remount, and any other client-side route change, as
   it did at the app root. The dialog uses the module's `Button` and `Dialog`,
   the pill is a stock `Card`, the icons are lucide's, and the greys are
@@ -3109,8 +3108,9 @@ sources and the Geist fonts.
   `delay` and `render` on the trigger, the menu with `onClick` items and
   `data-popup-open:` on its trigger, the delete item as the menu's
   destructive variant, rows as stock `Item`s on `bg-card`, and the empty state
-  as a `Card`. The create dialog's error box slides open and shut with CSS
-  transitions instead of Headless UI's `Transition`. Icons are lucide's, and
+  as a `Card`. The create dialog's error box, an always-mounted
+  `role="alert"`, slides open and shut with CSS transitions instead of
+  Headless UI's `Transition`. Icons are lucide's, and
   the greys are token classes.
 - `client/www/components/dash/Invites.tsx`: the empty list's text takes
   `text-muted-foreground` instead of a grey.
