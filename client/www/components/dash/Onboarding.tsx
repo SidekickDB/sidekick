@@ -216,7 +216,9 @@ function ProfileScreen(props: {
               </Label>
               {/* SidekickDB: token colours; the chosen answer wears Solid
                   Glass's glass-chosen; only the others take the fainter
-                  hover, which would otherwise cover the chosen face. */}
+                  hover, which would otherwise cover the chosen face. Focus
+                  is an outline in the foreground colour: the dashboard's
+                  default outline (--ring at half opacity) barely shows. */}
               <div
                 role="group"
                 aria-labelledby="experience-label"
@@ -229,7 +231,7 @@ function ProfileScreen(props: {
                     aria-pressed={experience === option.value}
                     onClick={() => setExperience(option.value)}
                     className={cn(
-                      'border-border flex flex-col gap-1 rounded-lg border p-3 text-left transition-colors hover:cursor-pointer',
+                      'border-border focus-visible:outline-foreground flex flex-col gap-1 rounded-lg border p-3 text-left transition-colors hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid',
                       experience === option.value
                         ? 'glass-chosen'
                         : 'hover:bg-muted/50',

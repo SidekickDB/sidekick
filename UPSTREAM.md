@@ -3140,7 +3140,8 @@ sources and the Geist fonts.
   page). The
   onboarding's experience answers are buttons with `aria-pressed` in a group
   labelled by its question; the chosen one wears Solid Glass's `glass-chosen`
-  instead of a blue edge, and only the others take the fainter hover. The
+  instead of a blue edge, only the others take the fainter hover, and their
+  keyboard focus is the same foreground outline as the tiles'. The
   onboarding's error text is dark on an orange tint instead of orange on
   grey. The step that says "Got it working?" shows a lucide check in
   `text-green-700` instead of a ✓ in `text-green-600` (2.93:1 on its green
