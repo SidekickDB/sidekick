@@ -82,7 +82,15 @@ export function Button({
   return (
     <StockButton
       {...props}
-      type={type === 'submit' ? 'submit' : 'button'}
+      // A button that renders another element (nativeButton={false}, e.g. a
+      // link) takes no type.
+      type={
+        props.nativeButton === false
+          ? undefined
+          : type === 'submit'
+            ? 'submit'
+            : 'button'
+      }
       variant={variants[variant]}
       size={sizes[size]}
       disabled={inactive}
