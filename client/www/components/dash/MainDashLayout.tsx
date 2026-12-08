@@ -16,6 +16,7 @@ import { useWorkspace } from '@/lib/hooks/useWorkspace';
 import { SidekickApp } from '@/lib/types';
 import { useReadyRouter } from '../clientOnlyPage';
 import { useDarkMode } from './DarkModeToggle';
+import { useDarkModeClass } from './darkMode';
 import { Toaster } from '@sidekickdb/components';
 import { useRouter } from 'next/router';
 
@@ -134,17 +135,9 @@ export const MainDashLayout: React.FC<{
   const tickets = useTicketSystem();
   const { darkMode } = useDarkMode();
 
-  useEffect(() => {
-    const html = document.documentElement;
-    html.classList.toggle('dark', darkMode);
-    html.style.colorScheme = darkMode ? 'dark' : 'light';
-    // SidekickDB: take the class off again when the dashboard unmounts, so a
-    // docs page reached by a client-side navigation keeps its light look.
-    return () => {
-      html.classList.remove('dark');
-      html.style.colorScheme = '';
-    };
-  }, [darkMode]);
+  // SidekickDB: also takes the class off again when the dashboard unmounts,
+  // so a docs page reached by a client-side navigation keeps its light look.
+  useDarkModeClass(darkMode);
 
   // SidekickDB: the dashboard wears the Solid Glass style.
   useSidekickGlass();

@@ -14,7 +14,11 @@ import config, { cliOauthParamName } from '@/lib/config';
 import { SidekickIssue } from '@/lib/types';
 import { usePostHog } from 'posthog-js/react';
 import { Toaster } from '@sidekickdb/components';
-import { useDarkMode } from '@/components/dash/DarkModeToggle';
+// SidekickDB: the dark mode setting, which this page also puts on <html>.
+import {
+  useDarkModeClass,
+  useDarkModeSetting,
+} from '@/components/dash/darkMode';
 // SidekickDB: the Solid Glass style, see the call below.
 import { useSidekickGlass } from '@/lib/hooks/useSidekickGlass';
 
@@ -108,7 +112,8 @@ export default function OAuthCallback() {
   const router = useRouter();
   const posthog = usePostHog();
 
-  const { darkMode } = useDarkMode();
+  const darkMode = useDarkModeSetting();
+  useDarkModeClass(darkMode);
   // SidekickDB: the OAuth pages wear the Solid Glass style, like the dashboard.
   useSidekickGlass();
 

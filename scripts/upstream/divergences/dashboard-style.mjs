@@ -27,5 +27,6 @@ export default {
     "The dashboard frame (components/dash/Auth.tsx, MainDashLayout.tsx, ProfilePanel.tsx, TopBar.tsx, the frame and app " +
     "picker in pages/dash/index.tsx, pages/_devtool/index.tsx and the two OAuth pages) is on the stock sidebar, popover, " +
     "combobox and card: port upstream changes there by hand, and keep the cleanup in MainDashLayout.tsx that removes the " +
-    "dark class from <html> on unmount.",
+    "dark class from <html> on unmount (useDarkModeClass in components/dash/darkMode.ts, which the two OAuth pages " +
+    "call with useDarkModeSetting so they follow the dark mode setting outside /dash).",
 };

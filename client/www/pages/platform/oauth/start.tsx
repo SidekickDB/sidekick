@@ -17,6 +17,10 @@ import { SidekickIssue } from '@/lib/types';
 import { useEffect, useRef, useState } from 'react';
 // SidekickDB: the Solid Glass style, see the call below.
 import { useSidekickGlass } from '@/lib/hooks/useSidekickGlass';
+import {
+  useDarkModeClass,
+  useDarkModeSetting,
+} from '@/components/dash/darkMode';
 
 /*
   This is the page a SidekickDB user will see when a platform
@@ -242,6 +246,8 @@ function ClientPage() {
   const token = useAuthToken();
   // SidekickDB: the OAuth pages wear the Solid Glass style, like the dashboard.
   useSidekickGlass();
+  // SidekickDB: and follows the dashboard's dark mode setting.
+  useDarkModeClass(useDarkModeSetting());
   const router = useReadyRouter();
 
   const redirectId = router.query['redirect-id'] as string | null;

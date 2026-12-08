@@ -3102,7 +3102,12 @@ sources and the Geist fonts.
   with stock tooltips on its links (`render`) and the chosen workspace marked
   with Solid Glass's `glass-chosen` instead of an indigo edge. The New app
   link has the button's classes instead of wrapping a button. The login form,
-  the OAuth consent page and the callback's screens are stock cards. Grey
+  the OAuth consent page and the callback's screens are stock cards, and both
+  OAuth pages follow the dashboard's dark mode setting
+  (`useDarkModeSetting` and `useDarkModeClass` in
+  `client/www/components/dash/darkMode.ts`, SidekickDB's own, which
+  `MainDashLayout.tsx` uses too), so the callback's toasts and the page
+  match. Grey
   colour classes are token classes and Heroicons are lucide icons in these
   files. `MainDashLayout.tsx` also removes the `dark` class and the
   `colorScheme` style from `<html>` when it unmounts (upstream leaves them),
