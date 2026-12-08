@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Components harness</title>
+  </head>
+  <body style="margin: 0">
+    <div id="host-page-text" style="padding: 8px; font: 14px serif">
+      Host page outside the panel.
+      <a href="?dom=light&theme=light">light DOM, light</a> ·
+      <a href="?dom=light&theme=dark">light DOM, dark</a> ·
+      <a href="?dom=shadow&theme=light">shadow DOM, light</a> ·
+      <a href="?dom=shadow&theme=dark">shadow DOM, dark</a>
+    </div>
+    <div id="root" style="height: 600px"></div>
+    <script type="module" src="app/harness.tsx"></script>
+  </body>
+</html>

@@ -43,7 +43,8 @@ export function TabBar({
           <TabsTrigger
             key={t.id}
             value={t.id}
-            disabled={disabled}
+            // As before, `disabled` leaves link tabs alone.
+            disabled={disabled && !t.link}
             nativeButton={!t.link}
             render={t.link ? <Link {...t.link} /> : undefined}
           >
