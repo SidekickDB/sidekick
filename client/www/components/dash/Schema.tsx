@@ -15,7 +15,7 @@ import { useState } from 'react';
 import Highlight, { defaultProps, Prism } from 'prism-react-renderer';
 
 import { attrsToSchema } from '@/lib/schema';
-import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
+import { ExternalLinkIcon } from 'lucide-react';
 import { addSidekickLibs } from '@/lib/monaco';
 import { useDarkMode } from './DarkModeToggle';
 
@@ -47,9 +47,11 @@ export function Schema({ attrs }: { attrs: Record<string, DBAttr> | null }) {
 
   const { darkMode } = useDarkMode();
 
+  // SidekickDB: Solid Glass's token classes and a lucide icon instead of
+  // grey classes and a Heroicon.
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-      <div className="flex min-h-0 flex-col gap-4 border-r p-4 text-sm md:text-base lg:basis-96 dark:border-r-neutral-600">
+      <div className="border-border flex min-h-0 flex-col gap-4 border-r p-4 text-sm md:text-base lg:basis-96">
         <SectionHeading>Schema</SectionHeading>
         <p>This is the schema for your app in code form.</p>
         <p>
@@ -58,7 +60,7 @@ export function Schema({ attrs }: { attrs: Record<string, DBAttr> | null }) {
           pull changes to your schema:
         </p>
         <p>
-          <div className="overflow-auto rounded-sm border bg-white text-sm dark:border-neutral-600 dark:bg-neutral-800">
+          <div className="bg-card overflow-auto rounded-lg text-sm">
             <Fence
               darkMode={darkMode}
               copyable
@@ -75,12 +77,12 @@ export function Schema({ attrs }: { attrs: Record<string, DBAttr> | null }) {
             href="/docs/modeling-data#schema-as-code"
           >
             Learn more in the docs
-            <ArrowTopRightOnSquareIcon className="h-3 w-3" />
+            <ExternalLinkIcon className="size-3" />
           </a>
         </p>
       </div>
       <div className="flex w-full flex-1 flex-col justify-start">
-        <div className="flex items-center justify-between gap-4 border-b bg-gray-50 px-4 py-2 dark:border-b-neutral-600 dark:bg-neutral-800">
+        <div className="border-border bg-muted flex items-center justify-between gap-4 border-b px-4 py-2">
           <div className="font-mono text-sm">sidekick.schema.ts</div>
 
           <div className="flex items-center gap-2">
