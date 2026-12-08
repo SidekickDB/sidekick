@@ -7,7 +7,8 @@ import {
 import {
   ActionForm,
   Button,
-  Content,
+  Card,
+  CardContent,
   ScreenHeading,
   TextInput,
 } from '@/components/dash/ui';
@@ -70,43 +71,51 @@ function NewApp() {
   }
   return (
     <>
-      <div className="my-auto grid h-full w-full place-items-center">
-        <ActionForm className="flex max-w-md flex-col gap-4">
-          <div className="mb-2 flex justify-center text-4xl">🔥</div>
-          <ScreenHeading className="text-center">
-            Time for a new app?
-          </ScreenHeading>
-          {dashResponse.data.workspace.type === 'org' && (
-            <Content className="w-full">
-              This app will be created in the{' '}
-              <strong className="dark:text-white">
-                {dashResponse.data.workspace.org.title}
-              </strong>{' '}
-              organization.
-            </Content>
-          )}
-          <Content>What would you like to call it?</Content>
-          <TextInput
-            autoFocus
-            placeholder="Name your app"
-            value={name}
-            onChange={(n) => setName(n)}
-          />
-          <Button
-            type="submit"
-            disabled={name.trim().length === 0}
-            onClick={() => onCreateApp({ name })}
-          >
-            Let's go!
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => router.back()}
-          >
-            Nevermind
-          </Button>
-        </ActionForm>
+      {/* SidekickDB: the form is a stock card (Solid Glass), its texts in
+          token colours. */}
+      <div className="my-auto grid h-full w-full place-items-center p-4">
+        <Card className="w-full max-w-md">
+          <CardContent>
+            <ActionForm className="flex flex-col gap-4">
+              <div className="mb-2 flex justify-center text-4xl">🔥</div>
+              <ScreenHeading className="text-center">
+                Time for a new app?
+              </ScreenHeading>
+              {dashResponse.data.workspace.type === 'org' && (
+                <p className="text-muted-foreground w-full text-base">
+                  This app will be created in the{' '}
+                  <strong className="text-foreground">
+                    {dashResponse.data.workspace.org.title}
+                  </strong>{' '}
+                  organization.
+                </p>
+              )}
+              <p className="text-muted-foreground text-base">
+                What would you like to call it?
+              </p>
+              <TextInput
+                autoFocus
+                placeholder="Name your app"
+                value={name}
+                onChange={(n) => setName(n)}
+              />
+              <Button
+                type="submit"
+                disabled={name.trim().length === 0}
+                onClick={() => onCreateApp({ name })}
+              >
+                Let's go!
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => router.back()}
+              >
+                Nevermind
+              </Button>
+            </ActionForm>
+          </CardContent>
+        </Card>
       </div>
     </>
   );

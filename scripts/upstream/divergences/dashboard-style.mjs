@@ -25,7 +25,10 @@ export default {
     "that until each moves to the stock parts, then delete legacy.ts. The org and user settings screens " +
     "(pages/dash/org.tsx, pages/dash/user-settings.tsx, components/dash/Invites.tsx, components/dash/org-management/) " +
     "are on the stock parts: port upstream's changes to them by hand onto that markup; keep sm:max-w-[400px] on " +
-    "MemberMenu's Change Role dialog. " +
+    "MemberMenu's Change Role dialog. The app home, new app and onboarding screens (the app home and HomeButton in " +
+    "pages/dash/index.tsx, pages/dash/new.tsx, components/dash/Onboarding.tsx, HomeStartGuide.tsx and " +
+    "BackToAppsButton.tsx) are on the stock card, table and item: port upstream's changes there by hand, and keep " +
+    "the texts, placeholders and button names that scripts/bench/self-hosted/browser.mjs uses. " +
     "useDarkMode lives in components/dash/darkMode.ts (DarkModeToggle.tsx re-exports it): port upstream changes to it there. " +
     "The dashboard frame (components/dash/Auth.tsx, MainDashLayout.tsx, ProfilePanel.tsx, TopBar.tsx, the frame and app " +
     "picker in pages/dash/index.tsx, pages/_devtool/index.tsx and the two OAuth pages) is on the stock sidebar, popover, " +

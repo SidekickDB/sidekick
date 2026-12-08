@@ -66,6 +66,8 @@ import { Webhooks } from '@/components/dash/Webhooks';
 import WebhookIcon from '@/components/icons/WebhookIcon';
 import {
   Badge,
+  Card,
+  CardContent,
   Combobox,
   ComboboxContent,
   ComboboxInput,
@@ -73,6 +75,10 @@ import {
   ComboboxList,
   ComboboxSeparator,
   Copyable,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
   SectionHeading,
   Sidebar,
   SidebarContent,
@@ -84,6 +90,12 @@ import {
   SmallCopyable,
   TabBar,
   TabItem,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
   twel,
 } from '@/components/dash/ui';
 import { SearchFilter, useSchemaQuery } from '@/lib/hooks/explorer';
@@ -774,21 +786,28 @@ export function HomeButton({
   onClick?: () => void;
   target?: string;
 }) {
+  // SidekickDB: the stock item, drawn as the link itself (Solid Glass's
+  // outline item is the thinnest pane).
   return (
-    <NextLink
-      href={formatRouteParams(href)}
-      target={target}
-      rel={target === '_blank' ? 'noopener noreferrer' : undefined}
-      className="block cursor-pointer justify-start space-y-2 rounded-sm border bg-white p-4 shadow-xs transition-colors hover:bg-gray-50 disabled:text-gray-400 dark:border-neutral-700 dark:bg-neutral-800 dark:hover:bg-neutral-700/50"
-      onClick={onClick}
+    <Item
+      variant="outline"
+      className="p-4"
+      render={
+        <NextLink
+          href={formatRouteParams(href)}
+          target={target}
+          rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+          onClick={onClick}
+        />
+      }
     >
-      <div>
-        <div className="font-bold">{title}</div>
-        <div className="text-sm text-gray-500 dark:text-neutral-400">
+      <ItemContent>
+        <ItemTitle className="text-base font-bold">{title}</ItemTitle>
+        <ItemDescription className="line-clamp-none">
           {children}
-        </div>
-      </div>
-    </NextLink>
+        </ItemDescription>
+      </ItemContent>
+    </Item>
   );
 }
 
@@ -843,7 +862,7 @@ function Home({ app, token }: { app: SidekickApp; token: string }) {
         <div className="pt-1">
           Use this App ID to connect to your database{' '}
           <a
-            className="underline hover:cursor-pointer dark:text-white"
+            className="text-foreground underline hover:cursor-pointer"
             href="/docs/init"
             target="_blank"
           >
@@ -864,62 +883,67 @@ function Home({ app, token }: { app: SidekickApp; token: string }) {
       {/* Connection Count Display */}
       <div className="mt-10">
         <SectionHeading>Your App Statistics</SectionHeading>
-        <div className="mt-4 space-y-2 rounded-sm border bg-white p-4 shadow-xs transition-colors dark:border-neutral-700 dark:bg-neutral-800">
-          <div className="flex items-center justify-between">
-            <div className="mt-1">
-              {isLoading ? (
-                <div>Loading...</div>
-              ) : error ? (
-                <div>Error: {error.message}</div>
-              ) : (
-                <div className="inline-flex items-center space-x-2">
-                  <AnimatedCounter number={stats?.count || 0} height={38} />
-                  <div className="flex-1">sessions are connected right now</div>
-                </div>
-              )}
-            </div>
-          </div>
+        {/* SidekickDB: a stock card, the origins a stock table in it. */}
+        <Card className="mt-4">
+          <CardContent>
+            {isLoading ? (
+              <div>Loading...</div>
+            ) : error ? (
+              <div>Error: {error.message}</div>
+            ) : (
+              <div className="inline-flex items-center space-x-2">
+                <AnimatedCounter number={stats?.count || 0} height={38} />
+                <div className="flex-1">sessions are connected right now</div>
+              </div>
+            )}
+          </CardContent>
 
           {/* Origins List */}
           {!isLoading && !error && sortedOrigins.length > 0 && (
-            <div className="mt-4 border-gray-200 pt-4 dark:border-neutral-600">
-              <div className="mb-2 text-sm font-medium text-gray-500 dark:text-neutral-400">
-                Per Origin
-              </div>
-              <div className="space-y-2">
-                {sortedOrigins.map(([origin, count]) => {
-                  const isLocalhost = origin.includes('localhost');
-                  return (
-                    <div
-                      key={origin}
-                      className="flex items-center justify-between"
-                    >
-                      <div className="flex-1 truncate">
-                        {isLocalhost ? (
-                          <span className="text-sm text-gray-700 dark:text-neutral-300">
-                            {origin}
-                          </span>
-                        ) : (
-                          <a
-                            href={origin}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-                          >
-                            {origin}
-                          </a>
-                        )}
-                      </div>
-                      <div className="ml-2 rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 dark:bg-neutral-700 dark:text-neutral-300">
-                        {count.toLocaleString()}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="text-muted-foreground px-0">
+                      Per Origin
+                    </TableHead>
+                    <TableHead className="text-muted-foreground px-0 text-right">
+                      Sessions
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sortedOrigins.map(([origin, count]) => {
+                    const isLocalhost = origin.includes('localhost');
+                    return (
+                      <TableRow key={origin}>
+                        <TableCell className="max-w-0 truncate px-0">
+                          {isLocalhost ? (
+                            origin
+                          ) : (
+                            <a
+                              href={origin}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-blue-700 hover:underline dark:text-blue-300"
+                            >
+                              {origin}
+                            </a>
+                          )}
+                        </TableCell>
+                        <TableCell className="w-0 px-0 text-right">
+                          <Badge variant="secondary">
+                            {count.toLocaleString()}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </CardContent>
           )}
-        </div>
+        </Card>
       </div>
     </div>
   );

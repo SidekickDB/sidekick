@@ -10,9 +10,12 @@ import { v4 } from 'uuid';
 
 import {
   Button,
-  Content,
+  Card,
+  CardContent,
+  Label,
   ScreenHeading,
   TextInput,
+  cn,
 } from '@/components/dash/ui';
 import { signOut } from '@/lib/auth';
 import config, { isSelfHosted } from '@/lib/config';
@@ -121,19 +124,32 @@ export type AppCreateState = {
 function WelcomeScreen({ onClick }: { onClick: () => void }) {
   return (
     <div className="flex h-full w-full items-center justify-center">
-      <div className="flex w-full max-w-sm flex-col gap-4 p-4">
-        <div className="flex justify-center text-4xl">🎉️</div>
-        <ScreenHeading className="text-center">
-          Welcome to SidekickDB
-        </ScreenHeading>
-        <Content>
-          We're excited to have you! Before we get started, we need to do two
-          things.
-        </Content>
-        <Button autoFocus onClick={onClick}>
-          Let's go!
-        </Button>
-      </div>
+      {/* SidekickDB: each onboarding step is a stock card (Solid Glass). */}
+      <Card className="m-4 w-full max-w-sm">
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex justify-center text-4xl">🎉️</div>
+          <ScreenHeading className="text-center">
+            Welcome to SidekickDB
+          </ScreenHeading>
+          <p className="text-muted-foreground text-base">
+            We're excited to have you! Before we get started, we need to do two
+            things.
+          </p>
+          <Button autoFocus onClick={onClick}>
+            Let's go!
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// SidekickDB: the orange error text on a grey box read at about 2:1; a tinted
+// box with dark text reads at 4.5:1 or more in both themes.
+function ErrorMessage({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-md bg-orange-100 p-2 text-orange-900 dark:bg-orange-500/15 dark:text-orange-200">
+      {children}
     </div>
   );
 }
@@ -180,57 +196,60 @@ function ProfileScreen(props: {
 
   return (
     <div className="flex h-full w-full items-center justify-center">
-      <form
-        onSubmit={handleSubmit}
-        className="flex w-full max-w-md flex-col gap-6 p-4"
-      >
-        <div className="flex justify-center text-4xl">👋</div>
-        <ScreenHeading className="text-center">
-          Tell us about yourself
-        </ScreenHeading>
-        <TextInput
-          autoFocus
-          label="How did you hear about us?"
-          placeholder="Twitter, Bookface, Hacker News, etc?"
-          value={heard}
-          onChange={(e) => setHeard(e)}
-        />
-        <div className="flex flex-col gap-2">
-          <label className="text-sm font-bold text-gray-700 dark:text-neutral-400">
-            What's your coding experience?
-          </label>
-          <div className="flex flex-col gap-2">
-            {experienceOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setExperience(option.value)}
-                className={`flex flex-col gap-1 rounded-md border p-3 text-left transition-colors hover:cursor-pointer ${
-                  experience === option.value
-                    ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/20'
-                    : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50 dark:border-neutral-700 dark:hover:border-neutral-500 dark:hover:bg-neutral-800'
-                }`}
+      <Card className="m-4 w-full max-w-md">
+        <CardContent>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            <div className="flex justify-center text-4xl">👋</div>
+            <ScreenHeading className="text-center">
+              Tell us about yourself
+            </ScreenHeading>
+            <TextInput
+              autoFocus
+              label="How did you hear about us?"
+              placeholder="Twitter, Bookface, Hacker News, etc?"
+              value={heard}
+              onChange={(e) => setHeard(e)}
+            />
+            <div className="flex flex-col gap-2">
+              <Label id="experience-label">
+                What's your coding experience?
+              </Label>
+              {/* SidekickDB: token colours; the chosen answer wears Solid Glass's
+              glass-chosen. */}
+              <div
+                role="group"
+                aria-labelledby="experience-label"
+                className="flex flex-col gap-2"
               >
-                <span className="font-medium">{option.label}</span>
-                <span className="text-sm text-gray-500 dark:text-neutral-400">
-                  {option.description}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <Button
-          type="submit"
-          disabled={isBlank(heard) || !experience || isLoading}
-        >
-          {isLoading ? '...' : 'Onwards!'}
-        </Button>
-        {error ? (
-          <div className="mb-4 rounded-sm bg-gray-200 p-2 text-orange-500">
-            {error}
-          </div>
-        ) : null}
-      </form>
+                {experienceOptions.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={experience === option.value}
+                    onClick={() => setExperience(option.value)}
+                    className={cn(
+                      'border-border hover:bg-muted flex flex-col gap-1 rounded-lg border p-3 text-left transition-colors hover:cursor-pointer',
+                      experience === option.value && 'glass-chosen',
+                    )}
+                  >
+                    <span className="font-medium">{option.label}</span>
+                    <span className="text-muted-foreground text-sm">
+                      {option.description}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Button
+              type="submit"
+              disabled={isBlank(heard) || !experience || isLoading}
+            >
+              {isLoading ? '...' : 'Onwards!'}
+            </Button>
+            {error ? <ErrorMessage>{error}</ErrorMessage> : null}
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -244,43 +263,41 @@ function CreateFirstAppScreen(props: {
 }) {
   return (
     <div className="flex h-full w-full items-center justify-center">
-      <div className="w-full max-w-sm p-4">
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            props.onCreate();
-          }}
-        >
-          <h1 className="flex justify-center text-4xl">🔥</h1>
-          <ScreenHeading className="text-center">Name your app</ScreenHeading>
-          <Content>
-            You're in! Time to build your first app. What would you like to call
-            it?
-          </Content>
-          <TextInput
-            autoFocus
-            placeholder="Name your app"
-            value={props.appName}
-            onChange={(t) => {
-              props.onAppNameChange(t);
+      <Card className="m-4 w-full max-w-sm">
+        <CardContent>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              props.onCreate();
             }}
-            ignorePasswordManager
-          />
-          <Button
-            type="submit"
-            loading={props.isLoading}
-            disabled={props.appName.trim().length === 0}
           >
-            Let's build!
-          </Button>
-          {props.error ? (
-            <div className="mb-4 rounded-sm bg-gray-200 p-2 text-orange-500">
-              {props.error}
-            </div>
-          ) : null}
-        </form>
-      </div>
+            <h1 className="flex justify-center text-4xl">🔥</h1>
+            <ScreenHeading className="text-center">Name your app</ScreenHeading>
+            <p className="text-muted-foreground text-base">
+              You're in! Time to build your first app. What would you like to
+              call it?
+            </p>
+            <TextInput
+              autoFocus
+              placeholder="Name your app"
+              value={props.appName}
+              onChange={(t) => {
+                props.onAppNameChange(t);
+              }}
+              ignorePasswordManager
+            />
+            <Button
+              type="submit"
+              loading={props.isLoading}
+              disabled={props.appName.trim().length === 0}
+            >
+              Let's build!
+            </Button>
+            {props.error ? <ErrorMessage>{props.error}</ErrorMessage> : null}
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

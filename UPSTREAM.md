@@ -3082,8 +3082,8 @@ sources and the Geist fonts.
 - `client/www/components/dash/Auth.tsx`, `DarkModeToggle.tsx`,
   `MainDashLayout.tsx`, `ProfilePanel.tsx`, `TopBar.tsx` and `shared.tsx`
   (under `client/www/components/dash/`), `client/www/pages/dash/index.tsx`
-  (the frame, the app picker and the app tabs; the app home is not changed
-  here), `client/www/pages/_devtool/index.tsx`,
+  (the frame, the app picker and the app tabs; the app home has a bullet of
+  its own), `client/www/pages/_devtool/index.tsx`,
   `client/www/pages/dash/oauth/callback.tsx` and
   `client/www/pages/platform/oauth/start.tsx`: the dashboard's frame is built
   from the stock components. The top bar and the devtool's title bar are
@@ -3121,6 +3121,26 @@ sources and the Geist fonts.
   `group-hover:inline-flex` (or `group-hover/delete-parent:inline-flex`)
   instead of `group-hover:block`, since the new button lays out as a flex
   box.
+- `client/www/components/dash/BackToAppsButton.tsx`,
+  `client/www/components/dash/HomeStartGuide.tsx`,
+  `client/www/components/dash/Onboarding.tsx`, `client/www/pages/dash/index.tsx`
+  (the app home and `HomeButton`) and `client/www/pages/dash/new.tsx`: the
+  app home, the new app form and the onboarding steps are built from the
+  stock components. The new app form and each onboarding step are stock
+  cards; the app statistics are a card with the sessions per origin in a
+  stock table (with a Sessions column heading, and the counts as secondary
+  badges); `HomeButton`, which the Permissions and Admin screens also use, is
+  the stock outline item drawn as the link itself. The onboarding's
+  experience answers are buttons with `aria-pressed` in a group labelled by
+  its question, and the chosen one wears
+  Solid Glass's `glass-chosen` instead of a blue edge; its error text is dark
+  on an orange tint instead of orange on grey (about 2:1 before). Back to Apps
+  is a link with the stock ghost button's classes. Texts that were the
+  `Content` prose take `text-muted-foreground`, grey colour classes are token
+  classes and Heroicons are lucide icons in these files; links stay blue, a
+  shade darker in light and lighter in dark. Texts, roles, placeholders and
+  button names are upstream's, which the self-hosted benchmark
+  (`scripts/bench/self-hosted/browser.mjs`) relies on.
 - `client/www/components/dash/BackupDownloadDialog.tsx` and
   `client/www/components/dash/DarkModeToggle.tsx`: `useDarkMode` and
   `getDefaultDarkMode` move to `components/dash/darkMode.ts` (SidekickDB's
@@ -3133,7 +3153,9 @@ sources and the Geist fonts.
   imported from `@/components/dash/ui/legacy` instead, a change to the import
   lines only. Webhooks takes the components package's menu under its `Ui`
   names, Backups the one in `components/DropdownMenu.tsx`.
-- `client/www/components/dash/Invites.tsx`: the empty list's text takes
+- `client/www/components/dash/Invites.tsx`: each pending invite is a stock
+  outline item in a stock item group, with its Accept and Decline buttons as
+  the item's actions, and the empty list's text takes
   `text-muted-foreground` instead of a grey.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
   (`client/www/lib/hooks/useSidekickGlass.ts`, SidekickDB's own), which puts

@@ -1,18 +1,20 @@
-import { ArrowUturnLeftIcon } from '@heroicons/react/24/outline';
+import { Undo2Icon } from 'lucide-react';
 import Link from 'next/link';
 import { createPortal } from 'react-dom';
+import { buttonVariants, cn } from '@/components/dash/ui';
 
 export const BackToAppsButton = () => {
   const element = document.getElementById('left-top-bar')!;
   if (!element) {
     return null;
   }
+  // SidekickDB: a link with the stock ghost button's classes (Solid Glass).
   return createPortal(
     <Link
-      className="ml-4 flex items-center gap-2 rounded-xs p-1 px-2 text-sm opacity-70 transition-colors hover:bg-gray-200/50 dark:hover:bg-neutral-700/60"
+      className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'ml-4')}
       href="/dash"
     >
-      <ArrowUturnLeftIcon width={12} />
+      <Undo2Icon aria-hidden="true" />
       Back to Apps
     </Link>,
     element,
