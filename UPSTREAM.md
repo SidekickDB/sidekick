@@ -3090,7 +3090,9 @@ sources and the Geist fonts.
   `bg-sidebar` panes; the frame has no background of its own, so Solid
   Glass's page backdrop shows. On desktop the app's tabs are the stock sidebar
   (`collapsible="none"` in a `SidebarProvider`, hidden on phones, which keep
-  the tab bar). The app picker is a Base UI combobox that filters the apps
+  the tab bar). The provider's Ctrl/Cmd+B shortcut, which would prevent the
+  key's default on the whole page, is stopped on `document` while the sidebar
+  is mounted, so editors and the browser keep the key. The app picker is a Base UI combobox that filters the apps
   itself (`filter={null}`) and only by what is typed; its pin button calls
   `preventDefault` on pointer down and click so pinning neither picks the app
   nor closes the list, and its hidden input holds the app's id

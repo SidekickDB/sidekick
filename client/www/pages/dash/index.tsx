@@ -1174,6 +1174,21 @@ function Nav({
   screen: string;
 }) {
   const showAppNav = apps;
+
+  // SidekickDB: the stock SidebarProvider toggles the sidebar on Ctrl/Cmd+B
+  // from a keydown listener on window, and prevents the key's default
+  // everywhere on the page. This sidebar cannot collapse, so the key is
+  // stopped on document, after the page's own handlers (an editor's bold)
+  // have seen it and before it reaches window; its default is left alone.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const keepShortcut = (e: KeyboardEvent) => {
+      if (e.key === 'b' && (e.metaKey || e.ctrlKey)) e.stopPropagation();
+    };
+    document.addEventListener('keydown', keepShortcut);
+    return () => document.removeEventListener('keydown', keepShortcut);
+  }, []);
+
   return (
     <>
       {showAppNav ? (
