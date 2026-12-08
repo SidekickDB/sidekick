@@ -43,7 +43,7 @@ The Explorer renders inside a shadow root, with the package's stylesheet in it. 
 - The package ships no fonts. The Explorer uses `Geist Variable` and `Geist Mono Variable` when the host page loads them (for example from `@fontsource-variable/geist` and `@fontsource-variable/geist-mono`), and system fonts otherwise.
 - `@sidekickdb/components/style.css` is the same stylesheet as a file. It restyles the whole page it is loaded on, so it is not for the Explorer.
 
-The package's other exports, such as the controls of `src/components/ui.tsx`, are what SidekickDB's own site uses. They are not documented for other apps.
+The package's other exports, such as its form controls, are what SidekickDB's own site uses. They are not documented for other apps.
 
 ## Monaco
 
@@ -58,9 +58,11 @@ The Explorer's code editors use `@monaco-editor/react`, which loads Monaco from 
 />
 ```
 
-`monacoPath` sets the `vs` path of `@monaco-editor/react`'s `loader`, which is shared by the whole page (`src/components/explorer/monaco-source.ts`). Without `monacoPath` the Explorer leaves the loader alone, so an app that configures it itself keeps its configuration.
+`monacoPath` sets the `vs` path of `@monaco-editor/react`'s `loader`, which is shared by the whole page. Without `monacoPath` the Explorer leaves the loader alone, so an app that configures it itself keeps its configuration.
 
 # Development
+
+These notes are for working on the package in the [SidekickDB repository](https://github.com/SidekickDB/sidekick) (`client/packages/components`).
 
 Running the Vite Demo
 `pnpm run dev:demo`
