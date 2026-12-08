@@ -585,9 +585,12 @@ export function Backups({ app }: { app: SidekickApp }) {
             />
           </div>
           {/* Folded away (the negative margin takes back the form's gap)
-              rather than unmounted, so it can slide in and out. */}
+              rather than unmounted, so it can slide in and out. An alert
+              that is always mounted, so the message is announced when it
+              appears; the old one, kept for the fade, is hidden from
+              assistive technology. */}
           <div
-            aria-hidden={!createError}
+            role="alert"
             className={cn(
               'overflow-hidden rounded-sm bg-red-100 text-sm text-red-700 transition-all dark:bg-red-900/30 dark:text-red-300',
               createError
@@ -595,7 +598,9 @@ export function Backups({ app }: { app: SidekickApp }) {
                 : '-mt-4 max-h-0 -translate-y-1 p-0 opacity-0 duration-200 ease-in',
             )}
           >
-            {createError ?? lastCreateError.current}
+            {createError ?? (
+              <span aria-hidden="true">{lastCreateError.current}</span>
+            )}
           </div>
           <div className="flex flex-row gap-2">
             <Button type="submit" variant="primary" loading={creating}>
