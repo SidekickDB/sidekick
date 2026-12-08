@@ -661,7 +661,7 @@ export function Admin({
       </Dialog>
       <Dialog title="Clear App" {...clearDialog}>
         <div className="flex flex-col gap-2">
-          <SubsectionHeading className="text-red-600">
+          <SubsectionHeading className="text-red-600 dark:text-red-300">
             Clear app
           </SubsectionHeading>
           <Content className="space-y-2">
@@ -713,7 +713,7 @@ export function Admin({
       </Dialog>
       <Dialog title="Delete App" {...deleteDialog}>
         <div className="flex flex-col gap-2">
-          <SubsectionHeading className="text-red-600">
+          <SubsectionHeading className="text-red-600 dark:text-red-300">
             Delete app
           </SubsectionHeading>
           <Content>
