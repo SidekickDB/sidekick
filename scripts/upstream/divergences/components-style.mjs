@@ -9,6 +9,7 @@ export default {
     "Keep the shadowHost() plugin, preserveModules and the fileName function in vite.config.ts and \"sideEffects\" in package.json, the automatic JSX runtime in tsconfig.json, StyleMe's darkMode prop " +
     "and lazy stylesheet import, the data-sidekick-body attribute on its container (shadow-host.mjs targets it), and the Explorer passing darkMode to StyleMe in src/components/explorer/index.tsx. " +
     "In src/components/explorer/, keep the imports from ./controls and the Base UI tooltip, menu, Combobox and Autocomplete parts; port new control uses to the wrappers (explorer/__tests__/controls.test.tsx rejects Radix, Headless UI and controls from ../ui there), and keep query-inspector.tsx deleted. " +
+    "Write colours there in Solid Glass's tokens (the same test rejects gray, neutral, slate, white and hex colour classes) and icons from lucide-react. " +
     "Keep the React peer range at ^19.0.0 and the Base UI dependencies in package.json, and regenerate client/pnpm-lock.yaml. " +
     "Never edit the vendored solid-glass.css or the shadcn/ui copies except as the tests in src/__tests__/solid-glass.test.ts allow: " +
     "the ones client/www also has must equal its copies.",

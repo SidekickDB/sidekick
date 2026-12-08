@@ -3273,6 +3273,26 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   `IndexingJobError`'s `onClose` is optional. `query-inspector.tsx`, which
   nothing imported, is deleted (the dashboard has its own
   `client/www/components/dash/explorer/QueryInspector.tsx`).
+- `client/packages/components/src/components/explorer/`: drawn in Solid
+  Glass's tokens instead of fixed colours (no `gray`, `neutral`, `slate`,
+  `white` or hex colour classes; `explorer/__tests__/controls.test.tsx`
+  rejects them), with lucide-react icons instead of Heroicons. The namespace
+  sidebar is a `glass-panel` holding the namespaces as a list
+  (`ToggleCollection` in `controls.tsx`), the open one on `bg-accent`; the
+  table is a `bg-card` pane in a `bg-muted` well, with its sticky header
+  another `bg-card` and its rows divided by `border-b`; the edge shadows of
+  the filter line and of the table take Solid Glass's shadow colours
+  (`--glass-contact`, `--glass-lift`) instead of black; the `$files` path
+  field is the stock input group; a pending constraint change is marked with
+  `text-link` and `ring-link` instead of indigo. `Content`, `Divider`, `Fence`
+  (no background of its own, Solid Glass's syntax colours) and `CodeEditor`
+  now come from `./controls`, so only `cn` and `ActionForm` still come from
+  `../ui`, whose own versions stay unchanged for the docs. The link search in
+  `edit-row-dialog.tsx` is now Base UI's `Autocomplete` (`inline`, `open`,
+  `autoHighlight="always"`, a row picked by its `onClick`, which Enter on the
+  highlighted row also fires) instead of its `Combobox`, whose
+  `autoHighlight` cannot highlight before typing: the first row is
+  highlighted as soon as the list shows, as it was with Headless UI.
 - `client/packages/components/src/components/explorer/index.tsx`: renders
   `<StyleMe darkMode={props.darkMode}>` around its content when
   `useShadowDOM` is on, instead of choosing between `StyleMe` and a fragment.
@@ -3310,7 +3330,9 @@ them: they use `useShadowRoot()`, which is the same container. If upstream
 changes an Explorer file, keep its imports from `./controls` and the Base UI
 parts above, and port a new control use to the matching wrapper; never add
 an import of Radix, Headless UI or a control from `../ui` there (the test in
-`explorer/__tests__/controls.test.tsx` fails on one). If upstream changes
+`explorer/__tests__/controls.test.tsx` fails on one). Write a colour that
+upstream adds to an Explorer file as a Solid Glass token (the same test fails
+on a grey, white or hex colour class there). If upstream changes
 `query-inspector.tsx`, keep it deleted. Never edit the
 vendored `solid-glass.css` or shadcn/ui files by hand: update them in
 `client/www` first and copy them, as the equality test requires.
