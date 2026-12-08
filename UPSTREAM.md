@@ -3242,7 +3242,11 @@ sources and the Geist fonts.
   sandbox screens): their own markup is on Solid Glass's tokens instead of
   grey, white and hex colour classes (`bg-muted`, `bg-background`, `bg-card`,
   `border-border`, `text-muted-foreground`, `text-destructive`), and their
-  Heroicons are lucide icons. In the sandbox, each entry of the output is a
+  Heroicons are lucide icons. The rules editor's `{}` mark is `text-yellow-800`
+  (`dark:text-yellow-500`) instead of `text-yellow-600` (2.6:1 in light), the
+  saved-sandbox select's placeholder takes `text-muted-foreground` instead of
+  half opacity, and the sandbox's debug-mode notice is sky-800 text
+  (`dark:text-sky-300`) instead of sky-600, so each reads at 4.5:1 or more. In the sandbox, each entry of the output is a
   stock `Card` (Solid Glass draws its edge, so the entry's type shows in its
   coloured title and a lucide icon beside it instead of a coloured border),
   the pass, fail, success and dry-run marks are stock badges (the fail marks

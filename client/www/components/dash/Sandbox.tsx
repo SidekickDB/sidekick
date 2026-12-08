@@ -589,7 +589,9 @@ export function Sandbox({
             hasUnsavedWork ? selectedSandbox + '*' : selectedSandbox
           }
           value={selectedSandbox || undefined}
-          emptyLabel={<div className="opacity-50">Saved Sandboxes...</div>}
+          emptyLabel={
+            <div className="text-muted-foreground">Saved Sandboxes...</div>
+          }
           noOptionsLabel={
             <div className="p-2 text-sm opacity-60">No Saved Sandboxes</div>
           }
@@ -695,7 +697,7 @@ export function Sandbox({
           app's DB!
         </div>
       ) : (
-        <div className="border-b border-b-sky-200 bg-sky-50 px-2 py-1 text-xs text-sky-600 dark:border-b-sky-800 dark:bg-sky-900/80 dark:text-sky-400/90">
+        <div className="border-b border-b-sky-200 bg-sky-50 px-2 py-1 text-xs text-sky-800 dark:border-b-sky-800 dark:bg-sky-900/80 dark:text-sky-300">
           <strong>Debug mode.</strong> Transactions will not update your app's
           DB.
         </div>
