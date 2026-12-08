@@ -3,11 +3,12 @@ export default {
   resolve:
     "client/packages/components carries Solid Glass and the shadcn/ui Base UI components in SidekickDB's own files " +
     "(src/styles/solid-glass/, src/components/shadcn/ui/ with the registry copies of combobox, input-group, toggle and toggle-group, src/components/shadow-root.ts, shadow-host.mjs, components.json, " +
-    "src/components/explorer/controls.tsx with its test, src/__tests__/, harness.html and app/harness.tsx with app/HarnessPanel.tsx and app/explorer-parts.tsx), which upstream does not have. " +
+    "src/components/explorer/controls.tsx and src/components/explorer/monaco-source.ts with their tests (monaco-source.test.tsx, monaco-source-loader.test.ts), src/__tests__/, harness.html and app/harness.tsx with app/HarnessPanel.tsx and app/explorer-parts.tsx), which upstream does not have. " +
     "Keep SidekickDB's src/style.css (Tailwind, tw-animate-css, shadcn/tailwind.css, Solid Glass, the forms plugin; " +
     "no Switzer font, no own dark variant, no border-color rule) and take upstream's new utilities into it. " +
     "Keep the shadowHost() plugin, preserveModules, the fileName function, the sidekick-licences plugin and the dts() exclude of the tests in vite.config.ts and \"sideEffects\" and \"files\" in package.json, the automatic JSX runtime in tsconfig.json, StyleMe's darkMode prop " +
-    "and lazy stylesheet import, the data-sidekick-body attribute on its container (shadow-host.mjs targets it), and the Explorer passing darkMode to StyleMe in src/components/explorer/index.tsx. " +
+    "and lazy stylesheet import, the data-sidekick-body attribute on its container (shadow-host.mjs targets it), the Explorer passing darkMode to StyleMe in src/components/explorer/index.tsx, and its monacoPath prop and configureMonacoSource call there. " +
+    "Keep SidekickDB's README.md of the package and client/www/app/docs/explorer-component/page.md (the Explorer in a shadow root only, the Monaco CDN default and monacoPath); take from upstream only what is true of SidekickDB's package. " +
     "In src/components/explorer/, keep the imports from ./controls and the Base UI tooltip, menu and Autocomplete parts (on the stock combobox input and list); port new control uses to the wrappers (explorer/__tests__/controls.test.tsx rejects Radix, Headless UI and controls from ../ui there), and keep query-inspector.tsx deleted. " +
     "Write colours there in Solid Glass's tokens (the same test rejects gray, neutral, slate, white and hex colour classes) and icons from lucide-react. " +
     "Keep the React peer range at ^19.0.0 and the Base UI dependencies in package.json, and regenerate client/pnpm-lock.yaml. " +
