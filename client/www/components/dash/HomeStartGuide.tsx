@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
+import { CheckIcon, ExternalLinkIcon } from 'lucide-react';
 import { SidekickApp } from '@/lib/types';
 import { usePostHog } from 'posthog-js/react';
 import confetti from 'canvas-confetti';
@@ -7,7 +7,6 @@ import {
   SectionHeading,
   SubsectionHeading,
   Copyable,
-  Content,
   Select,
   Button,
 } from '@/components/dash/ui';
@@ -150,18 +149,19 @@ export function AppStart({
         {steps.map((step, index) => (
           <div key={index} className="flex gap-4">
             <div className="flex flex-col items-center">
-              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border border-neutral-400/20 bg-gray-200 text-sm font-medium text-gray-700 dark:bg-neutral-700 dark:text-neutral-300">
+              {/* SidekickDB: token colours (Solid Glass). */}
+              <div className="border-border bg-muted text-foreground flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border text-sm font-medium">
                 {index + 1}
               </div>
               {index < steps.length - 1 && (
-                <div className="h-full w-px bg-gray-200 dark:bg-neutral-700" />
+                <div className="bg-border h-full w-px" />
               )}
             </div>
             <div className="min-w-0 flex-1 pb-2">
               <SubsectionHeading>{step.title}</SubsectionHeading>
-              <Content>
-                <p className="mt-1 text-sm">{step.description}</p>
-              </Content>
+              <p className="text-muted-foreground mt-1 text-sm">
+                {step.description}
+              </p>
               {step.command && (
                 <div className="mt-3 mb-4">
                   <Copyable
@@ -177,10 +177,10 @@ export function AppStart({
                     href={step.link}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                    className="inline-flex items-center gap-1.5 text-sm text-blue-700 hover:underline dark:text-blue-300"
                   >
                     {step.link}
-                    <ArrowTopRightOnSquareIcon className="h-4 w-4" />
+                    <ExternalLinkIcon className="size-4" aria-hidden="true" />
                   </a>
                 </div>
               )}
@@ -190,18 +190,21 @@ export function AppStart({
       </div>
 
       {/* Success message */}
-      <div className="mt-2 border-t pt-6 dark:border-neutral-700">
+      <div className="border-border mt-2 border-t pt-6">
         <div className="flex gap-4">
           <div className="flex flex-col items-center">
-            <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border border-green-600/30 bg-green-100 text-sm dark:bg-green-900/30">
-              <span className="text-green-600 dark:text-green-400">✓</span>
+            <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border border-green-600/30 bg-green-100 dark:bg-green-900/30">
+              <CheckIcon
+                className="size-4 text-green-700 dark:text-green-400"
+                aria-hidden="true"
+              />
             </div>
           </div>
           <div className="flex-1">
             <SubsectionHeading>Got it working?</SubsectionHeading>
-            <Content>
-              <p className="mt-1 text-sm">Give yourself a pat on the back!</p>
-            </Content>
+            <p className="text-muted-foreground mt-1 text-sm">
+              Give yourself a pat on the back!
+            </p>
             <Button
               variant="secondary"
               className="mt-3"
