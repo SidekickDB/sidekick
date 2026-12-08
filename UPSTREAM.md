@@ -2975,7 +2975,7 @@ props (`Badge` takes the secondary variant when the caller brings its own
 background, which Solid Glass's rule for the default badge would cover);
 `Switch` and the `BaseSelect` parts are the stock components themselves. It
 also exports the stock tooltip, menu, popover, collapsible, combobox, tabs,
-card, table, item, separator and sidebar parts and
+card, table, item, separator, sidebar and input group parts and
 `buttonVariants` under their own names, and re-exports the rest
 from `@/components/ui` until it moves. The Radix tooltips and menus whose
 props differ from the stock ones (`asChild`, `onSelect`, `delayDuration`)
@@ -3162,12 +3162,33 @@ sources and the Geist fonts.
 - `client/www/components/dash/Perms.tsx`: both version selects pass their
   `items`, so Base UI's `SelectValue` shows labels instead of raw values, and
   ignore the `null` it reports when nothing is picked.
+- `client/www/components/dash/Perms.tsx`,
+  `client/www/components/dash/Schema.tsx` and
+  `client/www/components/dash/Sandbox.tsx` (the permissions, schema and
+  sandbox screens): their own markup is on Solid Glass's tokens instead of
+  grey, white and hex colour classes (`bg-muted`, `bg-background`, `bg-card`,
+  `border-border`, `text-muted-foreground`, `text-destructive`), and their
+  Heroicons are lucide icons. In the sandbox, each entry of the output is a
+  stock `Card` (Solid Glass draws its edge, so the entry's type shows in its
+  coloured title and a lucide icon beside it instead of a coloured border),
+  the pass, fail, success and dry-run marks are stock badges (with darker text
+  in the light theme), and the run-as email field is a Base UI `Autocomplete`
+  (free text with suggestions, opened on focus and kept open when the text is
+  cleared, filtered by the query; Escape with the popup closed leaves the
+  field alone, where Base UI would clear it) with parts styled in the file,
+  instead of the Headless UI `Combobox`. The JSON viewer's background is
+  transparent over `bg-background`. The editors keep Monaco's `vs`/`vs-dark`
+  themes, chosen by the dashboard's dark mode as before. The permissions
+  screen's two version selects open as wide as their longest item (`w-auto`,
+  at least the trigger's width) instead of the trigger's width, which cut the
+  dated items off.
 - `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the copy
   buttons call `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
-- `client/www/components/dash/Sandbox.tsx`: the two context inputs
-  (`request.ip`, `request.origin`) take `h-auto` and `md:text-xs`, so they
-  keep the height and size of their text instead of the stock input's `h-8`
-  and `md:text-sm`.
+- `client/www/components/dash/Sandbox.tsx`: the three context fields
+  (`auth.email`, `request.ip`, `request.origin`) are stock input groups 24
+  pixels high with the variable's name as the addon, so each field and its
+  name share one set of corners; they used to be a square `<code>` label next
+  to a rounded input.
 - `client/www/components/dash/WebhookEvents.tsx` and
   `client/www/components/dash/Webhooks.tsx`: on the stock parts from
   `@/components/dash/ui` instead of the Radix ones in `legacy` and

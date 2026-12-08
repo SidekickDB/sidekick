@@ -128,6 +128,12 @@ export {
   SidebarMenuItem,
   SidebarProvider,
 } from '@/components/shadcn/ui/sidebar';
+export {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '@/components/shadcn/ui/input-group';
 
 // Not moved yet.
 export { ProgressButton } from '@/components/ui';
