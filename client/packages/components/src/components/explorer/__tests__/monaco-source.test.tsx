@@ -12,14 +12,17 @@ vi.mock('@lib/hooks/explorer', () => ({
 }));
 vi.mock('../explorer-layout', () => ({ ExplorerLayout: () => null }));
 
+// Imported once, before the tests: a fresh import per test took longer than
+// a test's timeout on CI. The module keeps the last path it set, so the
+// tests run in order and only the last one sets paths.
+import { Explorer } from '../index';
+
 afterEach(() => {
   vi.unstubAllGlobals();
-  vi.resetModules();
   loader.config.mockClear();
 });
 
-async function renderExplorer(monacoPath?: string) {
-  const { Explorer } = await import('../index');
+function renderExplorer(monacoPath?: string) {
   renderToStaticMarkup(
     <Explorer
       apiURI="https://sidekick.example.test"
@@ -34,32 +37,32 @@ function inBrowser(href: string) {
   vi.stubGlobal('window', { location: { href } });
 }
 
-test('on the server the Explorer configures nothing', async () => {
-  await renderExplorer('https://app.example.test/monaco/vs');
+test('on the server the Explorer configures nothing', () => {
+  renderExplorer('https://app.example.test/monaco/vs');
   expect(loader.config).not.toHaveBeenCalled();
 });
 
-test('without monacoPath the Explorer leaves the loader alone', async () => {
+test('without monacoPath the Explorer leaves the loader alone', () => {
   inBrowser('https://app.example.test/admin');
-  await renderExplorer();
+  renderExplorer();
   expect(loader.config).not.toHaveBeenCalled();
 });
 
-test('monacoPath reaches loader.config as an absolute URL', async () => {
+test('monacoPath reaches loader.config as an absolute URL', () => {
   inBrowser('https://app.example.test/admin/data');
-  await renderExplorer('/assets/monaco/vs/');
+  renderExplorer('/assets/monaco/vs/');
   expect(loader.config).toHaveBeenCalledTimes(1);
   expect(loader.config).toHaveBeenCalledWith({
     paths: { vs: 'https://app.example.test/assets/monaco/vs' },
   });
 
   // Rendering again with the same path configures nothing new.
-  await renderExplorer('/assets/monaco/vs');
+  renderExplorer('/assets/monaco/vs');
   expect(loader.config).toHaveBeenCalledTimes(1);
 
   // Another path replaces it: the loader is shared by the page, and the path
   // in effect when the first editor opens is the one Monaco loads from.
-  await renderExplorer('https://static.example.test/monaco/vs');
+  renderExplorer('https://static.example.test/monaco/vs');
   expect(loader.config).toHaveBeenCalledTimes(2);
   expect(loader.config).toHaveBeenLastCalledWith({
     paths: { vs: 'https://static.example.test/monaco/vs' },
