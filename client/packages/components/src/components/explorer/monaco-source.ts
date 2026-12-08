@@ -33,6 +33,12 @@ export function configureMonacoSource(monacoPath: string | undefined) {
     console.error(`Explorer: monacoPath is not a valid URL: ${path}`, err);
     return;
   }
+  // The loader turns the path into a script URL: only a web address, never
+  // `javascript:`, `data:`, `blob:` or `file:`.
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    console.error(`Explorer: monacoPath is not an http(s) URL: ${path}`);
+    return;
+  }
   url.search = '';
   url.hash = '';
   const vs = url.toString().replace(/\/+$/, '');
