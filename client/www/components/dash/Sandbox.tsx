@@ -39,11 +39,15 @@ import {
 } from '../resizable';
 import { useDarkMode } from './DarkModeToggle';
 import {
+  ArrowRightLeftIcon,
+  CircleAlertIcon,
   ClipboardIcon,
   PlayIcon,
   PlusIcon,
   RefreshCwIcon,
   Save,
+  SearchIcon,
+  TerminalIcon,
   TrashIcon,
 } from 'lucide-react';
 import { infoToast, errorToast } from '@/lib/toast';
@@ -949,7 +953,7 @@ export function Sandbox({
                 <Card key={i} size="sm" className="shrink-0 gap-0 py-0 text-xs">
                   <div
                     className={clsx(
-                      'px-2 pt-1 text-center font-mono font-bold',
+                      'flex items-center justify-center gap-1.5 px-2 pt-1 font-mono font-bold',
                       {
                         'text-sky-600 dark:text-sky-400': o.type === 'log',
                         'text-red-600 dark:text-red-400': o.type === 'error',
@@ -959,6 +963,9 @@ export function Sandbox({
                       },
                     )}
                   >
+                    {/* SidekickDB: an icon per type, the entry's cue besides
+                        the title's colour now that the card draws its edge. */}
+                    <OutputIcon type={o.type} />
                     {o.type}{' '}
                     {o.execTimeMs != null
                       ? ` - (${o.execTimeMs.toFixed(1)} ms)`
@@ -1016,7 +1023,7 @@ export function Sandbox({
                                 ) : (
                                   <Badge
                                     variant="destructive"
-                                    className="font-bold"
+                                    className="dark:text-destructive font-bold text-red-700"
                                   >
                                     Fail
                                   </Badge>
@@ -1065,7 +1072,10 @@ export function Sandbox({
                         </p>
                       ) : (
                         <p className="bg-background rounded-sm border border-rose-200 px-1 py-1 dark:border-rose-600">
-                          <Badge variant="destructive" className="font-bold">
+                          <Badge
+                            variant="destructive"
+                            className="dark:text-destructive font-bold text-red-700"
+                          >
                             Failed
                           </Badge>{' '}
                           Some checks did not pass.
@@ -1109,7 +1119,7 @@ export function Sandbox({
                             ) : (
                               <Badge
                                 variant="destructive"
-                                className="font-bold"
+                                className="dark:text-destructive font-bold text-red-700"
                               >
                                 Fail
                               </Badge>
@@ -1285,6 +1295,18 @@ function ContextInput({
       />
     </InputGroup>
   );
+}
+
+function OutputIcon({ type }: { type: string }) {
+  const Icon =
+    type === 'log'
+      ? TerminalIcon
+      : type === 'error'
+        ? CircleAlertIcon
+        : type === 'query'
+          ? SearchIcon
+          : ArrowRightLeftIcon;
+  return <Icon aria-hidden className="size-3.5 shrink-0" />;
 }
 
 function Data({

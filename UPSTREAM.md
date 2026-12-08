@@ -3112,9 +3112,10 @@ sources and the Geist fonts.
   grey, white and hex colour classes (`bg-muted`, `bg-background`, `bg-card`,
   `border-border`, `text-muted-foreground`, `text-destructive`), and their
   Heroicons are lucide icons. In the sandbox, each entry of the output is a
-  stock `Card` (Solid Glass draws its edge, so the entry's type shows only in
-  its coloured title), the pass, fail, success and dry-run marks are stock
-  badges, and the run-as email field is a Base UI `Autocomplete` (free text
+  stock `Card` (Solid Glass draws its edge, so the entry's type shows in its
+  coloured title and a lucide icon beside it instead of a coloured border),
+  the pass, fail, success and dry-run marks are stock badges (with darker
+  text in the light theme), and the run-as email field is a Base UI `Autocomplete` (free text
   with suggestions, opened on focus, filtered by the query) with parts styled
   in the file, instead of the Headless UI `Combobox`. The JSON viewer's
   background is transparent over `bg-background`. The editors keep Monaco's
