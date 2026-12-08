@@ -20,13 +20,18 @@ export default {
     "their controls from @/components/dash/ui, not @/components/ui or ../ui: keep that, point new upstream imports " +
     "there too, and add a " +
     "control or prop upstream starts using to components/dash/ui/ instead of changing components/ui.tsx. " +
-    "ProfilePanel.tsx (under client/www/components/dash) imports its Radix tooltips from components/dash/ui/legacy.ts: keep " +
-    "that until it moves to the stock parts, then delete legacy.ts. The org and user settings screens " +
+    "No dashboard file imports components/dash/ui/legacy.ts any more: port an upstream tooltip or menu to the stock " +
+    "parts, never to legacy.ts. The org and user settings screens " +
     "(pages/dash/org.tsx, pages/dash/user-settings.tsx, components/dash/Invites.tsx, components/dash/org-management/) " +
     "are on the stock parts: port upstream's changes to them by hand onto that markup; keep sm:max-w-[400px] on " +
     "MemberMenu's Change Role dialog. " +
     "useDarkMode lives in components/dash/darkMode.ts (DarkModeToggle.tsx re-exports it): port upstream changes to it there. " +
     "The backup download lives in components/dash/BackupDownloadDialog.tsx and MainDashLayout.tsx mounts its dialog: keep " +
     "BackupDownloadProvider out of pages/_app.tsx and port upstream changes to the download into that module. Backups.tsx, " +
-    "Webhooks.tsx, WebhookEvents.tsx and explorer/QueryInspector.tsx are on the stock parts: port upstream changes to them by hand.",
+    "Webhooks.tsx, WebhookEvents.tsx and explorer/QueryInspector.tsx are on the stock parts: port upstream changes to them by hand. " +
+    "The dashboard frame (components/dash/Auth.tsx, MainDashLayout.tsx, ProfilePanel.tsx, TopBar.tsx, the frame and app " +
+    "picker in pages/dash/index.tsx, pages/_devtool/index.tsx and the two OAuth pages) is on the stock sidebar, popover, " +
+    "combobox and card: port upstream changes there by hand, and keep the cleanup in MainDashLayout.tsx that removes the " +
+    "dark class from <html> on unmount (useDarkModeClass in components/dash/darkMode.ts, which the two OAuth pages " +
+    "call with useDarkModeSetting so they follow the dark mode setting outside /dash).",
 };

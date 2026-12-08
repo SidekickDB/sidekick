@@ -1,7 +1,9 @@
-// SidekickDB: the Radix tooltips and menus, for the dashboard files whose call
-// sites still use their API (`asChild`, `onSelect`, `delayDuration`). Each
-// screen's card moves its file to the stock parts in '@/components/dash/ui';
-// then this file (components/dash/ui/legacy.ts) goes.
+// SidekickDB: the Radix tooltips and menus, whose API (`asChild`, `onSelect`,
+// `delayDuration`) differs from the stock parts in '@/components/dash/ui'. No
+// dashboard file imports this file (components/dash/ui/legacy.ts) any more,
+// neither its tooltips nor its menus: every screen is on the stock parts. Only
+// __tests__/dash-ui.test.tsx imports keepFocusInOpenDialog; the file goes once
+// that test no longer needs it.
 import * as React from 'react';
 import { DropdownMenuContent as UiContent } from '@/components/ui';
 import { DropdownMenuContent as SiteContent } from '@/components/DropdownMenu';

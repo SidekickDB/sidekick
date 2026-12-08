@@ -2,6 +2,7 @@
 // module can read the setting without importing the dashboard's controls.
 import { atom, useAtom } from 'jotai';
 import { useRouter } from 'next/router';
+import { useEffect } from 'react';
 
 export const getDefaultDarkMode = (): boolean => {
   if (typeof window !== 'undefined') {
@@ -48,4 +49,25 @@ export function useDarkMode() {
     darkMode: router.pathname.startsWith('/dash') ? darkMode : false,
     toggleDarkMode,
   } as const;
+}
+
+// The setting itself, on any route: for the pages outside /dash that wear the
+// dashboard's style (the OAuth consent page), where useDarkMode says false.
+export function useDarkModeSetting() {
+  return useAtom(darkModeAtom)[0];
+}
+
+// Puts the `dark` class (and the colour scheme) on <html> while the calling
+// page is mounted, and takes them off again when it unmounts, so a page
+// reached by a client-side navigation keeps its own look.
+export function useDarkModeClass(darkMode: boolean) {
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.toggle('dark', darkMode);
+    html.style.colorScheme = darkMode ? 'dark' : 'light';
+    return () => {
+      html.classList.remove('dark');
+      html.style.colorScheme = '';
+    };
+  }, [darkMode]);
 }

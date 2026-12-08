@@ -18,6 +18,7 @@ import { useWorkspace } from '@/lib/hooks/useWorkspace';
 import { SidekickApp } from '@/lib/types';
 import { useReadyRouter } from '../clientOnlyPage';
 import { useDarkMode } from './DarkModeToggle';
+import { useDarkModeClass } from './darkMode';
 import { Toaster } from '@sidekickdb/components';
 import { useRouter } from 'next/router';
 
@@ -136,10 +137,9 @@ export const MainDashLayout: React.FC<{
   const tickets = useTicketSystem();
   const { darkMode } = useDarkMode();
 
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
-    document.documentElement.style.colorScheme = darkMode ? 'dark' : 'light';
-  }, [darkMode]);
+  // SidekickDB: also takes the class off again when the dashboard unmounts,
+  // so a docs page reached by a client-side navigation keeps its light look.
+  useDarkModeClass(darkMode);
 
   // SidekickDB: the dashboard wears the Solid Glass style.
   useSidekickGlass();
@@ -191,12 +191,15 @@ export const MainDashLayout: React.FC<{
           />
         )}
       >
-        <div
-          className={cn('fixed inset-0 flex flex-col', darkMode ? 'dark' : '')}
-        >
+        {/* SidekickDB: no background of its own, so the page's Solid Glass
+            backdrop shows; the `dark` class is on <html> (above). */}
+        <div className="text-foreground fixed inset-0 flex flex-col">
           <TopBar />
           <div
-            className={`flex w-full grow flex-col overflow-hidden dark:bg-neutral-900 dark:text-white ${className}`}
+            className={cn(
+              'flex w-full grow flex-col overflow-hidden',
+              className,
+            )}
           >
             {children}
           </div>

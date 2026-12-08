@@ -1,7 +1,14 @@
 import { asClientOnlyPage, useReadyRouter } from '@/components/clientOnlyPage';
 import Auth from '@/components/dash/Auth';
 import { AppLogo } from '@/components/dash/OAuthApps';
-import { Button, Content, FullscreenLoading } from '@/components/dash/ui';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  Content,
+  FullscreenLoading,
+} from '@/components/dash/ui';
 import { useAuthToken } from '@/lib/auth';
 import config from '@/lib/config';
 import { messageFromSidekickError } from '@/lib/errors';
@@ -10,6 +17,10 @@ import { SidekickIssue } from '@/lib/types';
 import { useEffect, useRef, useState } from 'react';
 // SidekickDB: the Solid Glass style, see the call below.
 import { useSidekickGlass } from '@/lib/hooks/useSidekickGlass';
+import {
+  useDarkModeClass,
+  useDarkModeSetting,
+} from '@/components/dash/darkMode';
 
 /*
   This is the page a SidekickDB user will see when a platform
@@ -27,28 +38,34 @@ function InvalidRedirect({
     ? messageFromSidekickError(error as SidekickIssue)
     : null;
   return (
-    <div className="flex h-full items-center justify-center p-4">
-      <div className="flex max-w-sm flex-col gap-4">
-        {/* SidekickDB: plain-text name instead of upstream's logo. */}
-        <span className="inline-flex items-center space-x-2">
-          <span className="font-mono text-sm text-gray-400">SidekickDB</span>
-        </span>
-
-        <Content>
-          <p>
-            It looks like you're trying to give an external service access to
-            your SidekickDB account, but {explanation}.
-          </p>
-          {sidekickError ? (
-            <p className="border-l-4 pl-2">{sidekickError}</p>
-          ) : null}
-          {/* SidekickDB: no link to upstream's Discord. */}
-          <p>
-            Please go back and try again, or contact your deployment
-            administrator with details.
-          </p>
-        </Content>
-      </div>
+    // SidekickDB: a Solid Glass card, like the login screen.
+    <div className="text-foreground flex min-h-[100dvh] items-center justify-center p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          {/* SidekickDB: plain-text name instead of upstream's logo. */}
+          <span className="inline-flex items-center space-x-2">
+            <span className="text-muted-foreground font-mono text-sm">
+              SidekickDB
+            </span>
+          </span>
+        </CardHeader>
+        <CardContent>
+          <Content>
+            <p>
+              It looks like you're trying to give an external service access to
+              your SidekickDB account, but {explanation}.
+            </p>
+            {sidekickError ? (
+              <p className="border-l-4 pl-2">{sidekickError}</p>
+            ) : null}
+            {/* SidekickDB: no link to upstream's Discord. */}
+            <p>
+              Please go back and try again, or contact your deployment
+              administrator with details.
+            </p>
+          </Content>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -149,71 +166,78 @@ function OAuthForm({ redirectId }: { redirectId: string }) {
   }
 
   return (
-    <div className="flex h-full items-center justify-center p-4">
-      <div className="flex max-w-sm flex-col gap-4">
-        {/* SidekickDB: plain-text name instead of upstream's logo. */}
-        <span className="inline-flex items-center space-x-2">
-          <span className="font-mono text-sm text-gray-400">SidekickDB</span>
-        </span>
-        <span className="text-sm text-gray-700 italic">
-          Logged in as <span className="font-semibold">{data.userEmail}</span>
-        </span>
-        <div className="flex flex-row items-center gap-4">
-          <div className="flex h-full">
-            <AppLogo app={data} />
+    // SidekickDB: the consent form is a Solid Glass card.
+    <div className="text-foreground flex min-h-[100dvh] items-center justify-center p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          {/* SidekickDB: plain-text name instead of upstream's logo. */}
+          <span className="inline-flex items-center space-x-2">
+            <span className="text-muted-foreground font-mono text-sm">
+              SidekickDB
+            </span>
+          </span>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <span className="text-muted-foreground text-sm italic">
+            Logged in as <span className="font-semibold">{data.userEmail}</span>
+          </span>
+          <div className="flex flex-row items-center gap-4">
+            <div className="flex h-full">
+              <AppLogo app={data} />
+            </div>
+            <Content>
+              <p>
+                <span className="font-bold">{data.appName}</span> wants access
+                to your SidekickDB account.
+              </p>
+            </Content>
           </div>
           <Content>
             <p>
-              <span className="font-bold">{data.appName}</span> wants access to
-              your SidekickDB account.
+              Clicking "Grant access" will grant{' '}
+              <span className="font-bold">{data.appName}</span> the following
+              permissions:
+            </p>
+            <ul>
+              {scopeDescriptions.map(({ description, applies }, i) => {
+                if (applies(data.scopes)) {
+                  return <li key={i}>{description}</li>;
+                }
+              })}
+            </ul>
+            <p className="text-sm">
+              Clicking "Grant access" will take you back to{' '}
+              <span className="font-bold">{data.redirectOrigin}</span>.
             </p>
           </Content>
-        </div>
-        <Content>
-          <p>
-            Clicking "Grant access" will grant{' '}
-            <span className="font-bold">{data.appName}</span> the following
-            permissions:
-          </p>
-          <ul>
-            {scopeDescriptions.map(({ description, applies }, i) => {
-              if (applies(data.scopes)) {
-                return <li key={i}>{description}</li>;
-              }
-            })}
-          </ul>
-          <p className="text-sm">
-            Clicking "Grant access" will take you back to{' '}
-            <span className="font-bold">{data.redirectOrigin}</span>.
-          </p>
-        </Content>
 
-        <form
-          className="flex flex-col"
-          action={`${config.apiURI}/platform/oauth/grant`}
-          method="POST"
-          onSubmit={() => setIsLoading(true)}
-        >
-          <input type="hidden" name="redirect_id" value={redirectId} />
-          <input type="hidden" name="grant_token" value={data.grantToken} />
-          <Button variant="secondary" type="submit" loading={isLoading}>
-            Grant access
-          </Button>
-        </form>
+          <form
+            className="flex flex-col"
+            action={`${config.apiURI}/platform/oauth/grant`}
+            method="POST"
+            onSubmit={() => setIsLoading(true)}
+          >
+            <input type="hidden" name="redirect_id" value={redirectId} />
+            <input type="hidden" name="grant_token" value={data.grantToken} />
+            <Button variant="secondary" type="submit" loading={isLoading}>
+              Grant access
+            </Button>
+          </form>
 
-        <form
-          className="flex flex-col"
-          action={`${config.apiURI}/platform/oauth/deny`}
-          method="POST"
-          onSubmit={() => setIsLoading(true)}
-        >
-          <input type="hidden" name="redirect_id" value={redirectId} />
-          <input type="hidden" name="grant_token" value={data.grantToken} />
-          <Button variant="secondary" type="submit" loading={isLoading}>
-            Deny access
-          </Button>
-        </form>
-      </div>
+          <form
+            className="flex flex-col"
+            action={`${config.apiURI}/platform/oauth/deny`}
+            method="POST"
+            onSubmit={() => setIsLoading(true)}
+          >
+            <input type="hidden" name="redirect_id" value={redirectId} />
+            <input type="hidden" name="grant_token" value={data.grantToken} />
+            <Button variant="secondary" type="submit" loading={isLoading}>
+              Deny access
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -222,6 +246,8 @@ function ClientPage() {
   const token = useAuthToken();
   // SidekickDB: the OAuth pages wear the Solid Glass style, like the dashboard.
   useSidekickGlass();
+  // SidekickDB: and follows the dashboard's dark mode setting.
+  useDarkModeClass(useDarkModeSetting());
   const router = useReadyRouter();
 
   const redirectId = router.query['redirect-id'] as string | null;

@@ -1,28 +1,46 @@
-import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import {
-  BuildingOffice2Icon,
-  BuildingOfficeIcon,
+  Building2Icon,
+  BuildingIcon,
   ChevronDownIcon,
-  Cog6ToothIcon,
+  SettingsIcon,
+  UserCogIcon,
   UserIcon,
-} from '@heroicons/react/24/outline';
-import clsx from 'clsx';
+} from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useReadyRouter } from '../clientOnlyPage';
-import { UserSettingsIcon } from '../icons/UserSettingsIcon';
-import { Button, cn, useDialog } from '@/components/dash/ui';
 import {
+  Button,
+  cn,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from '@/components/dash/ui/legacy';
+  useDialog,
+} from '@/components/dash/ui';
 import { useFetchedDash } from './MainDashLayout';
 import { CreateOrgModal } from './org-management/CreateOrgModal';
 import { useFlag } from '@/lib/hooks/useFlag';
 
+// SidekickDB: rows of the workspace popover. The chosen workspace wears Solid
+// Glass's state pane (glass-chosen).
+const rowClass = (chosen: boolean) =>
+  cn(
+    'hover:bg-accent flex w-full items-center justify-between gap-2 rounded-md text-left',
+    chosen && 'glass-chosen',
+  );
+const iconLinkClass =
+  'text-muted-foreground hover:bg-accent hover:text-foreground rounded-md p-2.5 transition-colors';
+
 export const ProfilePanel = () => {
   const dashResponse = useFetchedDash();
   const router = useReadyRouter();
+  // SidekickDB: controlled, so the popover closes when a link in it is
+  // followed (a Base UI popover stays open on a link click).
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
 
   const email = dashResponse.data.user.email;
 
@@ -37,147 +55,144 @@ export const ProfilePanel = () => {
 
   const displayIcon =
     dashResponse.data.workspace.type === 'personal' ? (
-      <UserIcon opacity={'40%'} width={16} />
+      <UserIcon className="text-muted-foreground size-4" />
     ) : (
-      <BuildingOfficeIcon opacity={'40%'} width={16} />
+      <BuildingIcon className="text-muted-foreground size-4" />
     );
 
   return (
     <>
-      <Popover className="relative">
-        {({ close }) => (
-          <>
-            <PopoverButton>
-              <div
-                className={clsx(
-                  'flex basis-[35%] items-center justify-between gap-9 truncate rounded-xs border border-gray-300 py-1 text-sm dark:border-neutral-700 dark:bg-neutral-700/40 dark:data-focus:outline-neutral-400',
-                  'px-2 text-sm/6',
-                  'focus:outline-hidden data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-white/25',
-                )}
-              >
-                <div className="flex items-center gap-2">
-                  {displayIcon}
-                  <div className="">{displayName}</div>
-                </div>
-                <ChevronDownIcon width={15} />
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          render={
+            <Button
+              variant="secondary"
+              size="mini"
+              className="max-w-[60vw] justify-between gap-4 md:max-w-none"
+            />
+          }
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            {displayIcon}
+            <span className="truncate">{displayName}</span>
+          </span>
+          <ChevronDownIcon className="size-4" />
+        </PopoverTrigger>
+        <PopoverContent
+          align="start"
+          className="w-auto min-w-[300px] gap-1 p-1"
+        >
+          <div
+            className={rowClass(
+              dashResponse.data.currentWorkspaceId === 'personal',
+            )}
+          >
+            <button
+              onClick={async () => {
+                dashResponse.setWorkspace('personal');
+                router.push('/dash');
+                close();
+              }}
+              className="grow px-2 py-2 text-left"
+            >
+              <div className="flex items-center gap-2 text-sm">
+                <UserIcon className="ml-1 size-4" />
+                {email}
               </div>
-            </PopoverButton>
-            <PopoverPanel className="absolute top-[calc(100%+5px)] left-2 z-50 min-w-[300px] rounded-xs border border-gray-300 bg-white shadow-sm dark:border-neutral-700 dark:bg-neutral-800">
-              <div
-                className={cn(
-                  'flex w-full items-center justify-between gap-2 text-left hover:bg-gray-100 dark:hover:bg-neutral-700',
-                  dashResponse.data.currentWorkspaceId === 'personal'
-                    ? 'border-l-4 border-l-[#606AF4]'
-                    : 'border-l-4 dark:border-l-neutral-700',
-                )}
+            </button>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Link
+                    href="/dash/user-settings"
+                    aria-label="User Settings"
+                    onClick={close}
+                    className={iconLinkClass}
+                  />
+                }
               >
-                <button
-                  onClick={async () => {
-                    dashResponse.setWorkspace('personal');
-                    router.push('/dash');
-                    close();
-                  }}
-                  className="grow px-2 py-2 text-left"
-                >
-                  <div className="flex items-center gap-2 text-sm">
-                    <UserIcon className="ml-1 h-4 w-4" />
-                    {email}
-                  </div>
-                </button>
-                <Tooltip>
-                  {/* SidekickDB: asChild, so the link is the trigger and
-                      not a link inside a button. */}
-                  <TooltipTrigger asChild onClick={() => {}}>
-                    <Link href="/dash/user-settings" onClick={() => close()}>
-                      <div className="p-3 transition-colors hover:bg-gray-200 dark:invert dark:hover:bg-neutral-500">
-                        <UserSettingsIcon />
-                      </div>
-                    </Link>
-                  </TooltipTrigger>
-                  <TooltipContent side="right">User Settings</TooltipContent>
-                </Tooltip>
-              </div>
-              {dashResponse.data.superuser && (
-                <Link
-                  href="/intern/deployment-settings"
-                  onClick={() => close()}
-                  className="flex w-full items-center gap-2 border-t border-gray-200 px-3 py-2 text-sm hover:bg-gray-100 dark:border-neutral-700 dark:hover:bg-neutral-700"
-                >
-                  <Cog6ToothIcon className="h-4 w-4" />
-                  Deployment Settings
-                </Link>
+                <UserCogIcon className="size-4" />
+              </TooltipTrigger>
+              <TooltipContent side="right">User Settings</TooltipContent>
+            </Tooltip>
+          </div>
+          {dashResponse.data.superuser && (
+            <Link
+              href="/intern/deployment-settings"
+              onClick={close}
+              className="hover:bg-accent flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm"
+            >
+              <SettingsIcon className="size-4" />
+              Deployment Settings
+            </Link>
+          )}
+          {dashResponse.data.orgs?.map((org) => (
+            <div
+              className={rowClass(
+                dashResponse.data.currentWorkspaceId === org.id,
               )}
-              {dashResponse.data.orgs?.map((org) => (
-                <div
-                  className={cn(
-                    'flex w-full items-center justify-between gap-2 text-left hover:bg-gray-100 dark:hover:bg-neutral-700',
-                    dashResponse.data.currentWorkspaceId === org.id
-                      ? 'border-l-4 border-l-[#606AF4]'
-                      : 'border-l-4 dark:border-l-neutral-700',
+              key={org.id}
+            >
+              <button
+                onClick={() => {
+                  dashResponse.setWorkspace(org.id);
+                  router.push({
+                    pathname: '/dash',
+                    query: { org: org.id },
+                  });
+                  close();
+                }}
+                className="grow px-2 py-2 text-left"
+              >
+                <div className="flex items-center gap-2 text-sm">
+                  {org.paid ? (
+                    <Building2Icon className="ml-1 size-4" />
+                  ) : (
+                    <BuildingIcon className="ml-1 size-4" />
                   )}
-                  key={org.id}
-                >
-                  <button
-                    onClick={() => {
-                      dashResponse.setWorkspace(org.id);
-                      router.push({
-                        pathname: '/dash',
-                        query: { org: org.id },
-                      });
-                      close();
-                    }}
-                    className="grow px-2 py-2 text-left"
-                  >
-                    <div className="flex items-center gap-2 text-sm">
-                      {org.paid ? (
-                        <BuildingOffice2Icon className="ml-1 h-4 w-4" />
-                      ) : (
-                        <BuildingOfficeIcon className="ml-1 h-4 w-4" />
-                      )}
-                      {org.title}
-                    </div>
-                  </button>
+                  {org.title}
+                </div>
+              </button>
 
-                  {org.role !== 'app-member' && (
-                    <Tooltip>
-                      {/* SidekickDB: asChild, as above. */}
-                      <TooltipTrigger asChild>
-                        <Link
-                          href="/dash/org"
-                          onClick={() => {
-                            dashResponse.setWorkspace(org.id);
-                            close();
-                          }}
-                        >
-                          <div className="p-3 transition-colors hover:bg-gray-200 dark:hover:bg-neutral-600">
-                            <Cog6ToothIcon height={16} width={16} />
-                          </div>
-                        </Link>
-                      </TooltipTrigger>
-                      <TooltipContent side="right">
-                        Organization Settings
-                      </TooltipContent>
-                    </Tooltip>
-                  )}
-                </div>
-              ))}
-              {useCreateOrg && (
-                <div>
-                  <Button
-                    onClick={() => {
-                      close();
-                      createOrgDialog.onOpen();
-                    }}
-                    variant="secondary"
-                    className="w-full px-2 text-left hover:bg-gray-200"
+              {org.role !== 'app-member' && (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Link
+                        href="/dash/org"
+                        aria-label="Organization Settings"
+                        onClick={() => {
+                          dashResponse.setWorkspace(org.id);
+                          close();
+                        }}
+                        className={iconLinkClass}
+                      />
+                    }
                   >
-                    Create Org
-                  </Button>
-                </div>
+                    <SettingsIcon className="size-4" />
+                  </TooltipTrigger>
+                  <TooltipContent side="right">
+                    Organization Settings
+                  </TooltipContent>
+                </Tooltip>
               )}
-            </PopoverPanel>
-          </>
-        )}
+            </div>
+          ))}
+          {useCreateOrg && (
+            <div>
+              <Button
+                onClick={() => {
+                  close();
+                  createOrgDialog.onOpen();
+                }}
+                variant="secondary"
+                className="w-full justify-start px-2"
+              >
+                Create Org
+              </Button>
+            </div>
+          )}
+        </PopoverContent>
       </Popover>
       <CreateOrgModal dialog={createOrgDialog} />
     </>
