@@ -37,13 +37,13 @@ body {
    under 3:1 against the page and the panes in both themes. These are darker
    in light and lighter in dark. */
 :root {
-  --destructive: oklch(0.505 0.213 27.518);
+  --destructive: oklch(0.41 0.16 27);
   --ring: oklch(0.5 0 0);
   --sidebar-ring: oklch(0.5 0 0);
   --focus-line: oklch(0.5 0 0);
 }
 .dark {
-  --destructive: oklch(0.808 0.114 19.571);
+  --destructive: oklch(0.86 0.085 19);
   --ring: oklch(0.75 0 0);
   --sidebar-ring: oklch(0.75 0 0);
   --focus-line: oklch(0.75 0 0);

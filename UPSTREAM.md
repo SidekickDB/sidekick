@@ -3327,9 +3327,11 @@ sources and the Geist fonts.
 - `client/www/pages/platform/oauth/start.tsx`: the same call, on the platform
   OAuth consent page.
 - `client/www/styles/dashboard.css` (SidekickDB's own): after Solid Glass,
-  it sets `--destructive` to Tailwind's red-700 in light and red-300 in dark
-  (Solid Glass's red, as text, measured 3.2 to 4.1:1 on its light faces and
-  4.46:1 on a destructive button's tint in a dark dialog), and `--ring`,
+  it sets `--destructive` to `oklch(0.41 0.16 27)` in light and
+  `oklch(0.86 0.085 19)` in dark, so its text reaches 4.5:1 on the page, the
+  panes and a destructive button's tint, hovered too (Solid Glass's red, as
+  text, measured 2.7 to 4.2:1 on those in light and 3.4 to 4.5:1 on a
+  button's tint in dark), and `--ring`,
   `--sidebar-ring` and `--focus-line` to an opaque grey, `oklch(0.5 0 0)` in
   light and `oklch(0.75 0 0)` in dark (Solid Glass's, which draw the stock
   focus ring and a field's focused border, measured 2.6 to 3.3:1 against the
@@ -3339,9 +3341,12 @@ sources and the Geist fonts.
   item drawn as a link or a button gets its hover and focus ring back: Solid
   Glass's rule for the outline and muted items sets their fill and shadow
   over the stock item's, so the hover is the `--hover` tint laid over the pane
-  as a background image (on a default item, the `--hover` fill) and the
-  focus ring is drawn again beside the pane's line of light. Per-site reds
-  and focus outlines that these make unnecessary are gone from the screens.
+  as a background image (on a default item, the `--hover` fill), and the
+  focus ring is drawn inside the item, 2px of `--focus-line` (rows in a card,
+  such as the auth clients, are clipped at the card's edge). A menu row or an
+  option that has the keyboard's focus gets the same inner ring besides
+  Solid Glass's state tint, which measured about 1.2:1. Per-site reds and
+  focus outlines that these make unnecessary are gone from the screens.
 - `client/www/styles/globals.css`: imports `./sidekick-glass.css` (SidekickDB's
   own) directly after Tailwind. Every rule in that file is under
   `.sidekick-glass`, so the docs and the other pages that share `globals.css`
