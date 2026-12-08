@@ -1,17 +1,49 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import react from '@vitejs/plugin-react-swc';
 import { resolve } from 'path';
 import dts from 'unplugin-dts/vite';
+import fs from 'fs';
 // SidekickDB: lets the stylesheet work inside StyleMe's shadow root.
 import shadowHost from './shadow-host.mjs';
 
 import { peerDependencies, dependencies } from './package.json';
 
+// SidekickDB: the licences of third-party code compiled into dist, written
+// beside it, so the tarball ("files": ["dist"]) carries them. The paths are
+// the ones NOTICE names; src/__tests__/package-files.test.ts checks them.
+const licences = {
+  'vendor/prism-react-renderer/LICENSE':
+    'licenses/prism-react-renderer/LICENSE',
+  'styles/solid-glass/LICENSE': 'src/styles/solid-glass/LICENSE',
+  'components/shadcn/ui/LICENSE': 'src/components/shadcn/ui/LICENSE',
+};
+
+const emitLicences: Plugin = {
+  name: 'sidekick-licences',
+  apply: 'build',
+  generateBundle(options) {
+    if (options.format !== 'es') return;
+    for (const [fileName, from] of Object.entries(licences)) {
+      this.emitFile({
+        type: 'asset',
+        fileName,
+        source: fs.readFileSync(path.resolve(__dirname, from)),
+      });
+    }
+  },
+};
+
 export default defineConfig(({ mode }) => ({
   clearScreen: false,
-  plugins: [react({}), tailwindcss({ optimize: true }), dts({})],
+  plugins: [
+    react({}),
+    tailwindcss({ optimize: true }),
+    // SidekickDB: no declarations for the tests, which do not ship.
+    dts({ exclude: ['node_modules', 'dist', 'src/**/__tests__/**'] }),
+    emitLicences,
+  ],
   css: { postcss: { plugins: [shadowHost()] } },
   resolve: {
     alias: {

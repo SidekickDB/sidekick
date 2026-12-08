@@ -78,7 +78,7 @@ test('the components are the dashboard copies, plus the portal container', () =>
     );
     compared++;
   }
-  expect(compared).toBeGreaterThanOrEqual(12);
+  expect(compared).toBeGreaterThanOrEqual(16);
   expect(
     fs
       .readFileSync(path.join(ours, 'LICENSE'))

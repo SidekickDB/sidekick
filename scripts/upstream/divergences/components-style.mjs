@@ -6,11 +6,12 @@ export default {
     "src/components/explorer/controls.tsx with its test, src/__tests__/, harness.html and app/harness.tsx with app/HarnessPanel.tsx and app/explorer-parts.tsx), which upstream does not have. " +
     "Keep SidekickDB's src/style.css (Tailwind, tw-animate-css, shadcn/tailwind.css, Solid Glass, the forms plugin; " +
     "no Switzer font, no own dark variant, no border-color rule) and take upstream's new utilities into it. " +
-    "Keep the shadowHost() plugin, preserveModules and the fileName function in vite.config.ts and \"sideEffects\" in package.json, the automatic JSX runtime in tsconfig.json, StyleMe's darkMode prop " +
+    "Keep the shadowHost() plugin, preserveModules, the fileName function, the sidekick-licences plugin and the dts() exclude of the tests in vite.config.ts and \"sideEffects\" and \"files\" in package.json, the automatic JSX runtime in tsconfig.json, StyleMe's darkMode prop " +
     "and lazy stylesheet import, the data-sidekick-body attribute on its container (shadow-host.mjs targets it), and the Explorer passing darkMode to StyleMe in src/components/explorer/index.tsx. " +
     "In src/components/explorer/, keep the imports from ./controls and the Base UI tooltip, menu and Autocomplete parts (on the stock combobox input and list); port new control uses to the wrappers (explorer/__tests__/controls.test.tsx rejects Radix, Headless UI and controls from ../ui there), keep the link search's pick on a mouse release over the highlighted row (LinkComboboxItem in edit-row-dialog.tsx), and keep query-inspector.tsx deleted. " +
     "Write colours there in Solid Glass's tokens (the same test rejects gray, neutral, slate, white and hex colour classes) and icons from lucide-react. " +
     "Keep the React peer range at ^19.0.0 and the Base UI dependencies in package.json, and regenerate client/pnpm-lock.yaml. " +
+    "If upstream bundles another dependency (the external function in vite.config.ts), add its licence under licenses/, to the plugin's map and to NOTICE (src/__tests__/package-files.test.ts fails until then); a file the package must ship outside dist goes into \"files\". " +
     "Never edit the vendored solid-glass.css or the shadcn/ui copies except as the tests in src/__tests__/solid-glass.test.ts allow: " +
     "the ones client/www also has must equal its copies.",
 };
