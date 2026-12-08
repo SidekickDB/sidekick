@@ -293,11 +293,11 @@ test('the shared Pages Router entries never reach the dashboard controls', () =>
     path.join(www, 'pages/_app.tsx'),
     path.join(www, 'pages/_document.tsx'),
   ]);
-  // The walk does reach the dashboard: _app mounts BackupDownloadDialog.
-  expect(reached).toContain(
-    path.join(www, 'components/dash/BackupDownloadDialog.tsx'),
-  );
+  // The walk does follow imports: _app's fallback page uses the old Button.
+  expect(reached).toContain(path.join(www, 'components/ui.tsx'));
   for (const target of [
+    // Dashboard layouts mount it, not _app.
+    'components/dash/BackupDownloadDialog.tsx',
     'components/dash/ui/index.ts',
     'components/dash/ui/button.tsx',
     'components/dash/ui/copyable.tsx',

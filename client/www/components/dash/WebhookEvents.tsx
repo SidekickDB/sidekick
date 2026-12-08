@@ -7,7 +7,7 @@ import React, {
   useState,
 } from 'react';
 import Link from 'next/link';
-import { ChevronRightIcon } from '@heroicons/react/24/solid';
+import { ChevronRightIcon } from 'lucide-react';
 
 import config from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
@@ -28,20 +28,24 @@ import {
   SidekickWebhookPayloadRecord,
   SchemaNamespace,
 } from '@/lib/types';
-import { Button, Content, SectionHeading } from '@/components/dash/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Content,
+  SectionHeading,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/dash/ui';
 import { useReadyRouter } from '@/components/clientOnlyPage';
 import {
   ALL_ACTIONS,
   CopyableText,
   WebhookActionsMenu,
 } from '@/components/dash/Webhooks';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/components/ui/tabs';
-import { Card, CardContent } from '@/components/components/ui/card';
 
 // ---- Data ----
 
@@ -156,9 +160,10 @@ function usePayload(
 
 // ---- Atoms ----
 
+// Secondary badges: the classes bring their own background, which replaces
+// the variant's. Pending keeps the plain secondary face.
 const STATUS_BADGE_CLASS: Record<SidekickWebhookEventStatus, string> = {
-  pending:
-    'bg-gray-100 text-gray-700 dark:bg-neutral-700 dark:text-neutral-200',
+  pending: '',
   processing:
     'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
   success:
@@ -176,21 +181,20 @@ const ACTION_BADGE_CLASS: Record<SidekickWebhookAction, string> = {
 
 function StatusBadge({ status }: { status: SidekickWebhookEventStatus }) {
   return (
-    <span
-      className={`rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_BADGE_CLASS[status] ?? STATUS_BADGE_CLASS.pending}`}
+    <Badge
+      variant="secondary"
+      className={STATUS_BADGE_CLASS[status] ?? STATUS_BADGE_CLASS.pending}
     >
       {status}
-    </span>
+    </Badge>
   );
 }
 
 function ActionBadge({ action }: { action: SidekickWebhookAction }) {
   return (
-    <span
-      className={`rounded px-1.5 py-0.5 text-xs font-medium ${ACTION_BADGE_CLASS[action] ?? ''}`}
-    >
+    <Badge variant="secondary" className={ACTION_BADGE_CLASS[action] ?? ''}>
       {action}
-    </span>
+    </Badge>
   );
 }
 
@@ -215,10 +219,8 @@ function DetailGrid({
     >
       {rows.map(({ label, value }) => (
         <React.Fragment key={label}>
-          <dt className="font-semibold text-gray-700 dark:text-neutral-200">
-            {label}
-          </dt>
-          <dd className="text-gray-800 dark:text-neutral-100">{value}</dd>
+          <dt className="text-foreground font-semibold">{label}</dt>
+          <dd className="text-foreground">{value}</dd>
         </React.Fragment>
       ))}
     </dl>
@@ -237,7 +239,7 @@ function CodeBlock({
       className={`overflow-x-auto rounded-xs p-2 font-mono text-xs ${
         tone === 'error'
           ? 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200'
-          : 'bg-gray-50 text-gray-700 dark:bg-neutral-800 dark:text-neutral-300'
+          : 'bg-muted text-foreground'
       }`}
     >
       {children}
@@ -254,13 +256,9 @@ function EntityBlock({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-sm font-semibold text-gray-700 dark:text-neutral-200">
-        {label}
-      </span>
+      <span className="text-foreground text-sm font-semibold">{label}</span>
       {entity == null ? (
-        <span className="text-sm text-gray-400 italic dark:text-neutral-500">
-          null
-        </span>
+        <span className="text-muted-foreground text-sm italic">null</span>
       ) : (
         <CodeBlock>{JSON.stringify(entity, null, 2)}</CodeBlock>
       )}
@@ -302,7 +300,7 @@ function AttemptDetails({ attempt }: { attempt: SidekickWebhookAttempt }) {
       <DetailGrid rows={rows} />
       {errMsg ? (
         <div className="flex flex-col gap-1">
-          <span className="text-sm font-semibold text-gray-700 dark:text-neutral-200">
+          <span className="text-foreground text-sm font-semibold">
             Error message
           </span>
           <CodeBlock tone="error">{errMsg}</CodeBlock>
@@ -310,7 +308,7 @@ function AttemptDetails({ attempt }: { attempt: SidekickWebhookAttempt }) {
       ) : null}
       {respText ? (
         <div className="flex flex-col gap-1">
-          <span className="text-sm font-semibold text-gray-700 dark:text-neutral-200">
+          <span className="text-foreground text-sm font-semibold">
             Response body
           </span>
           <CodeBlock>{respText}</CodeBlock>
@@ -329,7 +327,7 @@ function AttemptOneLiner({ attempt }: { attempt: SidekickWebhookAttempt }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm">
-      <span className="text-gray-500 dark:text-neutral-500">
+      <span className="text-muted-foreground">
         {at ? formatTimestamp(at) : 'pending'}
       </span>
       {code != null ? (
@@ -344,7 +342,7 @@ function AttemptOneLiner({ attempt }: { attempt: SidekickWebhookAttempt }) {
         </span>
       ) : null}
       {ms != null ? (
-        <span className="text-gray-500 dark:text-neutral-500">{ms} ms</span>
+        <span className="text-muted-foreground">{ms} ms</span>
       ) : null}
       {errType ? (
         <span className="text-red-700 dark:text-red-300">{errType}</span>
@@ -365,8 +363,7 @@ function AttemptRow({ attempt }: { attempt: SidekickWebhookAttempt }) {
         aria-controls={panelId}
       >
         <ChevronRightIcon
-          height={10}
-          className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`}
+          className={`text-muted-foreground size-3 shrink-0 transition-transform ${open ? 'rotate-90' : ''}`}
         />
         <AttemptOneLiner attempt={attempt} />
       </button>
@@ -393,14 +390,13 @@ function RecordRow({ record }: { record: SidekickWebhookPayloadRecord }) {
         aria-controls={panelId}
       >
         <ChevronRightIcon
-          height={10}
-          className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`}
+          className={`text-muted-foreground size-3 shrink-0 transition-transform ${open ? 'rotate-90' : ''}`}
         />
-        <span className="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-sm font-medium text-gray-700 dark:bg-neutral-700 dark:text-neutral-200">
+        <span className="bg-muted text-foreground rounded px-1.5 py-0.5 font-mono text-sm font-medium">
           {record.namespace}
         </span>
         <ActionBadge action={record.action} />
-        <span className="font-mono text-sm break-all text-gray-500 dark:text-neutral-500">
+        <span className="text-muted-foreground font-mono text-sm break-all">
           {record.id}
         </span>
       </button>
@@ -457,20 +453,20 @@ function EventPayload({
       className="flex flex-col gap-2"
     >
       <div className="flex items-center gap-3">
-        <h4 className="text-sm font-semibold tracking-wide text-gray-500 uppercase dark:text-neutral-400">
+        <h4 className="text-muted-foreground text-sm font-semibold tracking-wide uppercase">
           Payload
         </h4>
         {data ? (
-          <TabsList className="h-6 p-0.5">
+          <TabsList className="p-0.5 group-data-horizontal/tabs:h-6">
             <TabsTrigger
               value="formatted"
-              className="h-5 cursor-pointer px-2 py-0 text-xs"
+              className="cursor-pointer px-2 py-0 text-xs"
             >
               Formatted
             </TabsTrigger>
             <TabsTrigger
               value="raw"
-              className="h-5 cursor-pointer px-2 py-0 text-xs"
+              className="cursor-pointer px-2 py-0 text-xs"
             >
               Raw
             </TabsTrigger>
@@ -478,18 +474,16 @@ function EventPayload({
         ) : null}
       </div>
       {isLoading && !data ? (
-        <Content className="text-sm text-gray-500 dark:text-neutral-500">
-          Loading…
-        </Content>
+        <Content className="text-muted-foreground text-sm">Loading…</Content>
       ) : error ? (
         <Content className="text-sm text-red-700 dark:text-red-300">
           Failed to load payload.
         </Content>
       ) : !data ? null : (
         <>
-          <TabsContent value="formatted" className="mt-0">
+          <TabsContent value="formatted">
             {records.length === 0 ? (
-              <Content className="text-sm text-gray-500 dark:text-neutral-500">
+              <Content className="text-muted-foreground text-sm">
                 No records.
               </Content>
             ) : (
@@ -503,7 +497,7 @@ function EventPayload({
               </div>
             )}
           </TabsContent>
-          <TabsContent value="raw" className="mt-0">
+          <TabsContent value="raw">
             <CodeBlock>{JSON.stringify(data, null, 2)}</CodeBlock>
           </TabsContent>
         </>
@@ -519,13 +513,13 @@ function EventRow({ event }: { event: SidekickWebhookEvent }) {
   return (
     <Link
       href={eventDetailHref(router, event.isn)}
-      className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-gray-50 dark:hover:bg-neutral-800/50"
+      className="hover:bg-muted/50 flex cursor-pointer items-center gap-3 px-3 py-2"
     >
       <StatusBadge status={event.status} />
-      <span className="text-sm text-gray-700 dark:text-neutral-200">
+      <span className="text-foreground text-sm">
         {formatTimestamp(event.created_at)}
       </span>
-      <span className="ml-auto font-mono text-xs text-gray-500 dark:text-neutral-500">
+      <span className="text-muted-foreground ml-auto font-mono text-xs">
         {event.isn}
       </span>
     </Link>
@@ -585,9 +579,9 @@ function EventDetail({
   return (
     <div className="flex flex-col gap-4">
       <Card>
-        <CardContent className="flex flex-col gap-2 p-4">
+        <CardContent className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
-            <h4 className="text-sm font-semibold tracking-wide text-gray-500 uppercase dark:text-neutral-400">
+            <h4 className="text-muted-foreground text-sm font-semibold tracking-wide uppercase">
               Details
             </h4>
             <Button
@@ -609,7 +603,7 @@ function EventDetail({
             <div>
               <span className="font-semibold">status</span>: {event.status}
               {event.status === 'failed' ? (
-                <span className="ml-2 text-gray-500 italic dark:text-neutral-500">
+                <span className="text-muted-foreground ml-2 italic">
                   (exceeded max attempts, will not be retried)
                 </span>
               ) : null}
@@ -632,12 +626,12 @@ function EventDetail({
         </CardContent>
       </Card>
       <Card>
-        <CardContent className="flex flex-col gap-2 p-4">
-          <h4 className="text-sm font-semibold tracking-wide text-gray-500 uppercase dark:text-neutral-400">
+        <CardContent className="flex flex-col gap-2">
+          <h4 className="text-muted-foreground text-sm font-semibold tracking-wide uppercase">
             Requests
           </h4>
           {attempts.length === 0 ? (
-            <Content className="text-sm text-gray-500 dark:text-neutral-500">
+            <Content className="text-muted-foreground text-sm">
               No requests yet.
             </Content>
           ) : (
@@ -650,7 +644,7 @@ function EventDetail({
         </CardContent>
       </Card>
       <Card>
-        <CardContent className="p-4">
+        <CardContent>
           <EventPayload app={app} webhook={webhook} isn={event.isn} />
         </CardContent>
       </Card>
@@ -769,7 +763,7 @@ function FocusedEventPage({
         />
       ) : (
         <Card>
-          <CardContent className="p-4 text-sm text-gray-500 dark:text-neutral-500">
+          <CardContent className="text-muted-foreground">
             {error
               ? 'Event not found.'
               : isLoading
@@ -823,12 +817,12 @@ function EventsListPage({
         />
       </div>
 
-      <h4 className="text-sm font-semibold tracking-wide text-gray-500 uppercase dark:text-neutral-400">
+      <h4 className="text-muted-foreground text-sm font-semibold tracking-wide uppercase">
         Details
       </h4>
 
       <Card>
-        <CardContent className="p-4">
+        <CardContent>
           <DetailGrid
             rows={[
               {
@@ -866,9 +860,7 @@ function EventsListPage({
                 label: 'Namespaces',
                 value:
                   (webhook.namespaces ?? []).length === 0 ? (
-                    <span className="text-gray-400 dark:text-neutral-500">
-                      (none)
-                    </span>
+                    <span className="text-muted-foreground">(none)</span>
                   ) : (
                     <span className="font-mono text-xs">
                       {[...(webhook.namespaces ?? [])]
@@ -917,27 +909,25 @@ function EventsListPage({
         </CardContent>
       </Card>
 
-      <h4 className="text-sm font-semibold tracking-wide text-gray-500 uppercase dark:text-neutral-400">
+      <h4 className="text-muted-foreground text-sm font-semibold tracking-wide uppercase">
         Events
       </h4>
 
       {isLoading && events.length === 0 ? (
-        <Content className="text-sm text-gray-500 dark:text-neutral-500">
-          Loading…
-        </Content>
+        <Content className="text-muted-foreground text-sm">Loading…</Content>
       ) : error ? (
         <Content className="text-sm text-red-700 dark:text-red-300">
           Failed to load events.
         </Content>
       ) : events.length === 0 ? (
         <Card>
-          <CardContent className="p-6 text-center text-sm text-gray-500 dark:text-neutral-500">
+          <CardContent className="text-muted-foreground py-2 text-center">
             No events in the last 60 days.
           </CardContent>
         </Card>
       ) : (
-        <Card className="overflow-hidden p-0">
-          <div className="divide-y divide-gray-200 dark:divide-neutral-700">
+        <Card className="gap-0 py-0">
+          <div className="divide-border divide-y">
             {events.map((e) => (
               <EventRow key={e.isn} event={e} />
             ))}

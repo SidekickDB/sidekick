@@ -6,12 +6,13 @@ import {
   useState,
 } from 'react';
 import {
+  BanIcon,
   EllipsisVerticalIcon,
+  ListIcon,
   PencilIcon,
   PlusIcon,
-  TrashIcon,
-} from '@heroicons/react/24/solid';
-import { ListBulletIcon, NoSymbolIcon } from '@heroicons/react/24/outline';
+  Trash2Icon,
+} from 'lucide-react';
 
 import config from '@/lib/config';
 import { TokenContext } from '@/lib/contexts';
@@ -28,34 +29,31 @@ import {
 } from '@/lib/types';
 import {
   Button,
+  Card,
   Checkbox,
   Content,
   Dialog,
-  Label,
-  SectionHeading,
-  SubsectionHeading,
-  TextInput,
-  useDialog,
-} from '@/components/dash/ui';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  UiDropdownMenu as DropdownMenu,
-  UiDropdownMenuContent as DropdownMenuContent,
-  UiDropdownMenuItem as DropdownMenuItem,
-  UiDropdownMenuTrigger as DropdownMenuTrigger,
-} from '@/components/dash/ui/legacy';
-import { useFetchedDash } from '@/components/dash/MainDashLayout';
-import { WebhookEventsPage } from '@/components/dash/WebhookEvents';
-import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
   ItemTitle,
-} from '@/components/components/ui/item';
+  Label,
+  SectionHeading,
+  SubsectionHeading,
+  TextInput,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  useDialog,
+} from '@/components/dash/ui';
+import { useFetchedDash } from '@/components/dash/MainDashLayout';
+import { WebhookEventsPage } from '@/components/dash/WebhookEvents';
 
 export const ALL_ACTIONS: SidekickWebhookAction[] = [
   'create',
@@ -86,14 +84,16 @@ export function CopyableText({
 
   return (
     <Tooltip open={tooltipOpen}>
-      <TooltipTrigger asChild>
-        <span
-          title="Click to copy"
-          className={`cursor-pointer ${className ?? ''}`}
-          onClick={handleClick}
-        >
-          {value}
-        </span>
+      <TooltipTrigger
+        render={
+          <span
+            title="Click to copy"
+            className={`cursor-pointer ${className ?? ''}`}
+            onClick={handleClick}
+          />
+        }
+      >
+        {value}
       </TooltipTrigger>
       <TooltipContent side="bottom">Copied!</TooltipContent>
     </Tooltip>
@@ -276,7 +276,7 @@ function WebhookForm({
           onChange={setUrl}
           placeholder="https://example.com/api/sidekick-webhook"
         />
-        <Content className="text-xs text-gray-500 dark:text-neutral-500">
+        <Content className="text-muted-foreground text-xs">
           Must be an https URL. Localhost is not allowed.
         </Content>
       </div>
@@ -284,11 +284,11 @@ function WebhookForm({
       <div className="flex flex-col gap-1">
         <Label>Namespaces</Label>
         {allOptions.length === 0 ? (
-          <Content className="text-xs text-gray-500 dark:text-neutral-500">
+          <Content className="text-muted-foreground text-xs">
             Define namespaces in your schema to enable webhooks.
           </Content>
         ) : (
-          <div className="flex max-h-40 flex-col gap-1 overflow-y-auto rounded-sm border bg-gray-50 p-2 dark:border-neutral-700 dark:bg-neutral-800/50">
+          <div className="bg-muted/50 flex max-h-40 flex-col gap-1 overflow-y-auto rounded-sm p-2">
             {allOptions.map((n) => (
               <Checkbox
                 key={n}
@@ -556,43 +556,36 @@ export function WebhookActionsMenu({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            className="cursor-pointer rounded p-1 hover:bg-gray-200 dark:hover:bg-neutral-700"
-            title="More"
-          >
-            <EllipsisVerticalIcon height={18} />
-          </button>
+        <DropdownMenuTrigger
+          className="hover:bg-accent data-popup-open:bg-accent cursor-pointer rounded p-1"
+          title="More"
+        >
+          <EllipsisVerticalIcon className="size-[18px]" />
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-fit min-w-0">
           <DropdownMenuItem
             className="cursor-pointer"
-            onSelect={editDialog.onOpen}
+            onClick={editDialog.onOpen}
           >
-            <span className="flex items-center gap-2">
-              <PencilIcon className="size-3.5" />
-              Edit
-            </span>
+            <PencilIcon className="size-3.5" />
+            Edit
           </DropdownMenuItem>
           {webhook.status === 'active' ? (
             <DropdownMenuItem
               className="cursor-pointer"
-              onSelect={disableDialog.onOpen}
+              onClick={disableDialog.onOpen}
             >
-              <span className="flex items-center gap-2">
-                <NoSymbolIcon className="size-3.5" />
-                Disable
-              </span>
+              <BanIcon className="size-3.5" />
+              Disable
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem
-            className="cursor-pointer text-red-500"
-            onSelect={deleteDialog.onOpen}
+            variant="destructive"
+            className="cursor-pointer"
+            onClick={deleteDialog.onOpen}
           >
-            <span className="flex items-center gap-2">
-              <TrashIcon className="size-3.5" />
-              Delete
-            </span>
+            <Trash2Icon className="size-3.5" />
+            Delete
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -648,10 +641,7 @@ function WebhookRow({
   };
 
   return (
-    <Item
-      variant="outline"
-      className="bg-white dark:border-neutral-700 dark:bg-neutral-800"
-    >
+    <Item variant="outline" className="bg-card">
       <ItemContent>
         <ItemTitle className="block max-w-full truncate font-mono">
           <CopyableText value={webhook.sink.url} className="block truncate" />
@@ -662,11 +652,11 @@ function WebhookRow({
           </ItemDescription>
         ) : null}
         <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-xs">
-          <dt className="text-gray-500 dark:text-neutral-500">ID</dt>
+          <dt className="text-muted-foreground">ID</dt>
           <dd>
             <CopyableText value={webhook.id} className="font-mono break-all" />
           </dd>
-          <dt className="text-gray-500 dark:text-neutral-500">Namespaces</dt>
+          <dt className="text-muted-foreground">Namespaces</dt>
           <dd className="font-mono">
             {(webhook.namespaces ?? []).length === 0
               ? '(none)'
@@ -677,7 +667,7 @@ function WebhookRow({
                   </Fragment>
                 ))}
           </dd>
-          <dt className="text-gray-500 dark:text-neutral-500">Actions</dt>
+          <dt className="text-muted-foreground">Actions</dt>
           <dd className="font-mono">
             {ALL_ACTIONS.filter((a) => webhook.actions.includes(a)).join(', ')}
           </dd>
@@ -689,7 +679,7 @@ function WebhookRow({
           size="mini"
           onClick={() => router.push(eventsHref(router, webhook.id))}
         >
-          <ListBulletIcon width={14} /> Events
+          <ListIcon /> Events
         </Button>
         {webhook.status === 'disabled' ? (
           <Button
@@ -761,20 +751,20 @@ export function Webhooks({
       <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
           <SectionHeading>Webhooks</SectionHeading>
-          <Content className="text-sm text-gray-500 dark:text-neutral-500">
+          <Content className="text-muted-foreground text-sm">
             Receive HTTP callbacks when entries in a namespace are created,
             updated, or deleted.
           </Content>
         </div>
         <Button variant="primary" onClick={createDialog.onOpen}>
-          <PlusIcon height={14} /> New webhook
+          <PlusIcon /> New webhook
         </Button>
       </div>
 
       {webhooks.length === 0 ? (
-        <div className="rounded-sm border bg-gray-50 p-8 text-center text-sm text-gray-500 dark:border-neutral-700 dark:bg-neutral-800/50 dark:text-neutral-500">
+        <Card className="text-muted-foreground p-8 text-center">
           No webhooks yet.
-        </div>
+        </Card>
       ) : (
         <>
           <ItemGroup className="gap-2">
@@ -791,7 +781,7 @@ export function Webhooks({
 
           {disabledWebhooks.length > 0 ? (
             <div className="flex flex-col gap-2">
-              <SubsectionHeading className="text-gray-500 dark:text-neutral-500">
+              <SubsectionHeading className="text-muted-foreground">
                 Disabled
               </SubsectionHeading>
               <ItemGroup className="gap-2">
