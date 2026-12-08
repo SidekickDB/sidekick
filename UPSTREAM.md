@@ -3122,9 +3122,9 @@ sources and the Geist fonts.
   Billing button renders its link (`render`, link role kept) instead of
   sitting inside it. The texts the billing tests look for are unchanged.
 - `client/www/components/dash/CLILoginDialog.tsx`: the Deny button's text is
-  `text-red-800` (`dark:text-destructive` in dark), as on every destructive
-  button of the auth, OAuth apps, tokens, billing and admin screens: the stock
-  destructive text on its own tint measures 3.2:1 in light, this 5.6:1.
+  `text-red-800` (`dark:text-red-300`), as on every destructive button of the
+  auth, OAuth apps, tokens, billing and admin screens: the stock destructive
+  text on its own tint measured 3.2:1 in light and 4.46:1 in a dark dialog.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
   (`client/www/lib/hooks/useSidekickGlass.ts`, SidekickDB's own), which puts
   the class `sidekick-glass` on `<html>` while a dashboard page is mounted and

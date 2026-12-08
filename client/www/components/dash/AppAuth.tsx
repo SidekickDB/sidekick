@@ -593,7 +593,7 @@ function ClientDetail({
           <Button
             loading={isDeleting}
             variant="destructive"
-            className="dark:text-destructive text-red-800"
+            className="text-red-800 dark:text-red-300"
             onClick={handleDelete}
           >
             Delete client

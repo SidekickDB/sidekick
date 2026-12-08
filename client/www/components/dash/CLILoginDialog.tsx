@@ -85,7 +85,7 @@ export const CLILoginDialog = ({ tickets }: { tickets: TicketSystem }) => {
           </Button>
           <Button
             variant="destructive"
-            className="dark:text-destructive text-red-800"
+            className="text-red-800 dark:text-red-300"
             onClick={() => {
               if (loginTicket) {
                 voidTicket({ ticket: loginTicket, token });
