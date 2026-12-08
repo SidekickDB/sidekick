@@ -40,8 +40,7 @@ export {
 } from '@/components/ui';
 export const UiDropdownMenuContent = keepingDialogFocus(UiContent);
 
-// The site's own menu in components/DropdownMenu.tsx (Backups, Members,
-// MemberMenu).
+// The site's own menu in components/DropdownMenu.tsx (Backups).
 export {
   DropdownMenu,
   DropdownMenuItem,

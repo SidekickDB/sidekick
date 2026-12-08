@@ -11,7 +11,7 @@ import { friendlyUsage, GB_1, GB_10, GB_250, ProgressBar } from '../Billing';
 import { useFetchedDash } from '../MainDashLayout';
 import {
   Button,
-  cn,
+  Card,
   Content,
   SectionHeading,
   SubsectionHeading,
@@ -135,8 +135,9 @@ export const OrgBilling = () => {
 
   return (
     <div className="pt-2">
-      <div className="gap flex flex-col rounded-sm border bg-white px-2 pt-1 dark:border-neutral-700 dark:bg-neutral-800">
-        <div className="flex items-end justify-between gap-2 p-2">
+      {/* SidekickDB: a stock card (Solid Glass). */}
+      <Card size="sm" className="px-(--card-spacing)">
+        <div className="flex items-end justify-between gap-2">
           <span className="font-bold">Usage (all apps)</span>{' '}
           <span className="font-mono text-sm">
             {friendlyUsage(totalUsageBytes)}{' '}
@@ -144,18 +145,11 @@ export const OrgBilling = () => {
           </span>
         </div>
         {isPaid && <ProgressBar width={progress} />}
-        <div
-          className={cn('flex justify-start space-x-2 pl-2 text-sm', 'pt-3')}
-        >
-          <span className="font-mono text-sm text-gray-500">
-            DB ({friendlyUsage(totalAppBytes)})
-          </span>
-
-          <span className="pb-3 font-mono text-sm text-gray-500">
-            Storage ({friendlyUsage(totalStorageBytes)})
-          </span>
+        <div className="text-muted-foreground flex justify-start space-x-2 font-mono text-sm">
+          <span>DB ({friendlyUsage(totalAppBytes)})</span>
+          <span>Storage ({friendlyUsage(totalStorageBytes)})</span>
         </div>
-      </div>
+      </Card>
       <SectionHeading className="pt-8 pb-2">Billing</SectionHeading>
       {isSelfHostedSubscription ? (
         <Content className="w-full max-w-none rounded-sm border border-purple-400 bg-purple-100 px-2 py-2 text-sm text-purple-800 dark:border-purple-500/50 dark:bg-purple-500/20 dark:text-white">
