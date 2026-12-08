@@ -2,7 +2,10 @@
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { SearchFilter } from '@lib/hooks/explorer';
 import { SchemaAttr } from '@lib/types';
-import { debounce, last } from 'lodash';
+// SidekickDB: one lodash module per function, with its file name: Node's ESM
+// loader cannot take named exports from the CommonJS `lodash` entry.
+import debounce from 'lodash/debounce.js';
+import last from 'lodash/last.js';
 import React, {
   useCallback,
   useEffect,
