@@ -29,3 +29,56 @@ html,
 body {
   background-color: var(--background);
 }
+
+/* Contrast and focus on Solid Glass's panes. Solid Glass's red, as text,
+   measures under 4.5:1 on its light panes (and on the tint of a destructive
+   button in a dark dialog), and its focus ring (`--ring`, and `--focus-line`,
+   which its own rule draws the stock ring and a field's focused border in)
+   under 3:1 against the page and the panes in both themes. These are darker
+   in light and lighter in dark. */
+:root {
+  --destructive: oklch(0.505 0.213 27.518);
+  --ring: oklch(0.5 0 0);
+  --sidebar-ring: oklch(0.5 0 0);
+  --focus-line: oklch(0.5 0 0);
+}
+.dark {
+  --destructive: oklch(0.808 0.114 19.571);
+  --ring: oklch(0.75 0 0);
+  --sidebar-ring: oklch(0.75 0 0);
+  --focus-line: oklch(0.75 0 0);
+}
+
+/* What draws no ring of its own (a plain button, a link) shows the keyboard
+   a solid outline in the ring's colour, not Tailwind's half-strength one.
+   In the base layer, so a part that sets its own outline still does. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* An item drawn as a link or a button. Solid Glass's rule for the outline
+   and muted items sets their fill and shadow over the stock item's hover
+   and focus ring: the hover is a tint laid over the pane, and the ring is
+   drawn again with the pane's line of light. */
+:is(a, button)[data-slot='item']:is(
+    [data-variant='outline'],
+    [data-variant='muted']
+  ):focus-visible {
+  box-shadow:
+    inset 0 1px 0 var(--glass-inner),
+    var(--tw-ring-shadow, 0 0 #0000);
+}
+@media (hover: hover) {
+  :is(a, button)[data-slot='item']:is(
+      [data-variant='outline'],
+      [data-variant='muted']
+    ):hover {
+    background-image: linear-gradient(var(--hover), var(--hover));
+  }
+  :is(a, button)[data-slot='item'][data-variant='default']:hover {
+    background-color: var(--hover);
+  }
+}

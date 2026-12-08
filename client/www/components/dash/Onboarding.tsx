@@ -231,7 +231,7 @@ function ProfileScreen(props: {
                     aria-pressed={experience === option.value}
                     onClick={() => setExperience(option.value)}
                     className={cn(
-                      'border-border focus-visible:outline-foreground flex flex-col gap-1 rounded-lg border p-3 text-left transition-colors hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid',
+                      'border-border flex flex-col gap-1 rounded-lg border p-3 text-left transition-colors hover:cursor-pointer',
                       experience === option.value
                         ? 'glass-chosen'
                         : 'hover:bg-muted/50',
