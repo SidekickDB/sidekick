@@ -159,11 +159,15 @@ export const MainDashLayout: React.FC<{
 
   if (!token) {
     return (
-      <Auth
-        key="anonymous"
-        ticket={tickets.cliNormalTicket}
-        onVerified={handleVerified}
-      />
+      <>
+        <Auth
+          key="anonymous"
+          ticket={tickets.cliNormalTicket}
+          onVerified={handleVerified}
+        />
+        {/* SidekickDB: a download still running after sign-out keeps its pill. */}
+        <BackupDownloadDialog />
+      </>
     );
   }
 
