@@ -358,6 +358,7 @@ export function AuthorizedOriginRow({
           <Button
             loading={isLoading}
             variant="destructive"
+            className="dark:text-destructive text-red-800"
             onClick={handleRemoveOrigin}
           >
             Delete

@@ -1,3 +1,4 @@
+// SidekickDB: on the dashboard's shadcn parts and colour tokens (Solid Glass).
 import {
   Button,
   Content,
@@ -84,6 +85,7 @@ export const CLILoginDialog = ({ tickets }: { tickets: TicketSystem }) => {
           </Button>
           <Button
             variant="destructive"
+            className="dark:text-destructive text-red-800"
             onClick={() => {
               if (loginTicket) {
                 voidTicket({ ticket: loginTicket, token });

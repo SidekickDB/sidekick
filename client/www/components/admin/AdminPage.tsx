@@ -168,7 +168,7 @@ function DangerRow({
         variant="destructive"
         size="mini"
         onClick={onClick}
-        className="shrink-0"
+        className="dark:text-destructive shrink-0 text-red-800"
       >
         <Trash2Icon />
         {actionLabel}
@@ -652,6 +652,7 @@ export function Admin({
           <Button
             loading={isRegeneratingToken}
             variant="destructive"
+            className="dark:text-destructive text-red-800"
             onClick={regenerateToken}
           >
             Regenerate token
@@ -685,6 +686,7 @@ export function Admin({
           <Button
             disabled={!clearAppOk || isClearingApp}
             variant="destructive"
+            className="dark:text-destructive text-red-800"
             onClick={async () => {
               setIsClearingApp(true);
               try {
@@ -725,6 +727,7 @@ export function Admin({
           <Button
             disabled={!deleteAppOk || isDeletingApp}
             variant="destructive"
+            className="dark:text-destructive text-red-800"
             onClick={async () => {
               setIsDeletingApp(true);
               try {
@@ -938,6 +941,7 @@ function ReadOnlyModeRow({ app }: { app: SidekickApp }) {
           </Content>
           <Button
             variant="destructive"
+            className="dark:text-destructive text-red-800"
             loading={isUpdating}
             onClick={() => setStatus('read-only')}
           >

@@ -371,6 +371,7 @@ export const TokensTable = ({
               <div className="flex items-center gap-1">
                 <Button
                   variant="destructive"
+                  className="dark:text-destructive text-red-800"
                   size="mini"
                   onClick={() => handleDeleteToken(id)}
                 >

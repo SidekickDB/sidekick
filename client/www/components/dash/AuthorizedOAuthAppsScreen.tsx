@@ -201,7 +201,7 @@ export default function OAuthAppsTab({ className }: { className?: string }) {
               </Content>
               <Button
                 // SidekickDB: the button lays out as a flex box.
-                className="ml-4 hidden text-sm group-hover:inline-flex"
+                className="dark:text-destructive ml-4 hidden text-sm text-red-800 group-hover:inline-flex"
                 variant="destructive"
                 onClick={() => handleRevokeAccess({ id, name })}
               >
