@@ -31,13 +31,12 @@ export default {
     "useDarkMode lives in components/dash/darkMode.ts (DarkModeToggle.tsx re-exports it): port upstream changes to it there. " +
     "Screens already on the stock parts (components/dash/AppAuth.tsx, components/dash/auth/, OAuthApps.tsx, " +
     "AuthorizedOAuthAppsScreen.tsx, PersonalAccessTokensScreen.tsx, Billing.tsx, components/admin/AdminPage.tsx): port " +
-    "upstream's markup changes onto those parts and the colour tokens, with no grey classes or Heroicons. Their destructive " +
-    "buttons, and the Deny button in components/dash/CLILoginDialog.tsx, carry text-red-800 dark:text-red-300 until the " +
-    "destructive token is fixed: keep those classes on upstream's destructive buttons there. Keep also the other red " +
-    "classes of that stopgap: hover:text-red-800 dark:hover:text-red-300 on the Revoke row action and dark:text-red-300 on " +
-    "the red-600 Clear app and Delete app dialog headings in components/admin/AdminPage.tsx, and hover:text-red-900 " +
-    "dark:hover:text-red-300 on the tokens' Delete in PersonalAccessTokensScreen.tsx, instead of upstream's " +
-    "hover:text-destructive or plain text-red-600. " +
+    "upstream's markup changes onto those parts and the colour tokens, with no grey classes or Heroicons. " +
+    "styles/dashboard.css sets the destructive token (and the focus ring's colour) so that the stock destructive variant, " +
+    "text-destructive and bg-destructive/10 read in both themes: write upstream's reds on dashboard screens (error boxes, " +
+    "failure text, destructive buttons and headings) as that token, not as Tailwind red classes, and give a destructive " +
+    "button no colour of its own. Items drawn as links get their hover and focus ring from styles/dashboard.css: add none " +
+    "per site. " +
     "The backup download lives in components/dash/BackupDownloadDialog.tsx and MainDashLayout.tsx mounts its dialog: keep " +
     "BackupDownloadProvider out of pages/_app.tsx and port upstream changes to the download into that module. Backups.tsx, " +
     "Webhooks.tsx, WebhookEvents.tsx and explorer/QueryInspector.tsx are on the stock parts: port upstream changes to them by hand. " +

@@ -3080,12 +3080,12 @@ sources and the Geist fonts.
   row actions, the invite row and the danger-zone actions `Button`s, its greys
   colour tokens and its Heroicons lucide icons. Text, links and behaviour are
   unchanged (`__tests__/billing-follows-server.test.tsx` and
-  `__tests__/self-hosted-dash-actions.test.tsx` render it). Besides the red
-  stopgap on its destructive buttons (see `CLILoginDialog.tsx` below), the
-  Revoke row action, a ghost button, turns `hover:text-red-800`
-  (`dark:hover:text-red-300`) instead of `hover:text-destructive` (3.52:1),
-  and the red-600 headings of the Clear app and Delete app dialogs add
-  `dark:text-red-300` (3.63:1 in dark without it).
+  `__tests__/self-hosted-dash-actions.test.tsx` render it). Its reds are the
+  `destructive` token (see `client/www/styles/dashboard.css`): the Revoke row
+  action, a ghost button, turns `hover:text-destructive` instead of upstream's
+  `hover:text-red-500 dark:hover:text-red-400`, the Clear app and Delete app
+  dialog headings are `text-destructive` instead of `text-red-600`, and the
+  danger zone's dashed frame is `border-destructive/30`.
 - `client/www/components/clientOnlyPage.tsx`: `React.JSX.IntrinsicAttributes`
   for `JSX.IntrinsicAttributes`.
 - `client/www/components/dash/`, `components/admin/`, `pages/dash/`,
@@ -3116,7 +3116,9 @@ sources and the Geist fonts.
   the tab bar). The provider's Ctrl/Cmd+B shortcut, which would prevent the
   key's default on the whole page, is stopped on `document` while the sidebar
   is mounted, so editors and the browser keep the key. The app picker is a Base UI combobox that filters the apps
-  itself (`filter={null}`) and only by what is typed; its pin button calls
+  itself (`filter={null}`) and only by what is typed, lowercasing the title
+  and the query alike, and says "No apps found." when nothing matches; its
+  pin button calls
   `preventDefault` on pointer down and click so pinning neither picks the app
   nor closes the list, and its hidden input holds the app's id
   (`itemToStringValue`) rather than the whole app with its admin token.
@@ -3156,16 +3158,12 @@ sources and the Geist fonts.
   cards; the app statistics are a card with the sessions per origin in a
   stock table (with a Sessions column heading, and the counts as secondary
   badges); `HomeButton`, which the Permissions and Admin screens also use, is
-  the stock outline item drawn as the link itself. Solid Glass's rule for
-  that item sets its background, border and shadow over the item's own hover
-  and focus ring, so its hover is Solid Glass's `--hover` tint laid over the
-  pane as a background image and its keyboard focus is a 2px outline in the
-  foreground colour (Solid Glass's `--ring` reads about 2:1 on the light
-  page). The
+  the stock outline item drawn as the link itself (its hover and focus ring
+  come from `client/www/styles/dashboard.css`). The
   onboarding's experience answers are buttons with `aria-pressed` in a group
   labelled by its question; the chosen one wears Solid Glass's `glass-chosen`
   instead of a blue edge, only the others take the fainter hover, and their
-  keyboard focus is the same foreground outline as the tiles'. The
+  keyboard focus is the dashboard's outline for plain buttons. The
   onboarding's error text is dark on an orange tint instead of orange on
   grey. The step that says "Got it working?" shows a lucide check in
   `text-green-700` instead of a ✓ in `text-green-600` (2.93:1 on its green
@@ -3194,9 +3192,12 @@ sources and the Geist fonts.
   download survives that remount, and any other client-side route change, as
   it did at the app root. The dialog uses the module's `Button` and `Dialog`,
   the pill is a stock `Card`, the icons are lucide's, and the greys are
-  token classes (`text-muted-foreground`). The reds stay Tailwind's here and
-  on the screens below: `text-destructive` on Solid Glass's light faces comes
-  out under 4.5:1.
+  token classes (`text-muted-foreground`). Its error text and error box are
+  on the `destructive` token (`text-destructive`, `bg-destructive/10`, a
+  `border-destructive/30` frame), as are the error boxes, failure texts and
+  red badges of
+  `Backups.tsx`, `Webhooks.tsx`, `WebhookEvents.tsx`, `shared.tsx`,
+  `pages/dash/index.tsx` and `pages/dash/oauth/callback.tsx`.
 - `client/www/components/dash/Backups.tsx`: on the stock parts from
   `@/components/dash/ui` (it no longer imports `legacy`): tooltips with
   `delay` and `render` on the trigger, the menu with `onClick` items and
@@ -3211,15 +3212,12 @@ sources and the Geist fonts.
   tokens (`OrgBilling.tsx` shows the same bar). The Manage Organization
   Billing button renders its link (`render`, link role kept) instead of
   sitting inside it. The texts the billing tests look for are unchanged.
-- `client/www/components/dash/CLILoginDialog.tsx`: the Deny button's text is
-  `text-red-800` (`dark:text-red-300`), as on every destructive button of the
-  auth, OAuth apps, tokens and admin screens: the stock destructive text on its
-  own tint measured 3.2:1 in light and 4.46:1 in a dark dialog. The button
-  that removes a chosen logo in `OAuthApps.tsx` sits on a dark overlay and is
-  white instead. Three more red classes belong to the same stopgap: the
-  Revoke row action and the Clear app and Delete app dialog headings in
-  `AdminPage.tsx`, and the hover of the tokens' Delete in
-  `PersonalAccessTokensScreen.tsx` (their bullets say which).
+- `client/www/components/dash/CLILoginDialog.tsx`: the Deny button, like
+  every destructive button of the auth, OAuth apps, tokens and admin screens,
+  is the stock destructive variant with no colour of its own: the
+  `destructive` token in `client/www/styles/dashboard.css` makes it readable.
+  The button that removes a chosen logo in `OAuthApps.tsx` sits on a dark
+  overlay and is white.
 - `client/www/components/dash/Invites.tsx`: each pending invite is a stock
   outline item in a stock item group, with its Accept and Decline buttons as
   the item's actions, and the empty list's text takes
@@ -3245,11 +3243,14 @@ sources and the Geist fonts.
   Heroicons are lucide icons. In the sandbox, each entry of the output is a
   stock `Card` (Solid Glass draws its edge, so the entry's type shows in its
   coloured title and a lucide icon beside it instead of a coloured border),
-  the pass, fail, success and dry-run marks are stock badges (with darker text
-  in the light theme), and the run-as email field is a Base UI `Autocomplete`
+  the pass, fail, success and dry-run marks are stock badges (the fail marks
+  and the error entries' title on the `destructive` token), and the run-as
+  email field is a Base UI `Autocomplete`
   (free text with suggestions, opened on focus and kept open when the text is
   cleared, filtered by the query; Escape with the popup closed leaves the
-  field alone, where Base UI would clear it) with parts styled in the file,
+  field alone, where Base UI would clear it; a press on the list's padding
+  keeps the focus in the field, whose blur closes the list) with parts
+  styled in the file,
   instead of the Headless UI `Combobox`. The JSON viewer's background is
   transparent over `bg-background`. The editors keep Monaco's `vs`/`vs-dark`
   themes, chosen by the dashboard's dark mode as before. The permissions
@@ -3260,9 +3261,7 @@ sources and the Geist fonts.
   buttons call `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
 - `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the token
   list is a stock `Table`, the nickname field a `TextInput`, and its greys and
-  Heroicons colour tokens and lucide icons. Its Delete button carries the red
-  stopgap and also `hover:text-red-900` (`dark:hover:text-red-300`): with
-  `text-red-800` alone its hover state measured 4.36:1 in light.
+  Heroicons colour tokens and lucide icons.
 - `client/www/components/dash/Sandbox.tsx`: the three context fields
   (`auth.email`, `request.ip`, `request.origin`) are stock input groups 24
   pixels high with the variable's name as the addon, so each field and its
@@ -3273,7 +3272,8 @@ sources and the Geist fonts.
   `@/components/dash/ui` instead of the Radix ones in `legacy` and
   `components/components/ui/` (tabs, cards, item, tooltip, menu with
   `onClick` items); the status and action labels are stock badges (pending a
-  plain secondary one, the others with their colours as before), the empty
+  plain secondary one, failed and delete on the `destructive` token, the
+  others with their colours as before), the empty
   states are `Card`s, the icons are lucide's, and the greys are token
   classes.
 - `client/www/components/dash/explorer/QueryInspector.tsx`: the saved and
@@ -3296,6 +3296,9 @@ sources and the Geist fonts.
   upstream's.
 - `client/www/components/docs/Fence.jsx`: the code block's copy button calls
   `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
+- `client/www/components/icons/VercelIcon.tsx`: the triangle is filled with
+  `currentColor` instead of black, so the Vercel origin's icon on the auth
+  screen shows in dark mode.
 - `client/www/components/marketingUi.tsx`: `useRef(undefined)`; React 19's
   `useRef` needs an argument.
 - `client/www/components/new-landing/RevenueDashboardDemo.tsx`:
@@ -3323,6 +3326,22 @@ sources and the Geist fonts.
   the panes.
 - `client/www/pages/platform/oauth/start.tsx`: the same call, on the platform
   OAuth consent page.
+- `client/www/styles/dashboard.css` (SidekickDB's own): after Solid Glass,
+  it sets `--destructive` to Tailwind's red-700 in light and red-300 in dark
+  (Solid Glass's red, as text, measured 3.2 to 4.1:1 on its light faces and
+  4.46:1 on a destructive button's tint in a dark dialog), and `--ring`,
+  `--sidebar-ring` and `--focus-line` to an opaque grey, `oklch(0.5 0 0)` in
+  light and `oklch(0.75 0 0)` in dark (Solid Glass's, which draw the stock
+  focus ring and a field's focused border, measured 2.6 to 3.3:1 against the
+  page and the panes). In the base layer, an element that draws no ring of
+  its own gets a 2px solid outline in `--ring`, 2px off it, on
+  `:focus-visible` (Tailwind's base `outline-ring/50` measured 1.13:1). An
+  item drawn as a link or a button gets its hover and focus ring back: Solid
+  Glass's rule for the outline and muted items sets their fill and shadow
+  over the stock item's, so the hover is the `--hover` tint laid over the pane
+  as a background image (on a default item, the `--hover` fill) and the
+  focus ring is drawn again beside the pane's line of light. Per-site reds
+  and focus outlines that these make unnecessary are gone from the screens.
 - `client/www/styles/globals.css`: imports `./sidekick-glass.css` (SidekickDB's
   own) directly after Tailwind. Every rule in that file is under
   `.sidekick-glass`, so the docs and the other pages that share `globals.css`
@@ -3463,14 +3482,20 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   another `bg-card` and its rows divided by `border-b`; the edge shadows of
   the filter line and of the table take Solid Glass's shadow colours
   (`--glass-contact`, `--glass-lift`) instead of black; the `$files` path
-  field is the stock input group; a pending constraint change is marked with
+  field is the stock input group, named `File path` by an `aria-label` (it
+  had only its placeholder); a pending constraint change is marked with
   `text-link` and `ring-link` instead of indigo. `Content`, `Divider`, `Fence`
   (no background of its own, Solid Glass's syntax colours) and `CodeEditor`
   are token versions in `./controls`; `../ui`'s own stay unchanged for the
   docs. The link search takes `autoHighlight="always"` (a row is picked by
   its `onClick`, which Enter on the highlighted row also fires), so its first
   row is highlighted as soon as the list shows, as it was with Headless UI;
-  Base UI's `Combobox` cannot highlight before typing.
+  Base UI's `Combobox` cannot highlight before typing. A press that starts
+  elsewhere and is released on the highlighted row fires no click on it but
+  is a pick to Base UI, so the row also links on that mouse release (once:
+  a press that starts on the row is left to its click). Base UI reports no
+  value change for a pick in an inline list with no popup, so the release is
+  handled on the row.
 - `client/packages/components/src/components/explorer/index.tsx`: renders
   `<StyleMe darkMode={props.darkMode}>` around its content when
   `useShadowDOM` is on, instead of choosing between `StyleMe` and a fragment.
