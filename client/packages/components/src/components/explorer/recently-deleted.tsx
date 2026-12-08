@@ -1,13 +1,13 @@
 import React from 'react';
 // SidekickDB: controls from ./controls (Base UI shadcn/ui components).
-import { ActionForm, Divider } from '@lib/components/ui';
-import { Button, useDialog } from './controls';
+import { ActionForm } from '@lib/components/ui';
+import { Button, Divider, useDialog } from './controls';
 import { errorToast } from '../toast';
 import { SchemaNamespace, DBAttr } from '@lib/types';
 import useSWR from 'swr';
 import { SidekickReactWebDatabase } from '@sidekickdb/react';
 import { useEffect, useState } from 'react';
-import { ArrowPathIcon, ClockIcon } from '@heroicons/react/24/outline';
+import { ClockIcon, RefreshCwIcon } from 'lucide-react';
 import { SidekickAPIError } from '@sidekickdb/core';
 import { ExpandableDeletedAttr } from './expandable-deleted-attr';
 import { useAttrNotes } from '@lib/hooks/useAttrNotes';
@@ -149,13 +149,13 @@ export function RecentlyDeletedNamespaces({
               return (
                 <div
                   key={ns.idAttr.id}
-                  className="flex items-start justify-between gap-4 overflow-hidden border-b py-3 last:border-b-0 dark:border-neutral-700"
+                  className="flex items-start justify-between gap-4 overflow-hidden border-b py-3 last:border-b-0"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="truncate font-semibold dark:text-white">
+                    <div className="truncate font-semibold">
                       {ns.idAttr['forward-identity'][1]}
                     </div>
-                    <div className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                    <div className="text-muted-foreground mt-1 text-xs">
                       Deleted {format(deletionMarkedAt, 'MMM d, h:mm a')} ·{' '}
                       expires{' '}
                       {formatDistanceToNow(expiresAt, {
@@ -164,7 +164,7 @@ export function RecentlyDeletedNamespaces({
                     </div>
                     {ns.remainingCols.length > 0 ? (
                       <div
-                        className="mt-1 truncate text-xs text-neutral-500 dark:text-neutral-400"
+                        className="text-muted-foreground mt-1 truncate text-xs"
                         title={ns.remainingCols
                           .map((attr) => attr['forward-identity'][2])
                           .join(', ')}
@@ -175,7 +175,7 @@ export function RecentlyDeletedNamespaces({
                           .join(', ')}
                       </div>
                     ) : (
-                      <div className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                      <div className="text-muted-foreground mt-1 text-xs">
                         No columns
                       </div>
                     )}
@@ -186,7 +186,7 @@ export function RecentlyDeletedNamespaces({
                       variant="secondary"
                       onClick={() => onRestore(ns)}
                     >
-                      <ArrowPathIcon className="h-3.5 w-3.5" />
+                      <RefreshCwIcon />
                       Restore
                     </Button>
                   </div>
@@ -195,7 +195,7 @@ export function RecentlyDeletedNamespaces({
             })}
         </div>
       ) : (
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+        <p className="text-muted-foreground text-sm">
           No recently deleted namespaces.
         </p>
       )}
@@ -271,7 +271,7 @@ export const RecentlyDeletedAttrs: React.FC<{
     <div className="pb-2">
       <Divider className="pb-2">
         <div className="flex w-full grow items-center justify-center gap-2 text-center opacity-60">
-          <ClockIcon width={16} />
+          <ClockIcon size={16} />
           Recently Deleted
         </div>
       </Divider>
