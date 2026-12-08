@@ -16,6 +16,8 @@ import { ExplorerLayout } from './explorer-layout';
 import { useSchemaQuery } from '@lib/hooks/explorer';
 import { useStableDB } from '@lib/hooks/useStableDB';
 import ErrorBoundary from '@lib/components/error-boundary';
+// SidekickDB: the `monacoPath` prop.
+import { configureMonacoSource } from './monaco-source';
 
 export type SetExplorerStateOptions = {
   // Use 'replace' for transitions that shouldn't add a back-button step,
@@ -44,6 +46,10 @@ interface ExplorerProps {
   explorerState: HasDefault<ExplorerNav | null | undefined>;
   setExplorerState: HasDefault<SetExplorerState>;
   useShadowDOM: HasDefault<boolean>;
+
+  // SidekickDB: the URL of a self-hosted Monaco `vs` folder for the code
+  // editors. Without it they load Monaco from the CDN (./monaco-source.ts).
+  monacoPath?: string;
 }
 
 const ExplorerPropsContext = createContext<{
@@ -249,6 +255,9 @@ export const Explorer = (_props: WithOptional<ExplorerProps>) => {
   }, [props.appId, _props]);
 
   const schemaData = useSchemaQuery(db);
+
+  // SidekickDB: before any editor below mounts.
+  configureMonacoSource(props.monacoPath);
 
   const contextValue = useMemo(
     () => ({
