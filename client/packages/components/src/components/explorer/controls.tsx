@@ -4,10 +4,14 @@
 // here instead of '../ui', so the Explorer moves to the Base UI shadcn/ui
 // components (../shadcn/ui) while the old controls in '../ui' stay exported,
 // unchanged, for the pages that still use them. The wrappers keep the old
-// props, as the dashboard's (client/www/components/dash/ui) do.
+// props, as the dashboard's (client/www/components/dash/ui) do. The custom
+// parts (Content, Divider, Fence, CodeEditor) are drawn in Solid Glass's
+// tokens, so they follow the theme in the document and in the shadow root.
 
 import * as React from 'react';
+import { Editor, type OnMount } from '@monaco-editor/react';
 import { InfoIcon } from 'lucide-react';
+import Highlight, { defaultProps, type PrismTheme } from 'prism-react-renderer';
 import { cn } from '../ui';
 import { errorToast, successToast } from '../toast';
 import { Button as StockButton, buttonVariants } from '../shadcn/ui/button';
@@ -33,6 +37,12 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '../shadcn/ui/tooltip';
 
 export { Input } from '../shadcn/ui/input';
+export {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '../shadcn/ui/input-group';
 export { Textarea } from '../shadcn/ui/textarea';
 export { Switch } from '../shadcn/ui/switch';
 export { Tooltip, TooltipContent, TooltipTrigger } from '../shadcn/ui/tooltip';
@@ -294,7 +304,8 @@ export function ProgressButton({
   );
 }
 
-// The namespace list: one button per item, the selected one pressed.
+// The namespace list: one button per item, the selected one pressed and
+// filled with the accent.
 export function ToggleCollection({
   className,
   buttonClassName,
@@ -311,24 +322,26 @@ export function ToggleCollection({
   onChange: (item: { id: string; label: React.ReactNode }) => void;
 }) {
   return (
-    <div className={cn('flex w-full flex-col gap-0.5', className)}>
+    <ul className={cn('flex w-full flex-col gap-0.5', className)}>
       {items.map((item) => (
-        <StockButton
-          key={item.id}
-          variant="ghost"
-          disabled={disabled}
-          aria-pressed={selectedId === item.id}
-          onClick={() => onChange(item)}
-          className={cn(
-            'block h-auto truncate px-3 py-1 text-left font-normal',
-            selectedId === item.id && 'bg-muted',
-            buttonClassName,
-          )}
-        >
-          {item.label}
-        </StockButton>
+        <li key={item.id}>
+          <StockButton
+            variant="ghost"
+            disabled={disabled}
+            aria-pressed={selectedId === item.id}
+            onClick={() => onChange(item)}
+            className={cn(
+              'block h-auto w-full truncate px-3 py-1 text-left font-normal',
+              selectedId === item.id &&
+                'bg-accent text-accent-foreground font-medium',
+              buttonClassName,
+            )}
+          >
+            {item.label}
+          </StockButton>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -638,5 +651,138 @@ export function InfoTip({ children }: { children: React.ReactNode }) {
         {children}
       </PopoverContent>
     </Popover>
+  );
+}
+
+// Content.
+
+export function Content({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      className={cn(
+        'text-muted-foreground [&_strong]:text-foreground [&_strong]:font-semibold',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function Divider({
+  children,
+  className,
+}: {
+  children?: React.ReactNode;
+  className?: string;
+}) {
+  const line = (
+    <div
+      aria-hidden="true"
+      className="bg-border h-px w-full"
+      data-orientation="horizontal"
+      role="separator"
+    />
+  );
+  return (
+    <div className={cn('flex items-center justify-center', className)}>
+      {line}
+      {children}
+      {line}
+    </div>
+  );
+}
+
+// Code. The highlighting takes Solid Glass's syntax colours, on whatever
+// the code sits on.
+
+const fenceTheme: PrismTheme = {
+  plain: { backgroundColor: 'transparent', color: 'inherit' },
+  styles: [
+    {
+      types: ['comment', 'prolog', 'cdata', 'punctuation', 'operator'],
+      style: { color: 'var(--muted-foreground)' },
+    },
+    { types: ['property', 'attr-name'], style: { color: 'var(--syn-name)' } },
+    { types: ['string', 'char'], style: { color: 'var(--syn-string)' } },
+    { types: ['number'], style: { color: 'var(--syn-number)' } },
+    {
+      types: ['boolean', 'null', 'keyword'],
+      style: { color: 'var(--syn-keyword)' },
+    },
+  ],
+};
+
+export function Fence({
+  code,
+  language,
+  className,
+}: {
+  code: string;
+  language: 'json';
+  className?: string;
+}) {
+  return (
+    <Highlight
+      {...defaultProps}
+      code={code.trimEnd()}
+      language={language}
+      theme={fenceTheme}
+    >
+      {({ className: prismClassName, style, tokens, getTokenProps }) => (
+        <pre
+          className={cn(prismClassName, 'm-0 font-mono', className)}
+          style={style}
+        >
+          <code>
+            {tokens.map((line, lineIndex) => (
+              <React.Fragment key={lineIndex}>
+                {line
+                  .filter((token) => !token.empty)
+                  .map((token, tokenIndex) => {
+                    const { key, ...props } = getTokenProps({ token });
+                    return <span key={key || tokenIndex} {...props} />;
+                  })}
+                {'\n'}
+              </React.Fragment>
+            ))}
+          </code>
+        </pre>
+      )}
+    </Highlight>
+  );
+}
+
+export function CodeEditor(props: {
+  value: string;
+  darkMode: boolean;
+  language: string;
+  onChange: (value: string) => void;
+  onMount?: OnMount;
+  path?: string;
+  tabIndex?: number;
+  readOnly?: boolean;
+  className?: string;
+}) {
+  return (
+    <Editor
+      theme={props.darkMode ? 'vs-dark' : 'vs-light'}
+      className={props.className}
+      height="100%"
+      language={props.language}
+      value={props.value ?? ''}
+      defaultPath={props.path}
+      options={{
+        scrollBeyondLastLine: false,
+        overviewRulerLanes: 0,
+        hideCursorInOverviewRuler: true,
+        minimap: { enabled: false },
+        automaticLayout: true,
+        tabIndex: props.tabIndex,
+        readOnly: props.readOnly,
+      }}
+      onChange={(value) => props.onChange(value || '')}
+      onMount={props.onMount}
+      loading={<div className="bg-muted size-full animate-pulse" />}
+    />
   );
 }
