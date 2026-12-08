@@ -384,7 +384,7 @@ function BackupRow({
             This removes the backup from your dashboard and can't be undone.
           </Content>
           {deleteError ? (
-            <div className="rounded-sm bg-red-100 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">
+            <div className="bg-destructive/10 text-destructive rounded-sm p-3 text-sm">
               {deleteError}
             </div>
           ) : null}
@@ -592,7 +592,7 @@ export function Backups({ app }: { app: SidekickApp }) {
           <div
             role="alert"
             className={cn(
-              'overflow-hidden rounded-sm bg-red-100 text-sm text-red-700 transition-all dark:bg-red-900/30 dark:text-red-300',
+              'bg-destructive/10 text-destructive overflow-hidden rounded-sm text-sm transition-all',
               createError
                 ? 'max-h-40 translate-y-0 p-3 opacity-100 duration-300 ease-out'
                 : '-mt-4 max-h-0 -translate-y-1 p-0 opacity-0 duration-200 ease-in',

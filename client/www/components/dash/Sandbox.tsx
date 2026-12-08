@@ -956,7 +956,7 @@ export function Sandbox({
                       'flex items-center justify-center gap-1.5 px-2 pt-1 font-mono font-bold',
                       {
                         'text-sky-600 dark:text-sky-400': o.type === 'log',
-                        'text-red-600 dark:text-red-400': o.type === 'error',
+                        'text-destructive': o.type === 'error',
                         'text-teal-600 dark:text-teal-400': o.type === 'query',
                         'text-purple-600 dark:text-purple-400':
                           o.type === 'transaction',
@@ -1023,7 +1023,7 @@ export function Sandbox({
                                 ) : (
                                   <Badge
                                     variant="destructive"
-                                    className="dark:text-destructive font-bold text-red-700"
+                                    className="font-bold"
                                   >
                                     Fail
                                   </Badge>
@@ -1072,10 +1072,7 @@ export function Sandbox({
                         </p>
                       ) : (
                         <p className="bg-background rounded-sm border border-rose-200 px-1 py-1 dark:border-rose-600">
-                          <Badge
-                            variant="destructive"
-                            className="dark:text-destructive font-bold text-red-700"
-                          >
+                          <Badge variant="destructive" className="font-bold">
                             Failed
                           </Badge>{' '}
                           Some checks did not pass.
@@ -1119,7 +1116,7 @@ export function Sandbox({
                             ) : (
                               <Badge
                                 variant="destructive"
-                                className="dark:text-destructive font-bold text-red-700"
+                                className="font-bold"
                               >
                                 Fail
                               </Badge>
@@ -1262,6 +1259,9 @@ function EmailInput({
               would show again once items arrive. */}
           <Autocomplete.Popup
             data-slot="autocomplete-content"
+            // A press on the list's own padding keeps the focus in the
+            // field, so its blur does not close the list.
+            onMouseDown={(e) => e.preventDefault()}
             className="bg-popover text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg shadow-md ring-1 duration-100 data-empty:hidden data-ending-style:hidden"
           >
             <Autocomplete.List
