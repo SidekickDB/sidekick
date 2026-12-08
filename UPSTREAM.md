@@ -2975,8 +2975,9 @@ props (`Badge` takes the secondary variant when the caller brings its own
 background, which Solid Glass's rule for the default badge would cover);
 `Switch` and the `BaseSelect` parts are the stock components themselves. It
 also exports the stock tooltip, menu, popover, collapsible, combobox, tabs,
-card, table, item and input group parts under their own names, and re-exports the rest
-from `@/components/ui` until it moves. The Radix tooltips and menus, whose
+card, table, item and input group parts under their own names, and
+re-exports the rest from `@/components/ui` until it moves. The Radix
+tooltips and menus, whose
 props differ from the stock ones (`asChild`, `onSelect`, `delayDuration`),
 stay in `components/dash/ui/legacy.ts` for the files whose call sites still
 use them, until each screen moves to the stock parts. `pages/_app.tsx` mounts
@@ -3115,15 +3116,17 @@ sources and the Geist fonts.
   Heroicons are lucide icons. In the sandbox, each entry of the output is a
   stock `Card` (Solid Glass draws its edge, so the entry's type shows in its
   coloured title and a lucide icon beside it instead of a coloured border),
-  the pass, fail, success and dry-run marks are stock badges (with darker
-  text in the light theme), and the run-as email field is a Base UI `Autocomplete` (free text
-  with suggestions, opened on focus, filtered by the query) with parts styled
-  in the file, instead of the Headless UI `Combobox`. The JSON viewer's
-  background is transparent over `bg-background`. The editors keep Monaco's
-  `vs`/`vs-dark` themes, chosen by the dashboard's dark mode as before. The
-  permissions screen's two version selects open as wide as their longest
-  item (`w-auto`, at least the trigger's width) instead of the trigger's
-  width, which cut the dated items off.
+  the pass, fail, success and dry-run marks are stock badges (with darker text
+  in the light theme), and the run-as email field is a Base UI `Autocomplete`
+  (free text with suggestions, opened on focus and kept open when the text is
+  cleared, filtered by the query; Escape with the popup closed leaves the
+  field alone, where Base UI would clear it) with parts styled in the file,
+  instead of the Headless UI `Combobox`. The JSON viewer's background is
+  transparent over `bg-background`. The editors keep Monaco's `vs`/`vs-dark`
+  themes, chosen by the dashboard's dark mode as before. The permissions
+  screen's two version selects open as wide as their longest item (`w-auto`,
+  at least the trigger's width) instead of the trigger's width, which cut the
+  dated items off.
 - `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the copy
   buttons call `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
 - `client/www/components/dash/ProfilePanel.tsx`: the two tooltip triggers
