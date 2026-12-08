@@ -794,7 +794,7 @@ export function HomeButton({
   return (
     <Item
       variant="outline"
-      className="focus-visible:outline-ring p-4 hover:bg-[linear-gradient(var(--hover),var(--hover))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+      className="focus-visible:outline-foreground p-4 hover:bg-[linear-gradient(var(--hover),var(--hover))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
       render={
         <NextLink
           href={formatRouteParams(href)}

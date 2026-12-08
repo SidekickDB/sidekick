@@ -3135,7 +3135,9 @@ sources and the Geist fonts.
   the stock outline item drawn as the link itself. Solid Glass's rule for
   that item sets its background, border and shadow over the item's own hover
   and focus ring, so its hover is Solid Glass's `--hover` tint laid over the
-  pane as a background image and its keyboard focus is an outline. The
+  pane as a background image and its keyboard focus is a 2px outline in the
+  foreground colour (Solid Glass's `--ring` reads about 2:1 on the light
+  page). The
   onboarding's experience answers are buttons with `aria-pressed` in a group
   labelled by its question; the chosen one wears Solid Glass's `glass-chosen`
   instead of a blue edge, and only the others take the fainter hover. The
@@ -3146,9 +3148,10 @@ sources and the Geist fonts.
   is a link with the stock ghost button's classes. Texts that were the
   `Content` prose take `text-muted-foreground`, grey colour classes are token
   classes and Heroicons are lucide icons in these files; links stay blue, a
-  shade darker in light and lighter in dark. Texts, roles, placeholders and
-  button names are upstream's, which the self-hosted benchmark
-  (`scripts/bench/self-hosted/browser.mjs`) relies on.
+  shade darker in light and lighter in dark. Apart from the Sessions heading
+  and the answers' group above, texts, roles, placeholders and button names
+  are upstream's; the self-hosted benchmark
+  (`scripts/bench/self-hosted/browser.mjs`) relies on them.
 - `client/www/components/dash/BackupDownloadDialog.tsx` and
   `client/www/components/dash/DarkModeToggle.tsx`: `useDarkMode` and
   `getDefaultDarkMode` move to `components/dash/darkMode.ts` (SidekickDB's
