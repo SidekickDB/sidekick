@@ -3268,16 +3268,16 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   `shadow-root.ts`.
 - `client/packages/components/src/components/explorer/`: the Explorer's
   files import their controls from `./controls` instead of `../ui` (only
-  `cn`, `Fence`, `CodeEditor`, `Content`, `Divider` and `ActionForm` still
-  come from there), each import marked `SidekickDB:`. By hand: the export
+  `cn` and `ActionForm` still come from there), each import marked
+  `SidekickDB:`. By hand: the export
   menu in `inner-explorer.tsx` is the stock dropdown menu (trigger
   `render={<Button/>}`, items `onClick` with `closeOnClick={false}`), and the
   row checkbox reads the native event; the cell tooltip in
   `table-components.tsx` and the two in `edit-row-dialog.tsx` are the stock
   tooltip (`delay` on the trigger, `render` for `asChild`); the link search
-  in `edit-row-dialog.tsx` is Base UI's `Combobox` (`inline`, `open`) and the
-  filter field in `search-input.tsx` Base UI's `Autocomplete`, both instead
-  of Headless UI's `Combobox`; raw buttons, inputs and the textarea are the
+  in `edit-row-dialog.tsx` (`inline`, `open`) and the filter field in
+  `search-input.tsx` are Base UI's `Autocomplete`, both instead of Headless
+  UI's `Combobox`; raw buttons, inputs and the textarea are the
   stock ones; `edit-row-dialog.tsx` exports `LinkCombobox` and
   `RefItemTooltip` for the harness; `edit-namespace-dialog.tsx` drops
   Headless UI's `useClose()` (a no-op outside a Headless UI dialog), so
@@ -3297,13 +3297,11 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   field is the stock input group; a pending constraint change is marked with
   `text-link` and `ring-link` instead of indigo. `Content`, `Divider`, `Fence`
   (no background of its own, Solid Glass's syntax colours) and `CodeEditor`
-  now come from `./controls`, so only `cn` and `ActionForm` still come from
-  `../ui`, whose own versions stay unchanged for the docs. The link search in
-  `edit-row-dialog.tsx` is now Base UI's `Autocomplete` (`inline`, `open`,
-  `autoHighlight="always"`, a row picked by its `onClick`, which Enter on the
-  highlighted row also fires) instead of its `Combobox`, whose
-  `autoHighlight` cannot highlight before typing: the first row is
-  highlighted as soon as the list shows, as it was with Headless UI.
+  are token versions in `./controls`; `../ui`'s own stay unchanged for the
+  docs. The link search takes `autoHighlight="always"` (a row is picked by
+  its `onClick`, which Enter on the highlighted row also fires), so its first
+  row is highlighted as soon as the list shows, as it was with Headless UI;
+  Base UI's `Combobox` cannot highlight before typing.
 - `client/packages/components/src/components/explorer/index.tsx`: renders
   `<StyleMe darkMode={props.darkMode}>` around its content when
   `useShadowDOM` is on, instead of choosing between `StyleMe` and a fragment.
