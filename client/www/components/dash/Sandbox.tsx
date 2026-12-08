@@ -1210,7 +1210,14 @@ function EmailInput({
       filter={null}
       itemToStringValue={(item) => item.value}
       value={email}
-      onValueChange={(value) => setEmail(value)}
+      onValueChange={(value, details) => {
+        setEmail(value);
+        // Base UI opens on typed text only; the full list and <none> show
+        // again once the text is deleted.
+        if (value === '' && details.reason === 'input-change') {
+          setOpen(true);
+        }
+      }}
       open={shown}
       onOpenChange={setOpen}
       openOnInputClick
@@ -1248,7 +1255,7 @@ function EmailInput({
         >
           <Autocomplete.Popup
             data-slot="autocomplete-content"
-            className="bg-popover text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg shadow-md ring-1 duration-100"
+            className="bg-popover text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg shadow-md ring-1 duration-100 data-empty:hidden"
           >
             <Autocomplete.List
               data-slot="autocomplete-list"
