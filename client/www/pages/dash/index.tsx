@@ -589,15 +589,20 @@ function Dashboard() {
               <Badge>{capitalize(dashResponse.data.workspace.org.role)}</Badge>
             )}
           </div>
-          <SmallCopyable
-            size="normal"
-            label="Public App ID"
-            value={app.id}
-            hideValue={hideAppId}
-            onChangeHideValue={() => {
-              setHideAppId(!hideAppId);
-            }}
-          />
+          {/* SidekickDB: the copy field fades its text with nested
+              opacities (2.3:1 on the header); here it takes the muted
+              foreground at full opacity instead (4.5:1 or more). */}
+          <div className="text-muted-foreground **:opacity-100">
+            <SmallCopyable
+              size="normal"
+              label="Public App ID"
+              value={app.id}
+              hideValue={hideAppId}
+              onChangeHideValue={() => {
+                setHideAppId(!hideAppId);
+              }}
+            />
+          </div>
         </div>
       </div>
       <div className="flex w-full grow flex-col overflow-hidden md:flex-row">

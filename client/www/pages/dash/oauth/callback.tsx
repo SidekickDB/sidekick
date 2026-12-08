@@ -38,7 +38,7 @@ function LoadingScreen() {
   );
 }
 const ErrorBubble: React.FC<{ error: string }> = ({ error }) => (
-  <div className="rounded-sm bg-red-100 px-3 py-1.5 text-sm text-red-600">
+  <div className="rounded-sm bg-red-100 px-3 py-1.5 text-sm text-red-700 dark:bg-red-500/20 dark:text-red-200">
     {error}
   </div>
 );

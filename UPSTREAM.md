@@ -3107,7 +3107,10 @@ sources and the Geist fonts.
   (`useDarkModeSetting` and `useDarkModeClass` in
   `client/www/components/dash/darkMode.ts`, SidekickDB's own, which
   `MainDashLayout.tsx` uses too), so the callback's toasts and the page
-  match. Grey
+  match; the callback's error bubble has a dark face. In the header, the
+  Docs link takes the bar's own text colour and the Public App ID field is
+  wrapped so its faded text reads at full opacity in the muted colour, both
+  at 4.5:1 or more. Grey
   colour classes are token classes and Heroicons are lucide icons in these
   files. `MainDashLayout.tsx` also removes the `dark` class and the
   `colorScheme` style from `<html>` when it unmounts (upstream leaves them),

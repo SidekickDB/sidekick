@@ -41,7 +41,7 @@ export const TopBar: React.FC<{}> = () => {
           )}
           <Link
             target="_blank"
-            className="text-muted-foreground flex items-center gap-1 text-sm hover:underline"
+            className="flex items-center gap-1 text-sm hover:underline"
             href={docsUrl}
           >
             Docs
