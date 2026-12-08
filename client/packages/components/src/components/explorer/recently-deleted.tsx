@@ -1,5 +1,7 @@
 import React from 'react';
-import { ActionForm, Button, Divider, useDialog } from '@lib/components/ui';
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
+import { ActionForm, Divider } from '@lib/components/ui';
+import { Button, useDialog } from './controls';
 import { errorToast } from '../toast';
 import { SchemaNamespace, DBAttr } from '@lib/types';
 import useSWR from 'swr';

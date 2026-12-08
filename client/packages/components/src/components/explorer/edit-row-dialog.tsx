@@ -9,24 +9,26 @@ import {
   useState,
 } from 'react';
 
+import { ActionForm, CodeEditor } from '@lib/components/ui';
+// SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import {
   ActionButton,
-  ActionForm,
   Button,
-  CodeEditor,
-  Label,
-  Select,
   Checkbox,
-} from '@lib/components/ui';
-import { SchemaAttr, SchemaNamespace, SchemaNamespaceMap } from '@lib/types';
-import { errorToast, successToast } from '@lib/components/toast';
-import * as Tooltip from '@radix-ui/react-tooltip';
-import {
   Combobox,
   ComboboxInput,
-  ComboboxOption,
-  ComboboxOptions,
-} from '@headlessui/react';
+  ComboboxItem,
+  ComboboxList,
+  Input,
+  Label,
+  Select,
+  Textarea,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from './controls';
+import { SchemaAttr, SchemaNamespace, SchemaNamespaceMap } from '@lib/types';
+import { errorToast, successToast } from '@lib/components/toast';
 import {
   ArrowUturnLeftIcon,
   ArrowPathIcon,
@@ -35,7 +37,6 @@ import {
   InformationCircleIcon,
 } from '@heroicons/react/24/solid';
 import { validate } from 'uuid';
-import clsx from 'clsx';
 import { ClockIcon } from '@heroicons/react/24/outline';
 import { useExplorerProps } from '.';
 
@@ -87,9 +88,9 @@ function ResizingTextArea({
   }, [props.value]);
 
   return (
-    <textarea
+    <Textarea
       ref={textareaRef}
-      className="flex min-h-[34px] w-full flex-1 resize-none overflow-hidden rounded-xs border-gray-200 bg-white px-3 py-1 placeholder:text-gray-400 dark:border-neutral-700 dark:bg-neutral-800 dark:placeholder:text-neutral-500"
+      className="min-h-[34px] flex-1 resize-none overflow-hidden py-1"
       rows={1}
       placeholder="hello world (Shift+Enter for new line)"
       {...props}
@@ -258,7 +259,8 @@ function getEffectiveRefLinkCount(
   return existingCount + newLinkCount;
 }
 
-function RefItemTooltip({
+// SidekickDB: exported for the components harness (app/explorer-parts.tsx).
+export function RefItemTooltip({
   db,
   namespace,
   item,
@@ -277,42 +279,41 @@ function RefItemTooltip({
   );
 
   return (
-    <Tooltip.Provider>
-      <Tooltip.Root delayDuration={0} open={open}>
-        <Tooltip.Trigger
-          asChild={true}
-          onMouseEnter={() => setLoadObject(true)}
-          onTouchStart={() => setLoadObject(true)}
-        >
-          <span>
-            <Button
-              size="mini"
-              variant="subtle"
-              onClick={() => setOpen((v) => !v)}
-            >
-              <InformationCircleIcon height={14} />
-            </Button>
-          </span>
-        </Tooltip.Trigger>
-        <Tooltip.Content collisionPadding={10} side="bottom">
-          <div className="relative">
-            <div
-              className="bg-opacity-90 max-w-md overflow-auto border bg-white p-2 font-mono text-xs whitespace-pre shadow-md backdrop-blur-xs dark:border-neutral-700 dark:bg-neutral-800"
-              style={{
-                maxHeight: `var(--radix-popper-available-height)`,
-              }}
-            >
-              {JSON.stringify(data?.[namespace.name]?.[0] || item, null, 2)}
-            </div>
-            {isLoading ? (
-              <div className="absolute top-0 right-0 animate-spin p-2 opacity-50">
-                <Cog8ToothIcon width={12} />
-              </div>
-            ) : null}
+    // SidekickDB: Base UI tooltip, opened by the button.
+    <Tooltip open={open}>
+      <TooltipTrigger
+        delay={0}
+        onMouseEnter={() => setLoadObject(true)}
+        onTouchStart={() => setLoadObject(true)}
+        render={
+          <Button
+            size="mini"
+            variant="subtle"
+            aria-label="Show row"
+            onClick={() => setOpen((v) => !v)}
+          />
+        }
+      >
+        <InformationCircleIcon height={14} />
+      </TooltipTrigger>
+      <TooltipContent side="bottom" className="max-w-none p-0">
+        <div className="relative">
+          <div
+            className="bg-opacity-90 max-w-md overflow-auto border bg-white p-2 font-mono text-xs whitespace-pre text-neutral-900 shadow-md backdrop-blur-xs dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+            style={{
+              maxHeight: `var(--available-height)`,
+            }}
+          >
+            {JSON.stringify(data?.[namespace.name]?.[0] || item, null, 2)}
           </div>
-        </Tooltip.Content>
-      </Tooltip.Root>
-    </Tooltip.Provider>
+          {isLoading ? (
+            <div className="absolute top-0 right-0 animate-spin p-2 opacity-50">
+              <Cog8ToothIcon width={12} />
+            </div>
+          ) : null}
+        </div>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -327,74 +328,59 @@ function LinkComboboxItem({
   uniqueAttrs: SchemaAttr[];
   filterableAttrs: SchemaAttr[];
 }) {
-  const [open, setOpen] = useState(false);
   return (
-    <ComboboxOption
-      key={option.id}
-      value={option}
-      className={clsx(
-        'cursor-pointer px-3 py-1 data-focus:bg-blue-100 dark:border-neutral-700 dark:bg-neutral-800',
-        {},
-      )}
-    >
-      <Tooltip.Provider>
-        <Tooltip.Root delayDuration={0} open={open}>
-          <Tooltip.Trigger
-            asChild={true}
-            onMouseEnter={() => setOpen(true)}
-            onMouseLeave={() => setOpen(false)}
+    <ComboboxItem value={option} className="cursor-pointer px-3 py-1">
+      <Tooltip>
+        <TooltipTrigger delay={0} render={<div className="min-w-0" />}>
+          <div>
+            <code>{option.id}</code>
+          </div>
+          <div className="truncate">
+            {filterableAttrs
+              .filter(
+                (a) =>
+                  option.hasOwnProperty(a.name) &&
+                  !a.isUniq &&
+                  q &&
+                  JSON.stringify(option[a.name])
+                    .toLowerCase()
+                    .indexOf(q.toLowerCase()) !== -1,
+              )
+              .slice(0, 3)
+              .map((a) => (
+                <div key={a.id}>
+                  <span className="font-medium">{a.name}</span>:{' '}
+                  {JSON.stringify(option[a.name])}
+                </div>
+              ))}
+            {uniqueAttrs
+              .filter((a) => option.hasOwnProperty(a.name))
+              .slice(0, 3)
+              .map((a) => (
+                <div key={a.id}>
+                  <span className="font-medium">{a.name}</span>:{' '}
+                  {JSON.stringify(option[a.name])}
+                </div>
+              ))}
+          </div>
+        </TooltipTrigger>
+        <TooltipContent className="max-w-none p-0">
+          <div
+            className="bg-opacity-90 max-w-md overflow-auto border bg-white p-2 font-mono text-xs whitespace-pre text-neutral-900 shadow-md backdrop-blur-xs dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+            style={{
+              maxHeight: `var(--available-height)`,
+            }}
           >
-            <div>
-              <div>
-                <code>{option.id}</code>
-              </div>
-              <div className="truncate">
-                {filterableAttrs
-                  .filter(
-                    (a) =>
-                      option.hasOwnProperty(a.name) &&
-                      !a.isUniq &&
-                      q &&
-                      JSON.stringify(option[a.name])
-                        .toLowerCase()
-                        .indexOf(q.toLowerCase()) !== -1,
-                  )
-                  .slice(0, 3)
-                  .map((a) => (
-                    <div key={a.id}>
-                      <span className="font-medium">{a.name}</span>:{' '}
-                      {JSON.stringify(option[a.name])}
-                    </div>
-                  ))}
-                {uniqueAttrs
-                  .filter((a) => option.hasOwnProperty(a.name))
-                  .slice(0, 3)
-                  .map((a) => (
-                    <div key={a.id}>
-                      <span className="font-medium">{a.name}</span>:{' '}
-                      {JSON.stringify(option[a.name])}
-                    </div>
-                  ))}
-              </div>
-            </div>
-          </Tooltip.Trigger>
-          <Tooltip.Content collisionPadding={10}>
-            <div
-              className="bg-opacity-90 max-w-md overflow-auto border bg-white p-2 font-mono text-xs whitespace-pre shadow-md backdrop-blur-xs dark:border-neutral-700 dark:bg-neutral-800"
-              style={{
-                maxHeight: `var(--radix-popper-available-height)`,
-              }}
-            >
-              {JSON.stringify(option, null, 2)}
-            </div>
-          </Tooltip.Content>
-        </Tooltip.Root>
-      </Tooltip.Provider>
-    </ComboboxOption>
+            {JSON.stringify(option, null, 2)}
+          </div>
+        </TooltipContent>
+      </Tooltip>
+    </ComboboxItem>
   );
 }
 
-function LinkCombobox({
+// SidekickDB: exported for the components harness (app/explorer-parts.tsx).
+export function LinkCombobox({
   db,
   namespace,
   onLinkRef,
@@ -408,8 +394,6 @@ function LinkCombobox({
   onClose: () => void;
 }) {
   const [q, setq] = useState('');
-
-  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const { uniqueAttrs, filterableAttrs } = useMemo(() => {
     const uniqueAttrs: SchemaAttr[] = [];
@@ -470,39 +454,57 @@ function LinkCombobox({
 
   const options = data?.[namespace.name]?.filter((o) => !ignoreIds.has(o.id));
 
+  const searchRef = useRef<HTMLDivElement>(null);
+
   return (
-    <div className="relative mt-1 w-full">
+    <div ref={searchRef} className="relative mt-1 w-full">
+      {/* SidekickDB: Base UI Combobox instead of Headless UI's. The list
+          sits under the input, inside the dialog, as before: an inline
+          combobox that is always open. */}
       <Combobox
-        key={isLoading ? 'query-loading' : 'query-loaded'}
-        onChange={(option: any) => {
+        inline
+        open
+        // As with Headless UI: the first match is highlighted, so Enter
+        // right after typing links it.
+        autoHighlight
+        items={options || []}
+        filter={null}
+        itemToStringLabel={(o: any) => o.id}
+        inputValue={q}
+        onInputValueChange={(v) => setq(v)}
+        value={null}
+        onValueChange={(option: any) => {
           if (option) {
             onLinkRef(option);
             setq('');
             onClose();
           }
         }}
-        onClose={onClose}
-        immediate={true}
+        onOpenChange={(open) => {
+          if (!open) onClose();
+        }}
       >
         <ComboboxInput
-          ref={inputRef}
           autoFocus={true}
-          size={32}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800 dark:placeholder:text-neutral-500"
-          value={q}
-          onChange={(e) => {
-            setq(e.target.value);
+          showTrigger={false}
+          // The first Escape closes the search, not the dialog around it.
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              onClose();
+            }
           }}
+          // An inline combobox is never dismissed: leaving the search (a
+          // click elsewhere, or Tab) closes it, as before.
+          onBlur={(e) => {
+            const next = e.relatedTarget as Node | null;
+            if (!next || !searchRef.current?.contains(next)) onClose();
+          }}
+          className="w-full"
           placeholder={`Search ${namespace.name}...`}
         />
-
-        <ComboboxOptions
-          portal={false}
-          unmount={false}
-          static={true}
-          className="absolute left-0 z-10 mt-1 max-h-[25vh] w-full divide-y overflow-scroll rounded-md border border-gray-300 bg-white shadow-lg empty:invisible dark:border-neutral-700 dark:bg-neutral-800"
-        >
-          {(options || []).map((o) => (
+        <ComboboxList className="bg-popover text-popover-foreground ring-foreground/10 absolute left-0 z-10 mt-1 max-h-[25vh] w-full rounded-lg shadow-md ring-1 data-empty:hidden">
+          {(o: any) => (
             <LinkComboboxItem
               key={o.id}
               q={q}
@@ -510,8 +512,8 @@ function LinkCombobox({
               uniqueAttrs={uniqueAttrs}
               filterableAttrs={filterableAttrs}
             />
-          ))}
-        </ComboboxOptions>
+          )}
+        </ComboboxList>
         {options?.length || isLoading ? null : (
           <div className="absolute left-0 z-10 mt-1 w-full divide-y overflow-scroll rounded-md border border-gray-300 bg-white p-2 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
             No matching rows in <code>{namespace.name}</code>
@@ -1132,8 +1134,7 @@ export function EditRowDialog({
                 </Label>
               </div>
               <div className="flex flex-col gap-1">
-                <input
-                  className="flex w-full flex-1 rounded-xs border-gray-200 bg-white px-3 py-1 placeholder:text-gray-400 dark:border-neutral-700 dark:bg-neutral-800"
+                <Input
                   value={blobUpdates.id?.value ?? ''}
                   onChange={(e) =>
                     handleUpdateFieldValue('id', e.target.value, uuidValidate)
@@ -1231,11 +1232,10 @@ export function EditRowDialog({
                             }
                           />
                         ) : type === 'number' ? (
-                          <input
+                          <Input
                             tabIndex={tabIndex}
                             type="number"
                             autoFocus={autoFocusField}
-                            className="flex w-full flex-1 rounded-xs border-gray-200 bg-white px-3 py-1 placeholder:text-gray-400 dark:border-neutral-700 dark:bg-neutral-800"
                             value={value ?? ''}
                             onChange={(num) =>
                               handleUpdateFieldValue(
@@ -1275,14 +1275,14 @@ export function EditRowDialog({
                       )}
                     </div>
                   ) : (
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
                       autoFocus={autoFocusField}
                       onClick={() => handleNullToggle(attr.name, false)}
-                      className="flex-1 rounded-xs border border-gray-200 bg-gray-50 px-3 py-1 text-left text-gray-500 italic dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400"
+                      className="flex-1 justify-start px-3 font-normal text-gray-500 italic dark:text-neutral-400"
                     >
                       null
-                    </button>
+                    </Button>
                   )}
                   {error && shouldDisplayErrors && (
                     <span className="text-sm font-medium text-red-500">
