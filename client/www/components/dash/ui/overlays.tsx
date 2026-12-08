@@ -34,14 +34,25 @@ export function useDialog() {
 // Where focus goes back to when a dialog closes: the element that had focus
 // when it opened. A dialog opened from a menu item would send it to an item
 // that is gone by then, so it goes back to the button that opened the menu.
+// With nothing focused at opening (the document's body), there is no target:
+// Base UI's default then applies, instead of focus jumping to the top of the
+// page.
 export function returnFocusTarget(
   opener: Element | null | undefined,
 ): HTMLElement | null {
-  if (!opener) return null;
+  const doc = opener?.ownerDocument;
+  if (
+    !opener ||
+    !doc ||
+    opener === doc.body ||
+    opener === doc.documentElement
+  ) {
+    return null;
+  }
   const menu = opener.closest('[role="menu"]');
   const triggerId = menu?.getAttribute('aria-labelledby');
   if (menu && triggerId) {
-    return opener.ownerDocument.getElementById(triggerId);
+    return doc.getElementById(triggerId);
   }
   return opener as HTMLElement;
 }
