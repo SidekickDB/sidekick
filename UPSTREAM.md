@@ -3122,8 +3122,10 @@ sources and the Geist fonts.
   sitting inside it. The texts the billing tests look for are unchanged.
 - `client/www/components/dash/CLILoginDialog.tsx`: the Deny button's text is
   `text-red-800` (`dark:text-red-300`), as on every destructive button of the
-  auth, OAuth apps, tokens, billing and admin screens: the stock destructive
-  text on its own tint measured 3.2:1 in light and 4.46:1 in a dark dialog.
+  auth, OAuth apps, tokens and admin screens: the stock destructive text on its
+  own tint measured 3.2:1 in light and 4.46:1 in a dark dialog. The button
+  that removes a chosen logo in `OAuthApps.tsx` sits on a dark overlay and is
+  white instead.
 - `client/www/components/dash/Invites.tsx`: the empty list's text takes
   `text-muted-foreground` instead of a grey.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`

@@ -28,6 +28,8 @@ export default {
     "MemberMenu's Change Role dialog. " +
     "useDarkMode lives in components/dash/darkMode.ts (DarkModeToggle.tsx re-exports it): port upstream changes to it there. " +
     "Screens already on the stock parts (components/dash/AppAuth.tsx, components/dash/auth/, OAuthApps.tsx, " +
-    "AuthorizedOAuthAppsScreen.tsx, PersonalAccessTokensScreen.tsx, Billing.tsx, CLILoginDialog.tsx, components/admin/AdminPage.tsx): port " +
-    "upstream's markup changes onto those parts and the colour tokens, with no grey classes or Heroicons.",
+    "AuthorizedOAuthAppsScreen.tsx, PersonalAccessTokensScreen.tsx, Billing.tsx, components/admin/AdminPage.tsx): port " +
+    "upstream's markup changes onto those parts and the colour tokens, with no grey classes or Heroicons. Their destructive " +
+    "buttons, and the Deny button in components/dash/CLILoginDialog.tsx, carry text-red-800 dark:text-red-300 until the " +
+    "destructive token is fixed: keep those classes on upstream's destructive buttons there.",
 };

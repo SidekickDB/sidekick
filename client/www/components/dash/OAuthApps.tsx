@@ -1297,7 +1297,7 @@ function CreateAppForm({ onClose }: { onClose: () => void }) {
                 <Button
                   variant="destructive"
                   size="mini"
-                  className="m-0 border-none bg-transparent p-0 text-red-800 dark:text-red-300"
+                  className="m-0 border-none bg-transparent p-0 text-white"
                   onClick={() => {
                     setLogoDataUrl(null);
                   }}

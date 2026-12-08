@@ -616,7 +616,7 @@ export function Admin({
               }}
             />
             <ActionButton
-              className="w-full"
+              className="w-full text-red-800 dark:text-red-300"
               variant="destructive"
               label="Remove from team"
               submitLabel="Removing..."
