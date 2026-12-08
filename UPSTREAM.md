@@ -3080,7 +3080,12 @@ sources and the Geist fonts.
   row actions, the invite row and the danger-zone actions `Button`s, its greys
   colour tokens and its Heroicons lucide icons. Text, links and behaviour are
   unchanged (`__tests__/billing-follows-server.test.tsx` and
-  `__tests__/self-hosted-dash-actions.test.tsx` render it).
+  `__tests__/self-hosted-dash-actions.test.tsx` render it). Besides the red
+  stopgap on its destructive buttons (see `CLILoginDialog.tsx` below), the
+  Revoke row action, a ghost button, turns `hover:text-red-800`
+  (`dark:hover:text-red-300`) instead of `hover:text-destructive` (3.52:1),
+  and the red-600 headings of the Clear app and Delete app dialogs add
+  `dark:text-red-300` (3.63:1 in dark without it).
 - `client/www/components/clientOnlyPage.tsx`: `React.JSX.IntrinsicAttributes`
   for `JSX.IntrinsicAttributes`.
 - `client/www/components/dash/`, `components/admin/`, `pages/dash/`,
@@ -3181,7 +3186,10 @@ sources and the Geist fonts.
   auth, OAuth apps, tokens and admin screens: the stock destructive text on its
   own tint measured 3.2:1 in light and 4.46:1 in a dark dialog. The button
   that removes a chosen logo in `OAuthApps.tsx` sits on a dark overlay and is
-  white instead.
+  white instead. Three more red classes belong to the same stopgap: the
+  Revoke row action and the Clear app and Delete app dialog headings in
+  `AdminPage.tsx`, and the hover of the tokens' Delete in
+  `PersonalAccessTokensScreen.tsx` (their bullets say which).
 - `client/www/components/dash/Invites.tsx`: the empty list's text takes
   `text-muted-foreground` instead of a grey.
 - `client/www/components/dash/MainDashLayout.tsx`: calls `useSidekickGlass()`
@@ -3220,7 +3228,9 @@ sources and the Geist fonts.
   buttons call `copy()` from `copy-to-clipboard`, as in `ui.tsx` above.
 - `client/www/components/dash/PersonalAccessTokensScreen.tsx`: the token
   list is a stock `Table`, the nickname field a `TextInput`, and its greys and
-  Heroicons colour tokens and lucide icons.
+  Heroicons colour tokens and lucide icons. Its Delete button carries the red
+  stopgap and also `hover:text-red-900` (`dark:hover:text-red-300`): with
+  `text-red-800` alone its hover state measured 4.36:1 in light.
 - `client/www/components/dash/Sandbox.tsx`: the three context fields
   (`auth.email`, `request.ip`, `request.origin`) are stock input groups 24
   pixels high with the variable's name as the addon, so each field and its
