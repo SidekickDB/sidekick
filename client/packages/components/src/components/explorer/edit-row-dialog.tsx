@@ -9,15 +9,15 @@ import {
   useState,
 } from 'react';
 
-import { ActionForm, CodeEditor } from '@lib/components/ui';
+import { Autocomplete } from '@base-ui/react/autocomplete';
+import { ActionForm } from '@lib/components/ui';
 // SidekickDB: controls from ./controls (Base UI shadcn/ui components).
 import {
   ActionButton,
   Button,
   Checkbox,
-  Combobox,
+  CodeEditor,
   ComboboxInput,
-  ComboboxItem,
   ComboboxList,
   Input,
   Label,
@@ -30,14 +30,14 @@ import {
 import { SchemaAttr, SchemaNamespace, SchemaNamespaceMap } from '@lib/types';
 import { errorToast, successToast } from '@lib/components/toast';
 import {
-  ArrowUturnLeftIcon,
-  ArrowPathIcon,
-  Cog8ToothIcon,
-  TrashIcon,
-  InformationCircleIcon,
-} from '@heroicons/react/24/solid';
+  ClockIcon,
+  InfoIcon,
+  RefreshCwIcon,
+  SettingsIcon,
+  Trash2Icon,
+  Undo2Icon,
+} from 'lucide-react';
 import { validate } from 'uuid';
-import { ClockIcon } from '@heroicons/react/24/outline';
 import { useExplorerProps } from '.';
 
 type FieldType = 'string' | 'number' | 'boolean' | 'json';
@@ -294,12 +294,12 @@ export function RefItemTooltip({
           />
         }
       >
-        <InformationCircleIcon height={14} />
+        <InfoIcon />
       </TooltipTrigger>
       <TooltipContent side="bottom" className="max-w-none p-0">
         <div className="relative">
           <div
-            className="bg-opacity-90 max-w-md overflow-auto border bg-white p-2 font-mono text-xs whitespace-pre text-neutral-900 shadow-md backdrop-blur-xs dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+            className="max-w-md overflow-auto p-2 font-mono text-xs whitespace-pre"
             style={{
               maxHeight: `var(--available-height)`,
             }}
@@ -308,7 +308,7 @@ export function RefItemTooltip({
           </div>
           {isLoading ? (
             <div className="absolute top-0 right-0 animate-spin p-2 opacity-50">
-              <Cog8ToothIcon width={12} />
+              <SettingsIcon size={12} />
             </div>
           ) : null}
         </div>
@@ -322,14 +322,21 @@ function LinkComboboxItem({
   option,
   uniqueAttrs,
   filterableAttrs,
+  onPick,
 }: {
   q: string;
   option: any;
   uniqueAttrs: SchemaAttr[];
   filterableAttrs: SchemaAttr[];
+  onPick: () => void;
 }) {
   return (
-    <ComboboxItem value={option} className="cursor-pointer px-3 py-1">
+    // SidekickDB: Enter on the highlighted row clicks it, as a pointer does.
+    <Autocomplete.Item
+      value={option}
+      onClick={onPick}
+      className="data-highlighted:bg-accent data-highlighted:text-accent-foreground relative flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-1 text-sm outline-hidden select-none"
+    >
       <Tooltip>
         <TooltipTrigger delay={0} render={<div className="min-w-0" />}>
           <div>
@@ -366,7 +373,7 @@ function LinkComboboxItem({
         </TooltipTrigger>
         <TooltipContent className="max-w-none p-0">
           <div
-            className="bg-opacity-90 max-w-md overflow-auto border bg-white p-2 font-mono text-xs whitespace-pre text-neutral-900 shadow-md backdrop-blur-xs dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+            className="max-w-md overflow-auto p-2 font-mono text-xs whitespace-pre"
             style={{
               maxHeight: `var(--available-height)`,
             }}
@@ -375,7 +382,7 @@ function LinkComboboxItem({
           </div>
         </TooltipContent>
       </Tooltip>
-    </ComboboxItem>
+    </Autocomplete.Item>
   );
 }
 
@@ -458,27 +465,22 @@ export function LinkCombobox({
 
   return (
     <div ref={searchRef} className="relative mt-1 w-full">
-      {/* SidekickDB: Base UI Combobox instead of Headless UI's. The list
-          sits under the input, inside the dialog, as before: an inline
-          combobox that is always open. */}
-      <Combobox
+      {/* SidekickDB: Base UI Autocomplete instead of Headless UI's
+          Combobox. The list sits under the input, inside the dialog, as
+          before: an inline list that is always open, unfiltered (the query
+          does the searching). As with Headless UI, the first row is
+          highlighted as soon as the list shows, so Enter links it. */}
+      <Autocomplete.Root
         inline
         open
-        // As with Headless UI: the first match is highlighted, so Enter
-        // right after typing links it.
-        autoHighlight
+        autoHighlight="always"
+        mode="none"
         items={options || []}
-        filter={null}
-        itemToStringLabel={(o: any) => o.id}
-        inputValue={q}
-        onInputValueChange={(v) => setq(v)}
-        value={null}
-        onValueChange={(option: any) => {
-          if (option) {
-            onLinkRef(option);
-            setq('');
-            onClose();
-          }
+        itemToStringValue={(o: any) => o.id}
+        value={q}
+        onValueChange={(v, details) => {
+          // Picking a row is handled by the row itself.
+          if (details.reason !== 'item-press') setq(v);
         }}
         onOpenChange={(open) => {
           if (!open) onClose();
@@ -511,15 +513,20 @@ export function LinkCombobox({
               option={o}
               uniqueAttrs={uniqueAttrs}
               filterableAttrs={filterableAttrs}
+              onPick={() => {
+                onLinkRef(o);
+                setq('');
+                onClose();
+              }}
             />
           )}
         </ComboboxList>
         {options?.length || isLoading ? null : (
-          <div className="absolute left-0 z-10 mt-1 w-full divide-y overflow-scroll rounded-md border border-gray-300 bg-white p-2 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
+          <div className="bg-popover text-popover-foreground absolute left-0 z-10 mt-1 w-full rounded-lg p-2 text-sm">
             No matching rows in <code>{namespace.name}</code>
           </div>
         )}
-      </Combobox>
+      </Autocomplete.Root>
     </div>
   );
 }
@@ -578,11 +585,7 @@ function RefItem({
                   : handleUnlinkRef(attr, x.id)
               }
             >
-              {markedForUnlink ? (
-                <ArrowUturnLeftIcon height={14} />
-              ) : (
-                <TrashIcon height={14} />
-              )}
+              {markedForUnlink ? <Undo2Icon /> : <Trash2Icon />}
             </Button>
           </div>
         );
@@ -604,7 +607,7 @@ function RefItem({
               className="border-none"
               onClick={() => handleUnlinkRef(attr, id)}
             >
-              <TrashIcon height={14} />
+              <Trash2Icon />
             </Button>
           </div>
         );
@@ -1101,7 +1104,7 @@ export function EditRowDialog({
         <h5 className="flex text-lg font-bold">
           {op == 'edit' ? 'Edit row' : 'Add row'}
         </h5>
-        <code className="font-mono text-sm font-medium text-gray-500 dark:text-neutral-500">
+        <code className="text-muted-foreground font-mono text-sm font-medium">
           {op == 'edit' ? (
             <>
               {namespace.name}['{item.id}']
@@ -1128,7 +1131,7 @@ export function EditRowDialog({
                       variant="subtle"
                       onClick={() => handleUpdateFieldValue('id', id())}
                     >
-                      <ArrowPathIcon height={14} />
+                      <RefreshCwIcon />
                     </Button>
                   </div>
                 </Label>
@@ -1178,7 +1181,7 @@ export function EditRowDialog({
                             handleNullToggle(attr.name, checked)
                           }
                           label={
-                            <span className="text-[10px] text-gray-600 uppercase dark:text-neutral-600">
+                            <span className="text-muted-foreground text-[10px] uppercase">
                               null
                             </span>
                           }
@@ -1269,7 +1272,7 @@ export function EditRowDialog({
                             );
                           }}
                         >
-                          <ClockIcon height={14} />
+                          <ClockIcon />
                           now
                         </Button>
                       )}
@@ -1279,7 +1282,7 @@ export function EditRowDialog({
                       variant="secondary"
                       autoFocus={autoFocusField}
                       onClick={() => handleNullToggle(attr.name, false)}
-                      className="flex-1 justify-start px-3 font-normal text-gray-500 italic dark:text-neutral-400"
+                      className="text-muted-foreground flex-1 justify-start px-3 font-normal italic"
                     >
                       null
                     </Button>
@@ -1337,7 +1340,7 @@ export function EditRowDialog({
           })}
         </div>
       </div>
-      <div className="mt-2 shrink-0 border-t border-gray-200 bg-white px-1 pt-4 dark:border-neutral-700 dark:bg-neutral-800">
+      <div className="mt-2 shrink-0 border-t px-1 pt-4">
         <div className="flex flex-row items-center justify-between gap-1">
           {shouldDisplayErrors && hasFormErrors ? (
             <span className="text-sm font-medium text-red-500">

@@ -18,12 +18,6 @@ import {
   horizontalListSortingStrategy,
   SortableContext,
 } from '@dnd-kit/sortable';
-import {
-  ArrowUpOnSquareIcon,
-  PencilSquareIcon,
-  TrashIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
 import { coerceToDate, tx } from '@sidekickdb/core';
 import { SidekickReactAbstractDatabase } from '@sidekickdb/react';
 import {
@@ -38,7 +32,11 @@ import {
   CurlyBraces,
   FileDown,
   PlusIcon,
+  ShareIcon,
+  SquarePenIcon,
   Table,
+  Trash2Icon,
+  XIcon,
 } from 'lucide-react';
 import React, {
   useEffect,
@@ -52,19 +50,25 @@ import { SearchInput } from './search-input';
 
 import { errorToast, successToast } from '@lib/components/toast';
 // SidekickDB: controls from ./controls (Base UI shadcn/ui components).
-import { ActionForm, cn, Content, Fence } from '@lib/components/ui';
+import { ActionForm, cn } from '@lib/components/ui';
 import {
   ActionButton,
   Button,
   Checkbox,
+  Content,
   Dialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Fence,
   IconButton,
   Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
   Select,
 } from './controls';
 import {
@@ -408,7 +412,7 @@ export const InnerExplorer: React.FC<{
       header: ({ table }) => {
         return (
           <Checkbox
-            className="relative z-10 text-[#2563EB]"
+            className="relative z-10"
             style={{
               pointerEvents: 'auto',
             }}
@@ -432,7 +436,7 @@ export const InnerExplorer: React.FC<{
         return (
           <div className="flex h-full w-full items-center gap-2">
             <Checkbox
-              className="relative z-10 text-[#2563EB]"
+              className="relative z-10"
               checked={row.getIsSelected()}
               // SidekickDB: the stock checkbox passes the native event.
               onChange={(checked, e) => {
@@ -465,7 +469,7 @@ export const InnerExplorer: React.FC<{
                 className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
                 onClick={() => setDialog({ type: 'edit-row', rowId: row.id })}
               >
-                <PencilSquareIcon className="h-4 w-4 text-neutral-500 dark:text-neutral-400" />
+                <SquarePenIcon className="text-muted-foreground" />
               </Button>
             )}
           </div>
@@ -516,7 +520,7 @@ export const InnerExplorer: React.FC<{
             if (attr.name === 'url') {
               return (
                 <a
-                  className="flex h-full w-full items-center pl-2 text-xs font-bold underline hover:text-black dark:hover:text-white"
+                  className="hover:text-foreground flex h-full w-full items-center pl-2 text-xs font-bold underline"
                   href={info.row.original['url'] as string}
                   target="_blank"
                 >
@@ -851,19 +855,11 @@ export const InnerExplorer: React.FC<{
             <h5 className="flex text-lg font-bold">Delete {rowText}</h5>
 
             <Content>
-              Deleting is an{' '}
-              <strong className="dark:text-white">
-                irreversible operation
-              </strong>{' '}
-              and will{' '}
-              <strong className="dark:text-white">
+              Deleting is an <strong>irreversible operation</strong> and will{' '}
+              <strong>
                 delete {numItemsSelected} {rowText}{' '}
               </strong>
-              associated with{' '}
-              <strong className="dark:text-white">
-                {selectedNamespace.name}
-              </strong>
-              .
+              associated with <strong>{selectedNamespace.name}</strong>.
             </Content>
 
             <ActionButton
@@ -964,10 +960,10 @@ export const InnerExplorer: React.FC<{
           />
         ) : null}
       </Dialog>
-      <div className="flex flex-1 grow flex-col overflow-hidden bg-white dark:bg-neutral-800">
-        <div className="flex items-center overflow-hidden border-b border-b-gray-200 dark:border-neutral-700">
+      <div className="flex flex-1 grow flex-col overflow-hidden">
+        <div className="flex items-center overflow-hidden border-b">
           <div className="flex min-w-0 flex-1 flex-col justify-between py-2 md:flex-row md:items-center">
-            <div className="flex min-w-0 flex-1 items-center self-stretch overflow-hidden border-b px-2 py-1 pl-4 md:border-b-0 dark:border-neutral-700">
+            <div className="flex min-w-0 flex-1 items-center self-stretch overflow-hidden border-b px-2 py-1 pl-4 md:border-b-0">
               {showBackButton ? (
                 <ArrowLeftIcon
                   className="mr-4 inline cursor-pointer"
@@ -976,9 +972,8 @@ export const InnerExplorer: React.FC<{
                 />
               ) : null}
               {currentNav.where ? (
-                <XMarkIcon
-                  className="mr-4 inline cursor-pointer"
-                  height="1rem"
+                <XIcon
+                  className="mr-4 inline size-4 cursor-pointer"
                   onClick={() => {
                     history.push(
                       {
@@ -990,13 +985,13 @@ export const InnerExplorer: React.FC<{
                 />
               ) : null}
               <div className="relative min-w-0 flex-1 self-stretch [timeline-scope:--filter-scroll]">
-                <div className="flex h-full items-center overflow-x-auto font-mono text-xs whitespace-nowrap [scroll-timeline:--filter-scroll_inline] dark:text-white">
+                <div className="flex h-full items-center overflow-x-auto font-mono text-xs whitespace-nowrap [scroll-timeline:--filter-scroll_inline]">
                   <strong>{selectedNamespace.name}</strong>{' '}
                   {currentNav.where ? (
                     <>
                       &nbsp;where&nbsp;
                       <strong>{currentNav.where[0]}</strong> ={' '}
-                      <em className="rounded-xs border bg-white px-1 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white">
+                      <em className="bg-muted rounded-xs border px-1">
                         {JSON.stringify(currentNav.where[1])}
                       </em>
                     </>
@@ -1009,7 +1004,7 @@ export const InnerExplorer: React.FC<{
                     >
                       {currentNav.filters.map(([attr, op, search], i) => (
                         <span key={attr}>
-                          <em className="rounded-xs border bg-white px-1 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white">
+                          <em className="bg-muted rounded-xs border px-1">
                             {attr} {op} {search}
                           </em>
                           {currentNav?.filters?.length &&
@@ -1023,17 +1018,17 @@ export const InnerExplorer: React.FC<{
                 </div>
                 <div
                   aria-hidden="true"
-                  className="filter-shadow-l pointer-events-none absolute top-0 bottom-0 left-0 w-[30px] bg-linear-to-r from-black/10 via-black/0 to-transparent"
+                  className="filter-shadow-l pointer-events-none absolute top-0 bottom-0 left-0 w-[30px] bg-linear-to-r from-(--glass-contact) to-transparent"
                 />
                 <div
                   aria-hidden="true"
-                  className="filter-shadow-r pointer-events-none absolute top-0 right-0 bottom-0 w-[30px] bg-linear-to-l from-black/20 via-black/5 to-transparent"
+                  className="filter-shadow-r pointer-events-none absolute top-0 right-0 bottom-0 w-[30px] bg-linear-to-l from-(--glass-lift) to-transparent"
                 />
               </div>
             </div>
             <div className="flex justify-between gap-2 px-2 py-1 md:justify-start">
               <Button
-                className="rounded-sm dark:bg-neutral-700/50"
+                className="rounded-sm"
                 variant="secondary"
                 size="mini"
                 onClick={() => {
@@ -1090,22 +1085,22 @@ export const InnerExplorer: React.FC<{
                   {uploadingFile ? 'Uploading...' : 'Upload file'}
                 </Button>
               </div>
-              <div className="relative flex max-w-[67vw] min-w-0 flex-1 rounded-sm border border-neutral-200 focus-within:ring-2 focus-within:ring-blue-700 dark:border-neutral-700 dark:focus-within:ring-blue-500">
-                <span className="absolute inset-y-0 left-0 flex items-center rounded-l bg-neutral-100 px-3 text-sm text-neutral-500 dark:bg-neutral-700 dark:text-neutral-400">
-                  File Path:
-                </span>
-                <Input
+              {/* SidekickDB: the stock input group, with the label as its addon. */}
+              <InputGroup className="h-9 max-w-[67vw] flex-1">
+                <InputGroupAddon>
+                  <InputGroupText>File Path:</InputGroupText>
+                </InputGroupAddon>
+                <InputGroupInput
                   type="text"
                   placeholder="Enter a custom path (optional)"
                   value={customPath}
                   onChange={(e) => setCustomPath(e.target.value)}
-                  className="h-9 rounded-sm border-0 pl-24 focus-visible:ring-0"
                 />
-              </div>
+              </InputGroup>
             </div>
           </div>
         ) : null}
-        <div className="flex items-center justify-start space-x-2 border-b border-b-gray-200 p-1 text-xs dark:border-neutral-700 dark:text-white">
+        <div className="flex items-center justify-start space-x-2 border-b p-1 text-xs">
           {selectedNamespace.name !== '$files' ? (
             <Button
               disabled={readOnlyNs}
@@ -1207,10 +1202,8 @@ export const InnerExplorer: React.FC<{
                   size="nano"
                   aria-current={page === currentPage ? 'page' : undefined}
                   className={cn(
-                    'px-3 text-neutral-600 disabled:opacity-100 dark:text-neutral-300',
-                    page === currentPage
-                      ? 'bg-neutral-200 dark:bg-neutral-700'
-                      : 'hover:bg-neutral-100 dark:hover:bg-neutral-800',
+                    'px-3 disabled:opacity-100',
+                    page === currentPage && 'bg-accent text-accent-foreground',
                   )}
                   onClick={() => {
                     setOffsets({
@@ -1257,7 +1250,7 @@ export const InnerExplorer: React.FC<{
               <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
                 {/* SidekickDB: Base UI menu; items close the menu themselves. */}
                 <DropdownMenuTrigger render={<Button variant="secondary" />}>
-                  <ArrowUpOnSquareIcon width={14} />
+                  <ShareIcon />
                   Export ({numItemsSelected})
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -1332,7 +1325,7 @@ export const InnerExplorer: React.FC<{
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
-                        className="text-xs text-neutral-500 dark:text-neutral-400"
+                        className="text-muted-foreground text-xs"
                         disabled
                       >
                         Hold shift to download as file
@@ -1348,7 +1341,7 @@ export const InnerExplorer: React.FC<{
                 className="px-2"
                 variant="destructive"
               >
-                <TrashIcon width={14} />
+                <Trash2Icon />
                 Delete Selected Rows
               </Button>
             </div>
@@ -1369,10 +1362,10 @@ export const InnerExplorer: React.FC<{
           onDragEnd={handleDragEnd}
           sensors={sensors}
         >
-          <div className="relative flex-1 overflow-hidden bg-neutral-100 dark:bg-neutral-900/50">
+          <div className="bg-muted relative flex-1 overflow-hidden">
             {!tableSmallerThanViewport && (
               <div
-                className="absolute top-0 right-0 bottom-0 z-50 w-[30px] bg-linear-to-l from-black/20 via-black/5 to-transparent transition-opacity duration-150"
+                className="absolute top-0 right-0 bottom-0 z-50 w-[30px] bg-linear-to-l from-(--glass-lift) to-transparent transition-opacity duration-150"
                 style={{
                   pointerEvents: 'none',
                   opacity: rightShadowOpacity,
@@ -1381,7 +1374,7 @@ export const InnerExplorer: React.FC<{
               />
             )}
             <div
-              className="absolute top-0 bottom-0 left-0 z-50 w-[30px] bg-linear-to-r from-black/10 via-black/0 to-transparent transition-opacity duration-150"
+              className="absolute top-0 bottom-0 left-0 z-50 w-[30px] bg-linear-to-r from-(--glass-contact) to-transparent transition-opacity duration-150"
               style={{
                 pointerEvents: 'none',
                 opacity: leftShadowOpacity,
@@ -1394,9 +1387,11 @@ export const InnerExplorer: React.FC<{
                   style={{
                     width: table.getCenterTotalSize(),
                   }}
-                  className="z-0 text-left font-mono text-xs text-neutral-500 dark:text-neutral-400"
+                  // SidekickDB: the table is a Solid Glass pane (bg-card
+                  // draws its own edge), its sticky header another.
+                  className="bg-card text-muted-foreground z-0 text-left font-mono text-xs"
                 >
-                  <div className="sticky top-0 z-10 border-r border-b border-gray-200 border-r-gray-200 bg-white text-neutral-700 shadow-sm dark:border-r-neutral-700 dark:border-b-neutral-600 dark:bg-[#303030] dark:text-neutral-300">
+                  <div className="bg-card text-foreground sticky top-0 z-10">
                     {table.getHeaderGroups().map((headerGroup) => (
                       <div className={'flex w-full'} key={headerGroup.id}>
                         <SortableContext
@@ -1432,7 +1427,7 @@ export const InnerExplorer: React.FC<{
                   <div>
                     {table.getRowModel().rows.map((row) => (
                       <div
-                        className="group flex border-r border-b border-r-gray-200 border-b-gray-200 bg-white dark:border-neutral-700 dark:border-r-neutral-700 dark:bg-neutral-800"
+                        className="group flex border-b last:border-b-0"
                         key={row.id}
                       >
                         {row.getVisibleCells().map((cell) => (
@@ -1469,11 +1464,10 @@ export const InnerExplorer: React.FC<{
 };
 
 function Val({ data, pretty }: { data: any; pretty?: boolean }) {
-  const props = useExplorerProps();
   const sanitized = formatVal(data, pretty);
 
   if (pretty && isObject(data)) {
-    return <Fence darkMode={props.darkMode} code={sanitized} language="json" />;
+    return <Fence code={sanitized} language="json" />;
   }
 
   return <>{sanitized}</>;

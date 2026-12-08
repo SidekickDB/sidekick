@@ -5,20 +5,14 @@ import fs from 'fs';
 import path from 'path';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button, Checkbox, Select, TextInput } from '../controls';
+import { Button, Checkbox, Fence, Select, TextInput } from '../controls';
 
 const explorerDir = path.resolve(__dirname, '..');
 
-// What the Explorer may still take from ../ui: helpers and custom parts that
-// are not controls.
-const allowedFromUi = new Set([
-  'cn',
-  'Fence',
-  'CodeEditor',
-  'Content',
-  'Divider',
-  'ActionForm',
-]);
+// What the Explorer may still take from ../ui: helpers that draw nothing.
+// The custom parts (Content, Divider, Fence, CodeEditor) are in ./controls,
+// on Solid Glass's tokens.
+const allowedFromUi = new Set(['cn', 'ActionForm']);
 
 function explorerSources() {
   return fs
@@ -169,4 +163,34 @@ test('Checkbox renders the stock checkbox with its state', () => {
   );
   expect(html).toContain('data-slot="checkbox"');
   expect(html).toContain('data-checked');
+});
+
+// SidekickDB: the Explorer is drawn in Solid Glass's tokens, so it follows
+// the theme in the dashboard and in StyleMe's shadow root. Fixed greys,
+// white and hex colours are not allowed in its files.
+const fixedColour =
+  /(bg|text|border|ring|divide)-(gray|neutral|slate|white)|#[0-9a-fA-F]{6}/;
+
+test('Explorer files use no fixed grey, white or hex colours', () => {
+  const sources = explorerSources();
+  expect(sources.length).toBeGreaterThan(10);
+
+  const offending: string[] = [];
+  for (const { file, text } of sources) {
+    text.split('\n').forEach((line, i) => {
+      if (fixedColour.test(line)) offending.push(`${file}:${i + 1}: ${line}`);
+    });
+  }
+  expect(offending).toEqual([]);
+});
+
+test('Fence paints no background of its own and uses the syntax tokens', () => {
+  const html = renderToStaticMarkup(
+    <Fence code={'{"a": "b", "n": 1}'} language="json" />,
+  );
+  expect(html).toContain('background-color:transparent');
+  expect(html).toContain('var(--syn-name)');
+  expect(html).toContain('var(--syn-string)');
+  expect(html).toContain('var(--syn-number)');
+  expect(html).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
 });
