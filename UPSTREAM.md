@@ -3104,14 +3104,6 @@ sources and the Geist fonts.
   token classes (`text-muted-foreground`). The reds stay Tailwind's here and
   on the screens below: `text-destructive` on Solid Glass's light faces comes
   out under 4.5:1.
-- `client/www/components/dash/Backups.tsx`,
-  `client/www/components/dash/ProfilePanel.tsx`,
-  `client/www/components/dash/Webhooks.tsx` and
-  `client/www/components/dash/org-management/Members.tsx`: their tooltips and
-  menus (Radix, from `@/components/ui` or `@/components/DropdownMenu`) are
-  imported from `@/components/dash/ui/legacy` instead, a change to the import
-  lines only. Webhooks takes the components package's menu under its `Ui`
-  names, the others the one in `components/DropdownMenu.tsx`.
 - `client/www/components/dash/Backups.tsx`: on the stock parts from
   `@/components/dash/ui` (it no longer imports `legacy`): tooltips with
   `delay` and `render` on the trigger, the menu with `onClick` items and
@@ -3133,6 +3125,11 @@ sources and the Geist fonts.
 - `client/www/components/dash/ProfilePanel.tsx`: the two tooltip triggers
   around a link take `asChild`, so the link is the trigger instead of a link
   inside a button.
+- `client/www/components/dash/ProfilePanel.tsx` and
+  `client/www/components/dash/org-management/Members.tsx`: their tooltips and
+  menus (Radix, from `@/components/ui` or `@/components/DropdownMenu`) are
+  imported from `@/components/dash/ui/legacy` instead, a change to the import
+  lines only. The menu is the one in `components/DropdownMenu.tsx`.
 - `client/www/components/dash/Sandbox.tsx`: the two context inputs
   (`request.ip`, `request.origin`) take `h-auto` and `md:text-xs`, so they
   keep the height and size of their text instead of the stock input's `h-8`
