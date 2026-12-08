@@ -7,11 +7,10 @@ import {
 import { Members } from '@/components/dash/org-management/Members';
 import { OrgBilling } from '@/components/dash/org-management/OrgBilling';
 import { OrgManagePage } from '@/components/dash/org-management/OrgManagePage';
-import { Badge, NavTabBar, SmallCopyable } from '@/components/dash/ui';
+import { Badge, SmallCopyable, TabBar } from '@/components/dash/ui';
 import { useAuthedFetch } from '@/lib/auth';
 import { billingShown } from '@/lib/billing';
 import config from '@/lib/config';
-import { BuildingOffice2Icon } from '@heroicons/react/24/outline';
 import Head from 'next/head';
 import { parseAsStringEnum, useQueryState } from 'nuqs';
 import { ReactElement } from 'react';
@@ -19,6 +18,7 @@ import { isMinRole, Role } from '.';
 import { NextPageWithLayout } from '../_app';
 import { capitalize } from 'lodash';
 import useLocalStorage from '@/lib/hooks/useLocalStorage';
+import { Building2Icon } from 'lucide-react';
 
 // SidekickDB: the tabs a role sees; billing only where billing is shown.
 export function orgTabsFor(myRole: Role, showBilling: boolean) {
@@ -70,34 +70,33 @@ const OrgSettingsPage: NextPageWithLayout = () => {
   return (
     <>
       <BackToAppsButton />
-      <div className="bg-gray-50 dark:bg-neutral-800">
-        <div className="flex flex-col justify-between border-b border-b-gray-300 px-3 py-2 md:flex-row md:gap-4 dark:border-b-neutral-800">
-          <div className="flex items-center gap-2">
-            <h2 className="font-mono font-bold md:text-xl">
-              <div className="flex items-center gap-4">
-                <BuildingOffice2Icon className="opacity-40" width={20} />
-                <div className="text-lg font-bold">{org.org.title}</div>
-              </div>
-            </h2>
-            {billingInfo.data && (
-              <Badge>{billingInfo.data['subscription-name']} Plan</Badge>
-            )}
-          </div>
-          <SmallCopyable
-            size="normal"
-            label="Org ID"
-            value={org.org.id}
-            hideValue={hideOrgId}
-            onChangeHideValue={() => {
-              setHideOrgId(!hideOrgId);
-            }}
-          />
+      {/* SidekickDB: token colours, lucide icon and the stock tabs (Solid Glass). */}
+      <div className="border-border flex flex-col justify-between border-b px-3 py-2 md:flex-row md:gap-4">
+        <div className="flex items-center gap-2">
+          <h2 className="font-mono font-bold md:text-xl">
+            <div className="flex items-center gap-4">
+              <Building2Icon className="text-muted-foreground size-5" />
+              <div className="text-lg font-bold">{org.org.title}</div>
+            </div>
+          </h2>
+          {billingInfo.data && (
+            <Badge>{billingInfo.data['subscription-name']} Plan</Badge>
+          )}
         </div>
+        <SmallCopyable
+          size="normal"
+          label="Org ID"
+          value={org.org.id}
+          hideValue={hideOrgId}
+          onChangeHideValue={() => {
+            setHideOrgId(!hideOrgId);
+          }}
+        />
       </div>
 
       <div className="mx-auto w-full max-w-[680px] overflow-scroll px-4 pt-6 lg:px-12">
-        <NavTabBar
-          className="border-transparent"
+        <TabBar
+          className="mb-2"
           tabs={tabs}
           selectedId={tab}
           onSelect={(t) => setTab(t.id as 'members' | 'billing' | 'manage')}
@@ -116,7 +115,7 @@ OrgSettingsPage.getLayout = function getLayout(page: ReactElement) {
       <Head>
         <title>SidekickDB - Organization Settings</title>
       </Head>
-      <MainDashLayout className="bg-gray-100">{page}</MainDashLayout>
+      <MainDashLayout>{page}</MainDashLayout>
     </ClientOnly>
   );
 };

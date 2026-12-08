@@ -5,7 +5,7 @@ import {
 import { NextPageWithLayout } from '../_app';
 import { ClientOnly } from '@/components/clientOnlyPage';
 import { parseAsStringEnum, useQueryState } from 'nuqs';
-import { Button, NavTabBar, TabItem } from '@/components/dash/ui';
+import { Button, TabBar, TabItem } from '@/components/dash/ui';
 import PersonalAccessTokensTab from '@/components/dash/PersonalAccessTokensScreen';
 import OAuthAppsTab from '@/components/dash/AuthorizedOAuthAppsScreen';
 import { useRouter } from 'next/router';
@@ -30,11 +30,11 @@ const UserSettingsPage: NextPageWithLayout = () => {
   return (
     <>
       <BackToAppsButton />
-      <div className="mx-auto w-full px-8 pt-8 md:max-w-4xl dark:text-white">
+      <div className="mx-auto w-full px-8 pt-8 md:max-w-4xl">
         <div className="flex items-center justify-between">
           <div className="flex flex-col items-baseline pb-4 md:flex-row md:gap-4">
             <div className="text-lg font-semibold">User Settings</div>
-            <div className="text-gray-600 dark:text-neutral-400">
+            <div className="text-muted-foreground">
               {dashResponse.data.user.email}
             </div>
           </div>
@@ -47,8 +47,8 @@ const UserSettingsPage: NextPageWithLayout = () => {
             Log Out
           </Button>
         </div>
-        <NavTabBar
-          className="border-transparent"
+        {/* SidekickDB: the stock tabs (Solid Glass). */}
+        <TabBar
           tabs={tabs}
           selectedId={tab}
           onSelect={(t) => setTab(t.id as 'token' | 'oauth')}
@@ -73,7 +73,7 @@ UserSettingsPage.getLayout = (page) => {
       <Head>
         <title>User Settings</title>
       </Head>
-      <MainDashLayout className="bg-gray-100">{page}</MainDashLayout>
+      <MainDashLayout>{page}</MainDashLayout>
     </ClientOnly>
   );
 };
