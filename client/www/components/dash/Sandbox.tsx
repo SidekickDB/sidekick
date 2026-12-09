@@ -692,7 +692,7 @@ export function Sandbox({
         </div>
       </div>
       {dangerouslyCommitTx ? (
-        <div className="border-b border-b-amber-100 bg-amber-50 px-2 py-1 text-xs text-amber-600 dark:border-b-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+        <div className="border-b border-b-amber-100 bg-amber-50 px-2 py-1 text-xs text-amber-800 dark:border-b-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
           <strong>Use caution!</strong> Successful transactions will update your
           app's DB!
         </div>
@@ -834,7 +834,7 @@ export function Sandbox({
                   </div>
                 </div>
                 {useAppPerms ? null : (
-                  <div className="border-b border-b-amber-100 bg-amber-50 px-2 py-1 text-xs text-amber-600 dark:border-b-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+                  <div className="border-b border-b-amber-100 bg-amber-50 px-2 py-1 text-xs text-amber-800 dark:border-b-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
                     <strong>Use caution!</strong> Transactions above will be
                     evaluated with these rules.
                   </div>
