@@ -3586,6 +3586,16 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   named exports from the CommonJS `lodash` entry, so
   `import('@sidekickdb/components')` failed in Node, and bundlers took the
   whole of lodash for the Explorer.
+- `client/packages/components/src/components/explorer/edit-namespace-dialog.tsx`
+  and `edit-row-dialog.tsx`: errors and their marks are in the `destructive`
+  token instead of Tailwind's red (`text-red-500`, `border-l-red-500`): the
+  edit-row dialog's field and form errors, the self-link name error and the
+  indexing job errors' left border. Tailwind's red-500 measured 3.4 to
+  3.6:1 as text on the edit-row dialog's face in light and 4.1 to 4.5:1 in
+  dark, in the dashboard and in the shadow root; the token 8.4:1 or more.
+  `explorer/__tests__/controls.test.tsx` rejects red colour classes
+  (any variant in front, any side of a border, as `client/www`'s
+  `dash-guard.test.ts` does) in the Explorer's files.
 - `client/packages/components/src/components/explorer/edit-row-dialog.tsx`:
   the link search remembers the row a press starts on only for the primary
   pointer, and only the primary pointer clears it, as Base UI's own item
@@ -3624,6 +3634,25 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   pointer keeps the tint alone. The tint alone measured about 1.2:1 against
   the next option, the ring 3.4:1 or more against the tint and the popup in
   both themes, inside the shadow root and in a document.
+- `client/packages/components/src/style.css`: a menu row
+  (`[role='menu'] [role^='menuitem']`, the Explorer's Export menu) with
+  Solid Glass's `data-highlighted` state gets the same ring when it has the
+  keyboard's focus (`:focus-visible`). A menu row holds the focus whenever
+  it is highlighted, also under the pointer, so the option rule's second
+  case (focus elsewhere) does not apply to it; in Chrome a row the pointer
+  focuses matches `:focus-visible` only after a key was pressed on the
+  page. The dashboard has the same rule in `client/www/styles/dashboard.css`,
+  which does not reach a shadow root. In the shadow root the tint alone
+  measured 1.2:1; the ring 4.9:1 (light) and 6.3:1 (dark) against the tint
+  and 4.5:1 and 6.5:1 against the popup.
+- `client/packages/components/src/style.css`: `--destructive` is the
+  dashboard's, `oklch(0.41 0.16 27)` in light and `oklch(0.86 0.085 19)` in
+  dark (`client/www/styles/dashboard.css`), instead of Solid Glass's. In the
+  shadow root Solid Glass's red measured, as text in light, 3.4 to 3.6:1
+  for the Explorer's field errors and 2.7 to 3.5:1 on the destructive
+  buttons (Delete Selected Rows and its confirmation, at rest and under the
+  pointer), and 3.7 to 5.2:1 on those buttons in dark; with the
+  dashboard's, 5.0:1 or more.
 - `client/packages/components/tsconfig.json`: `jsx` is `react-jsx`, the
   runtime the build uses; the shadcn/ui components do not import React.
 - `client/packages/components/vite.config.ts`: the `shadowHost()` plugin in
@@ -3665,7 +3694,8 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   `monacoPath` (an `http:` or `https:` URL) names a self-hosted copy of
   `monaco-editor` 0.55.1, the version the default loads.
 
-**Resolving:** keep SidekickDB's `src/style.css` and take upstream's new
+**Resolving:** keep SidekickDB's `src/style.css` (with its `--destructive`
+and its ring on highlighted options and menu rows) and take upstream's new
 utilities into it. Keep the plugin line, `preserveModules`, the `fileName` function, the
 `sidekick-licences` plugin and the `dts()` options (the exclude, no
 declaration maps, `beforeWriteFile`, `afterBuild`) in `vite.config.ts`,
@@ -3687,8 +3717,9 @@ parts above and the lodash imports from one module per function (write a
 lodash import upstream adds as `lodash/<name>.js`), and port a new control use to the matching wrapper; never add
 an import of Radix, Headless UI or a control from `../ui` there (the test in
 `explorer/__tests__/controls.test.tsx` fails on one). Write a colour that
-upstream adds to an Explorer file as a Solid Glass token (the same test fails
-on a grey, white or hex colour class there). If upstream changes
+upstream adds to an Explorer file as a Solid Glass token, an error or a
+destructive mark as `destructive` (the same test fails on a grey, white,
+hex or red colour class there). If upstream changes
 `query-inspector.tsx`, keep it deleted. If upstream bundles another
 dependency (the `external` function in `vite.config.ts`) or compiles another
 library into `src/style.css`, add its licence to `licenses/`, the plugin's
