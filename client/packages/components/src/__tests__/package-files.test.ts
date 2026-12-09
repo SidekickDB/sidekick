@@ -170,29 +170,56 @@ test("Tailwind CSS's, tw-animate-css's and @tailwindcss/forms's MIT notices ship
 
 test('no source maps ship: src/, where they would point, does not', () => {
   expect(files.filter((f) => f.endsWith('.map'))).toEqual([]);
-  for (const f of files.filter((f) => /\.(c?js|d\.ts|css)$/.test(f)))
+  for (const f of files.filter((f) => /\.(c?js|d\.c?ts|css)$/.test(f)))
     expect(fs.readFileSync(path.join(dir, f), 'utf8'), f).not.toMatch(
       /[#@] sourceMappingURL=/,
     );
 });
 
-test('every relative import in the declarations names a declaration that ships', () => {
-  // TypeScript's node16 and nodenext resolution needs the file name.
-  const declarations = files.filter((f) => f.endsWith('.d.ts'));
-  expect(declarations).toContain('dist/index.d.ts');
+// The relative imports of the shipped declarations with extension `ext`
+// (`.d.ts` or `.d.cts`) that do not name a shipped declaration of the same
+// kind by its JavaScript file name (`.js` or `.cjs`).
+function badImports(ext: string, js: string) {
   const bad: string[] = [];
-  for (const f of declarations) {
+  for (const f of files.filter((f) => f.endsWith(ext))) {
     const text = fs.readFileSync(path.join(dir, f), 'utf8');
     for (const [, spec] of text.matchAll(
       /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)['"](\.\.?(?:\/[^'"]*)?)['"]/g,
     )) {
       const target = path.posix.join(path.posix.dirname(f), spec);
       if (
-        !spec.endsWith('.js') ||
-        !files.includes(target.replace(/\.js$/, '.d.ts'))
+        !spec.endsWith(js) ||
+        !files.includes(target.slice(0, -js.length) + ext)
       )
         bad.push(`${f}: ${spec}`);
     }
   }
-  expect(bad).toEqual([]);
+  return bad;
+}
+
+test('every relative import in the declarations names a declaration that ships', () => {
+  // TypeScript's node16 and nodenext resolution needs the file name.
+  expect(files).toContain('dist/index.d.ts');
+  expect(badImports('.d.ts', '.js')).toEqual([]);
+});
+
+test('the require condition has CommonJS declarations, a twin of each', () => {
+  const json = JSON.parse(
+    fs.readFileSync(path.join(pkg, 'package.json'), 'utf8'),
+  );
+  const { import: esm, require: cjs } = json.exports['.'];
+  expect(Object.keys(esm)[0]).toBe('types');
+  expect(Object.keys(cjs)[0]).toBe('types');
+  expect(esm.types).toBe('./dist/index.d.ts');
+  expect(cjs.types).toBe('./dist/index.d.cts');
+  expect(files).toContain('dist/index.d.cts');
+  const dts = files.filter((f) => f.endsWith('.d.ts'));
+  const dcts = files.filter((f) => f.endsWith('.d.cts'));
+  expect(
+    dts.filter((f) => !dcts.includes(f.replace(/\.d\.ts$/, '.d.cts'))),
+  ).toEqual([]);
+  expect(
+    dcts.filter((f) => !dts.includes(f.replace(/\.d\.cts$/, '.d.ts'))),
+  ).toEqual([]);
+  expect(badImports('.d.cts', '.cjs')).toEqual([]);
 });

@@ -69,6 +69,24 @@ function withFileNames(filePath: string, content: string) {
   );
 }
 
+// SidekickDB: a `.d.cts` twin of every declaration, for the `require`
+// condition in package.json's `exports`. Under `node16` a CommonJS consumer
+// cannot use the `.d.ts` files, which are ES modules in this package; the
+// twins are the same declarations with their relative imports naming the
+// `.cjs` files. src/__tests__/package-files.test.ts checks the pairs.
+function writeCjsTwins(emittedFiles: Map<string, string>) {
+  for (const [filePath, content] of emittedFiles) {
+    if (!filePath.endsWith('.d.ts')) continue;
+    fs.writeFileSync(
+      filePath.replace(/\.d\.ts$/, '.d.cts'),
+      content.replace(
+        /(\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)(['"])(\.\.?(?:\/[^'"]*)?)\.js\2/g,
+        '$1$2$3.cjs$2',
+      ),
+    );
+  }
+}
+
 export default defineConfig(({ mode }) => ({
   clearScreen: false,
   plugins: [
@@ -76,13 +94,15 @@ export default defineConfig(({ mode }) => ({
     tailwindcss({ optimize: true }),
     // SidekickDB: no declarations for the tests, which do not ship; no
     // declaration maps, which would point into src/, which does not ship
-    // either; and relative imports with their file names (see below).
+    // either; relative imports with their file names; and the `.d.cts`
+    // twins (see above).
     dts({
       exclude: ['node_modules', 'dist', 'src/**/__tests__/**'],
       compilerOptions: { declarationMap: false },
       beforeWriteFile: (filePath, content) => ({
         content: withFileNames(filePath, content),
       }),
+      afterBuild: writeCjsTwins,
     }),
     emitLicences,
   ],
