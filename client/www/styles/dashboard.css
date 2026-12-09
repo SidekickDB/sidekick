@@ -89,11 +89,15 @@ body {
 
 /* A menu row or a list option that has the keyboard's focus: Solid Glass's
    one state (a faint tint) is the only mark, under 3:1, so the row also
-   gets the ring, inside it. */
+   gets the ring, inside it. In a combobox or an autocomplete the focus stays
+   in the field and the arrow keys move the highlight, so an option that is
+   highlighted without the focus gets it too; the option under the pointer,
+   which the same state marks, keeps the tint alone. */
 :is(
     [role='menu'] [role^='menuitem'],
     [role='option']
-  )[data-highlighted]:focus-visible {
+  )[data-highlighted]:focus-visible,
+[role='option'][data-highlighted]:not(:focus, :hover) {
   box-shadow:
     inset 0 1px 0 var(--glass-state-rim),
     0 0 0 1px var(--glass-state-edge),
