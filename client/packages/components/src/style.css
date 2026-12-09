@@ -18,6 +18,17 @@
 /* The Explorer's own controls and bare fields still need its faces. */
 @plugin '@tailwindcss/forms';
 
+/* SidekickDB: Solid Glass's red, as text, measures under 4.5:1 on its
+   light faces (the Explorer's field errors, a destructive button or menu
+   row). The dashboard's colours (client/www/styles/dashboard.css): darker
+   in light, lighter in dark. */
+:root {
+  --destructive: oklch(0.41 0.16 27);
+}
+.dark {
+  --destructive: oklch(0.86 0.085 19);
+}
+
 /* SidekickDB: the keyboard's place in a list (the filter field, the link
    search, a select). Solid Glass marks a highlighted option with a faint
    tint only, about 1.2:1 against the popup, and in a field's list the focus
