@@ -85,7 +85,9 @@ import { ArrowRightFromLine } from 'lucide-react';
 import { TableCell, TableHeader } from './table-components';
 import { ViewSettings } from './view-settings';
 
-import { isObject } from 'lodash';
+// SidekickDB: one lodash module per function, with its file name: Node's ESM
+// loader cannot take named exports from the CommonJS `lodash` entry.
+import isObject from 'lodash/isObject.js';
 import { EditNamespaceDialog } from './edit-namespace-dialog';
 import { EditRowDialog, isEditableExplorerAttr } from './edit-row-dialog';
 import copy from 'copy-to-clipboard';

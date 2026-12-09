@@ -27,7 +27,9 @@ import {
   SquarePenIcon,
 } from 'lucide-react';
 import { useIsOverflow } from '@lib/hooks/useIsOverflow';
-import { isObject } from 'lodash';
+// SidekickDB: one lodash module per function, with its file name: Node's ESM
+// loader cannot take named exports from the CommonJS `lodash` entry.
+import isObject from 'lodash/isObject.js';
 import copy from 'copy-to-clipboard';
 import { useExplorerDialog, useExplorerState } from '.';
 import { TableColMeta } from './inner-explorer';
