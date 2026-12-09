@@ -1710,6 +1710,27 @@ does not release, add it to `unavailableProjectBases`.
   `@types/node ^22.0.0`, `skipLibCheck` in both), and a `typecheck` script
   runs `tsc -b`. Upstream's single config took in `vite.config.ts` without
   Node types, so `tsc --noEmit` failed inside vite's own type declarations.
+- `examples/tanstack-start-with-tanstack-query/package.json`: the floors of
+  `@tanstack/react-query` (`^5.102.0`), `@tanstack/react-router`
+  (`^1.170.33`), `@tanstack/react-start` (`^1.168.50`),
+  `@tanstack/router-plugin` (`^1.168.36`) and
+  `@tanstack/start-storage-context` (`^1.167.30`) are raised.
+  `@tanstack/react-router-ssr-query` 1.167.3, which `^1.131.7` installs, peers
+  on `@tanstack/react-query` and `@tanstack/query-core` `>=5.102.0` and on
+  `@tanstack/react-router` `>=1.170.33`; the other three are the versions
+  released with that router (`react-start` depends on it exactly, the other
+  two on its `router-core` 1.171.28). With every `@tanstack/*` package at its
+  floor and one `query-core`, the project installs without a peer warning,
+  type-checks and builds.
+- `examples/tanstack-start-with-tanstack-query/src/lib/sidekickQuery.ts`: both
+  `setQueryData` calls pass `<unknown>` as the data type. From
+  `@tanstack/react-query` 5.108 the updater's type is
+  `DistributiveNoInfer<TInferredQueryFnData>`; TypeScript infers
+  `TInferredQueryFnData` as the query type `Q` itself and then rejects
+  `resp.data`, so `tsc --noEmit` failed. `SideQLResponse<AppSchema, Q>` fails
+  too, because that conditional type over a generic `Q` cannot be resolved.
+  `<typeof resp.data>` type-checks but adds no real checking. `unknown` is
+  the type 5.90 used for these calls.
 - `examples/tanstack-start/package.json` and
   `examples/tanstack-start-with-tanstack-query/package.json`: `vite` is
   `^8.0.4`, `@vitejs/plugin-react` `^6.0.1` and `@tanstack/devtools-vite`

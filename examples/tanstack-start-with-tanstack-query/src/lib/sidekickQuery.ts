@@ -43,7 +43,9 @@ export const useSidekickQuery = <Q extends ValidQuery<Q, typeof schema>>(
 
   useEffect(() => {
     const unsub = clientDb.core.subscribeQuery(query, (resp) => {
-      queryClient.setQueryData([JSON.stringify(query)], resp.data);
+      // SidekickDB: react-query 5.108 rejects resp.data (its type depends on
+      // Q) unless the data type is given; unknown is what 5.90 inferred.
+      queryClient.setQueryData<unknown>([JSON.stringify(query)], resp.data);
     });
     return unsub;
   }, [query]);
@@ -84,7 +86,9 @@ export const useSidekickSuspenseQuery = <Q extends ValidQuery<Q, typeof schema>>
 
   useEffect(() => {
     const unsub = clientDb.core.subscribeQuery(query, (resp) => {
-      queryClient.setQueryData([JSON.stringify(query)], resp.data);
+      // SidekickDB: react-query 5.108 rejects resp.data (its type depends on
+      // Q) unless the data type is given; unknown is what 5.90 inferred.
+      queryClient.setQueryData<unknown>([JSON.stringify(query)], resp.data);
     });
     return unsub;
   }, [JSON.stringify(query)]);
