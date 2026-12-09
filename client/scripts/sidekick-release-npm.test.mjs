@@ -8,10 +8,12 @@ import { test } from "node:test";
 
 import {
   addLicenceFiles,
+  checkLicences,
   checkNames,
   checkServerMinimums,
   checkVersion,
   CLIENT_DIR,
+  LICENCE,
   LICENCE_FILES,
   listPackages,
   orderPackages,
@@ -63,6 +65,26 @@ test("the repo's publishable packages are the expected 17, in dependency order",
     for (const d of p.deps)
       if (names.includes(d)) assert.ok(pos(d) < pos(p.name), `${d} before ${p.name}`);
   assert.doesNotThrow(() => checkNames(pkgs));
+});
+
+test("every package the release publishes declares the licence its tarball carries", () => {
+  assert.doesNotThrow(() => checkLicences(listPackages()));
+});
+
+test("a package with another licence field stops the release", () => {
+  const p = (name, license) => ({ name, license });
+  assert.doesNotThrow(() => checkLicences([p("@sidekickdb/core", LICENCE)]));
+  assert.throws(
+    () =>
+      checkLicences([
+        p("@sidekickdb/core", LICENCE),
+        p("create-sidekick-app", "ISC"),
+        p("@sidekickdb/vue", undefined),
+      ]),
+    (e) =>
+      e.message ===
+      'every published package must declare "license": "Apache-2.0", the LICENSE.md in its tarball: create-sidekick-app has "ISC", @sidekickdb/vue has undefined',
+  );
 });
 
 test("a claim placeholder takes the lowest 0.0.N the name never had", () => {

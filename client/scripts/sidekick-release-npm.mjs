@@ -3,7 +3,8 @@
 //
 //   node scripts/sidekick-release-npm.mjs plan
 //       Offline. Validates the version in packages/version/src/version.ts and
-//       prints the packages in publish order. Run by CI before publishing.
+//       every package's licence field, and prints the packages in publish
+//       order. Run by CI before publishing.
 //
 //   node scripts/sidekick-release-npm.mjs pack --out <dir>
 //       The release workflow's build job, which has no publish rights. Sets
@@ -168,6 +169,7 @@ export function listPackages(clientDir = CLIENT_DIR) {
       name: json.name,
       dir: path.dirname(file),
       file,
+      license: json.license,
       deps: new Set(DEP_FIELDS.flatMap((k) => Object.keys(json[k] || {}))),
     }));
   return orderPackages(pkgs);
@@ -201,6 +203,18 @@ export function checkNames(pkgs) {
   if (bad.length)
     throw new Error(
       `refusing to publish names outside @sidekickdb/* and create-sidekick-app: ${bad.map((p) => p.name).join(", ")}`,
+    );
+}
+
+// Every tarball carries the repository's LICENSE.md (see LICENCE_FILES), so
+// every package must declare that licence too.
+export const LICENCE = "Apache-2.0";
+
+export function checkLicences(pkgs) {
+  const bad = pkgs.filter((p) => p.license !== LICENCE);
+  if (bad.length)
+    throw new Error(
+      `every published package must declare "license": "${LICENCE}", the LICENSE.md in its tarball: ${bad.map((p) => `${p.name} has ${JSON.stringify(p.license)}`).join(", ")}`,
     );
 }
 
@@ -241,6 +255,7 @@ function plan() {
   const version = checkVersion(v);
   const pkgs = listPackages();
   checkNames(pkgs);
+  checkLicences(pkgs);
   console.log(`version: ${version} (from packages/version/src/version.ts)`);
   console.log(`packages (${pkgs.length}, publish order):`);
   for (const p of pkgs) console.log(`  ${p.name}`);
