@@ -3586,6 +3586,16 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   named exports from the CommonJS `lodash` entry, so
   `import('@sidekickdb/components')` failed in Node, and bundlers took the
   whole of lodash for the Explorer.
+- `client/packages/components/src/components/explorer/edit-namespace-dialog.tsx`
+  and `edit-row-dialog.tsx`: errors and their marks are in the `destructive`
+  token instead of Tailwind's red (`text-red-500`, `border-l-red-500`): the
+  edit-row dialog's field and form errors, the self-link name error and the
+  indexing job errors' left border. Tailwind's red-500 measured 3.4 to
+  3.6:1 as text on the edit-row dialog's face in light and 4.1 to 4.5:1 in
+  dark, in the dashboard and in the shadow root; the token 8.4:1 or more.
+  `explorer/__tests__/controls.test.tsx` rejects red colour classes
+  (any variant in front, any side of a border, as `client/www`'s
+  `dash-guard.test.ts` does) in the Explorer's files.
 - `client/packages/components/src/components/explorer/edit-row-dialog.tsx`:
   the link search remembers the row a press starts on only for the primary
   pointer, and only the primary pointer clears it, as Base UI's own item
@@ -3607,6 +3617,12 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   Without it the loader keeps its default (the CDN) or the host app's
   configuration; the dashboard passes none, so `client/www/lib/monacoLoader.ts`
   still decides there.
+- `client/packages/components/src/components/explorer/inner-explorer.tsx`:
+  the `$files` table's View File link, a plain `<a>`, draws the keyboard's
+  outline 2px inside its edge (`focus-visible:-outline-offset-2`): the cell
+  clips what is outside the link, so the outline outside it did not show
+  (1.0:1, also with the base-layer outline below). Inside it, it measured
+  5.3:1 in light and 6.8:1 in dark in the shadow root.
 - `client/packages/components/src/style.css`: Tailwind, `tw-animate-css`,
   `shadcn/tailwind.css`, Solid Glass and the forms plugin (the old controls
   and bare fields need it), with a `/*!` licence banner. The Switzer
@@ -3617,13 +3633,50 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   utilities stay.
 - `client/packages/components/src/style.css`: an option (`[role='option']`)
   with Solid Glass's `data-highlighted` state gets a 2px opaque ring inside
-  it, `oklch(0.5 0 0)` in light and `oklch(0.75 0 0)` in dark (the
-  dashboard's ring colours), besides Solid Glass's tint, when it has the
-  keyboard's focus or the focus is elsewhere (in the filter field or the
-  link search, whose arrow keys move the highlight); the option under the
-  pointer keeps the tint alone. The tint alone measured about 1.2:1 against
-  the next option, the ring 3.4:1 or more against the tint and the popup in
-  both themes, inside the shadow root and in a document.
+  it, in `--focus-line` (`oklch(0.5 0 0)` in light and `oklch(0.75 0 0)` in
+  dark, set in the same file, see below), besides Solid Glass's tint, when
+  it has the keyboard's focus or the focus is elsewhere (in the filter
+  field or the link search, whose arrow keys move the highlight); the
+  option under the pointer keeps the tint alone. The tint alone measured
+  about 1.2:1 against the next option, the ring 3.4:1 or more against the
+  tint and the popup in both themes, inside the shadow root and in a
+  document.
+- `client/packages/components/src/style.css`: a menu row
+  (`[role='menu'] [role^='menuitem']`, the Explorer's Export menu) with
+  Solid Glass's `data-highlighted` state gets the same ring when it has the
+  keyboard's focus (`:focus-visible`). A menu row holds the focus whenever
+  it is highlighted, also under the pointer, so the option rule's second
+  case (focus elsewhere) does not apply to it; in Chrome a row the pointer
+  focuses matches `:focus-visible` only after a key was pressed on the
+  page. The dashboard has the same rule in `client/www/styles/dashboard.css`,
+  which does not reach a shadow root. In the shadow root the tint alone
+  measured 1.2:1; the ring 4.9:1 (light) and 6.3:1 (dark) against the tint
+  and 4.5:1 and 6.5:1 against the popup.
+- `client/packages/components/src/style.css`: `--destructive` is the
+  dashboard's, `oklch(0.41 0.16 27)` in light and `oklch(0.86 0.085 19)` in
+  dark (`client/www/styles/dashboard.css`), instead of Solid Glass's. In the
+  shadow root Solid Glass's red measured, as text in light, 3.4 to 3.6:1
+  for the Explorer's field errors and 2.7 to 3.5:1 on the destructive
+  buttons (Delete Selected Rows and its confirmation, at rest and under the
+  pointer), and 3.7 to 5.2:1 on those buttons in dark; with the
+  dashboard's, 5.0:1 or more.
+- `client/packages/components/src/style.css`: `--ring`, `--sidebar-ring` and
+  `--focus-line` are the dashboard's opaque ones, `oklch(0.5 0 0)` in light
+  and `oklch(0.75 0 0)` in dark, instead of Solid Glass's see-through ones.
+  Solid Glass draws the stock focus ring and a field's focused border in
+  `--focus-line`; nothing in the package uses these tokens for another
+  state. In the shadow root, focused against unfocused, the fields (the
+  filter field, the dialogs' inputs, select triggers) measured 2.5 to 2.6:1
+  in light and 3.0 to 3.2:1 in dark, a toggle group item 2.0 and 2.5:1, the
+  buttons, checkboxes and switch 3.3 to 3.9:1; with the opaque ones 3.7:1
+  or more in light and 5.8:1 or more in dark.
+- `client/packages/components/src/style.css`: in the base layer, an element
+  in `:focus-visible` gets a 2px solid outline in `--ring`, 2px off it, as
+  in `client/www/styles/dashboard.css`, instead of the browser's outline in
+  Solid Glass's base colour (`--ring` at half strength). The stock parts set
+  their own outline in the utilities layer and keep their ring alone. In
+  the Explorer the one focusable element without a ring of its own is the
+  `$files` table's View File link (see `inner-explorer.tsx`).
 - `client/packages/components/tsconfig.json`: `jsx` is `react-jsx`, the
   runtime the build uses; the shadcn/ui components do not import React.
 - `client/packages/components/vite.config.ts`: the `shadowHost()` plugin in
@@ -3665,7 +3718,9 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   `monacoPath` (an `http:` or `https:` URL) names a self-hosted copy of
   `monaco-editor` 0.55.1, the version the default loads.
 
-**Resolving:** keep SidekickDB's `src/style.css` and take upstream's new
+**Resolving:** keep SidekickDB's `src/style.css` (with its `--destructive`,
+its opaque focus colours, its base-layer outline and its ring on highlighted
+options and menu rows) and take upstream's new
 utilities into it. Keep the plugin line, `preserveModules`, the `fileName` function, the
 `sidekick-licences` plugin and the `dts()` options (the exclude, no
 declaration maps, `beforeWriteFile`, `afterBuild`) in `vite.config.ts`,
@@ -3687,8 +3742,9 @@ parts above and the lodash imports from one module per function (write a
 lodash import upstream adds as `lodash/<name>.js`), and port a new control use to the matching wrapper; never add
 an import of Radix, Headless UI or a control from `../ui` there (the test in
 `explorer/__tests__/controls.test.tsx` fails on one). Write a colour that
-upstream adds to an Explorer file as a Solid Glass token (the same test fails
-on a grey, white or hex colour class there). If upstream changes
+upstream adds to an Explorer file as a Solid Glass token, an error or a
+destructive mark as `destructive` (the same test fails on a grey, white,
+hex or red colour class there). If upstream changes
 `query-inspector.tsx`, keep it deleted. If upstream bundles another
 dependency (the `external` function in `vite.config.ts`) or compiles another
 library into `src/style.css`, add its licence to `licenses/`, the plugin's

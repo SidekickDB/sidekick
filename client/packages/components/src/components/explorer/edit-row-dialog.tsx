@@ -1174,8 +1174,11 @@ export function EditRowDialog({
                   }
                 />
               </div>{' '}
+              {/* SidekickDB: this dialog's errors are in the destructive
+                  token, readable on its face in both themes; Tailwind's
+                  red-500 was under 4.5:1. */}
               {blobUpdates.id?.error && shouldDisplayErrors && (
-                <span className="text-sm font-medium text-red-500">
+                <span className="text-destructive text-sm font-medium">
                   {blobUpdates.id.error}
                 </span>
               )}
@@ -1318,7 +1321,7 @@ export function EditRowDialog({
                     </Button>
                   )}
                   {error && shouldDisplayErrors && (
-                    <span className="text-sm font-medium text-red-500">
+                    <span className="text-destructive text-sm font-medium">
                       {error}
                     </span>
                   )}
@@ -1360,7 +1363,7 @@ export function EditRowDialog({
                     handleUnlinkRef={handleUnlinkRef}
                   />
                   {refFieldErrors[attr.name] && shouldDisplayErrors && (
-                    <span className="text-sm font-medium text-red-500">
+                    <span className="text-destructive text-sm font-medium">
                       {refFieldErrors[attr.name]}
                     </span>
                   )}
@@ -1373,7 +1376,7 @@ export function EditRowDialog({
       <div className="mt-2 shrink-0 border-t px-1 pt-4">
         <div className="flex flex-row items-center justify-between gap-1">
           {shouldDisplayErrors && hasFormErrors ? (
-            <span className="text-sm font-medium text-red-500">
+            <span className="text-destructive text-sm font-medium">
               Failed to save. Please check above for errors.
             </span>
           ) : (

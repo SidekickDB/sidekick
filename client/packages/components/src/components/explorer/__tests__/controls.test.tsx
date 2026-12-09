@@ -184,6 +184,46 @@ test('Explorer files use no fixed grey, white or hex colours', () => {
   expect(offending).toEqual([]);
 });
 
+// SidekickDB: Tailwind's red, which upstream writes for errors and
+// destructive actions, is under 4.5:1 as text on Solid Glass's light faces.
+// The Explorer writes the `destructive` token, which src/style.css makes
+// readable in both themes (the dashboard's styles/dashboard.css does the
+// same there). Any variant in front and any side of a border, as in
+// client/www/__tests__/dash-guard.test.ts. Rose is another scale, which that
+// guard leaves to syntax colours; no Explorer file uses it.
+const redClass =
+  /(?<![\w-])(?:bg|text|border(?:-[xytrblse])?|ring|divide(?:-[xy])?|outline|fill|stroke|placeholder|decoration|from|via|to|shadow|caret|accent)-red-\d{2,3}(?![\w-])/;
+
+test('the red guard finds any variant and any side of a border', () => {
+  for (const cls of [
+    'text-red-500',
+    'hover:bg-red-50',
+    'dark:border-red-400',
+    'border-l-red-500',
+    'focus-visible:ring-red-600/50',
+  ]) {
+    expect(redClass.test(`<span className="${cls}">`)).toBe(true);
+  }
+  for (const cls of [
+    'text-destructive',
+    'border-l-destructive',
+    'bg-rose-500',
+  ]) {
+    expect(redClass.test(`<span className="${cls}">`)).toBe(false);
+  }
+});
+
+test('Explorer files use no red colour classes', () => {
+  const offending: string[] = [];
+  for (const { file, text } of explorerSources()) {
+    text.split('\n').forEach((line, i) => {
+      const match = line.match(redClass);
+      if (match) offending.push(`${file}:${i + 1}: ${match[0]}`);
+    });
+  }
+  expect(offending).toEqual([]);
+});
+
 test('Fence paints no background of its own and uses the syntax tokens', () => {
   const html = renderToStaticMarkup(
     <Fence code={'{"a": "b", "n": 1}'} language="json" />,

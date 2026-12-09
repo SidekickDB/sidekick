@@ -520,9 +520,11 @@ export const InnerExplorer: React.FC<{
 
           if (attr.namespace === '$files') {
             if (attr.name === 'url') {
+              // SidekickDB: the cell clips what is outside the link, so the
+              // keyboard's outline is drawn inside it.
               return (
                 <a
-                  className="hover:text-foreground flex h-full w-full items-center pl-2 text-xs font-bold underline"
+                  className="hover:text-foreground flex h-full w-full items-center pl-2 text-xs font-bold underline focus-visible:-outline-offset-2"
                   href={info.row.original['url'] as string}
                   target="_blank"
                 >
