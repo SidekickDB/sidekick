@@ -256,7 +256,7 @@ export function Perms({
     <span className="flex items-center gap-2 text-sm">
       <span>
         <span
-          className="text-sm font-bold text-yellow-600"
+          className="text-sm font-bold text-yellow-800 dark:text-yellow-500"
           style={{ letterSpacing: '4px' }}
         >
           {'{}'}

@@ -109,7 +109,7 @@ function RowAction({
       onClick={onClick}
       className={
         destructive
-          ? 'text-muted-foreground hover:text-red-800 dark:hover:text-red-300'
+          ? 'text-muted-foreground hover:text-destructive'
           : 'text-muted-foreground'
       }
     >
@@ -168,7 +168,7 @@ function DangerRow({
         variant="destructive"
         size="mini"
         onClick={onClick}
-        className="shrink-0 text-red-800 dark:text-red-300"
+        className="shrink-0"
       >
         <Trash2Icon />
         {actionLabel}
@@ -550,7 +550,7 @@ export function Admin({
               title="Danger zone"
               description="These actions can disrupt your app or permanently destroy data."
             />
-            <div className="overflow-hidden rounded-sm border border-dashed border-red-200 dark:border-red-900/50">
+            <div className="border-destructive/30 overflow-hidden rounded-sm border border-dashed">
               <ReadOnlyModeRow app={app} />
               {isMinRole('owner', role) && (
                 <DangerRow
@@ -616,7 +616,7 @@ export function Admin({
               }}
             />
             <ActionButton
-              className="w-full text-red-800 dark:text-red-300"
+              className="w-full"
               variant="destructive"
               label="Remove from team"
               submitLabel="Removing..."
@@ -652,7 +652,6 @@ export function Admin({
           <Button
             loading={isRegeneratingToken}
             variant="destructive"
-            className="text-red-800 dark:text-red-300"
             onClick={regenerateToken}
           >
             Regenerate token
@@ -661,7 +660,7 @@ export function Admin({
       </Dialog>
       <Dialog title="Clear App" {...clearDialog}>
         <div className="flex flex-col gap-2">
-          <SubsectionHeading className="text-red-600 dark:text-red-300">
+          <SubsectionHeading className="text-destructive">
             Clear app
           </SubsectionHeading>
           <Content className="space-y-2">
@@ -686,7 +685,6 @@ export function Admin({
           <Button
             disabled={!clearAppOk || isClearingApp}
             variant="destructive"
-            className="text-red-800 dark:text-red-300"
             onClick={async () => {
               setIsClearingApp(true);
               try {
@@ -713,7 +711,7 @@ export function Admin({
       </Dialog>
       <Dialog title="Delete App" {...deleteDialog}>
         <div className="flex flex-col gap-2">
-          <SubsectionHeading className="text-red-600 dark:text-red-300">
+          <SubsectionHeading className="text-destructive">
             Delete app
           </SubsectionHeading>
           <Content>
@@ -727,7 +725,6 @@ export function Admin({
           <Button
             disabled={!deleteAppOk || isDeletingApp}
             variant="destructive"
-            className="text-red-800 dark:text-red-300"
             onClick={async () => {
               setIsDeletingApp(true);
               try {
@@ -941,7 +938,6 @@ function ReadOnlyModeRow({ app }: { app: SidekickApp }) {
           </Content>
           <Button
             variant="destructive"
-            className="text-red-800 dark:text-red-300"
             loading={isUpdating}
             onClick={() => setStatus('read-only')}
           >

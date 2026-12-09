@@ -95,6 +95,12 @@ const SPLIT = {
     )
       ? "config-aliases"
       : "rename",
+  // The dashboard's contrast and focus fixes, and the Explorer's link search
+  // and files path label in the components package.
+  251: (file) =>
+    file.startsWith("client/packages/components/")
+      ? "components-style"
+      : "dashboard-style",
 };
 
 /**

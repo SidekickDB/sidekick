@@ -647,7 +647,7 @@ function WebhookRow({
           <CopyableText value={webhook.sink.url} className="block truncate" />
         </ItemTitle>
         {webhook.disabled_reason ? (
-          <ItemDescription className="text-red-700 dark:text-red-300">
+          <ItemDescription className="text-destructive">
             {webhook.disabled_reason}
           </ItemDescription>
         ) : null}

@@ -386,7 +386,6 @@ function DeleteClientSecret({
             <Button
               loading={loading}
               variant="destructive"
-              className="text-red-800 dark:text-red-300"
               onClick={handleDelete}
             >
               Delete secret
@@ -400,7 +399,7 @@ function DeleteClientSecret({
       </Dialog>
       <Button
         // SidekickDB: the button lays out as a flex box.
-        className="hidden text-red-800 group-hover:inline-flex dark:text-red-300"
+        className="hidden group-hover:inline-flex"
         variant="destructive"
         size="mini"
         onClick={() => setShowConfirm(true)}
@@ -445,7 +444,7 @@ function ClientRedirectUrl({
     <div className="group/redirect flex flex-row gap-4">
       <Copyable value={redirectUrl} />
       <Button
-        className="invisible text-red-800 group-hover/redirect:visible dark:text-red-300"
+        className="invisible group-hover/redirect:visible"
         size="mini"
         variant="destructive"
         onClick={removeRedirectUrl}
@@ -549,7 +548,7 @@ function Client({ client }: { client: OAuthAppClient }) {
     <div className="group/delete-parent relative flex flex-col gap-4">
       <Button
         // SidekickDB: the button lays out as a flex box.
-        className="absolute top-0 right-0 hidden text-red-800 group-hover/delete-parent:inline-flex dark:text-red-300"
+        className="absolute top-0 right-0 hidden group-hover/delete-parent:inline-flex"
         variant="destructive"
         size="mini"
         onClick={() => setShowDeleteClientDialog(true)}
@@ -570,7 +569,6 @@ function Client({ client }: { client: OAuthAppClient }) {
           <div className="flex flex-row gap-2">
             <Button
               variant="destructive"
-              className="text-red-800 dark:text-red-300"
               loading={deleting}
               onClick={handleDelete}
             >
@@ -726,7 +724,6 @@ function AuthorizedRedirectUrlsInput({
                 onRemove(u);
               }}
               variant="destructive"
-              className="text-red-800 dark:text-red-300"
               size="mini"
             >
               <Trash2Icon />
@@ -1043,7 +1040,7 @@ function App({ app }: { app: OAuthApp }) {
         <div className="group/delete-parent flex flex-col gap-4">
           <Button
             // SidekickDB: the button lays out as a flex box.
-            className="absolute top-0 right-0 hidden text-red-800 group-hover/delete-parent:inline-flex dark:text-red-300"
+            className="absolute top-0 right-0 hidden group-hover/delete-parent:inline-flex"
             variant="destructive"
             size="mini"
             onClick={() => setShowDeleteAppDialog(true)}
@@ -1064,7 +1061,6 @@ function App({ app }: { app: OAuthApp }) {
               <div className="flex flex-row gap-2">
                 <Button
                   variant="destructive"
-                  className="text-red-800 dark:text-red-300"
                   loading={deleting}
                   onClick={handleDelete}
                 >

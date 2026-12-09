@@ -9,7 +9,8 @@ const VercelIcon = React.forwardRef<SVGSVGElement, React.ComponentProps<'svg'>>(
       ref={ref}
       {...props}
     >
-      <path d="M577.344 0L1154.69 1000H0L577.344 0Z" fill="black" />
+      {/* SidekickDB: the text colour, so it shows in dark mode too. */}
+      <path d="M577.344 0L1154.69 1000H0L577.344 0Z" fill="currentColor" />
     </svg>
   ),
 );

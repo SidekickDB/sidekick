@@ -323,18 +323,37 @@ function LinkComboboxItem({
   uniqueAttrs,
   filterableAttrs,
   onPick,
+  pressedRowRef,
 }: {
   q: string;
   option: any;
   uniqueAttrs: SchemaAttr[];
   filterableAttrs: SchemaAttr[];
   onPick: () => void;
+  pressedRowRef: React.MutableRefObject<Element | null>;
 }) {
   return (
     // SidekickDB: Enter on the highlighted row clicks it, as a pointer does.
+    // A press that starts elsewhere and is released on the highlighted row
+    // fires no click on it, but Base UI picks the row on that release, so it
+    // links the row here too.
     <Autocomplete.Item
       value={option}
       onClick={onPick}
+      onPointerDown={(e) => {
+        pressedRowRef.current = e.currentTarget;
+      }}
+      onMouseUp={(e) => {
+        const pressedHere = pressedRowRef.current === e.currentTarget;
+        pressedRowRef.current = null;
+        if (
+          e.button === 0 &&
+          !pressedHere &&
+          e.currentTarget.hasAttribute('data-highlighted')
+        ) {
+          onPick();
+        }
+      }}
       className="data-highlighted:bg-accent data-highlighted:text-accent-foreground relative flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-1 text-sm outline-hidden select-none"
     >
       <Tooltip>
@@ -462,9 +481,17 @@ export function LinkCombobox({
   const options = data?.[namespace.name]?.filter((o) => !ignoreIds.has(o.id));
 
   const searchRef = useRef<HTMLDivElement>(null);
+  // The row a press started on, if any (see LinkComboboxItem).
+  const pressedRowRef = useRef<Element | null>(null);
 
   return (
-    <div ref={searchRef} className="relative mt-1 w-full">
+    <div
+      ref={searchRef}
+      className="relative mt-1 w-full"
+      onPointerDownCapture={() => {
+        pressedRowRef.current = null;
+      }}
+    >
       {/* SidekickDB: Base UI Autocomplete instead of Headless UI's
           Combobox. The list sits under the input, inside the dialog, as
           before: an inline list that is always open, unfiltered (the query
@@ -513,6 +540,7 @@ export function LinkCombobox({
               option={o}
               uniqueAttrs={uniqueAttrs}
               filterableAttrs={filterableAttrs}
+              pressedRowRef={pressedRowRef}
               onPick={() => {
                 onLinkRef(o);
                 setq('');

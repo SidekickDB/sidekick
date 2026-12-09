@@ -27,10 +27,10 @@ export default {
     "Keep the cleanup in MainDashLayout.tsx that removes the dark class from <html> on unmount (useDarkModeClass in " +
     "components/dash/darkMode.ts, which the two OAuth pages call with useDarkModeSetting), the sidebar provider's Ctrl/Cmd+B " +
     "guard, sm:max-w-[400px] on MemberMenu's Change Role dialog, and the texts, placeholders and button names that " +
-    "scripts/bench/self-hosted/browser.mjs uses. Destructive buttons on the auth, OAuth apps, tokens and admin screens, and the " +
-    "Deny button in components/dash/CLILoginDialog.tsx, carry text-red-800 dark:text-red-300 until the destructive token is " +
-    "fixed: keep those classes on upstream's destructive buttons there. Keep also the other red classes of that stopgap: " +
-    "hover:text-red-800 dark:hover:text-red-300 on the Revoke row action (upstream: hover:text-red-500 dark:hover:text-red-400) " +
-    "and dark:text-red-300 on the red-600 Clear app and Delete app dialog headings in components/admin/AdminPage.tsx, and " +
-    "hover:text-red-900 dark:hover:text-red-300 on the tokens' Delete in PersonalAccessTokensScreen.tsx.",
+    "scripts/bench/self-hosted/browser.mjs uses. " +
+    "styles/dashboard.css sets the destructive token and the focus ring's colour so that the stock destructive variant, " +
+    "text-destructive and bg-destructive/10 read in both themes: write upstream's reds on dashboard screens (error boxes, " +
+    "failure text, destructive buttons and headings) as that token, not as Tailwind red classes, and give a destructive " +
+    "button no colour of its own. Items drawn as links, and anything without a ring of its own, get their hover and focus " +
+    "indicator from styles/dashboard.css: add none per site.",
 };
