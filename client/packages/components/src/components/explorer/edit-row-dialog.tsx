@@ -336,11 +336,13 @@ function LinkComboboxItem({
     // SidekickDB: Enter on the highlighted row clicks it, as a pointer does.
     // A press that starts elsewhere and is released on the highlighted row
     // fires no click on it, but Base UI picks the row on that release, so it
-    // links the row here too.
+    // links the row here too. Only the primary pointer counts, as in Base
+    // UI's own item: a second finger must not change the row.
     <Autocomplete.Item
       value={option}
       onClick={onPick}
       onPointerDown={(e) => {
+        if (!e.isPrimary) return;
         pressedRowRef.current = e.currentTarget;
       }}
       onMouseUp={(e) => {
@@ -488,8 +490,8 @@ export function LinkCombobox({
     <div
       ref={searchRef}
       className="relative mt-1 w-full"
-      onPointerDownCapture={() => {
-        pressedRowRef.current = null;
+      onPointerDownCapture={(e) => {
+        if (e.isPrimary) pressedRowRef.current = null;
       }}
     >
       {/* SidekickDB: Base UI Autocomplete instead of Headless UI's

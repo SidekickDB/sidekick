@@ -18,6 +18,27 @@
 /* The Explorer's own controls and bare fields still need its faces. */
 @plugin '@tailwindcss/forms';
 
+/* SidekickDB: the keyboard's place in a list (the filter field, the link
+   search, a select). Solid Glass marks a highlighted option with a faint
+   tint only, about 1.2:1 against the popup, and in a field's list the focus
+   stays in the field. So a highlighted option also gets an opaque ring
+   inside it when it has the keyboard's focus or the focus is elsewhere; the
+   option under the pointer keeps the tint alone. As in the dashboard's
+   client/www/styles/dashboard.css, whose ring colours these are. */
+[role='option'][data-highlighted]:is(:focus-visible, :not(:focus, :hover)) {
+  box-shadow:
+    inset 0 1px 0 var(--glass-state-rim),
+    0 0 0 1px var(--glass-state-edge),
+    inset 0 0 0 2px oklch(0.5 0 0);
+}
+.dark
+  [role='option'][data-highlighted]:is(:focus-visible, :not(:focus, :hover)) {
+  box-shadow:
+    inset 0 1px 0 var(--glass-state-rim),
+    0 0 0 1px var(--glass-state-edge),
+    inset 0 0 0 2px oklch(0.75 0 0);
+}
+
 /* Mirrored in www/styles/globals.css for the dashboard's non-shadow-DOM mount. */
 @keyframes filter-shadow-r-fade {
   from {

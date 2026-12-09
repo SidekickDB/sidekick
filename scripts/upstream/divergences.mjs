@@ -101,6 +101,12 @@ const SPLIT = {
     file.startsWith("client/packages/components/")
       ? "components-style"
       : "dashboard-style",
+  // The dashboard's highlighted options, caution notices and red guard, and
+  // the Explorer's link search and highlighted options in the package.
+  254: (file) =>
+    file.startsWith("client/packages/components/")
+      ? "components-style"
+      : "dashboard-style",
 };
 
 /**

@@ -30,7 +30,8 @@ export default {
     "scripts/bench/self-hosted/browser.mjs uses. " +
     "styles/dashboard.css sets the destructive token and the focus ring's colour so that the stock destructive variant, " +
     "text-destructive and bg-destructive/10 read in both themes: write upstream's reds on dashboard screens (error boxes, " +
-    "failure text, destructive buttons and headings) as that token, not as Tailwind red classes, and give a destructive " +
+    "failure text, destructive buttons and headings) as that token, not as Tailwind red classes (dash-guard.test.ts " +
+    "fails on them outside pages/_devtool), and give a destructive " +
     "button no colour of its own. Items drawn as links, and anything without a ring of its own, get their hover and focus " +
     "indicator from styles/dashboard.css: add none per site.",
 };

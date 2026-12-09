@@ -3011,7 +3011,8 @@ imports nothing from `@/components/ui`.
 `pages/platform` imports `@radix-ui/*`, `@headlessui/*`, `@heroicons/react`,
 `@/components/ui` (or `../ui`), `@/components/DropdownMenu` or
 `@/components/components/ui/*`, or uses a gray, neutral, slate, zinc or stone
-colour class. There are no exceptions.
+colour class, and when any of them but `pages/_devtool` uses a red colour
+class (the devtool keeps upstream's reds). There are no exceptions.
 
 `pages/_app.tsx` is part of every Pages Router page, where `dashboard.css` is
 not loaded, so nothing it imports may reach the module
@@ -3269,6 +3270,8 @@ shadcn/ui component sources and the Geist fonts.
   (2.6:1 in light), the saved-sandbox select's placeholder takes
   `text-muted-foreground` instead of half opacity, and the sandbox's
   debug-mode notice is sky-800 text (`dark:text-sky-300`) instead of sky-600,
+  and its two "Use caution!" notices are amber-800 text instead of amber-600
+  in light (3.1:1 before, 6.8:1 now; dark keeps amber-400 at 9.7:1),
   so each reads at 4.5:1 or more. In the sandbox, each entry of the output is a
   stock `Card` (Solid Glass draws its edge, so the entry's type shows in its
   coloured title and a lucide icon beside it instead of a coloured border),
@@ -3375,12 +3378,16 @@ shadcn/ui component sources and the Geist fonts.
   the item, 2px of `--focus-line` (rows in a card, such as the auth clients,
   are clipped at the card's edge). A menu row or an option that has the
   keyboard's focus gets the same inner ring besides Solid Glass's state tint,
-  which measured about 1.2:1. Per-site reds and focus outlines that these make
+  which measured about 1.2:1, and so does a highlighted option while the
+  focus is elsewhere (a combobox's or an autocomplete's field, whose arrow
+  keys move the highlight: the app picker, the sandbox's run-as list, the
+  Explorer's filter field and link search), unless the pointer is on it. Per-site reds and focus outlines that these make
   unnecessary are gone from the screens.
 **Resolving:** the dashboard's files are SidekickDB's markup now: port
 upstream changes to them by hand, onto the stock parts and the colour tokens,
 with no grey colour classes, Heroicons, Radix, Headless UI or old controls
-(`dash-guard.test.ts` fails otherwise). Keep the `useSidekickGlass()` calls in
+(`dash-guard.test.ts` fails otherwise, and on red colour classes outside
+`pages/_devtool`). Keep the `useSidekickGlass()` calls in
 `MainDashLayout.tsx`, `pages/_devtool/index.tsx` and the two OAuth pages, and
 call it on a new upstream page that belongs to the dashboard and does not
 mount `MainDashLayout`. In the dashboard directories above, an import of
@@ -3579,6 +3586,12 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   named exports from the CommonJS `lodash` entry, so
   `import('@sidekickdb/components')` failed in Node, and bundlers took the
   whole of lodash for the Explorer.
+- `client/packages/components/src/components/explorer/edit-row-dialog.tsx`:
+  the link search remembers the row a press starts on only for the primary
+  pointer, and only the primary pointer clears it, as Base UI's own item
+  does. A second finger on another row used to replace or clear the first
+  finger's row, so the first finger's release on the highlighted row linked
+  it twice (from the mouse release and from the click).
 - `client/packages/components/src/components/explorer/index.tsx`: renders
   `<StyleMe darkMode={props.darkMode}>` around its content when
   `useShadowDOM` is on, instead of choosing between `StyleMe` and a fragment.
@@ -3602,6 +3615,15 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   (Solid Glass has one) and the `border-color` compatibility rule (it
   overrode Solid Glass's border colour) are removed; the `filter-shadow`
   utilities stay.
+- `client/packages/components/src/style.css`: an option (`[role='option']`)
+  with Solid Glass's `data-highlighted` state gets a 2px opaque ring inside
+  it, `oklch(0.5 0 0)` in light and `oklch(0.75 0 0)` in dark (the
+  dashboard's ring colours), besides Solid Glass's tint, when it has the
+  keyboard's focus or the focus is elsewhere (in the filter field or the
+  link search, whose arrow keys move the highlight); the option under the
+  pointer keeps the tint alone. The tint alone measured about 1.2:1 against
+  the next option, the ring 3.4:1 or more against the tint and the popup in
+  both themes, inside the shadow root and in a document.
 - `client/packages/components/tsconfig.json`: `jsx` is `react-jsx`, the
   runtime the build uses; the shadcn/ui components do not import React.
 - `client/packages/components/vite.config.ts`: the `shadowHost()` plugin in
