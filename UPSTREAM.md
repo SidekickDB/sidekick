@@ -3564,12 +3564,13 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   value change for a pick in an inline list with no popup, so the release is
   handled on the row.
 - `client/packages/components/src/components/explorer/`: `format-value.ts`,
-  `search-input.tsx` and `table-components.tsx` import each lodash function
-  from its own module (`lodash/isObject.js`, `lodash/debounce.js`,
-  `lodash/last.js`) instead of naming it from `lodash`, each import marked
-  `SidekickDB:`. Node's ESM loader cannot take named exports from the
-  CommonJS `lodash` entry, so `import('@sidekickdb/components')` failed in
-  Node.
+  `inner-explorer.tsx`, `search-input.tsx` and `table-components.tsx` import
+  each lodash function from its own module (`lodash/isObject.js`,
+  `lodash/debounce.js`, `lodash/last.js`) instead of naming it from
+  `lodash`, each import marked `SidekickDB:`. Node's ESM loader cannot take
+  named exports from the CommonJS `lodash` entry, so
+  `import('@sidekickdb/components')` failed in Node, and bundlers took the
+  whole of lodash for the Explorer.
 - `client/packages/components/src/components/explorer/index.tsx`: renders
   `<StyleMe darkMode={props.darkMode}>` around its content when
   `useShadowDOM` is on, instead of choosing between `StyleMe` and a fragment.
