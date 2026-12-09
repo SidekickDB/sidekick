@@ -44,6 +44,17 @@
   --focus-line: oklch(0.75 0 0);
 }
 
+/* SidekickDB: what draws no ring of its own (the $files table's View File
+   link) shows the keyboard a solid outline in the ring's colour, not the
+   half-strength one of Solid Glass's base. In the base layer, so a part
+   that sets its own outline still does. As in the dashboard. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
 /* SidekickDB: the keyboard's place in a list (the filter field, the link
    search, a select) or a menu (the Export menu). Solid Glass marks a
    highlighted option or menu row with a faint tint only, about 1.2:1
