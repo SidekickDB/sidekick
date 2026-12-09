@@ -8,6 +8,7 @@ import {
   DIVERGENCES,
   DIVERGENCE_FILES,
   PR_CATEGORY,
+  categoryFor,
   divergenceFiles,
   oldListMigration,
   parseDivergencePrs,
@@ -102,6 +103,12 @@ test("every PR_CATEGORY value is a divergence key or a split by path", () => {
       assert.ok(DIVERGENCES[c], `PR ${pr}: unknown key ${c}`);
     }
   }
+});
+
+test("PR 258 splits the licence field from the React peer floor", () => {
+  assert.equal(categoryFor(258, "client/packages/create-sidekick-app/package.json"), "release");
+  assert.equal(categoryFor(258, "client/scripts/sidekick-release-npm.mjs"), "release");
+  assert.equal(categoryFor(258, "client/packages/react/package.json"), "own-fixes");
 });
 
 test("every prs entry is a PR number listed once per divergence", () => {
