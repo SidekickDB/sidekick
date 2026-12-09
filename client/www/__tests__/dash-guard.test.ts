@@ -1,6 +1,7 @@
 // SidekickDB: the dashboard is on shadcn/ui's Base UI components and Solid
 // Glass's colour tokens. No file of the dashboard goes back to the old
-// controls, Heroicons or Tailwind's grey scales. There are no exceptions.
+// controls, Heroicons or Tailwind's grey scales, and no file outside the
+// devtool to Tailwind's reds. There are no exceptions.
 import fs from 'fs';
 import path from 'path';
 import { expect, test } from 'vitest';
@@ -55,10 +56,24 @@ const forbiddenImports: [RegExp, string][] = [
   [/^@\/components\/dash\/ui\/legacy$/, 'the removed legacy module'],
 ];
 
-// A grey, neutral or slate (zinc and stone too) colour class, with any
-// variant in front and any side of a border.
-const greyClass =
-  /(?<![\w-])(?:bg|text|border(?:-[xytrblse])?|ring|divide(?:-[xy])?|outline|fill|stroke|placeholder|decoration|from|via|to|shadow|caret|accent)-(?:gray|neutral|slate|zinc|stone)-\d{2,3}(?![\w-])/;
+// A colour class of the given scales, with any variant in front and any
+// side of a border.
+function colourClass(scales: string) {
+  return new RegExp(
+    `(?<![\\w-])(?:bg|text|border(?:-[xytrblse])?|ring|divide(?:-[xy])?|outline|fill|stroke|placeholder|decoration|from|via|to|shadow|caret|accent)-(?:${scales})-\\d{2,3}(?![\\w-])`,
+  );
+}
+
+// Grey, neutral or slate (zinc and stone too).
+const greyClass = colourClass('gray|neutral|slate|zinc|stone');
+
+// Tailwind's red, which upstream writes for errors and destructive actions:
+// on the dashboard's screens that is the `destructive` token, which
+// styles/dashboard.css makes readable in both themes. The devtool was not
+// moved onto the token and keeps upstream's reds. Rose is another scale: the
+// sandbox's failure frames and the code blocks' syntax colours use it.
+const redClass = colourClass('red');
+const devtoolDir = path.join(www, 'pages/_devtool');
 
 test('the walk finds the dashboard files', () => {
   expect(files).toContain(path.join(www, 'components/dash/ui/copyable.tsx'));
@@ -80,17 +95,29 @@ test('no dashboard file imports the old controls, Radix, Headless UI or Heroicon
   expect(found).toEqual([]);
 });
 
-test('no dashboard file uses a grey colour class', () => {
+function matches(files: string[], pattern: RegExp): string[] {
   const found: string[] = [];
   for (const file of files) {
     fs.readFileSync(file, 'utf8')
       .split('\n')
       .forEach((line, index) => {
-        const match = line.match(greyClass);
+        const match = line.match(pattern);
         if (match) {
           found.push(`${path.relative(www, file)}:${index + 1}: ${match[0]}`);
         }
       });
   }
-  expect(found).toEqual([]);
+  return found;
+}
+
+test('no dashboard file uses a grey colour class', () => {
+  expect(matches(files, greyClass)).toEqual([]);
+});
+
+test('no dashboard file outside the devtool uses a red colour class', () => {
+  const screens = files.filter(
+    (file) => !file.startsWith(devtoolDir + path.sep),
+  );
+  expect(screens.length).toBeLessThan(files.length);
+  expect(matches(screens, redClass)).toEqual([]);
 });
