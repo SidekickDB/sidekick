@@ -14,7 +14,7 @@ vi.mock('../explorer-layout', () => ({ ExplorerLayout: () => null }));
 
 // Imported once, before the tests: a fresh import per test took longer than
 // a test's timeout on CI. The module keeps the last path it set, so the
-// tests run in order and only the last one sets paths.
+// tests run in order and each path a test sets differs from the one before.
 import { Explorer } from '../index';
 
 afterEach(() => {
@@ -59,6 +59,42 @@ test('a blank or invalid monacoPath configures nothing and does not throw', () =
   expect(loader.config).not.toHaveBeenCalled();
   expect(error).toHaveBeenCalledTimes(1);
   error.mockRestore();
+});
+
+test('a monacoPath that is not http(s) configures nothing and is logged', () => {
+  inBrowser('https://app.example.test/admin');
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const values = [
+    'javascript:alert(1)//',
+    ' JavaScript:alert(1) ',
+    'data:text/javascript,alert(1)//',
+    'blob:https://app.example.test/0b1c2d3e',
+    'file:///srv/monaco/vs',
+  ];
+  for (const value of values) renderExplorer(value);
+  expect(loader.config).not.toHaveBeenCalled();
+  expect(error).toHaveBeenCalledTimes(values.length);
+  expect(error.mock.calls.map((c) => c[0])).toEqual(
+    values.map(
+      (v) => `Explorer: monacoPath is not an http(s) URL: ${v.trim()}`,
+    ),
+  );
+
+  // A protocol-relative value takes the page's scheme: an http(s) page
+  // accepts it, a file: page does not.
+  inBrowser('file:///srv/app/index.html');
+  renderExplorer('//static.example.test/monaco/vs');
+  expect(loader.config).not.toHaveBeenCalled();
+  expect(error).toHaveBeenCalledTimes(values.length + 1);
+  error.mockRestore();
+});
+
+test('a protocol-relative monacoPath takes the page scheme', () => {
+  inBrowser('https://app.example.test/admin');
+  renderExplorer('//static.example.test/monaco/vs/');
+  expect(loader.config).toHaveBeenCalledWith({
+    paths: { vs: 'https://static.example.test/monaco/vs' },
+  });
 });
 
 test('monacoPath reaches loader.config as an absolute URL', () => {

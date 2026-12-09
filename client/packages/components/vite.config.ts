@@ -18,6 +18,10 @@ const licences = {
     'licenses/prism-react-renderer/LICENSE',
   'styles/solid-glass/LICENSE': 'src/styles/solid-glass/LICENSE',
   'components/shadcn/ui/LICENSE': 'src/components/shadcn/ui/LICENSE',
+  // Compiled into the stylesheet.
+  'licenses/tailwindcss/LICENSE': 'licenses/tailwindcss/LICENSE',
+  'licenses/tw-animate-css/LICENSE': 'licenses/tw-animate-css/LICENSE',
+  'licenses/tailwindcss-forms/LICENSE': 'licenses/tailwindcss-forms/LICENSE',
 };
 
 const emitLicences: Plugin = {
@@ -35,13 +39,71 @@ const emitLicences: Plugin = {
   },
 };
 
+// SidekickDB: TypeScript with `moduleResolution` `node16` or `nodenext`
+// resolves the declarations of a `"type": "module"` package as Node resolves
+// ESM, so a relative import needs its file name. The declarations are written
+// with extension-less imports, as the source has them; this gives each the
+// `.js` or `/index.js` of the module it names, which TypeScript maps to its
+// `.d.ts`. src/__tests__/package-files.test.ts checks every one.
+function withFileNames(filePath: string, content: string) {
+  const srcDir = path.dirname(
+    path.join(
+      __dirname,
+      'src',
+      path.relative(path.join(__dirname, 'dist'), filePath),
+    ),
+  );
+  const isModule = (p: string) =>
+    ['.ts', '.tsx'].some((ext) => fs.existsSync(p + ext));
+  return content.replace(
+    /(\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)(['"])(\.\.?(?:\/[^'"]*)?)\2/g,
+    (all, before, quote, spec) => {
+      const target = path.resolve(srcDir, spec);
+      const withName = isModule(target)
+        ? `${spec}.js`
+        : isModule(path.join(target, 'index'))
+          ? `${spec.replace(/\/$/, '')}/index.js`
+          : null;
+      return withName ? `${before}${quote}${withName}${quote}` : all;
+    },
+  );
+}
+
+// SidekickDB: a `.d.cts` twin of every declaration, for the `require`
+// condition in package.json's `exports`. Under `node16` a CommonJS consumer
+// cannot use the `.d.ts` files, which are ES modules in this package; the
+// twins are the same declarations with their relative imports naming the
+// `.cjs` files. src/__tests__/package-files.test.ts checks the pairs.
+function writeCjsTwins(emittedFiles: Map<string, string>) {
+  for (const [filePath, content] of emittedFiles) {
+    if (!filePath.endsWith('.d.ts')) continue;
+    fs.writeFileSync(
+      filePath.replace(/\.d\.ts$/, '.d.cts'),
+      content.replace(
+        /(\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)(['"])(\.\.?(?:\/[^'"]*)?)\.js\2/g,
+        '$1$2$3.cjs$2',
+      ),
+    );
+  }
+}
+
 export default defineConfig(({ mode }) => ({
   clearScreen: false,
   plugins: [
     react({}),
     tailwindcss({ optimize: true }),
-    // SidekickDB: no declarations for the tests, which do not ship.
-    dts({ exclude: ['node_modules', 'dist', 'src/**/__tests__/**'] }),
+    // SidekickDB: no declarations for the tests, which do not ship; no
+    // declaration maps, which would point into src/, which does not ship
+    // either; relative imports with their file names; and the `.d.cts`
+    // twins (see above).
+    dts({
+      exclude: ['node_modules', 'dist', 'src/**/__tests__/**'],
+      compilerOptions: { declarationMap: false },
+      beforeWriteFile: (filePath, content) => ({
+        content: withFileNames(filePath, content),
+      }),
+      afterBuild: writeCjsTwins,
+    }),
     emitLicences,
   ],
   css: { postcss: { plugins: [shadowHost()] } },

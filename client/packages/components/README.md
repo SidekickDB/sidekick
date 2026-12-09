@@ -72,7 +72,7 @@ cp -R node_modules/monaco-editor/min/vs public/monaco/
 />
 ```
 
-`monacoPath` is a folder URL, full or a path on your site (a query or hash is dropped). It sets the `vs` path of `@monaco-editor/react`'s `loader`, which is shared by the whole page: Monaco loads once, from the path set when the first editor opens, so give every Explorer on a page the same value. Without `monacoPath` the Explorer leaves the loader alone, so an app that configures it itself keeps its configuration. An app that passes its own Monaco to the loader (`loader.config({ monaco })`) must not pass `monacoPath`: it makes the loader drop that instance.
+`monacoPath` is a folder URL, full or a path on your site (a query or hash is dropped), and must be an `http:` or `https:` URL once resolved against the page: the Explorer logs any other value and ignores it. It sets the `vs` path of `@monaco-editor/react`'s `loader`, which is shared by the whole page: Monaco loads once, from the path set when the first editor opens, so give every Explorer on a page the same value. Without `monacoPath` the Explorer leaves the loader alone, so an app that configures it itself keeps its configuration. An app that passes its own Monaco to the loader (`loader.config({ monaco })`) must not pass `monacoPath`: it makes the loader drop that instance.
 
 # Development
 
@@ -86,6 +86,8 @@ Runs on port 5173. `/` shows two Explorers (light and dark) against a server on 
 ## Environment Variables
 
 Create a `.env` file in client/packages/components/.env
+
+This is for the demo on your own machine only. Vite puts `VITE_` variables into the page's JavaScript, so a page built this way gives the admin token to everyone who can load it. Never deploy it.
 
 ```
 VITE_SIDEKICK_APP_ID=<your app id>
