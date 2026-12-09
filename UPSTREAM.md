@@ -3627,8 +3627,8 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   utilities stay.
 - `client/packages/components/src/style.css`: an option (`[role='option']`)
   with Solid Glass's `data-highlighted` state gets a 2px opaque ring inside
-  it, `oklch(0.5 0 0)` in light and `oklch(0.75 0 0)` in dark (the
-  dashboard's ring colours), besides Solid Glass's tint, when it has the
+  it, in `--focus-line` (`oklch(0.5 0 0)` in light and `oklch(0.75 0 0)` in
+  dark, set in the same file, see below), besides Solid Glass's tint, when it has the
   keyboard's focus or the focus is elsewhere (in the filter field or the
   link search, whose arrow keys move the highlight); the option under the
   pointer keeps the tint alone. The tint alone measured about 1.2:1 against
@@ -3653,6 +3653,18 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   buttons (Delete Selected Rows and its confirmation, at rest and under the
   pointer), and 3.7 to 5.2:1 on those buttons in dark; with the
   dashboard's, 5.0:1 or more.
+- `client/packages/components/src/style.css`: `--ring`, `--sidebar-ring` and
+  `--focus-line` are the dashboard's opaque ones, `oklch(0.5 0 0)` in light
+  and `oklch(0.75 0 0)` in dark, instead of Solid Glass's see-through ones.
+  Solid Glass draws the stock focus ring and a field's focused border in
+  `--focus-line`; nothing in the package uses these tokens for another
+  state. In the shadow root, focused against unfocused, the fields (the
+  filter field, the dialogs' inputs, select triggers) measured 2.5 to 2.6:1
+  in light and 3.0 to 3.2:1 in dark, a toggle group item 2.0 and 2.5:1, the
+  buttons, checkboxes and switch 3.3 to 3.9:1; with the opaque ones 3.7:1
+  or more in light and 5.8:1 or more in dark.
+  The Explorer has no focusable element without a stock ring, so the
+  dashboard's base-layer `:focus-visible` outline is not added.
 - `client/packages/components/tsconfig.json`: `jsx` is `react-jsx`, the
   runtime the build uses; the shadcn/ui components do not import React.
 - `client/packages/components/vite.config.ts`: the `shadowHost()` plugin in
@@ -3694,8 +3706,9 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   `monacoPath` (an `http:` or `https:` URL) names a self-hosted copy of
   `monaco-editor` 0.55.1, the version the default loads.
 
-**Resolving:** keep SidekickDB's `src/style.css` (with its `--destructive`
-and its ring on highlighted options and menu rows) and take upstream's new
+**Resolving:** keep SidekickDB's `src/style.css` (with its `--destructive`,
+its opaque focus colours and its ring on highlighted options and menu rows)
+and take upstream's new
 utilities into it. Keep the plugin line, `preserveModules`, the `fileName` function, the
 `sidekick-licences` plugin and the `dts()` options (the exclude, no
 declaration maps, `beforeWriteFile`, `afterBuild`) in `vite.config.ts`,
