@@ -601,7 +601,7 @@ function AddAttrForm({
           onClick={addAttr}
         />
         {linkValidation.shouldShowSelfLinkNameError ? (
-          <span className="text-red-500">
+          <span className="text-destructive">
             Self-links must have different attribute names.
           </span>
         ) : null}
@@ -690,9 +690,11 @@ function IndexingJobError({
 }) {
   const { history } = useExplorerState();
   if (!indexingJob) return;
+  // SidekickDB: the error marks in this file are on the destructive token,
+  // not Tailwind's red.
   if (indexingJob.error === 'missing-required-error') {
     return (
-      <div className="mt-2 mb-2 border-l-2 border-l-red-500 pl-2">
+      <div className="border-l-destructive mt-2 mb-2 border-l-2 pl-2">
         <div>
           {indexingJob.error_data?.count} <code>{attr.namespace}</code>{' '}
           {indexingJob.error_data?.count === 1 ? 'entity does' : 'entities do'}{' '}
@@ -725,7 +727,7 @@ function IndexingJobError({
 
   if (indexingJob.error === 'triple-too-large-error') {
     return (
-      <div className="mt-2 mb-2 border-l-2 border-l-red-500 pl-2">
+      <div className="border-l-destructive mt-2 mb-2 border-l-2 pl-2">
         <div>Some of the existing data is too large to index. </div>
         <InvalidTriplesSample
           indexingJob={indexingJob}
@@ -745,7 +747,7 @@ function IndexingJobError({
 
   if (indexingJob.error === 'invalid-triple-error') {
     return (
-      <div className="mt-2 mb-2 border-l-2 border-l-red-500 pl-2">
+      <div className="border-l-destructive mt-2 mb-2 border-l-2 pl-2">
         <div>
           The type can't be set to {indexingJob?.checked_data_type} because some
           data is the wrong type.
@@ -768,7 +770,7 @@ function IndexingJobError({
 
   if (indexingJob.error === 'triple-not-unique-error') {
     return (
-      <div className="mt-2 mb-2 border-l-2 border-l-red-500 pl-2">
+      <div className="border-l-destructive mt-2 mb-2 border-l-2 pl-2">
         <div>Some of the existing data is not unique. </div>
         {indexingJob.invalid_unique_value != null ? (
           <div>
@@ -814,7 +816,7 @@ function IndexingJobError({
   // Catchall for unexpected errors
   if (indexingJob.error) {
     return (
-      <div className="mt-2 mb-2 space-y-2 border-l-2 border-l-red-500 pl-2">
+      <div className="border-l-destructive mt-2 mb-2 space-y-2 border-l-2 pl-2">
         <div>
           An unexpected error occured while changing constraints. Please share
           these details with the administrator of your server:
@@ -1765,7 +1767,7 @@ function EditAttrForm({
               title={constraints.attr.message}
             />
             {linkValidation.shouldShowSelfLinkNameError ? (
-              <span className="text-red-500">
+              <span className="text-destructive">
                 Self-links must have different attribute names.
               </span>
             ) : null}
