@@ -1356,7 +1356,11 @@ and take its other changes in the file.
   `useInfiniteQuerySubscription.ts` import `useSyncExternalStore` from
   `react`, which exists from React 18, so the packages never ran with React 16
   or 17; npm now refuses that install instead. `react-native >=0.56` and the
-  other React Native peers are upstream's. `package.json` cannot hold a
+  other React Native peers are upstream's. In `client/pnpm-lock.yaml` the
+  `client/packages/react-native` importer's dev install now resolves React 19
+  beside its dev-only `react-native@0.76.1`, which peers on `react ^18.2.0`:
+  an unmet peer in the dev graph only, with the package's tests and type
+  check passing. `package.json` cannot hold a
   comment, so this bullet is the record. Keep `>=18` unless upstream raises
   the floor itself, take upstream's other changes to these files, and
   regenerate `client/pnpm-lock.yaml`.
