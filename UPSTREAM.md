@@ -1710,6 +1710,14 @@ does not release, add it to `unavailableProjectBases`.
   `@types/node ^22.0.0`, `skipLibCheck` in both), and a `typecheck` script
   runs `tsc -b`. Upstream's single config took in `vite.config.ts` without
   Node types, so `tsc --noEmit` failed inside vite's own type declarations.
+- `examples/tanstack-start-with-tanstack-query/src/lib/sidekickQuery.ts`: both
+  `setQueryData` calls pass `<unknown>` as the data type. From
+  `@tanstack/react-query` 5.108 the updater's type is
+  `DistributiveNoInfer<TInferredQueryFnData>`, from which TypeScript infers
+  the data type from `resp.data` and then rejects it, so `tsc --noEmit` failed.
+  A precise type such as `SideQLResponse<AppSchema, Q>` fails too, because
+  that conditional type over a generic `Q` cannot be resolved. `unknown` is
+  the type 5.90 used for these calls.
 - `examples/tanstack-start/package.json` and
   `examples/tanstack-start-with-tanstack-query/package.json`: `vite` is
   `^8.0.4`, `@vitejs/plugin-react` `^6.0.1` and `@tanstack/devtools-vite`
