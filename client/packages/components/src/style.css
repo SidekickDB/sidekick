@@ -29,6 +29,21 @@
   --destructive: oklch(0.86 0.085 19);
 }
 
+/* SidekickDB: Solid Glass's focus colours are see-through (`--ring`, and
+   `--focus-line`, in which its own rules draw the stock ring and a field's
+   focused border) and measured under 3:1 against its faces. The
+   dashboard's opaque ones, darker in light and lighter in dark. */
+:root {
+  --ring: oklch(0.5 0 0);
+  --sidebar-ring: oklch(0.5 0 0);
+  --focus-line: oklch(0.5 0 0);
+}
+.dark {
+  --ring: oklch(0.75 0 0);
+  --sidebar-ring: oklch(0.75 0 0);
+  --focus-line: oklch(0.75 0 0);
+}
+
 /* SidekickDB: the keyboard's place in a list (the filter field, the link
    search, a select) or a menu (the Export menu). Solid Glass marks a
    highlighted option or menu row with a faint tint only, about 1.2:1
