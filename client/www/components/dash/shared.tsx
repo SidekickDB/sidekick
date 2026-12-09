@@ -7,7 +7,9 @@ export function Loading() {
 export function ErrorMessage({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4 p-2">
-      <div className="rounded-sm bg-red-100 p-4 text-red-700">{children}</div>
+      <div className="bg-destructive/10 text-destructive rounded-sm p-4">
+        {children}
+      </div>
     </div>
   );
 }

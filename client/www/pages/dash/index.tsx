@@ -70,6 +70,7 @@ import {
   CardContent,
   Combobox,
   ComboboxContent,
+  ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
@@ -593,28 +594,21 @@ function Dashboard() {
               </Badge>
             )}
             {app.status === 'disabled' && (
-              <Badge className="bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-200">
-                Disabled
-              </Badge>
+              <Badge variant="destructive">Disabled</Badge>
             )}
             {dashResponse.data.workspace.type === 'org' && (
               <Badge>{capitalize(dashResponse.data.workspace.org.role)}</Badge>
             )}
           </div>
-          {/* SidekickDB: the copy field fades its text with nested
-              opacities (2.3:1 on the header); here it takes the muted
-              foreground at full opacity instead (4.5:1 or more). */}
-          <div className="text-muted-foreground **:opacity-100">
-            <SmallCopyable
-              size="normal"
-              label="Public App ID"
-              value={app.id}
-              hideValue={hideAppId}
-              onChangeHideValue={() => {
-                setHideAppId(!hideAppId);
-              }}
-            />
-          </div>
+          <SmallCopyable
+            size="normal"
+            label="Public App ID"
+            value={app.id}
+            hideValue={hideAppId}
+            onChangeHideValue={() => {
+              setHideAppId(!hideAppId);
+            }}
+          />
         </div>
       </div>
       <div className="flex w-full grow flex-col overflow-hidden md:flex-row">
@@ -787,14 +781,12 @@ export function HomeButton({
   target?: string;
 }) {
   // SidekickDB: the stock item, drawn as the link itself (Solid Glass's
-  // outline item is the thinnest pane). Solid Glass's rule for that pane
-  // sets its background, border and shadow over the item's own hover and
-  // focus ring, so the hover is a tint laid over the pane as an image and
-  // the focus is an outline.
+  // outline item is the thinnest pane; its hover and focus ring as a link
+  // are in styles/dashboard.css).
   return (
     <Item
       variant="outline"
-      className="focus-visible:outline-foreground p-4 hover:bg-[linear-gradient(var(--hover),var(--hover))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+      className="p-4"
       render={
         <NextLink
           href={formatRouteParams(href)}
@@ -1092,8 +1084,9 @@ function AppCombobox({
   );
   const comboboxInputRef = useRef<HTMLInputElement | null>(null);
 
+  // SidekickDB: case-insensitive on both sides.
   const filteredApps = appQuery
-    ? apps.filter((a) => a.title.toLowerCase().includes(appQuery))
+    ? apps.filter((a) => a.title.toLowerCase().includes(appQuery.toLowerCase()))
     : apps;
 
   const sortedApps = filteredApps.toSorted((a, b) => {
@@ -1143,6 +1136,7 @@ function AppCombobox({
         className="w-[35vw] min-w-0 md:w-56"
       />
       <ComboboxContent className="md:min-w-(--anchor-width)">
+        <ComboboxEmpty>No apps found.</ComboboxEmpty>
         <ComboboxList>
           {sortedApps.map((app, i) => {
             const isPinned = pinnedIds.has(app.id);
@@ -1270,7 +1264,9 @@ function Nav({
 export function FullscreenErrorMessage({ message }: { message: string }) {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-2">
-      <div className="rounded-sm bg-red-100 p-4 text-red-700">{message}</div>
+      <div className="bg-destructive/10 text-destructive rounded-sm p-4">
+        {message}
+      </div>
     </div>
   );
 }

@@ -182,7 +182,6 @@ export function TestUsers({ app }: { app: SidekickApp }) {
             </Button>
             <Button
               variant="destructive"
-              className="text-red-800 dark:text-red-300"
               loading={isDeleting}
               onClick={handleDelete}
             >
