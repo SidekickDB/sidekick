@@ -1348,6 +1348,18 @@ and take its other changes in the file.
   `platform` builds with `vite` 5. The tests are unchanged. Take upstream's
   version range if it is 4.0 or later and its `vite` peer fits the
   package's `vite`; otherwise keep this one.
+- PR #258: `client/packages/react/package.json`,
+  `client/packages/react-common/package.json` and
+  `client/packages/react-native/package.json`: the `react` peer and the
+  `@types/react` devDependency are `>=18` (upstream `>=16`).
+  `client/packages/react-common/src/useQuery.ts` and
+  `useInfiniteQuerySubscription.ts` import `useSyncExternalStore` from
+  `react`, which exists from React 18, so the packages never ran with React 16
+  or 17; npm now refuses that install instead. `react-native >=0.56` and the
+  other React Native peers are upstream's. `package.json` cannot hold a
+  comment, so this bullet is the record. Keep `>=18` unless upstream raises
+  the floor itself, take upstream's other changes to these files, and
+  regenerate `client/pnpm-lock.yaml`.
 - PR #157: `client/packages/svelte/src/lib/Cursors.svelte` passes `svelte-check`
   (the package's `check` script), which reported four type errors under the
   package's `noUncheckedIndexedAccess`: the touch handler reads `touch?.target`
@@ -1517,6 +1529,14 @@ some other way; check by starting the self-hosting stack.
   permissions on every job, and their environment on every job that holds a
   right. The npm workflow builds in a job without publish rights and
   publishes from a job that installs nothing.
+- `client/packages/create-sidekick-app/package.json`: `"license": "Apache-2.0"`
+  (upstream `ISC`, from create-instant-app). Its tarball carries the
+  repository's `LICENSE.md` (Apache-2.0) and `NOTICE` like every other
+  package's, and the field now says the same. `plan` in
+  `client/scripts/sidekick-release-npm.mjs`, and so `pack` and
+  `publish-tarballs`, refuses a package to publish whose `license` is not
+  `Apache-2.0`; its test checks the repository's packages. `package.json`
+  cannot hold a comment, so this bullet is the record.
 - `client/packages/mcp/package.json`: `"private": true`. The MCP server is
   outside SidekickDB's scope and is not published.
 - `client/packages/version/src/version.ts` is SidekickDB's: its own version
@@ -1529,8 +1549,10 @@ some other way; check by starting the self-hosting stack.
   package directory and no Dockerfile is changed for it.
 
 **Resolving:** upstream has none of these files except
-`client/packages/mcp/package.json`; keep `"private": true` there and take
-upstream's other changes. In
+`client/packages/mcp/package.json` and
+`client/packages/create-sidekick-app/package.json`; keep `"private": true` in
+the first and `"license": "Apache-2.0"` in the second, and take upstream's
+other changes. In
 `version.ts` keep SidekickDB's version, not upstream's. `check.mjs` (and
 `node --test client/scripts/sidekick-release-npm.test.mjs`) fails if
 upstream raised a server version minimum above SidekickDB's version; raise

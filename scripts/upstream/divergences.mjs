@@ -107,6 +107,14 @@ const SPLIT = {
     file.startsWith("client/packages/components/")
       ? "components-style"
       : "dashboard-style",
+  // create-sidekick-app's licence field and the release check for it, and the
+  // React peer floor of the React packages.
+  258: (file) =>
+    /^client\/(packages\/create-sidekick-app\/package\.json|scripts\/sidekick-release-npm)/.test(
+      file,
+    )
+      ? "release"
+      : "own-fixes",
 };
 
 /**
