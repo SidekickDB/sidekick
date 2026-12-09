@@ -3617,6 +3617,12 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   Without it the loader keeps its default (the CDN) or the host app's
   configuration; the dashboard passes none, so `client/www/lib/monacoLoader.ts`
   still decides there.
+- `client/packages/components/src/components/explorer/inner-explorer.tsx`:
+  the `$files` table's View File link, a plain `<a>`, draws the keyboard's
+  outline 2px inside its edge (`focus-visible:-outline-offset-2`): the cell
+  clips what is outside the link, so the outline outside it did not show
+  (1.0:1, also with the base-layer outline below). Inside it, it measured
+  5.3:1 in light and 6.8:1 in dark in the shadow root.
 - `client/packages/components/src/style.css`: Tailwind, `tw-animate-css`,
   `shadcn/tailwind.css`, Solid Glass and the forms plugin (the old controls
   and bare fields need it), with a `/*!` licence banner. The Switzer
@@ -3628,12 +3634,13 @@ ignored); Solid Glass names Geist and falls back to system fonts.
 - `client/packages/components/src/style.css`: an option (`[role='option']`)
   with Solid Glass's `data-highlighted` state gets a 2px opaque ring inside
   it, in `--focus-line` (`oklch(0.5 0 0)` in light and `oklch(0.75 0 0)` in
-  dark, set in the same file, see below), besides Solid Glass's tint, when it has the
-  keyboard's focus or the focus is elsewhere (in the filter field or the
-  link search, whose arrow keys move the highlight); the option under the
-  pointer keeps the tint alone. The tint alone measured about 1.2:1 against
-  the next option, the ring 3.4:1 or more against the tint and the popup in
-  both themes, inside the shadow root and in a document.
+  dark, set in the same file, see below), besides Solid Glass's tint, when
+  it has the keyboard's focus or the focus is elsewhere (in the filter
+  field or the link search, whose arrow keys move the highlight); the
+  option under the pointer keeps the tint alone. The tint alone measured
+  about 1.2:1 against the next option, the ring 3.4:1 or more against the
+  tint and the popup in both themes, inside the shadow root and in a
+  document.
 - `client/packages/components/src/style.css`: a menu row
   (`[role='menu'] [role^='menuitem']`, the Explorer's Export menu) with
   Solid Glass's `data-highlighted` state gets the same ring when it has the
@@ -3663,8 +3670,13 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   in light and 3.0 to 3.2:1 in dark, a toggle group item 2.0 and 2.5:1, the
   buttons, checkboxes and switch 3.3 to 3.9:1; with the opaque ones 3.7:1
   or more in light and 5.8:1 or more in dark.
-  The Explorer has no focusable element without a stock ring, so the
-  dashboard's base-layer `:focus-visible` outline is not added.
+- `client/packages/components/src/style.css`: in the base layer, an element
+  in `:focus-visible` gets a 2px solid outline in `--ring`, 2px off it, as
+  in `client/www/styles/dashboard.css`, instead of the browser's outline in
+  Solid Glass's base colour (`--ring` at half strength). The stock parts set
+  their own outline in the utilities layer and keep their ring alone. In
+  the Explorer the one focusable element without a ring of its own is the
+  `$files` table's View File link (see `inner-explorer.tsx`).
 - `client/packages/components/tsconfig.json`: `jsx` is `react-jsx`, the
   runtime the build uses; the shadcn/ui components do not import React.
 - `client/packages/components/vite.config.ts`: the `shadowHost()` plugin in
@@ -3707,8 +3719,8 @@ ignored); Solid Glass names Geist and falls back to system fonts.
   `monaco-editor` 0.55.1, the version the default loads.
 
 **Resolving:** keep SidekickDB's `src/style.css` (with its `--destructive`,
-its opaque focus colours and its ring on highlighted options and menu rows)
-and take upstream's new
+its opaque focus colours, its base-layer outline and its ring on highlighted
+options and menu rows) and take upstream's new
 utilities into it. Keep the plugin line, `preserveModules`, the `fileName` function, the
 `sidekick-licences` plugin and the `dts()` options (the exclude, no
 declaration maps, `beforeWriteFile`, `afterBuild`) in `vite.config.ts`,
