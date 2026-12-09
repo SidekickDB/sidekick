@@ -56,7 +56,7 @@ function withFileNames(filePath: string, content: string) {
   const isModule = (p: string) =>
     ['.ts', '.tsx'].some((ext) => fs.existsSync(p + ext));
   return content.replace(
-    /(\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)(['"])(\.\.?\/[^'"]*)\2/g,
+    /(\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)(['"])(\.\.?(?:\/[^'"]*)?)\2/g,
     (all, before, quote, spec) => {
       const target = path.resolve(srcDir, spec);
       const withName = isModule(target)

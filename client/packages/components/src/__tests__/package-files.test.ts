@@ -184,7 +184,7 @@ test('every relative import in the declarations names a declaration that ships',
   for (const f of declarations) {
     const text = fs.readFileSync(path.join(dir, f), 'utf8');
     for (const [, spec] of text.matchAll(
-      /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)['"](\.\.?\/[^'"]*)['"]/g,
+      /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)['"](\.\.?(?:\/[^'"]*)?)['"]/g,
     )) {
       const target = path.posix.join(path.posix.dirname(f), spec);
       if (
