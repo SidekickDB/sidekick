@@ -51,7 +51,7 @@ permissions:
 jobs:
   checks:
     name: Upstream tooling and network guard
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
       # Full history of this repository: divergence-entry.mjs finds the last

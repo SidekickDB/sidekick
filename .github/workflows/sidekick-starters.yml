@@ -48,7 +48,7 @@ concurrency:
 jobs:
   pack:
     name: Build and pack
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 30
     outputs:
       starters: ${{ steps.list.outputs.starters }}
@@ -110,7 +110,7 @@ jobs:
   starter:
     name: ${{ matrix.starter }}
     needs: pack
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 30
     strategy:
       fail-fast: false

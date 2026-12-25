@@ -46,7 +46,7 @@ jobs:
   build:
     name: Build and pack
     if: github.repository == 'SidekickDB/sidekick' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     timeout-minutes: 45
     permissions:
       contents: read
@@ -97,7 +97,7 @@ jobs:
   starters:
     name: Starters passed on this commit
     if: github.repository == 'SidekickDB/sidekick' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     timeout-minutes: 5
     permissions:
       actions: read
@@ -128,7 +128,7 @@ jobs:
     name: Publish to npm
     needs: [build, starters]
     if: github.repository == 'SidekickDB/sidekick' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     timeout-minutes: 20
     environment: npm-release
     permissions:

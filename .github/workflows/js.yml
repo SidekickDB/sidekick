@@ -25,7 +25,7 @@ jobs:
   detect_changes:
     # SidekickDB: job timeout so a hung run cannot bill up to the 6h default.
     timeout-minutes: 5
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     outputs:
       client_did_change: ${{ fromJSON(steps.detect_changes.outputs.result).client_did_change }}
     steps:
@@ -120,7 +120,7 @@ jobs:
   build:
     name: Build & Test packages
     timeout-minutes: 15
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     container:
       image: mcr.microsoft.com/playwright:v1.58.2-noble
     env:
@@ -236,7 +236,7 @@ jobs:
   prune-turbo-cache:
     name: Prune turbo cache
     timeout-minutes: 5
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     needs: [ build ]
     if: github.ref == 'refs/heads/main' && needs.build.result == 'success'
     permissions:
@@ -266,7 +266,7 @@ jobs:
   check_formatting:
     name: Check formatting
     timeout-minutes: 15
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     needs: [ detect_changes ]
     if: needs.detect_changes.outputs.client_did_change == 'true'
     steps:
