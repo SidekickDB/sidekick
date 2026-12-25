@@ -24,7 +24,7 @@ jobs:
   detect_changes:
     # SidekickDB: job timeout so a hung run cannot bill up to the 6h default.
     timeout-minutes: 5
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     outputs:
       clj_did_change: ${{ fromJSON(steps.detect_changes.outputs.result).clj_did_change }}
     steps:
@@ -124,7 +124,7 @@ jobs:
     # changing any of them.
     # SidekickDB: job timeout so a hung run cannot bill up to the 6h default.
     timeout-minutes: 20
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     needs: [ detect_changes ]
     if: needs.detect_changes.outputs.clj_did_change == 'true'
 
@@ -275,7 +275,7 @@ jobs:
   # skipped because nothing they cover changed.
   clj-check-result:
     timeout-minutes: 5
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     needs: [ detect_changes, clj-check ]
     if: always()
     steps:
@@ -291,7 +291,7 @@ jobs:
   clj-build-check:
     # SidekickDB: job timeout so a hung run cannot bill up to the 6h default.
     timeout-minutes: 15
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     needs: [ detect_changes ]
     if: needs.detect_changes.outputs.clj_did_change == 'true'
     steps:
@@ -330,7 +330,7 @@ jobs:
   lint:
     # SidekickDB: job timeout so a hung run cannot bill up to the 6h default.
     timeout-minutes: 10
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     needs: [ detect_changes ]
     if: needs.detect_changes.outputs.clj_did_change == 'true'
 

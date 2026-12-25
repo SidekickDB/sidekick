@@ -95,7 +95,7 @@ jobs:
     name: Self-hosted benchmark
     needs: checks
     # A pinned image, so baselines from different runs are comparable.
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 120
     env:
       BENCH_RUNNER_LABEL: ubuntu-24.04

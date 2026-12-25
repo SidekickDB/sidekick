@@ -72,9 +72,9 @@ jobs:
             context: ./server/dev-postgres
             file: ./server/dev-postgres/Dockerfile
           - arch: amd64
-            runner: ubuntu-latest
+            runner: blacksmith-4vcpu-ubuntu-2604
           - arch: arm64
-            runner: ubuntu-24.04-arm
+            runner: blacksmith-4vcpu-ubuntu-2404-arm
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -135,7 +135,7 @@ jobs:
     name: Publish ${{ matrix.image }}
     needs: build
     if: github.repository == 'SidekickDB/sidekick' && github.ref == 'refs/heads/main' && inputs.push
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2604
     timeout-minutes: 15
     environment: image-release
     permissions:
