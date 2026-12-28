@@ -1549,7 +1549,7 @@ some other way; check by starting the self-hosting stack.
   the other three and published as `latest` and `<sha>` only. It repeats the
   build stages of `client/Dockerfile.www` and copies only the `public/` files
   the site's pages load (`fonts`, `img/landing`, `img/product-pages`,
-  `img/icon`, the `img/*.svg` logos). It is a file of its own, not a stage of
+  `img/icon`, the `img/*.svg` logos, `audio`). It is a file of its own, not a stage of
   `Dockerfile.www`, because the workflow appends the licence step to the last
   stage of the file it builds.
 - `client/packages/create-sidekick-app/package.json`: `"license": "Apache-2.0"`

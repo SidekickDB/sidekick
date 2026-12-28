@@ -7,8 +7,10 @@
 # Its /_next/ files are requested under SITE_ASSET_PREFIX, so that a proxy can
 # serve this image and the dashboard image's docs on one host: send
 # <prefix>/_next/ here (with or without the prefix, the server accepts both)
-# and the docs' own /_next/ to the dashboard image. SITE_URL is the address
-# the preview image (og:image) is linked at.
+# and the docs' own /_next/ to the dashboard image. The pages, /api/avatar,
+# /opengraph-image and the public files (/fonts/, /img/, /audio/) have no
+# prefix: the proxy routes those by path. SITE_URL is the address the preview
+# image (og:image) is linked at.
 ARG NODE_VERSION=22.22.2-slim
 
 FROM node:${NODE_VERSION} AS dependencies
@@ -73,6 +75,8 @@ COPY --from=builder /monorepo/www/public/img/landing ./www/public/img/landing
 COPY --from=builder /monorepo/www/public/img/product-pages ./www/public/img/product-pages
 COPY --from=builder /monorepo/www/public/img/icon ./www/public/img/icon
 COPY --from=builder /monorepo/www/public/img/*.svg ./www/public/img/
+# The tracks the storage page's music player plays (lib/product/storage/musicPreview.ts).
+COPY --from=builder /monorepo/www/public/audio ./www/public/audio
 # The license texts of what the pages ship from others (NOTICE).
 COPY --from=builder /monorepo/www/styles/solid-glass/LICENSE ./www/licenses/solid-glass.txt
 COPY --from=builder /monorepo/www/components/shadcn/ui/LICENSE ./www/licenses/shadcn-ui.txt

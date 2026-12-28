@@ -115,6 +115,9 @@ const SPLIT = {
     )
       ? "release"
       : "own-fixes",
+  // Adds the site image: its Dockerfile and release entry, and the site
+  // build's conditions in the dashboard's app.
+  261: (file) => (file.startsWith("client/www/") ? "dashboard" : "release"),
 };
 
 /**
