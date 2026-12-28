@@ -502,7 +502,7 @@ unless they start with `client/`):
   `.github/workflows/sidekick-self-hosted-bench.yml` asks for the editor files,
   allows 20,000,000 bytes in `www/public` and fails when the page scan finds
   fewer than 10 files or none under `/_next/static/`.
-- **Site image build**: `client/www/next.config.js` gives the
+- **Site image build** (PR #261): `client/www/next.config.js` gives the
   build of `client/Dockerfile.site` (not self-hosted,
   `NEXT_PUBLIC_SIDEKICK_SITE=true`) the standalone output too, an
   `assetPrefix` from `NEXT_PUBLIC_SIDEKICK_SITE_ASSET_PREFIX`, so its `/_next/`
