@@ -1,11 +1,13 @@
 name: Release Docker images (SidekickDB)
 
-# SidekickDB: builds the self-hosting images and, when `push` is set, publishes
-# them to GitHub Container Registry under ghcr.io/sidekickdb/ with the
-# workflow's GITHUB_TOKEN (no other credential):
+# SidekickDB: builds the self-hosting images and the site image and, when
+# `push` is set, publishes them to GitHub Container Registry under
+# ghcr.io/sidekickdb/ with the workflow's GITHUB_TOKEN (no other credential):
 #   ghcr.io/sidekickdb/server      server/Dockerfile.self-hosted
 #   ghcr.io/sidekickdb/dashboard   client/Dockerfile.www
 #   ghcr.io/sidekickdb/postgresql  server/dev-postgres/Dockerfile
+#   ghcr.io/sidekickdb/site        client/Dockerfile.site (the landing site of
+#                                  sidekickdb.co; no version tag)
 # Each image is built natively for linux/amd64 and linux/arm64 and published
 # as one multi-arch tag. See RELEASING.md.
 #
@@ -59,7 +61,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [server, dashboard, postgresql]
+        image: [server, dashboard, postgresql, site]
         arch: [amd64, arm64]
         include:
           - image: server
@@ -71,6 +73,9 @@ jobs:
           - image: postgresql
             context: ./server/dev-postgres
             file: ./server/dev-postgres/Dockerfile
+          - image: site
+            context: ./client
+            file: ./client/Dockerfile.site
           - arch: amd64
             runner: ubuntu-latest
           - arch: arm64
@@ -153,6 +158,9 @@ jobs:
             versioned: true
           - image: postgresql
             tag: postgresql-17-pg-hint-plan
+            versioned: false
+          - image: site
+            tag: latest
             versioned: false
     steps:
       - name: Set up Docker Buildx

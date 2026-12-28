@@ -79,6 +79,8 @@ const debuggingItems: {
   id: string;
   title: string;
   content: React.ReactNode;
+  // SidekickDB: no entry has a video; the ones upstream links were made for
+  // its hosted service.
   videoUrl?: string;
 }[] = [
   {
@@ -110,7 +112,6 @@ const debuggingItems: {
   {
     id: 'validation-query',
     title: 'Validation failed for query',
-    videoUrl: 'https://youtu.be/8K1Uk98od_c',
     content: (
       <p>
         If you see this you'll likely see a few sentences describing the error.
@@ -122,7 +123,6 @@ const debuggingItems: {
   {
     id: 'validation-tx',
     title: 'Validation failed for tx-steps',
-    videoUrl: 'https://youtu.be/lYElXb_KpaM',
     content: (
       <p>
         This will most likely happen when referencing an invalid id in{' '}
@@ -136,7 +136,6 @@ const debuggingItems: {
   {
     id: 'missing-attributes',
     title: 'Missing required attributes',
-    videoUrl: 'https://youtu.be/jGvSFMhxr74',
     content: (
       <p>
         You may encounter this when you are trying to add or delete data. What's
@@ -151,7 +150,6 @@ const debuggingItems: {
   {
     id: 'permission-denied',
     title: 'Permission denied: not perms-pass?',
-    videoUrl: 'https://youtu.be/tCYKYRaxk-g',
     content: (
       <p>
         This can happen if an invalid or unexpected permission rule was pushed.

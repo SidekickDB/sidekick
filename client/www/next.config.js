@@ -1,11 +1,21 @@
 const path = require('path');
 const withMarkdoc = require('@markdoc/next.js');
 
+// SidekickDB: the site image (client/Dockerfile.site) builds the landing site,
+// not self-hosted, with NEXT_PUBLIC_SIDEKICK_SITE=true. It needs the standalone
+// output too, and an asset prefix (NEXT_PUBLIC_SIDEKICK_SITE_ASSET_PREFIX) so
+// its /_next/ files can share a host with the dashboard image's docs.
+const isSiteBuild = process.env.NEXT_PUBLIC_SIDEKICK_SITE === 'true';
+const siteAssetPrefix = isSiteBuild
+  ? process.env.NEXT_PUBLIC_SIDEKICK_SITE_ASSET_PREFIX || undefined
+  : undefined;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  ...(process.env.NEXT_PUBLIC_SELF_HOSTED === 'true'
+  ...(process.env.NEXT_PUBLIC_SELF_HOSTED === 'true' || isSiteBuild
     ? { output: 'standalone' }
     : {}),
+  ...(siteAssetPrefix ? { assetPrefix: siteAssetPrefix } : {}),
   reactStrictMode: true,
   pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'md'],
   transpilePackages: ['@sidekickdb/components'],
@@ -102,8 +112,10 @@ const nextConfig = {
   },
   // Proxy to PostHog to avoid ad blockers
   async rewrites() {
-    // SidekickDB: PostHog is off when self-hosted; proxy nothing to it.
-    if (process.env.NEXT_PUBLIC_SELF_HOSTED === 'true') return [];
+    // SidekickDB: PostHog is off when self-hosted and in the site image; proxy
+    // nothing to it.
+    if (process.env.NEXT_PUBLIC_SELF_HOSTED === 'true' || isSiteBuild)
+      return [];
     return [
       {
         source: '/a/static/:path*',
