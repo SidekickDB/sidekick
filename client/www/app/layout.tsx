@@ -11,13 +11,16 @@ const isDev = process.env.NODE_ENV === 'development';
 // SidekickDB: metadataBase no longer falls back to upstream's site (unset
 // outside Vercel and dev, as in the self-hosted image), the name is SidekickDB,
 // and the icons are SidekickDB's mark (brand/mark.svg), linked by the names
-// that exist in public/img/icon.
+// that exist in public/img/icon. The site image (client/Dockerfile.site) sets
+// NEXT_PUBLIC_SIDEKICK_SITE_URL, the address its preview image is linked at.
 export const metadata: Metadata = {
   metadataBase: process.env.NEXT_PUBLIC_VERCEL_URL
     ? new URL(`https://${process.env.NEXT_PUBLIC_VERCEL_URL}`)
     : isDev
       ? new URL(`http://localhost:${process.env.PORT || 3000}`)
-      : undefined,
+      : process.env.NEXT_PUBLIC_SIDEKICK_SITE_URL
+        ? new URL(process.env.NEXT_PUBLIC_SIDEKICK_SITE_URL)
+        : undefined,
   applicationName: 'SidekickDB',
   openGraph: {
     type: 'website',

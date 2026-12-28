@@ -1,0 +1,88 @@
+# SidekickDB: the landing site (the home page, the product pages and the
+# tutorial of client/www), as its own image. Dockerfile.www builds the same
+# app self-hosted, which serves the dashboard and the docs and redirects every
+# other page to /dash. This build is not self-hosted, has no analytics, needs
+# no backend and takes no settings at run time.
+#
+# Its /_next/ files are requested under SITE_ASSET_PREFIX, so that a proxy can
+# serve this image and the dashboard image's docs on one host: send
+# <prefix>/_next/ here (with or without the prefix, the server accepts both)
+# and the docs' own /_next/ to the dashboard image. SITE_URL is the address
+# the preview image (og:image) is linked at.
+ARG NODE_VERSION=22.22.2-slim
+
+FROM node:${NODE_VERSION} AS dependencies
+
+WORKDIR /monorepo
+
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+
+RUN --mount=type=cache,target=/root/.npm \
+    --mount=type=cache,target=/usr/local/share/.cache/yarn \
+    --mount=type=cache,target=/root/.local/share/pnpm/store \
+    corepack enable pnpm && pnpm install --frozen-lockfile;
+
+FROM node:${NODE_VERSION} AS pruner
+
+WORKDIR /monorepo
+
+COPY --from=dependencies /monorepo/node_modules ./node_modules
+
+COPY . .
+RUN corepack enable pnpm;
+RUN pnpm turbo prune sidekick-www --docker
+
+FROM node:${NODE_VERSION} AS builder
+WORKDIR /monorepo
+ARG SITE_ASSET_PREFIX=/site-assets
+ARG SITE_URL=https://sidekickdb.co
+# next.config.js and app/layout.tsx read these at build time. No
+# NEXT_PUBLIC_GOOGLE_ANALYTICS_ID and no NEXT_PUBLIC_POSTHOG_KEY: the site
+# loads nothing from a third party.
+ENV NEXT_PUBLIC_SELF_HOSTED=false
+ENV NEXT_PUBLIC_SIDEKICK_SITE=true
+ENV NEXT_PUBLIC_SIDEKICK_SITE_ASSET_PREFIX=${SITE_ASSET_PREFIX}
+ENV NEXT_PUBLIC_SIDEKICK_SITE_URL=${SITE_URL}
+COPY --from=pruner /monorepo/out/json/ .
+RUN corepack enable pnpm
+RUN pnpm install --frozen-lockfile
+
+COPY --from=pruner /monorepo/out/full/ .
+COPY tsconfig.base.json ./
+
+RUN pnpm install --frozen-lockfile
+
+RUN pnpm turbo build
+
+FROM node:${NODE_VERSION} AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs
+
+COPY --from=builder /monorepo/www/.next/standalone ./
+COPY --from=builder /monorepo/www/.next/static ./www/.next/static
+# Only the public files the site's pages load. The docs' and the dashboard's
+# files (img/docs, docs, llm-rules, monaco, llms.txt) stay out: the dashboard
+# image serves those.
+COPY --from=builder /monorepo/www/public/fonts ./www/public/fonts
+COPY --from=builder /monorepo/www/public/img/landing ./www/public/img/landing
+COPY --from=builder /monorepo/www/public/img/product-pages ./www/public/img/product-pages
+COPY --from=builder /monorepo/www/public/img/icon ./www/public/img/icon
+COPY --from=builder /monorepo/www/public/img/*.svg ./www/public/img/
+# The license texts of what the pages ship from others (NOTICE).
+COPY --from=builder /monorepo/www/styles/solid-glass/LICENSE ./www/licenses/solid-glass.txt
+COPY --from=builder /monorepo/www/components/shadcn/ui/LICENSE ./www/licenses/shadcn-ui.txt
+COPY --from=builder /monorepo/www/node_modules/@fontsource-variable/geist/LICENSE ./www/licenses/geist.txt
+COPY --from=builder /monorepo/www/node_modules/@fontsource-variable/geist-mono/LICENSE ./www/licenses/geist-mono.txt
+
+USER nextjs
+
+EXPOSE 3000
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+CMD ["node", "www/server.js"]

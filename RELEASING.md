@@ -6,7 +6,7 @@ started by hand from `main`:
 | What | Workflow | Where | Credential |
 |---|---|---|---|
 | 17 npm packages: `@sidekickdb/{admin, cli, components, core, expo-sqlite, platform, react, react-common, react-native, react-native-mmkv, resumable-stream, solidjs, svelte, version, vue, webhooks}` and `create-sidekick-app` | `.github/workflows/sidekick-release-npm.yml` | npmjs.com | npm trusted publishing (GitHub OIDC), no npm token |
-| `ghcr.io/sidekickdb/server`, `ghcr.io/sidekickdb/dashboard`, `ghcr.io/sidekickdb/postgresql` (linux/amd64 + linux/arm64) | `.github/workflows/sidekick-release-images.yml` | GitHub Container Registry | the workflow's `GITHUB_TOKEN` |
+| `ghcr.io/sidekickdb/server`, `ghcr.io/sidekickdb/dashboard`, `ghcr.io/sidekickdb/postgresql`, `ghcr.io/sidekickdb/site` (linux/amd64 + linux/arm64) | `.github/workflows/sidekick-release-images.yml` | GitHub Container Registry | the workflow's `GITHUB_TOKEN` |
 
 There are no npm tokens in this repository or its secrets, and none should be
 added: npm accepts a publish only from the release workflow, in the
@@ -94,8 +94,8 @@ refused.
 
 ### 4. Make the images public (after the first image push)
 
-GHCR creates `server`, `dashboard` and `postgresql` under the SidekickDB org
-as private packages. For each: github.com/orgs/SidekickDB/packages → package →
+GHCR creates `server`, `dashboard`, `postgresql` and `site` under the
+SidekickDB org as private packages. For each: github.com/orgs/SidekickDB/packages → package →
 **Package settings** → **Change visibility** → Public. The images carry an
 `org.opencontainers.image.source` label, so GitHub links them to this
 repository.
@@ -169,13 +169,15 @@ every package is already published fails and asks for a version bump.
 
 Actions → **Release Docker images (SidekickDB)** → Run workflow, branch `main`.
 
-- `push` unchecked (default): builds all three images for both architectures
+- `push` unchecked (default): builds all four images for both architectures
   and pushes nothing.
 - `push` checked: pushes `<sha>-amd64` / `<sha>-arm64`, then publishes
   multi-arch tags: `latest` and `<sha>` for server and dashboard (plus
   `version`, for example `v1.2.3`, when given), and
-  `postgresql-17-pg-hint-plan` and `<sha>` for postgresql. The per-arch tags
-  stay in the public packages next to the multi-arch ones.
+  `postgresql-17-pg-hint-plan` and `<sha>` for postgresql, and `latest` and
+  `<sha>` for site (the landing site of sidekickdb.co, `client/Dockerfile.site`;
+  it gets no `version` tag). The per-arch tags stay in the public packages
+  next to the multi-arch ones.
 
 The image `version` is numbered separately from the npm packages' version in
 `version.ts`: an image release does not need a matching npm release.

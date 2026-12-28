@@ -502,6 +502,16 @@ unless they start with `client/`):
   `.github/workflows/sidekick-self-hosted-bench.yml` asks for the editor files,
   allows 20,000,000 bytes in `www/public` and fails when the page scan finds
   fewer than 10 files or none under `/_next/static/`.
+- **Site image build**: `client/www/next.config.js` gives the
+  build of `client/Dockerfile.site` (not self-hosted,
+  `NEXT_PUBLIC_SIDEKICK_SITE=true`) the standalone output too, an
+  `assetPrefix` from `NEXT_PUBLIC_SIDEKICK_SITE_ASSET_PREFIX`, so its `/_next/`
+  files can share a host with the dashboard image's docs, and no PostHog
+  rewrites. `client/www/app/layout.tsx` takes `metadataBase` from
+  `NEXT_PUBLIC_SIDEKICK_SITE_URL` in that build, so the preview image is not
+  linked at `localhost`. `client/www/app/tutorial/content.tsx` has no
+  `videoUrl` entries: the four troubleshooting videos were upstream's.
+  Upstream's own build (neither variable set) is unchanged.
 - **GitHub star count removed** (`984dcb9b`): `fetchStarCount()` in
   `next.config.js`, `components/marketingUi.tsx`; deleted
   `lib/starCountContext.tsx`.
@@ -1533,6 +1543,15 @@ some other way; check by starting the self-hosting stack.
   permissions on every job, and their environment on every job that holds a
   right. The npm workflow builds in a job without publish rights and
   publishes from a job that installs nothing.
+- `client/Dockerfile.site`: SidekickDB's own file, the landing
+  site (home page, product pages, tutorial) as the image
+  `ghcr.io/sidekickdb/site`, built by `sidekick-release-images.yml` next to
+  the other three and published as `latest` and `<sha>` only. It repeats the
+  build stages of `client/Dockerfile.www` and copies only the `public/` files
+  the site's pages load (`fonts`, `img/landing`, `img/product-pages`,
+  `img/icon`, the `img/*.svg` logos). It is a file of its own, not a stage of
+  `Dockerfile.www`, because the workflow appends the licence step to the last
+  stage of the file it builds.
 - `client/packages/create-sidekick-app/package.json`: `"license": "Apache-2.0"`
   (upstream `ISC`, from create-instant-app). Its tarball carries the
   repository's `LICENSE.md` (Apache-2.0) and `NOTICE` like every other
