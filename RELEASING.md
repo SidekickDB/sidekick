@@ -95,8 +95,9 @@ refused.
 ### 4. Make the images public (after the first image push)
 
 GHCR creates `server`, `dashboard`, `postgresql` and `site` under the
-SidekickDB org as private packages. For each: github.com/orgs/SidekickDB/packages → package →
-**Package settings** → **Change visibility** → Public. The images carry an
+SidekickDB org as private packages. For each:
+github.com/orgs/SidekickDB/packages → package → **Package settings** →
+**Change visibility** → Public. The images carry an
 `org.opencontainers.image.source` label, so GitHub links them to this
 repository.
 
